@@ -9,7 +9,9 @@ extension HomeView {
     @ViewBuilder
     var dashboardTopContent: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("This Week").font(.headline)
+            Text("This Week")
+                .font(.headline)
+                .padding(.leading, thisWeekTitleLeading)
                 .padding(.bottom, 8)
             let display = WeeklyIntentPresenter.make(strength: dashboard.strength, cardio: dashboard.cardio)
             HStack(alignment: .center, spacing: 16) {
@@ -44,6 +46,19 @@ extension HomeView {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            GeometryReader { proxy in
+                Color.clear.preference(
+                    key: ThisWeekTitleWidthKey.self,
+                    value: proxy.size.width
+                )
+            }
+        }
+        .onPreferenceChange(ThisWeekTitleWidthKey.self) { width in
+            // The card's outer and inset padding are symmetric, so half of the
+            // content width is the screen's exact horizontal midpoint.
+            thisWeekTitleLeading = width / 2
+        }
         .cadenceCard()
         if resumeSession != nil {
             todayHeroCard
@@ -143,6 +158,13 @@ extension HomeView {
             onPlanWorkout: { _ in },
             onSuggestCardio: requestSuggestedCardio,
             onShowHistory: { })
+    }
+
+    private struct ThisWeekTitleWidthKey: PreferenceKey {
+        static let defaultValue: CGFloat = 0
+        static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+            value = max(value, nextValue())
+        }
     }
 
     @ViewBuilder

@@ -22,6 +22,14 @@ struct HomeCompactLayoutGuardTests {
         #expect(card.contains("ThisWeekCompactPresentation.ringDiameter"))
     }
 
+    @Test func thisWeekTitleStartsAtTheHorizontalMidpoint() throws {
+        let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
+        #expect(content.contains("Text(\"This Week\")"))
+        #expect(content.contains("padding(.leading, thisWeekTitleLeading)"))
+        #expect(content.contains("ThisWeekTitleWidthKey"))
+        #expect(content.contains("thisWeekTitleLeading = width / 2"))
+    }
+
     @Test func startWorkoutListIsLiftThreeRecentCardioAndMore() throws {
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
         #expect(controls.contains("Start a Workout"))

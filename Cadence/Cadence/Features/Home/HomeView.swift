@@ -47,6 +47,7 @@ struct HomeView: View {
     @Query(filter: #Predicate<Exercise> { $0.isFavorite }, sort: \Exercise.name) var favoriteExercises: [Exercise]
     /// First-frame durable display restore phase; gates all history-derived Today work.
     @State var todayDisplayRestoreState: TodayDisplayRestoreState = .notStarted
+    @State var thisWeekTitleLeading: CGFloat = 0
     @State var logPickerPresented = false
     @State var workoutControlsPresented = false
     @State var recoveryOptionsPresented = false

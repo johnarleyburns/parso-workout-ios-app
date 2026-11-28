@@ -269,27 +269,19 @@ jobs:
           cd Cadence && xcrun agvtool new-version -all "$BUILD"
 
       - name: Compute Marketing Version
-        env:
-          # Public version string shown on the App Store and in About.
-          # MARKETING_VERSION in the Xcode project is the source of truth; the
-          # repository variable may override it, but a mismatch fails instead
-          # of silently uploading under a version TestFlight is not showing.
-          CONFIGURED_MARKETING_VERSION: ${{ vars.MARKETING_VERSION }}
         run: |
           set -eo pipefail
-          project_version="$(grep -m1 -E 'MARKETING_VERSION = ' Cadence/Cadence.xcodeproj/project.pbxproj \
+          # Build numbers are the commit count, and every upload gets its own
+          # TestFlight marketing version in the established 1.1.<build> format.
+          base_version="$(grep -m1 -E 'MARKETING_VERSION = ' Cadence/Cadence.xcodeproj/project.pbxproj \
             | sed -E 's/.*MARKETING_VERSION = ([^;]+);/\1/' | tr -d '[:space:]')"
-          MKT_VERSION="${CONFIGURED_MARKETING_VERSION:-$project_version}"
-          if [ -z "$MKT_VERSION" ]; then
-            echo "::error title=Missing marketing version::Set MARKETING_VERSION in the Xcode project or the repository variable."
+          if [ -z "$base_version" ]; then
+            echo "::error title=Missing marketing version::Set MARKETING_VERSION in the Xcode project."
             exit 1
           fi
-          if [ -n "$project_version" ] && [ "$MKT_VERSION" != "$project_version" ]; then
-            echo "::error title=Marketing version mismatch::Workflow would upload '$MKT_VERSION' but the Xcode project says '$project_version'. Align them before uploading."
-            exit 1
-          fi
+          MKT_VERSION="${base_version}.${BUILD_NUMBER}"
           echo "MKT_VERSION=$MKT_VERSION" >> "$GITHUB_ENV"
-          echo "Marketing version: $MKT_VERSION (build $BUILD_NUMBER, project $project_version)"
+          echo "Marketing version: $MKT_VERSION (build $BUILD_NUMBER)"
 
       - name: Archive
         id: archive

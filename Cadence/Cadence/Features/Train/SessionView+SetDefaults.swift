@@ -64,7 +64,7 @@ extension SessionView {
             let logged = loggedReps(for: exercise, performerID: performerID)
             let resolved = resolvedSet(for: exercise, setIndex: logged.count,
                                        performerID: performerID, cachedPerformer: pc)
-            let historySamples = pc?.lastTimeSets.map(SetSample.from)
+            let historySamples = pc?.priorSamples
                 ?? repositorySets.map(SetSample.from)
             // Reconcile exact same-rep history before applying any estimate or
             // plate rounding; this matters for cable stacks and machines whose

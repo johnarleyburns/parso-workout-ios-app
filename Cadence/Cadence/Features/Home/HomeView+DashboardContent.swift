@@ -36,11 +36,9 @@ extension HomeView {
                                     Text(row.amountText)
                                         .font(.title3.weight(.bold).monospacedDigit())
                                     Text(row.unitText)
-                                        .font(row.unitStyle == .smallCaps
-                                              ? .subheadline.smallCaps()
-                                              : .subheadline)
+                                        .font(.subheadline)
                                         .fontWeight(.semibold)
-                                        .textCase(row.unitStyle == .uppercase ? .uppercase : nil)
+                                        .textCase(.uppercase)
                                 }
                                 .foregroundStyle(tint)
                             }

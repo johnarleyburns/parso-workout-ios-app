@@ -8,22 +8,15 @@ public enum ThisWeekLegendKind: String, Equatable, Sendable {
     case cardio
 }
 
-/// How the unit word under the number is cased. SETS is fully uppercase; MIN is
-/// uppercase small caps so it reads as an abbreviation at label size.
-public enum ThisWeekUnitStyle: Equatable, Sendable {
-    case uppercase
-    case smallCaps
-}
-
 public struct ThisWeekLegendRow: Equatable, Sendable, Identifiable {
     public let kind: ThisWeekLegendKind
     /// Full display text ("48/192 sets"), retained for accessibility and tests.
     public let value: String
     /// The number alone ("48/192").
     public let amountText: String
-    /// The unit alone, lowercased ("sets" / "min").
+    /// The unit alone, lowercased ("sets" / "min"). Both SETS and MIN render
+    /// fully uppercase at the same subheadline size as the row labels.
     public let unitText: String
-    public let unitStyle: ThisWeekUnitStyle
     /// The ring's own absolute band. The value text is tinted with this role,
     /// while the label stays neutral white.
     public let tintRole: WeeklySetTintRole
@@ -46,14 +39,12 @@ public enum ThisWeekCompactPresentation {
                                   value: display.strengthRing.valueText,
                                   amountText: strength.amount,
                                   unitText: strength.unit,
-                                  unitStyle: .uppercase,
                                   tintRole: display.strengthRing.tintRole,
                                   isCardio: false),
                 ThisWeekLegendRow(kind: .cardio,
                                   value: display.cardioRing.valueText,
                                   amountText: cardio.amount,
                                   unitText: cardio.unit,
-                                  unitStyle: .smallCaps,
                                   tintRole: display.cardioRing.tintRole,
                                   isCardio: true)]
     }

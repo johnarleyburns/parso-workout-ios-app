@@ -84,7 +84,9 @@ struct InlineSetEditorView: View {
                     }
                     repsSection
                 }
-                .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 24)
+                .padding(.horizontal, 20)
+                .padding(.top, 12)
+                .padding(.bottom, CGFloat(LayoutMetrics.setEditorFooterGap))
             }
             .safeAreaInset(edge: .bottom) { footer }
             .background(Color(uiColor: .systemGroupedBackground))
@@ -314,7 +316,7 @@ struct InlineSetEditorView: View {
             }
             onSave(SetDraft(weightString: config.nonWeighted ? "0" : weightText, unit: config.unit, reps: result.reps, rpe: result.rpe.map { Int($0) }, bodyweight: config.bodyweight, performerID: performerID, repsWereEdited: draft.didEditReps))
         }) {
-            Text("Log Set").frame(maxWidth: .infinity)
+            Text("Log").frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
         .tint(CadenceTheme.accent)

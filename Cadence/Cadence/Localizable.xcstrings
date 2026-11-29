@@ -77614,59 +77614,6 @@
       },
       "comment" : "UI text shown in: Record Assessment Inputs (Cadence/Cadence/Features/Plan/RecordAssessmentView+Inputs.swift)"
     },
-    "Total Reps" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Wdh. gesamt"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Total Reps"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Reps. totales"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Total des rép."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Totaal herh."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Reps. totais"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "总次数"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "總次數"
-          }
-        }
-      },
-      "comment" : "UI text shown in: Workout Summary (Cadence/Cadence/Features/Workout/WorkoutSummaryView.swift)"
-    },
     "Total Volume" : {
       "localizations" : {
         "de" : {
@@ -81859,59 +81806,6 @@
         }
       },
       "comment" : "UI text shown in: Exercise Card (Cadence/Cadence/Features/Train/ExerciseCardView.swift)"
-    },
-    "WHY: this exercise" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "WARUM: diese Übung"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "WHY: this exercise"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "POR QUÉ: este ejercicio"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "POURQUOI : cet exercice"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "WAAROM: deze oefening"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "POR QUE: este exercício"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "原因：此动作"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "原因：此動作"
-          }
-        }
-      },
-      "comment" : "UI text shown in: Suggest Exercise (Cadence/Cadence/Features/Home/SuggestExerciseView.swift)"
     },
     "WHY: this workout" : {
       "localizations" : {
@@ -90085,6 +89979,112 @@
         }
       },
       "comment" : "UI text shown in: Workout Plan (Cadence/Cadence/Features/Home/WorkoutPlanEditor.swift)"
+    },
+    "Lifts" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lifts"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lifts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Levantamientos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Levés"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lifts"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Levantamentos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "举重动作"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "舉重動作"
+          }
+        }
+      },
+      "comment" : "UI text shown in: Progress Strength Chart (Cadence/Cadence/Features/Progress/ProgressStrengthChartView.swift)"
+    },
+    "Why this exercise?" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Why this exercise?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Warum diese Übung?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Por qué este ejercicio?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pourquoi cet exercice ?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Waarom deze oefening?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Por que este exercício?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "为什么选择这个动作？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "為什麼選擇這個動作？"
+          }
+        }
+      },
+      "comment" : "UI text shown in: Suggest Exercise (Cadence/Cadence/Features/Home/SuggestExerciseView.swift)"
     }
   },
   "version" : "1.0"

@@ -212,7 +212,7 @@ extension SessionView {
         let delta: [MuscleGroup: Double] = set.isWarmup || !set.isOwnerSet
             ? [:] : (set.exercise?.volumeCredits ?? [:]).mapValues { -$0 }
         let completedAt = set.completedAt
-        try? WorkoutRepository.deleteSet(set, in: context)
+        try? WorkoutRepository.deleteSet(set, keepExercisePlanned: true, in: context)
         postVolumeChange(date: completedAt, delta: delta)
         refreshLiveVolume()
         closeInlineEditor()

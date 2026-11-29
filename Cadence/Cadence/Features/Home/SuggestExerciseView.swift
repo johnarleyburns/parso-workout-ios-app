@@ -49,6 +49,28 @@ struct SuggestExerciseView: View {
                     Button("Close") { dismiss() }
                         .accessibilityIdentifier("suggestExercise.close")
                 }
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    if let onFindExercise {
+                        Button {
+                            dismiss()
+                            onFindExercise()
+                        } label: {
+                            Image(systemName: "magnifyingglass")
+                        }
+                        .accessibilityIdentifier("suggestExercise.findExercise")
+                        .accessibilityLabel("Find Exercise")
+                    }
+                    if let exercise = currentExercise {
+                        Button {
+                            excludedCandidateIDs.insert(exercise.candidateID)
+                            Task { await calculate() }
+                        } label: {
+                            Image(systemName: "arrow.clockwise")
+                        }
+                        .accessibilityIdentifier("suggestExercise.another")
+                        .accessibilityLabel("Suggest Another")
+                    }
+                }
             }
         }
         .task { await calculate() }
@@ -58,6 +80,11 @@ struct SuggestExerciseView: View {
                 Task { await calculate() }
             })
         }
+    }
+
+    private var currentExercise: SuggestedWorkoutExercise? {
+        if case .ready(let exercise) = state { return exercise }
+        return nil
     }
 
     private func calculate() async {
@@ -106,11 +133,9 @@ struct SuggestExerciseView: View {
                 Text("\(exercise.plannedSets) sets · \(exercise.repRange.lowerBound)–\(exercise.repRange.upperBound) reps")
                     .font(.headline)
                     .foregroundStyle(.secondary)
-                Text(selectionSummary(for: exercise))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                DisclosureGroup("WHY: this exercise") {
+                DisclosureGroup("Why this exercise?") {
                     VStack(alignment: .leading, spacing: 8) {
+                        Text(selectionSummary(for: exercise))
                         Text(singleExerciseWhy(exercise))
                         Text(singleExerciseSetRepWhy(exercise))
                     }
@@ -147,22 +172,6 @@ struct SuggestExerciseView: View {
                     .frame(maxWidth: .infinity)
                     .accessibilityIdentifier("suggestExercise.add")
                 }
-                if let onFindExercise {
-                    CadenceActionButton(title: String(localized: "Find Exercise"), systemImage: "magnifyingglass",
-                                        emphasis: .secondary) {
-                        dismiss()
-                        onFindExercise()
-                    }
-                    .frame(maxWidth: .infinity)
-                    .accessibilityIdentifier("suggestExercise.findExercise")
-                }
-                CadenceActionButton(title: String(localized: "Suggest Another"), systemImage: "arrow.clockwise",
-                                    emphasis: .secondary) {
-                    excludedCandidateIDs.insert(exercise.candidateID)
-                    Task { await calculate() }
-                }
-                .frame(maxWidth: .infinity)
-                .accessibilityIdentifier("suggestExercise.another")
                 if let info = exerciseForName(exercise.name) {
                     Button(role: .destructive) { exclusionExercise = info } label: {
                         Label("Don't suggest this exercise", systemImage: "hand.raised")

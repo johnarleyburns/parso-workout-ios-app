@@ -16,6 +16,7 @@ extension SessionView {
             if rest.isRunning {
                 RestTimerBar(model: rest,
                              onComplete: {
+                                 timers.beginWork(now: Date())
                                  Haptics.restComplete()
                                  UIAccessibility.post(notification: .announcement,
                                                       argument: String(localized: "Rest complete. Ready for the next set."))
@@ -177,7 +178,7 @@ extension SessionView {
         }
         .sheet(isPresented: $usePreviousPresented) {
             PreviousWorkoutPicker(excluding: session) { past in
-                _ = try? WorkoutRepository.copyWorkout(from: past, into: session, in: context)
+                _ = try? WorkoutRepository.copyExercisePlan(from: past, into: session, in: context)
                 recordActivity()
             }
         }
@@ -204,6 +205,16 @@ extension SessionView {
         .task { _ = try? WorkoutRepository.me(in: context) }
         .onAppear(perform: startWatchIfNeeded)
         .onAppear { timers.startRestIfNeeded(now: Date()) }
+        .onChange(of: rest.isRunning) { _, running in
+            // The visible rest minibar and the top-level Work/Rest interval are
+            // one timeline: starting Rest switches the header to Rest, and rest
+            // completion (or Skip) automatically returns it to Work.
+            if running {
+                timers.beginRest(now: Date())
+            } else if timers.mode == .rest {
+                timers.beginWork(now: Date())
+            }
+        }
         .onReceive(NotificationCenter.default.publisher(for: .cadenceLiveActivityActionRequested), perform: handleLiveActivityRequest)
         .onDisappear(perform: handleSessionDisappear)
         // Keep the Date publisher closure explicit. Passing the method as a

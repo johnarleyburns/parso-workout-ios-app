@@ -44,19 +44,6 @@ extension WorkoutPlanEditor {
         .accessibilityIdentifier("editor.planHeader")
     }
 
-    var emptyPlanCard: some View {
-        Button {
-            suggestExercise()
-        } label: {
-            Label("Add Exercise", systemImage: "plus")
-                .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.bordered)
-        .tint(CadenceTheme.accent)
-        .workoutPlanCard()
-        .accessibilityIdentifier("editor.emptyPlanAddExercise")
-    }
-
     /// The most recent prior session's working sets for this movement, in the
     /// same language as the live set editor. Nil until history is available or
     /// when the movement has never been trained.

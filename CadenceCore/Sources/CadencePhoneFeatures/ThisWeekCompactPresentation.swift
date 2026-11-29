@@ -8,9 +8,22 @@ public enum ThisWeekLegendKind: String, Equatable, Sendable {
     case cardio
 }
 
+/// How the unit word under the number is cased. SETS is fully uppercase; MIN is
+/// uppercase small caps so it reads as an abbreviation at label size.
+public enum ThisWeekUnitStyle: Equatable, Sendable {
+    case uppercase
+    case smallCaps
+}
+
 public struct ThisWeekLegendRow: Equatable, Sendable, Identifiable {
     public let kind: ThisWeekLegendKind
+    /// Full display text ("48/192 sets"), retained for accessibility and tests.
     public let value: String
+    /// The number alone ("48/192").
+    public let amountText: String
+    /// The unit alone, lowercased ("sets" / "min").
+    public let unitText: String
+    public let unitStyle: ThisWeekUnitStyle
     /// The ring's own absolute band. The value text is tinted with this role,
     /// while the label stays neutral white.
     public let tintRole: WeeklySetTintRole
@@ -27,13 +40,31 @@ public enum ThisWeekCompactPresentation {
     public static let ringDiameter: Double = 96
 
     public static func rows(from display: WeeklyIntentDisplay) -> [ThisWeekLegendRow] {
-        [ThisWeekLegendRow(kind: .strength,
-                           value: display.strengthRing.valueText,
-                           tintRole: display.strengthRing.tintRole,
-                           isCardio: false),
-         ThisWeekLegendRow(kind: .cardio,
-                           value: display.cardioRing.valueText,
-                           tintRole: display.cardioRing.tintRole,
-                           isCardio: true)]
+        let strength = split(display.strengthRing.valueText)
+        let cardio = split(display.cardioRing.valueText)
+        return [ThisWeekLegendRow(kind: .strength,
+                                  value: display.strengthRing.valueText,
+                                  amountText: strength.amount,
+                                  unitText: strength.unit,
+                                  unitStyle: .uppercase,
+                                  tintRole: display.strengthRing.tintRole,
+                                  isCardio: false),
+                ThisWeekLegendRow(kind: .cardio,
+                                  value: display.cardioRing.valueText,
+                                  amountText: cardio.amount,
+                                  unitText: cardio.unit,
+                                  unitStyle: .smallCaps,
+                                  tintRole: display.cardioRing.tintRole,
+                                  isCardio: true)]
+    }
+
+    /// The ring text is "<number> <unit>" ("48/192 sets"). Split once at the
+    /// final space so the view can size and case the unit independently.
+    private static func split(_ valueText: String) -> (amount: String, unit: String) {
+        guard let space = valueText.lastIndex(of: " ") else {
+            return (valueText, "")
+        }
+        return (String(valueText[..<space]),
+                String(valueText[valueText.index(after: space)...]))
     }
 }

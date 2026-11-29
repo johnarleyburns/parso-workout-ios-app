@@ -32,9 +32,9 @@ struct HomeCompactLayoutGuardTests {
         #expect(controls.contains("home.start.more"))
     }
 
-    @Test func sectionCardPaddingIsHalfThePageMargin() {
-        #expect(LayoutMetrics.sectionCardPadding == LayoutMetrics.pagePadding / 2)
-        #expect(LayoutMetrics.sectionCardPadding == 8)
+    @Test func sectionCardPaddingIsDoubleThePreviousInset() {
+        #expect(LayoutMetrics.sectionCardPadding == LayoutMetrics.pagePadding)
+        #expect(LayoutMetrics.sectionCardPadding == 16)
     }
 
     /// The title sits at the card's top-left; the two halves are equal-width;
@@ -47,6 +47,10 @@ struct HomeCompactLayoutGuardTests {
         #expect(content.contains("frame(maxWidth: .infinity, alignment: .leading)"))
         #expect(content.contains("WeeklyActivityTint.color"))
         #expect(content.contains("row.tintRole"))
+        #expect(content.contains("row.amountText"))
+        #expect(content.contains("row.unitText"))
+        #expect(content.contains("row.unitStyle"))
+        #expect(content.contains("smallCaps"))
         #expect(content.contains(".padding(.bottom, 8)"))
         #expect(!content.contains("thisWeekTitleLeading"))
         #expect(!content.contains("Spacer(minLength: 0)"))
@@ -54,6 +58,10 @@ struct HomeCompactLayoutGuardTests {
         let home = try source("Cadence/Cadence/Features/Home/HomeView.swift")
         #expect(!home.contains("thisWeekTitleLeading"),
                 "The rejected midpoint offset state must not come back")
+    }
+
+    @Test func setEditorFooterGapIsTheSectionRhythm() {
+        #expect(LayoutMetrics.setEditorFooterGap == 8)
     }
 
     /// Start a Workout must use exactly the same section card inset as This

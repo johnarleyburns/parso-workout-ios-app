@@ -22,6 +22,7 @@ extension HomeView {
                     .frame(maxWidth: .infinity, alignment: .center)
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(ThisWeekCompactPresentation.rows(from: display)) { row in
+                        let tint = WeeklyActivityTint.color(row.tintRole, cardio: row.isCardio)
                         Button {
                             weekSurface?.open(row.kind == .strength ? .strength : .cardio)
                         } label: {
@@ -31,10 +32,17 @@ extension HomeView {
                                      : String(localized: "Cardio"))
                                     .font(.subheadline.weight(.semibold))
                                     .foregroundStyle(.primary)
-                                Text(row.value)
-                                    .font(.title3.weight(.bold).monospacedDigit())
-                                    .foregroundStyle(WeeklyActivityTint.color(row.tintRole,
-                                                                              cardio: row.isCardio))
+                                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                                    Text(row.amountText)
+                                        .font(.title3.weight(.bold).monospacedDigit())
+                                    Text(row.unitText)
+                                        .font(row.unitStyle == .smallCaps
+                                              ? .subheadline.smallCaps()
+                                              : .subheadline)
+                                        .fontWeight(.semibold)
+                                        .textCase(row.unitStyle == .uppercase ? .uppercase : nil)
+                                }
+                                .foregroundStyle(tint)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(Rectangle())

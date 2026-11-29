@@ -7,7 +7,7 @@ import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 /// The always-on post-workout summary (field-testing Round 4 A3). Renders a pure
-/// `WorkoutSummaryData` — strength rolls up exercises + total volume; cardio shows
+/// `WorkoutSummaryData` — strength rolls up exercises + set count; cardio shows
 /// distance/pace/calories/HR plus an HR chart and route map when present. Every
 /// in-workout screen shows this after a confirmed End. Formatting lives here
 /// (`Format.*`, `CardioMath.formatPace`); the value type stays formatting-free.
@@ -36,8 +36,10 @@ struct WorkoutSummaryView: View {
     @State private var healthSaved = false
     /// Which exercises are showing their read-only set detail. Per-exercise, so
     /// several can be open at once (field test 2026-08-18 #1).
-    @State private var expandedExerciseIDs: Set<String> = []
+    @State var expandedExerciseIDs: Set<String> = []
     @State private var summaryVolumeExpanded = false
+    @State private var intensityExpanded = false
+    @State var exercisesExpanded = false
 
     var body: some View {
         if onDone != nil {
@@ -64,7 +66,18 @@ struct WorkoutSummaryView: View {
                 }
                 if data.kind == .strength, !data.hr.isEmpty { hrChart }
                 if let intensity = data.cardioIntensity {
-                    cardioIntensitySection(intensity)
+                    if data.kind == .strength {
+                        DisclosureGroup(isExpanded: $intensityExpanded) {
+                            cardioIntensitySection(intensity, showsHeader: false)
+                                .padding(.top, 8)
+                        } label: {
+                            Text("Intensity").font(.headline)
+                        }
+                        .tint(CadenceTheme.link)
+                        .accessibilityIdentifier("summary.intensity")
+                    } else {
+                        cardioIntensitySection(intensity)
+                    }
                 }
                 if let coverage = data.hrCoveragePresentation { hrCoverageRow(coverage) }
                 if data.kind == .strength, let repairSession { HeartRateRepairSection(session: repairSession) }
@@ -184,14 +197,9 @@ struct WorkoutSummaryView: View {
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
             metric(String(localized: "Duration"), Format.duration(data.durationSec), id: "summary.duration")
             if data.kind == .strength {
-                if let vol = data.totalVolumeKg {
-                    metric(String(localized: "Total Volume"), Format.weight(vol, unit: settings.unit, decimals: 0),
-                           id: "summary.metric.volume")
-                }
+                // The volume and rep totals were removed from the summary;
+                // Sets now occupies that first metric slot.
                 metric(String(localized: "Sets"), Format.integer(data.setCount), id: "summary.metric.sets")
-                // Total reps across all exercises (round4b feedback #8) — useful
-                // for volume/work even on bodyweight days.
-                metric(String(localized: "Total Reps"), Format.integer(data.totalReps), id: "summary.metric.reps")
             } else {
                 // Swimming (round4b feedback #3): laps, not distance/pace.
                 if let laps = data.laps {
@@ -230,9 +238,12 @@ struct WorkoutSummaryView: View {
         }
     }
 
-    private func cardioIntensitySection(_ summary: CardioMinuteSummary) -> some View {
+    private func cardioIntensitySection(_ summary: CardioMinuteSummary,
+                                        showsHeader: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Intensity").font(.headline)
+            if showsHeader {
+                Text("Intensity").font(.headline)
+            }
             summaryRow(String(localized: "Actual exercise"), "\(wholeMinutes(summary.actualDuration)) min")
             summaryRow(String(localized: "Below moderate"), "\(wholeMinutes(summary.belowModerateDuration)) min · 0 credited")
             summaryRow(String(localized: "Moderate"), "\(wholeMinutes(summary.moderateDuration)) min · \(wholeMinutes(summary.moderateDuration)) credited")
@@ -341,36 +352,6 @@ struct WorkoutSummaryView: View {
         .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
     }
 
-    // MARK: Strength exercises
-
-    /// Every exercise expands **in place** to a read-only, per-performer set list
-    /// (field test 2026-08-18 #1, decisions **D6**/**D7**): the old bottom
-    /// `Partners` roll-up is gone because those numbers now live in these rows,
-    /// and tapping never pushes the editor — `Edit` in the toolbar does.
-    private var strengthSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Exercises").font(.headline)
-            ForEach(data.exercises, id: \.name) { ex in
-                let key = ex.sourceExerciseID?.uuidString ?? ex.name
-                WorkoutSummaryExerciseRow(
-                    line: ex,
-                    unit: settings.unit,
-                    isExpanded: expandedExerciseIDs.contains(key),
-                    idPrefix: "summary.exercise",
-                    onToggle: {
-                        withAnimation {
-                            if expandedExerciseIDs.contains(key) {
-                                expandedExerciseIDs.remove(key)
-                            } else {
-                                expandedExerciseIDs.insert(key)
-                            }
-                        }
-                    })
-            }
-            Text("Tap an exercise to see every set. Use Edit to change them.")
-                .font(.caption).foregroundStyle(.secondary)
-        }
-    }
 }
 
 /// A small "Logged" chip distinguishing a manually-logged workout from a

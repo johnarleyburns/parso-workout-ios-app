@@ -194,7 +194,7 @@ struct GuidedPhaseOverlay: View {
             countdown = PhaseCountdownClock(total: TimeInterval(total))
             now = Date()
             finished = false
-            WorkoutCues.startBeepSequence(enabled: soundsEnabled)
+            WorkoutCues.singleStart(enabled: soundsEnabled)
         }
         // A view-owned sleep loop refreshes four times a second so the visible
         // second changes every second even if a shared Timer publisher is

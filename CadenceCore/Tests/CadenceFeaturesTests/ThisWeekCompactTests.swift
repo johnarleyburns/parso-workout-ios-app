@@ -28,6 +28,16 @@ struct ThisWeekCompactTests {
         #expect(rows.map(\.isCardio) == [false, true])
     }
 
+    /// Field test: SETS reads as uppercase, MIN uses uppercase small caps, and
+    /// both units use the same subheadline size as the Strength/Cardio labels.
+    @Test func unitsSplitFromTheNumberAndCarryTheirOwnVictoryStyle() {
+        let rows = ThisWeekCompactPresentation.rows(from: display(strength: "48/192 sets", cardio: "165/300 min"))
+        #expect(rows.map(\.amountText) == ["48/192", "165/300"])
+        #expect(rows.map(\.unitText) == ["sets", "min"])
+        #expect(rows.map(\.unitStyle) == [.uppercase, .smallCaps])
+        #expect(rows.map(\.value) == ["48/192 sets", "165/300 min"])
+    }
+
     @Test func ringsAreSmallerThanThePreviousFullSizeCard() {
         #expect(ThisWeekCompactPresentation.ringDiameter <= 120)
         #expect(ThisWeekCompactPresentation.ringDiameter < 148)

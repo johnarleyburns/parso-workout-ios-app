@@ -125,6 +125,38 @@ struct WorkoutRepositoryTests {
         #expect(session.orderedSets.count == 0)
     }
 
+    /// Field test: deleting the last entered set must leave the exercise in the
+    /// workout as an empty planned row, not silently remove it.
+    @Test func deletingTheLastSetCanKeepTheExercisePlanned() throws {
+        let ctx = try makeContext()
+        let session = try WorkoutRepository.createSession(in: ctx)
+        let ex = try WorkoutRepository.findOrCreateExercise(named: "Row", in: ctx)
+        let set = try WorkoutRepository.addSet(to: session, exercise: ex, weightKg: 60, reps: 8, in: ctx)
+
+        try WorkoutRepository.deleteSet(set, keepExercisePlanned: true, in: ctx)
+
+        #expect(session.orderedSets.isEmpty)
+        #expect(session.plannedExerciseNames == ["Row"])
+    }
+
+    /// "Use Previous Workout" inside an active session loads the exercise plan,
+    /// never the completed sets. Last-time history remains available elsewhere.
+    @Test func copyExercisePlanLeavesEverySetEmpty() throws {
+        let ctx = try makeContext()
+        let past = try WorkoutRepository.createSession(title: "Push Day", in: ctx)
+        let bench = try WorkoutRepository.findOrCreateExercise(named: "Bench Press", in: ctx)
+        let row = try WorkoutRepository.findOrCreateExercise(named: "Row", in: ctx)
+        _ = try WorkoutRepository.addSet(to: past, exercise: bench, weightKg: 100, reps: 5, in: ctx)
+        _ = try WorkoutRepository.addSet(to: past, exercise: row, weightKg: 60, reps: 8, in: ctx)
+
+        let fresh = try WorkoutRepository.createSession(in: ctx)
+        let copied = try WorkoutRepository.copyExercisePlan(from: past, into: fresh, in: ctx)
+
+        #expect(copied == 2)
+        #expect(fresh.orderedSets.isEmpty)
+        #expect(fresh.plannedExerciseNames == ["Bench Press", "Row"])
+    }
+
     @Test func templatesAndStartSession() throws {
         let ctx = try makeContext()
         let t = try WorkoutRepository.createTemplate(name: "Push Day",

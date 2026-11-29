@@ -30,6 +30,7 @@ struct ExerciseCardView: View {
     let onAddSet: () -> Void
     let onChangeExercise: () -> Void
     let onRemoveExercise: () -> Void
+    let onInfo: () -> Void
     let exercise: Exercise?
     let onSaveSet: (SetDraft) -> Void
     let onDeleteEditingSet: () -> Void
@@ -37,7 +38,6 @@ struct ExerciseCardView: View {
     let onCancelInline: () -> Void
     let onActivity: () -> Void
 
-    @State private var isEditing = false
     @State private var setToDelete: SessionRenderModel.SetDisplay?
 
     var body: some View {
@@ -58,12 +58,16 @@ struct ExerciseCardView: View {
                     Divider()
                 }
 
-                if !isEditing { actionButtons }
+                actionButtons
             }
         }
         .padding(CGFloat(LayoutMetrics.cardPadding - 4))
         .frame(maxWidth: .infinity, alignment: .leading)
         .cadenceCard(isCurrent ? .hero : .standard)
+        .swipeToDelete(enabled: !isExpanded,
+                       accessibilityLabel: String(localized: "Remove exercise")) {
+            onRemoveExercise()
+        }
         .confirmationDialog("Delete this set?", isPresented: Binding(
             get: { setToDelete != nil },
             set: { if !$0 { setToDelete = nil } }
@@ -99,17 +103,13 @@ struct ExerciseCardView: View {
             .accessibilityLabel("\(context.name), \(compactSummary), \(isExpanded ? "expanded" : "collapsed")")
             .accessibilityAddTraits(.isButton)
             Spacer()
-            if isExpanded, let exercise {
-                NavigationLink {
-                    ExerciseDetailView(exercise: exercise)
-                } label: {
-                    Image(systemName: "info.circle").font(.headline)
-                        .foregroundStyle(.secondary).frame(width: 44, height: 44)
-                }
-                .accessibilityIdentifier("exercise.info.\(context.name)")
-                .accessibilityLabel("\(context.name) details")
-            }
             if isExpanded { Menu {
+                if exercise != nil {
+                    Button { onInfo() } label: {
+                        Label("Exercise details", systemImage: "info.circle")
+                    }
+                    .accessibilityIdentifier("exercise.info.\(context.name)")
+                }
                 Button { onChangeExercise() } label: {
                     Label("Change exercise", systemImage: "arrow.triangle.2.circlepath")
                 }
@@ -123,19 +123,6 @@ struct ExerciseCardView: View {
             }
             .accessibilityIdentifier("exercise.menu.\(context.name)")
             .accessibilityLabel("Exercise options")
-            }
-            if isExpanded, !isInlineActive {
-                Button {
-                    withAnimation { isEditing.toggle() }
-                } label: {
-                    Text(isEditing ? "Done" : "Edit")
-                        .font(.subheadline.weight(.semibold))
-                        .frame(minWidth: 32)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.borderless)
-                .accessibilityIdentifier("exercise.edit.\(context.name)")
-                .accessibilityLabel(isEditing ? "Done editing \(context.name)" : "Edit \(context.name) sets")
             }
         }
     }
@@ -192,16 +179,12 @@ struct ExerciseCardView: View {
                 .frame(width: SetCol.reps, alignment: .center)
             Text("RPE")
                 .frame(width: SetCol.rpe, alignment: .center)
-            if isEditing {
-                Color.clear.frame(width: SetCol.check)
-            } else {
-                Button { onAddSet() } label: {
-                    Image(systemName: "plus").font(.caption.weight(.bold))
-                        .frame(width: SetCol.check, height: 24).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain).foregroundStyle(.tint)
-                .accessibilityIdentifier("set.add.\(context.name)")
+            Button { onAddSet() } label: {
+                Image(systemName: "plus").font(.caption.weight(.bold))
+                    .frame(width: SetCol.check, height: 24).contentShape(Rectangle())
             }
+            .buttonStyle(.plain).foregroundStyle(.tint)
+            .accessibilityIdentifier("set.add.\(context.name)")
         }
         .font(.caption2).textCase(.uppercase).foregroundStyle(.tertiary)
         .lineLimit(1)
@@ -213,20 +196,7 @@ struct ExerciseCardView: View {
         let number = setNumber(set)
         let descriptor = SetRowAccessibility.completed(exercise: context.name, setNumber: number, weight: set.usesBodyweight && set.weight <= 0 ? "bodyweight" : "\(Format.weightValue(set.weight, unit: unit)) \(unit.abbreviation)", reps: set.reps, rpe: set.rpe.map { Int($0.rounded()) }, performer: set.performedBy?.name, isWarmup: set.isWarmup)
         HStack(spacing: SetCol.gap) {
-            if isEditing {
-                Button {
-                    setToDelete = set
-                } label: {
-                    Image(systemName: "minus.circle.fill")
-                        .font(.title3)
-                        .foregroundStyle(.red)
-                        .frame(width: 26, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.borderless)
-                .accessibilityIdentifier("set.delete.\(context.name).\(number)")
-                .accessibilityLabel(set.isWarmup ? "Delete warm-up set" : "Delete set \(number)")
-            } else if hasPartners {
+            if hasPartners {
                 performerChipView(set.performedBy)
             } else {
                 setIndexBadge(number, isWarmup: set.isWarmup)
@@ -270,6 +240,11 @@ struct ExerciseCardView: View {
         }
         .frame(minHeight: 44)
         .contentShape(Rectangle())
+        .swipeToDelete(accessibilityLabel: set.isWarmup
+                       ? String(localized: "Delete warm-up set")
+                       : String(localized: "Delete set \(number)")) {
+            setToDelete = set
+        }
         .contextMenu { setRowMenu(set) }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("set.row.\(context.name).\(number)").accessibilityLabel(descriptor.label).accessibilityHint(descriptor.hint).accessibilityRotorEntry(id: set.setID, in: rotorNamespace)
@@ -285,6 +260,7 @@ struct ExerciseCardView: View {
                 .font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
                 .padding(.horizontal, 3).padding(.vertical, 1)
                 .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: 3))
+                .frame(width: SetCol.rpe)
                 .accessibilityIdentifier("set.rpe.\(context.name).\(setNumber(set))")
                 .accessibilityLabel("RPE \(Int(rpe.rounded()))")
         } else {

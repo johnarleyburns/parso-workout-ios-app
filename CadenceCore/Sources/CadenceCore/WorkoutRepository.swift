@@ -835,6 +835,27 @@ extension WorkoutRepository {
         return session
     }
 
+    /// Loads a past workout's movement plan into an active session without any
+    /// completed sets. "Use Previous Workout" must leave every exercise empty so
+    /// the user logs today's work, with last-time history available as a hint.
+    /// Returns the number of distinct exercises copied.
+    @discardableResult
+    public static func copyExercisePlan(from past: WorkoutSession,
+                                        into session: WorkoutSession,
+                                        in context: ModelContext) throws -> Int {
+        var seen = Set<String>()
+        let names = past.exercisesInOrder.map(\.name).filter {
+            seen.insert($0.lowercased()).inserted
+        }
+        session.plannedExerciseNames = names
+        if session.title.isEmpty || session.title == "Workout" {
+            session.title = past.title
+        }
+        session.updatedAt = Date()
+        try context.save()
+        return names.count
+    }
+
     /// Copies a full past workout — its owner exercises AND sets (weight/reps/
     /// RPE/warmup) — into `session`, stamped now, as a ready-to-adjust starting
     /// point ("use previous workout"). Returns the number of sets copied.
@@ -948,9 +969,22 @@ extension WorkoutRepository {
         return moved.count
     }
 
-    public static func deleteSet(_ set: SetEntry, in context: ModelContext) throws {
-        set.session?.updatedAt = Date()
+    public static func deleteSet(_ set: SetEntry, keepExercisePlanned: Bool = false,
+                                 in context: ModelContext) throws {
+        let session = set.session
+        let exerciseName = set.exercise?.name
+        let exerciseID = set.exercise?.id
+        let remainingForExercise = session?.orderedSets.filter {
+            $0.id != set.id && $0.exercise?.id == exerciseID
+        }.count ?? 1
+        session?.updatedAt = Date()
         context.delete(set)
+        if keepExercisePlanned, remainingForExercise == 0, let session, let exerciseName,
+           !session.plannedExerciseNames.contains(where: {
+               $0.compare(exerciseName, options: .caseInsensitive) == .orderedSame
+           }) {
+            session.plannedExerciseNames.append(exerciseName)
+        }
         try context.save()
     }
 

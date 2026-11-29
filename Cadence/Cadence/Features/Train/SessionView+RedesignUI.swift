@@ -194,6 +194,9 @@ extension SessionView {
             onRemoveExercise: {
                 if let ex = exerciseForID(ctx.exerciseID) { exerciseToRemove = ex }
             },
+            onInfo: {
+                if let ex = exerciseForID(ctx.exerciseID) { detailExercise = ex }
+            },
             exercise: exerciseForID(ctx.exerciseID),
             onSaveSet: { draft in
                 guard let ex = exerciseForID(ctx.exerciseID) else { return }
@@ -202,7 +205,7 @@ extension SessionView {
             onDeleteEditingSet: { deleteInlineSet() },
             onDeleteSet: { set in
                 guard let entry = session.orderedSets.first(where: { $0.id == set.setID }) else { return }
-                try? WorkoutRepository.deleteSet(entry, in: context)
+                try? WorkoutRepository.deleteSet(entry, keepExercisePlanned: true, in: context)
                 recordActivity()
             },
             onCancelInline: { closeInlineEditor() },

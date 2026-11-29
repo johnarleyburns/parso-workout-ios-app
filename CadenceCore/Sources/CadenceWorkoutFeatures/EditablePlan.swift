@@ -50,6 +50,18 @@ public struct EditablePlan: Hashable, Identifiable, Sendable {
         EditablePlan(warmupMinutes: warmup, cooldownMinutes: cooldown, exercises: [])
     }
 
+    /// True when this draft came from the suggestion engine and should show the
+    /// "Workout generated for you" header instead of "Your workout".
+    public var isGenerated: Bool {
+        recommendationRationale != nil || suggestedWorkoutStyle != nil
+    }
+
+    /// Reset only clears the exercise list. The generated title, warm-up and
+    /// rationale remain, so "why?" still explains where the plan started.
+    public mutating func removeAllExercises() {
+        exercises.removeAll()
+    }
+
     /// Converts a reusable SwiftData template into the same editable draft
     /// used by personalized and custom workouts. Keeping this conversion here
     /// makes template reuse follow one start boundary and preserves the

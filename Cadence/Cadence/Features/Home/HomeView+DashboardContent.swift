@@ -12,12 +12,13 @@ extension HomeView {
             Text("This Week").font(.headline)
                 .padding(.bottom, 8)
             let display = WeeklyIntentPresenter.make(strength: dashboard.strength, cardio: dashboard.cardio)
-            HStack(alignment: .center, spacing: 16) {
+            HStack(alignment: .center, spacing: 0) {
                 WeeklyIntentRingsCard(display: display,
                                       tabSelection: rootTabSelection,
                                       compact: true)
                     .frame(width: CGFloat(ThisWeekCompactPresentation.ringDiameter),
                            height: CGFloat(ThisWeekCompactPresentation.ringDiameter))
+                    .frame(maxWidth: .infinity, alignment: .center)
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(ThisWeekCompactPresentation.rows(from: display)) { row in
                         Button {
@@ -28,9 +29,11 @@ extension HomeView {
                                      ? String(localized: "Strength")
                                      : String(localized: "Cardio"))
                                     .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(.primary)
                                 Text(row.value)
-                                    .font(.headline.monospacedDigit())
+                                    .font(.title3.weight(.bold).monospacedDigit())
+                                    .foregroundStyle(WeeklyActivityTint.color(row.tintRole,
+                                                                              cardio: row.isCardio))
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(Rectangle())
@@ -40,11 +43,11 @@ extension HomeView {
                         .accessibilityIdentifier(row.accessibilityIdentifier)
                     }
                 }
-                Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cadenceCard()
+        .cadenceCard(inset: CGFloat(LayoutMetrics.sectionCardPadding))
         if resumeSession != nil {
             todayHeroCard
         }

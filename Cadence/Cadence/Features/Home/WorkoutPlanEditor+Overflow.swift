@@ -71,7 +71,7 @@ extension WorkoutPlanEditor {
         NavigationStack {
             ScrollView {
                 if let rationale = plan.recommendationRationale {
-                    RecommendationRationaleDisclosure(rationale: rationale)
+                    RecommendationRationaleContent(rationale: rationale)
                         .workoutPlanCard()
                         .padding(CGFloat(LayoutMetrics.pagePadding))
                 }

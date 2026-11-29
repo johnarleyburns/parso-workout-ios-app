@@ -33,6 +33,7 @@ struct HomeWorkoutStartControls: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Start a Workout")
                 .font(.headline)
+                .padding(.bottom, 8)
             VStack(spacing: 0) {
                 ForEach(Array(rows.enumerated()), id: \.element.id) { index, item in
                     if index > 0 { Divider().padding(.leading, 52) }
@@ -45,9 +46,8 @@ struct HomeWorkoutStartControls: View {
                 }
             }
         }
-        .padding(CGFloat(LayoutMetrics.cardPadding))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cadenceCard()
+        .cadenceCard(inset: CGFloat(LayoutMetrics.sectionCardPadding))
         .sheet(isPresented: $showingAllCardio) {
             NavigationStack {
                 List(HomeStartList.moreChoices(), id: \.id) { option in

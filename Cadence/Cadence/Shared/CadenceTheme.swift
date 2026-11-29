@@ -36,6 +36,15 @@ enum CadenceTheme {
     }
 }
 
+/// SwiftUI bridge for the shared weekly RGB palette, so This Week's value text
+/// and its ring are guaranteed to use the exact same tint.
+enum WeeklyActivityTint {
+    static func color(_ role: WeeklySetTintRole, cardio: Bool) -> Color {
+        let rgb = WeeklyActivityPalette.color(role, cardio: cardio)
+        return Color(red: rgb.red, green: rgb.green, blue: rgb.blue)
+    }
+}
+
 enum CadenceCardRole {
     case standard
     case hero
@@ -43,11 +52,12 @@ enum CadenceCardRole {
 
 extension View {
     /// Native, quiet grouping for the redesigned app. Standard cards have no
-    /// border or shadow; the hero role is reserved for the next action.
-    func cadenceCard(_ role: CadenceCardRole = .standard) -> some View {
+    /// border or shadow; the hero role is reserved for the next action. The
+    /// inset defaults to 12; Today's section cards pass half the page margin.
+    func cadenceCard(_ role: CadenceCardRole = .standard, inset: CGFloat = 12) -> some View {
         let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         return self
-            .padding(12)
+            .padding(inset)
             .background(role == .hero ? CadenceTheme.heroFill : CadenceTheme.cardBackground,
                         in: shape)
             .overlay {

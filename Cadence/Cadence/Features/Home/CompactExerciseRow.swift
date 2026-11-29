@@ -12,12 +12,15 @@ struct CompactExerciseRow: View {
     let onExclude: (() -> Void)?
     let onInfo: (() -> Void)?
     let onRemove: (() -> Void)?
+    let lastTimeText: String?
+    @State private var expanded = false
 
     init(exercise: EditableExercise, unit: MeasurementUnitPreference,
          exerciseInfo: Exercise? = nil, onSwap: (() -> Void)? = nil,
          onExclude: (() -> Void)? = nil,
          onInfo: (() -> Void)? = nil,
-         onRemove: (() -> Void)? = nil) {
+         onRemove: (() -> Void)? = nil,
+         lastTimeText: String? = nil) {
         self.exercise = exercise
         self.unit = unit
         self.exerciseInfo = exerciseInfo
@@ -25,13 +28,21 @@ struct CompactExerciseRow: View {
         self.onExclude = onExclude
         self.onInfo = onInfo
         self.onRemove = onRemove
+        self.lastTimeText = lastTimeText
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.cardHeadingSpacing)) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(exercise.name.localizedExerciseName).font(.headline)
-                Spacer(minLength: 4)
+            HStack(alignment: .center, spacing: 8) {
+                Button(action: toggleExpanded) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(exercise.name.localizedExerciseName).font(.headline)
+                        Spacer(minLength: 4)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+
                 if onSwap != nil || onInfo != nil || onRemove != nil
                     || (onExclude != nil && exerciseInfo != nil) {
                     Menu {
@@ -70,24 +81,48 @@ struct CompactExerciseRow: View {
                     .accessibilityIdentifier("editor.exerciseMenu.\(exercise.name)")
                     .accessibilityLabel("Exercise options")
                 }
+
+                Button(action: toggleExpanded) {
+                    Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(minWidth: 28, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
-            if performerPlans.isEmpty {
-                Text(ownerLine)
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-            } else {
+            if expanded {
                 VStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.cardRowSpacing)) {
-                    ForEach(performerPlans) { plan in
-                        performerRow(plan)
+                    if performerPlans.isEmpty {
+                        Text(ownerLine)
+                            .font(.subheadline.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
+                    } else {
+                        ForEach(performerPlans) { plan in
+                            performerRow(plan)
+                        }
+                    }
+                    if let lastTimeText {
+                        Text("Last time: \(lastTimeText)")
+                            .font(.subheadline.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                            .lineLimit(3)
+                            .accessibilityIdentifier("editor.exerciseLastTime.\(exercise.name)")
                     }
                 }
+                .transition(.opacity)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("editor.compactExercise.\(exercise.name)")
         .accessibilityValue(accessibilityValue)
+    }
+
+    private func toggleExpanded() {
+        withAnimation(.snappy(duration: 0.2)) { expanded.toggle() }
+        Haptics.selection()
     }
 
     /// One line per performer, `Me` first (field test 2026-08-18 #4). A solo plan

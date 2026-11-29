@@ -65,8 +65,7 @@ struct WeeklyIntentRingsCard: View {
     }
 
     private func activityColor(_ role: WeeklySetTintRole, cardio: Bool) -> Color {
-        let rgb = WeeklyActivityPalette.color(role, cardio: cardio)
-        return Color(red: rgb.red, green: rgb.green, blue: rgb.blue)
+        WeeklyActivityTint.color(role, cardio: cardio)
     }
 
     private func legend(_ ring: WeeklyIntentRingDisplay, title: String, identifierPrefix: String, cardio: Bool,

@@ -30,6 +30,10 @@ public enum LayoutMetrics {
     public static let sectionSpacing: Double = 20
     /// Outer page padding.
     public static let pagePadding: Double = 16
+    /// Inner horizontal/vertical padding for the Today section cards (This Week,
+    /// Start a Workout). Deliberately half the outer page margin so the section
+    /// content reads as one wider band instead of two differently padded cards.
+    public static let sectionCardPadding: Double = pagePadding / 2
     /// Gap between rows inside a card.
     public static let cardRowSpacing: Double = 12
     /// Gap between a card's heading and its first row.

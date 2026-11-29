@@ -54,7 +54,7 @@ struct PhoneSetEntryAndDraftStartTests {
     /// context (planned-only movements).
     @Test func setEditorUsesTheRenderCacheBeforeScanningHistoryAgain() throws {
         let defaults = try source("Cadence/Cadence/Features/Train/SessionView+SetDefaults.swift")
-        #expect(defaults.contains("pc?.lastTimeSets"))
+        #expect(defaults.contains("pc?.priorSamples"))
         #expect(defaults.components(separatedBy: "WorkoutRepository.lastTimeSets").count - 1 <= 1)
         #expect(defaults.components(separatedBy: "WorkoutRepository.lastWorkingSet").count - 1 <= 1)
     }

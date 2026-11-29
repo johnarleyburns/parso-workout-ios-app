@@ -200,7 +200,7 @@ struct WatchIntervalView: View {
                 ) { EmptyView() }
             }
 
-            Button("Save workout") {
+            Button("Done") {
                 if let s = watchManager.savedSummary {
                     watchManager.enqueueCardioCompletion(type: intervalCardioType, summary: s)
                 }
@@ -209,16 +209,7 @@ struct WatchIntervalView: View {
             }
             .buttonStyle(.borderedProminent)
             .tint(.green)
-            .accessibilityLabel("Save workout")
-
-            Button(role: .destructive) {
-                watchManager.finishCardioSession(save: false)
-                onDone()
-            } label: {
-                Label("Discard", systemImage: "trash")
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Discard workout")
+            .accessibilityIdentifier("watchSummary.done")
           }
           .padding(.vertical, 8)
         }

@@ -133,6 +133,8 @@ extension SessionView {
             unit: settings.unit,
             prRule: settings.prRule,
             prescriptionText: exercise.map { prescription(for: $0.name) } ?? nil,
+            plannedSetsText: SessionViewModel.plannedSetsLine(
+                session: session, exerciseName: ctx.name, unit: settings.unit),
             isExpanded: expandedExerciseID == ctx.exerciseID,
             isCurrent: inlineExerciseID == ctx.exerciseID ||
                 (inlineExerciseID == nil &&

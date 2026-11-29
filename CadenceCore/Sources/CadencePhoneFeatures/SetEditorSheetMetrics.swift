@@ -7,7 +7,9 @@ import Foundation
 public enum SetEditorSheetMetrics {
     public static let minimumHeight: Double = 420
     public static let maximumHeight: Double = 600
-    public static let viewportFraction: Double = 0.62
+    /// Slightly taller than the first pass so the bodyweight caption row still
+    /// fits above the Log button without returning to near-full-height.
+    public static let viewportFraction: Double = 0.64
 
     public static func preferredHeight(maxDetent: Double) -> Double {
         guard maxDetent.isFinite, maxDetent > 0 else { return minimumHeight }

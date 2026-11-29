@@ -12979,59 +12979,6 @@
       },
       "comment" : "UI text shown in: Session Info Sheets (Cadence/Cadence/Features/Train/SessionInfoSheets.swift)"
     },
-    "Bodyweight movement · enter added load only" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Körpergewichtsübung · nur Zusatzlast eingeben"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Bodyweight movement · enter added load only"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Movimiento de peso corporal · introduce solo la carga añadida"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mouvement au poids du corps · saisissez seulement la charge ajoutée"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Lichaamsgewichtbeweging · voer alleen extra belasting in"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Movimento com peso corporal · digite só a carga adicional"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "自重动作 · 仅输入附加负荷"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "自體重量動作 · 僅輸入附加負荷"
-          }
-        }
-      },
-      "comment" : "UI text shown in: Inline Set Editor (Cadence/Cadence/Features/Train/InlineSetEditorView.swift)"
-    },
     "Browse" : {
       "localizations" : {
         "de" : {
@@ -90085,6 +90032,112 @@
         }
       },
       "comment" : "UI text shown in: Suggest Exercise (Cadence/Cadence/Features/Home/SuggestExerciseView.swift)"
+    },
+    "Bodyweight - added weight only" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bodyweight - added weight only"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Körpergewicht - nur Zusatzlast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Peso corporal - solo carga añadida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Poids du corps - charge ajoutée uniquement"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lichaamsgewicht - alleen extra belasting"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Peso corporal - apenas carga adicional"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "自重 - 仅附加负荷"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "自體重量 - 僅附加負荷"
+          }
+        }
+      },
+      "comment" : "UI text shown in: Inline Set Editor (Cadence/Cadence/Features/Train/InlineSetEditorView.swift)"
+    },
+    "Plan: %@" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plan: %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plan: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plan: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plan : %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plan: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plano: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "计划：%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "計畫：%@"
+          }
+        }
+      },
+      "comment" : "UI text shown in: Workout Plan (Cadence/Cadence/Features/Home/CompactExerciseRow.swift); Live Workout (Cadence/Cadence/Features/Train/ExerciseCardView.swift, SessionView+Actions.swift)"
     }
   },
   "version" : "1.0"

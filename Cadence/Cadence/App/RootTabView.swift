@@ -21,6 +21,17 @@ struct RootTabView: View {
     /// Root-level so it keeps beating while the workout is minimized.
     private let heartbeatTimer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
 
+    /// Every ended phone workout lands on Home. Persist the final session state
+    /// first; Done never leaves the app on whatever tab happened to be behind
+    /// the workout cover, and there is no discard path from the summary.
+    private func finishPostWorkoutSummary() {
+        if active.finishedSummary?.session != nil {
+            try? context.save()
+        }
+        active.finishedSummary = nil
+        selection = .home
+    }
+
     var body: some View {
         @Bindable var active = active
         return ZStack {
@@ -83,7 +94,7 @@ struct RootTabView: View {
                                            active.presentedSurface = .session(session)
                                        }
                                    },
-                                   onDone: { active.finishedSummary = nil })
+                                   onDone: finishPostWorkoutSummary)
             }
         }
         // Keep the screen awake while a workout is active in any navigation

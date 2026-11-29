@@ -95,6 +95,11 @@ extension HomeView {
                     .accessibilityIdentifier("home.menu")
                     .accessibilityLabel("Home options")
                 }
+            } else {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                        .accessibilityIdentifier("weekSurface.done")
+                }
             }
         }
     }

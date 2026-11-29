@@ -28,6 +28,7 @@ struct HomeView: View {
 
     private static let performanceLog = OSLog(subsystem: "guru.parso.cladiron", category: "HomePerformance")
     @Environment(\.modelContext) var context
+    @Environment(\.dismiss) private var dismiss
     @Environment(AppModel.self) var model
     @Environment(AppSettings.self) var settings
     @Environment(ActiveWorkoutModel.self) var active

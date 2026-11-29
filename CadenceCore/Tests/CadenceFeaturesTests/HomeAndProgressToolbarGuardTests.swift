@@ -50,10 +50,11 @@ struct HomeAndProgressToolbarGuardTests {
         #expect(menu.contains("systemImage: \"checkmark\""))
     }
 
-    @Test func liftsHeaderIsAnIconWithMethodCopyBehindInfo() throws {
+    @Test func liftsHeaderUsesTheWordLiftsWithMethodCopyBehindInfo() throws {
         let chart = try source("Cadence/Cadence/Features/Progress/ProgressStrengthChartView.swift")
         #expect(!chart.contains("Text(\"Charted lifts\")"))
-        #expect(chart.contains("dumbbell.fill"))
+        #expect(!chart.contains("dumbbell.fill"))
+        #expect(chart.contains("Text(\"Lifts\")"))
         #expect(chart.contains("progress.strength.info"))
         #expect(chart.contains("Estimated 1RM trends"))
         let progress = try source("Cadence/Cadence/Features/Progress/ProgressView.swift")

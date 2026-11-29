@@ -8,8 +8,7 @@ struct WatchCardioSummaryView: View {
     let metrics: CardioMetricsModel
     let lapText: String?
     let isSwim: Bool
-    let onSave: () -> Void
-    let onDiscard: () -> Void
+    let onDone: () -> Void
     @Environment(WatchWorkoutManager.self) private var watchManager
     @Environment(AppSettings.self) private var watchSettings
 
@@ -32,8 +31,9 @@ struct WatchCardioSummaryView: View {
                 }
             }
 
-            Button("Save") { onSave() }
+            Button("Done") { onDone() }
                 .buttonStyle(.borderedProminent).tint(.green)
+                .accessibilityIdentifier("watchSummary.done")
             if watchManager.phoneSyncState.isInProgress {
                 Text("Syncing to iPhone…").font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -41,11 +41,6 @@ struct WatchCardioSummaryView: View {
                 Text("Will sync when iPhone is available").font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Button(role: .destructive) { onDiscard() } label: {
-                Label("Discard", systemImage: "trash")
-            }
-            .buttonStyle(.plain)
-
             Spacer(minLength: 8)
           }
           .padding(.vertical, 8)

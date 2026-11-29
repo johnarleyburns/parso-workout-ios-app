@@ -241,7 +241,7 @@ struct InlineSetEditorView: View {
                 }
                 .frame(height: 34)
             }
-            if config.bodyweight { Text("Bodyweight movement · enter added load only").font(.caption).foregroundStyle(.secondary) }
+            if config.bodyweight { Text("Bodyweight - added weight only").font(.caption).foregroundStyle(.secondary) }
             HStack(spacing: 12) {
                 weightStepButton("−", label: "Decrease weight",
                                  identifier: "setEditor.weight.minus") {

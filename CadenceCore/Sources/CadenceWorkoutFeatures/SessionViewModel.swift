@@ -130,6 +130,20 @@ public enum SessionViewModel {
         return line
     }
 
+    /// The owner's explicit plan for this movement, formatted for the expanded
+    /// live exercise card. Returns nil when the session carries no planned sets.
+    public static func plannedSetsLine(session: WorkoutSession,
+                                       exerciseName: String,
+                                       unit: MeasurementUnitPreference) -> String? {
+        guard let sets = session.explicitPlannedSets(forPerformerID: nil,
+                                                      exerciseName: exerciseName) else {
+            return nil
+        }
+        return WorkoutPlanPrescriptionFormatting.line(sets,
+                                                      exerciseName: exerciseName,
+                                                      unit: unit)
+    }
+
     /// Default reps for the set at `setIndex`: the ladder rung if any, else a
     /// pattern guess from history, else the last-logged reps, else 5. Inputs are
     /// assembled by the view so the pattern-guess path is unit-testable.

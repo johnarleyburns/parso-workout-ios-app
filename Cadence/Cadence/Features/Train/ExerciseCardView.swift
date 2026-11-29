@@ -12,6 +12,7 @@ struct ExerciseCardView: View {
     let unit: MeasurementUnitPreference
     let prRule: PRRule
     let prescriptionText: String?
+    let plannedSetsText: String?
     let isExpanded: Bool
     let isCurrent: Bool
     let compactSummary: String
@@ -129,8 +130,13 @@ struct ExerciseCardView: View {
 
     @ViewBuilder
     private var contextLines: some View {
-        if !context.performerContexts.isEmpty {
+        if !context.performerContexts.isEmpty || plannedSetsText != nil {
             VStack(alignment: .leading, spacing: 4) {
+                if let plannedSetsText, !plannedSetsText.isEmpty {
+                    Text("Plan: \(plannedSetsText)")
+                        .font(.caption).foregroundStyle(.secondary)
+                        .accessibilityIdentifier("exercise.plan")
+                }
                 ForEach(context.performerContexts, id: \.label) { pc in
                     performerContextView(pc)
                 }

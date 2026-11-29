@@ -33,6 +33,11 @@ public enum LayoutMetrics {
     /// Inner horizontal/vertical padding for the Today section cards (This Week,
     /// Start a Workout). Field test doubled the previous 8-pt inset.
     public static let sectionCardPadding: Double = pagePadding
+    /// Workout Plan exercise-row padding. Tighter than a regular card because
+    /// the plan is a dense ordered list.
+    public static let planRowPadding: Double = 10
+    /// Gap between Workout Plan exercise rows.
+    public static let planRowSpacing: Double = 8
     /// Gap between the set-entry sections and the bottom Log action. Matches the
     /// visible 18-pt rhythm between Weight and Reps after the footer's own
     /// 10-pt top bar padding.

@@ -22,6 +22,7 @@ struct IntervalView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppModel.self) private var model
     @Environment(AppSettings.self) private var settings
+    @Environment(\.rootTabSelection) private var rootTabSelection
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var runner: IntervalRunner
@@ -67,7 +68,10 @@ struct IntervalView: View {
 
     var body: some View {
         if let finishedSummary {
-            WorkoutSummaryView(data: finishedSummary, onDone: { dismiss() })
+            WorkoutSummaryView(data: finishedSummary, onDone: {
+                rootTabSelection.wrappedValue = .home
+                dismiss()
+            })
         } else {
             runnerView
                 .keepAwake()

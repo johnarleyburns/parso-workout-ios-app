@@ -94,7 +94,7 @@ struct CompactExerciseRow: View {
             if expanded {
                 VStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.cardRowSpacing)) {
                     if performerPlans.isEmpty {
-                        Text(ownerLine)
+                        Text("Plan: \(ownerLine)")
                             .font(.subheadline.monospacedDigit())
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
@@ -132,7 +132,7 @@ struct CompactExerciseRow: View {
             Text(plan.name)
                 .font(.subheadline.weight(plan.isMe ? .semibold : .regular))
                 .frame(width: 64, alignment: .leading)
-            Text(PlanFormatting.setsLine(plan.sets, isBodyweight: isBodyweight, unit: unit))
+            Text("Plan: \(PlanFormatting.setsLine(plan.sets, isBodyweight: isBodyweight, unit: unit))")
                 .font(.subheadline.monospacedDigit())
                 .foregroundStyle(.secondary)
                 .lineLimit(2)

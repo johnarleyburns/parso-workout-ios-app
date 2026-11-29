@@ -29,8 +29,7 @@ struct WatchCardioSessionView: View {
                     metrics: metrics,
                     lapText: lapSummaryText,
                     isSwim: kind == .swim,
-                    onSave: save,
-                    onDiscard: discard
+                    onDone: save
                 )
             } else if let metrics {
                 activePages(metrics)
@@ -172,12 +171,6 @@ struct WatchCardioSessionView: View {
         case .other: return .other
         case .strength: return .other
         }
-    }
-
-    private func discard() {
-        WatchWorkoutVoiceCoach.shared.stop()
-        watchManager.finishCardioSession(save: false)
-        onDone()
     }
 
     private var kindTitle: String {

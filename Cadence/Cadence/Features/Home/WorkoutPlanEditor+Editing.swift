@@ -153,4 +153,11 @@ extension View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .cadenceGlassCard(in: CadenceCardShape.rounded, tint: .green)
     }
+
+    /// Dense plan-list row: same glass card, less inner padding.
+    func workoutPlanRowCard() -> some View {
+        padding(CGFloat(LayoutMetrics.planRowPadding))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cadenceGlassCard(in: CadenceCardShape.rounded, tint: .green)
+    }
 }

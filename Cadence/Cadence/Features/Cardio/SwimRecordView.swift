@@ -19,6 +19,7 @@ struct SwimRecordView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppModel.self) private var model
     @Environment(AppSettings.self) private var settings
+    @Environment(\.rootTabSelection) private var rootTabSelection
 
     @State private var started = false
     @State private var startDate = Date()
@@ -38,7 +39,10 @@ struct SwimRecordView: View {
         Group {
             if let finishedSummary {
                 // The swim is already saved; show its summary (laps + duration).
-                WorkoutSummaryView(data: finishedSummary, onDone: { dismiss() })
+                WorkoutSummaryView(data: finishedSummary, onDone: {
+                    rootTabSelection.wrappedValue = .home
+                    dismiss()
+                })
             } else {
                 NavigationStack {
                     Group {

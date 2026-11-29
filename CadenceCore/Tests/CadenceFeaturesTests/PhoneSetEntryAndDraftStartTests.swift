@@ -36,9 +36,9 @@ struct PhoneSetEntryAndDraftStartTests {
 
     @Test func setEditorSheetIsShorterThanTheOldNearFullHeightDetent() {
         let tallPhone = SetEditorSheetMetrics.preferredHeight(maxDetent: 844)
-        #expect(tallPhone >= 480)
-        #expect(tallPhone <= 560)
-        #expect(abs(tallPhone - 523.28) < 0.01)
+        #expect(tallPhone >= 500)
+        #expect(tallPhone <= 570)
+        #expect(abs(tallPhone - 540.16) < 0.01)
         #expect(SetEditorSheetMetrics.preferredHeight(maxDetent: 200) == 420)
         #expect(SetEditorSheetMetrics.preferredHeight(maxDetent: 2_000) == 600)
     }

@@ -84,10 +84,24 @@ extension SessionView {
     @ViewBuilder
     func plannedCard(_ name: String) -> some View {
         VStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.cardRowSpacing)) {
-            HStack {
-                Text(name).font(.headline)
-                    .accessibilityIdentifier("exerciseCard.\(name)")
-                Spacer()
+            HStack(spacing: 4) {
+                Button { togglePlannedExpansion(name) } label: {
+                    HStack(spacing: 8) {
+                        Text(name).font(.headline)
+                            .accessibilityIdentifier("exerciseCard.\(name)")
+                        Spacer(minLength: 4)
+                        Image(systemName: expandedPlannedNames.contains(name)
+                              ? "chevron.up" : "chevron.down")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(name), \(expandedPlannedNames.contains(name) ? "expanded" : "collapsed")")
+                .accessibilityIdentifier("planned.expand.\(name)")
+
                 Button {
                     if let ex = plannedExerciseIndex[name]
                         ?? (try? WorkoutRepository.findOrCreateExercise(named: name, in: context)) {
@@ -123,6 +137,22 @@ extension SessionView {
                 }
                 .accessibilityIdentifier("planned.menu.\(name)")
                 .accessibilityLabel("Planned exercise options")
+            }
+
+            if expandedPlannedNames.contains(name) {
+                VStack(alignment: .leading, spacing: 4) {
+                    if let plan = plannedPlanText(for: name) {
+                        Text("Plan: \(plan)")
+                            .accessibilityIdentifier("planned.plan.\(name)")
+                    }
+                    if let lastTime = plannedLastTimeText(for: name) {
+                        Text("Last time: \(lastTime)")
+                            .accessibilityIdentifier("planned.lastTime.\(name)")
+                    }
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(CGFloat(LayoutMetrics.cardPadding - 4))

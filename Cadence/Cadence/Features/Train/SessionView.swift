@@ -24,6 +24,9 @@ struct SessionView: View {
     @State var pickerPresented = false
     @State var inlineExerciseID: UUID?
     @State var expandedExerciseID: UUID?
+    /// Planned-only rows have no render-cache context but still expand to show
+    /// their plan and last-time history.
+    @State var expandedPlannedNames: Set<String> = []
     @State var inlineExercise: Exercise?
     @State var inlineEditingSetID: UUID?
     @State var setEditorIdentity = UUID()

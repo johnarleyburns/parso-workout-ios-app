@@ -118,9 +118,6 @@ struct WorkoutPlanEditor: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.sectionSpacing)) {
                 yourWorkoutHeader
-                if plan.exercises.isEmpty {
-                    emptyPlanCard
-                }
                 ForEach(plan.exercises) { exercise in
                     CompactExerciseRow(
                         exercise: exercise,

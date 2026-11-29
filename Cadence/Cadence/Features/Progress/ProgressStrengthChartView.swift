@@ -167,7 +167,7 @@ struct ProgressStrengthChartView: View {
             }
         } label: {
             HStack(spacing: 6) {
-                Image(systemName: "dumbbell.fill")
+                Text("Lifts")
                 Image(systemName: "chevron.down")
                     .font(.caption.weight(.bold))
             }

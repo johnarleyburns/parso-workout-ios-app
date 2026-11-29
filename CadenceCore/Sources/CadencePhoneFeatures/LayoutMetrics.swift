@@ -31,9 +31,12 @@ public enum LayoutMetrics {
     /// Outer page padding.
     public static let pagePadding: Double = 16
     /// Inner horizontal/vertical padding for the Today section cards (This Week,
-    /// Start a Workout). Deliberately half the outer page margin so the section
-    /// content reads as one wider band instead of two differently padded cards.
-    public static let sectionCardPadding: Double = pagePadding / 2
+    /// Start a Workout). Field test doubled the previous 8-pt inset.
+    public static let sectionCardPadding: Double = pagePadding
+    /// Gap between the set-entry sections and the bottom Log action. Matches the
+    /// visible 18-pt rhythm between Weight and Reps after the footer's own
+    /// 10-pt top bar padding.
+    public static let setEditorFooterGap: Double = 8
     /// Gap between rows inside a card.
     public static let cardRowSpacing: Double = 12
     /// Gap between a card's heading and its first row.

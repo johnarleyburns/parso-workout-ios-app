@@ -96,17 +96,6 @@ extension WorkoutPlanEditor {
         return [.init(performerID: nil, name: "Me")] + ordered
     }
 
-    func loadSettings() {
-        let ws = settings.lastStrengthSettings
-        restSeconds = ws.restSeconds
-        autoStartRest = ws.autoStartRest
-        preWorkoutCountdown = ws.preWorkoutCountdown
-        autoEndOnIdle = ws.autoEndOnIdle
-        idleTimeoutMinutes = ws.idleTimeoutMinutes
-        plateRounding = ws.plateRounding
-        useHR = ws.useHRMonitoring
-    }
-
     func applyPickedExercise(_ exercise: Exercise, for intent: ExercisePickerIntent) {
         switch intent {
         case .add:

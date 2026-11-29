@@ -352,6 +352,17 @@ struct WorkoutPlanEditor: View {
         }
     }
 
+    private func loadSettings() {
+        let ws = settings.lastStrengthSettings
+        restSeconds = ws.restSeconds
+        autoStartRest = ws.autoStartRest
+        preWorkoutCountdown = ws.preWorkoutCountdown
+        autoEndOnIdle = ws.autoEndOnIdle
+        idleTimeoutMinutes = ws.idleTimeoutMinutes
+        plateRounding = ws.plateRounding
+        useHR = ws.useHRMonitoring
+    }
+
     func saveAndStart() {
         let ws = WorkoutSettings(
             restSeconds: restSeconds,

@@ -9,7 +9,8 @@ extension HomeView {
     @ViewBuilder
     var dashboardTopContent: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("This Week").font(.headline)
+            Text("This Week")
+                .font(.headline)
                 .padding(.bottom, 8)
             let display = WeeklyIntentPresenter.make(strength: dashboard.strength, cardio: dashboard.cardio)
             HStack(alignment: .center, spacing: 0) {

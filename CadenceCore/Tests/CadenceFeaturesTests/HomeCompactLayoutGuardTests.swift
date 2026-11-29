@@ -50,6 +50,10 @@ struct HomeCompactLayoutGuardTests {
         #expect(content.contains(".padding(.bottom, 8)"))
         #expect(!content.contains("thisWeekTitleLeading"))
         #expect(!content.contains("Spacer(minLength: 0)"))
+
+        let home = try source("Cadence/Cadence/Features/Home/HomeView.swift")
+        #expect(!home.contains("thisWeekTitleLeading"),
+                "The rejected midpoint offset state must not come back")
     }
 
     /// Start a Workout must use exactly the same section card inset as This

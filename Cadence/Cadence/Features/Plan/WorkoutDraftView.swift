@@ -230,7 +230,9 @@ struct WorkoutDraftView: View {
     /// draft because the plan is now the live workout.
     private func start(_ model: PlanningDraftEditorModel) {
         model.flush()
-        let plan = model.plan
+        let plan = PlanningDraftStartPresentation.planForStart(
+            model.plan,
+            settingsWarmupMinutes: settings.warmupMinutes)
         rootTabSelection.wrappedValue = .home
         discard(model)
         Task { @MainActor in

@@ -49,8 +49,8 @@ struct HomeCompactLayoutGuardTests {
         #expect(content.contains("row.tintRole"))
         #expect(content.contains("row.amountText"))
         #expect(content.contains("row.unitText"))
-        #expect(content.contains("row.unitStyle"))
-        #expect(content.contains("smallCaps"))
+        #expect(!content.contains("smallCaps"),
+                "SETS and MIN must use the same uppercase size")
         #expect(content.contains(".padding(.bottom, 8)"))
         #expect(!content.contains("thisWeekTitleLeading"))
         #expect(!content.contains("Spacer(minLength: 0)"))

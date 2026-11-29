@@ -195,13 +195,14 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(!hr.contains("Reconnect Apple Watch HR"))
     }
 
-    @Test func addSetEditorIsFullHeightAndFocused() throws {
+    @Test func addSetEditorUsesAShorterContentFittedHeight() throws {
         let editor = try source("Cadence/Cadence/Features/Train/InlineSetEditorView.swift")
         let panels = try source("Cadence/Cadence/Features/Train/InlineSetEditorView+Panels.swift")
         let combined = editor + panels
         #expect(editor.contains(".custom(SetEditorSheetDetent.self)"))
         let shared = try source("Cadence/Cadence/Features/Train/SessionViewShared.swift")
-        #expect(shared.contains("context.maxDetentValue - 72"))
+        #expect(shared.contains("SetEditorSheetMetrics.preferredHeight"))
+        #expect(!shared.contains("context.maxDetentValue - 72"))
         #expect(combined.contains("historyLastTimeText"))
         #expect(!editor.contains("Who did this set?"))
         #expect(!editor.contains("How hard did the set feel?"))

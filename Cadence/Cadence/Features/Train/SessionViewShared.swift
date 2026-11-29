@@ -2,6 +2,7 @@ import SwiftUI
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
+import CadencePhoneFeatures
 
 // MARK: - Shared types for the inline set editor
 
@@ -96,11 +97,11 @@ enum SetCol {
 }
 
 
-/// Leaves the live workout header visible above the Add Set editor.
+/// Leaves the live workout header visible above the Add Set editor. The old
+/// near-full-height detent left a large empty gap under Reps; this fits the
+/// editor stack and leaves the normal section margin above Log.
 struct SetEditorSheetDetent: CustomPresentationDetent {
     static func height(in context: Context) -> CGFloat? {
-        // A little higher than the previous 96 pt gap so the sheet top sits
-        // just under the elapsed/BPM/Rest row rather than leaving dead space.
-        max(320, context.maxDetentValue - 72)
+        CGFloat(SetEditorSheetMetrics.preferredHeight(maxDetent: context.maxDetentValue))
     }
 }

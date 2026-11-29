@@ -34,7 +34,6 @@ struct ThisWeekCompactTests {
         let rows = ThisWeekCompactPresentation.rows(from: display(strength: "48/192 sets", cardio: "165/300 min"))
         #expect(rows.map(\.amountText) == ["48/192", "165/300"])
         #expect(rows.map(\.unitText) == ["sets", "min"])
-        #expect(rows.map(\.unitStyle) == [.uppercase, .smallCaps])
         #expect(rows.map(\.value) == ["48/192 sets", "165/300 min"])
     }
 

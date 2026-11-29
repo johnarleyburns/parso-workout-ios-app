@@ -19,6 +19,15 @@ struct ThisWeekCompactTests {
         #expect(rows.map(\.accessibilityIdentifier) == ["home.thisWeek.strength", "home.thisWeek.cardio"])
     }
 
+    /// The value below each label is tinted by that ring's own band, not by a
+    /// shared strength/cardio color. Cardio must also ask the palette for its
+    /// rose/amber/mint/emerald variant rather than the strength variant.
+    @Test func legendRowsCarryTheirOwnRingTintAndPaletteSide() {
+        let rows = ThisWeekCompactPresentation.rows(from: display(strength: "12/16 sets", cardio: "98/150 min"))
+        #expect(rows.map(\.tintRole) == [.green, .green])
+        #expect(rows.map(\.isCardio) == [false, true])
+    }
+
     @Test func ringsAreSmallerThanThePreviousFullSizeCard() {
         #expect(ThisWeekCompactPresentation.ringDiameter <= 120)
         #expect(ThisWeekCompactPresentation.ringDiameter < 148)

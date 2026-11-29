@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import CadencePhoneFeatures
 
 /// Structural guards for the compact This Week band and the five-row Start a
 /// Workout list.
@@ -29,5 +30,35 @@ struct HomeCompactLayoutGuardTests {
         #expect(controls.contains("HomeStartList.rows(recentCardio:"))
         #expect(controls.contains("HomeStartList.moreChoices()"))
         #expect(controls.contains("home.start.more"))
+    }
+
+    @Test func sectionCardPaddingIsHalfThePageMargin() {
+        #expect(LayoutMetrics.sectionCardPadding == LayoutMetrics.pagePadding / 2)
+        #expect(LayoutMetrics.sectionCardPadding == 8)
+    }
+
+    /// The title sits at the card's top-left; the two halves are equal-width;
+    /// the ring is centered in the left half and the legend is leading in the
+    /// right half. Values are larger and tinted by their own ring.
+    @Test func thisWeekUsesEqualHalvesAndRingTintedValues() throws {
+        let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
+        #expect(content.contains("sectionCardPadding"))
+        #expect(content.contains("frame(maxWidth: .infinity, alignment: .center)"))
+        #expect(content.contains("frame(maxWidth: .infinity, alignment: .leading)"))
+        #expect(content.contains("WeeklyActivityTint.color"))
+        #expect(content.contains("row.tintRole"))
+        #expect(content.contains(".padding(.bottom, 8)"))
+        #expect(!content.contains("thisWeekTitleLeading"))
+        #expect(!content.contains("Spacer(minLength: 0)"))
+    }
+
+    /// Start a Workout must use exactly the same section card inset as This
+    /// Week. Its old extra 16-pt page padding is what made the two cards
+    /// disagree.
+    @Test func startWorkoutUsesTheSameSectionCardInsetAsThisWeek() throws {
+        let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
+        #expect(controls.contains("cadenceCard(inset: CGFloat(LayoutMetrics.sectionCardPadding))"))
+        #expect(controls.contains(".padding(.bottom, 8)"))
+        #expect(!controls.contains(".padding(CGFloat(LayoutMetrics.cardPadding))"))
     }
 }

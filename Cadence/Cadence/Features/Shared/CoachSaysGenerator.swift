@@ -29,7 +29,7 @@ enum CoachSaysGenerator {
                     let response = try await session.respond(to: CoachSaysComposer.prompt(for: context))
                     let cleaned = CoachSaysComposer.sanitized(response.content)
                     guard !cleaned.isEmpty,
-                          CoachSaysComposer.isSpecific(cleaned) else { return nil }
+                          CoachSaysComposer.isSpecific(cleaned, surface: context.surface) else { return nil }
                     return cleaned
                 } catch {
                     return nil

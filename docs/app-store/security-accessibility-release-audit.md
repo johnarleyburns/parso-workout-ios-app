@@ -2,6 +2,25 @@
 
 Audit date: 2026-11-30 (DB++ 1.20 / Restrict Equipment / Coach says update)
 
+## 2026-11-30 — Specific Coach says, Progress coaching, and workout polish
+
+- **Home Coach says:** uses a 12-week PR/trend/highlight digest, leads with a
+  recent win instead of a zero-cardio restatement, and caches the generated copy
+  for the day. A completed workout changes the context key and refreshes it
+  immediately.
+- **Progress Coach says:** appears below the Progress title and above the
+  selected section, with facts for lifts, consistency, tests, PRs, intensity,
+  effort, or readiness.
+- **Workout/summary correctness:** the live context is scoped to the current
+  session, acknowledges the just-finished set, and names the next set/exercise
+  or finished-workout action. Summary copy is explicitly post-workout and cannot
+  ask for another set or phase.
+- **Performance:** the set editor no longer synchronously scans workout history
+  on open; the live Workout toolbar uses separate, non-animated toolbar items so
+  the overflow menu does not flash under timer updates.
+- **Presentation:** every Coach says body is smaller and four lines, and the Home
+  Supporter label uses the smaller caption size.
+
 ## 2026-11-30 — Coach says, Supporter badge, and equipment detail
 
 - **Privacy:** Coach says uses only Apple Foundation Models on device. It has no

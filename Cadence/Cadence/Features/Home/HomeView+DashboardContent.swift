@@ -9,7 +9,9 @@ extension HomeView {
     @ViewBuilder
     var dashboardTopContent: some View {
         VStack(alignment: .leading, spacing: 12) {
-            CoachSaysView(context: weeklyCoachSaysContext)
+            CoachSaysView(context: weeklyCoachSaysContext,
+                          cachePolicy: .daily,
+                          isReady: coachSnapshotReady)
             Text("This Week")
                 .font(.headline)
                 .padding(.bottom, 8)
@@ -105,7 +107,12 @@ extension HomeView {
             completedWorkouts: strengthCount + cardioCount,
             plannedTitles: planned.map(\.title),
             todayPlannedTitle: todayTitle,
-            muscleGaps: gaps)
+            muscleGaps: gaps,
+            lastWeekPRs: coachSaysHistory.lastWeekPRs,
+            recentPRs: coachSaysHistory.recentPRs,
+            progressTrends: coachSaysHistory.progressTrends,
+            lastWeekHighlights: coachSaysHistory.lastWeekHighlights,
+            consistencyLine: coachSaysHistory.consistencyLine)
     }
 
     var workoutStartControls: some View {

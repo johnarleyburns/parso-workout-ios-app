@@ -37,7 +37,9 @@ struct CoachSaysPresentationTests {
         #expect(view.contains("if settings.coachSaysEnabled"))
         #expect(view.contains("@autoclosure"))
         #expect(view.contains("contextProvider()"))
-        #expect(view.contains("lineLimit(2)"))
+        #expect(view.contains("lineLimit(4)"))
+        #expect(view.contains(".font(.subheadline)"))
+        #expect(!view.contains(".font(.body)"))
         #expect(view.contains("Text(\"Coach says\")"))
         #expect(!view.contains("quote.bubble"))
         #expect(view.contains(".font(.headline)"))
@@ -56,9 +58,15 @@ struct CoachSaysPresentationTests {
 
         let contexts = try source("Cadence/Cadence/Features/Shared/CoachSaysContexts.swift")
         #expect(contexts.contains("Next prescribed set"))
-        #expect(contexts.contains("Why this workout"))
+        #expect(contexts.contains("Why this whole workout"))
         #expect(contexts.contains("Heaviest set"))
         #expect(contexts.contains("Muscle groups behind the 12-set weekly target"))
+        #expect(contexts.contains("All planned exercises"))
+        #expect(contexts.contains("Most recent completed set"))
+        #expect(contexts.contains("Next prescribed set"))
+        #expect(contexts.contains("Workout is finished"))
+        #expect(contexts.contains("Status: the workout is finished"))
+        #expect(contexts.contains("session.id.uuidString"))
         #expect(!contexts.contains("fallback:"))
     }
 
@@ -84,5 +92,48 @@ struct CoachSaysPresentationTests {
         #expect(typewriter.contains("accessibilityVoiceOverEnabled"))
         #expect(typewriter.contains("accessibilityLabel(text)"))
         #expect(!(try watchSourceText()).localizedCaseInsensitiveContains("CoachSays"))
+    }
+
+    @Test func homeAndProgressCacheDailyAndWaitForTheirData() throws {
+        let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
+        #expect(home.contains("cachePolicy: .daily"))
+        #expect(home.contains("isReady: coachSnapshotReady"))
+        let history = try source("Cadence/Cadence/Features/Home/HomeCoachSaysHistory.swift")
+        #expect(history.contains("12 * 7 * 86_400"))
+        #expect(history.contains("lastWeekPRs"))
+        #expect(history.contains("PRTimeline.events"))
+        let progress = try source("Cadence/Cadence/Features/Progress/ProgressView.swift")
+        #expect(progress.contains("CoachSaysView(context: progressCoachSaysContext"))
+        #expect(progress.contains("cachePolicy: .daily"))
+        #expect(progress.contains(".padding(.top, 20)"))
+        let progressContext = try source("Cadence/Cadence/Features/Progress/ProgressCoachSays.swift")
+        #expect(progressContext.contains("CoachSaysContexts.progress"))
+    }
+
+    @Test func liveWorkoutAndSummaryDoNotReuseStaleOrWrongSurfaceCopy() throws {
+        let contexts = try source("Cadence/Cadence/Features/Shared/CoachSaysContexts.swift")
+        #expect(contexts.contains("session.id.uuidString"))
+        #expect(contexts.contains("Next exercise after"))
+        #expect(contexts.contains("add another exercise or press Stop"))
+        #expect(contexts.contains("Status: the workout is finished"))
+        #expect(contexts.contains("Do not give next-set or next-phase instructions"))
+        let view = try source("Cadence/Cadence/Features/Shared/CoachSaysView.swift")
+        #expect(view.contains("textKey"))
+        #expect(view.contains("CoachSaysCache.text"))
+        #expect(view.contains("CoachSaysCache.store"))
+    }
+
+    @Test func setEditorAndToolbarDoNotBlockOrAnimateEverySecond() throws {
+        let defaults = try source("Cadence/Cadence/Features/Train/SessionView+SetDefaults.swift")
+        let editorStart = defaults.range(of: "func performerDefaults")!.lowerBound
+        let editorChunk = String(defaults[editorStart...].prefix(2_000))
+        #expect(!editorChunk.contains("WorkoutRepository.lastTimeSets"),
+                "Opening the set editor must not synchronously scan workout history")
+        let actions = try source("Cadence/Cadence/Features/Train/SessionView+Actions.swift")
+        #expect(actions.contains("ToolbarItem(placement: .topBarTrailing)"))
+        #expect(!actions.contains("ToolbarItemGroup(placement: .topBarTrailing)"))
+        #expect(actions.contains(".transaction { $0.animation = nil }"))
+        let homeScroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
+        #expect(homeScroll.contains(".font(.caption.weight(.semibold))"))
     }
 }

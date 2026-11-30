@@ -50,22 +50,19 @@ extension SessionView {
             let cached = ctx?.performerContexts.first { $0.performerID == performerID }
             let person = performerID.flatMap(people(for:))
             // The render cache already carries this performer's last sets,
-            // ladders and samples. Planned-only movements have no cache
-            // context, so fetch their last session exactly once and turn it
-            // into the same shape instead of scanning the exercise four times.
-            let repositorySets: [SetEntry] = cached == nil
-                ? WorkoutRepository.lastTimeSets(for: exercise, performedBy: person, excluding: session)
-                : []
+            // ladders and samples. Never synchronously scan workout history
+            // here: opening the set editor must present immediately even if the
+            // async render cache has not filled yet. The cache supplies history
+            // on the next open; the history sheet remains the explicit lookup.
             let pc = cached ?? Self.fallbackPerformerContext(
                 performerID: performerID,
                 name: performerID == nil ? String(localized: "Me") : (person?.name ?? String(localized: "Partner")),
-                sets: repositorySets,
+                sets: [],
                 generalLadders: generalRepLadders[SessionRenderModel.performerKey(performerID)] ?? [])
             let logged = loggedReps(for: exercise, performerID: performerID)
             let resolved = resolvedSet(for: exercise, setIndex: logged.count,
                                        performerID: performerID, cachedPerformer: pc)
-            let historySamples = pc?.priorSamples
-                ?? repositorySets.map(SetSample.from)
+            let historySamples = pc?.priorSamples ?? []
             // Reconcile exact same-rep history before applying any estimate or
             // plate rounding; this matters for cable stacks and machines whose
             // loads are not plate increments.
@@ -80,26 +77,10 @@ extension SessionView {
                 SessionViewModel.roundedInferredWeightKg($0, unit: settings.unit,
                                                          basis: weightBasis)
             }
-            let lastTime: String? = {
-                if let pc {
-                    return SessionRenderModel.lastTimeSegment(
-                        label: pc.label, sets: pc.lastTimeSets, unit: settings.unit)
-                }
-                guard !repositorySets.isEmpty else { return nil }
-                let label = performerID == nil
-                    ? String(localized: "Me")
-                    : (person?.name ?? String(localized: "Partner"))
-                return "\(label): " + repositorySets.map {
-                    SessionRenderModel.setLineText(
-                        SessionRenderModel.SetDisplay(setID: $0.id, weight: $0.weight,
-                                                      reps: $0.reps, rpe: $0.rpe,
-                                                      isWarmup: $0.isWarmup,
-                                                      usesBodyweight: $0.usesBodyweight,
-                                                      isOwnerSet: $0.isOwnerSet,
-                                                      performedBy: nil, isAllTimePR: false),
-                        unit: settings.unit)
-                }.joined(separator: ", ")
-            }()
+            let lastTime = pc.flatMap {
+                SessionRenderModel.lastTimeSegment(
+                    label: $0.label, sets: $0.lastTimeSets, unit: settings.unit)
+            }
             let lastSet = SetHistoryText.lastSetThisSession(loggedSets(for: exercise, performerID: performerID).last, unit: settings.unit)
             return InlineEditorConfig.PerformerDefault(
                 performerID: performerID,

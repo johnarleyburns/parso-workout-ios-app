@@ -104,17 +104,17 @@ struct ProgressAnalyticsView: View {
     @Environment(ActiveWorkoutModel.self) private var active
     @Environment(AppSettings.self) var settings
     @Query(sort: \WorkoutSession.date, order: .reverse) private var sessions: [WorkoutSession]
-    @Query(sort: \Assessment.date, order: .forward) private var allAssessments: [Assessment]
+    @Query(sort: \Assessment.date, order: .forward) var allAssessments: [Assessment]
     @Query(sort: \ReadinessEntry.date, order: .reverse) private var readinessEntries: [ReadinessEntry]
     @Binding var path: NavigationPath
     let questionSelection: ProgressQuestionSelection
-    @State private var preparedStrengthData: StrengthProgressChartData?
-    @State private var preparedPREvents: [PREvent] = []
-    @State private var preparedFacts: TrainingFacts?
-    @State private var selectedStrengthNames = ProgressStrengthSelection.persisted().selectedNames
+    @State var preparedStrengthData: StrengthProgressChartData?
+    @State var preparedPREvents: [PREvent] = []
+    @State var preparedFacts: TrainingFacts?
+    @State var selectedStrengthNames = ProgressStrengthSelection.persisted().selectedNames
     @State private var addLiftPlan: EditablePlan?
     @State private var readinessPresented = false
-    private var activeSessions: [WorkoutSession] { sessions.filter { $0.deletedAt == nil } }
+    var activeSessions: [WorkoutSession] { sessions.filter { $0.deletedAt == nil } }
     var facts: TrainingFacts? { preparedFacts }
 
     private var progressSignature: [ProgressSessionSignature] {
@@ -124,11 +124,17 @@ struct ProgressAnalyticsView: View {
     }
     var body: some View {
         ScrollView {
-            ProgressQuestionContentView(selection: questionSelection,
-                                        sessions: activeSessions,
-                                        detailContent: { progressQuestionContent(for: $0) })
-                .padding(.horizontal)
-                .padding(.bottom, CadenceTabBarClearance.scrollContentBottom)
+            VStack(alignment: .leading, spacing: 18) {
+                CoachSaysView(context: progressCoachSaysContext,
+                              cachePolicy: .daily,
+                              isReady: progressCoachSaysReady)
+                    .padding(.top, 20)
+                ProgressQuestionContentView(selection: questionSelection,
+                                            sessions: activeSessions,
+                                            detailContent: { progressQuestionContent(for: $0) })
+            }
+            .padding(.horizontal)
+            .padding(.bottom, CadenceTabBarClearance.scrollContentBottom)
         }
         .task(id: progressSignature) {
             await prepareProgressData()
@@ -223,7 +229,7 @@ struct ProgressAnalyticsView: View {
         }
     }
 
-    private var todayReadiness: ReadinessEntry? {
+    var todayReadiness: ReadinessEntry? {
         let calendar = Calendar.current
         return readinessEntries.first { calendar.isDateInToday($0.date) }
     }

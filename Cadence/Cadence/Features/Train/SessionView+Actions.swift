@@ -25,12 +25,15 @@ extension SessionView {
                     .accessibilityLabel("Close workout")
             }
         }
-        ToolbarItemGroup(placement: .topBarTrailing) {
+        ToolbarItem(placement: .topBarTrailing) {
             Button { suggestExercise() } label: {
                 Image(systemName: "plus")
             }
+            .transaction { $0.animation = nil }
             .accessibilityIdentifier("session.addExercise")
             .accessibilityLabel("Add exercise")
+        }
+        ToolbarItem(placement: .topBarTrailing) {
             Menu {
                 Button { volumeSummaryPresented = true } label: {
                     Label("Volume Summary", systemImage: "chart.bar.xaxis")
@@ -73,13 +76,13 @@ extension SessionView {
                 }
                 .disabled(session.orderedSets.isEmpty)
                 .accessibilityIdentifier("session.saveHealth")
-                Divider()
                 Button(role: .destructive) { showDeleteConfirm = true } label: {
                     Label("Delete workout", systemImage: "trash")
                 }
             } label: {
                 Image(systemName: "ellipsis")
             }
+            .transaction { $0.animation = nil }
             .accessibilityIdentifier("session.menu")
             .accessibilityLabel("Workout options")
         }

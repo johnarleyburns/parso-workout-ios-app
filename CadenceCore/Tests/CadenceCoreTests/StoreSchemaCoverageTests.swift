@@ -76,7 +76,7 @@ struct StoreSchemaCoverageTests {
                          "loadAccountingUserOverride", "mechanics", "modalitiesData",
                          "movementPatternIDsData", "muscleGroupsData", "name", "originDevice",
                          "primaryMusclesData", "searchKeywordsData", "secondaryMusclesData",
-                         "sourceExerciseID", "sportContextsData", "stabilizerMusclesData",
+                         "requiredSetupData", "sourceExerciseID", "sportContextsData", "stabilizerMusclesData",
                          "trainingTypesData", "updatedAt", "volumeEligible"],
             "HRMDevice": ["id", "isDefault", "lastBattery", "lastConnectedAt", "name", "updatedAt"],
             "HRSample": ["bpm", "id", "t"],

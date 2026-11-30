@@ -120,22 +120,7 @@ struct WorkoutPlanEditor: View {
                 yourWorkoutHeader
                 LazyVStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.planRowSpacing)) {
                     ForEach(plan.exercises) { exercise in
-                        CompactExerciseRow(
-                            exercise: exercise,
-                            unit: settings.unit,
-                            exerciseInfo: exerciseIndex[exercise.name.lowercased()],
-                            onSwap: { exercisePickerIntent = .swap(exercise.id) },
-                            onExclude: {
-                                exclusionRowID = exercise.id
-                                exclusionExercise = exerciseIndex[exercise.name.lowercased()]
-                            },
-                            onInfo: { detailExercise = exerciseIndex[exercise.name.lowercased()] },
-                            onRemove: {
-                                plan.exercises.removeAll { $0.id == exercise.id }
-                                resolvePartnerPlans()
-                            },
-                            lastTimeText: lastTimeText(for: exercise))
-                            .workoutPlanRowCard()
+                        planRow(for: exercise)
                     }
                 }
                 if !plan.exercises.isEmpty {

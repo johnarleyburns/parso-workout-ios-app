@@ -136,6 +136,26 @@ extension WorkoutPlanEditor {
         seedPlanWeights()
     }
 
+    @ViewBuilder
+    func planRow(for exercise: EditableExercise) -> some View {
+        CompactExerciseRow(
+            exercise: exercise,
+            unit: settings.unit,
+            exerciseInfo: exerciseIndex[exercise.name.lowercased()],
+            onSwap: { exercisePickerIntent = .swap(exercise.id) },
+            onExclude: {
+                exclusionRowID = exercise.id
+                exclusionExercise = exerciseIndex[exercise.name.lowercased()]
+            },
+            onInfo: { detailExercise = exerciseIndex[exercise.name.lowercased()] },
+            onRemove: {
+                plan.exercises.removeAll { $0.id == exercise.id }
+                resolvePartnerPlans()
+            },
+            lastTimeText: lastTimeText(for: exercise))
+            .workoutPlanRowCard()
+    }
+
     private func ownerSeedSets(for name: String) -> [EditableSet] {
         PartnerPlanResolver.ownerSeedSets(
             history: WorkoutPlanPartnerHistory.history(forExerciseNamed: name,

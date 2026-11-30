@@ -140,6 +140,8 @@ private struct NativeExercise: Codable, Equatable, Sendable {
     var volumeEligible: Bool
     var annotationConfidence: String?
     var sourceExerciseID: String?
+    /// Optional so archives written before DB++ 1.20 still decode.
+    var requiredSetup: [String]?
 }
 
 private struct NativePerson: Codable, Equatable, Sendable {
@@ -472,7 +474,8 @@ public enum NativeDatabaseExport {
                                        movementPatternIDs: row.movementPatternIDs,
                                        volumeEligible: row.volumeEligible,
                                        annotationConfidence: row.annotationConfidence,
-                                       sourceExerciseID: row.sourceExerciseID))
+                                       sourceExerciseID: row.sourceExerciseID,
+                                       requiredSetup: row.requiredSetup))
         }
         for row in try context.fetch(FetchDescriptor<Person>()) {
             try append("Person", id: row.id, updatedAt: row.updatedAt,
@@ -715,7 +718,8 @@ public enum NativeDatabaseExport {
                                     movementPatternIDs: value.movementPatternIDs,
                                     volumeEligible: value.volumeEligible,
                                     annotationConfidence: value.annotationConfidence.flatMap(AnnotationConfidence.init(rawValue:)),
-                                    sourceExerciseID: value.sourceExerciseID)
+                                    sourceExerciseID: value.sourceExerciseID,
+                                    requiredSetup: value.requiredSetup ?? [])
                 context.insert(exercise); exercisesByID[value.id] = exercise; changed += 1
                 continue
             }
@@ -741,6 +745,7 @@ public enum NativeDatabaseExport {
             exercise.volumeEligible = value.volumeEligible
             exercise.annotationConfidence = value.annotationConfidence
             exercise.sourceExerciseID = value.sourceExerciseID
+            exercise.requiredSetup = value.requiredSetup ?? []
         }
 
         var sessionsByID: [UUID: WorkoutSession] = [:]

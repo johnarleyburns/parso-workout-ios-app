@@ -54,6 +54,7 @@ struct ExercisePickerView: View {
     @Environment(\.modelContext) var context
     @Environment(\.dismiss) var dismiss
     @Environment(AppModel.self) var appModel
+    @Environment(AppSettings.self) var settings
     /// One row, used only to notice catalog changes. The picker used to query
     /// and index all ~900 exercises on the main thread as it opened, and
     /// re-walk them on every redraw (once a second during a live workout).
@@ -83,6 +84,8 @@ struct ExercisePickerView: View {
     @State var draftNames: Set<String> = []
     @State var draftSummary: PlanningDraftSummary?
     @State var planningDraftError: String?
+    @State var equipmentRestrictionsPresented = false
+    @State var equipmentRestrictionToast = false
     let planningDrafts = PlanningDraftCoordinator.makeStore()
     let mode: ExerciseBrowserMode
     let source: Exercise?
@@ -337,8 +340,10 @@ struct ExercisePickerView: View {
             }
         }
         .accessibilityIdentifier(isFind ? "find.root" : "picker.search")
-        .task(id: newestExercise.first?.updatedAt) {
-            search = await ExercisePickerSearch.load(from: context.container)
+        .task(id: searchLoadKey) {
+            let loaded = await ExercisePickerSearch.load(from: context.container)
+            search = ExercisePickerSearch(catalog: loaded.catalog.filtering(
+                allowedEquipmentIDs: settings.allowedEquipmentIDs))
             if isFind { selectFindScope(findScope) }
             if !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 outcome = search.outcome(for: query)
@@ -376,6 +381,10 @@ struct ExercisePickerView: View {
             outcome = search.outcome(for: query)
         }
         .sheet(isPresented: $showCreationSheet) { creationSheet }
+        .sheet(isPresented: $equipmentRestrictionsPresented,
+               onDismiss: { equipmentRestrictionToast = true },
+               content: equipmentRestrictionsSheet)
+        .equipmentRestrictionToast(isPresented: $equipmentRestrictionToast)
         .onAppear { if isFind { refreshDraftState() } }
         .alert("Couldn't update workout draft", isPresented: Binding(
             get: { planningDraftError != nil },

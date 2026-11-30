@@ -19,7 +19,9 @@ An open-source, privacy-first, science-based **strength app** for iPhone and App
 - **Assessments** — strength (e1RM, rep-max, push-up, pull-up, plank, hollow hold) and cardio (VO2max field test, Wingate) battery with longitudinal tracking and retest cadence.
 - **Progress dashboard** — science-backed adaptation dashboard: e1RM trends, a PR timeline, a training-consistency heatmap, weekly volume vs landmarks, load intensity vs goal, effort/frequency, test results — every interpretation cites its source with tappable "The science >" links.
 - **Weekly dashboard** — Home's This Week card tracks strength days, cardio as moderate-equivalent minutes (with the vigorous-counts-double weighting broken out and cited, so 80 hard minutes reading as 158 is explained rather than mysterious), total tonnage, and graded muscle-group/muscle weekly sets: below 4, building to 8, productive through 12, and explicitly above the 12-set maximum. Strength, Cardio, and Volume details are independently expandable, with a compact local anatomy map shown first.
-- **Exercise library and training engine** — 873 exercises from the pinned open `free-exercise-db-plusplus` package, with source imagery, evidence-audited muscle roles, a 20-muscle ontology, movement classifications, and deterministic planning primitives.
+- **Exercise library and training engine** — 938 exercises from the pinned open `free-exercise-db-plusplus` package, with source imagery, evidence-audited muscle roles, a 20-muscle ontology, movement classifications, and deterministic planning primitives.
+- **Restrict Equipment** — a global equipment checklist (all checked by default) reachable from Settings, Workout Plan, Workout, and Find. Unchecking equipment restricts workout suggestions, regeneration, Add Exercise, swaps, and Find; Reset restores every item. It persists for future workouts and is included in JSON backups.
+- **Localized exercise content** — exercise names, equipment labels, and step-by-step instructions use the pinned DB++ translations, with locale → base language → English fallback.
 - **Workout routines** — Full Body A/B, PHUL (4-day), Arnold Split, StrongLifts 5x5, Push/Pull/Legs, Upper/Lower, Calisthenics, Olympic Lifting, plus user-created templates. Every preset cites the relevant evidence.
 - **Cardio recording** — GPS outdoor (run/walk/cycle), indoor recording, swim laps, with live HR from a BLE chest strap (Apple Watch workouts are imported from Health afterward).
 - **HIIT intervals** — 7 science-backed protocols (Tabata, Norwegian 4x4, Gibala, SIT, REHIT, 10-20-30, Boxing) with work/rest timing, round bells, and warm-up/cool-down.
@@ -113,7 +115,7 @@ The translations are first drafts: every entry is marked `needs_review` until a 
 
 ## Status
 
-Active development. The app ships a recovery-aware coaching engine with 60 movement-evidence references, 873 DB++ exercises, a normalized 20-muscle ontology, direct/indirect/stabilizer set credits, and five suggested-workout styles. See `docs/CITATIONS.md` for details.
+Active development. The app ships a recovery-aware coaching engine with 60 movement-evidence references, 938 DB++ exercises, a normalized 20-muscle ontology, direct/indirect/stabilizer set credits, and five suggested-workout styles. See `docs/CITATIONS.md` for details.
 
 **Coach scientific validation:** A 21-test black-box suite (`CoachScientificValidationTests`) verifies every coaching rule against published exercise science — recovery gates, balance priorities, preference learning, assessment prompts, and edge cases. Each test carries a `CitationRegistry` reference. The full list of validated rules is accessible in-app under Settings → Advanced → Coach, Science & Rationale → Coach Methodology. Run with `swift test --package-path CadenceCore --filter CoachScientificValidationTests`.
 
@@ -135,7 +137,7 @@ Cladiron is built on the open free-exercise-db-plusplus project. The exercise
 database, annotations, and related tooling remain freely available for use by
 other applications under their own license.
 
-The app pins `free-exercise-db-plusplus` 1.18.2 behind one import boundary. Its FIT/Health interop dependency is resolved transitively; the app's own portability layer keeps JSON as the lossless backup contract.
+The app pins `free-exercise-db-plusplus` 1.20.0 behind one import boundary. Its FIT/Health interop dependency is resolved transitively; the app's own portability layer keeps JSON as the lossless backup contract.
 Cladiron's interface, app-specific coaching composition, persistence, HealthKit
 integration, Watch experience, and other application code are covered by the
 GPLv3-or-later terms and App Store Exception above.
@@ -164,7 +166,7 @@ feed of every dashboard crash. Only the owner closes repair issues after device 
 
 ## Garmin FIT import/export
 
-Completed strength workouts export as a Garmin-valid `.fit` Activity (standard File Id/Session/Lap/Event messages) plus a DB++ developer-field sidecar carrying the exact workout, via `FreeExerciseDBPlusPlusFIT` v1.18.2. Everything runs on-device; no Garmin account, network, or telemetry.
+Completed strength workouts export as a Garmin-valid `.fit` Activity (standard File Id/Session/Lap/Event messages) plus a DB++ developer-field sidecar carrying the exact workout, via `FreeExerciseDBPlusPlusFIT` v1.20.0. Everything runs on-device; no Garmin account, network, or telemetry.
 
 Compatibility contract: re-importing a Cladiron-exported file restores the workout losslessly and atomically (duplicates can be cancelled, kept as a traceable copy, or replaced). A FIT file **without** the sidecar (e.g. a native Garmin recording) is never guessed into a strength workout — strict import reports that the sidecar is required and writes nothing. FIT timestamps are whole seconds, so sub-second precision is not preserved.
 

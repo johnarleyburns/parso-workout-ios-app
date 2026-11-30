@@ -298,6 +298,7 @@ extension WorkoutRepository {
         assign(t.volumeEligible, ex.volumeEligible) { ex.volumeEligible = $0 }
         assign(t.annotationConfidence, ex.annotationConfidenceValue) { ex.annotationConfidenceValue = $0 }
         assign(t.sourceExerciseID, ex.sourceExerciseID) { ex.sourceExerciseID = $0 }
+        assign(t.requiredSetup, ex.storedRequiredSetup) { ex.requiredSetup = $0 }
         // The annotation is also the authority on which muscles the movement
         // trains, so a stale primary/secondary list is corrected with it.
         let musclesChanged = t.primaryMuscles != ex.primaryMuscles
@@ -346,6 +347,9 @@ extension WorkoutRepository {
                 }
                 if survivor.imageName == nil { survivor.imageName = loser.imageName }
                 if survivor.level == nil { survivor.level = loser.level }
+                if survivor.requiredSetup.isEmpty, !loser.requiredSetup.isEmpty {
+                    survivor.requiredSetup = loser.requiredSetup
+                }
                 for set in (loser.sets ?? []) { set.exercise = survivor }
                 if loser.isFavorite { survivor.isFavorite = true }
                 survivor.updatedAt = Date()

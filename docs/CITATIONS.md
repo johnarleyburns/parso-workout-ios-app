@@ -787,7 +787,7 @@ is tappable science:
   philosophy — never for a flexibility/ROM claim.
 ## Specialized muscle catalog review — 2026-11-16
 
-These references appear under **Exercise catalog references** in the app. They are separate from coaching-prescription studies. Source IDs below match FEDB++ `src/specialized_muscle_review.json`; Cladiron prefixes them with `catalog.`. The app now pins FEDB++ 1.19.0, which includes these exercises, translations, and reviewed attribution changes.
+These references appear under **Exercise catalog references** in the app. They are separate from coaching-prescription studies. Source IDs below match FEDB++ `src/specialized_muscle_review.json`; Cladiron prefixes them with `catalog.`. The app now pins FEDB++ 1.20.0, which includes these exercises, translations, reviewed attribution changes, required-setup equipment data, and localized instructions.
 
 - **`catalog.aaos_ankle_conditioning`** — [Foot and Ankle Conditioning Program](https://www.orthoinfo.org/recovery/foot-and-ankle-conditioning-program/). **Why:** Documents band-resisted dorsiflexion and identifies anterior tibialis; supports exercise selection, not a measured set-credit fraction.
 - **`catalog.nhs_toe_raise`** — [Strength and balance exercise programme for falls prevention](https://www.southtees.nhs.uk/resources/strength-and-balance-exercise-programme-for-falls-prevention/). **Why:** Documents lifting the forefoot while retaining heel contact; supports the bodyweight toe-raise movement.

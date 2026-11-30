@@ -42,6 +42,8 @@ struct SessionView: View {
     @State var showDumbbellInfo = false
     @State var showKettlebellInfo = false
     @State var workoutSettingsPresented = false
+    @State var equipmentRestrictionsPresented = false
+    @State var equipmentRestrictionToast = false
     @State var workoutSettings = WorkoutSettings.default
     @AppStorage("dumbbellInfoShown") var dumbbellInfoShown = false
     @AppStorage("kettlebellInfoShown") var kettlebellInfoShown = false

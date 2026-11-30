@@ -47,7 +47,8 @@ public final class AppSettings {
                         ProgressQuestionSelection.persistenceKey,
                         ProgressStrengthSelection.persistenceKey,
                         "settings.lastTestRecommendationAt",
-                        "settings.testRecommendationSnoozes"] {
+                        "settings.testRecommendationSnoozes",
+                        "settings.excludedEquipmentIDs"] {
                 defaults.removeObject(forKey: key)
             }
         }
@@ -119,6 +120,7 @@ public final class AppSettings {
         self.lastCardioSettings = Self.readWorkoutSettings(defaults, "settings.lastCardioSettings", fallback: .cardioDefault)
         self.excludedCardioTypeRawValues = defaults.stringArray(forKey: "settings.excludedCardioTypes") ?? []
         self.excludedHIITProtocolIDs = defaults.stringArray(forKey: "settings.excludedHIITProtocols") ?? []
+        self.excludedEquipmentIDs = Set(defaults.stringArray(forKey: "settings.excludedEquipmentIDs") ?? [])
         self.lastIntervalSettings = Self.readWorkoutSettings(defaults, "settings.lastIntervalSettings", fallback: .cardioDefault)
         // In UI tests the countdown is off by default (so workout-start flows stay
         // fast); a test can opt in with `-preCountdown N`.
@@ -294,6 +296,24 @@ public final class AppSettings {
         if excluded { set.insert(id) } else { set.remove(id) }
         excludedHIITProtocolIDs = set.sorted()
     }
+
+    /// Canonical DB++ equipment IDs the user has unchecked. Empty means every
+    /// catalog item is available — the default and the Reset state.
+    public var excludedEquipmentIDs: Set<String> {
+        didSet { defaults.set(excludedEquipmentIDs.sorted(), forKey: "settings.excludedEquipmentIDs") }
+    }
+    public var allowedEquipmentIDs: Set<String> {
+        EquipmentCatalog.allIDs.subtracting(excludedEquipmentIDs)
+    }
+    public func isEquipmentAllowed(_ id: String) -> Bool {
+        !excludedEquipmentIDs.contains(id)
+    }
+    public func setEquipmentAllowed(_ id: String, _ allowed: Bool) {
+        if allowed { excludedEquipmentIDs.remove(id) } else { excludedEquipmentIDs.insert(id) }
+    }
+    public func resetEquipmentRestrictions() {
+        excludedEquipmentIDs.removeAll()
+    }
     public var excludedCardioTypes: Set<CardioType> {
         Set(excludedCardioTypeRawValues.compactMap(CardioType.init(rawValue:)))
     }
@@ -368,7 +388,8 @@ public extension AppSettings {
             schedulePreferences: coachSchedulePreferences, coachProfile: coachPreferenceProfile,
             lastTestRecommendationAt: lastTestRecommendationAt,
             testRecommendationSnoozes: testRecommendationSnoozes.isEmpty ? nil : testRecommendationSnoozes,
-            userAge: userAge, cardioMaximumHROverride: cardioMaximumHROverride)
+            userAge: userAge, cardioMaximumHROverride: cardioMaximumHROverride,
+            excludedEquipmentIDs: excludedEquipmentIDs.sorted())
     }
 
     /// Restores preferences from an imported export. Only non-nil fields are applied
@@ -406,5 +427,6 @@ public extension AppSettings {
         if let v = p.testRecommendationSnoozes { testRecommendationSnoozes = v }
         if let v = p.userAge { userAge = v }
         if let v = p.cardioMaximumHROverride { cardioMaximumHROverride = v }
+        if let v = p.excludedEquipmentIDs { excludedEquipmentIDs = Set(v) }
     }
 }

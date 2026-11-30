@@ -58,7 +58,7 @@ struct ExerciseDetailView: View {
 
                 evidence
 
-                if !exercise.instructions.isEmpty {
+                if !exercise.localizedInstructions.isEmpty {
                     instructions
                 }
 
@@ -292,7 +292,7 @@ struct ExerciseDetailView: View {
     private var instructions: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Instructions").font(.headline)
-            ForEach(Array(exercise.instructions.enumerated()), id: \.offset) { i, step in
+            ForEach(Array(exercise.localizedInstructions.enumerated()), id: \.offset) { i, step in
                 HStack(alignment: .top, spacing: 8) {
                     Text("\(i + 1).").foregroundStyle(.secondary).monospacedDigit()
                     Text(step)

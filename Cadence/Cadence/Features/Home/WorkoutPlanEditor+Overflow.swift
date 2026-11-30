@@ -10,6 +10,10 @@ import CadencePhoneFeatures
 extension WorkoutPlanEditor {
     @ViewBuilder
     var planOverflowMenu: some View {
+        Button { equipmentRestrictionsPresented = true } label: {
+            Label("Restrict Equipment", systemImage: "checklist")
+        }
+        .accessibilityIdentifier("editor.restrictEquipment")
         Button { settingsPresented = true } label: {
             Label("Workout settings", systemImage: "gearshape")
         }
@@ -27,6 +31,15 @@ extension WorkoutPlanEditor {
                 Label("Why this workout", systemImage: "questionmark.circle")
             }
             .accessibilityIdentifier("editor.showRationale")
+        }
+    }
+
+    var planEquipmentRestrictionsSheet: some View {
+        NavigationStack {
+            EquipmentRestrictionsView(onDone: {
+                equipmentRestrictionsPresented = false
+                equipmentRestrictionToast = true
+            })
         }
     }
 

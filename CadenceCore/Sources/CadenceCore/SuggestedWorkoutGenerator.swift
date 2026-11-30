@@ -19,6 +19,9 @@ public struct SuggestedExerciseCandidate: Codable, Equatable, Sendable {
     /// Explicit equipment is a stronger style boundary than a legacy modality
     /// tag. Older stores can carry incomplete modality facets.
     public let equipment: Equipment?
+    /// Canonical DB++ setup IDs. Optional for decoding older persisted
+    /// suggestion inputs; nil is treated as bodyweight/floor-only compatibility.
+    public let requiredSetup: [String]?
     /// False for stretching, plyometrics and cardio: such a movement can never be
     /// suggested as strength work, whatever muscles it lists (decision D3).
     public let volumeEligible: Bool
@@ -44,6 +47,7 @@ public struct SuggestedExerciseCandidate: Codable, Equatable, Sendable {
     public init(id: String, name: String, mechanics: Mechanics,
                 primaryMuscles: [String], secondaryMuscles: [String] = [],
                 equipment: Equipment? = nil,
+                requiredSetup: [String]? = nil,
                 volumeEligible: Bool = true,
                 trainingTypes: [ExerciseTrainingType] = [.strength],
                 modalities: [ExerciseModality] = [],
@@ -55,12 +59,15 @@ public struct SuggestedExerciseCandidate: Codable, Equatable, Sendable {
         self.primaryMuscles = primaryMuscles
         self.secondaryMuscles = secondaryMuscles
         self.equipment = equipment
+        self.requiredSetup = requiredSetup
         self.volumeEligible = volumeEligible
         self.trainingTypes = trainingTypes
         self.modalities = modalities
         self.sportContexts = sportContexts
         self.isPersonalized = isPersonalized
     }
+
+    public var requiredSetupIDs: [String] { requiredSetup ?? [] }
 
     /// Builds the value sent to the suggestion engine from the canonical
     /// in-memory catalog. The app uses this as a safe fallback while an existing
@@ -73,6 +80,7 @@ public struct SuggestedExerciseCandidate: Codable, Equatable, Sendable {
                   primaryMuscles: template.primaryMuscles,
                   secondaryMuscles: template.secondaryMuscles,
                   equipment: template.equipment,
+                  requiredSetup: template.requiredSetup,
                   volumeEligible: template.volumeEligible,
                   trainingTypes: template.trainingTypes,
                   modalities: template.modalities,
@@ -518,6 +526,9 @@ public struct SuggestedWorkoutInput: Codable, Equatable, Sendable {
     /// a relevant movement already found in history.
     public let preferredStyle: SuggestedWorkoutStyle
     public let engineContext: SuggestedWorkoutEngineContext?
+    /// Canonical equipment IDs the user currently allows. Nil preserves older
+    /// callers/payloads with no restriction.
+    public let allowedEquipmentIDs: Set<String>?
 
     public init(completedSetsByMuscle: [String: Double],
                 candidates: [SuggestedExerciseCandidate],
@@ -530,7 +541,8 @@ public struct SuggestedWorkoutInput: Codable, Equatable, Sendable {
                 mostRecentExerciseWorkingSets: Int? = nil,
                 trainingGoal: TrainingGoal,
                 preferredStyle: SuggestedWorkoutStyle = .fitness,
-                engineContext: SuggestedWorkoutEngineContext? = nil) {
+                engineContext: SuggestedWorkoutEngineContext? = nil,
+                allowedEquipmentIDs: Set<String>? = nil) {
         self.completedSetsByMuscle = completedSetsByMuscle
         self.candidates = candidates
         self.recentlyCompletedCandidateIDs = recentlyCompletedCandidateIDs
@@ -543,6 +555,18 @@ public struct SuggestedWorkoutInput: Codable, Equatable, Sendable {
         self.trainingGoal = trainingGoal
         self.preferredStyle = preferredStyle == .personalized ? .fitness : preferredStyle
         self.engineContext = engineContext
+        self.allowedEquipmentIDs = allowedEquipmentIDs
+    }
+
+    /// Candidates left after the global Restrict Equipment policy. Every
+    /// generation path indexes this array instead of `candidates`, so Home,
+    /// Add Exercise, regenerate, Today, and single-exercise suggestions agree.
+    public var restrictedCandidates: [SuggestedExerciseCandidate] {
+        guard let allowedEquipmentIDs else { return candidates }
+        return candidates.filter {
+            EquipmentCatalog.allows(requiredSetup: $0.requiredSetupIDs,
+                                    allowed: allowedEquipmentIDs)
+        }
     }
 
     /// A copy with one more candidate removed from the pool, by
@@ -577,7 +601,8 @@ public struct SuggestedWorkoutInput: Codable, Equatable, Sendable {
             mostRecentExerciseWorkingSets: mostRecentExerciseWorkingSets,
             trainingGoal: trainingGoal,
             preferredStyle: preferredStyle,
-            engineContext: engineContext)
+            engineContext: engineContext,
+            allowedEquipmentIDs: allowedEquipmentIDs)
     }
 
     /// Default working sets per exercise: the most recent exercise's count, else 3.
@@ -621,7 +646,7 @@ public enum SuggestedWorkoutGenerator {
         }
         let clock = ContinuousClock()
         let indexStart = clock.now
-        let index = SuggestedWorkoutVectorIndex(candidates: input.candidates,
+        let index = SuggestedWorkoutVectorIndex(candidates: input.restrictedCandidates,
                                                 tracked: input.trackedGroups)
         let indexDuration = indexStart.duration(to: clock.now)
         let completed = index.muscleSpace.completedVector(input.completedSetsByMuscle)
@@ -667,7 +692,7 @@ public enum SuggestedWorkoutGenerator {
         let input = input.excluding(candidateIDs: input.recentlyCompletedCandidateIDs)
         let clock = ContinuousClock()
         let indexStart = clock.now
-        let index = SuggestedWorkoutVectorIndex(candidates: input.candidates,
+        let index = SuggestedWorkoutVectorIndex(candidates: input.restrictedCandidates,
                                                 tracked: input.trackedGroups)
         let indexDuration = indexStart.duration(to: clock.now)
         let completed = index.muscleSpace.completedVector(input.completedSetsByMuscle)
@@ -717,7 +742,7 @@ public enum SuggestedWorkoutGenerator {
             || input.historyWorkoutCount >= minimumPersonalizedWorkouts else {
             return nil
         }
-        let index = SuggestedWorkoutVectorIndex(candidates: input.candidates,
+        let index = SuggestedWorkoutVectorIndex(candidates: input.restrictedCandidates,
                                                 tracked: input.trackedGroups)
         let priorityDimension = priorityMuscle.flatMap {
             index.muscleSpace.dimensionByID[$0.rawValue]
@@ -844,7 +869,7 @@ public enum SuggestedWorkoutGenerator {
         // engine passes would fix that but make the chooser unnecessarily slow
         // on a full catalog. The app solver has the explicit style facets and
         // remains deterministic, fast, and editable.
-        let index = SuggestedWorkoutVectorIndex(candidates: input.candidates,
+        let index = SuggestedWorkoutVectorIndex(candidates: input.restrictedCandidates,
                                                 tracked: input.trackedGroups)
         let completed = index.muscleSpace.completedVector(input.completedSetsByMuscle)
         let preferredSets = input.effectiveSetsPerExercise
@@ -855,12 +880,12 @@ public enum SuggestedWorkoutGenerator {
                   historyWorkoutCount: input.historyWorkoutCount,
                   index: index, counters: &counters)
         }
-        let allowedExerciseKeys = Set(input.candidates.map { ExerciseSuggestionExclusionKey.forName($0.name) })
-        let olympicCandidateIDs = Set(input.candidates
+        let allowedExerciseKeys = Set(input.restrictedCandidates.map { ExerciseSuggestionExclusionKey.forName($0.name) })
+        let olympicCandidateIDs = Set(input.restrictedCandidates
             .filter { $0.trainingTypes.contains(.olympicWeightlifting)
                 || ExerciseTrainingType.isOlympicOnlyMovement(named: $0.name) }
             .map(\.id))
-        let olympicCandidateNames = Set(input.candidates
+        let olympicCandidateNames = Set(input.restrictedCandidates
             .filter { $0.trainingTypes.contains(.olympicWeightlifting)
                 || ExerciseTrainingType.isOlympicOnlyMovement(named: $0.name) }
             .map { $0.name.localizedLowercase })
@@ -886,7 +911,7 @@ public enum SuggestedWorkoutGenerator {
         guard options.filter({ $0.style != .personalized }).allSatisfy(\.isLaunchable) else { return nil }
         let duration = generationStart.duration(to: ContinuousClock.now)
         let diagnostics = SuggestedWorkoutDiagnostics(
-            rawCandidateCount: input.candidates.count,
+            rawCandidateCount: input.restrictedCandidates.count,
             indexedCandidateCount: index.exercises.count,
             indexBuildCount: 1,
             invertedListLookupCount: counters.lookups,

@@ -1,5 +1,5 @@
 {
-  "originHash" : "2b2b37e0debdf7654d9f45b16ee22ac9f45080db2af9766b1a0eed148e5304dd",
+  "originHash" : "b77e49b5db1b94d873add21c7b91859722cc834c2a1e8a79352a64b55c4b9b87",
   "pins" : [
     {
       "identity" : "fit-swift-sdk",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/johnarleyburns/free-exercise-db-plusplus.git",
       "state" : {
-        "revision" : "b78149ce41d63afd74bacc299c38a6da09b55da4",
-        "version" : "1.19.0"
+        "revision" : "47443636a5596738335c29cc1741c016fe304d97",
+        "version" : "1.20.0"
       }
     },
     {

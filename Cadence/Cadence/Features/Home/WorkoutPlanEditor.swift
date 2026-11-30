@@ -64,6 +64,8 @@ struct WorkoutPlanEditor: View {
     @State private var idleTimeoutMinutes: Int
     @State private var plateRounding: Bool
     @State var settingsPresented = false
+    @State var equipmentRestrictionsPresented = false
+    @State var equipmentRestrictionToast = false
     @State var historyIndex: WorkoutPlanPartnerHistory.Index?
     /// Movements whose generated reps/loads already came from real history.
     /// Late catalog/history arrivals only fill the names still missing here, so
@@ -249,6 +251,10 @@ struct WorkoutPlanEditor: View {
         .sheet(isPresented: $partnersPresented) { planPartnersSheet }
         .sheet(isPresented: $repsPresented) { planRepsSheet }
         .sheet(isPresented: $whyPresented) { planWhySheet }
+        .sheet(isPresented: $equipmentRestrictionsPresented,
+               onDismiss: { equipmentRestrictionToast = true },
+               content: planEquipmentRestrictionsSheet)
+        .equipmentRestrictionToast(isPresented: $equipmentRestrictionToast)
         .sheet(isPresented: $settingsPresented) {
             WorkoutSettingsSheet(
                 warmupMinutes: $plan.warmupMinutes,

@@ -2,15 +2,15 @@
 
 ## free-exercise-db++
 - Source: https://github.com/johnarleyburns/free-exercise-db-plusplus
-- Swift package dependency: `FreeExerciseDBPlusPlus` **1.18.2**; schema `0.3.0`,
-  converter `0.8.1`, 927 exercises. DB++ bundles the offline database and its
+- Swift package dependency: `FreeExerciseDBPlusPlus` **1.20.0**; schema `0.4.0`,
+  converter `0.9.0`, 938 exercises. DB++ bundles the offline database and its
   license; CadenceCore does not duplicate that resource.
 - License: **Unlicense** (public domain) — see
   No attribution or share-alike is required; this credit is open-source hygiene,
   not an obligation.
 - What it is: an evidence-audited annotation layer over `yuhonas/free-exercise-db`.
   Every upstream record is preserved **verbatim** under each entry's `source`
-  field — we verified the two are byte-identical for all 873 records and every
+  field — we verified the two are byte-identical for all 938 records and every
   field before adopting it — and DB++ adds:
   - a normalized 20-muscle ontology, which
     `MuscleGroup` mirrors exactly;
@@ -20,6 +20,9 @@
     weekly volume;
   - movement classification (`trainingTypes`, `modalities`, `sportContexts`,
     `competitionMovements`) and canonical movement `patterns`;
+  - canonical `requiredSetup` equipment IDs and localized equipment labels;
+  - localized exercise instructions for all 14 non-English DB++ locales, with
+    explicit machine-translation provenance and review status;
   - 60 literature references with PMIDs/DOIs and 89 pattern-level evidence
     summaries, which is how every muscle attribution the app shows can cite the
     work it came from.

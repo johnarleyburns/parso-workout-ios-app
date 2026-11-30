@@ -12,14 +12,16 @@ public enum ExerciseSimilarity {
         public let mechanics: Mechanics?
         public let force: Force?
         public let equipment: Equipment?
+        public let requiredSetup: [String]?
         public let modalities: Set<ExerciseModality>
         public let trainingTypes: Set<ExerciseTrainingType>
         public let volumeEligible: Bool
 
-        public init(id: String = UUID().uuidString, name: String, direct: Set<MuscleGroup>, indirect: Set<MuscleGroup>, patterns: Set<String> = [], mechanics: Mechanics? = nil, force: Force? = nil, equipment: Equipment? = nil, modalities: Set<ExerciseModality> = [], trainingTypes: Set<ExerciseTrainingType> = [], volumeEligible: Bool = true) {
+        public init(id: String = UUID().uuidString, name: String, direct: Set<MuscleGroup>, indirect: Set<MuscleGroup>, patterns: Set<String> = [], mechanics: Mechanics? = nil, force: Force? = nil, equipment: Equipment? = nil, requiredSetup: [String]? = nil, modalities: Set<ExerciseModality> = [], trainingTypes: Set<ExerciseTrainingType> = [], volumeEligible: Bool = true) {
             self.id = id; self.name = name; self.direct = direct; self.indirect = indirect
             self.patterns = patterns; self.mechanics = mechanics; self.force = force
-            self.equipment = equipment; self.modalities = modalities; self.trainingTypes = trainingTypes
+            self.equipment = equipment; self.requiredSetup = requiredSetup
+            self.modalities = modalities; self.trainingTypes = trainingTypes
             self.volumeEligible = volumeEligible
         }
     }

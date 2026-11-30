@@ -120,6 +120,7 @@ struct SuggestedWorkoutVectorIndex: Sendable {
                         primaryMuscles: candidate.primaryMuscles,
                         secondaryMuscles: candidate.secondaryMuscles,
                         equipment: candidate.equipment,
+                        requiredSetup: candidate.requiredSetup,
                         volumeEligible: candidate.volumeEligible,
                         trainingTypes: candidate.trainingTypes,
                         modalities: candidate.modalities,
@@ -163,6 +164,7 @@ struct SuggestedWorkoutVectorIndex: Sendable {
                 mechanics: group.identity.mechanics,
                 primaryMuscles: group.primaryMuscles, secondaryMuscles: group.secondaryMuscles,
                 equipment: group.equipment,
+                requiredSetup: group.identity.requiredSetup,
                 volumeEligible: group.volumeEligible, trainingTypes: group.trainingTypes,
                 modalities: group.modalities, sportContexts: group.sportContexts,
                 isPersonalized: group.isPersonalized)

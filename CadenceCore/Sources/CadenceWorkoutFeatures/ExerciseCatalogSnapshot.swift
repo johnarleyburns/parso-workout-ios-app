@@ -24,6 +24,8 @@ public struct ExerciseCatalogEntry: Sendable, Hashable, Identifiable, ExerciseSe
     public let equipmentValue: Equipment?
     public let category: ExerciseCategory
     public let mechanicsValue: Mechanics?
+    /// Canonical DB++ setup IDs required to perform the movement.
+    public let requiredSetup: [String]
     /// Up to three groups for a row subtitle: the primary muscles, or the
     /// legacy muscle tags when a row has no primary muscles.
     public let summaryMuscleGroups: [MuscleGroup]
@@ -31,7 +33,8 @@ public struct ExerciseCatalogEntry: Sendable, Hashable, Identifiable, ExerciseSe
     public init(id: UUID, name: String, searchKeywords: [String] = [], isCustom: Bool = false,
                 primaryMuscleGroups: [MuscleGroup] = [], trainedMuscleGroups: Set<MuscleGroup> = [],
                 equipmentValue: Equipment? = nil, category: ExerciseCategory = .other,
-                summaryMuscleGroups: [MuscleGroup] = [], mechanicsValue: Mechanics? = nil) {
+                summaryMuscleGroups: [MuscleGroup] = [], mechanicsValue: Mechanics? = nil,
+                requiredSetup: [String] = []) {
         self.mechanicsValue = mechanicsValue
         self.id = id
         self.name = name
@@ -42,6 +45,7 @@ public struct ExerciseCatalogEntry: Sendable, Hashable, Identifiable, ExerciseSe
         self.equipmentValue = equipmentValue
         self.category = category
         self.summaryMuscleGroups = summaryMuscleGroups
+        self.requiredSetup = requiredSetup
     }
 
     /// Reads every facet the pickers use exactly once. Call it in the model's
@@ -58,7 +62,8 @@ public struct ExerciseCatalogEntry: Sendable, Hashable, Identifiable, ExerciseSe
                   category: exercise.categoryValue ?? .other,
                   summaryMuscleGroups: Array(MuscleGroup.canonicalize(
                       primary.isEmpty ? exercise.muscleGroups : primary).prefix(3)),
-                  mechanicsValue: exercise.mechanicsValue)
+                  mechanicsValue: exercise.mechanicsValue,
+                  requiredSetup: exercise.requiredSetup)
     }
 }
 
@@ -115,6 +120,20 @@ public struct ExerciseCatalogSnapshot: Sendable {
             lists[group] = items.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
         }
         self.groupLists = lists
+    }
+
+    /// A snapshot containing only entries performable with the allowed setup.
+    /// Rebuilds the search/facet indexes so filtered pickers stay fast.
+    public func filtering(allowedEquipmentIDs: Set<String>) -> ExerciseCatalogSnapshot {
+        let allowedEntries = entries.filter {
+            EquipmentCatalog.allows(requiredSetup: $0.requiredSetup,
+                                    allowed: allowedEquipmentIDs)
+        }
+        if allowedEntries.count == entries.count { return self }
+        let allowedIDs = Set(allowedEntries.map(\.id))
+        return ExerciseCatalogSnapshot(entries: allowedEntries,
+                                       recent: recent.filter { allowedIDs.contains($0.id) },
+                                       isLoaded: isLoaded)
     }
 
     /// Every exercise training `group`, alphabetical ignoring case (the Watch
@@ -185,6 +204,7 @@ public enum ExerciseSwapCandidates {
         return ExerciseSimilarity.Prepared(id: exercise.id.uuidString, name: exercise.name, direct: direct, indirect: indirect,
                                            patterns: Set(exercise.movementPatternIDs), mechanics: exercise.mechanicsValue,
                                            force: exercise.forceValue, equipment: exercise.equipmentValue,
+                                           requiredSetup: exercise.requiredSetup,
                                            modalities: Set(exercise.modalities), trainingTypes: Set(exercise.trainingTypes),
                                            volumeEligible: exercise.volumeEligible)
     }

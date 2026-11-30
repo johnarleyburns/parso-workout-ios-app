@@ -16,13 +16,16 @@ public struct TodaySuggestionSettingsSnapshot: Sendable, Equatable {
     public let experience: ExperienceLevel
     public let formula: OneRepMaxFormula
     public let schedule: CoachSchedulePreferences
+    /// Canonical equipment IDs allowed by the global Restrict Equipment setting.
+    public let allowedEquipmentIDs: Set<String>
     /// `nil` keeps the exercise-history index in memory (UI-test mode).
     public let historyIndexStorageURL: URL?
 
     public init(unit: MeasurementUnitPreference, warmupMinutes: Int, cooldownMinutes: Int,
                 trainingGoal: TrainingGoal, preferredStyle: SuggestedWorkoutStyle,
                 experience: ExperienceLevel, formula: OneRepMaxFormula,
-                schedule: CoachSchedulePreferences, historyIndexStorageURL: URL?) {
+                schedule: CoachSchedulePreferences, allowedEquipmentIDs: Set<String> = EquipmentCatalog.allIDs,
+                historyIndexStorageURL: URL?) {
         self.unit = unit
         self.warmupMinutes = warmupMinutes
         self.cooldownMinutes = cooldownMinutes
@@ -31,6 +34,7 @@ public struct TodaySuggestionSettingsSnapshot: Sendable, Equatable {
         self.experience = experience
         self.formula = formula
         self.schedule = schedule
+        self.allowedEquipmentIDs = allowedEquipmentIDs
         self.historyIndexStorageURL = historyIndexStorageURL
     }
 
@@ -39,6 +43,7 @@ public struct TodaySuggestionSettingsSnapshot: Sendable, Equatable {
                   cooldownMinutes: settings.cooldownMinutes, trainingGoal: settings.trainingGoal,
                   preferredStyle: settings.preferredWorkoutStyle, experience: settings.experienceLevel,
                   formula: settings.formula, schedule: settings.coachSchedulePreferences,
+                  allowedEquipmentIDs: settings.allowedEquipmentIDs,
                   historyIndexStorageURL: historyIndexStorageURL)
     }
 }
@@ -72,6 +77,7 @@ public enum TodaySuggestionLaunchBuilder {
             String(describing: settings.trainingGoal), String(describing: settings.preferredStyle),
             String(describing: settings.experience),
             String(describing: settings.schedule),
+            "equipment:" + settings.allowedEquipmentIDs.sorted().joined(separator: ","),
             "catalog:\(catalogCount)"
         ] + history.map { "h:" + $0 } + exclusions.sorted().map { "e:" + $0 }
           + scheduledStamps.map { "x:" + $0 })
@@ -85,6 +91,7 @@ public enum TodaySuggestionLaunchBuilder {
             primaryMuscles: exercise.primaryMuscles,
             secondaryMuscles: exercise.secondaryMuscles,
             equipment: exercise.equipmentValue,
+            requiredSetup: exercise.requiredSetup,
             volumeEligible: exercise.volumeEligible,
             trainingTypes: exercise.trainingTypes,
             modalities: exercise.modalities,
@@ -136,7 +143,7 @@ public enum TodaySuggestionLaunchBuilder {
                 return SuggestedExerciseCandidate(
                     id: c.id, name: c.name, mechanics: c.mechanics,
                     primaryMuscles: c.primaryMuscles, secondaryMuscles: c.secondaryMuscles,
-                    equipment: c.equipment, volumeEligible: c.volumeEligible,
+                    equipment: c.equipment, requiredSetup: c.requiredSetup, volumeEligible: c.volumeEligible,
                     trainingTypes: c.trainingTypes, modalities: c.modalities,
                     sportContexts: c.sportContexts, isPersonalized: historyKeys.contains(c.id))
             }
@@ -159,7 +166,8 @@ public enum TodaySuggestionLaunchBuilder {
             preferredStyle: settings.preferredStyle,
             engineContext: SuggestedWorkoutEngineContext(
                 experience: settings.experience, schedule: settings.schedule,
-                availableEquipment: Equipment.allCases, environment: "commercial_gym", asOf: asOf))
+                availableEquipment: Equipment.allCases, environment: "commercial_gym", asOf: asOf),
+            allowedEquipmentIDs: settings.allowedEquipmentIDs)
         return TodaySuggestionLaunchSnapshot(
             earlyKey: key, hasMinimumHistory: true,
             request: CoachSuggestionRequest(input: input, unit: settings.unit,

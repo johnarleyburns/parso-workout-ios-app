@@ -130,6 +130,7 @@ public enum WatchMesocycleMirrorBuilder {
                 primaryMuscles: exercise.primaryMuscles,
                 secondaryMuscles: exercise.secondaryMuscles,
                 equipment: exercise.equipmentValue,
+                requiredSetup: exercise.requiredSetup,
                 volumeEligible: exercise.volumeEligible,
                 trainingTypes: exercise.trainingTypes,
                 modalities: exercise.modalities,
@@ -145,26 +146,33 @@ public enum WatchMesocycleMirrorBuilder {
             }
         } && persisted.contains(where: { $0.matches(.bodyweight) })
         let exclusions = try ExerciseSuggestionExclusionStore.activeKeys(in: context)
+        let base: [SuggestedExerciseCandidate]
         if usable {
-            return SuggestedExerciseFilter.excluding(persisted, keys: exclusions)
+            base = SuggestedExerciseFilter.excluding(persisted, keys: exclusions)
+        } else {
+            let starter = ExerciseLibrary.starter.map { template -> SuggestedExerciseCandidate in
+                let candidate = SuggestedExerciseCandidate(template: template)
+                return SuggestedExerciseCandidate(
+                    id: candidate.id,
+                    name: candidate.name,
+                    mechanics: candidate.mechanics,
+                    primaryMuscles: candidate.primaryMuscles,
+                    secondaryMuscles: candidate.secondaryMuscles,
+                    equipment: candidate.equipment,
+                    requiredSetup: candidate.requiredSetup,
+                    volumeEligible: candidate.volumeEligible,
+                    trainingTypes: candidate.trainingTypes,
+                    modalities: candidate.modalities,
+                    sportContexts: candidate.sportContexts,
+                    isPersonalized: historyKeys.contains(candidate.id))
+            }
+            base = SuggestedExerciseFilter.excluding(
+                starter + persisted.filter(\.isPersonalized), keys: exclusions)
         }
-        let starter = ExerciseLibrary.starter.map { template -> SuggestedExerciseCandidate in
-            let base = SuggestedExerciseCandidate(template: template)
-            return SuggestedExerciseCandidate(
-                id: base.id,
-                name: base.name,
-                mechanics: base.mechanics,
-                primaryMuscles: base.primaryMuscles,
-                secondaryMuscles: base.secondaryMuscles,
-                equipment: base.equipment,
-                volumeEligible: base.volumeEligible,
-                trainingTypes: base.trainingTypes,
-                modalities: base.modalities,
-                sportContexts: base.sportContexts,
-                isPersonalized: historyKeys.contains(base.id))
+        return base.filter {
+            EquipmentCatalog.allows(requiredSetup: $0.requiredSetupIDs,
+                                    allowed: settings.allowedEquipmentIDs)
         }
-        return SuggestedExerciseFilter.excluding(
-            starter + persisted.filter(\.isPersonalized), keys: exclusions)
     }
 
     /// Mirrors the phone's `cardioSuggestionInput` interpretation of a stored

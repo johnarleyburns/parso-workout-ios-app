@@ -16,6 +16,19 @@ struct SettingsView: View {
 
             TrainingPartnersSettingsSection()
 
+            settingsSection(String(localized: "Training"),
+                            identifier: "settings.section.training") {
+                NavigationLink {
+                    EquipmentRestrictionsView()
+                } label: {
+                    Label("Restrict Equipment", systemImage: "checklist")
+                }
+                .accessibilityIdentifier("settings.equipmentRestrictions")
+                Text("Choose what is available when Cladiron suggests workouts, adds exercises, and searches Find.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+
             Section {
                 NavigationLink {
                     SettingsAdvancedView()

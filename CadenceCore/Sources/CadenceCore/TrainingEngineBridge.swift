@@ -86,6 +86,11 @@ extension TrainingEngineBridge {
         let primaryMuscles: [String]
         let secondaryMuscles: [String]
         let instructions: [String]
+        /// DB++ localized instruction arrays keyed by BCP-47 locale. English is
+        /// represented by ``instructions`` and is not duplicated here.
+        let localizedInstructions: [String: [String]]
+        /// Canonical DB++ required-setup IDs; empty means bodyweight/floor only.
+        let requiredSetup: [String]
         let category: String
         let images: [String]
         let direct: [String]
@@ -94,6 +99,15 @@ extension TrainingEngineBridge {
         let patterns: [String]
         let volumeEligible: Bool
         let confidence: String?
+    }
+
+    /// Value snapshot of one item in the DB++ equipment catalog. The catalog
+    /// carries localized labels and one-way capability implications.
+    struct EquipmentRecord: Equatable, Sendable {
+        let id: String
+        let labels: [String: String]
+        let aliases: [String]
+        let implies: [String]
     }
 
     struct EvidencePattern: Equatable, Sendable {
@@ -115,6 +129,17 @@ extension TrainingEngineBridge {
         shared?.database.allExercises.values
             .sorted { $0.exerciseId < $1.exerciseId }
             .compactMap(record(from:)) ?? []
+    }
+
+    /// Canonical, localized DB++ equipment catalog. Empty only if the bundled
+    /// database failed to load, in which case the app's curated catalog still
+    /// works with no equipment restriction.
+    static var equipmentCatalog: [EquipmentRecord] {
+        guard let registry = shared?.database.equipment else { return [] }
+        return registry.items.map { id, item in
+            EquipmentRecord(id: id, labels: item.labels,
+                            aliases: item.aliases, implies: item.implies)
+        }.sorted { $0.id < $1.id }
     }
 
     struct LocalizedExerciseNames: Sendable {
@@ -234,6 +259,8 @@ extension TrainingEngineBridge {
             primaryMuscles: sourceStrings(exercise, "primaryMuscles"),
             secondaryMuscles: sourceStrings(exercise, "secondaryMuscles"),
             instructions: sourceStrings(exercise, "instructions"),
+            localizedInstructions: (exercise.localizedInstructions ?? [:]).mapValues(\.instructions),
+            requiredSetup: exercise.requiredSetupIDs,
             category: category,
             images: sourceStrings(exercise, "images"),
             direct: exercise.annotation.direct,

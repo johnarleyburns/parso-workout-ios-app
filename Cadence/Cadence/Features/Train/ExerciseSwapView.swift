@@ -8,6 +8,7 @@ struct ExerciseSwapView: View {
     let source: Exercise
     let onPick: (Exercise) -> Void
     @Environment(\.modelContext) private var context
+    @Environment(AppSettings.self) private var settings
     @Environment(\.dismiss) private var dismiss
     @State private var selectedType: ExerciseTrainingType
     @State private var showSearch = false
@@ -94,7 +95,10 @@ struct ExerciseSwapView: View {
         guard let presenter else { return }
         let ranked = await Task.detached(priority: .userInitiated) { presenter.results(for: type) }.value
         guard !Task.isCancelled, type == selectedType else { return }
-        results = ranked
+        results = ranked.filter {
+            EquipmentCatalog.allows(requiredSetup: $0.candidate.requiredSetup ?? [],
+                                    allowed: settings.allowedEquipmentIDs)
+        }
     }
 
     /// The stored exercise is read only when picked.

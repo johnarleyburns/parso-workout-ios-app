@@ -185,6 +185,17 @@ extension SessionView {
         .sheet(isPresented: $showWeightInfo) { weightInfoSheet }
         .sheet(isPresented: $showDumbbellInfo) { dumbbellInfoSheet }
         .sheet(isPresented: $showKettlebellInfo) { kettlebellInfoSheet }
+        .sheet(isPresented: $equipmentRestrictionsPresented, onDismiss: {
+            equipmentRestrictionToast = true
+        }) {
+            NavigationStack {
+                EquipmentRestrictionsView(onDone: {
+                    equipmentRestrictionsPresented = false
+                    equipmentRestrictionToast = true
+                })
+            }
+        }
+        .equipmentRestrictionToast(isPresented: $equipmentRestrictionToast)
         .sheet(isPresented: $workoutSettingsPresented, onDismiss: {
             settings.lastStrengthSettings = workoutSettings
         }) {

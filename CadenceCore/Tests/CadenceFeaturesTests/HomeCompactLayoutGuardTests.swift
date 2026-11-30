@@ -42,7 +42,7 @@ struct HomeCompactLayoutGuardTests {
     /// right half. Values are larger and tinted by their own ring.
     @Test func thisWeekUsesEqualHalvesAndRingTintedValues() throws {
         let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
-        #expect(content.contains("sectionCardPadding"))
+        #expect(!content.contains("sectionCardPadding"))
         #expect(content.contains("frame(maxWidth: .infinity, alignment: .center)"))
         #expect(content.contains("frame(maxWidth: .infinity, alignment: .leading)"))
         #expect(content.contains("WeeklyActivityTint.color"))

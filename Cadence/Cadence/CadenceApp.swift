@@ -94,6 +94,7 @@ struct CadenceApp: App {
                 .task { _ = await model.healthBackup.drain() }
                 .task { model.configureWatchSync(settings: settings, container: container, active: active) }
                 .task { contributions.beginSession() }
+                .task { ScreenshotSupport.seedIfRequested(container: container) }
                 .onChange(of: scenePhase, initial: true) { _, phase in
                     model.setApplicationActive(phase == .active)
                 }

@@ -124,10 +124,18 @@ device), per the storyboard in `docs/app-store/metadata.md`.
 - Confirm Settings shows Coach says enabled by default and the on-device-only
   privacy note; turn it off and confirm Home, Plan, Workout, Workout Summary,
   and Cardio never calculate or show Coach says.
-- Confirm Coach says types in on Home, Workout Plan, live Workout, live Cardio,
-  and Workout Summary; strength copy changes after a set, cardio refreshes at
-  least every 30 seconds or per interval phase, and VoiceOver/Reduce Motion
-  receive the full text immediately.
+- Confirm Coach says has a plain “Coach says” section title with no icon or gray
+  styling, types in on Home, Workout Plan, live Workout, live Cardio, and
+  Workout Summary, and opens the full message when tapped.
+- Confirm the generated copy names the actual exercises, loads/reps, next
+  exercise or weekly gap; it never contains “Coach says”, canned copy, or generic
+  “session completed” filler. Strength copy changes after a set and cardio
+  refreshes at least every 30 seconds or per interval phase.
+- Force the model to be unavailable and confirm the card says “Coach currently
+  unavailable. Try again later.” within eight seconds instead of showing
+  preloaded text; confirm tapping retries.
+- Confirm VoiceOver announces the section title and full message and Reduce
+  Motion receives the complete text immediately.
 - Confirm the Supporter badge toggle appears for Supporters, defaults on, hides
   the badge without changing Supporter status, and persists across launches.
 - Switch the device to a non-English supported language and confirm the new

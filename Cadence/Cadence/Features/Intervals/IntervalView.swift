@@ -162,6 +162,8 @@ struct IntervalView: View {
             round: round,
             totalRounds: plan.workRounds,
             phase: runner.phaseLabel,
+            phaseRemaining: runner.phaseRemaining,
+            overallRemaining: runner.overallRemaining,
             refreshKey: "\(round)-\(runner.phaseKind.map(String.init(describing:)) ?? "")")
     }
 

@@ -17,11 +17,11 @@ struct CoachSaysPresentationTests {
         #expect(try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
             .contains("CoachSaysView(context: weeklyCoachSaysContext)"))
         #expect(try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Header.swift")
-            .contains("CoachSaysContexts.plan(plan)"))
+            .contains("CoachSaysContexts.plan(plan, unit: settings.unit)"))
         #expect(try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
             .contains("CoachSaysView(context: liveStrengthCoachSaysContext)"))
         #expect(try source("Cadence/Cadence/Features/Workout/WorkoutSummaryView.swift")
-            .contains("CoachSaysContexts.summary(data)"))
+            .contains("CoachSaysContexts.summary(data, unit: settings.unit)"))
         for path in [
             "Cadence/Cadence/Features/Cardio/RecordCardioView.swift",
             "Cadence/Cadence/Features/Cardio/OutdoorCardioView.swift",
@@ -38,13 +38,28 @@ struct CoachSaysPresentationTests {
         #expect(view.contains("@autoclosure"))
         #expect(view.contains("contextProvider()"))
         #expect(view.contains("lineLimit(2)"))
+        #expect(view.contains("Text(\"Coach says\")"))
+        #expect(!view.contains("quote.bubble"))
+        #expect(view.contains(".font(.headline)"))
+        #expect(view.contains(".padding(.bottom, 8)"))
+        #expect(!view.contains(".secondary"))
+        #expect(view.contains("CoachSaysDetailSheet"))
+        #expect(view.contains("Coach currently unavailable. Try again later."))
         let generator = try source("Cadence/Cadence/Features/Shared/CoachSaysGenerator.swift")
         #expect(generator.contains("FoundationModels"))
         #expect(generator.contains("SystemLanguageModel.default.availability"))
+        #expect(generator.contains("generationTimeout"))
         #expect(!generator.contains("URLSession"))
         let settings = try source("Cadence/Cadence/Features/Settings/SettingsView.swift")
         #expect(settings.contains("settings.coachSaysEnabled"))
         #expect(settings.contains("on-device Foundation Models"))
+
+        let contexts = try source("Cadence/Cadence/Features/Shared/CoachSaysContexts.swift")
+        #expect(contexts.contains("Next prescribed set"))
+        #expect(contexts.contains("Why this workout"))
+        #expect(contexts.contains("Heaviest set"))
+        #expect(contexts.contains("Muscle groups behind the 12-set weekly target"))
+        #expect(!contexts.contains("fallback:"))
     }
 
     private func watchSourceText() throws -> String {

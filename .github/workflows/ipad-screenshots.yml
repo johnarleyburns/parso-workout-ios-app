@@ -1,0 +1,36 @@
+name: iPad Screenshots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ipad:
+    name: Generate iPad screenshots
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Select supported release Xcode
+        run: |
+          XCODE=$(find /Applications -maxdepth 1 -type d -name 'Xcode_*.app' \
+            ! -iname '*beta*' ! -iname '*rc*' -print | sort -V | tail -1)
+          test -n "$XCODE"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Generate iPad screenshots
+        run: |
+          bash scripts/generate-ipad-screenshots.sh \
+            --output "$RUNNER_TEMP/ipad-screenshots"
+
+      - name: Upload iPad screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: cadence-ipad-screenshots
+          path: ${{ runner.temp }}/ipad-screenshots
+          if-no-files-found: error

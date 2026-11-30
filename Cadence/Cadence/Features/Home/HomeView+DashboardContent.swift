@@ -60,6 +60,24 @@ extension HomeView {
         }
     }
 
+    /// Debug-only launch hooks used by the reproducible iPad screenshot job.
+    /// They are inert in Release and never appear in normal navigation.
+    func applyScreenshotLaunchRoute() {
+        #if DEBUG
+        guard path.isEmpty else { return }
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("-CadenceScreenshotEquipment") {
+            path.append(HomeRoute.equipmentRestrictions)
+        } else if arguments.contains("-CadenceScreenshotSettings") {
+            path.append(HomeRoute.settings)
+        } else if arguments.contains("-CadenceScreenshotFind") {
+            rootTabSelection.wrappedValue = .search
+        } else if arguments.contains("-CadenceScreenshotProgress") {
+            rootTabSelection.wrappedValue = .progress
+        }
+        #endif
+    }
+
     var weeklyCoachSaysContext: CoachSaysContext {
         let weekStart = WeeklyStats.weekStart()
         let weekEnd = Calendar.current.date(byAdding: .day, value: 7, to: weekStart)
@@ -70,12 +88,24 @@ extension HomeView {
         let cardioCount = cardio.filter {
             $0.deletedAt == nil && $0.start >= weekStart && $0.start < weekEnd
         }.count
-        let planned = cachedScheduledItems.filter {
-            $0.status == .scheduled && $0.date >= weekStart && $0.date < weekEnd
-        }.count
-        return CoachSaysContexts.week(dashboard: dashboard,
-                                      plannedRemaining: planned,
-                                      completedWorkouts: strengthCount + cardioCount)
+        let planned = ThisWeekWorkoutsPresenter.plannedThisWeek(cachedScheduledItems)
+        let todayTitle = planned.first {
+            Calendar.current.isDateInToday($0.date)
+        }?.title
+        let gaps = dashboard.volume
+            .filter(\.isTracked)
+            .map { ($0, max(0, 12 - $0.sets)) }
+            .filter { $0.1 > 0 }
+            .sorted { $0.1 > $1.1 }
+            .prefix(3)
+            .map { "\($0.0.displayName) \(Int($0.0.sets.rounded()))/12 sets" }
+        return CoachSaysContexts.week(
+            dashboard: dashboard,
+            plannedRemaining: planned.count,
+            completedWorkouts: strengthCount + cardioCount,
+            plannedTitles: planned.map(\.title),
+            todayPlannedTitle: todayTitle,
+            muscleGaps: gaps)
     }
 
     var workoutStartControls: some View {

@@ -2,9 +2,10 @@ import SwiftUI
 import CadenceCore
 import CadenceWorkoutFeatures
 
-/// Two-line on-device coach message. Nothing is calculated when the setting is
-/// off. The deterministic fallback is shown immediately while Foundation Models
-/// rewrites it, so the section never flashes empty or blocks the screen.
+/// The shared, tappable Coach says section. The title uses the app's normal
+/// section-header type; the model writes the copy. Nothing is derived while the
+/// setting is off, and a timeout shows an honest unavailable state instead of
+/// canned coaching text.
 struct CoachSaysView: View {
     /// An autoclosure so nothing is derived when the feature is off.
     private let contextProvider: () -> CoachSaysContext
@@ -13,6 +14,9 @@ struct CoachSaysView: View {
 
     @Environment(AppSettings.self) private var settings
     @State private var text: String?
+    @State private var unavailable = false
+    @State private var showingFullText = false
+    @State private var attempt = 0
 
     init(context: @autoclosure @escaping () -> CoachSaysContext,
          showsTitle: Bool = true,
@@ -25,28 +29,103 @@ struct CoachSaysView: View {
     var body: some View {
         if settings.coachSaysEnabled {
             let context = contextProvider()
-            VStack(alignment: .leading, spacing: 4) {
-                if showsTitle {
-                    Label("Coach says", systemImage: "quote.bubble.fill")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(tint?.opacity(0.8) ?? Color.secondary)
-                        .accessibilityAddTraits(.isHeader)
+            Button(action: handleTap) {
+                VStack(alignment: .leading, spacing: 0) {
+                    if showsTitle {
+                        Text("Coach says")
+                            .font(.headline)
+                            .foregroundStyle(tint ?? Color.primary)
+                            .padding(.bottom, 8)
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                    preview
                 }
-                TypewriterText(text: text ?? context.fallback)
-                    .font(.subheadline)
-                    .foregroundStyle(tint ?? Color.primary)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("coachSays.text")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .buttonStyle(.plain)
             .accessibilityIdentifier("coachSays")
-            .task(id: context.cacheKey) {
-                text = context.fallback
-                let generated = await CoachSaysGenerator.text(for: context)
-                guard !Task.isCancelled else { return }
-                text = generated
+            .accessibilityHint(text == nil && unavailable
+                               ? Text("Retries Coach says")
+                               : Text("Shows the full Coach says message"))
+            .task(id: "\(context.cacheKey)|\(attempt)") {
+                await load(context)
+            }
+            .sheet(isPresented: $showingFullText) {
+                CoachSaysDetailSheet(text: text ?? "")
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
             }
         }
+    }
+
+    @ViewBuilder
+    private var preview: some View {
+        if let text {
+            TypewriterText(text: text)
+                .font(.body)
+                .foregroundStyle(tint ?? Color.primary)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("coachSays.text")
+        } else if unavailable {
+            Text("Coach currently unavailable. Try again later.")
+                .font(.body)
+                .foregroundStyle(tint ?? Color.primary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("coachSays.unavailable")
+        } else {
+            ProgressView()
+                .controlSize(.small)
+                .frame(height: 44)
+                .accessibilityIdentifier("coachSays.loading")
+        }
+    }
+
+    private func handleTap() {
+        if text != nil {
+            showingFullText = true
+        } else if unavailable {
+            unavailable = false
+            attempt += 1
+        }
+    }
+
+    private func load(_ context: CoachSaysContext) async {
+        unavailable = false
+        let generated = await CoachSaysGenerator.text(for: context)
+        guard !Task.isCancelled else { return }
+        if let generated, !generated.isEmpty {
+            text = generated
+        } else {
+            text = nil
+            unavailable = true
+        }
+    }
+}
+
+private struct CoachSaysDetailSheet: View {
+    let text: String
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                Text(text)
+                    .font(.body)
+                    .foregroundStyle(.primary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding()
+                    .textSelection(.enabled)
+            }
+            .navigationTitle("Coach says")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+        .accessibilityIdentifier("coachSays.detail")
     }
 }

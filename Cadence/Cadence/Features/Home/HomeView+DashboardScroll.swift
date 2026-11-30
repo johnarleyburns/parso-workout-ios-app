@@ -45,7 +45,7 @@ extension HomeView {
                 // The Supporter badge is a status mark at the leading edge; one
                 // overflow menu owns navigation on the trailing edge.
                 ToolbarItem(placement: .topBarLeading) {
-                    if let badge = HomeHeaderPresentation(isSupporter: contributions.store.isSupporter).supporterBadge {
+                    if let badge = HomeHeaderPresentation(isSupporter: contributions.store.isSupporter, showSupporterBadge: settings.showSupporterBadge).supporterBadge {
                         HStack(spacing: 4) {
                             Image(systemName: badge.systemImage)
                             Text(badge.text)

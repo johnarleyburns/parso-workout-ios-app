@@ -389,6 +389,10 @@ public struct ExportPreferences: Codable, Equatable, Sendable {
     public var cardioMaximumHROverride: Double?
     /// Canonical DB++ equipment IDs the user unchecked for workout/find filtering.
     public var excludedEquipmentIDs: [String]?
+    /// Whether the earned Supporter badge is shown on Today.
+    public var showSupporterBadge: Bool?
+    /// Whether on-device Coach says messages are shown.
+    public var coachSaysEnabled: Bool?
     public init(unit: String? = nil, distanceUnit: String? = nil,
                 prRule: String? = nil, oneRepMaxFormula: String? = nil,
                 restSeconds: Int? = nil,
@@ -407,7 +411,9 @@ public struct ExportPreferences: Codable, Equatable, Sendable {
                 lastTestRecommendationAt: Date? = nil,
                 testRecommendationSnoozes: [String: Date]? = nil,
                 userAge: Int? = nil, cardioMaximumHROverride: Double? = nil,
-                excludedEquipmentIDs: [String]? = nil) {
+                excludedEquipmentIDs: [String]? = nil,
+                showSupporterBadge: Bool? = nil,
+                coachSaysEnabled: Bool? = nil) {
         self.unit = unit; self.distanceUnit = distanceUnit; self.prRule = prRule; self.oneRepMaxFormula = oneRepMaxFormula
         self.restSeconds = restSeconds; self.warmupMinutes = warmupMinutes; self.cooldownMinutes = cooldownMinutes
         self.autoStartRest = autoStartRest; self.idleTimeoutMinutes = idleTimeoutMinutes
@@ -427,6 +433,8 @@ public struct ExportPreferences: Codable, Equatable, Sendable {
         self.userAge = userAge
         self.cardioMaximumHROverride = cardioMaximumHROverride
         self.excludedEquipmentIDs = excludedEquipmentIDs
+        self.showSupporterBadge = showSupporterBadge
+        self.coachSaysEnabled = coachSaysEnabled
     }
 }
 

@@ -19,6 +19,7 @@ Differentiators:
 - Private by design: no account, no ads, no telemetry, and no developer-operated server; your log stays on your device with full export/import.
 - Strength-first: fast set logging, PR context, routines, and progress trends.
 - Works with the gym you have: a global Restrict Equipment checklist keeps workout suggestions, regeneration, Add Exercise, swaps, and Find within the equipment you actually have — including hotel rooms and apartment gyms.
+- On-device Coach says: short typewriter-style progress and encouragement messages use Apple Foundation Models locally. The feature can be turned off in Settings; nothing is sent to an external provider.
 - Companion Apple Watch app: phone-free strength (with partner rotation),
   HIIT/boxing rounds, and a full cardio suite (run, walk, cycle, swim, rowing)
   with live wrist heart rate; every watch workout saves to Apple Health and
@@ -178,7 +179,7 @@ Terms (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Initial release:
 
 ```text
-Cladiron launches as an open-source, privacy-first strength app for iPhone and Apple Watch: fast logging, PRs, progress trends, Apple Health import/write, assessments, routines, a phone-free Watch app (strength, HIIT, cardio with live wrist HR), cited coach planning, equipment-aware suggestions for restricted gyms, and full export/import — all free. An optional $9.99 contribution supports development and unlocks nothing. Cladiron is released under GPLv3-or-later with the Cladiron App Store Exception and built on the open free-exercise-db-plusplus project; its exercise database, annotations, and related tooling remain freely available for use by other applications under their own license.
+Cladiron launches as an open-source, privacy-first strength app for iPhone and Apple Watch: fast logging, PRs, progress trends, Apple Health import/write, assessments, routines, a phone-free Watch app (strength, HIIT, cardio with live wrist HR), cited coach planning, equipment-aware suggestions for restricted gyms, on-device Coach says messages, and full export/import — all free. An optional $9.99 contribution supports development and unlocks nothing. Cladiron is released under GPLv3-or-later with the Cladiron App Store Exception and built on the open free-exercise-db-plusplus project; its exercise database, annotations, and related tooling remain freely available for use by other applications under their own license.
 ```
 
 ## Screenshot Storyboard
@@ -242,6 +243,8 @@ This version includes a companion Apple Watch app for phone-free workouts (stren
 This build has no iCloud entitlement and never opens a CloudKit store. Health-bearing workout history stays on the device. The developer operates no server and cannot access the data, so App Privacy remains "Data Not Collected". A complete JSON export/import is the backup and device-migration path.
 
 Restrict Equipment is a local-only preference. It requests no additional permission, account, or network access; selections are stored in UserDefaults and included only in the user-initiated JSON export/import. Exercise names, equipment labels, and step-by-step instructions are bundled with the app from the open free-exercise-db-plusplus dataset and use locale → base language → English fallback. No translation service or network request is used at runtime.
+
+Coach says is also local-only and enabled by default. It uses Apple’s on-device Foundation Models when available and a deterministic fallback otherwise; the app has no network implementation for prompts or results. Users can disable it in Settings, and the app does not calculate messages while it is off. The Supporter badge is shown only after a verified contribution and can be hidden independently without changing Supporter status.
 ```
 
 ## Privacy Answers
@@ -264,6 +267,9 @@ Rationale:
   state in UserDefaults.
 - Restrict Equipment selections are stored in UserDefaults on device and are
   included only in the user-initiated JSON export/import.
+- Coach says prompts and results stay on device with Apple Foundation Models;
+  no prompt, result, or derived health information is sent to the developer or
+  an external provider.
 - User data can be exported/imported locally through the app.
 
 ## Manual Link Checklist

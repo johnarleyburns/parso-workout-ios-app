@@ -73,6 +73,15 @@ struct OutdoorCardioView: View {
         }
     }
 
+    private var liveCoachSays: CoachSaysContext {
+        CoachSaysContexts.cardio(
+            title: type.displayName,
+            elapsed: elapsed,
+            distanceM: recorder?.distanceMeters,
+            paceSecPerKm: paceSecPerKm,
+            refreshKey: "\(Int(elapsed / 30))")
+    }
+
     private var liveView: some View {
         NavigationStack {
             VStack(spacing: 16) {
@@ -87,6 +96,8 @@ struct OutdoorCardioView: View {
                     .scaledSystemFont(52, relativeTo: .largeTitle, weight: .bold, design: .rounded)
                     .monospacedDigit()
                     .accessibilityIdentifier("outdoor.elapsed")
+
+                CoachSaysView(context: liveCoachSays)
 
                 HStack(spacing: 14) {
                     bigMetric(Format.distance(recorder?.distanceMeters ?? 0), String(localized: "Distance"), id: "outdoor.distance")

@@ -11,37 +11,40 @@ extension WorkoutPlanEditor {
     /// The generated-for-you explanation and the one-tap reset stay above the
     /// exercise list, where they explain what the rows below are.
     var yourWorkoutHeader: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-            if plan.isGenerated {
-                Text("Workout generated for you")
-                if plan.recommendationRationale != nil {
-                    Button {
-                        whyPresented = true
-                    } label: {
-                        Text("(why?)").underline()
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                if plan.isGenerated {
+                    Text("Workout generated for you")
+                    if plan.recommendationRationale != nil {
+                        Button {
+                            whyPresented = true
+                        } label: {
+                            Text("(why?)").underline()
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(CadenceTheme.link)
+                        .accessibilityIdentifier("editor.planHeaderWhy")
+                    }
+                } else {
+                    Text("Your workout")
+                }
+                Spacer(minLength: 12)
+                if !plan.exercises.isEmpty {
+                    Button("Reset", role: .destructive) {
+                        resetPresented = true
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(CadenceTheme.link)
-                    .accessibilityIdentifier("editor.planHeaderWhy")
+                    .fontWeight(.semibold)
+                    .foregroundStyle(.red)
+                    .accessibilityIdentifier("editor.reset")
                 }
-            } else {
-                Text("Your workout")
             }
-            Spacer(minLength: 12)
-            if !plan.exercises.isEmpty {
-                Button("Reset", role: .destructive) {
-                    resetPresented = true
-                }
-                .buttonStyle(.plain)
-                .fontWeight(.semibold)
-                .foregroundStyle(.red)
-                .accessibilityIdentifier("editor.reset")
-            }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier("editor.planHeader")
+            CoachSaysView(context: CoachSaysContexts.plan(plan))
         }
-        .font(.subheadline)
-        .foregroundStyle(.secondary)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityIdentifier("editor.planHeader")
     }
 
     /// The most recent prior session's working sets for this movement, in the

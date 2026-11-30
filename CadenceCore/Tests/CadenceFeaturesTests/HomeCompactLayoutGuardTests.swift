@@ -64,13 +64,15 @@ struct HomeCompactLayoutGuardTests {
         #expect(LayoutMetrics.setEditorFooterGap == 8)
     }
 
-    /// Start a Workout must use exactly the same section card inset as This
-    /// Week. Its old extra 16-pt page padding is what made the two cards
-    /// disagree.
-    @Test func startWorkoutUsesTheSameSectionCardInsetAsThisWeek() throws {
+    /// This Week and Start a Workout are intentionally frameless: they share
+    /// the page gutter and must not reintroduce a section background/padding.
+    @Test func thisWeekAndStartWorkoutStayFramelessAndLeftAligned() throws {
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
-        #expect(controls.contains("cadenceCard(inset: CGFloat(LayoutMetrics.sectionCardPadding))"))
+        let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
+        #expect(!controls.contains("cadenceCard"))
+        #expect(!content.contains("cadenceCard"))
         #expect(controls.contains(".padding(.bottom, 8)"))
         #expect(!controls.contains(".padding(CGFloat(LayoutMetrics.cardPadding))"))
+        #expect(!controls.contains(".padding(.horizontal, 8)"))
     }
 }

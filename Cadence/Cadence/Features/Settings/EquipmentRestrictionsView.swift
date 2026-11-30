@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 import UIKit
 import CadenceCore
 import CadenceWorkoutFeatures
@@ -11,6 +12,7 @@ struct EquipmentRestrictionsView: View {
     var onDone: (() -> Void)? = nil
 
     @State private var query = ""
+    @State private var infoItem: EquipmentCatalogItem?
 
     private var items: [EquipmentCatalogItem] {
         let sorted = EquipmentCatalog.items.sorted {
@@ -43,6 +45,13 @@ struct EquipmentRestrictionsView: View {
                 }
                 .accessibilityIdentifier("equipmentRestrictions.reset")
                 .disabled(settings.excludedEquipmentIDs.isEmpty)
+                Button {
+                    settings.clearEquipmentRestrictions()
+                } label: {
+                    Label("Clear all equipment", systemImage: "xmark.circle")
+                }
+                .accessibilityIdentifier("equipmentRestrictions.clearAll")
+                .disabled(settings.excludedEquipmentIDs.count == EquipmentCatalog.allIDs.count)
             } footer: {
                 Text("Checked equipment is available when Cladiron suggests workouts, regenerates this workout, adds exercises, and searches Find. Uncheck anything you won't have — for example a hotel gym with dumbbells and a bench.")
             }
@@ -52,19 +61,31 @@ struct EquipmentRestrictionsView: View {
                     ContentUnavailableView.search(text: query)
                 }
                 ForEach(items) { item in
-                    Toggle(isOn: Binding(
-                        get: { settings.isEquipmentAllowed(item.id) },
-                        set: { settings.setEquipmentAllowed(item.id, $0) }
-                    )) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(item.label())
-                            Text(item.id.replacingOccurrences(of: "_", with: " "))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                    HStack(spacing: 8) {
+                        Toggle(isOn: Binding(
+                            get: { settings.isEquipmentAllowed(item.id) },
+                            set: { settings.setEquipmentAllowed(item.id, $0) }
+                        )) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.label())
+                                Text(equipmentCountText(item))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
                         }
+                        .accessibilityIdentifier("equipmentRestrictions.item.\(item.id)")
+                        .accessibilityLabel(item.label())
+                        .accessibilityValue(settings.isEquipmentAllowed(item.id)
+                                            ? String(localized: "On")
+                                            : String(localized: "Off"))
+                        Button { infoItem = item } label: {
+                            Image(systemName: "info.circle")
+                                .frame(minWidth: 44, minHeight: 44)
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityIdentifier("equipmentRestrictions.info.\(item.id)")
+                        .accessibilityLabel(Text("About \(item.label())"))
                     }
-                    .accessibilityIdentifier("equipmentRestrictions.item.\(item.id)")
-                    .accessibilityLabel(item.label())
                 }
             }
         }
@@ -82,6 +103,83 @@ struct EquipmentRestrictionsView: View {
             }
         }
         .accessibilityIdentifier("equipmentRestrictions.root")
+        .sheet(item: $infoItem) { item in
+            EquipmentRestrictionInfoSheet(item: item)
+        }
+    }
+
+    private func equipmentCountText(_ item: EquipmentCatalogItem) -> String {
+        let count = EquipmentCatalog.exerciseCount(for: item.id)
+        return count == 1 ? String(localized: "1 exercise") : String(localized: "\(count) exercises")
+    }
+}
+
+private struct EquipmentRestrictionInfoSheet: View {
+    let item: EquipmentCatalogItem
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
+    @Query(sort: \Exercise.name) private var allExercises: [Exercise]
+    @State private var detailExercise: Exercise?
+
+    private var exercises: [Exercise] {
+        allExercises
+            .filter { $0.requiredSetup.contains(item.id) }
+            .sorted {
+                $0.name.localizedExerciseName.localizedCaseInsensitiveCompare(
+                    $1.name.localizedExerciseName) == .orderedAscending
+            }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Text("Exercises in the catalog using \(item.label())")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                if exercises.isEmpty {
+                    Section { ContentUnavailableView("No exercises use this equipment", systemImage: "checklist") }
+                } else {
+                    Section {
+                        ForEach(exercises) { exercise in
+                            HStack(spacing: 8) {
+                                Text(exercise.name.localizedExerciseName)
+                                Spacer(minLength: 8)
+                                Button { detailExercise = exercise } label: {
+                                    Image(systemName: "info.circle")
+                                        .frame(minWidth: 44, minHeight: 44)
+                                }
+                                .buttonStyle(.borderless)
+                                .accessibilityLabel(Text("How to do \(exercise.name.localizedExerciseName)"))
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle(item.label())
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationBarBackButtonHidden(true)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { dismiss() } label: {
+                        Label("Back", systemImage: "chevron.backward")
+                    }
+                    .accessibilityIdentifier("equipmentRestrictions.infoBack")
+                }
+            }
+            .sheet(item: $detailExercise) { exercise in
+                NavigationStack {
+                    ExerciseDetailView(exercise: exercise)
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("Done") { detailExercise = nil }
+                            }
+                        }
+                }
+            }
+        }
+        .accessibilityIdentifier("equipmentRestrictions.info")
     }
 }
 

@@ -13,6 +13,9 @@ extension SessionView {
             if active.strengthSession?.id != session.id && !isManualLog {
                 editableMetadataRow
             }
+            if !isManualLog {
+                CoachSaysView(context: liveStrengthCoachSaysContext)
+            }
             if rest.isRunning {
                 RestTimerBar(model: rest,
                              onComplete: {

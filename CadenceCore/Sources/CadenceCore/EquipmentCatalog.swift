@@ -40,6 +40,21 @@ public enum EquipmentCatalog {
         Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     public static let allIDs: Set<String> = Set(itemsByID.keys)
 
+    /// Number of exercises whose required setup includes each canonical ID.
+    public static let exerciseCountByID: [String: Int] = {
+        var counts: [String: Int] = [:]
+        for record in TrainingEngineBridge.exerciseRecords {
+            for id in Set(record.requiredSetup) where itemsByID[id] != nil {
+                counts[id, default: 0] += 1
+            }
+        }
+        return counts
+    }()
+
+    public static func exerciseCount(for id: String) -> Int {
+        exerciseCountByID[id] ?? 0
+    }
+
     public static func label(for id: String, locale: Locale = .current) -> String {
         itemsByID[id]?.label(locale: locale) ?? id.replacingOccurrences(of: "_", with: " ")
     }

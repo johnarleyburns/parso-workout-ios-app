@@ -125,19 +125,28 @@ device), per the storyboard in `docs/app-store/metadata.md`.
   privacy note; turn it off and confirm Home, Plan, Workout, Workout Summary,
   and Cardio never calculate or show Coach says.
 - Confirm Coach says has a plain “Coach says” section title with no icon or gray
-  styling, types in on Home, Workout Plan, live Workout, live Cardio, and
-  Workout Summary, and opens the full message when tapped.
+  styling, uses the smaller four-line body on every surface, and opens the full
+  message when tapped. Confirm Home and Progress reuse the daily cache and
+  refresh after a completed workout.
 - Confirm the generated copy names the actual exercises, loads/reps, next
   exercise or weekly gap; it never contains “Coach says”, canned copy, or generic
-  “session completed” filler. Strength copy changes after a set and cardio
-  refreshes at least every 30 seconds or per interval phase.
+  “session completed” filler. Strength copy acknowledges the just-finished set
+  and gives the next set/exercise or the finished-workout action. Summary copy
+  never asks for another set or phase. Cardio refreshes at least every 30
+  seconds or per interval phase.
 - Force the model to be unavailable and confirm the card says “Coach currently
   unavailable. Try again later.” within eight seconds instead of showing
   preloaded text; confirm tapping retries.
 - Confirm VoiceOver announces the section title and full message and Reduce
   Motion receives the complete text immediately.
 - Confirm the Supporter badge toggle appears for Supporters, defaults on, hides
-  the badge without changing Supporter status, and persists across launches.
+  the badge without changing Supporter status, and persists across launches;
+  confirm the Home Supporter label uses the smaller caption size.
+- Confirm Progress shows Coach says below the Progress title and above the
+  selected section, and that it names the selected section’s lift/streak/test/
+  PR/intensity/readiness data.
+- Confirm the first set editor opens immediately with no multi-second blank
+  screen, and the live Workout overflow menu does not flash while timers run.
 - Switch the device to a non-English supported language and confirm the new
   menu/screen copy, DB++ equipment labels, exercise names, and instruction detail
   use localized content with English fallback.

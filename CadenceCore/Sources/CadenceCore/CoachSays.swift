@@ -9,6 +9,7 @@ public enum CoachSaysSurface: String, Codable, Sendable {
     case strength
     case cardio
     case summary
+    case progress
 }
 
 public struct CoachSaysContext: Equatable, Sendable {
@@ -42,7 +43,7 @@ public enum CoachSaysComposer {
     public static func prompt(for context: CoachSaysContext) -> String {
         var lines = [
             "You are Cladiron's private on-device coach.",
-            "Write 2-3 sentences of specific coaching for the screen the user is looking at.",
+            "Write 2-4 short sentences of specific coaching for the screen the user is looking at.",
             "Use the exact exercise names, weights, reps, sets, muscle groups, rounds, distances, and times in the facts.",
             "Every sentence must contain at least one concrete fact from the list. Never invent a number, exercise, injury, or medical claim.",
             "Give one clear next action: the exact exercise, target reps/weight, next phase, or weekly target.",
@@ -60,14 +61,21 @@ public enum CoachSaysComposer {
 
     /// Reject generic or label-led output. A useful Coach says message names at
     /// least one number from the supplied facts and avoids canned filler.
-    public static func isSpecific(_ text: String) -> Bool {
+    public static func isSpecific(_ text: String,
+                                  surface: CoachSaysSurface? = nil) -> Bool {
         let lowered = text.lowercased()
         guard lowered.rangeOfCharacter(from: .decimalDigits) != nil else { return false }
         let canned = [
             "keep it up", "great work", "stay consistent", "one session completed",
             "you've got this", "you’ve got this", "listen to your body",
         ]
-        return !canned.contains { lowered.contains($0) }
+        if canned.contains(where: { lowered.contains($0) }) { return false }
+        if surface == .summary {
+            let wrongTense = ["next phase", "next set", "next exercise", "keep going",
+                              "continue the workout", "complete the next"]
+            if wrongTense.contains(where: { lowered.contains($0) }) { return false }
+        }
+        return true
     }
 
     public static func sanitized(_ text: String) -> String {
@@ -95,15 +103,17 @@ public enum CoachSaysComposer {
     private static func surfaceInstruction(_ surface: CoachSaysSurface) -> String {
         switch surface {
         case .week:
-            return "Name the most urgent weekly gap, the next planned workout if one is listed, and one exact target to close the week."
+            return "Lead with a recent win, PR, or 12-week progress trend, then name the next planned workout if one is listed and one exact way to progress this week. Do not lead with a zero or a deficit; never repeat a zero cardio total as the main point."
         case .plan:
-            return "Name at least two actual exercises, their set/rep/load prescription, and the stated why for this workout. If no why is stated, explain the balance of the listed exercises without inventing history."
+            return "Describe the whole plan: name several actual exercises across the plan, the overall set/rep/load range, the total volume or muscle balance, and the stated why. Do not focus on one exercise or repeat the same lift."
         case .strength:
-            return "Answer what to do on the very next set: name the exercise, exact reps and weight, whether to repeat or add reps, and the next exercise if this one is finished. Mention a PR only if the facts say so."
+            return "First acknowledge the most recent completed set with its exact exercise, reps, and load. Then give the exact next action: the next set or the next exercise. If no sets remain, say the workout is finished and tell the user to add another exercise or press Stop to finish here. Never mention an exercise outside the listed session facts."
         case .cardio:
             return "Name the activity, exact elapsed time, distance/pace or round/phase, and what to hold or change for the next interval or minute."
         case .summary:
-            return "Analyze what actually happened: name the best lift or fastest split, the highest-volume exercise or completed rounds, and one exact next-session target. Never say only that a session was completed."
+            return "The workout is finished. Analyze what actually happened: name the best lift or fastest split, the highest-volume exercise or completed rounds, and one exact next-session target. Never tell the user to complete a set or phase, and never say only that a session was completed."
+        case .progress:
+            return "Explain this Progress section using its exact data: name the lift/streak/test/PR/intensity shown, note the direction of change, and give one encouraging, specific next step for this area. Never repeat a raw zero as the main point."
         }
     }
 }

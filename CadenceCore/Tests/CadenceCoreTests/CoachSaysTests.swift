@@ -22,7 +22,7 @@ struct CoachSaysTests {
             surface: .summary,
             facts: ["Workout: Lift.", "Most sets: Bench Press with 4 sets."])
         let prompt = CoachSaysComposer.prompt(for: context)
-        #expect(prompt.contains("Never say only that a session was completed"))
+        #expect(prompt.contains("never say only that a session was completed"))
         #expect(prompt.contains("highest-volume exercise"))
         #expect(prompt.contains("one exact next-session target"))
     }
@@ -40,6 +40,22 @@ struct CoachSaysTests {
         #expect(!CoachSaysComposer.isSpecific("Great work! Keep it up."))
         #expect(!CoachSaysComposer.isSpecific("One session completed. Stay consistent."))
         #expect(!CoachSaysComposer.isSpecific("Move to the next exercise."))
+        #expect(!CoachSaysComposer.isSpecific(
+            "You completed 12 sets. Complete the next phase to finish.",
+            surface: .summary))
+        #expect(CoachSaysComposer.isSpecific(
+            "You completed 12 sets and 4,200 kg. Try 62.5 kg on Bench Press next session.",
+            surface: .summary))
+    }
+
+    @Test func progressSurfaceDemandsSectionSpecificData() {
+        let context = CoachSaysContext(
+            surface: .progress,
+            facts: ["Progress section: Consistency.", "Current streak: 3 days; longest streak: 9 days."])
+        let prompt = CoachSaysComposer.prompt(for: context)
+        #expect(prompt.contains("Progress section: Consistency."))
+        #expect(prompt.contains("name the lift/streak/test/PR/intensity"))
+        #expect(prompt.contains("Never repeat a raw zero"))
     }
 
     @Test func generationTimeoutIsShortEnoughToBeHonest() {

@@ -1,4 +1,4 @@
-name: iPad Screenshots
+name: App Screenshots
 
 on:
   workflow_dispatch:
@@ -7,10 +7,14 @@ permissions:
   contents: read
 
 jobs:
-  ipad:
-    name: Generate iPad screenshots
+  screenshots:
+    name: Generate ${{ matrix.device }} screenshots
     runs-on: xcode-27
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [ipad, iphone]
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -23,14 +27,15 @@ jobs:
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
 
-      - name: Generate iPad screenshots
+      - name: Generate ${{ matrix.device }} screenshots
         run: |
           bash scripts/generate-ipad-screenshots.sh \
-            --output "$RUNNER_TEMP/ipad-screenshots"
+            --device "${{ matrix.device }}" \
+            --output "$RUNNER_TEMP/screenshots-${{ matrix.device }}"
 
-      - name: Upload iPad screenshots
+      - name: Upload ${{ matrix.device }} screenshots
         uses: actions/upload-artifact@v4
         with:
-          name: cadence-ipad-screenshots
-          path: ${{ runner.temp }}/ipad-screenshots
+          name: cadence-${{ matrix.device }}-screenshots
+          path: ${{ runner.temp }}/screenshots-${{ matrix.device }}
           if-no-files-found: error

@@ -13,9 +13,12 @@ at the submitted pixel size. The preview storyboard is in
 
 ## Reproducible iPad captures
 
-The **iPad Screenshots** GitHub workflow runs
-`scripts/generate-ipad-screenshots.sh` on an iPad Pro simulator and uploads a
-`cadence-ipad-screenshots` artifact. It uses the DEBUG-only
-`-CadenceScreenshotSeed` launch argument to create non-identifying sessions,
-sets, cardio, and Coach says context, and captures Home, Settings, Restrict
-Equipment, Progress, and Find. Production launches ignore these arguments.
+The **App Screenshots** GitHub workflow runs
+`scripts/generate-ipad-screenshots.sh --device ipad|iphone` and uploads
+`cadence-ipad-screenshots` and `cadence-iphone-screenshots` artifacts. It uses
+the DEBUG-only `-CadenceScreenshotSeed` launch argument to create
+non-identifying sessions, sets, cardio, and Coach says context. iPad captures
+Home, Settings, Restrict Equipment, Progress, and Find. iPhone captures Settings
+and an attempted Support purchase using
+`-CadenceScreenshotPurchaseAttempt`. Production launches ignore these
+arguments.

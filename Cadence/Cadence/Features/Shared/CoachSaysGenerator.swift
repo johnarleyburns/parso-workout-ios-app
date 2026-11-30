@@ -36,15 +36,34 @@ enum CoachSaysGenerator {
                 }
             }
 
-            let timeout = Task {
-                try? await Task.sleep(for: CoachSaysComposer.generationTimeout)
-                generation.cancel()
+            // A hard timeout that resumes the caller even if the model request
+            // ignores cancellation. Without this race a stalled request leaves a
+            // spinner on screen forever.
+            let race = CoachSaysTimeoutRace()
+            return await withCheckedContinuation { continuation in
+                Task {
+                    let result = await generation.value
+                    await race.finish(result, continuation)
+                }
+                Task {
+                    try? await Task.sleep(for: CoachSaysComposer.generationTimeout)
+                    generation.cancel()
+                    await race.finish(nil, continuation)
+                }
             }
-            let result = await generation.value
-            timeout.cancel()
-            return result
         }
         #endif
         return nil
+    }
+}
+
+private actor CoachSaysTimeoutRace {
+    private var finished = false
+
+    func finish(_ value: String?,
+                _ continuation: CheckedContinuation<String?, Never>) {
+        guard !finished else { return }
+        finished = true
+        continuation.resume(returning: value)
     }
 }

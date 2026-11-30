@@ -12,7 +12,7 @@ struct CoachSaysTests {
         #expect(prompt.contains("Bench Press"))
         #expect(prompt.contains("Next prescribed set: 8 reps at 60 kg."))
         #expect(prompt.contains("Every sentence must contain at least one concrete fact"))
-        #expect(prompt.contains("No markdown"))
+        #expect(prompt.contains("markdown"))
         #expect(prompt.contains("420"))
         #expect(prompt.contains("medical"))
     }

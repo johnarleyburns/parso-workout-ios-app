@@ -41,6 +41,22 @@ struct HomeAndProgressToolbarGuardTests {
         #expect(surface.contains("CardioWeekView()"))
     }
 
+    /// Regression: opening Strength this week or Cardio this week crashed on
+    /// device with EXC_BREAKPOINT. WeekSurfaceView wrapped StrengthView /
+    /// CardioWeekView, which already own a NavigationStack for their external
+    /// path, in a second NavigationStack. One stack only.
+    @Test func weekSurfaceDoesNotDoubleNestNavigationStacks() throws {
+        let surface = try source("Cadence/Cadence/App/WeekSurface.swift")
+        #expect(!surface.contains("NavigationStack {"), "the inner week views already own the stack")
+        #expect(surface.contains("StrengthView()"))
+        #expect(surface.contains("CardioWeekView()"))
+
+        let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
+        #expect(home.contains("weekSurface.done"),
+                "the embedded week surface needs its own Done button now that the outer stack is gone")
+        #expect(home.contains("Button(\"Done\") { dismiss() }"))
+    }
+
     @Test func progressSectionsLiveInOneMenu() throws {
         let progress = try source("Cadence/Cadence/Features/Progress/ProgressView.swift")
         #expect(!progress.contains("pickerOnly"))

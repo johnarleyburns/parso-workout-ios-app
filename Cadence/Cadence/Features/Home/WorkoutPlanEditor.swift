@@ -63,7 +63,6 @@ struct WorkoutPlanEditor: View {
     @State private var autoEndOnIdle: Bool
     @State private var idleTimeoutMinutes: Int
     @State private var plateRounding: Bool
-    @State private var useHR: Bool
     @State var settingsPresented = false
     @State var historyIndex: WorkoutPlanPartnerHistory.Index?
     /// Movements whose generated reps/loads already came from real history.
@@ -112,7 +111,6 @@ struct WorkoutPlanEditor: View {
         self._autoEndOnIdle = State(initialValue: ws.autoEndOnIdle)
         self._idleTimeoutMinutes = State(initialValue: ws.idleTimeoutMinutes)
         self._plateRounding = State(initialValue: ws.plateRounding)
-        self._useHR = State(initialValue: ws.useHRMonitoring)
     }
     var body: some View {
         ScrollView {
@@ -260,8 +258,7 @@ struct WorkoutPlanEditor: View {
                 preWorkoutCountdown: $preWorkoutCountdown,
                 autoEndOnIdle: $autoEndOnIdle,
                 idleTimeoutMinutes: $idleTimeoutMinutes,
-                plateRounding: $plateRounding,
-                useHR: $useHR)
+                plateRounding: $plateRounding)
         }
         .sheet(item: $exclusionExercise) { exercise in
             exclusionSheet(for: exercise)
@@ -359,7 +356,6 @@ struct WorkoutPlanEditor: View {
         autoEndOnIdle = ws.autoEndOnIdle
         idleTimeoutMinutes = ws.idleTimeoutMinutes
         plateRounding = ws.plateRounding
-        useHR = ws.useHRMonitoring
     }
 
     func saveAndStart() {
@@ -376,7 +372,7 @@ struct WorkoutPlanEditor: View {
             spokenCues: settings.lastStrengthSettings.spokenCues,
             warmupMinutes: plan.warmupMinutes,
             cooldownMinutes: plan.cooldownMinutes,
-            useHRMonitoring: useHR
+            useHRMonitoring: settings.lastStrengthSettings.useHRMonitoring
         )
         settings.lastStrengthSettings = ws
 
@@ -386,7 +382,6 @@ struct WorkoutPlanEditor: View {
         settings.autoEndOnIdle = autoEndOnIdle
         settings.idleTimeoutMinutes = idleTimeoutMinutes
         settings.plateRounding = plateRounding
-        settings.useHRMonitoring = useHR
 
         onStart(plan)
     }

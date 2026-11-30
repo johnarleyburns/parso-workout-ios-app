@@ -196,8 +196,7 @@ extension SessionView {
                 preWorkoutCountdown: $workoutSettings.preWorkoutCountdown,
                 autoEndOnIdle: $workoutSettings.autoEndOnIdle,
                 idleTimeoutMinutes: $workoutSettings.idleTimeoutMinutes,
-                plateRounding: $workoutSettings.plateRounding,
-                useHR: $workoutSettings.useHRMonitoring)
+                plateRounding: $workoutSettings.plateRounding)
         }
         .modifier(SuggestionFailureAlertModifier(isPresented: $suggestExerciseFailed))
         .sheet(item: $setEditorRoute, onDismiss: closeInlineEditor) { _ in inlineSetEditorSheetContent }

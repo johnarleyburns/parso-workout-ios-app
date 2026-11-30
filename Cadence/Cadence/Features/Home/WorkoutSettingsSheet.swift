@@ -10,7 +10,6 @@ struct WorkoutSettingsSheet: View {
     @Binding var autoEndOnIdle: Bool
     @Binding var idleTimeoutMinutes: Int
     @Binding var plateRounding: Bool
-    @Binding var useHR: Bool
 
     var body: some View {
         NavigationStack {
@@ -46,14 +45,6 @@ struct WorkoutSettingsSheet: View {
                     Text("Inactivity")
                 } footer: {
                     Text("A strength workout with no logged sets or edits ends at the inactivity deadline. Cardio, interval, swim, and monitoring sessions are not affected.")
-                }
-                Section {
-                    Toggle("Use HR monitoring", isOn: $useHR)
-                        .accessibilityIdentifier("editor.hrToggle")
-                } header: {
-                    Text("Heart rate")
-                } footer: {
-                    Text("Connect a Bluetooth chest strap before the workout starts.")
                 }
             }
             .navigationTitle("Workout Settings")

@@ -10,12 +10,6 @@ enum WeekSurface: String, Identifiable {
     case strength, cardio
 
     var id: String { rawValue }
-    var title: String {
-        switch self {
-        case .strength: return String(localized: "Strength")
-        case .cardio: return String(localized: "Cardio")
-        }
-    }
 }
 
 @MainActor
@@ -30,24 +24,14 @@ final class WeekSurfacePresenter {
 
 struct WeekSurfaceView: View {
     let surface: WeekSurface
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
-            Group {
-                switch surface {
-                case .strength: StrengthView()
-                case .cardio: CardioWeekView()
-                }
-            }
-            .navigationTitle(surface.title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                        .accessibilityIdentifier("weekSurface.done")
-                }
-            }
+        // StrengthView/CardioWeekView already own the NavigationStack the
+        // external path binding needs. Wrapping them in a second stack here
+        // crashes on presentation and leaves two competing navigation bars.
+        switch surface {
+        case .strength: StrengthView()
+        case .cardio: CardioWeekView()
         }
     }
 }

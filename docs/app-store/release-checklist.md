@@ -110,4 +110,13 @@ device), per the storyboard in `docs/app-store/metadata.md`.
 - Confirm onboarding, Health permissions, logging, export, and support screen.
 - Confirm the live contribution IAP loads and the purchase path reaches Apple's
   sheet without changing feature access.
+- Confirm Settings → Training → Restrict Equipment starts with every item
+  checked; toggling only dumbbell + bench excludes barbell, rack, pull-up, and
+  cable movements from Home suggestions, Workout Plan regenerate/Add Exercise,
+  live Workout Add/Suggest, and Find; Reset restores everything.
+- Confirm the close toast is announced by VoiceOver and does not block the
+  underlying screen.
+- Switch the device to a non-English supported language and confirm the new
+  menu/screen copy, DB++ equipment labels, exercise names, and instruction detail
+  use localized content with English fallback.
 - Confirm the App Store listing does not mention any deferred feature.

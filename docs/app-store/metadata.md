@@ -18,6 +18,7 @@ Differentiators:
 - Cited coaching: every recommendation links to published training research.
 - Private by design: no account, no ads, no telemetry, and no developer-operated server; your log stays on your device with full export/import.
 - Strength-first: fast set logging, PR context, routines, and progress trends.
+- Works with the gym you have: a global Restrict Equipment checklist keeps workout suggestions, regeneration, Add Exercise, swaps, and Find within the equipment you actually have — including hotel rooms and apartment gyms.
 - Companion Apple Watch app: phone-free strength (with partner rotation),
   HIIT/boxing rounds, and a full cardio suite (run, walk, cycle, swim, rowing)
   with live wrist heart rate; every watch workout saves to Apple Health and
@@ -75,6 +76,31 @@ Category:
 Health & Fitness
 ```
 
+Age rating:
+
+```text
+4+ — no objectionable content, unrestricted web browsing, purchases with
+real-money gambling, or user-generated public content. External links open in
+Safari.
+```
+
+Content rights:
+
+```text
+Exercise data and imagery come from free-exercise-db (CC0/public domain);
+free-exercise-db-plusplus annotations and tooling retain their repository
+licenses; Wikimedia imagery is attributed in Settings → About. No third-party
+content is presented as Cladiron-owned.
+```
+
+Export compliance:
+
+```text
+ITSAppUsesNonExemptEncryption = false. The app uses only Apple-provided
+networking for user-initiated links and local WatchConnectivity/HealthKit;
+there is no custom or non-exempt cryptography.
+```
+
 App price:
 
 ```text
@@ -116,6 +142,7 @@ The full tracker is free with no ads, no account, and no tracking:
 - PR detection and per-exercise trends
 - Estimated 1RM, weekly volume vs. evidence-based landmarks, consistency
 - Built-in routines: full-body, upper/lower, push/pull/legs, 5x5, calisthenics, Olympic
+- Restrict Equipment for hotel rooms, apartments, and small gyms: only use what you have
 - Strength and cardio assessments with cited protocols
 - Apple Health import (steps, heart rate, Apple Watch workouts) and summary write-back
 - Companion Apple Watch app: phone-free strength, HIIT/boxing rounds, and cardio (run, walk, cycle, swim, rowing) with live wrist heart rate
@@ -151,7 +178,7 @@ Terms (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Initial release:
 
 ```text
-Cladiron launches as an open-source, privacy-first strength app for iPhone and Apple Watch: fast logging, PRs, progress trends, Apple Health import/write, assessments, routines, a phone-free Watch app (strength, HIIT, cardio with live wrist HR), cited coach planning, and full export/import — all free. An optional $9.99 contribution supports development and unlocks nothing. Cladiron is released under GPLv3-or-later with the Cladiron App Store Exception and built on the open free-exercise-db-plusplus project; its exercise database, annotations, and related tooling remain freely available for use by other applications under their own license.
+Cladiron launches as an open-source, privacy-first strength app for iPhone and Apple Watch: fast logging, PRs, progress trends, Apple Health import/write, assessments, routines, a phone-free Watch app (strength, HIIT, cardio with live wrist HR), cited coach planning, equipment-aware suggestions for restricted gyms, and full export/import — all free. An optional $9.99 contribution supports development and unlocks nothing. Cladiron is released under GPLv3-or-later with the Cladiron App Store Exception and built on the open free-exercise-db-plusplus project; its exercise database, annotations, and related tooling remain freely available for use by other applications under their own license.
 ```
 
 ## Screenshot Storyboard
@@ -179,7 +206,10 @@ Use seeded, credible workout data. Do not show debug text or placeholder values.
 7. Programs
    - Caption: `Built-in routines with cited rationale`
    - Show: routine browser or plan editor.
-8. Support
+8. Restricted gym
+   - Caption: `Train with the equipment you have`
+   - Show: Settings → Training → Restrict Equipment with all items checked, then a hotel-style selection (dumbbells + bench).
+9. Support
    - Caption: `Privacy-first and ad-free, with optional support`
    - Show: Support Cladiron screen with StoreKit local products.
 
@@ -210,6 +240,8 @@ Bluetooth is used only for standard heart-rate monitors that expose the Bluetoot
 This version includes a companion Apple Watch app for phone-free workouts (strength, HIIT/boxing, and cardio including swim). The watch app runs an HKWorkoutSession for live heart rate, saves workouts to Apple Health, and relays completed sessions to the iPhone over WatchConnectivity. Like the phone app, it has no accounts and no developer server.
 
 This build has no iCloud entitlement and never opens a CloudKit store. Health-bearing workout history stays on the device. The developer operates no server and cannot access the data, so App Privacy remains "Data Not Collected". A complete JSON export/import is the backup and device-migration path.
+
+Restrict Equipment is a local-only preference. It requests no additional permission, account, or network access; selections are stored in UserDefaults and included only in the user-initiated JSON export/import. Exercise names, equipment labels, and step-by-step instructions are bundled with the app from the open free-exercise-db-plusplus dataset and use locale → base language → English fallback. No translation service or network request is used at runtime.
 ```
 
 ## Privacy Answers
@@ -230,6 +262,8 @@ Rationale:
   and cannot access it. Export/import is user-initiated.
 - In-app purchases are processed by Apple; the app only stores local supporter
   state in UserDefaults.
+- Restrict Equipment selections are stored in UserDefaults on device and are
+  included only in the user-initiated JSON export/import.
 - User data can be exported/imported locally through the app.
 
 ## Manual Link Checklist

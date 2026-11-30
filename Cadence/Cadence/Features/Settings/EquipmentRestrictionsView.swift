@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import CadenceCore
 import CadenceWorkoutFeatures
 
@@ -47,6 +48,9 @@ struct EquipmentRestrictionsView: View {
             }
 
             Section("Equipment") {
+                if items.isEmpty {
+                    ContentUnavailableView.search(text: query)
+                }
                 ForEach(items) { item in
                     Toggle(isOn: Binding(
                         get: { settings.isEquipmentAllowed(item.id) },
@@ -94,7 +98,13 @@ struct EquipmentRestrictionsToast: View {
             .overlay(Capsule().strokeBorder(.quaternary))
             .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
             .padding(.horizontal, 16)
+            .fixedSize(horizontal: false, vertical: true)
+            .allowsHitTesting(false)
+            .accessibilityElement(children: .combine)
             .accessibilityIdentifier("equipmentRestrictions.toast")
+            .onAppear {
+                UIAccessibility.post(notification: .announcement, argument: text)
+            }
     }
 }
 

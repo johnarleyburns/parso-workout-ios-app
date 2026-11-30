@@ -83,6 +83,67 @@ struct AppStoreSubmissionReadinessTests {
         #expect(tracker.contains("allowsBackgroundLocationUpdates = true"))
     }
 
+    @Test func equipmentRestrictionsAreReachableAndBackedUp() throws {
+        for (surface, identifier) in [
+            ("Cadence/Cadence/Features/Settings/SettingsView.swift", "settings.equipmentRestrictions"),
+            ("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Overflow.swift", "editor.restrictEquipment"),
+            ("Cadence/Cadence/Features/Train/SessionView+Actions.swift", "session.restrictEquipment"),
+            ("Cadence/Cadence/Features/Train/ExercisePickerView+Controls.swift", "picker.restrictEquipment"),
+        ] {
+            let text = try source(surface)
+            #expect(text.contains("Restrict Equipment"), "\(surface)")
+            #expect(text.contains(identifier), "\(surface)")
+        }
+
+        let settings = try source("CadenceCore/Sources/CadenceWorkoutFeatures/AppSettings.swift")
+        #expect(settings.contains("excludedEquipmentIDs"))
+        #expect(settings.contains("resetEquipmentRestrictions"))
+        let export = try source("CadenceCore/Sources/CadenceCore/DataExport.swift")
+        #expect(export.contains("excludedEquipmentIDs"))
+    }
+
+    @Test func equipmentRestrictionCopyIsLocalizedAndAccessible() throws {
+        let view = try source("Cadence/Cadence/Features/Settings/EquipmentRestrictionsView.swift")
+        #expect(view.contains("UIAccessibility.post"))
+        #expect(view.contains("allowsHitTesting(false)"))
+        #expect(view.contains(".accessibilityLabel(item.label())"))
+        #expect(view.contains("ContentUnavailableView.search"))
+        #expect(view.contains("equipment restrictions will apply for regenerating or adding exercises for this workout"))
+
+        let catalogPath = "Cadence/Cadence/Localizable.xcstrings"
+        let catalogData = try Data(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent(catalogPath))
+        let catalog = try #require(JSONSerialization.jsonObject(with: catalogData) as? [String: Any])
+        let strings = try #require(catalog["strings"] as? [String: Any])
+        let expectedLocales = Set(["en-GB", "de", "es", "fr", "nl", "pt-BR", "zh-Hans", "zh-Hant"])
+        for key in [
+            "Restrict Equipment",
+            "Available equipment",
+            "Reset to all equipment",
+            "Search equipment",
+            "Choose what is available when Cladiron suggests workouts, adds exercises, and searches Find.",
+            "Checked equipment is available when Cladiron suggests workouts, regenerates this workout, adds exercises, and searches Find. Uncheck anything you won't have — for example a hotel gym with dumbbells and a bench.",
+            "equipment restrictions will apply for regenerating or adding exercises for this workout",
+        ] {
+            let entry = try #require(strings[key] as? [String: Any], "\(key)")
+            let localizations = try #require(entry["localizations"] as? [String: Any], "\(key)")
+            #expect(Set(localizations.keys) == expectedLocales, "\(key)")
+        }
+    }
+
+    @Test func storeCopyAndPrivacyPolicyDescribeEquipmentRestrictions() throws {
+        let metadata = try source("docs/app-store/metadata.md")
+        #expect(metadata.contains("Restrict Equipment"))
+        #expect(metadata.contains("hotel rooms and apartment gyms"))
+        let privacy = try source("docs/privacy.html")
+        #expect(privacy.contains("equipment-availability choices"))
+        #expect(privacy.contains("November 30, 2026"))
+    }
+
     @Test func storeCopyNoLongerAdvertisesICloudOrMotion() throws {
         let metadata = try source("docs/app-store/metadata.md")
         #expect(!metadata.contains("private iCloud"))

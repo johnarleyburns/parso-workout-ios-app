@@ -17,7 +17,7 @@ enum CoachSaysGenerator {
                 return nil
             }
 
-            let generation = Task { @MainActor in
+            let generation = Task<String?, Never> { @MainActor in
                 do {
                     let session = LanguageModelSession(instructions: """
                         You write the short on-device coaching message inside Cladiron,

@@ -289,8 +289,9 @@ struct ExercisePickerView: View {
         }
         .sheet(isPresented: $showCreationSheet) { creationSheet }
         .sheet(isPresented: $equipmentRestrictionsPresented,
-               onDismiss: { equipmentRestrictionToast = true },
-               content: equipmentRestrictionsSheet)
+               onDismiss: { equipmentRestrictionToast = true }) {
+            equipmentRestrictionsSheet
+        }
         .equipmentRestrictionToast(isPresented: $equipmentRestrictionToast)
         .onAppear { if isFind { refreshDraftState() } }
         .alert("Couldn't update workout draft", isPresented: Binding(

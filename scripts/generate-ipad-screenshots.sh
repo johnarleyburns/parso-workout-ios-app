@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Generate reproducible iPad screenshots from a Debug simulator build.
+# Generate reproducible iPhone or iPad screenshots from a Debug simulator build.
 #
 # The app accepts DEBUG-only launch arguments used here:
 #   -CadenceScreenshotSeed
@@ -8,17 +8,18 @@
 #   -CadenceScreenshotEquipment
 #   -CadenceScreenshotProgress
 #   -CadenceScreenshotFind
+#   -CadenceScreenshotPurchaseAttempt
 #
 # Usage:
-#   scripts/generate-ipad-screenshots.sh --output DIR
+#   scripts/generate-ipad-screenshots.sh --device ipad|iphone --output DIR
 #
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+device="ipad"
 output_dir=""
-derived_data="${CADENCE_SCREENSHOT_DERIVED_DATA:-$ROOT/.build/ipad-screenshots}"
 bundle_id="guru.parso.ios-workout-app"
 
 usage() {
@@ -27,15 +28,23 @@ usage() {
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
+    --device) device="$2"; shift 2 ;;
     --output) output_dir="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "unknown argument: $1" >&2; usage >&2; exit 2 ;;
   esac
 done
 
+case "$device" in
+  ipad) label="iPad"; prefix="ipad" ;;
+  iphone) label="iPhone"; prefix="iphone" ;;
+  *) echo "--device must be ipad or iphone" >&2; exit 2 ;;
+esac
+
 test -n "$output_dir"
 mkdir -p "$output_dir"
 find "$output_dir" -maxdepth 1 -name '*.png' -delete
+derived_data="${CADENCE_SCREENSHOT_DERIVED_DATA:-$ROOT/.build/${device}-screenshots}"
 
 destinations="$(mktemp)"
 trap 'rm -f "$destinations" "$destinations.err"' EXIT
@@ -58,19 +67,25 @@ pick_destination() {
   printf '%s' "$id"
 }
 
+if [ "$device" = "iphone" ]; then
+  preferred=$'iPhone 18 Pro Max\niPhone 17 Pro Max\niPhone 16 Pro Max\niPhone 17'
+else
+  preferred=$'iPad Pro 13-inch (M5)\niPad Pro 13-inch (M4)\niPad Pro 13-inch\niPad Pro 12.9-inch (6th generation)'
+fi
+
 udid=""
 while IFS= read -r name; do
   [ -z "$name" ] && continue
   udid="$(pick_destination "$name")"
   [ -n "$udid" ] && break
-done <<< $'iPad Pro 13-inch (M5)\niPad Pro 13-inch (M4)\niPad Pro 13-inch\niPad Pro 12.9-inch (6th generation)'
+done <<< "$preferred"
 if [ -z "$udid" ]; then
-  echo "No iPad Pro simulator found. Available destinations:" >&2
+  echo "No $label simulator found. Available destinations:" >&2
   cat "$destinations" >&2
   exit 1
 fi
 
-echo "Using iPad simulator $udid"
+echo "Using $label simulator $udid"
 xcrun simctl boot "$udid" 2>/dev/null || true
 xcrun simctl bootstatus "$udid" -b >/dev/null 2>&1 || true
 xcrun simctl ui "$udid" appearance light 2>/dev/null || true
@@ -81,7 +96,7 @@ xcrun simctl status_bar "$udid" override \
   --wifiBars 3 \
   --cellularBars 4 2>/dev/null || true
 
-echo "Building Cadence for the iPad simulator"
+echo "Building Cadence for the $label simulator"
 xcodebuild build \
   -project Cadence/Cadence.xcodeproj \
   -scheme Cadence \
@@ -100,19 +115,25 @@ capture() {
   xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
   xcrun simctl launch "$udid" "$bundle_id" -CadenceScreenshotSeed "$@" >/dev/null
   sleep "$delay"
-  xcrun simctl io "$udid" screenshot "$output_dir/ipad-$name.png" >/dev/null
-  echo "Captured $output_dir/ipad-$name.png"
+  xcrun simctl io "$udid" screenshot "$output_dir/$prefix-$name.png" >/dev/null
+  echo "Captured $output_dir/$prefix-$name.png"
 }
 
-capture home 14
-capture settings 6 -CadenceScreenshotSettings
-capture equipment 6 -CadenceScreenshotEquipment
-capture progress 6 -CadenceScreenshotProgress
-capture find 6 -CadenceScreenshotFind
+if [ "$device" = "iphone" ]; then
+  capture settings 6 -CadenceScreenshotSettings
+  capture support-purchase 10 \
+    -CadenceScreenshotSettings -CadenceScreenshotPurchaseAttempt
+else
+  capture home 14
+  capture settings 6 -CadenceScreenshotSettings
+  capture equipment 6 -CadenceScreenshotEquipment
+  capture progress 6 -CadenceScreenshotProgress
+  capture find 6 -CadenceScreenshotFind
+fi
 
 xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
 {
-  echo "Cadence iPad screenshots"
+  echo "Cadence $label screenshots"
   echo "Generated: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   for file in "$output_dir"/*.png; do
     printf '%s\t' "$(basename "$file")"

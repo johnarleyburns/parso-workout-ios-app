@@ -120,21 +120,16 @@ struct SupportDevelopmentCard: View {
     let store: ContributionStore
     @Environment(AppSettings.self) private var settingsObject
     @State private var purchase = SupporterPurchaseState()
+    #if DEBUG
+    @State private var didAttemptScreenshotPurchase = false
+    #endif
 
     var body: some View {
         let p = SupporterSurfacePresentation(
             isSupporter: store.isSupporter, result: purchase.result, productName: "Cladiron")
         VStack(alignment: .leading, spacing: 10) {
             Button {
-                guard purchase.begin() else { return }
-                Task {
-                    do {
-                        let ok = try await store.purchase()
-                        purchase.finish(ok ? .verifiedSuccess : .cancelledOrPending)
-                    } catch {
-                        purchase.finish(.failure(message: error.localizedDescription))
-                    }
-                }
+                attemptPurchase()
             } label: {
                 HStack(spacing: 12) {
                     Image(systemName: "heart.fill").foregroundStyle(.pink)
@@ -172,5 +167,27 @@ struct SupportDevelopmentCard: View {
             }
         }
         .padding(.vertical, 4)
+        .onAppear { attemptScreenshotPurchaseIfNeeded() }
+    }
+
+    private func attemptScreenshotPurchaseIfNeeded() {
+        #if DEBUG
+        guard ProcessInfo.processInfo.arguments.contains("-CadenceScreenshotPurchaseAttempt"),
+              !didAttemptScreenshotPurchase else { return }
+        didAttemptScreenshotPurchase = true
+        attemptPurchase()
+        #endif
+    }
+
+    private func attemptPurchase() {
+        guard purchase.begin() else { return }
+        Task {
+            do {
+                let ok = try await store.purchase()
+                purchase.finish(ok ? .verifiedSuccess : .cancelledOrPending)
+            } catch {
+                purchase.finish(.failure(message: error.localizedDescription))
+            }
+        }
     }
 }

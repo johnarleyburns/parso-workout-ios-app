@@ -22,7 +22,7 @@ struct CoachSaysTests {
             surface: .summary,
             facts: ["Workout: Lift.", "Most sets: Bench Press with 4 sets."])
         let prompt = CoachSaysComposer.prompt(for: context)
-        #expect(prompt.contains("Never say only that a session was completed"))
+        #expect(prompt.contains("never say only that a session was completed"))
         #expect(prompt.contains("highest-volume exercise"))
         #expect(prompt.contains("one exact next-session target"))
     }

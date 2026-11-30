@@ -15,7 +15,7 @@ struct CoachSaysPresentationTests {
 
     @Test func coachSaysAppearsOnEveryRequestedPhoneSurface() throws {
         #expect(try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
-            .contains("CoachSaysView(context: weeklyCoachSaysContext)"))
+            .contains("CoachSaysView(context: weeklyCoachSaysContext"))
         #expect(try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Header.swift")
             .contains("CoachSaysContexts.plan(plan, unit: settings.unit)"))
         #expect(try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")

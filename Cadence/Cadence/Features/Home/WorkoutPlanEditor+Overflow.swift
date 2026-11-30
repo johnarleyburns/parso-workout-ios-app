@@ -34,15 +34,6 @@ extension WorkoutPlanEditor {
         }
     }
 
-    var planEquipmentRestrictionsSheet: some View {
-        NavigationStack {
-            EquipmentRestrictionsView(onDone: {
-                equipmentRestrictionsPresented = false
-                equipmentRestrictionToast = true
-            })
-        }
-    }
-
     @ViewBuilder
     var planPartnersSheet: some View {
         NavigationStack {
@@ -109,5 +100,23 @@ extension WorkoutPlanEditor {
                     }
                 }
         }
+    }
+}
+
+struct PlanEquipmentRestrictionPresentation: ViewModifier {
+    @Binding var isPresented: Bool
+    @Binding var toast: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: $isPresented, onDismiss: { toast = true }) {
+                NavigationStack {
+                    EquipmentRestrictionsView(onDone: {
+                        isPresented = false
+                        toast = true
+                    })
+                }
+            }
+            .equipmentRestrictionToast(isPresented: $toast)
     }
 }

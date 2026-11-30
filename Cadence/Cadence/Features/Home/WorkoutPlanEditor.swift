@@ -115,6 +115,12 @@ struct WorkoutPlanEditor: View {
         self._plateRounding = State(initialValue: ws.plateRounding)
     }
     var body: some View {
+        planSurface.modifier(PlanEquipmentRestrictionPresentation(
+            isPresented: $equipmentRestrictionsPresented,
+            toast: $equipmentRestrictionToast))
+    }
+
+    private var planSurface: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.sectionSpacing)) {
                 yourWorkoutHeader
@@ -236,10 +242,6 @@ struct WorkoutPlanEditor: View {
         .sheet(isPresented: $partnersPresented) { planPartnersSheet }
         .sheet(isPresented: $repsPresented) { planRepsSheet }
         .sheet(isPresented: $whyPresented) { planWhySheet }
-        .sheet(isPresented: $equipmentRestrictionsPresented,
-               onDismiss: { equipmentRestrictionToast = true },
-               content: planEquipmentRestrictionsSheet)
-        .equipmentRestrictionToast(isPresented: $equipmentRestrictionToast)
         .sheet(isPresented: $settingsPresented) {
             WorkoutSettingsSheet(
                 warmupMinutes: $plan.warmupMinutes,

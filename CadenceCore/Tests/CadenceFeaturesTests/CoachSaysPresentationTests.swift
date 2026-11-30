@@ -100,7 +100,7 @@ struct CoachSaysPresentationTests {
     @Test func homeAndProgressCacheDailyAndWaitForTheirData() throws {
         let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
         #expect(home.contains("cachePolicy: .daily"))
-        #expect(home.contains("isReady: coachSnapshotReady"))
+        #expect(home.contains("isReady: coachSaysHistoryLoaded"))
         let history = try source("Cadence/Cadence/Features/Home/HomeCoachSaysHistory.swift")
         #expect(history.contains("12 * 7 * 86_400"))
         #expect(history.contains("lastWeekPRs"))

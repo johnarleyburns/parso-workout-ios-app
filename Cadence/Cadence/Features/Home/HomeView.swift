@@ -151,7 +151,7 @@ struct HomeView: View {
     @State var routeDiagnostics: HomeRouteDiagnostics?
     #endif
     @State var confirmCancelPrevious = false
-    @State var coachSnapshot: HomeCoachSnapshot = .placeholder; @State var coachSaysHistory = HomeCoachSaysHistory.empty
+    @State var coachSnapshot: HomeCoachSnapshot = .placeholder; @State var coachSaysHistory = HomeCoachSaysHistory.empty; @State var coachSaysHistoryLoaded = false
     @State var coachSnapshotSignatureUsed: HomeCoachModel.Signature?; @State var coachSnapshotReady = false; @State var coachInputsSettled = false  // settled: initial HealthKit ingest done
     @State var passiveSamplesLoaded = false; @State var homeActivityReady = false  // first weekly projection applied
     // Historical Home projections are cached separately from the coach snapshot.
@@ -304,7 +304,7 @@ struct HomeView: View {
                 constraintPolicy: policy)
         }
         let snapshot = HomeCoachSnapshot(computed)
-        coachSaysHistory = HomeCoachSaysHistory.make(sessions: sessions, cardio: cardio, settings: settings)
+        coachSaysHistory = HomeCoachSaysHistory.make(sessions: sessions, cardio: cardio, settings: settings); coachSaysHistoryLoaded = true
 
         // No hidden weekly plan is rebuilt here. The Watch Today hero mirrors the
         // phone's advisory suggestion; the Watch still lets the user start anything.

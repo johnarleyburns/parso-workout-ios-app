@@ -11,7 +11,7 @@ extension HomeView {
         VStack(alignment: .leading, spacing: 12) {
             CoachSaysView(context: weeklyCoachSaysContext,
                           cachePolicy: .daily,
-                          isReady: coachSnapshotReady)
+                          isReady: coachSaysHistoryLoaded)
             Text("This Week")
                 .font(.headline)
                 .padding(.bottom, 8)
@@ -78,6 +78,12 @@ extension HomeView {
             rootTabSelection.wrappedValue = .progress
         }
         #endif
+    }
+
+    var coachSaysHistorySignature: String {
+        let strength = sessions.first.map { "\($0.id)-\($0.updatedAt.timeIntervalSince1970)" } ?? ""
+        let cardio = cardio.first.map { "\($0.id)-\($0.updatedAt.timeIntervalSince1970)" } ?? ""
+        return "\(sessions.count)|\(cardio.count)|\(strength)|\(cardio)"
     }
 
     var weeklyCoachSaysContext: CoachSaysContext {

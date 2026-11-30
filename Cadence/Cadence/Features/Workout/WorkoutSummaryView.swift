@@ -52,7 +52,7 @@ struct WorkoutSummaryView: View {
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                CoachSaysView(context: CoachSaysContexts.summary(data))
+                CoachSaysView(context: CoachSaysContexts.summary(data, unit: settings.unit))
                 header
                 metricsGrid
                 if data.kind == .cardio, !data.hr.isEmpty { hrChart }

@@ -38,6 +38,7 @@ extension HomeView {
             }
         }
         .background { CadenceGlassBackdrop(tint: .green) }
+        .onAppear { applyScreenshotLaunchRoute() }
         .navigationTitle(surface.title)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {

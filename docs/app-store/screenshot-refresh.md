@@ -10,3 +10,12 @@ Settings, and live session, and Watch strength/cardio. Every screenshot must
 use seeded non-identifying data, contain no debug identifiers, and be reviewed
 at the submitted pixel size. The preview storyboard is in
 `preview-video-storyboard.md`.
+
+## Reproducible iPad captures
+
+The **iPad Screenshots** GitHub workflow runs
+`scripts/generate-ipad-screenshots.sh` on an iPad Pro simulator and uploads a
+`cadence-ipad-screenshots` artifact. It uses the DEBUG-only
+`-CadenceScreenshotSeed` launch argument to create non-identifying sessions,
+sets, cardio, and Coach says context, and captures Home, Settings, Restrict
+Equipment, Progress, and Find. Production launches ignore these arguments.

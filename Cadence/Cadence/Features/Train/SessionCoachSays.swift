@@ -4,6 +4,10 @@ import CadencePhoneFeatures
 
 extension SessionView {
     var liveStrengthCoachSaysContext: CoachSaysContext {
-        CoachSaysContexts.strength(session: session, prHeadline: prMoment?.headline)
+        CoachSaysContexts.strength(
+            session: session,
+            contexts: cache.state.contexts,
+            unit: settings.unit,
+            prHeadline: prMoment?.headline)
     }
 }

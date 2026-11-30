@@ -38,6 +38,7 @@ extension HomeView {
                         path = NavigationPath()
                     })
                 case .customExercises: CustomExerciseListView()
+                case .equipmentRestrictions: EquipmentRestrictionsView()
                 case .runAssessment(let kind): AssessmentDetailView(kind: kind)
                 }
             }

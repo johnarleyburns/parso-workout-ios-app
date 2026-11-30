@@ -137,6 +137,9 @@ struct AppStoreSubmissionReadinessTests {
             "Coach says",
             "Enable Coach says",
             "Coach says uses only Apple’s on-device Foundation Models. Your information is never sent to an external provider.",
+            "Coach currently unavailable. Try again later.",
+            "Retries Coach says",
+            "Shows the full Coach says message",
             "Show Supporter badge",
             "Display the heart and Supporter label on Today.",
         ] {
@@ -162,6 +165,9 @@ struct AppStoreSubmissionReadinessTests {
         #expect(coach.contains("if settings.coachSaysEnabled"))
         #expect(coach.contains("@autoclosure"))
         #expect(coach.contains("CoachSaysGenerator.text"))
+        #expect(coach.contains("CoachSaysDetailSheet"))
+        #expect(!coach.contains("context.fallback"))
+        #expect(!coach.contains("quote.bubble"))
         let generator = try source("Cadence/Cadence/Features/Shared/CoachSaysGenerator.swift")
         #expect(generator.contains("FoundationModels"))
         #expect(!generator.contains("URLSession"))

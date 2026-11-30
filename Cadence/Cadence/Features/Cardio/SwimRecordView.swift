@@ -162,7 +162,9 @@ struct SwimRecordView: View {
             CoachSaysView(context: CoachSaysContexts.cardio(
                 title: String(localized: "Swim"),
                 elapsed: elapsed,
-                refreshKey: "\(Int(elapsed / 30))"))
+                laps: laps,
+                targetLaps: targetLaps,
+                refreshKey: "\(Int(elapsed / 30))-\(laps)"))
 
             VStack(spacing: 4) {
                 Text("\(laps)/\(targetLaps)")

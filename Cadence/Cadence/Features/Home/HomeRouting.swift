@@ -54,6 +54,7 @@ enum HomeRoute: Hashable {
     case plannedWorkoutDetail(UUID)
     case workoutEditor(EditablePlan)
     case customExercises
+    case equipmentRestrictions
     case runAssessment(AssessmentKind)
 }
 

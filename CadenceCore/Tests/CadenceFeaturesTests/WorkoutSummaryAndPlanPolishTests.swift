@@ -20,10 +20,10 @@ struct WorkoutSummaryAndPlanPolishTests {
 
         let editor = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor.swift")
         #expect(editor.contains("LayoutMetrics.planRowSpacing"))
-        #expect(editor.contains("workoutPlanRowCard"))
 
         let editing = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Editing.swift")
         #expect(editing.contains("LayoutMetrics.planRowPadding"))
+        #expect(editing.contains("workoutPlanRowCard"))
     }
 
     @Test func expandedExercisesShowPlanThenLastTime() throws {

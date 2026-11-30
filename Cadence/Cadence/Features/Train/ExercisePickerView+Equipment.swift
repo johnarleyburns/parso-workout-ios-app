@@ -8,6 +8,27 @@ extension ExercisePickerView {
         return "\(stamp)|\(settings.excludedEquipmentIDs.sorted().joined(separator: ","))"
     }
 
+    func handleSelectedGroupChange(_ old: MuscleGroup?, _ new: MuscleGroup?) {
+        refreshSearchResults()
+        guard !isFind else { return }
+        // Group is the primary filter only by muscle group; in the equipment-first
+        // flow it narrows, so the selected equipment must be preserved.
+        if ExerciseBrowseFilterPolicy.resetsEquipmentOnGroupChange(
+            mode: browseMode == .byMuscleGroup ? .byMuscleGroup : .byEquipment) {
+            selectedEquipment = nil
+        }
+    }
+
+    func handleSelectedTabChange(_ old: PickerTab, _ new: PickerTab) {
+        guard !isFind else { return }
+        if new == .browse { selectedEquipment = nil; selectedGroup = nil }
+        if new != .browse { selectedGroup = nil; selectedEquipment = nil }
+    }
+
+    func handleBrowseModeChange(_ old: BrowseMode, _ new: BrowseMode) {
+        if !isFind { selectedEquipment = nil; selectedGroup = nil }
+    }
+
     var equipmentRestrictionsSheet: some View {
         NavigationStack {
             EquipmentRestrictionsView(onDone: {

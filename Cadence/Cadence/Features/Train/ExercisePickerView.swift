@@ -351,24 +351,9 @@ struct ExercisePickerView: View {
         }
         .onChange(of: outcome) { _, _ in refreshSearchResults() }
         .onChange(of: selectedEquipment) { _, _ in refreshSearchResults() }
-        .onChange(of: selectedGroup) { _, _ in
-            refreshSearchResults()
-            guard !isFind else { return }
-            // Group is the primary filter only by muscle group; in the equipment-first
-            // flow it narrows, so the selected equipment must be preserved.
-            if ExerciseBrowseFilterPolicy.resetsEquipmentOnGroupChange(
-                mode: browseMode == .byMuscleGroup ? .byMuscleGroup : .byEquipment) {
-                selectedEquipment = nil
-            }
-        }
-        .onChange(of: selectedTab) { _, newTab in
-            guard !isFind else { return }
-            if newTab == .browse { selectedEquipment = nil; selectedGroup = nil }
-            if newTab != .browse { selectedGroup = nil; selectedEquipment = nil }
-        }
-        .onChange(of: browseMode) { _, _ in
-            if !isFind { selectedEquipment = nil; selectedGroup = nil }
-        }
+        .onChange(of: selectedGroup, handleSelectedGroupChange)
+        .onChange(of: selectedTab, handleSelectedTabChange)
+        .onChange(of: browseMode, handleBrowseModeChange)
         .task(id: query) {
             if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 outcome = .empty

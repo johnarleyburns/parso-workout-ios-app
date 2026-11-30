@@ -1,5 +1,32 @@
 # Security, Accessibility, and App Store Release Audit
 
+Audit date: 2026-11-30 (DB++ 1.20 / Restrict Equipment update)
+
+## 2026-11-30 — Global equipment restrictions and localized exercise content
+
+- **Privacy:** settings remain in on-device `UserDefaults`; the new exclusion
+  list is included only in the user-initiated JSON export. No account, network,
+  telemetry, new permission, or new required-reason API was added. App Privacy
+  remains **Data Not Collected**.
+- **App Review:** Restrict Equipment is a local preference with no special
+  access, login, purchase, or location/health requirement. The app remains
+  local-only; no iCloud entitlement or CloudKit path was reintroduced.
+- **Localization:** the new menu, screen, count, reset, search, helper, footer,
+  and toast strings are present in the app's eight non-English UI locales.
+  Exercise names, equipment labels, and instructions use the bundled DB++
+  translations for all 14 non-English content locales with locale → base
+  language → English fallback. The build performs no runtime translation.
+- **Accessibility:** Restrict Equipment uses standard toggles with localized
+  labels, an announced close toast, non-blocking hit testing, Dynamic Type-safe
+  wrapping, and standard navigation/menu labels. The accessible reset action and
+  per-item identifiers are present.
+- **Content risk:** DB++ instructions/equipment labels are machine translated and
+  marked provisional upstream. They are presented as bundled content, not
+  native-reviewed; English fallback remains available. No medical claims were
+  introduced.
+- **Manual gate:** verify VoiceOver announcement, large Dynamic Type, dark mode,
+  and a non-English system language on the TestFlight build before submission.
+
 Audit date: 2026-09-24
 
 ## Corrected in the app

@@ -1,6 +1,165 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Choose what is available when Cladiron suggests workouts, adds exercises, and searches Find.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-GB": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choose what is available when Cladiron suggests workouts, adds exercises, and searches Find."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wähle aus, was verfügbar ist, wenn Cladiron Workouts vorschlägt, Übungen hinzufügt und Find durchsucht."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Elige qué tienes disponible cuando Cladiron sugiere entrenamientos, añade ejercicios y busca en Find."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choisissez ce qui est disponible lorsque Cladiron suggère des séances, ajoute des exercices et effectue des recherches dans Find."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kies wat beschikbaar is wanneer Cladiron trainingen voorstelt, oefeningen toevoegt en zoekt in Find."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Escolha o que está disponível quando o Cladiron sugere treinos, adiciona exercícios e pesquisa no Find."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "选择 Cladiron 推荐训练、添加动作和搜索 Find 时可用的器械。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "選擇 Cladiron 推薦訓練、新增動作和搜尋 Find 時可用的器材。"
+          }
+        }
+      }
+    },
+    "Checked equipment is available when Cladiron suggests workouts, regenerates this workout, adds exercises, and searches Find. Uncheck anything you won't have — for example a hotel gym with dumbbells and a bench.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-GB": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Checked equipment is available when Cladiron suggests workouts, regenerates this workout, adds exercises, and searches Find. Uncheck anything you won't have — for example a hotel gym with dumbbells and a bench."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aktivierte Ausrüstung steht zur Verfügung, wenn Cladiron Workouts vorschlägt, dieses Workout neu erstellt, Übungen hinzufügt und Find durchsucht. Deaktiviere alles, was dir nicht zur Verfügung steht – zum Beispiel ein Hotel-Fitnessraum mit Kurzhanteln und einer Bank."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El equipamiento marcado estará disponible cuando Cladiron sugiera entrenamientos, regenere este entrenamiento, añada ejercicios y busque en Find. Desmarca lo que no tengas, por ejemplo un gimnasio de hotel con mancuernas y un banco."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L’équipement coché est disponible lorsque Cladiron suggère des séances, régénère cette séance, ajoute des exercices et effectue des recherches dans Find. Décochez ce dont vous ne disposez pas — par exemple une salle d’hôtel avec haltères et banc."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aangevinkte apparatuur is beschikbaar wanneer Cladiron trainingen voorstelt, deze training opnieuw genereert, oefeningen toevoegt en zoekt in Find. Vink uit wat je niet hebt — bijvoorbeeld een hotelgym met dumbbells en een bank."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O equipamento marcado fica disponível quando o Cladiron sugere treinos, regenera este treino, adiciona exercícios e pesquisa no Find. Desmarque o que você não tiver — por exemplo, uma academia de hotel com halteres e um banco."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "勾选的器械会在 Cladiron 推荐训练、重新生成此训练、添加动作和搜索 Find 时可用。取消勾选你没有的器械，例如只有哑铃和平凳的酒店健身房。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "勾選的器材會在 Cladiron 推薦訓練、重新產生此訓練、新增動作和搜尋 Find 時可用。取消勾選你沒有的器材，例如只有啞鈴和平凳的飯店健身房。"
+          }
+        }
+      }
+    },
+    "equipment restrictions will apply for regenerating or adding exercises for this workout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-GB": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "equipment restrictions will apply for regenerating or adding exercises for this workout"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ausrüstungseinschränkungen gelten beim Neuerstellen oder Hinzufügen von Übungen für dieses Workout."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Las restricciones de equipamiento se aplicarán al regenerar o añadir ejercicios para este entrenamiento."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les restrictions d’équipement s’appliqueront lors de la régénération ou de l’ajout d’exercices à cette séance."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apparatuurbeperkingen gelden bij het opnieuw genereren of toevoegen van oefeningen voor deze training."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "As restrições de equipamento serão aplicadas ao regenerar ou adicionar exercícios para este treino."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "重新生成或为此训练添加动作时将应用器械限制。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "重新產生或為此訓練新增動作時將套用器材限制。"
+          }
+        }
+      }
+    },
     "Restrict Equipment": {
       "extractionState": "manual",
       "localizations": {

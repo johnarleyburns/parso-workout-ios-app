@@ -2,9 +2,6 @@ name: iPad Screenshots
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - feature/coach-says-specific-ui
 
 permissions:
   contents: read

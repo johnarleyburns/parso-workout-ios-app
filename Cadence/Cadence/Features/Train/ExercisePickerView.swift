@@ -306,7 +306,7 @@ struct ExercisePickerView: View {
                             Section(section.category.displayName) { ForEach(section.entries) { exerciseRow($0) } }
                         }
                     } else {
-                        Section(sectionTitle) { ForEach(filtered) { exerciseRow($0) } }
+                        filteredResultsSection
                         if selectedTab == .popular, !browseAll, trimmedQuery.isEmpty {
                             Section {
                                 Button { if isFind { selectFindScope(.all) } else { browseAll = true } } label: {

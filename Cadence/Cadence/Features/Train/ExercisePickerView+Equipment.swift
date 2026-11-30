@@ -1,6 +1,7 @@
 import SwiftUI
 import CadenceCore
 import CadenceWorkoutFeatures
+import CadencePhoneFeatures
 
 extension ExercisePickerView {
     var searchLoadKey: String {
@@ -27,6 +28,15 @@ extension ExercisePickerView {
 
     func handleBrowseModeChange(_ old: BrowseMode, _ new: BrowseMode) {
         if !isFind { selectedEquipment = nil; selectedGroup = nil }
+    }
+
+    @ViewBuilder
+    var filteredResultsSection: some View {
+        Section(sectionTitle) {
+            ForEach(filtered) { (entry: ExerciseCatalogEntry) in
+                exerciseRow(entry)
+            }
+        }
     }
 
     var equipmentRestrictionsSheet: some View {

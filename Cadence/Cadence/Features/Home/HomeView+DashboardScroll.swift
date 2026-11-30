@@ -39,6 +39,11 @@ extension HomeView {
         }
         .background { CadenceGlassBackdrop(tint: .green) }
         .onAppear { applyScreenshotLaunchRoute() }
+        .task(id: coachSaysHistorySignature) {
+            coachSaysHistory = HomeCoachSaysHistory.make(
+                sessions: sessions, cardio: cardio, settings: settings)
+            coachSaysHistoryLoaded = true
+        }
         .navigationTitle(surface.title)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {

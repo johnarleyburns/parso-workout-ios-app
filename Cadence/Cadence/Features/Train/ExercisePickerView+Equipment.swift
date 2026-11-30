@@ -31,6 +31,85 @@ extension ExercisePickerView {
     }
 
     @ViewBuilder
+    var catalogListContent: some View {
+                if !catalog.isLoaded {
+                    Section {
+                        HStack(spacing: 8) {
+                            ProgressView()
+                            Text("Loading exercises…").foregroundStyle(.secondary)
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("picker.loading")
+                    }
+                }
+                if showsBrowseControls {
+                    browseControls
+                }
+
+                if !trimmedQuery.isEmpty && !exactMatchExists {
+                    Section {
+                        Button { showCreationSheet = true } label: {
+                            Label("Create \(query)", systemImage: "plus.circle.fill")
+                        }
+                        .accessibilityIdentifier("picker.create")
+                    }
+                }
+
+                if !trimmedQuery.isEmpty, let match = bestLibraryMatch {
+                    Section {
+                        HStack {
+                            Image(systemName: "sparkle.magnifyingglass")
+                                .foregroundStyle(.blue)
+                            VStack(alignment: .leading) {
+                                Text("Found a good match")
+                                    .font(.subheadline.weight(.medium))
+                                Text(match.localizedDisplayName)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Button(isFind ? String(localized: "Add to workout draft")
+                                   : ExerciseSelectionPolicy.nearMatchTitle(isBrowse: false)) { pick(match) }
+                                .accessibilityIdentifier(isFind ? "find.viewMatch" : "picker.useMatch")
+                            .buttonStyle(.bordered).controlSize(.small)
+                        }
+                    }
+                }
+
+                if selectedTab == .recents, trimmedQuery.isEmpty, catalog.isLoaded, catalog.recent.isEmpty {
+                    Section {
+                        ContentUnavailableView("No recent exercises",
+                                               systemImage: "clock.arrow.circlepath",
+                                               description: Text("Log a workout to see exercises here."))
+                    }
+                } else if selectedTab == .popular, trimmedQuery.isEmpty, catalog.isLoaded, popular.isEmpty, !browseAll {
+                    Section {
+                        ContentUnavailableView {
+                            Label("No popular exercises", systemImage: "star")
+                        } description: {
+                            Text("The popular list is empty for this catalog.")
+                        } actions: {
+                            Button("Browse all exercises") { if isFind { selectFindScope(.all) } else { browseAll = true } }
+                        }
+                    }
+                } else if catalog.isLoaded, filtered.isEmpty, !showsGrouped {
+                    Section { noMatchesView }
+                } else if showsGrouped {
+                    groupedResultsSection
+                } else {
+                    filteredResultsSection
+                    if selectedTab == .popular, !browseAll, trimmedQuery.isEmpty {
+                        Section {
+                            Button { if isFind { selectFindScope(.all) } else { browseAll = true } } label: {
+                                Label("Browse all exercises", systemImage: "square.grid.2x2")
+                            }
+                            .accessibilityIdentifier("picker.browseAll")
+                        }
+                    }
+                }
+    }
+
+    @ViewBuilder
     var groupedResultsSection: some View {
         // Precomputed with the catalog; it used to be regrouped
         // and re-sorted on every redraw.

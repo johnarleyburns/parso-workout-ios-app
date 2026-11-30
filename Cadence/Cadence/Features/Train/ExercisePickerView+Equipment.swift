@@ -31,6 +31,19 @@ extension ExercisePickerView {
     }
 
     @ViewBuilder
+    var groupedResultsSection: some View {
+        // Precomputed with the catalog; it used to be regrouped
+        // and re-sorted on every redraw.
+        ForEach(catalog.categorySections) { section in
+            Section(section.category.displayName) {
+                ForEach(section.entries) { (entry: ExerciseCatalogEntry) in
+                    exerciseRow(entry)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
     var filteredResultsSection: some View {
         Section(sectionTitle) {
             ForEach(filtered) { (entry: ExerciseCatalogEntry) in

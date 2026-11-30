@@ -300,11 +300,7 @@ struct ExercisePickerView: View {
                     } else if catalog.isLoaded, filtered.isEmpty, !showsGrouped {
                         Section { noMatchesView }
                     } else if showsGrouped {
-                        // Precomputed with the catalog; it used to be regrouped
-                        // and re-sorted on every redraw.
-                        ForEach(catalog.categorySections) { section in
-                            Section(section.category.displayName) { ForEach(section.entries) { exerciseRow($0) } }
-                        }
+                        groupedResultsSection
                     } else {
                         filteredResultsSection
                         if selectedTab == .popular, !browseAll, trimmedQuery.isEmpty {

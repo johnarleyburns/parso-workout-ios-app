@@ -51,6 +51,10 @@ extension SessionView {
                 Button { managePartnersPresented = true } label: {
                     Label("Partners", systemImage: "person.2")
                 }
+                Button { equipmentRestrictionsPresented = true } label: {
+                    Label("Restrict Equipment", systemImage: "checklist")
+                }
+                .accessibilityIdentifier("session.restrictEquipment")
                 Button { workoutSettings = settings.lastStrengthSettings; workoutSettingsPresented = true } label: {
                     Label("Workout settings", systemImage: "gearshape")
                 }

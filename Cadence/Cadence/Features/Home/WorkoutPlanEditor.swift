@@ -64,6 +64,8 @@ struct WorkoutPlanEditor: View {
     @State private var idleTimeoutMinutes: Int
     @State private var plateRounding: Bool
     @State var settingsPresented = false
+    @State var equipmentRestrictionsPresented = false
+    @State var equipmentRestrictionToast = false
     @State var historyIndex: WorkoutPlanPartnerHistory.Index?
     /// Movements whose generated reps/loads already came from real history.
     /// Late catalog/history arrivals only fill the names still missing here, so
@@ -71,10 +73,10 @@ struct WorkoutPlanEditor: View {
     @State var seededHistoryNames: Set<String> = []
     @State private var didResolvePartnerPlans = false
     @State var exerciseIndex: [String: Exercise] = [:]
-    @State private var exclusionExercise: Exercise?
+    @State var exclusionExercise: Exercise?
     /// The plan row whose movement was just excluded, so the editor can put a
     /// different suggestion in its place instead of leaving it sitting there.
-    @State private var exclusionRowID: UUID?
+    @State var exclusionRowID: UUID?
     @State var isRegeneratingAfterExclusion = false
     @State var regenerationFailed = false
     @State var planVolumeState = LiveWorkoutVolumeState()
@@ -113,27 +115,18 @@ struct WorkoutPlanEditor: View {
         self._plateRounding = State(initialValue: ws.plateRounding)
     }
     var body: some View {
+        planSurface.modifier(PlanEquipmentRestrictionPresentation(
+            isPresented: $equipmentRestrictionsPresented,
+            toast: $equipmentRestrictionToast))
+    }
+
+    private var planSurface: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.sectionSpacing)) {
                 yourWorkoutHeader
                 LazyVStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.planRowSpacing)) {
                     ForEach(plan.exercises) { exercise in
-                        CompactExerciseRow(
-                            exercise: exercise,
-                            unit: settings.unit,
-                            exerciseInfo: exerciseIndex[exercise.name.lowercased()],
-                            onSwap: { exercisePickerIntent = .swap(exercise.id) },
-                            onExclude: {
-                                exclusionRowID = exercise.id
-                                exclusionExercise = exerciseIndex[exercise.name.lowercased()]
-                            },
-                            onInfo: { detailExercise = exerciseIndex[exercise.name.lowercased()] },
-                            onRemove: {
-                                plan.exercises.removeAll { $0.id == exercise.id }
-                                resolvePartnerPlans()
-                            },
-                            lastTimeText: lastTimeText(for: exercise))
-                            .workoutPlanRowCard()
+                        planRow(for: exercise)
                     }
                 }
                 if !plan.exercises.isEmpty {

@@ -40,6 +40,12 @@ public struct ExerciseTemplate: Equatable, Sendable, Identifiable, ExerciseSearc
     public var annotationConfidence: AnnotationConfidence?
     /// The free-exercise-db(++) `exerciseId`: the join key for evidence and imagery.
     public var sourceExerciseID: String?
+    /// Canonical DB++ setup IDs, e.g. `["dumbbell", "bench"]`. Empty means
+    /// bodyweight/floor only. Defaulted so curated literals stay source-compatible.
+    public var requiredSetup: [String]
+    /// Localized instruction arrays keyed by BCP-47 locale. English lives in
+    /// ``instructions``; presentation reads this through the localizer.
+    public var localizedInstructions: [String: [String]]
 
     public var id: String { name }
     public var isCustom: Bool { false }
@@ -78,7 +84,9 @@ public struct ExerciseTemplate: Equatable, Sendable, Identifiable, ExerciseSearc
                 sportContexts: [ExerciseSportContext] = [.generalFitness],
                 movementPatternIDs: [String] = [],
                 annotationConfidence: AnnotationConfidence? = nil,
-                sourceExerciseID: String? = nil) {
+                sourceExerciseID: String? = nil,
+                requiredSetup: [String] = [],
+                localizedInstructions: [String: [String]] = [:]) {
         // The browse/search lists always come from `primary`/`secondary`. The role
         // lists default to them, but a caller that has a real DB++ annotation passes
         // both: a stretch has no `direct` muscles yet must stay browsable by muscle.
@@ -109,6 +117,16 @@ public struct ExerciseTemplate: Equatable, Sendable, Identifiable, ExerciseSearc
         self.movementPatternIDs = movementPatternIDs
         self.annotationConfidence = annotationConfidence
         self.sourceExerciseID = sourceExerciseID
+        self.requiredSetup = requiredSetup
+        self.localizedInstructions = localizedInstructions
+    }
+
+    /// Localized instructions with locale -> base language -> English fallback.
+    public var localizedInstructionsForCurrentLocale: [String] {
+        for key in ExerciseNameLocalizer.lookupKeys(for: .current) {
+            if let lines = localizedInstructions[key], !lines.isEmpty { return lines }
+        }
+        return instructions
     }
 
     /// The per-set weekly-volume credit this movement gives each muscle group.
@@ -123,7 +141,7 @@ public enum ExerciseLibrary {
 
     /// Built-in catalog seeded on first launch and version-upgraded thereafter.
     /// Bump `seedVersion` when entries are added so existing stores backfill.
-    public static let seedVersion = 11
+    public static let seedVersion = 12
 
     /// Our hand-curated catalog — the authoritative facet source (our muscle ids,
     /// movement-split categories, the "popular" shortlist all reference these).
@@ -180,6 +198,8 @@ public enum ExerciseLibrary {
             enriched.movementPatternIDs = imp.movementPatternIDs
             enriched.annotationConfidence = imp.annotationConfidence
             enriched.sourceExerciseID = imp.sourceExerciseID
+            enriched.requiredSetup = imp.requiredSetup
+            enriched.localizedInstructions = imp.localizedInstructions
             return enriched
         }
         var seen = Set(curated.map { $0.name.lowercased() })
@@ -207,6 +227,10 @@ public enum ExerciseLibrary {
                 if survivor.instructions.isEmpty { survivor.instructions = t.instructions }
                 if survivor.imageName == nil { survivor.imageName = t.imageName }
                 if survivor.level == nil { survivor.level = t.level }
+                if survivor.requiredSetup.isEmpty { survivor.requiredSetup = t.requiredSetup }
+                if survivor.localizedInstructions.isEmpty {
+                    survivor.localizedInstructions = t.localizedInstructions
+                }
                 deduped[idx] = survivor
             } else {
                 byKey[key] = deduped.count
@@ -585,6 +609,7 @@ public enum ExerciseLibrary {
                  sportContexts: t.sportContexts, movementPatternIDs: t.movementPatternIDs,
                  volumeEligible: t.volumeEligible,
                  annotationConfidence: t.annotationConfidence,
-                 sourceExerciseID: t.sourceExerciseID)
+                 sourceExerciseID: t.sourceExerciseID,
+                 requiredSetup: t.requiredSetup)
     }
 }

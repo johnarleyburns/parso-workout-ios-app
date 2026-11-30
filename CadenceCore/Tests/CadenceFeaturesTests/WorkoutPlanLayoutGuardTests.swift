@@ -17,7 +17,9 @@ struct WorkoutPlanLayoutGuardTests {
         let editor = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor.swift")
         #expect(editor.contains("removeAllExercises()"))
         #expect(editor.contains("yourWorkoutHeader"))
-        #expect(editor.contains("lastTimeText:"))
+
+        let editing = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Editing.swift")
+        #expect(editing.contains("lastTimeText:"))
 
         let header = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Header.swift")
         #expect(header.contains("Workout generated for you"))

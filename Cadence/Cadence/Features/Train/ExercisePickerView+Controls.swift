@@ -147,6 +147,11 @@ extension ExercisePickerView {
                     Button("Clear all", role: .destructive) { clearAll() }
                 }
             }
+            Divider()
+            Button { equipmentRestrictionsPresented = true } label: {
+                Label("Restrict Equipment", systemImage: "checklist")
+            }
+            .accessibilityIdentifier("picker.restrictEquipment")
         } label: {
             Label(isFind ? findScope.title : String(localized: "Filter"), systemImage: filterState.hasFacets
                   ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")

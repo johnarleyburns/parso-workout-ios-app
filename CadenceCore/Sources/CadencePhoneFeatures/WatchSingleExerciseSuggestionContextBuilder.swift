@@ -48,6 +48,7 @@ public enum WatchSingleExerciseSuggestionContextBuilder {
                 primaryMuscles: exercise.primaryMuscles,
                 secondaryMuscles: exercise.secondaryMuscles,
                 equipment: exercise.equipmentValue,
+                requiredSetup: exercise.requiredSetup,
                 volumeEligible: exercise.volumeEligible,
                 trainingTypes: exercise.trainingTypes,
                 modalities: exercise.modalities,
@@ -69,14 +70,18 @@ public enum WatchSingleExerciseSuggestionContextBuilder {
                 return SuggestedExerciseCandidate(
                     id: c.id, name: c.name, mechanics: c.mechanics,
                     primaryMuscles: c.primaryMuscles, secondaryMuscles: c.secondaryMuscles,
-                    equipment: c.equipment, volumeEligible: c.volumeEligible,
+                    equipment: c.equipment, requiredSetup: c.requiredSetup, volumeEligible: c.volumeEligible,
                     trainingTypes: c.trainingTypes, modalities: c.modalities,
                     sportContexts: c.sportContexts, isPersonalized: historyKeys.contains(c.id))
             }
             pool = starter + persisted.filter(\.isPersonalized)
         }
+        let allowedPool = pool.filter {
+            EquipmentCatalog.allows(requiredSetup: $0.requiredSetupIDs,
+                                    allowed: settings.allowedEquipmentIDs)
+        }
         var seen = Set<String>()
-        let candidates = Array(pool
+        let candidates = Array(allowedPool
             .filter { seen.insert($0.id).inserted }
             .sorted { a, b in
                 if a.isPersonalized != b.isPersonalized { return a.isPersonalized }

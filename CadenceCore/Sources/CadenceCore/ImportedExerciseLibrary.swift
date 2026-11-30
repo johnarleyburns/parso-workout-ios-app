@@ -94,7 +94,9 @@ public enum ImportedExerciseLibrary {
             sportContexts: sportContexts(for: record),
             movementPatternIDs: record.patterns,
             annotationConfidence: record.confidence.flatMap(AnnotationConfidence.init(rawValue:)),
-            sourceExerciseID: record.exerciseId
+            sourceExerciseID: record.exerciseId,
+            requiredSetup: record.requiredSetup,
+            localizedInstructions: record.localizedInstructions
         )
     }
 

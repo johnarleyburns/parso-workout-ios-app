@@ -54,6 +54,7 @@ struct ExercisePickerView: View {
     @Environment(\.modelContext) var context
     @Environment(\.dismiss) var dismiss
     @Environment(AppModel.self) var appModel
+    @Environment(AppSettings.self) var settings
     /// One row, used only to notice catalog changes. The picker used to query
     /// and index all ~900 exercises on the main thread as it opened, and
     /// re-walk them on every redraw (once a second during a live workout).
@@ -83,6 +84,8 @@ struct ExercisePickerView: View {
     @State var draftNames: Set<String> = []
     @State var draftSummary: PlanningDraftSummary?
     @State var planningDraftError: String?
+    @State var equipmentRestrictionsPresented = false
+    @State var equipmentRestrictionToast = false
     let planningDrafts = PlanningDraftCoordinator.makeStore()
     let mode: ExerciseBrowserMode
     let source: Exercise?
@@ -234,85 +237,7 @@ struct ExercisePickerView: View {
         NavigationStack(path: $path) {
             VStack(spacing: 0) {
                 List {
-                    if !catalog.isLoaded {
-                        Section {
-                            HStack(spacing: 8) {
-                                ProgressView()
-                                Text("Loading exercises…").foregroundStyle(.secondary)
-                            }
-                            .accessibilityElement(children: .combine)
-                            .accessibilityIdentifier("picker.loading")
-                        }
-                    }
-                    if showsBrowseControls {
-                        browseControls
-                    }
-
-                    if !trimmedQuery.isEmpty && !exactMatchExists {
-                        Section {
-                            Button { showCreationSheet = true } label: {
-                                Label("Create \(query)", systemImage: "plus.circle.fill")
-                            }
-                            .accessibilityIdentifier("picker.create")
-                        }
-                    }
-
-                    if !trimmedQuery.isEmpty, let match = bestLibraryMatch {
-                        Section {
-                            HStack {
-                                Image(systemName: "sparkle.magnifyingglass")
-                                    .foregroundStyle(.blue)
-                                VStack(alignment: .leading) {
-                                    Text("Found a good match")
-                                        .font(.subheadline.weight(.medium))
-                                    Text(match.localizedDisplayName)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                Button(isFind ? String(localized: "Add to workout draft")
-                                       : ExerciseSelectionPolicy.nearMatchTitle(isBrowse: false)) { pick(match) }
-                                    .accessibilityIdentifier(isFind ? "find.viewMatch" : "picker.useMatch")
-                                .buttonStyle(.bordered).controlSize(.small)
-                            }
-                        }
-                    }
-
-                    if selectedTab == .recents, trimmedQuery.isEmpty, catalog.isLoaded, catalog.recent.isEmpty {
-                        Section {
-                            ContentUnavailableView("No recent exercises",
-                                                   systemImage: "clock.arrow.circlepath",
-                                                   description: Text("Log a workout to see exercises here."))
-                        }
-                    } else if selectedTab == .popular, trimmedQuery.isEmpty, catalog.isLoaded, popular.isEmpty, !browseAll {
-                        Section {
-                            ContentUnavailableView {
-                                Label("No popular exercises", systemImage: "star")
-                            } description: {
-                                Text("The popular list is empty for this catalog.")
-                            } actions: {
-                                Button("Browse all exercises") { if isFind { selectFindScope(.all) } else { browseAll = true } }
-                            }
-                        }
-                    } else if catalog.isLoaded, filtered.isEmpty, !showsGrouped {
-                        Section { noMatchesView }
-                    } else if showsGrouped {
-                        // Precomputed with the catalog; it used to be regrouped
-                        // and re-sorted on every redraw.
-                        ForEach(catalog.categorySections) { section in
-                            Section(section.category.displayName) { ForEach(section.entries) { exerciseRow($0) } }
-                        }
-                    } else {
-                        Section(sectionTitle) { ForEach(filtered) { exerciseRow($0) } }
-                        if selectedTab == .popular, !browseAll, trimmedQuery.isEmpty {
-                            Section {
-                                Button { if isFind { selectFindScope(.all) } else { browseAll = true } } label: {
-                                    Label("Browse all exercises", systemImage: "square.grid.2x2")
-                                }
-                                .accessibilityIdentifier("picker.browseAll")
-                            }
-                        }
-                    }
+                    catalogListContent
                 }
                 .listStyle(.insetGrouped)
                 .listSectionSpacing(.compact)
@@ -337,8 +262,10 @@ struct ExercisePickerView: View {
             }
         }
         .accessibilityIdentifier(isFind ? "find.root" : "picker.search")
-        .task(id: newestExercise.first?.updatedAt) {
-            search = await ExercisePickerSearch.load(from: context.container)
+        .task(id: searchLoadKey) {
+            let loaded = await ExercisePickerSearch.load(from: context.container)
+            search = ExercisePickerSearch(catalog: loaded.catalog.filtering(
+                allowedEquipmentIDs: settings.allowedEquipmentIDs))
             if isFind { selectFindScope(findScope) }
             if !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 outcome = search.outcome(for: query)
@@ -346,24 +273,9 @@ struct ExercisePickerView: View {
         }
         .onChange(of: outcome) { _, _ in refreshSearchResults() }
         .onChange(of: selectedEquipment) { _, _ in refreshSearchResults() }
-        .onChange(of: selectedGroup) { _, _ in
-            refreshSearchResults()
-            guard !isFind else { return }
-            // Group is the primary filter only by muscle group; in the equipment-first
-            // flow it narrows, so the selected equipment must be preserved.
-            if ExerciseBrowseFilterPolicy.resetsEquipmentOnGroupChange(
-                mode: browseMode == .byMuscleGroup ? .byMuscleGroup : .byEquipment) {
-                selectedEquipment = nil
-            }
-        }
-        .onChange(of: selectedTab) { _, newTab in
-            guard !isFind else { return }
-            if newTab == .browse { selectedEquipment = nil; selectedGroup = nil }
-            if newTab != .browse { selectedGroup = nil; selectedEquipment = nil }
-        }
-        .onChange(of: browseMode) { _, _ in
-            if !isFind { selectedEquipment = nil; selectedGroup = nil }
-        }
+        .onChange(of: selectedGroup, handleSelectedGroupChange)
+        .onChange(of: selectedTab, handleSelectedTabChange)
+        .onChange(of: browseMode, handleBrowseModeChange)
         .task(id: query) {
             if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 outcome = .empty
@@ -376,6 +288,11 @@ struct ExercisePickerView: View {
             outcome = search.outcome(for: query)
         }
         .sheet(isPresented: $showCreationSheet) { creationSheet }
+        .sheet(isPresented: $equipmentRestrictionsPresented,
+               onDismiss: { equipmentRestrictionToast = true }) {
+            equipmentRestrictionsSheet
+        }
+        .equipmentRestrictionToast(isPresented: $equipmentRestrictionToast)
         .onAppear { if isFind { refreshDraftState() } }
         .alert("Couldn't update workout draft", isPresented: Binding(
             get: { planningDraftError != nil },

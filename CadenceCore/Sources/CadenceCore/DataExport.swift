@@ -387,6 +387,8 @@ public struct ExportPreferences: Codable, Equatable, Sendable {
     public var userAge: Int?
     /// Optional user-entered maximum heart rate used by cardio provenance.
     public var cardioMaximumHROverride: Double?
+    /// Canonical DB++ equipment IDs the user unchecked for workout/find filtering.
+    public var excludedEquipmentIDs: [String]?
     public init(unit: String? = nil, distanceUnit: String? = nil,
                 prRule: String? = nil, oneRepMaxFormula: String? = nil,
                 restSeconds: Int? = nil,
@@ -404,7 +406,8 @@ public struct ExportPreferences: Codable, Equatable, Sendable {
                 coachProfile: CoachPreferenceProfile? = nil,
                 lastTestRecommendationAt: Date? = nil,
                 testRecommendationSnoozes: [String: Date]? = nil,
-                userAge: Int? = nil, cardioMaximumHROverride: Double? = nil) {
+                userAge: Int? = nil, cardioMaximumHROverride: Double? = nil,
+                excludedEquipmentIDs: [String]? = nil) {
         self.unit = unit; self.distanceUnit = distanceUnit; self.prRule = prRule; self.oneRepMaxFormula = oneRepMaxFormula
         self.restSeconds = restSeconds; self.warmupMinutes = warmupMinutes; self.cooldownMinutes = cooldownMinutes
         self.autoStartRest = autoStartRest; self.idleTimeoutMinutes = idleTimeoutMinutes
@@ -423,6 +426,7 @@ public struct ExportPreferences: Codable, Equatable, Sendable {
         self.testRecommendationSnoozes = testRecommendationSnoozes
         self.userAge = userAge
         self.cardioMaximumHROverride = cardioMaximumHROverride
+        self.excludedEquipmentIDs = excludedEquipmentIDs
     }
 }
 

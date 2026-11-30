@@ -58,6 +58,7 @@ enum SuggestedExerciseRequestFactory {
                 primaryMuscles: exercise.primaryMuscles,
                 secondaryMuscles: exercise.secondaryMuscles,
                 equipment: exercise.equipmentValue,
+                requiredSetup: exercise.requiredSetup,
                 volumeEligible: exercise.volumeEligible,
                 trainingTypes: exercise.trainingTypes,
                 modalities: exercise.modalities,
@@ -82,7 +83,7 @@ enum SuggestedExerciseRequestFactory {
                     id: candidate.id, name: candidate.name, mechanics: candidate.mechanics,
                     primaryMuscles: candidate.primaryMuscles,
                     secondaryMuscles: candidate.secondaryMuscles,
-                    equipment: candidate.equipment, volumeEligible: candidate.volumeEligible,
+                    equipment: candidate.equipment, requiredSetup: candidate.requiredSetup, volumeEligible: candidate.volumeEligible,
                     trainingTypes: candidate.trainingTypes, modalities: candidate.modalities,
                     sportContexts: candidate.sportContexts,
                     isPersonalized: historyKeys.contains(candidate.id))
@@ -120,7 +121,8 @@ enum SuggestedExerciseRequestFactory {
                 schedule: settings.coachSchedulePreferences,
                 availableEquipment: Equipment.allCases,
                 environment: "commercial_gym",
-                asOf: Date()))
+                asOf: Date()),
+            allowedEquipmentIDs: settings.allowedEquipmentIDs)
         return SuggestedExerciseRequest(input: input,
                                         style: style,
                                         alreadyAllocatedByMuscle: alreadyAllocatedByMuscle,

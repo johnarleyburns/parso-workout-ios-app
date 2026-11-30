@@ -10,6 +10,10 @@ import CadencePhoneFeatures
 extension WorkoutPlanEditor {
     @ViewBuilder
     var planOverflowMenu: some View {
+        Button { equipmentRestrictionsPresented = true } label: {
+            Label("Restrict Equipment", systemImage: "checklist")
+        }
+        .accessibilityIdentifier("editor.restrictEquipment")
         Button { settingsPresented = true } label: {
             Label("Workout settings", systemImage: "gearshape")
         }
@@ -96,5 +100,23 @@ extension WorkoutPlanEditor {
                     }
                 }
         }
+    }
+}
+
+struct PlanEquipmentRestrictionPresentation: ViewModifier {
+    @Binding var isPresented: Bool
+    @Binding var toast: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: $isPresented, onDismiss: { toast = true }) {
+                NavigationStack {
+                    EquipmentRestrictionsView(onDone: {
+                        isPresented = false
+                        toast = true
+                    })
+                }
+            }
+            .equipmentRestrictionToast(isPresented: $toast)
     }
 }

@@ -215,6 +215,9 @@ public final class Exercise {
     public var annotationConfidence: String?
     /// The free-exercise-db(++) `exerciseId`, for evidence and imagery lookups.
     public var sourceExerciseID: String?
+    /// Canonical DB++ setup IDs. Delimited-String storage; empty for custom
+    /// exercises and bodyweight/floor-only built-ins.
+    private var requiredSetupData: String = ""
 
     #if canImport(SwiftData)
     @Relationship(deleteRule: .nullify, inverse: \SetEntry.exercise)
@@ -252,7 +255,8 @@ public final class Exercise {
                 movementPatternIDs: [String] = [],
                 volumeEligible: Bool = true,
                 annotationConfidence: AnnotationConfidence? = nil,
-                sourceExerciseID: String? = nil) {
+                sourceExerciseID: String? = nil,
+                requiredSetup: [String] = []) {
         self.id = id
         self.name = name
         self.category = category?.rawValue
@@ -285,6 +289,7 @@ public final class Exercise {
         self.volumeEligible = volumeEligible
         self.annotationConfidence = annotationConfidence?.rawValue
         self.sourceExerciseID = sourceExerciseID
+        self.requiredSetupData = StringArray.encode(requiredSetup)
     }
 
     public var muscleGroups: [String] {
@@ -361,6 +366,25 @@ public final class Exercise {
     public var instructions: [String] {
         get { StringArray.decode(instructionsData) }
         set { instructionsData = StringArray.encode(newValue) }
+    }
+    public var requiredSetup: [String] {
+        get {
+            let stored = StringArray.decode(requiredSetupData)
+            if !stored.isEmpty { return stored }
+            // Older stores may not have been re-seeded yet; the in-memory
+            // catalog is the canonical setup source during that window.
+            return ExerciseLibrary.template(matching: name)?.requiredSetup ?? []
+        }
+        set { requiredSetupData = StringArray.encode(newValue) }
+    }
+    /// Persisted value only; seeding uses this to notice an older empty row.
+    var storedRequiredSetup: [String] { StringArray.decode(requiredSetupData) }
+    /// Localized presentation instructions. Canonical English remains in
+    /// `instructions` for export/identity; custom exercises fall back to it.
+    public var localizedInstructions: [String] {
+        let localized = ExerciseInstructionsLocalizer.shared.instructions(
+            for: name, sourceExerciseID: sourceExerciseID)
+        return localized.isEmpty ? instructions : localized
     }
 
     public var categoryValue: ExerciseCategory? {

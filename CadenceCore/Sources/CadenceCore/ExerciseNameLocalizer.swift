@@ -4,7 +4,9 @@ import Foundation
 /// search key. DB++ supplies translated catalog names at their recorded review
 /// status; the sidecar retains app-specific names, with English fallback.
 public struct ExerciseNameLocalizer: Sendable {
-    public static let launchLocales = ["en", "en-GB", "de", "es", "fr", "nl", "pt-BR", "zh-Hans", "zh-Hant"]
+    public static let launchLocales = ["en", "en-GB", "de", "es", "fr", "nl", "pt-BR",
+                                       "zh-Hans", "zh-Hant", "ja", "ko", "hi", "ar", "he",
+                                       "ru", "it"]
 
     public static let shared = ExerciseNameLocalizer()
 

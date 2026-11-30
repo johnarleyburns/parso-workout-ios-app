@@ -101,4 +101,31 @@ struct AppSettingsTests {
         #expect(dst.restAlertMode == .alarm)
         #expect(dst.coachSchedulePreferences.desiredSetsPerExercise == 4)
     }
+
+    @Test func equipmentRestrictionsPersistResetAndExport() {
+        let d = freshStore()
+        let a = AppSettings(storage: d)
+        #expect(a.allowedEquipmentIDs == EquipmentCatalog.allIDs)
+        a.setEquipmentAllowed("barbell", false)
+        #expect(!a.isEquipmentAllowed("barbell"))
+        #expect(!a.allowsForWorkout(["barbell"]))
+
+        let b = AppSettings(storage: d)
+        #expect(!b.isEquipmentAllowed("barbell"))
+        b.resetEquipmentRestrictions()
+        #expect(b.allowedEquipmentIDs == EquipmentCatalog.allIDs)
+
+        let src = AppSettings(storage: freshStore())
+        src.setEquipmentAllowed("cable_machine", false)
+        let snapshot = src.exportPreferences()
+        let dst = AppSettings(storage: freshStore())
+        dst.applyImportedPreferences(snapshot)
+        #expect(!dst.isEquipmentAllowed("cable_machine"))
+    }
+}
+
+private extension AppSettings {
+    func allowsForWorkout(_ requiredSetup: [String]) -> Bool {
+        EquipmentCatalog.allows(requiredSetup: requiredSetup, allowed: allowedEquipmentIDs)
+    }
 }

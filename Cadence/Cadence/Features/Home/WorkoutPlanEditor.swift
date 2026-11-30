@@ -73,10 +73,10 @@ struct WorkoutPlanEditor: View {
     @State var seededHistoryNames: Set<String> = []
     @State private var didResolvePartnerPlans = false
     @State var exerciseIndex: [String: Exercise] = [:]
-    @State private var exclusionExercise: Exercise?
+    @State var exclusionExercise: Exercise?
     /// The plan row whose movement was just excluded, so the editor can put a
     /// different suggestion in its place instead of leaving it sitting there.
-    @State private var exclusionRowID: UUID?
+    @State var exclusionRowID: UUID?
     @State var isRegeneratingAfterExclusion = false
     @State var regenerationFailed = false
     @State var planVolumeState = LiveWorkoutVolumeState()

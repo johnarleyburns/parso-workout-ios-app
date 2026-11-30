@@ -9,6 +9,7 @@ extension HomeView {
     @ViewBuilder
     var dashboardTopContent: some View {
         VStack(alignment: .leading, spacing: 12) {
+            CoachSaysView(context: weeklyCoachSaysContext)
             Text("This Week")
                 .font(.headline)
                 .padding(.bottom, 8)
@@ -54,10 +55,27 @@ extension HomeView {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cadenceCard(inset: CGFloat(LayoutMetrics.sectionCardPadding))
         if resumeSession != nil {
             todayHeroCard
         }
+    }
+
+    var weeklyCoachSaysContext: CoachSaysContext {
+        let weekStart = WeeklyStats.weekStart()
+        let weekEnd = Calendar.current.date(byAdding: .day, value: 7, to: weekStart)
+            ?? weekStart.addingTimeInterval(7 * 86_400)
+        let strengthCount = sessions.filter {
+            $0.date >= weekStart && $0.date < weekEnd && $0.countsAsStrengthHistory
+        }.count
+        let cardioCount = cardio.filter {
+            $0.deletedAt == nil && $0.start >= weekStart && $0.start < weekEnd
+        }.count
+        let planned = cachedScheduledItems.filter {
+            $0.status == .scheduled && $0.date >= weekStart && $0.date < weekEnd
+        }.count
+        return CoachSaysContexts.week(dashboard: dashboard,
+                                      plannedRemaining: planned,
+                                      completedWorkouts: strengthCount + cardioCount)
     }
 
     var workoutStartControls: some View {

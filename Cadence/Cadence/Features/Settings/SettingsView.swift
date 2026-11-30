@@ -6,8 +6,10 @@ import CadencePhoneFeatures
 
 struct SettingsView: View {
     @Environment(ContributionCoordinator.self) private var contributions
+    @Environment(AppSettings.self) private var settingsObject
 
     var body: some View {
+        @Bindable var settings = settingsObject
         List {
             Section {
                 SupportDevelopmentCard(store: contributions.store)
@@ -27,6 +29,12 @@ struct SettingsView: View {
                 Text("Choose what is available when Cladiron suggests workouts, adds exercises, and searches Find.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+                Toggle("Enable Coach says", isOn: $settings.coachSaysEnabled)
+                    .accessibilityIdentifier("settings.coachSaysEnabled")
+                Text("Coach says uses only Apple’s on-device Foundation Models. Your information is never sent to an external provider.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("settings.coachSaysPrivacy")
             }
 
             Section {
@@ -110,6 +118,7 @@ struct SettingsView: View {
 
 struct SupportDevelopmentCard: View {
     let store: ContributionStore
+    @Environment(AppSettings.self) private var settingsObject
     @State private var purchase = SupporterPurchaseState()
 
     var body: some View {
@@ -141,6 +150,21 @@ struct SupportDevelopmentCard: View {
             .disabled(!p.isPurchaseEnabled)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier(SupporterAccessibility.card)
+            if store.isSupporter {
+                Divider()
+                Toggle(isOn: Binding(
+                    get: { settingsObject.showSupporterBadge },
+                    set: { settingsObject.showSupporterBadge = $0 }
+                )) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Show Supporter badge")
+                        Text("Display the heart and Supporter label on Today.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .accessibilityIdentifier("settings.showSupporterBadge")
+            }
             if let message = p.resultMessage {
                 Divider()
                 Text(message).font(.footnote).foregroundStyle(.secondary)

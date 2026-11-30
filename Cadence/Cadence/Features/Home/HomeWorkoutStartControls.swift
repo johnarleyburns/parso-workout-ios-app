@@ -47,7 +47,6 @@ struct HomeWorkoutStartControls: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cadenceCard(inset: CGFloat(LayoutMetrics.sectionCardPadding))
         .sheet(isPresented: $showingAllCardio) {
             NavigationStack {
                 List(HomeStartList.moreChoices(), id: \.id) { option in
@@ -100,7 +99,6 @@ struct HomeWorkoutStartControls: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.tertiary)
             }
-            .padding(.horizontal, 8)
             .frame(minHeight: 48)
             .background(tint.opacity(0.08),
                         in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -129,7 +127,6 @@ struct HomeWorkoutStartControls: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.tertiary)
             }
-            .padding(.horizontal, 8)
             .frame(minHeight: 48)
             .background(Color.secondary.opacity(0.08),
                         in: RoundedRectangle(cornerRadius: 12, style: .continuous))

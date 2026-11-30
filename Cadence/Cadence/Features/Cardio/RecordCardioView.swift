@@ -124,6 +124,15 @@ struct RecordCardioView: View {
             route: .record, type: r.type, recorder: r, tracksGPS: r.usesGPS))
     }
 
+    private func liveCoachSays(_ recorder: CardioRecorder) -> CoachSaysContext {
+        CoachSaysContexts.cardio(
+            title: recorder.type.displayName,
+            elapsed: TimeInterval(recorder.elapsed),
+            distanceM: recorder.usesGPS ? recorder.distanceMeters : nil,
+            paceSecPerKm: recorder.usesGPS ? recorder.pace : nil,
+            refreshKey: "\(recorder.elapsed / 30)")
+    }
+
     private func startRecorder(_ type: CardioType) {
         let r = CardioRecorder(location: model.location, hrm: model.hrm)
         r.start(type: type, usesGPS: tracksGPS)
@@ -172,6 +181,8 @@ struct RecordCardioView: View {
                 .scaledSystemFont(56, relativeTo: .largeTitle, weight: .bold, design: .rounded)
                 .monospacedDigit()
                 .accessibilityIdentifier("record.elapsed")
+
+            CoachSaysView(context: liveCoachSays(recorder))
 
             if recorder.usesGPS {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {

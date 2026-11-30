@@ -154,6 +154,17 @@ struct IntervalView: View {
             intervalRunner: runner, intervalPlan: plan, hrSamples: hrSamples))
     }
 
+    private var liveCoachSays: CoachSaysContext {
+        let round = plan.currentWorkRound(atElapsed: runner.elapsed)
+        return CoachSaysContexts.cardio(
+            title: plan.name,
+            elapsed: runner.elapsed,
+            round: round,
+            totalRounds: plan.workRounds,
+            phase: runner.phaseLabel,
+            refreshKey: "\(round)-\(runner.phaseKind.map(String.init(describing:)) ?? "")")
+    }
+
     private var runnerView: some View {
         ZStack {
             background.ignoresSafeArea()
@@ -168,6 +179,8 @@ struct IntervalView: View {
                 planNamePill
                     .padding(.top, 8)
                     .accessibilityIdentifier("interval.planName")
+                CoachSaysView(context: liveCoachSays, tint: .white)
+                    .padding(.horizontal)
                 Spacer()
                 Image(systemName: icon).scaledSystemFont(64, relativeTo: .largeTitle, weight: .bold)
                 Text(label.uppercased())

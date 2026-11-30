@@ -116,6 +116,20 @@ device), per the storyboard in `docs/app-store/metadata.md`.
   live Workout Add/Suggest, and Find; Reset restores everything.
 - Confirm the close toast is announced by VoiceOver and does not block the
   underlying screen.
+- Confirm each equipment row shows a catalog exercise count, the info circle
+  opens the equipment sheet with a back arrow and exercise list, and each
+  exercise info circle opens the localized how-to detail.
+- Confirm Clear all equipment unchecks every item while bodyweight/floor work
+  remains available, and Reset restores every item.
+- Confirm Settings shows Coach says enabled by default and the on-device-only
+  privacy note; turn it off and confirm Home, Plan, Workout, Workout Summary,
+  and Cardio never calculate or show Coach says.
+- Confirm Coach says types in on Home, Workout Plan, live Workout, live Cardio,
+  and Workout Summary; strength copy changes after a set, cardio refreshes at
+  least every 30 seconds or per interval phase, and VoiceOver/Reduce Motion
+  receive the full text immediately.
+- Confirm the Supporter badge toggle appears for Supporters, defaults on, hides
+  the badge without changing Supporter status, and persists across launches.
 - Switch the device to a non-English supported language and confirm the new
   menu/screen copy, DB++ equipment labels, exercise names, and instruction detail
   use localized content with English fallback.

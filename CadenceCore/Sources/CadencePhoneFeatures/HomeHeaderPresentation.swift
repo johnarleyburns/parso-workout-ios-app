@@ -18,8 +18,8 @@ public struct HomeHeaderPresentation: Equatable, Sendable {
 
     public let supporterBadge: SupporterBadge?
 
-    public init(isSupporter: Bool) {
-        supporterBadge = isSupporter
+    public init(isSupporter: Bool, showSupporterBadge: Bool = true) {
+        supporterBadge = isSupporter && showSupporterBadge
             ? SupporterBadge(text: "Supporter", accessibilityLabel: "Supporter",
                              systemImage: "heart.fill", tint: .achievement,
                              accessibilityIdentifier: "home.supporterBadge")

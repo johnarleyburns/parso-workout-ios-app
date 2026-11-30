@@ -102,6 +102,23 @@ struct AppSettingsTests {
         #expect(dst.coachSchedulePreferences.desiredSetsPerExercise == 4)
     }
 
+    @Test func coachSaysAndSupporterBadgeDefaultOnAndPersist() {
+        let defaults = freshStore()
+        let a = AppSettings(storage: defaults)
+        #expect(a.coachSaysEnabled)
+        #expect(a.showSupporterBadge)
+        a.coachSaysEnabled = false
+        a.showSupporterBadge = false
+        let b = AppSettings(storage: defaults)
+        #expect(!b.coachSaysEnabled)
+        #expect(!b.showSupporterBadge)
+        let snapshot = a.exportPreferences()
+        let c = AppSettings(storage: freshStore())
+        c.applyImportedPreferences(snapshot)
+        #expect(!c.coachSaysEnabled)
+        #expect(!c.showSupporterBadge)
+    }
+
     @Test func equipmentRestrictionsPersistResetAndExport() {
         let d = freshStore()
         let a = AppSettings(storage: d)
@@ -114,6 +131,9 @@ struct AppSettingsTests {
         #expect(!b.isEquipmentAllowed("barbell"))
         b.resetEquipmentRestrictions()
         #expect(b.allowedEquipmentIDs == EquipmentCatalog.allIDs)
+        b.clearEquipmentRestrictions()
+        #expect(b.allowedEquipmentIDs.isEmpty)
+        #expect(b.allowsForWorkout([]))
 
         let src = AppSettings(storage: freshStore())
         src.setEquipmentAllowed("cable_machine", false)

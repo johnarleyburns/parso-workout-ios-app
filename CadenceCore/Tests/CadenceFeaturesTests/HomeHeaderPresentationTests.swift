@@ -17,6 +17,11 @@ struct HomeHeaderPresentationTests {
         #expect(HomeHeaderPresentation(isSupporter: false).supporterBadge == nil)
     }
 
+    @Test func supporterCanHideTheBadgeFromSettings() {
+        #expect(HomeHeaderPresentation(isSupporter: true, showSupporterBadge: false).supporterBadge == nil)
+        #expect(HomeHeaderPresentation(isSupporter: true, showSupporterBadge: true).supporterBadge != nil)
+    }
+
     @Test func supporterBadgeLeadsAndTheMenuIsTrailing() {
         let supporter = HomeHeaderPresentation(isSupporter: true)
         #expect(supporter.leadingItems == [.supporterBadge])

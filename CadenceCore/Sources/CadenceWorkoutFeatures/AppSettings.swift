@@ -48,7 +48,9 @@ public final class AppSettings {
                         ProgressStrengthSelection.persistenceKey,
                         "settings.lastTestRecommendationAt",
                         "settings.testRecommendationSnoozes",
-                        "settings.excludedEquipmentIDs"] {
+                        "settings.excludedEquipmentIDs",
+                        "settings.showSupporterBadge",
+                        "settings.coachSaysEnabled"] {
                 defaults.removeObject(forKey: key)
             }
         }
@@ -121,6 +123,8 @@ public final class AppSettings {
         self.excludedCardioTypeRawValues = defaults.stringArray(forKey: "settings.excludedCardioTypes") ?? []
         self.excludedHIITProtocolIDs = defaults.stringArray(forKey: "settings.excludedHIITProtocols") ?? []
         self.excludedEquipmentIDs = Set(defaults.stringArray(forKey: "settings.excludedEquipmentIDs") ?? [])
+        self.showSupporterBadge = defaults.object(forKey: "settings.showSupporterBadge") as? Bool ?? true
+        self.coachSaysEnabled = defaults.object(forKey: "settings.coachSaysEnabled") as? Bool ?? true
         self.lastIntervalSettings = Self.readWorkoutSettings(defaults, "settings.lastIntervalSettings", fallback: .cardioDefault)
         // In UI tests the countdown is off by default (so workout-start flows stay
         // fast); a test can opt in with `-preCountdown N`.
@@ -314,6 +318,17 @@ public final class AppSettings {
     public func resetEquipmentRestrictions() {
         excludedEquipmentIDs.removeAll()
     }
+    public func clearEquipmentRestrictions() {
+        excludedEquipmentIDs = EquipmentCatalog.allIDs
+    }
+    /// Whether the earned Supporter badge is shown on Today. Defaults on.
+    public var showSupporterBadge: Bool {
+        didSet { defaults.set(showSupporterBadge, forKey: "settings.showSupporterBadge") }
+    }
+    /// Whether the on-device Coach says messages are calculated and shown.
+    public var coachSaysEnabled: Bool {
+        didSet { defaults.set(coachSaysEnabled, forKey: "settings.coachSaysEnabled") }
+    }
     public var excludedCardioTypes: Set<CardioType> {
         Set(excludedCardioTypeRawValues.compactMap(CardioType.init(rawValue:)))
     }
@@ -389,7 +404,9 @@ public extension AppSettings {
             lastTestRecommendationAt: lastTestRecommendationAt,
             testRecommendationSnoozes: testRecommendationSnoozes.isEmpty ? nil : testRecommendationSnoozes,
             userAge: userAge, cardioMaximumHROverride: cardioMaximumHROverride,
-            excludedEquipmentIDs: excludedEquipmentIDs.sorted())
+            excludedEquipmentIDs: excludedEquipmentIDs.sorted(),
+            showSupporterBadge: showSupporterBadge,
+            coachSaysEnabled: coachSaysEnabled)
     }
 
     /// Restores preferences from an imported export. Only non-nil fields are applied
@@ -428,5 +445,7 @@ public extension AppSettings {
         if let v = p.userAge { userAge = v }
         if let v = p.cardioMaximumHROverride { cardioMaximumHROverride = v }
         if let v = p.excludedEquipmentIDs { excludedEquipmentIDs = Set(v) }
+        if let v = p.showSupporterBadge { showSupporterBadge = v }
+        if let v = p.coachSaysEnabled { coachSaysEnabled = v }
     }
 }

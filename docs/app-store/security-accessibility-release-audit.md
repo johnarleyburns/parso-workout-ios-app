@@ -1,6 +1,26 @@
 # Security, Accessibility, and App Store Release Audit
 
-Audit date: 2026-11-30 (DB++ 1.20 / Restrict Equipment update)
+Audit date: 2026-11-30 (DB++ 1.20 / Restrict Equipment / Coach says update)
+
+## 2026-11-30 — Coach says, Supporter badge, and equipment detail
+
+- **Privacy:** Coach says uses only Apple Foundation Models on device, with a
+  deterministic fallback. It has no network path and is disabled before any
+  calculation when the Settings toggle is off. No prompts, results, or health
+  data leave the device. App Privacy remains **Data Not Collected**.
+- **User control:** Coach says is enabled by default and can be disabled in
+  Settings. The Supporter badge can be hidden independently while Supporter
+  status is retained. Equipment has both Reset (all checked) and Clear all
+  (all unchecked).
+- **Accessibility:** TypewriterText respects Reduce Motion and VoiceOver and
+  exposes the complete text as one accessibility label. Equipment info controls
+  use 44pt targets, back navigation, and descriptive exercise info buttons.
+- **Content:** Coach says prompts are bounded to on-screen facts, forbid invented
+  PRs/numbers/medical advice, and sanitize markdown/line breaks. Fallback copy is
+  deterministic if the model is unavailable or returns unusable text.
+- **Manual gate:** verify Coach says on an Apple Intelligence-capable device and
+  confirm the off state never calculates; verify the badge toggle, equipment
+  info sheets, and counts on the TestFlight build.
 
 ## 2026-11-30 — Global equipment restrictions and localized exercise content
 

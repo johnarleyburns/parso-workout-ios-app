@@ -159,6 +159,11 @@ struct SwimRecordView: View {
                 .scaledSystemFont(56, relativeTo: .largeTitle, weight: .bold, design: .rounded).monospacedDigit()
                 .accessibilityIdentifier("swim.elapsed")
 
+            CoachSaysView(context: CoachSaysContexts.cardio(
+                title: String(localized: "Swim"),
+                elapsed: elapsed,
+                refreshKey: "\(Int(elapsed / 30))"))
+
             VStack(spacing: 4) {
                 Text("\(laps)/\(targetLaps)")
                     .scaledSystemFont(48, relativeTo: .largeTitle, weight: .bold, design: .rounded).monospacedDigit()

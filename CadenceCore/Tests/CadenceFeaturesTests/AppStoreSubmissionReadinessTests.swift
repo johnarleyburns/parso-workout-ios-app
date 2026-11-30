@@ -128,11 +128,47 @@ struct AppStoreSubmissionReadinessTests {
             "Choose what is available when Cladiron suggests workouts, adds exercises, and searches Find.",
             "Checked equipment is available when Cladiron suggests workouts, regenerates this workout, adds exercises, and searches Find. Uncheck anything you won't have — for example a hotel gym with dumbbells and a bench.",
             "equipment restrictions will apply for regenerating or adding exercises for this workout",
+            "Clear all equipment",
+            "1 exercise",
+            "%lld exercises",
+            "Exercises in the catalog using %@",
+            "No exercises use this equipment",
+            "How to do %@",
+            "Coach says",
+            "Enable Coach says",
+            "Coach says uses only Apple’s on-device Foundation Models. Your information is never sent to an external provider.",
+            "Show Supporter badge",
+            "Display the heart and Supporter label on Today.",
         ] {
             let entry = try #require(strings[key] as? [String: Any], "\(key)")
             let localizations = try #require(entry["localizations"] as? [String: Any], "\(key)")
             #expect(Set(localizations.keys) == expectedLocales, "\(key)")
         }
+    }
+
+    @Test func equipmentInfoBadgeAndCoachSaysControlsAreGuarded() throws {
+        let equipment = try source("Cadence/Cadence/Features/Settings/EquipmentRestrictionsView.swift")
+        #expect(equipment.contains("EquipmentRestrictionInfoSheet"))
+        #expect(equipment.contains("chevron.backward"))
+        #expect(equipment.contains("EquipmentCatalog.exerciseCount"))
+        #expect(equipment.contains("settings.clearEquipmentRestrictions()"))
+
+        let settings = try source("Cadence/Cadence/Features/Settings/SettingsView.swift")
+        #expect(settings.contains("settings.showSupporterBadge"))
+        #expect(settings.contains("settings.coachSaysEnabled"))
+        #expect(settings.contains("on-device Foundation Models"))
+
+        let coach = try source("Cadence/Cadence/Features/Shared/CoachSaysView.swift")
+        #expect(coach.contains("if settings.coachSaysEnabled"))
+        #expect(coach.contains("@autoclosure"))
+        #expect(coach.contains("CoachSaysGenerator.text"))
+        let generator = try source("Cadence/Cadence/Features/Shared/CoachSaysGenerator.swift")
+        #expect(generator.contains("FoundationModels"))
+        #expect(!generator.contains("URLSession"))
+        let typewriter = try source("Cadence/Cadence/Features/Shared/TypewriterText.swift")
+        #expect(typewriter.contains("struct TypewriterText: View"))
+        #expect(typewriter.contains("accessibilityReduceMotion"))
+        #expect(typewriter.contains("accessibilityVoiceOverEnabled"))
     }
 
     @Test func storeCopyAndPrivacyPolicyDescribeEquipmentRestrictions() throws {

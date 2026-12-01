@@ -124,7 +124,7 @@ struct WatchFieldTestLayoutGuardTests {
 
     @Test func addExerciseUsesANavTitleBackBarAndSearchFirstList() throws {
         let add = try watch("WatchAddExercisePicker.swift")
-        #expect(add.contains("WatchAddExerciseSuggestionPresentation.pageTitle"))
+        #expect(add.contains("mode.pageTitle"))
         #expect(add.contains(".navigationTitle"))
         #expect(add.contains("WatchBackButton"))
         #expect(add.contains("WatchAddExerciseSuggestionPresentation.customRowTitle"))

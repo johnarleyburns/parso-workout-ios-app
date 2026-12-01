@@ -34,6 +34,8 @@ struct HomeView: View {
     @Environment(ActiveWorkoutModel.self) var active
     @Environment(ContributionCoordinator.self) var contributions
     @Environment(\.scenePhase) var scenePhase
+    @Environment(\.horizontalSizeClass) var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(\.rootTabSelection) var rootTabSelection
     @Environment(WarmupCoverController.self) var warmupCover
     @Environment(WeekSurfacePresenter.self) var weekSurface: WeekSurfacePresenter?
@@ -54,13 +56,11 @@ struct HomeView: View {
     @State private var ownedPath = NavigationPath()
     private let externalPath: Binding<NavigationPath>?
     let usesExternalNavigation: Bool
-
     /// Today owns its path; the dedicated Strength and Cardio roots supply one
     /// NavigationStack. Both cases carry only value routes.
     var pathBinding: Binding<NavigationPath> {
         externalPath ?? $ownedPath
     }
-
     var path: NavigationPath {
         get { pathBinding.wrappedValue }
         nonmutating set { pathBinding.wrappedValue = newValue }

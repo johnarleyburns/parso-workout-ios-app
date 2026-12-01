@@ -12,32 +12,36 @@ struct HomeStartListTests {
         }
     }
 
-    @Test func listIsLiftThenThreeRecentCardioThenMore() {
+    @Test func listIsQuickLiftQuickCardioCoachsLiftThenThreeRecentCardioThenMore() {
         let rows = HomeStartList.rows(recentCardio: [.run, .cycle, .swim, .hiit])
-        #expect(rows.count == 5)
-        #expect(titles(rows) == ["Lift", "Run", "Cycle", "Swim", "More…"])
-        #expect(rows.first == .choice(.strength(.suggested)))
+        #expect(rows.count == 7)
+        #expect(titles(rows) == ["Quick Lift", "Quick Cardio", "Coach's Lift",
+                                 "Run", "Cycle", "Swim", "More…"])
+        #expect(rows.first == .choice(.strength(.quick)))
+        #expect(rows.dropFirst().first == .choice(.quickCardio))
+        #expect(rows.dropFirst(2).first == .choice(.strength(.suggested)))
         #expect(rows.last == .more)
     }
 
     @Test func recentCardioIsDeduplicatedKeepingTheMostRecentFirst() {
         let rows = HomeStartList.rows(recentCardio: [.run, .run, .cycle, .run, .walk])
-        #expect(titles(rows) == ["Lift", "Run", "Cycle", "Walk", "More…"])
+        #expect(titles(rows) == ["Quick Lift", "Quick Cardio", "Coach's Lift",
+                                 "Run", "Cycle", "Walk", "More…"])
     }
 
-    @Test func shortHistoryPadsTheThreeSlotsSoTheListStaysFiveRows() {
+    @Test func shortHistoryPadsTheThreeSlotsSoTheListKeepsItsRows() {
         let rows = HomeStartList.rows(recentCardio: [.swim])
-        #expect(rows.count == 5)
-        #expect(titles(rows).first == "Lift")
+        #expect(rows.count == 7)
+        #expect(titles(rows).first == "Quick Lift")
         #expect(titles(rows).contains("Swim"))
         #expect(titles(rows).last == "More…")
-        #expect(Set(titles(rows)).count == 5)
+        #expect(Set(titles(rows)).count == 7)
     }
 
     @Test func emptyHistoryStillShowsThreeConcreteCardioRows() {
         let rows = HomeStartList.rows(recentCardio: [])
-        #expect(rows.count == 5)
-        #expect(rows.first == .choice(.strength(.suggested)))
+        #expect(rows.count == 7)
+        #expect(rows.first == .choice(.strength(.quick)))
         #expect(rows.last == .more)
     }
 
@@ -55,6 +59,12 @@ struct HomeStartListTests {
 
     @Test func suggestedCardioIsRenamedCardioForYou() {
         #expect(HomeWorkoutStartChoice.suggestedCardio.title == "Cardio for You")
+    }
+
+    @Test func quickActionsDoNotUseTheWorkoutPlanPath() {
+        #expect(HomeWorkoutStartChoice.strength(.quick).title == "Quick Lift")
+        #expect(HomeWorkoutStartChoice.quickCardio.title == "Quick Cardio")
+        #expect(HomeWorkoutStartChoice.strength(.suggested).title == "Coach's Lift")
     }
 
     @Test func cardioTypeMapsBackToWorkoutType() {

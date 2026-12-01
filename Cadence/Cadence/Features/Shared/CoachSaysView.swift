@@ -18,6 +18,11 @@ struct CoachSaysView: View {
     private let tint: Color?
     private let cachePolicy: CoachSaysCachePolicy
     private let isReady: Bool
+    /// Home supplies a plain, non-coaching orientation line so the card remains
+    /// useful on devices where Apple's Foundation Model is unavailable (for
+    /// example, screenshots and CI runners). Live surfaces keep the honest
+    /// unavailable state instead.
+    private let placeholderText: String?
 
     @Environment(AppSettings.self) private var settings
     @State private var text: String?
@@ -30,12 +35,14 @@ struct CoachSaysView: View {
          showsTitle: Bool = true,
          tint: Color? = nil,
          cachePolicy: CoachSaysCachePolicy = .none,
-         isReady: Bool = true) {
+         isReady: Bool = true,
+         placeholderText: String? = nil) {
         self.contextProvider = context
         self.showsTitle = showsTitle
         self.tint = tint
         self.cachePolicy = cachePolicy
         self.isReady = isReady
+        self.placeholderText = placeholderText
     }
 
     var body: some View {
@@ -65,7 +72,7 @@ struct CoachSaysView: View {
                 await load(context)
             }
             .sheet(isPresented: $showingFullText) {
-                CoachSaysDetailSheet(text: text ?? "")
+                CoachSaysDetailSheet(text: text ?? placeholderText ?? "")
                     .presentationDetents([.medium, .large])
                     .presentationDragIndicator(.visible)
             }
@@ -74,19 +81,51 @@ struct CoachSaysView: View {
 
     @ViewBuilder
     private func preview(for key: String) -> some View {
+        // Reserve four lines from the first frame. The hidden copy uses the
+        // same font and line limit as the generated text, so loading, failure,
+        // the placeholder, and the final message all keep one exact height.
+        ZStack(alignment: .topLeading) {
+            Text(verbatim: "Coach\nCoach\nCoach\nCoach")
+                .font(.subheadline)
+                .lineLimit(CoachSaysPreviewMetrics.lineLimit)
+                .hidden()
+                .accessibilityHidden(true)
+            previewContent(for: key)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private func previewContent(for key: String) -> some View {
         if textKey == key, let text {
             TypewriterText(text: text)
                 .font(.subheadline)
                 .foregroundStyle(tint ?? Color.primary)
-                .lineLimit(4)
+                .lineLimit(CoachSaysPreviewMetrics.lineLimit)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("coachSays.text")
         } else if textKey == key, unavailable {
-            Text("Coach currently unavailable. Try again later.")
+            if let placeholderText {
+                Text(placeholderText)
+                    .font(.subheadline)
+                    .foregroundStyle(tint ?? Color.primary)
+                    .lineLimit(CoachSaysPreviewMetrics.lineLimit)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("coachSays.placeholder")
+            } else {
+                Text("Coach currently unavailable. Try again later.")
+                    .font(.subheadline)
+                    .foregroundStyle(tint ?? Color.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("coachSays.unavailable")
+            }
+        } else if let placeholderText {
+            Text(placeholderText)
                 .font(.subheadline)
                 .foregroundStyle(tint ?? Color.primary)
+                .lineLimit(CoachSaysPreviewMetrics.lineLimit)
                 .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("coachSays.unavailable")
+                .accessibilityIdentifier("coachSays.placeholder")
         } else {
             ProgressView()
                 .controlSize(.small)
@@ -121,7 +160,15 @@ struct CoachSaysView: View {
         }
 
         let generated = await CoachSaysGenerator.text(for: context)
-        guard !Task.isCancelled else { return }
+        if Task.isCancelled {
+            // A cancelled task must never leave an indefinite spinner. Only
+            // claim the state when this task still owns the current key; a
+            // replacement task will have already moved textKey forward.
+            if textKey == key, text == nil {
+                unavailable = true
+            }
+            return
+        }
         if let generated, !generated.isEmpty {
             text = generated
             unavailable = false

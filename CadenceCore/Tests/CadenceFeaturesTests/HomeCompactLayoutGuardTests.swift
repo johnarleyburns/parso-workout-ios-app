@@ -64,13 +64,15 @@ struct HomeCompactLayoutGuardTests {
         #expect(LayoutMetrics.setEditorFooterGap == 8)
     }
 
-    /// This Week and Start a Workout are intentionally frameless: they share
-    /// the page gutter and must not reintroduce a section background/padding.
+    /// Phone This Week and Start a Workout stay frameless and share the page
+    /// gutter. The regular-width Home pairs the same panels in cards without
+    /// reintroducing the old phone section padding.
     @Test func thisWeekAndStartWorkoutStayFramelessAndLeftAligned() throws {
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
         let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
         #expect(!controls.contains("cadenceCard"))
-        #expect(!content.contains("cadenceCard"))
+        #expect(content.contains("if isRegularWidth"))
+        #expect(!content.contains("sectionCardPadding"))
         #expect(controls.contains(".padding(.bottom, 8)"))
         #expect(!controls.contains(".padding(CGFloat(LayoutMetrics.cardPadding))"))
         #expect(!controls.contains(".padding(.horizontal, 8)"))

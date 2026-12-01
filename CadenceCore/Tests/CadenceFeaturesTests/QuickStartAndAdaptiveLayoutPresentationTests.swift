@@ -1,0 +1,114 @@
+import Foundation
+import Testing
+import CadenceCore
+import CadenceWorkoutFeatures
+@testable import CadenceFeatures
+
+/// Structural contracts for the Quick Lift/Quick Cardio launcher, Find Exercise,
+/// Coach's Exercise, and the larger iPad grids. Rendered behavior is covered by
+/// the PR's device checklist because this repository has no UI test target.
+struct QuickStartAndAdaptiveLayoutPresentationTests {
+    private func source(_ relativePath: String) throws -> String {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        return try String(contentsOf: root.appendingPathComponent(relativePath), encoding: .utf8)
+    }
+
+    @Test func quickLiftAndQuickCardioStartImmediatelyWithoutPlanWarmupOrCountdown() throws {
+        let launch = try source("Cadence/Cadence/Features/Home/HomeView+Launch.swift")
+        let liftStart = try #require(launch.range(of: "func startQuickLift()"))
+        let liftEnd = try #require(launch.range(of: "func startQuickCardio()"))
+        let quickLift = String(launch[liftStart.lowerBound..<liftEnd.lowerBound])
+        #expect(quickLift.contains("launch(.strength, startCue: .single)"))
+        #expect(!quickLift.contains("hrGateKind"))
+        #expect(!quickLift.contains("presentWarmup"))
+        #expect(!quickLift.contains("pending ="))
+
+        let cardioStart = try #require(launch.range(of: "func startQuickCardio()"))
+        let cardioEnd = try #require(launch.range(of: "func startQuickStartStrength()"))
+        let quickCardio = String(launch[cardioStart.lowerBound..<cardioEnd.lowerBound])
+        #expect(quickCardio.contains("launch(.timer(.other), startCue: .single)"))
+        #expect(!quickCardio.contains("hrGateKind"))
+        #expect(!quickCardio.contains("preWorkoutCountdown"))
+        #expect(!quickCardio.contains("startOutdoorWithGoal"))
+
+        let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
+        #expect(controls.contains("onQuickLift"))
+        #expect(controls.contains("onQuickCardio"))
+        #expect(controls.contains("LazyVGrid"))
+    }
+
+    @Test func findAndCoachsExerciseAreSeparateWorkoutActions() throws {
+        let actions = try source("Cadence/Cadence/Features/Train/SessionView+Actions.swift")
+        #expect(actions.contains("session.findExercise"))
+        #expect(actions.contains("magnifyingglass"))
+        #expect(actions.contains("session.addExercise"))
+        #expect(actions.contains("wand.and.stars"))
+
+        let picker = try source("Cadence/Cadence/Features/Train/ExercisePickerView.swift")
+        #expect(picker.contains("autoFocusSearch"))
+        #expect(picker.contains("directPick"))
+        #expect(picker.contains("searchFocused"))
+
+        let suggest = try source("Cadence/Cadence/Features/Home/SuggestExerciseView.swift")
+        #expect(suggest.contains("let title: String"))
+        #expect(suggest.contains(".navigationTitle(title)"))
+
+        let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
+        #expect(rendering.contains("autoFocusSearch: true"))
+        #expect(rendering.contains("directPick: true"))
+
+        let support = try source("Cadence/Cadence/Features/Train/SessionView+RenderingSupport.swift")
+        #expect(support.contains("Coach's Exercise"))
+    }
+
+    @Test func ipadUsesTwoColumnsForHomeExerciseListsAndMuscleMaps() throws {
+        let equipment = try source("Cadence/Cadence/Features/Settings/EquipmentRestrictionsView.swift")
+        #expect(equipment.contains("AdaptiveGridLayout.columnCount"))
+        #expect(equipment.contains("AdaptiveGridLayout.rows"))
+
+        let picker = try source("Cadence/Cadence/Features/Train/ExercisePickerView.swift")
+        #expect(picker.contains("AdaptiveGridLayout.columnCount"))
+        let pickerRows = try source("Cadence/Cadence/Features/Train/ExercisePickerView+Equipment.swift")
+        #expect(pickerRows.contains("AdaptiveGridLayout.rows"))
+
+        let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
+        #expect(home.contains("isRegularWidth"))
+        #expect(home.contains("coachSaysPanel"))
+        #expect(home.contains("thisWeekPanel"))
+
+        let scroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
+        #expect(scroll.contains("HomeMuscleMapPairView"))
+
+        let maps = try source("Cadence/Cadence/Features/Home/HomeMuscleMapPairView.swift")
+        #expect(maps.contains("mapColumn(title: \"Front\", panel: .front"))
+        #expect(maps.contains("mapColumn(title: \"Back\", panel: .back"))
+        #expect(maps.contains("lockedPanel: panel"))
+    }
+
+    @Test func setEntryShowsAFullWidthPartnerSelectorFirst() throws {
+        let editor = try source("Cadence/Cadence/Features/Train/InlineSetEditorView.swift")
+        #expect(editor.contains("if config.hasPartners"))
+        #expect(editor.contains("performerTopSelector"))
+        #expect(editor.contains("setEditor.performer.top"))
+        #expect(editor.contains("minHeight: 64"))
+    }
+
+    @Test func allCoachSaysPreviewsReserveFourLinesBeforeTextArrives() throws {
+        let view = try source("Cadence/Cadence/Features/Shared/CoachSaysView.swift")
+        #expect(view.contains("CoachSaysPreviewMetrics"))
+        #expect(view.contains("lineLimit(CoachSaysPreviewMetrics.lineLimit)"))
+        #expect(view.contains("coachSays.placeholder"))
+    }
+
+    @Test func watchHasFindExerciseAndCoachsExerciseModes() {
+        #expect(WatchAddExerciseMode.find.pageTitle == "Find Exercise")
+        #expect(WatchAddExerciseMode.coach.pageTitle == "Coach's Exercise")
+        #expect(WatchAddExerciseMode.find.showsSearch)
+        #expect(!WatchAddExerciseMode.coach.showsSearch)
+        #expect(WatchAddExerciseMode.coach.showsSuggestAnother)
+    }
+}

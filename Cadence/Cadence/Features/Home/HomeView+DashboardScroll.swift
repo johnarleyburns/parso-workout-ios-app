@@ -119,6 +119,13 @@ extension HomeView {
                 if resumeSession == nil {
                     workoutStartControls
                 }
+                if isRegularWidth {
+                    HomeMuscleMapPairView(
+                        dashboard: dashboard,
+                        isLoading: !homeActivityReady,
+                        muscleHistory: cachedMuscleHistory,
+                        unit: settings.unit)
+                }
             }
             .id("week.top")
             .padding(.horizontal)

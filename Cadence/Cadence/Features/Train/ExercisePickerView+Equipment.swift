@@ -115,9 +115,7 @@ extension ExercisePickerView {
         // and re-sorted on every redraw.
         ForEach(catalog.categorySections) { section in
             Section(section.category.displayName) {
-                ForEach(section.entries) { (entry: ExerciseCatalogEntry) in
-                    exerciseRow(entry)
-                }
+                exerciseRows(section.entries)
             }
         }
     }
@@ -125,7 +123,36 @@ extension ExercisePickerView {
     @ViewBuilder
     var filteredResultsSection: some View {
         Section(sectionTitle) {
-            ForEach(filtered) { (entry: ExerciseCatalogEntry) in
+            exerciseRows(filtered)
+        }
+    }
+
+    /// On iPad the same catalog order becomes two equal columns. The List stays
+    /// intact, so search, sections, and dismiss behavior are unchanged.
+    @ViewBuilder
+    func exerciseRows(_ entries: [ExerciseCatalogEntry]) -> some View {
+        let columns = adaptiveColumnCount
+        if columns > 1 {
+            ForEach(Array(AdaptiveGridLayout.rows(entries, columns: columns).enumerated()),
+                    id: \.offset) { _, pair in
+                HStack(alignment: .top, spacing: 16) {
+                    if pair.count == 2 {
+                        exerciseRow(pair[0])
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Divider()
+                        exerciseRow(pair[1])
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    } else if let only = pair.first {
+                        exerciseRow(only)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Color.clear
+                            .frame(maxWidth: .infinity)
+                            .accessibilityHidden(true)
+                    }
+                }
+            }
+        } else {
+            ForEach(entries) { entry in
                 exerciseRow(entry)
             }
         }

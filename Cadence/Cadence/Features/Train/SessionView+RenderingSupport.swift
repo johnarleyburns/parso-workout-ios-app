@@ -343,13 +343,7 @@ extension SessionView {
                                 plannedExerciseIndex[name] ?? exerciseForName(named: name)
                             },
                             onAdd: addSuggestedExercise,
-                            onFindExercise: {
-                                suggestExerciseRequest = nil
-                                Task { @MainActor in
-                                    await Task.yield()
-                                    pickerPresented = true
-                                }
-                            })
+                            title: String(localized: "Coach's Exercise"))
     }
 }
 

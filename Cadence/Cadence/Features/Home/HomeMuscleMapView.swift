@@ -12,6 +12,9 @@ struct HomeMuscleMapView: View {
     var isLoading = false
     @Binding var selectedPanel: MuscleMapPanel
     let onSelect: (MuscleGroup) -> Void
+    /// When set, the map is a fixed front or back illustration for a paired
+    /// dashboard layout and the normal Front/Back/List tabs are hidden.
+    var lockedPanel: MuscleMapPanel? = nil
 
     private enum MapMetrics {
         static let displayHeight: CGFloat = 440
@@ -33,8 +36,10 @@ struct HomeMuscleMapView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            MuscleMapPanelTabs(selection: $selectedPanel)
-                .accessibilityIdentifier("home.week.muscleMap.picker")
+            if lockedPanel == nil {
+                MuscleMapPanelTabs(selection: $selectedPanel)
+                    .accessibilityIdentifier("home.week.muscleMap.picker")
+            }
 
             if isLoading {
                 loadingPlaceholder
@@ -46,7 +51,7 @@ struct HomeMuscleMapView: View {
 
             legend
         }
-        .accessibilityHint("Switch to List for all muscles")
+        .accessibilityHint(lockedPanel == nil ? "Switch to List for all muscles" : "")
         .accessibilityIdentifier("home.week.sets.muscleMap")
     }
 
@@ -64,7 +69,7 @@ struct HomeMuscleMapView: View {
     }
 
     private var heatMap: some View {
-        let panel = selectedPanel == .front ? MuscleMapPanel.front : .back
+        let panel = lockedPanel ?? (selectedPanel == .front ? MuscleMapPanel.front : .back)
         let visibleGroups = Set(rows.map(\.group))
         let callouts = MuscleMapLayout.callouts(for: panel, visibleGroups: visibleGroups)
         let layers = MuscleMapLayout.colourLayers(for: panel, visibleGroups: visibleGroups)

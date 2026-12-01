@@ -19,6 +19,19 @@ struct SuggestExerciseView: View {
     /// Opens the full catalog picker. This is the old "Add Exercise" action,
     /// now secondary to the suggestion that names this screen.
     var onFindExercise: (() -> Void)? = nil
+    let title: String
+
+    init(request: SuggestedExerciseRequest,
+         exerciseForName: @escaping (String) -> Exercise?,
+         onAdd: ((SuggestedWorkoutExercise) -> Void)?,
+         onFindExercise: (() -> Void)? = nil,
+         title: String = String(localized: "Add Exercise")) {
+        self.request = request
+        self.exerciseForName = exerciseForName
+        self.onAdd = onAdd
+        self.onFindExercise = onFindExercise
+        self.title = title
+    }
 
     @Environment(\.dismiss) private var dismiss
     @State private var state: SingleExerciseSuggestionState = .calculating
@@ -42,7 +55,7 @@ struct SuggestExerciseView: View {
                         .accessibilityIdentifier("suggestExercise.retry")
                 }
             }
-            .navigationTitle("Add Exercise")
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

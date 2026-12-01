@@ -20,16 +20,21 @@ enum CoachSaysGenerator {
             let generation = Task<String?, Never> { @MainActor in
                 do {
                     let session = LanguageModelSession(instructions: """
-                        You write the short on-device coaching message inside Cladiron,
-                        a private, evidence-based strength and cardio app. You must use
-                        the supplied facts exactly. Never provide medical advice,
-                        diagnosis, treatment, or guaranteed outcomes. Never invent a
-                        number, exercise, PR, or reason. Never label the message.
+                        You are a concise, evidence-grounded training coach inside
+                        Cladiron. The user's current screen and its supplied facts
+                        define your entire task. Follow the screen-specific task
+                        exactly. Never invent facts, values, trends, or targets.
+                        Prefer one useful observation over several shallow comments.
+                        Never use generic motivational language or give medical advice.
                         """)
                     let response = try await session.respond(to: CoachSaysComposer.prompt(for: context))
                     let cleaned = CoachSaysComposer.sanitized(response.content)
                     guard !cleaned.isEmpty,
-                          CoachSaysComposer.isSpecific(cleaned, surface: context.surface) else { return nil }
+                          CoachSaysComposer.isSpecific(
+                            cleaned,
+                            facts: context.facts,
+                            surface: context.surface
+                          ) else { return nil }
                     return cleaned
                 } catch {
                     return nil

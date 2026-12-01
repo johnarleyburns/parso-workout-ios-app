@@ -26,12 +26,20 @@ extension SessionView {
             }
         }
         ToolbarItem(placement: .topBarTrailing) {
+            Button { pickerPresented = true } label: {
+                Image(systemName: "magnifyingglass")
+            }
+            .transaction { $0.animation = nil }
+            .accessibilityIdentifier("session.findExercise")
+            .accessibilityLabel("Find Exercise")
+        }
+        ToolbarItem(placement: .topBarTrailing) {
             Button { suggestExercise() } label: {
-                Image(systemName: "plus")
+                Image(systemName: "wand.and.stars")
             }
             .transaction { $0.animation = nil }
             .accessibilityIdentifier("session.addExercise")
-            .accessibilityLabel("Add exercise")
+            .accessibilityLabel("Coach's Exercise")
         }
         ToolbarItem(placement: .topBarTrailing) {
             Menu {

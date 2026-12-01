@@ -36,6 +36,32 @@ extension HomeView {
             begin(.timer(c))
         }
     }
+    /// Quick Lift bypasses the workout-plan review, the heart-rate gate, the
+    /// warm-up, and the pre-workout countdown. It creates an empty session and
+    /// presents it immediately so the user can start logging.
+    func startQuickLift() {
+        guard active.liveWorkout.active == nil else {
+            showWorkoutConflict = true
+            return
+        }
+        pendingPlan = nil
+        startWarmupAfterHRGate = false
+        launch(.strength, startCue: .single)
+    }
+
+    /// Quick Cardio bypasses setup, warm-up, and the countdown. It starts the
+    /// generic indoor recorder immediately; the recorder's own elapsed clock
+    /// is the workout clock.
+    func startQuickCardio() {
+        guard active.liveWorkout.active == nil else {
+            showWorkoutConflict = true
+            return
+        }
+        otherCardioTitle = String(localized: "Quick Cardio")
+        cardioTracksGPS = nil
+        launch(.timer(.other), startCue: .single)
+    }
+
     func startQuickStartStrength() {
         guard active.liveWorkout.active == nil else {
             showWorkoutConflict = true

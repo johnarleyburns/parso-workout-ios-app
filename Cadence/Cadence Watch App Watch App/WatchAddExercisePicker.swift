@@ -8,6 +8,7 @@ import CadenceWorkoutFeatures
 /// pre-workout Lift preview. The caller decides how an added exercise is stored;
 /// this view only owns search, the local suggestion, and feedback.
 struct WatchAddExercisePicker: View {
+    var mode: WatchAddExerciseMode = .find
     let existingNames: [String]
     let activeWorkingSets: [WatchSuggestionSet]
     let onAddCatalog: (ExerciseCatalogEntry) -> WatchExerciseAddResult
@@ -47,12 +48,25 @@ struct WatchAddExercisePicker: View {
                 picker
             }
         }
-        .navigationTitle(LocalizedStringKey(WatchAddExerciseSuggestionPresentation.pageTitle))
+        .navigationTitle(LocalizedStringKey(mode.pageTitle))
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 WatchBackButton { onBack() }
+            }
+            if mode.showsSuggestAnother {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        WatchHaptics.tap()
+                        suggestionShell.suggestAnother(activeNames: existingNames,
+                                                       activeWorkingSets: activeWorkingSets)
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                    }
+                    .accessibilityIdentifier("watchAddExercise.another")
+                    .accessibilityLabel("Suggest another")
+                }
             }
         }
         .task {
@@ -80,7 +94,7 @@ struct WatchAddExercisePicker: View {
         .onAppear {
             // Focus is one tap away; watchOS still requires the user's own tap
             // to present the keyboard/dictation sheet.
-            isSearchFocused = true
+            if mode.showsSearch { isSearchFocused = true }
         }
         .onDisappear {
             searchTask?.cancel()
@@ -96,21 +110,65 @@ struct WatchAddExercisePicker: View {
                     .foregroundStyle(.orange)
                     .accessibilityIdentifier("watchAddExercise.feedback")
             }
-            TextField("Search", text: $query)
-                .focused($isSearchFocused)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .accessibilityIdentifier("watchAddExercise.search")
+            if mode.showsSearch {
+                TextField("Search", text: $query)
+                    .focused($isSearchFocused)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .accessibilityIdentifier("watchAddExercise.search")
 
-            if queryIsEmpty {
-                suggestedExerciseSection
-            } else {
-                Section("Matches") {
-                    searchPhaseContent
+                if queryIsEmpty {
+                    suggestedExerciseSection
+                } else {
+                    Section("Matches") {
+                        searchPhaseContent
+                    }
                 }
+                // Add Custom is always the last row, after the suggestions or the
+                // matches, so it never pushes the exercise list down from the top.
+                if mode.showsCustomExercise {
+                    addCustomRow
+                }
+            } else {
+                coachSuggestionContent
             }
-            // Add Custom is always the last row, after the suggestions or the
-            // matches, so it never pushes the exercise list down from the top.
-            addCustomRow
+        }
+    }
+
+    @ViewBuilder
+    private var coachSuggestionContent: some View {
+        switch suggestionShell.phase {
+        case .ready:
+            suggestedExerciseSection
+        case .calculating:
+            HStack(spacing: 6) {
+                ProgressView().controlSize(.mini)
+                Text("Finding an exercise…")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .accessibilityIdentifier("watchAddExercise.calculating")
+        case .unavailable:
+            VStack(alignment: .leading, spacing: 4) {
+                Text(WatchSuggestedExerciseShell.unavailableMessage)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Button("Try again") {
+                    suggestionShell.retry(activeNames: existingNames,
+                                          activeWorkingSets: activeWorkingSets)
+                }
+                .accessibilityIdentifier("watchAddExercise.retry")
+            }
+        case .noEligibleResult:
+            VStack(alignment: .leading, spacing: 4) {
+                Text(WatchSuggestedExerciseShell.noResultMessage)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Button("Try again") {
+                    suggestionShell.retry(activeNames: existingNames,
+                                          activeWorkingSets: activeWorkingSets)
+                }
+                .accessibilityIdentifier("watchAddExercise.retry")
+            }
         }
     }
 

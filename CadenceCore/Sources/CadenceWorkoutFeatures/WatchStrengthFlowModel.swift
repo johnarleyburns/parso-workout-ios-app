@@ -219,6 +219,9 @@ public final class WatchStrengthFlowModel {
     }
 
     public private(set) var stage: Stage = .home
+    /// Why the Add Exercise stage is showing. The live-workout plus is Coach's
+    /// Exercise; Find remains a separate, searchable entry point.
+    public private(set) var addExerciseMode: WatchAddExerciseMode = .find
     public private(set) var session: WorkoutSession?
     public private(set) var exerciseList: [(exercise: Exercise, setCount: Int)] = []
     public private(set) var pendingExercises: [String] = []
@@ -418,8 +421,9 @@ public final class WatchStrengthFlowModel {
             .map { $0.sorted { $0.order < $1.order }.map(\.reps) }
     }
 
-    public func goToAddExercise() {
+    public func goToAddExercise(mode: WatchAddExerciseMode = .find) {
         lastAddedExerciseName = nil
+        addExerciseMode = mode
         stage = .addExercise
     }
 

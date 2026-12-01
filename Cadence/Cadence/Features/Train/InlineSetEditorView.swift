@@ -72,6 +72,9 @@ struct InlineSetEditorView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
+                    if config.hasPartners {
+                        performerTopSelector
+                    }
                     headerContext
                     if config.nonWeighted {
                         Label("Non-weighted movement · no load entry", systemImage: "figure.strengthtraining.traditional")
@@ -118,6 +121,55 @@ struct InlineSetEditorView: View {
         // Performer selection changes attribution/history only. The current
         // reps and load are the user's in-progress set, so switching the partner
         // at the end of entry must never overwrite work already typed.
+    }
+
+    /// In a partner session the first thing the user needs is whose set this
+    /// is. Keep it at the very top, full width, tall enough for the label and
+    /// the selected name at larger Dynamic Type sizes.
+    private var performerTopSelector: some View {
+        Menu {
+            Button("Me") { performerID = nil }
+            ForEach(config.roster.filter { !$0.isMe && $0.personID != nil }) { person in
+                Button(person.name) { performerID = person.personID }
+            }
+            if let onAddPartner {
+                Divider()
+                Button("Add Partner…") { onAddPartner() }
+            }
+        } label: {
+            HStack(alignment: .center, spacing: 12) {
+                Image(systemName: performerID == nil ? "person.fill" : "person.2.fill")
+                    .font(.headline)
+                    .foregroundStyle(.tint)
+                    .frame(width: 32, height: 32)
+                    .background(.tint.opacity(0.12), in: Circle())
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Who did this set?")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Text(selectedPerformerName)
+                        .font(.headline)
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Text("Change")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.tint)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 4)
+            .background(.background, in: RoundedRectangle(cornerRadius: 16))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Performer, \(selectedPerformerName)")
+        .accessibilityHint("Changes who this set is for")
+        .accessibilityIdentifier("setEditor.performer.top")
     }
 
     private var headerContext: some View {

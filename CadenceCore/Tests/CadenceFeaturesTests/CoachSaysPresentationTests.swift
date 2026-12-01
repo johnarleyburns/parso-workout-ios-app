@@ -37,7 +37,7 @@ struct CoachSaysPresentationTests {
         #expect(view.contains("if settings.coachSaysEnabled"))
         #expect(view.contains("@autoclosure"))
         #expect(view.contains("contextProvider()"))
-        #expect(view.contains("lineLimit(4)"))
+        #expect(view.contains("lineLimit(CoachSaysPreviewMetrics.lineLimit)"))
         #expect(view.contains(".font(.subheadline)"))
         #expect(!view.contains(".font(.body)"))
         #expect(view.contains("Text(\"Coach says\")"))
@@ -65,11 +65,13 @@ struct CoachSaysPresentationTests {
         #expect(contexts.contains("Heaviest set"))
         #expect(contexts.contains("Muscle groups behind the 12-set weekly target"))
         #expect(contexts.contains("All planned exercises"))
-        #expect(contexts.contains("Most recent completed set"))
+        #expect(!contexts.contains("Most recent completed set"))
+        #expect(contexts.contains("Last completed set on"))
         #expect(contexts.contains("Next prescribed set"))
         #expect(contexts.contains("Workout is finished"))
         #expect(contexts.contains("Status: the workout is finished"))
         #expect(contexts.contains("session.id.uuidString"))
+        #expect(contexts.contains("cacheKeyUsesFacts: false"))
         #expect(!contexts.contains("fallback:"))
     }
 

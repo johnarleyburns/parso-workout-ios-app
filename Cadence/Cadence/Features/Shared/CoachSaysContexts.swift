@@ -142,16 +142,7 @@ enum CoachSaysContexts {
                 || plannedKeys.contains(ExerciseLibrary.dedupKey(context.name))
         }
 
-        var facts = [
-            "Workout: \(session.title.isEmpty ? "Workout" : session.title).",
-            "Working sets completed: \(ownerSets.count).",
-        ]
-        if let last = ownerSets.last {
-            let name = last.resolvedExerciseName ?? "the last exercise"
-            facts.append("Most recent completed set: \(last.reps) reps at \(setEntryLoadText(last, unit: unit)) on \(name).")
-        } else {
-            facts.append("No sets have been logged yet.")
-        }
+        var facts: [String] = []
 
         let current = relevant.first(where: { !$0.pendingSets.isEmpty })
         if let current {
@@ -159,16 +150,12 @@ enum CoachSaysContexts {
             let nextPending = current.pendingSets.first(where: { $0.performerID == nil })
                 ?? current.pendingSets.first
             facts.append("Current exercise: \(current.name).")
-            facts.append("Next set number on \(current.name): \(completedSets.count + 1) of \(completedSets.count + current.pendingCount).")
             if let nextPending {
                 facts.append("Next prescribed set: \(nextPending.targetReps) reps, \(loadFact(nextPending.targetWeightKg, unit: unit)).")
             }
             if let last = completedSets.last {
                 let rpe = last.rpe.map { ", RPE \(String(format: "%.0f", $0))" } ?? ""
                 facts.append("Last completed set on \(current.name): \(last.reps) reps at \(setLoadText(last, unit: unit))\(rpe).")
-            }
-            if let pr = completedSets.last(where: { $0.isAllTimePR }) {
-                facts.append("All-time PR set on \(current.name): \(pr.reps) reps at \(setLoadText(pr, unit: unit)).")
             }
 
             let after = relevant
@@ -189,15 +176,12 @@ enum CoachSaysContexts {
             if let first = session.plannedExerciseNames.first {
                 facts.append("First planned exercise: \(first).")
             }
-            if !session.plannedExerciseNames.isEmpty {
-                facts.append("Planned exercises: \(session.plannedExerciseNames.joined(separator: ", ")).")
-            }
         } else {
             facts.append("All planned exercises are complete.")
             facts.append("Workout is finished: the user can add another exercise or press Stop to finish here.")
         }
 
-        if let prHeadline, !prHeadline.isEmpty {
+        if let prHeadline, !prHeadline.isEmpty, current == nil {
             facts.append("Personal record just achieved: \(prHeadline).")
         }
         return CoachSaysContext(
@@ -243,7 +227,8 @@ enum CoachSaysContexts {
         if let laps, let targetLaps {
             facts.append("Laps: \(laps) of \(targetLaps).")
         }
-        return CoachSaysContext(surface: .cardio, facts: facts, refreshKey: refreshKey)
+        return CoachSaysContext(surface: .cardio, facts: facts,
+                                refreshKey: refreshKey, cacheKeyUsesFacts: false)
     }
 
     static func summary(_ data: WorkoutSummaryData,
@@ -349,8 +334,4 @@ enum CoachSaysContexts {
         set.usesBodyweight ? "bodyweight" : Format.weight(set.weight, unit: unit)
     }
 
-    private static func setEntryLoadText(_ set: SetEntry,
-                                         unit: MeasurementUnitPreference) -> String {
-        set.usesBodyweight ? "bodyweight" : Format.weight(set.effectiveLoadKg, unit: unit)
-    }
 }

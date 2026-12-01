@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 import UIKit
 import CadenceCore
+import CadenceFeatures
 import CadenceWorkoutFeatures
 
 /// Global equipment availability. Reachable from Settings and as a sheet from
@@ -9,6 +10,8 @@ import CadenceWorkoutFeatures
 /// catalog item.
 struct EquipmentRestrictionsView: View {
     @Environment(AppSettings.self) private var settings
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     var onDone: (() -> Void)? = nil
 
     @State private var query = ""
@@ -28,6 +31,11 @@ struct EquipmentRestrictionsView: View {
 
     private var allowedCount: Int {
         EquipmentCatalog.allIDs.subtracting(settings.excludedEquipmentIDs).count
+    }
+
+    private var columnCount: Int {
+        AdaptiveGridLayout.columnCount(isRegularWidth: horizontalSizeClass == .regular,
+                                       isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
     }
 
     var body: some View {
@@ -60,33 +68,7 @@ struct EquipmentRestrictionsView: View {
                 if items.isEmpty {
                     ContentUnavailableView.search(text: query)
                 }
-                ForEach(items) { item in
-                    HStack(spacing: 8) {
-                        Toggle(isOn: Binding(
-                            get: { settings.isEquipmentAllowed(item.id) },
-                            set: { settings.setEquipmentAllowed(item.id, $0) }
-                        )) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(item.label())
-                                Text(equipmentCountText(item))
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                        .accessibilityIdentifier("equipmentRestrictions.item.\(item.id)")
-                        .accessibilityLabel(item.label())
-                        .accessibilityValue(settings.isEquipmentAllowed(item.id)
-                                            ? String(localized: "On")
-                                            : String(localized: "Off"))
-                        Button { infoItem = item } label: {
-                            Image(systemName: "info.circle")
-                                .frame(minWidth: 44, minHeight: 44)
-                        }
-                        .buttonStyle(.borderless)
-                        .accessibilityIdentifier("equipmentRestrictions.info.\(item.id)")
-                        .accessibilityLabel(Text("About \(item.label())"))
-                    }
-                }
+                equipmentRows(items)
             }
         }
         .listStyle(.insetGrouped)
@@ -108,6 +90,62 @@ struct EquipmentRestrictionsView: View {
         }
     }
 
+    @ViewBuilder
+    private func equipmentRows(_ items: [EquipmentCatalogItem]) -> some View {
+        if columnCount > 1 {
+            ForEach(Array(AdaptiveGridLayout.rows(items, columns: columnCount).enumerated()),
+                    id: \.offset) { _, pair in
+                HStack(alignment: .top, spacing: 16) {
+                    if pair.count == 2 {
+                        equipmentRow(pair[0])
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Divider()
+                        equipmentRow(pair[1])
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    } else if let only = pair.first {
+                        equipmentRow(only)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Color.clear
+                            .frame(maxWidth: .infinity)
+                            .accessibilityHidden(true)
+                    }
+                }
+            }
+        } else {
+            ForEach(items) { item in
+                equipmentRow(item)
+            }
+        }
+    }
+
+    private func equipmentRow(_ item: EquipmentCatalogItem) -> some View {
+        HStack(spacing: 8) {
+            Toggle(isOn: Binding(
+                get: { settings.isEquipmentAllowed(item.id) },
+                set: { settings.setEquipmentAllowed(item.id, $0) }
+            )) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.label())
+                    Text(equipmentCountText(item))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .accessibilityIdentifier("equipmentRestrictions.item.\(item.id)")
+            .accessibilityLabel(item.label())
+            .accessibilityValue(settings.isEquipmentAllowed(item.id)
+                                ? String(localized: "On")
+                                : String(localized: "Off"))
+            Button { infoItem = item } label: {
+                Image(systemName: "info.circle")
+                    .frame(minWidth: 44, minHeight: 44)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityIdentifier("equipmentRestrictions.info.\(item.id)")
+            .accessibilityLabel(Text("About \(item.label())"))
+        }
+    }
+
     private func equipmentCountText(_ item: EquipmentCatalogItem) -> String {
         let count = EquipmentCatalog.exerciseCount(for: item.id)
         return count == 1 ? String(localized: "1 exercise") : String(localized: "\(count) exercises")
@@ -118,6 +156,8 @@ private struct EquipmentRestrictionInfoSheet: View {
     let item: EquipmentCatalogItem
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Query(sort: \Exercise.name) private var allExercises: [Exercise]
     @State private var detailExercise: Exercise?
 
@@ -128,6 +168,52 @@ private struct EquipmentRestrictionInfoSheet: View {
                 $0.name.localizedExerciseName.localizedCaseInsensitiveCompare(
                     $1.name.localizedExerciseName) == .orderedAscending
             }
+    }
+
+    private var columnCount: Int {
+        AdaptiveGridLayout.columnCount(isRegularWidth: horizontalSizeClass == .regular,
+                                       isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
+    }
+
+    @ViewBuilder
+    private func exerciseRows(_ exercises: [Exercise]) -> some View {
+        if columnCount > 1 {
+            ForEach(Array(AdaptiveGridLayout.rows(exercises, columns: columnCount).enumerated()),
+                    id: \.offset) { _, pair in
+                HStack(alignment: .top, spacing: 16) {
+                    if pair.count == 2 {
+                        exerciseRow(pair[0])
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Divider()
+                        exerciseRow(pair[1])
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    } else if let only = pair.first {
+                        exerciseRow(only)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Color.clear
+                            .frame(maxWidth: .infinity)
+                            .accessibilityHidden(true)
+                    }
+                }
+            }
+        } else {
+            ForEach(exercises) { exercise in
+                exerciseRow(exercise)
+            }
+        }
+    }
+
+    private func exerciseRow(_ exercise: Exercise) -> some View {
+        HStack(spacing: 8) {
+            Text(exercise.name.localizedExerciseName)
+            Spacer(minLength: 8)
+            Button { detailExercise = exercise } label: {
+                Image(systemName: "info.circle")
+                    .frame(minWidth: 44, minHeight: 44)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(Text("How to do \(exercise.name.localizedExerciseName)"))
+        }
     }
 
     var body: some View {
@@ -142,18 +228,7 @@ private struct EquipmentRestrictionInfoSheet: View {
                     Section { ContentUnavailableView("No exercises use this equipment", systemImage: "checklist") }
                 } else {
                     Section {
-                        ForEach(exercises) { exercise in
-                            HStack(spacing: 8) {
-                                Text(exercise.name.localizedExerciseName)
-                                Spacer(minLength: 8)
-                                Button { detailExercise = exercise } label: {
-                                    Image(systemName: "info.circle")
-                                        .frame(minWidth: 44, minHeight: 44)
-                                }
-                                .buttonStyle(.borderless)
-                                .accessibilityLabel(Text("How to do \(exercise.name.localizedExerciseName)"))
-                            }
-                        }
+                        exerciseRows(exercises)
                     }
                 }
             }

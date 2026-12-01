@@ -11,20 +11,39 @@ struct CoachSaysTests {
         let prompt = CoachSaysComposer.prompt(for: context)
         #expect(prompt.contains("Bench Press"))
         #expect(prompt.contains("Next prescribed set: 8 reps at 60 kg."))
-        #expect(prompt.contains("Every sentence must contain at least one concrete fact"))
+        #expect(prompt.contains("SCREEN-SPECIFIC TASK:"))
+        #expect(prompt.contains("live strength-workout screen"))
+        #expect(prompt.contains("immediate next action"))
         #expect(prompt.contains("markdown"))
         #expect(prompt.contains("420"))
         #expect(prompt.contains("medical"))
     }
 
-    @Test func summaryPromptDemandsAnalysis() {
+    @Test func eachSurfaceHasItsOwnTask() {
+        let surfaces: [(CoachSaysSurface, String)] = [
+            (.week, "weekly dashboard"),
+            (.plan, "workout-plan editor"),
+            (.strength, "live strength-workout screen"),
+            (.cardio, "live cardio workout"),
+            (.summary, "completed-workout summary"),
+            (.progress, "Progress screen"),
+        ]
+        for (surface, expected) in surfaces {
+            let prompt = CoachSaysComposer.prompt(for: CoachSaysContext(
+                surface: surface,
+                facts: ["Example fact: 4."]
+            ))
+            #expect(prompt.contains(expected))
+        }
+    }
+
+    @Test func summaryPromptSeparatesReviewFromLiveCoaching() {
         let context = CoachSaysContext(
             surface: .summary,
             facts: ["Workout: Lift.", "Most sets: Bench Press with 4 sets."])
         let prompt = CoachSaysComposer.prompt(for: context)
-        #expect(prompt.contains("never say only that a session was completed"))
-        #expect(prompt.contains("highest-volume exercise"))
-        #expect(prompt.contains("one exact next-session target"))
+        #expect(prompt.contains("completed-workout summary"))
+        #expect(prompt.contains("Do not give live-workout instructions"))
     }
 
     @Test func sanitizerStripsLabelAndKeepsCopyPlainAndBounded() {
@@ -36,15 +55,32 @@ struct CoachSaysTests {
     }
 
     @Test func specificityGateRejectsGenericCopy() {
-        #expect(CoachSaysComposer.isSpecific("Bench Press: 3 of 4 sets. Next set is 8 reps at 60 kg."))
-        #expect(!CoachSaysComposer.isSpecific("Great work! Keep it up."))
-        #expect(!CoachSaysComposer.isSpecific("One session completed. Stay consistent."))
-        #expect(!CoachSaysComposer.isSpecific("Move to the next exercise."))
+        let facts = [
+            "Current exercise: Bench Press.",
+            "Next prescribed set: 8 reps at 60 kg.",
+        ]
+        #expect(CoachSaysComposer.isSpecific(
+            "Bench Press: next set is 8 reps at 60 kg.",
+            facts: facts))
+        #expect(!CoachSaysComposer.isSpecific(
+            "Great work! Keep it up.",
+            facts: facts))
+        #expect(!CoachSaysComposer.isSpecific(
+            "Bench Press: 3 of 5 sets. Next set is 8 reps at 60 kg.",
+            facts: facts))
+        #expect(!CoachSaysComposer.isSpecific(
+            "Try 70 kg for 8 reps on Bench Press.",
+            facts: facts))
+        #expect(!CoachSaysComposer.isSpecific(
+            "Move to the next exercise.",
+            facts: facts))
         #expect(!CoachSaysComposer.isSpecific(
             "You completed 12 sets. Complete the next phase to finish.",
+            facts: ["Workout finished."],
             surface: .summary))
         #expect(CoachSaysComposer.isSpecific(
             "You completed 12 sets and 4,200 kg. Try 62.5 kg on Bench Press next session.",
+            facts: ["12 sets", "4,200 kg", "62.5 kg Bench Press"],
             surface: .summary))
     }
 
@@ -54,12 +90,16 @@ struct CoachSaysTests {
             facts: ["Progress section: Consistency.", "Current streak: 3 days; longest streak: 9 days."])
         let prompt = CoachSaysComposer.prompt(for: context)
         #expect(prompt.contains("Progress section: Consistency."))
-        #expect(prompt.contains("name the lift/streak/test/PR/intensity"))
-        #expect(prompt.contains("Never repeat a raw zero"))
+        #expect(prompt.contains("Interpret the specific progress measure"))
+        #expect(prompt.contains("Never describe a trend from a single measurement"))
     }
 
     @Test func generationTimeoutIsShortEnoughToBeHonest() {
         #expect(CoachSaysComposer.generationTimeout == .seconds(8))
+    }
+
+    @Test func everyPreviewReservesTheSameFourLines() {
+        #expect(CoachSaysPreviewMetrics.lineLimit == 4)
     }
 
     @Test func cacheKeyChangesForLiveRefreshWithoutChangingFacts() {
@@ -68,6 +108,26 @@ struct CoachSaysTests {
         let b = CoachSaysContext(surface: .cardio, facts: ["Elapsed minutes: 1."],
                                  refreshKey: "1")
         #expect(a.cacheKey != b.cacheKey)
+    }
+
+    @Test func liveCardioCacheKeyIgnoresPerSecondFactsUntilTheRefreshBucketChanges() {
+        let first = CoachSaysContext(
+            surface: .cardio,
+            facts: ["Elapsed: 0:01.", "Distance: 0.01 km."],
+            refreshKey: "0",
+            cacheKeyUsesFacts: false)
+        let laterInTheSameBucket = CoachSaysContext(
+            surface: .cardio,
+            facts: ["Elapsed: 0:29.", "Distance: 0.08 km."],
+            refreshKey: "0",
+            cacheKeyUsesFacts: false)
+        let nextBucket = CoachSaysContext(
+            surface: .cardio,
+            facts: ["Elapsed: 0:30.", "Distance: 0.09 km."],
+            refreshKey: "1",
+            cacheKeyUsesFacts: false)
+        #expect(first.cacheKey == laterInTheSameBucket.cacheKey)
+        #expect(first.cacheKey != nextBucket.cacheKey)
     }
 
     @Test func equipmentInfoCountsAreCatalogDerived() {

@@ -277,3 +277,27 @@ and delayed reports automatically. Only sanitized app-owned stack excerpts are
 published. Use `TESTFLIGHT_CRASH_INTAKE_ENABLED` and
 `TESTFLIGHT_CRASH_AUTOFIX_ENABLED` to control collection and release of new
 issues. Already-running repairs need the existing pipeline stop procedure.
+
+
+## App Store submission packet (Guideline 2.1)
+
+Guideline 2.1 “Information Needed” rejections are usually a missing submission packet, not a code failure. Before submitting any build, complete every item below and put the answers in **App Review Information → Notes** (or attach the files):
+
+1. **Physical-device screen recording** on the latest OS. Start at app launch and show the typical user flow. If applicable, include account sign-up/login/deletion, user-generated content/reporting/blocking, and the paid-content/feature flow. A simulator recording is not a substitute for the requested physical-device recording.
+2. **Purpose and target audience**: the problem the app solves and the value it provides.
+3. **Setup and access instructions** for every main feature, including demo credentials, sample files, and any required pairing/import steps.
+4. **External services, tools, and platforms** used for core functionality: data providers, authentication, payments, AI/LLM services, etc.
+5. **Regional differences**, or an explicit confirmation that behavior is consistent in every region.
+6. **Authorization for protected third-party material** if the app uses licensed content or operates in a regulated industry.
+
+Also:
+- Submit every **In-App Purchase** in the same submission as the app. The first IAP must not be left in `READY_TO_SUBMIT`; confirm the IAP item is `READY_FOR_REVIEW` and the product is `WAITING_FOR_REVIEW` after resubmitting.
+- Screenshots must show the app in use (Guideline 2.3.3), not title art, a login page, or a splash screen.
+- Test the exact submitted build on every supported physical device before submitting.
+- Never leave a placeholder such as `[PASTE LINK HERE]` in the Notes field. Replace it with the real link/credentials before resubmitting.
+
+Cladiron specifics:
+- On-device strength/cardio training app; no account/login/UGC.
+- External services: HealthKit, WatchConnectivity, ActivityKit, CoreBluetooth, StoreKit, and the pinned free-exercise-db-plusplus package. No third-party server, ads, analytics, or cloud AI.
+- Coaching is a deterministic on-device rule engine, not AI.
+- Only IAP: optional one-time $9.99 Supporter contribution; it unlocks nothing and only adds a Supporter badge. All features are free.

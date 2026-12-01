@@ -114,7 +114,10 @@ extension SessionView {
         .onAppear(perform: handleSessionAppear)
         .onDisappear(perform: handleSessionDisappear)
         .sheet(isPresented: $pickerPresented) {
-            ExercisePickerView(onPick: handleExercisePickerSelection)
+            ExercisePickerView(action: .add,
+                               autoFocusSearch: true,
+                               directPick: true,
+                               onPick: handleExercisePickerSelection)
         }
         .sheet(item: $suggestExerciseRequest, content: suggestedExerciseSheet)
         .sheet(isPresented: $volumeSummaryPresented) {

@@ -11,6 +11,7 @@ struct WatchHomeWorkoutSelectionTests {
         #expect(state.choices.map(\.id) == HomeWorkoutStartChoice.allChoices.map(\.id))
         #expect(state.choices.map(\.title) == HomeWorkoutStartChoice.allChoices.map(\.title))
         #expect(state.choices.contains(.suggestedCardio))
+        #expect(state.choices.prefix(3).map(\.title) == ["Quick Lift", "Quick Cardio", "Coach's Lift"])
         #expect(state.launchChoice == nil)
     }
 
@@ -54,7 +55,7 @@ struct WatchHomeWorkoutSelectionTests {
         #expect(restored.launchChoice == nil)
 
         defaults.removeObject(forKey: WatchHomeWorkoutSelection.storageKey)
-        defaults.set("strength.previous", forKey: WatchHomeWorkoutSelection.legacyStrengthStorageKey)
+        defaults.set("strength.suggested", forKey: WatchHomeWorkoutSelection.legacyStrengthStorageKey)
         defaults.removeObject(forKey: WatchHomeWorkoutSelection.legacyCardioStorageKey)
         #expect(WatchHomeWorkoutSelection.persisted(defaults: defaults).choice == .strength(.suggested))
 
@@ -66,7 +67,8 @@ struct WatchHomeWorkoutSelectionTests {
     @Test func invalidSavedIdentifiersFallBackSafely() {
         let invalid = WatchHomeWorkoutSelection(savedID: "cardio.not-real")
         #expect(invalid.choice == HomeWorkoutStartChoice.defaultChoice)
+        #expect(invalid.choice == .strength(.quick))
         let legacy = WatchHomeWorkoutSelection(legacyChoiceID: "strength.previous")
-        #expect(legacy.choice == .strength(.suggested))
+        #expect(legacy.choice == .strength(.quick))
     }
 }

@@ -5,9 +5,10 @@ import CadenceCore
 @testable import CadenceWorkoutFeatures
 
 struct HomeWorkoutStartChoiceTests {
-    @Test func onlyLiftIsOfferedForStrength() {
-        #expect(HomeStrengthStartChoice.allCases.map(\.title) == ["Lift"])
-        #expect(HomeWorkoutStartChoice.strengthChoices.map(\.title) == ["Lift"])
+    @Test func quickAndCoachedStrengthAreSeparateLaunches() {
+        #expect(HomeStrengthStartChoice.allCases.map(\.title) == ["Quick Lift", "Coach's Lift"])
+        #expect(HomeWorkoutStartChoice.strengthChoices.map(\.title) == ["Quick Lift", "Coach's Lift"])
+        #expect(HomeWorkoutStartChoice.defaultChoice == .strength(.quick))
         #expect(HomeRecentCardioChoices.recent(["run", "run", "walk", "cycle", "swim"]) ==
                        ["run", "walk", "cycle"])
         #expect(HomeRecentCardioChoices.recent([String]()) == [])
@@ -15,7 +16,7 @@ struct HomeWorkoutStartChoiceTests {
     @Test func unifiedPhoneAndWatchChoicesIncludeEveryWorkoutOnce() {
         let choices = HomeWorkoutStartChoice.allChoices
         #expect(choices.map(\.title) == [
-            "Lift", "HIIT",
+            "Quick Lift", "Quick Cardio", "Coach's Lift", "HIIT",
             "Run", "Walk", "Cycle", "Rowing", "Swim", "Elliptical", "Stairs", "Boxing", "Other",
             "Cardio for You"
         ])
@@ -24,7 +25,8 @@ struct HomeWorkoutStartChoiceTests {
             #expect(choices.contains(.cardio(type)))
         }
         #expect(!choices.contains(.cardio(.weights)))
-        #expect(Set(HomeWorkoutStartChoice.strengthChoices.map(\.symbol)) == ["dumbbell.fill"])
+        #expect(HomeWorkoutStartChoice.quickCardio.id == "cardio.quick")
+        #expect(HomeWorkoutStartChoice.strength(.quick).id == "strength.quick")
         #expect(choices.allSatisfy { !$0.symbol.isEmpty })
     }
 
@@ -47,10 +49,10 @@ struct HomeWorkoutStartChoiceTests {
         }
     }
 
-    @Test func missingOrRetiredStrengthSelectionUsesLift() {
+    @Test func missingOrRetiredStrengthSelectionUsesQuickLift() {
         for identifier in ["", "cardio.removedActivity", "strength.removedSource",
-                           "strength.previous", "strength.quickStart", "cardio.weights"] {
-            #expect(HomeWorkoutStartChoice.restored(from: identifier) == .strength(.suggested))
+                           "strength.previous", "cardio.weights"] {
+            #expect(HomeWorkoutStartChoice.restored(from: identifier) == .strength(.quick))
         }
     }
 

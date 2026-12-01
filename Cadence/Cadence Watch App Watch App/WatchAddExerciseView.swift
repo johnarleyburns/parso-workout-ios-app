@@ -7,9 +7,11 @@ import CadenceWorkoutFeatures
 /// wrapper maps adds onto the running `WatchStrengthFlowModel`.
 struct WatchAddExerciseView: View {
     let model: WatchStrengthFlowModel
+    var mode: WatchAddExerciseMode = .find
 
     var body: some View {
         WatchAddExercisePicker(
+            mode: mode,
             existingNames: model.suggestionActiveExerciseNames,
             activeWorkingSets: model.suggestionActiveWorkingSets,
             onAddCatalog: { model.addExercise(id: $0.id, named: $0.name) },

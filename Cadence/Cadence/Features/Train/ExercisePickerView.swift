@@ -53,6 +53,8 @@ struct ExercisePickerView: View {
 
     @Environment(\.modelContext) var context
     @Environment(\.dismiss) var dismiss
+    @Environment(\.horizontalSizeClass) var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(AppModel.self) var appModel
     @Environment(AppSettings.self) var settings
     /// One row, used only to notice catalog changes. The picker used to query
@@ -86,11 +88,16 @@ struct ExercisePickerView: View {
     @State var planningDraftError: String?
     @State var equipmentRestrictionsPresented = false
     @State var equipmentRestrictionToast = false
+    @FocusState var isSearchFocused: Bool
     let planningDrafts = PlanningDraftCoordinator.makeStore()
     let mode: ExerciseBrowserMode
     let source: Exercise?
     /// Present only in `.picker` mode; Find has no completion to invoke.
     let completion: ((Exercise) -> Void)?
+    /// Find opens with the search field active so the user can type immediately.
+    let autoFocusSearch: Bool
+    /// Find adds the tapped row immediately instead of opening its detail page.
+    let directPick: Bool
     var isFind: Bool { mode == .planningDraft }
     var action: PickAction {
         if case .picker(let action) = mode { return action }
@@ -99,13 +106,17 @@ struct ExercisePickerView: View {
     var showsPickAction: Bool { !isFind }
 
     init(action: PickAction = .add, source: Exercise? = nil,
+         autoFocusSearch: Bool = false, directPick: Bool = false,
          onPick: @escaping (Exercise) -> Void) {
         self.mode = .picker(action: action)
         self.source = source
         self.completion = onPick
+        self.autoFocusSearch = autoFocusSearch
+        self.directPick = directPick
     }
 
     init(destination: Destination, source: Exercise? = nil,
+         autoFocusSearch: Bool = false, directPick: Bool = false,
          onPick: @escaping (Exercise) -> Void = { _ in }) {
         switch destination {
         case .picker(let action):
@@ -116,6 +127,13 @@ struct ExercisePickerView: View {
             self.completion = nil
         }
         self.source = source
+        self.autoFocusSearch = autoFocusSearch
+        self.directPick = directPick
+    }
+
+    var adaptiveColumnCount: Int {
+        AdaptiveGridLayout.columnCount(isRegularWidth: horizontalSizeClass == .regular,
+                                       isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
     }
 
     var trimmedQuery: String { outcome.query }
@@ -251,6 +269,7 @@ struct ExercisePickerView: View {
             .searchable(text: $query,
                         placement: .navigationBarDrawer(displayMode: .always),
                         prompt: "Search name, muscle, or equipment")
+            .searchFocused($isSearchFocused)
             .navigationDestination(for: ExerciseDetailRoute.self) { routeDestination($0) }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { filterMenu }
@@ -293,7 +312,15 @@ struct ExercisePickerView: View {
             equipmentRestrictionsSheet
         }
         .equipmentRestrictionToast(isPresented: $equipmentRestrictionToast)
-        .onAppear { if isFind { refreshDraftState() } }
+        .onAppear {
+            if isFind { refreshDraftState() }
+            if autoFocusSearch { isSearchFocused = true }
+        }
+        .task {
+            guard autoFocusSearch else { return }
+            await Task.yield()
+            if !Task.isCancelled { isSearchFocused = true }
+        }
         .alert("Couldn't update workout draft", isPresented: Binding(
             get: { planningDraftError != nil },
             set: { if !$0 { planningDraftError = nil } })) {

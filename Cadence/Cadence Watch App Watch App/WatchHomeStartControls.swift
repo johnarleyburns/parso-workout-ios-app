@@ -47,6 +47,7 @@ extension WatchRootView {
     private func tint(for option: HomeWorkoutStartChoice) -> Color {
         switch option {
         case .strength, .cardio(.weights): return WatchTone.accent
+        case .quickCardio: return WatchTone.cardio
         case .suggestedCardio: return WatchTone.gold
         case .cardio(.hiit), .cardio(.boxing): return WatchTone.heart
         case .cardio(.swim): return .teal
@@ -73,6 +74,8 @@ struct WatchCompactHomeList: ViewModifier {
 /// registered, and the home toolbar stays anchored to the screen corners.
 struct WatchHomeStartNavigation: ViewModifier {
     @Binding var selection: WatchHomeWorkoutSelection
+    let quickLiftDestination: () -> AnyView
+    let quickCardioDestination: () -> AnyView
     let cardioDestination: (CardioType) -> AnyView
     let suggestedCardioDestination: () -> AnyView
 
@@ -88,12 +91,38 @@ struct WatchHomeStartNavigation: ViewModifier {
     @ViewBuilder
     private func destination(for choice: HomeWorkoutStartChoice) -> some View {
         switch choice {
+        case .strength(.quick):
+            quickLiftDestination()
         case .strength(.suggested):
             WatchHomeSuggestedStrengthView()
+        case .quickCardio:
+            quickCardioDestination()
         case .cardio(let type):
             if let cardio = type.cardioType { cardioDestination(cardio) }
         case .suggestedCardio:
             suggestedCardioDestination()
         }
+    }
+}
+
+/// Starts the generic indoor cardio recorder on appear, with no setup,
+/// warm-up, or countdown screen in between.
+struct WatchQuickCardioStartView: View {
+    let onStart: () -> Void
+    @State private var started = false
+
+    var body: some View {
+        VStack(spacing: 8) {
+            ProgressView()
+            Text("Starting cardio…")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .onAppear {
+            guard !started else { return }
+            started = true
+            onStart()
+        }
+        .accessibilityIdentifier("watch.quickCardio")
     }
 }

@@ -5,13 +5,45 @@ import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 extension HomeView {
+    /// iPad (regular width) gets the dashboard's two-column and four-column
+    /// arrangements. Compact iPhone and the dedicated weekly roots keep the
+    /// existing single-column flow.
+    var isRegularWidth: Bool {
+        horizontalSizeClass == .regular && !dynamicTypeSize.isAccessibilitySize
+    }
 
     @ViewBuilder
     var dashboardTopContent: some View {
         VStack(alignment: .leading, spacing: 12) {
-            CoachSaysView(context: weeklyCoachSaysContext,
-                          cachePolicy: .daily,
-                          isReady: coachSaysHistoryLoaded)
+            if isRegularWidth {
+                HStack(alignment: .top, spacing: CGFloat(LayoutMetrics.sectionSpacing)) {
+                    coachSaysPanel
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                        .cadenceCard()
+                    thisWeekPanel
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                        .cadenceCard()
+                }
+            } else {
+                coachSaysPanel
+                thisWeekPanel
+            }
+            if resumeSession != nil {
+                todayHeroCard
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    var coachSaysPanel: some View {
+        CoachSaysView(context: weeklyCoachSaysContext,
+                      cachePolicy: .daily,
+                      isReady: coachSaysHistoryLoaded,
+                      placeholderText: String(localized: "Start a strength workout or a cardio session today. Quick Lift begins an empty workout; Quick Cardio starts recording right away."))
+    }
+
+    var thisWeekPanel: some View {
+        VStack(alignment: .leading, spacing: 0) {
             Text("This Week")
                 .font(.headline)
                 .padding(.bottom, 8)
@@ -57,9 +89,6 @@ extension HomeView {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        if resumeSession != nil {
-            todayHeroCard
-        }
     }
 
     /// Debug-only launch hooks used by the reproducible iPad screenshot job.
@@ -123,6 +152,8 @@ extension HomeView {
 
     var workoutStartControls: some View {
         HomeWorkoutStartControls(
+            onQuickLift: startQuickLift,
+            onQuickCardio: startQuickCardio,
             onSuggested: { openTodaySuggestion() },
             onCardio: { start($0) },
             onCustomCardio: { startOtherCardio(description: $0, gps: $1) },

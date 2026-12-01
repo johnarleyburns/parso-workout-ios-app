@@ -249,7 +249,11 @@ extension ExercisePickerView {
 
     func exerciseLink(_ ex: ExerciseCatalogEntry) -> some View {
         Button {
-            path.append(ExercisePickerView.ExerciseDetailRoute.exercise(ex.id))
+            if directPick {
+                pick(ex)
+            } else {
+                path.append(ExercisePickerView.ExerciseDetailRoute.exercise(ex.id))
+            }
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
@@ -267,16 +271,21 @@ extension ExercisePickerView {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "info.circle")
+                Image(systemName: directPick ? "plus.circle.fill" : "info.circle")
                     .foregroundStyle(.tint)
-                    .accessibilityIdentifier("picker.info.\(ex.name)")
-                    .accessibilityLabel("View \(ex.name) details")
+                    .accessibilityIdentifier(directPick
+                                             ? "picker.add.\(ex.name)"
+                                             : "picker.info.\(ex.name)")
+                    .accessibilityLabel(directPick
+                                        ? "Add \(ex.name)"
+                                        : "View \(ex.name) details")
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .matchedTransitionSource(id: ex.id, in: searchTransition)
         .accessibilityIdentifier("picker.row.\(ex.name)")
+        .accessibilityHint(directPick ? "Adds \(ex.localizedDisplayName) to the workout" : "")
     }
 
     func muscleSubtitle(_ ex: ExerciseCatalogEntry) -> String? {

@@ -7,13 +7,17 @@ import CadencePhoneFeatures
 
 /// The inline workout list on Today. Field testing moved this out of a popup
 /// and removed its Start button: tapping a row starts that workout directly,
-/// exactly like the Watch launcher. Rows use a warm, semantic palette instead
-/// of the previous all-grey treatment.
+/// exactly like the Watch launcher. On iPad the same ordered choices become a
+/// four-column grid so the start surface matches the dashboard's wider canvas.
 struct HomeWorkoutStartControls: View {
+    let onQuickLift: () -> Void
+    let onQuickCardio: () -> Void
     let onSuggested: () -> Void
     let onCardio: (WorkoutType) -> Void
     let onCustomCardio: (String, Bool) -> Void
     let onSuggestedCardio: () -> Void
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showingCustomCardio = false
     @State private var showingAllCardio = false
     @Query(sort: \CardioWorkout.start, order: .reverse) private var cardioWorkouts: [CardioWorkout]
@@ -29,19 +33,37 @@ struct HomeWorkoutStartControls: View {
 
     private var rows: [HomeStartRow] { HomeStartList.rows(recentCardio: recentCardio) }
 
+    /// The iPad start surface is explicitly four equal columns, matching the
+    /// dashboard's first two rows. Accessibility sizes fall back to the phone
+    /// list so labels keep their full width.
+    private var columnCount: Int {
+        horizontalSizeClass == .regular && !dynamicTypeSize.isAccessibilitySize ? 4 : 1
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Start a Workout")
                 .font(.headline)
                 .padding(.bottom, 8)
-            VStack(spacing: 0) {
-                ForEach(Array(rows.enumerated()), id: \.element.id) { index, item in
-                    if index > 0 { Divider().padding(.leading, 52) }
-                    switch item {
-                    case .choice(let option):
-                        row(option)
-                    case .more:
-                        moreRow
+            if columnCount > 1 {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12),
+                                         count: columnCount),
+                          alignment: .leading,
+                          spacing: 12) {
+                    ForEach(rows) { item in
+                        gridItem(item)
+                    }
+                }
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(Array(rows.enumerated()), id: \.element.id) { index, item in
+                        if index > 0 { Divider().padding(.leading, 52) }
+                        switch item {
+                        case .choice(let option):
+                            row(option)
+                        case .more:
+                            moreRow
+                        }
                     }
                 }
             }
@@ -109,6 +131,72 @@ struct HomeWorkoutStartControls: View {
         .accessibilityHint("Starts \(option.title)")
     }
 
+    @ViewBuilder
+    private func gridItem(_ item: HomeStartRow) -> some View {
+        switch item {
+        case .choice(let option):
+            gridButton(option)
+        case .more:
+            gridMoreButton
+        }
+    }
+
+    private func gridButton(_ option: HomeWorkoutStartChoice) -> some View {
+        let tint = tint(for: option)
+        return Button {
+            Haptics.selection()
+            start(option)
+        } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                Image(systemName: option.symbol)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(tint)
+                    .frame(width: 38, height: 38)
+                    .background(tint.opacity(0.14), in: Circle())
+                Text(LocalizedStringKey(option.title))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
+            .padding(12)
+            .background(tint.opacity(0.08),
+                        in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("home.start.\(option.id)")
+        .accessibilityHint("Starts \(option.title)")
+    }
+
+    private var gridMoreButton: some View {
+        Button {
+            Haptics.selection()
+            showingAllCardio = true
+        } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                Image(systemName: "ellipsis.circle")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 38, height: 38)
+                    .background(Color.secondary.opacity(0.14), in: Circle())
+                Text("More…")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
+            .padding(12)
+            .background(Color.secondary.opacity(0.08),
+                        in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("home.start.more")
+        .accessibilityHint("Shows every cardio workout")
+    }
+
     private var moreRow: some View {
         Button {
             Haptics.selection()
@@ -139,8 +227,12 @@ struct HomeWorkoutStartControls: View {
 
     private func start(_ option: HomeWorkoutStartChoice) {
         switch option {
+        case .strength(.quick):
+            onQuickLift()
         case .strength(.suggested):
             onSuggested()
+        case .quickCardio:
+            onQuickCardio()
         case .cardio(.other):
             showingCustomCardio = true
         case .cardio(let type):
@@ -155,8 +247,11 @@ struct HomeWorkoutStartControls: View {
     /// Increase Contrast.
     private func tint(for option: HomeWorkoutStartChoice) -> Color {
         switch option {
-        case .strength, .cardio(.weights): return .green
+        case .strength(.quick): return .green
+        case .strength(.suggested): return .orange
+        case .quickCardio: return .orange
         case .suggestedCardio: return .orange
+        case .cardio(.weights): return .green
         case .cardio(.hiit), .cardio(.boxing): return .red
         case .cardio(.swim): return .teal
         case .cardio(.rowing): return .blue

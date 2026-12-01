@@ -27,6 +27,7 @@ struct WatchStrengthView: View {
     private let planPayload: WatchPlanPayload?
     private let initialPartnerNames: [String]
     private let restSecondsOverride: Int?
+    private let skipsWarmup: Bool
 
     init(resuming session: WorkoutSession? = nil,
          title: String = "Strength",
@@ -35,7 +36,8 @@ struct WatchStrengthView: View {
          planKey: String? = nil,
          planPayload: WatchPlanPayload? = nil,
          initialPartnerNames: [String] = [],
-         restSeconds: Int? = nil) {
+         restSeconds: Int? = nil,
+         skipsWarmup: Bool = false) {
         self.resumingSession = session
         self.title = title
         self.plannedExerciseNames = plannedExerciseNames
@@ -44,6 +46,7 @@ struct WatchStrengthView: View {
         self.planPayload = planPayload
         self.initialPartnerNames = initialPartnerNames
         self.restSecondsOverride = restSeconds
+        self.skipsWarmup = skipsWarmup
     }
 
     @Environment(\.modelContext) private var modelContext
@@ -192,11 +195,11 @@ struct WatchStrengthView: View {
         case .rest:
             WatchRestView(model: model)
         case .addExercise:
-            WatchAddExerciseView(model: model)
+            WatchAddExerciseView(model: model, mode: model.addExerciseMode)
         case .partners:
             WatchPartnersView(model: model)
         default:
-            WatchAddExerciseView(model: model)
+            WatchAddExerciseView(model: model, mode: model.addExerciseMode)
         }
     }
 
@@ -288,7 +291,7 @@ struct WatchStrengthView: View {
             watchManager.beginStrengthInactivityTracking(sessionID: id, explicitResume: resumingSession != nil)
         }
         page = m.exerciseList.isEmpty ? .plan : .main
-        if resumingSession == nil, m.beginWarmup() {
+        if resumingSession == nil, !skipsWarmup, m.beginWarmup() {
             page = .main
         } else {
             startFirstPlannedSet(m)

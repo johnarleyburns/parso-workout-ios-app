@@ -152,7 +152,7 @@ extension SessionView {
         let nextID = SetAlternation.nextPerformerID(
             pendingSets: [], rosterOrder: order,
             lastLoggedPerformerID: lastID, hasLoggedWorkingSet: !working.isEmpty)
-        let thisSession = working.last { setPerformedBy($0, performerID: nextID) }
+        let thisSession = working.last { setDisplayPerformedBy($0, performerID: nextID) }
         let lastWorkout = ctx.performerContexts
             .first { $0.performerID == nextID }?.lastPriorWorkingSet
         guard let ghost = QuickLogPolicy.ghost(
@@ -165,10 +165,15 @@ extension SessionView {
         let name = nextID.flatMap { id in rosterEntries.first { $0.personID == id }?.name } ?? "Me"
         let reps = WorkoutEntryPreference.reps(in: session, performerID: nextID)
             ?? ghost.values.reps
-        let completed = working.filter { setPerformedBy($0, performerID: nextID) }.count
+        let completed = working.filter { setDisplayPerformedBy($0, performerID: nextID) }.count
         return SessionRenderModel.PendingSetDisplay(
             performerID: nextID, performerName: name, setIndex: completed,
             targetReps: reps, targetWeightKg: ghost.values.weightKg)
+    }
+
+    private func setDisplayPerformedBy(_ set: SessionRenderModel.SetDisplay,
+                                       performerID: UUID?) -> Bool {
+        performerID == nil ? set.isOwnerSet : set.performedBy?.personID == performerID
     }
 
     // MARK: Set type (R6)

@@ -452,6 +452,9 @@ struct SessionRenderModelTests {
         let ctx = try makeContext()
         let session = try WorkoutRepository.createSession(title: "Test", in: ctx)
         let bench = try WorkoutRepository.findOrCreateExercise(named: "Bench Press", in: ctx)
+        // A logged set is what makes the exercise appear in the render context.
+        _ = try WorkoutRepository.addSet(to: session, exercise: bench, weightKg: 80,
+                                         reps: 5, in: ctx)
         session.plannedPrescriptions = [PlannedExercisePrescription(
             exerciseName: "Bench Press",
             sets: [PlannedSetPrescription(targetReps: 10, isWarmup: true),

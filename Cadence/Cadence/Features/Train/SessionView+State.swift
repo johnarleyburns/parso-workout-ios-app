@@ -192,19 +192,8 @@ extension SessionView {
     /// editor. It still goes through the same repository/save path as the
     /// editor, so PRs, volume credits, rest and haptics stay consistent.
     func logPendingSet(_ pending: SessionRenderModel.PendingSetDisplay, for exercise: Exercise) {
-        let defaultWeight = performerDefaults(for: exercise)
-            .first { $0.performerID == pending.performerID }?.weightKg
-        let weightKg = (SessionViewModel.lastSessionWeight(session: session, exercise: exercise,
-                                                         performerID: pending.performerID)
-            ?? pending.targetWeightKg ?? defaultWeight ?? session.prescribedLoadKg)
-        let reps = pending.kind == .warmup ? pending.targetReps
-            : (WorkoutEntryPreference.reps(in: session, performerID: pending.performerID) ?? pending.targetReps)
-        addSet(to: exercise, weightKg: max(0, weightKg), reps: reps,
-               rpe: nil, isWarmup: pending.kind == .warmup,
-               usesBodyweight: isBodyweight(exercise), note: nil,
-               performedBy: people(for: pending.performerID))
-        expandedExerciseID = exercise.id
-        pendingScrollExerciseID = exercise.id
+        // One shared path for the row check, the dock, and the Live Activity.
+        logPendingSetV2(pending, for: exercise)
     }
     func deleteInlineSet() {
         guard let setID = inlineEditingSetID,

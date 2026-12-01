@@ -174,62 +174,12 @@ extension SessionView {
         .frame(maxWidth: .infinity, alignment: .leading)
         .cadenceGlassCard(in: CadenceCardShape.rounded)
     }
-    /// The roster line is secondary context while training: keep it behind an
-    /// explicit disclosure so the workout list stays focused on sets.
-    var partnerDisclosure: some View {
-        DisclosureGroup(isExpanded: $showPartnerDetails) {
-            partnerBar
-                .padding(.top, 6)
-        } label: {
-            Text(showPartnerDetails ? "Show less" : "Show more…")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.tint)
-                .frame(minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
-        }
-        .accessibilityIdentifier("session.partnerDetails")
-    }
-
-    var partnerBar: some View {
-        HStack(spacing: 8) {
-            Text("With:").font(.caption).foregroundStyle(.secondary)
-            ForEach(roster) { p in
-                performerChip(p)
-                    .contextMenu {
-                        if !p.isMe {
-                            Button(role: .destructive) {
-                                var ids = session.activePartnerIDs
-                                ids.removeAll { $0 == p.id.uuidString }
-                                session.activePartnerIDs = normalizedRosterIDs(ids)
-                                try? context.save()
-                            } label: { Label("Remove from session", systemImage: "person.slash") }
-                        }
-                    }
-                if !p.isMe {
-                    Text(p.name).font(.caption.weight(.medium)).padding(.horizontal, 6)
-                }
-            }
-            Button {
-                addPartnerPresented = true
-            } label: { Image(systemName: "plus.circle") }
-                .accessibilityIdentifier("partner.add").accessibilityLabel("Add training partner")
-            Button {
-                managePartnersPresented = true
-            } label: { Image(systemName: "gearshape") }
-                .accessibilityIdentifier("partner.manage").accessibilityLabel("Manage training partners")
-            Spacer()
-        }
-    }
     func performerChip(_ p: Person?) -> some View {
         let label = (p?.isMe ?? true) ? "M" : String((p?.name ?? "?").prefix(1)).uppercased()
-        let palette: [Color] = [.purple, .teal, .pink, .indigo, .orange, .mint]
-        let color: Color = {
-            guard let p, !p.isMe else { return .accentColor }
-            return palette[abs(p.id.hashValue) % palette.count]
-        }()
+        let color = PartnerPalette.color(for: p, roster: roster)
         return Text(label)
             .font(.caption2.weight(.semibold)).foregroundStyle(.white)
-            .frame(width: 24, height: 24)
+            .frame(width: SetCol.chip, height: SetCol.chip)
             .background(color, in: Circle())
             .accessibilityIdentifier("set.performer.\((p?.isMe ?? true) ? "Me" : (p?.name ?? "?"))")
     }

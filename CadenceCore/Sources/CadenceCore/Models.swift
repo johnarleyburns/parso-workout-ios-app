@@ -947,6 +947,10 @@ public final class SetEntry {
     public var reps: Int = 0
     public var order: Int = 0
     public var isWarmup: Bool = false
+    /// The plan-level set semantic for a logged set. `nil` is an ordinary working
+    /// set; warm-ups remain canonical in `isWarmup`. Additive/defaulted so older
+    /// stores migrate without a destructive change (strength-flow v2 R6).
+    public var kindRaw: String?
     /// A bodyweight set (feedback batch 3): the movement is performed at body
     /// weight and `weight` holds only the *added* external load (0 = pure
     /// bodyweight, e.g. a strict pull-up; >0 = a weighted variant like a
@@ -1006,12 +1010,14 @@ public final class SetEntry {
                 exerciseID: UUID? = nil,
                 exerciseKey: String? = nil,
                 exerciseNameSnapshot: String? = nil,
-                performerID: UUID? = nil) {
+                performerID: UUID? = nil,
+                kind: SetKind = .working) {
         self.id = id
         self.weight = weight
         self.reps = reps
         self.order = order
-        self.isWarmup = isWarmup
+        self.isWarmup = isWarmup || kind == .warmup
+        self.kindRaw = kind == .working || kind == .warmup ? nil : kind.rawValue
         self.usesBodyweight = usesBodyweight
         self.rpe = rpe
         self.note = note
@@ -1035,6 +1041,25 @@ public final class SetEntry {
     public var isOwnerSet: Bool {
         guard let p = performedBy else { return true }
         return p.isMe
+    }
+
+    /// The set's semantic. Warm-up is canonicalized into `isWarmup`; every other
+    /// kind is stored additively in `kindRaw`.
+    public var kind: SetKind {
+        get {
+            if isWarmup { return .warmup }
+            guard let kindRaw, let value = SetKind(rawValue: kindRaw) else { return .working }
+            return value
+        }
+        set {
+            if newValue == .warmup {
+                isWarmup = true
+                kindRaw = nil
+            } else {
+                isWarmup = false
+                kindRaw = newValue == .working ? nil : newValue.rawValue
+            }
+        }
     }
 
     /// Reads the movement name through the live relationship first and falls

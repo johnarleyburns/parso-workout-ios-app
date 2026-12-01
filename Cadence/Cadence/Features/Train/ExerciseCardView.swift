@@ -27,6 +27,11 @@ struct ExerciseCardView: View {
 
     let onTapSet: (SessionRenderModel.SetDisplay) -> Void
     let onTapPending: (SessionRenderModel.PendingSetDisplay) -> Void
+    let onQuickLog: (SessionRenderModel.PendingSetDisplay) -> Void
+    let quickLogAction: (SessionRenderModel.PendingSetDisplay) -> QuickLogPolicy.Action
+    let onSetKind: (SessionRenderModel.SetDisplay, SetKind) -> Void
+    /// A dashed suggested row for an enter-as-you-go exercise (R4).
+    let ghost: SessionRenderModel.PendingSetDisplay?
     let onRepeat: () -> Void
     let onAddSet: () -> Void
     let onChangeExercise: () -> Void
@@ -45,7 +50,7 @@ struct ExerciseCardView: View {
         VStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.cardHeadingSpacing)) {
             headerRow
             if isExpanded { contextLines }
-            if isExpanded && (!context.sets.isEmpty || (isInlineActive && inlineEditingSetID == nil) || context.pendingCount > 0) {
+            if isExpanded && (!context.sets.isEmpty || (isInlineActive && inlineEditingSetID == nil) || context.pendingCount > 0 || ghost != nil) {
                 setColumnHeader
             }
 
@@ -55,8 +60,11 @@ struct ExerciseCardView: View {
                     Divider()
                 }
                 ForEach(context.pendingSets.isEmpty ? context.pendingReps.enumerated().map { offset, reps in SessionRenderModel.PendingSetDisplay(performerID: nil, performerName: "Me", setIndex: context.sets.filter { !$0.isWarmup }.count + offset, targetReps: reps, targetWeightKg: nil) } : context.pendingSets) { pending in
-                    pendingRow(pending: pending)
+                    quickLogPendingRow(pending)
                     Divider()
+                }
+                if let ghost, context.pendingSets.isEmpty {
+                    ghostPendingRow(ghost)
                 }
 
                 actionButtons
@@ -88,7 +96,7 @@ struct ExerciseCardView: View {
             Button(action: onToggleExpansion) {
                 HStack(spacing: 8) {
                     Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
-                        .font(.caption.weight(.bold)).foregroundStyle(.secondary).frame(width: 14)
+                        .font(.caption.weight(.bold)).foregroundStyle(.secondary).frame(width: SetCol.disclosure)
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 6) {
                             Text(context.name.localizedExerciseName).font(.headline).lineLimit(1)
@@ -120,7 +128,7 @@ struct ExerciseCardView: View {
                 }
             } label: {
                 Image(systemName: "ellipsis").font(.headline)
-                    .foregroundStyle(.secondary).frame(width: 44, height: 44)
+                    .foregroundStyle(.secondary).frame(width: SetCol.tap, height: SetCol.tap)
             }
             .accessibilityIdentifier("exercise.menu.\(context.name)")
             .accessibilityLabel("Exercise options")
@@ -176,8 +184,8 @@ struct ExerciseCardView: View {
 
     private var setColumnHeader: some View {
         HStack(spacing: SetCol.gap) {
-            Text(hasPartners ? "WHO" : "Set")
-                .frame(width: hasPartners ? 20 : SetCol.num, alignment: .center)
+            Text("Set")
+                .frame(width: hasPartners ? SetCol.who : SetCol.num, alignment: .center)
             Text(isNonWeighted ? "Non-weighted" : unit.abbreviation)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .accessibilityLabel("Weight in \(unit.abbreviation)")
@@ -200,12 +208,21 @@ struct ExerciseCardView: View {
     @ViewBuilder
     private func completedSetRow(_ set: SessionRenderModel.SetDisplay) -> some View {
         let number = setNumber(set)
+        let kindLabel = set.kind == .drop ? "D" : (set.isWarmup ? "W" : number)
+        let kindColor: Color = set.kind == .drop ? .purple : (set.isWarmup ? .orange : .secondary)
         let descriptor = SetRowAccessibility.completed(exercise: context.name, setNumber: number, weight: set.usesBodyweight && set.weight <= 0 ? "bodyweight" : "\(Format.weightValue(set.weight, unit: unit)) \(unit.abbreviation)", reps: set.reps, rpe: set.rpe.map { Int($0.rounded()) }, performer: set.performedBy?.name, isWarmup: set.isWarmup)
         HStack(spacing: SetCol.gap) {
             if hasPartners {
-                performerChipView(set.performedBy)
+                HStack(spacing: 2) {
+                    Text(kindLabel)
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(kindColor)
+                        .frame(width: SetCol.setNumber)
+                    performerChipView(set.performedBy)
+                }
+                .frame(width: SetCol.who, alignment: .center)
             } else {
-                setIndexBadge(number, isWarmup: set.isWarmup)
+                setKindMenu(set)
             }
 
             Button { onTapSet(set) } label: {
@@ -276,65 +293,51 @@ struct ExerciseCardView: View {
 
     private func setNumber(_ set: SessionRenderModel.SetDisplay) -> String {
         if set.isWarmup { return "" }
-        let workingBefore = context.sets.prefix { $0.setID != set.setID }.filter { !$0.isWarmup }
+        let performerID: UUID? = set.isOwnerSet ? nil : set.performedBy?.personID
+        let workingBefore = context.sets.prefix { $0.setID != set.setID }.filter {
+            !$0.isWarmup && (performerID == nil
+                ? $0.isOwnerSet
+                : $0.performedBy?.personID == performerID)
+        }
         return String(workingBefore.count + 1)
     }
 
-    private func pendingRow(pending: SessionRenderModel.PendingSetDisplay) -> some View {
-        let isCurrentPending = context.isCurrentPending(pending)
-        let descriptor = SetRowAccessibility.pending(exercise: context.name, setNumber: pending.setIndex + 1, planned: max(context.sets.filter { !$0.isWarmup }.count + context.pendingSets.filter { $0.kind != .warmup }.count, pending.setIndex + 1), reps: pending.targetReps, weight: pending.targetWeightKg.map { Format.weight($0, unit: unit) }, performer: hasPartners ? pending.performerName : nil, isCurrent: isCurrentPending)
-        return HStack(spacing: SetCol.gap) {
-            Button { onTapPending(pending) } label: {
-                HStack(spacing: SetCol.gap) {
-                    if hasPartners {
-                        performerChipView(pending.performerID.flatMap { id in
-                            context.performerContexts.first { $0.performerID == id }.map {
-                                SessionRenderModel.PerformerRef(personID: id, isMe: $0.isMe, name: $0.label)
-                            }
-                        })
-                    } else {
-                        setIndexBadge(
-                            String(pending.setIndex + 1),
-                            isWarmup: pending.kind == .warmup)
-                    }
-                    let weightText: String = {
-                        guard let kg = pending.targetWeightKg else { return "—" }
-                        return isNonWeighted ? "—" : Format.weightValue(kg, unit: unit)
-                    }()
-                    Text("\(weightText) × \(pending.targetReps) · \(pending.kind.displayName)")
-                        .font(.subheadline).foregroundStyle(.tertiary)
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity)
-                    Color.clear.frame(width: SetCol.reps)
-                    Color.clear.frame(width: SetCol.rpe)
-                    Image(systemName: "chevron.right")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                        .frame(width: SetCol.check)
-                }
-                .frame(minHeight: 44).contentShape(Rectangle())
+    /// Tap the set number to change its semantic: Normal / Warm-up / Drop.
+    private func setKindMenu(_ set: SessionRenderModel.SetDisplay) -> some View {
+        Menu {
+            Button {
+                onSetKind(set, .working)
+            } label: {
+                Label("Normal set", systemImage: set.kind == .working ? "checkmark" : "circle")
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("set.pending.\(context.name).\(pending.setIndex + 1)").accessibilityLabel(descriptor.label).accessibilityHint(descriptor.hint).accessibilityRotorEntry(id: "pending-\(pending.id)", in: rotorNamespace)
-            .accessibilityAction(named: "Edit set") { onTapPending(pending) }
+            Button {
+                onSetKind(set, .warmup)
+            } label: {
+                Label("Warm-up", systemImage: set.kind == .warmup ? "checkmark" : "flame")
+            }
+            Button {
+                onSetKind(set, .drop)
+            } label: {
+                Label("Drop set", systemImage: set.kind == .drop ? "checkmark" : "arrow.down.right")
+            }
+        } label: {
+            setIndexBadge(setNumber(set), isWarmup: set.kind == .warmup,
+                          isDrop: set.kind == .drop)
+                .frame(width: SetCol.num, height: 44)
+                .contentShape(Rectangle())
         }
-        .padding(.vertical, 2)
-        .opacity(isCurrentPending ? 1 : 0.68)
+        .buttonStyle(.plain)
+        .accessibilityLabel("Set type, \(set.kind.displayName)")
+        .accessibilityHint("Choose normal, warm-up, or drop set.")
+        .accessibilityIdentifier("set.kind.\(context.name).\(setNumber(set))")
     }
+
     private var actionButtons: some View {
         HStack(spacing: CGFloat(LayoutMetrics.cardRowSpacing)) {
-            if context.sets.isEmpty && context.pendingCount == 0 {
-                Button { onAddSet() } label: {
-                    Label("Add set", systemImage: "plus").frame(maxWidth: .infinity).lineLimit(1)
-                }
-                .buttonStyle(.bordered).accessibilityIdentifier("set.add.\(context.name)")
+            Button { onAddSet() } label: {
+                Label("Add set", systemImage: "plus").frame(maxWidth: .infinity).lineLimit(1)
             }
-            if !context.sets.isEmpty {
-                Button { onRepeat() } label: {
-                    Label("Repeat", systemImage: "arrow.clockwise").frame(maxWidth: .infinity).lineLimit(1)
-                }
-                .buttonStyle(.bordered).accessibilityIdentifier("set.repeat.\(context.name)")
-            }
+            .buttonStyle(.bordered).accessibilityIdentifier("set.add.\(context.name)")
         }
         .controlSize(.regular)
         .padding(.top, CGFloat(LayoutMetrics.cardRowSpacing))
@@ -345,24 +348,25 @@ struct ExerciseCardView: View {
             Label("Edit set", systemImage: "pencil")
         }
         Button {
-            // toggle warmup handled by SessionView
-            onTapSet(set) // bail out for now — warmup toggle is a session-level action
+            onSetKind(set, set.kind == .warmup ? .working : .warmup)
         } label: {
-            Label(set.isWarmup ? "Mark as working set" : "Mark as warm-up",
-                  systemImage: set.isWarmup ? "flame" : "flame.fill")
+            Label(set.kind == .warmup ? "Mark as working set" : "Mark as warm-up",
+                  systemImage: set.kind == .warmup ? "flame" : "flame.fill")
+        }
+        Button {
+            onSetKind(set, .drop)
+        } label: {
+            Label("Mark as drop set", systemImage: "arrow.down.right")
         }
     }
     @ViewBuilder
-    private func performerChipView(_ ref: SessionRenderModel.PerformerRef?) -> some View {
+    func performerChipView(_ ref: SessionRenderModel.PerformerRef?) -> some View {
         let label = ref?.isMe ?? true ? "M" : String((ref?.name ?? "?").prefix(1)).uppercased()
-        let color: Color = {
-            guard let r = ref, !r.isMe else { return .accentColor }
-            let palette: [Color] = [.purple, .teal, .pink, .indigo, .orange, .mint]
-            return palette[abs(r.personID.hashValue) % palette.count]
-        }()
+        let ids = roster.compactMap { $0.isMe ? nil : $0.personID }
+        let color = PartnerPalette.color(for: ref?.personID, among: ids)
         Text(label)
             .font(.caption2.weight(.semibold)).foregroundStyle(.white)
-            .frame(width: 24, height: 24)
+            .frame(width: SetCol.chip, height: SetCol.chip)
             .background(color, in: Circle())
             .accessibilityIdentifier("set.performer.\(ref?.isMe ?? true ? "Me" : (ref?.name ?? "?"))")
     }

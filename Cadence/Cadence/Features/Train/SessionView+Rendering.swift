@@ -13,21 +13,11 @@ extension SessionView {
             if active.strengthSession?.id != session.id && !isManualLog {
                 editableMetadataRow
             }
+            if hasPartners { partnerRosterStrip }
             if !isManualLog {
                 CoachSaysView(context: liveStrengthCoachSaysContext)
             }
-            if rest.isRunning {
-                RestTimerBar(model: rest,
-                             onComplete: {
-                                 timers.beginWork(now: Date())
-                                 Haptics.restComplete()
-                                 UIAccessibility.post(notification: .announcement,
-                                                      argument: String(localized: "Rest complete. Ready for the next set."))
-                             },
-                             onChange: { syncRestAlarm(to: $0) })
-            }
             if let plan { planBanner(plan) }
-            if hasPartners { partnerDisclosure }
             if isEmptySession {
                 CadenceActionButton(title: String(localized: "Use Previous Workout"),
                                     systemImage: "clock.arrow.circlepath",
@@ -51,6 +41,7 @@ extension SessionView {
                     plannedCard(name)
                 }
             }
+            addExerciseSection
             if !isActiveSession && isManualLog {
                 CadenceActionButton(title: String(localized: "Done"), systemImage: "checkmark") {
                     finishManualLog()
@@ -69,15 +60,31 @@ extension SessionView {
         sessionScrollSurface
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if isActiveSession {
-                WorkoutControlBar(
-                    isPaused: active.isPaused,
-                    onPauseToggle: togglePause,
-                    onEnd: endWorkout,
-                    // "Cool down, then finish" starts the cooldown immediately;
-                    // a second confirmation dialog here was redundant.
-                    onCoolDown: startCooldownAfterDialog,
-                    confirmMessage: String(localized: "This finishes and saves your workout.")
-                )
+                VStack(spacing: 8) {
+                    if rest.isRunning {
+                        RestTimerBar(model: rest,
+                                     nextUpText: restNextUpText,
+                                     onComplete: {
+                                         timers.beginWork(now: Date())
+                                         Haptics.restComplete()
+                                         UIAccessibility.post(notification: .announcement,
+                                                              argument: String(localized: "Rest complete. Ready for the next set."))
+                                     },
+                                     onChange: { syncRestAlarm(to: $0) })
+                    } else if let dock = nextUpDockPresentation {
+                        NextUpDock(presentation: dock.presentation, tint: dock.tint,
+                                   onLog: logNextUp)
+                    }
+                    WorkoutControlBar(
+                        isPaused: active.isPaused,
+                        onPauseToggle: togglePause,
+                        onEnd: endWorkout,
+                        // "Cool down, then finish" starts the cooldown immediately;
+                        // a second confirmation dialog here was redundant.
+                        onCoolDown: startCooldownAfterDialog,
+                        confirmMessage: String(localized: "This finishes and saves your workout.")
+                    )
+                }
                 .padding(.horizontal, 16)
                 .padding(.top, 10)
                 .padding(.bottom, 8)
@@ -103,6 +110,19 @@ extension SessionView {
                 .padding(.bottom, 12)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
                 .zIndex(3)
+            }
+        }
+        .overlay(alignment: .bottom) {
+            if let undo = quickLogUndo {
+                UndoToast(undo: undo,
+                          onUndo: { undoQuickLog(undo) },
+                          onDismiss: {
+                              if quickLogUndo?.id == undo.id { quickLogUndo = nil }
+                          })
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 104)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .zIndex(4)
             }
         }
         .keepAwake(!isManualLog)

@@ -284,6 +284,9 @@ public final class WatchStrengthFlowModel {
     let restDefault: Int
     private let context: WatchStrengthPersistence
     private(set) var exercisePendingAfterRest: Exercise?
+    /// The card whose values `prepareLogSet` filled, so rest can preserve a
+    /// Crown-adjusted next weight instead of recomputing it away.
+    private var preparedExerciseID: UUID?
 
     /// Set when "Last Set" logs the final set of the whole plan; the watch asks Done / Keep going.
     public var allExercisesCompletePrompt = false
@@ -561,6 +564,14 @@ public final class WatchStrengthFlowModel {
         isWarmupSet = false
         effortMode = .rpe
         effortValue = nil
+        prepareLogSet(for: exercise)
+        stage = .keypad(exercise)
+    }
+
+    /// Resolves the next set's values without changing stage. The rest screen
+    /// calls this after a log so it can show — and Crown-edit — the next load
+    /// before rest ends, and `finishRest` preserves that edit.
+    func prepareLogSet(for exercise: Exercise) {
         // Same resolver as the phone's set editor so set 1, 2, 3… default
         // identically: explicit plan → current-session load → exact-rep history
         // → prior history. Exact loads are preserved (cable stacks use decimals).
@@ -636,6 +647,15 @@ public final class WatchStrengthFlowModel {
         }
         prefillWeightKg = currentWeight
         prefillReps = currentReps
+        preparedExerciseID = exercise.id
+    }
+
+    /// Enter a card whose values were already prepared for rest. Keeps a Crown
+    /// weight edit made on the rest screen.
+    private func beginPreparedSet(_ exercise: Exercise) {
+        isWarmupSet = false
+        effortMode = .rpe
+        effortValue = nil
         stage = .keypad(exercise)
     }
 
@@ -657,7 +677,9 @@ public final class WatchStrengthFlowModel {
     /// Logs the set, rests, then moves on to the next exercise instead of returning here.
     public func logLastSet() -> SetEntry? {
         let set = logCurrentSet(forceFinish: true)
-        allExercisesCompletePrompt = set != nil && exercisePendingAfterRest == nil
+        let hasNextCard: Bool
+        if case .keypad = stage { hasNextCard = true } else { hasNextCard = false }
+        allExercisesCompletePrompt = set != nil && exercisePendingAfterRest == nil && !hasNextCard
         return set
     }
 
@@ -781,8 +803,24 @@ public final class WatchStrengthFlowModel {
                 // Issue #49: the user's chosen default rest always wins over a
                 // coach-generated per-set rest, matching the phone's rest timer.
                 plannedRestApplied = false
-                restTimer.start(seconds: restDefault)
-                stage = .rest
+                let next = exercisePendingAfterRest
+                if let next { prepareLogSet(for: next) }
+                let rest = PartnerRestPolicy.restSeconds(
+                    base: restDefault,
+                    loggedIndex: loggedPerformerIndex,
+                    nextIndex: next == nil ? nil : currentPerformerIndex,
+                    sameExercise: next?.id == exercise.id)
+                if rest > 0 {
+                    restTimer.start(seconds: rest)
+                    stage = .rest
+                } else if let next {
+                    // Hand-off: straight to the next lifter's set card. The
+                    // logged-check moment still fires from `lastLoggedSetID`.
+                    exercisePendingAfterRest = nil
+                    beginPreparedSet(next)
+                } else {
+                    stage = .home
+                }
             }
             return set
         } catch {
@@ -791,12 +829,17 @@ public final class WatchStrengthFlowModel {
     }
 
     public func finishRest() {
+        restTimer.skip()
         guard let exercise = exercisePendingAfterRest else {
             stage = .home
             return
         }
         exercisePendingAfterRest = nil
-        startLogSet(for: exercise)
+        if preparedExerciseID == exercise.id {
+            beginPreparedSet(exercise)
+        } else {
+            startLogSet(for: exercise)
+        }
     }
 
     public func addRestTime(_ seconds: Int) { restTimer.add(seconds) }
@@ -1141,6 +1184,12 @@ public final class WatchStrengthFlowModel {
     public var performerLabel: String? {
         guard !partners.isEmpty else { return nil }
         return currentPerformer?.name ?? "Me"
+    }
+
+    /// The lifter who owns the next set. Unlike `performerLabel`, always present
+    /// for the rest screen ("Me" in a solo session).
+    public var currentPerformerName: String {
+        currentPerformer?.name ?? "Me"
     }
 
     public var performerOptions: [WatchPerformerOption] {

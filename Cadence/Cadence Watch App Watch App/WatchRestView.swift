@@ -8,7 +8,8 @@ import CadenceWorkoutFeatures
 /// heart rate, and the next set so the bar can be loaded. Double Tap starts the next set (today's
 /// behaviour, kept); rest never auto-advances. Wrist down, the ring and time stay; HR hides.
 struct WatchRestView: View {
-    let model: WatchStrengthFlowModel
+    @Bindable var bindableModel: WatchStrengthFlowModel
+    var model: WatchStrengthFlowModel { bindableModel }
 
     @Environment(AppSettings.self) private var watchSettings
     @Environment(WatchWorkoutManager.self) private var watchManager
@@ -17,15 +18,27 @@ struct WatchRestView: View {
     @State private var cues = WatchIntervalCuePlayer()
     @State private var total: Int = 1
 
+    init(model: WatchStrengthFlowModel) {
+        self.bindableModel = model
+    }
+
     private var remaining: Int { model.restTimer.remaining }
     private var isOver: Bool { !model.restTimer.isRunning && remaining == 0 }
+    private var increment: WeightIncrement { WeightIncrement(unit: model.unit) }
+    private var restExercise: Exercise? { model.restExercise }
+    private var isNonWeighted: Bool {
+        restExercise.map(SessionViewModel.isNonWeighted) ?? false
+    }
+
+    private var showsBodyweightLabel: Bool {
+        guard let exercise = restExercise else { return false }
+        return SessionViewModel.isBodyweight(exercise) && model.currentWeight <= 0.001
+    }
 
     var body: some View {
         VStack(spacing: 4) {
             ring
-            if let next = nextSetText {
-                Text("Next · \(next)").font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-            }
+            nextSetCard
             if model.plannedRestApplied && !isOver {
                 Text("Planned rest").font(.caption2).foregroundStyle(WatchTone.accent)
                     .accessibilityIdentifier("watchRest.planned")
@@ -35,6 +48,15 @@ struct WatchRestView: View {
         .padding(.horizontal, 4)
         .navigationTitle("Rest")
         .navigationBarTitleDisplayMode(.inline)
+        .focusable()
+        .digitalCrownRotation($bindableModel.currentWeightDisplay,
+                              from: increment.range.lowerBound,
+                              through: increment.range.upperBound,
+                              by: WatchSetCardMetricLayout.crownStep(weightFocused: true,
+                                                                     nonWeighted: isNonWeighted),
+                              sensitivity: .medium,
+                              isContinuous: false,
+                              isHapticFeedbackEnabled: true)
         .onAppear {
             total = max(1, remaining)
             publishWidgetState()
@@ -59,6 +81,60 @@ struct WatchRestView: View {
             reloadWidget()
             cues.stop()
         }
+    }
+
+    @ViewBuilder
+    private var nextSetCard: some View {
+        if restExercise != nil {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 4) {
+                    nextSetName
+                    nextSetMetric
+                    nextSetReps
+                }
+                VStack(spacing: 2) {
+                    nextSetName
+                    HStack(spacing: 4) {
+                        nextSetMetric
+                        nextSetReps
+                    }
+                }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("watchRest.nextSet")
+        }
+    }
+
+    @ViewBuilder
+    private var nextSetName: some View {
+        if model.performerOptions.count > 1 {
+            Text("Next · \(model.currentPerformerName)")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(WatchTone.accent)
+                .lineLimit(2)
+        }
+    }
+
+    @ViewBuilder
+    private var nextSetMetric: some View {
+        if isNonWeighted || showsBodyweightLabel {
+            Text("BW").font(.caption.weight(.bold))
+        } else if let exercise = restExercise {
+            WatchMetricField(
+                value: model.currentWeightText,
+                unit: model.unit.abbreviation,
+                isFocused: true,
+                accessibilityName: Text("Next weight, \(exercise.name.localizedExerciseName)"),
+                hint: Text("Turn the Digital Crown to change the next set's weight"),
+                onFocus: {})
+                .accessibilityIdentifier("watchRest.nextWeight")
+        }
+    }
+
+    private var nextSetReps: some View {
+        Text("× \(Int(model.currentReps))")
+            .font(.caption.weight(.semibold))
+            .monospacedDigit()
     }
 
     private var ring: some View {
@@ -89,7 +165,7 @@ struct WatchRestView: View {
                 }
             }
         }
-        .frame(width: 112, height: 112)
+        .frame(width: 96, height: 96)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(isOver ? Text("Rest over") : Text("Rest, \(format(remaining)) left"))
     }
@@ -135,12 +211,14 @@ struct WatchRestView: View {
         } else {
             load = "\(model.currentWeightText) \(model.unit.abbreviation)"
         }
-        return "\(load) × \(Int(model.currentReps)) · \(exercise.name)"
+        let who = model.performerOptions.count > 1 ? "\(model.currentPerformerName) · " : ""
+        return "\(who)\(load) × \(Int(model.currentReps)) · \(exercise.name)"
     }
 
     private func startNext() {
         WatchHaptics.tap()
         timer?.invalidate()
+        model.restTimer.skip()
         model.finishRest()
     }
 

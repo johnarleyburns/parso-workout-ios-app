@@ -48,7 +48,6 @@ struct SessionView: View {
     @AppStorage("dumbbellInfoShown") var dumbbellInfoShown = false
     @AppStorage("kettlebellInfoShown") var kettlebellInfoShown = false
     @State var showDeleteConfirm = false
-    @State var showPartnerDetails = false
 
     @State var healthSaved = false
     @Query(sort: \Person.name) var allPeople: [Person]
@@ -73,6 +72,8 @@ struct SessionView: View {
     @State var prMoment: PRMoment?
     @State var prEvent: PREvent?
     @State var setLoggedRevision = 0
+    @State var quickLogUndo: QuickLogUndo?
+    @State var recentExerciseNames: [String] = []
     let idleTimer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
     @State var cache = SessionHistoryCache()
     /// Each performer's rep pattern across every movement they have logged, keyed
@@ -166,7 +167,11 @@ struct SessionView: View {
         let pending = context.pendingSets.isEmpty ? context.pendingReps.enumerated().map { offset, reps in
             SessionRenderModel.PendingSetDisplay(performerID: nil, performerName: "Me", setIndex: context.sets.filter { !$0.isWarmup }.count + offset, targetReps: reps, targetWeightKg: nil)
         } : context.pendingSets
-        return pending.map { SessionPendingRotorEntry(id: "pending-\($0.id)", label: "\(context.name), set \($0.setIndex + 1)") }
+        return pending.map { SessionPendingRotorEntry(id: "pending-\($0.id)", label: "\(context.name), set \(context.workingSetNumber(for: $0))") }
+            + (ghostPending(for: context).map {
+                [SessionPendingRotorEntry(id: "pending-\($0.id)",
+                                          label: "\(context.name), suggested set \(context.workingSetNumber(for: $0))")]
+            } ?? [])
     } }
 
 

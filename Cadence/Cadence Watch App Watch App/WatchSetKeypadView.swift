@@ -179,7 +179,6 @@ struct WatchSetKeypadView: View {
                     .font(.caption2.weight(.semibold))
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.5)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .accessibilityLabel(card.weightText == "BW" ? "Bodyweight, no external load" : "Non-weighted movement")

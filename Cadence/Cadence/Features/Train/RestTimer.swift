@@ -7,24 +7,33 @@ import CadenceWorkoutFeatures
 /// The "Rest · 0:47" pill at the top of the session screen.
 struct RestTimerBar: View {
     @Bindable var model: RestTimerModel
+    var nextUpText: String? = nil
     let onComplete: () -> Void
     let onChange: (Date?) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var showSkipConfirmation = false
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) {
-                timerLabel
-                Spacer(minLength: 8)
-                timerButtons
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                timerLabel
-                HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 4) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    timerLabel
+                    Spacer(minLength: 8)
                     timerButtons
                 }
+                VStack(alignment: .leading, spacing: 8) {
+                    timerLabel
+                    HStack(spacing: 8) {
+                        timerButtons
+                    }
+                }
+            }
+            if let nextUpText {
+                Text(nextUpText)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .accessibilityIdentifier("rest.nextUp")
             }
         }
         .padding(.horizontal, 14)
@@ -46,12 +55,6 @@ struct RestTimerBar: View {
         .accessibilityAction(named: "Skip rest") {
             model.skip()
             onChange(nil)
-        }
-        .confirmationDialog("Skip rest?", isPresented: $showSkipConfirmation, titleVisibility: .visible) {
-            Button("Skip", role: .destructive) { model.skip(); onChange(nil) }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Rest will end immediately.")
         }
         .onReceive(timer) { _ in
             let wasRunning = model.isRunning
@@ -78,12 +81,13 @@ struct RestTimerBar: View {
                 .controlSize(.small)
                 .lineLimit(1).fixedSize()
                 .accessibilityIdentifier("rest.add30")
-            Button("Skip") { showSkipConfirmation = true }
+            Button("Skip") { model.skip(); onChange(nil) }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.small)
                 .lineLimit(1).fixedSize()
                 .frame(minWidth: 56)
                 .accessibilityIdentifier("rest.skip")
+                .accessibilityHint("Ends rest immediately.")
         }
     }
 }

@@ -137,6 +137,49 @@ struct SessionViewModelTests {
         #expect(SessionViewModel.lastSessionWeight(session: s, exercise: bench, performerID: nil) == 85)
     }
 
+    @Test func lastSessionWeightSkipsWarmups() throws {
+        let ctx = try makeContext()
+        let bench = try WorkoutRepository.findOrCreateExercise(named: "Bench Press", category: .push, in: ctx)
+        let s = WorkoutSession(title: "X", date: Date()); ctx.insert(s)
+        ctx.insert(SetEntry(weight: 80, reps: 5, order: 0, completedAt: s.date, session: s, exercise: bench))
+        ctx.insert(SetEntry(weight: 40, reps: 10, order: 1, isWarmup: true,
+                            completedAt: s.date, session: s, exercise: bench))
+        try ctx.save()
+        #expect(SessionViewModel.lastSessionWeight(session: s, exercise: bench, performerID: nil) == 80)
+    }
+
+    @Test func recentExerciseNamesSkipCurrentWorkoutAndDuplicates() throws {
+        let ctx = try makeContext()
+        let bench = try WorkoutRepository.findOrCreateExercise(named: "Bench Press", category: .push, in: ctx)
+        let row = try WorkoutRepository.findOrCreateExercise(named: "Barbell Row", category: .pull, in: ctx)
+        let current = WorkoutSession(title: "Today", date: Date()); ctx.insert(current)
+        current.plannedExerciseNames = ["Bench Press"]
+        let prior = WorkoutSession(title: "Prior", date: Date().addingTimeInterval(-86_400))
+        ctx.insert(prior)
+        ctx.insert(SetEntry(weight: 80, reps: 8, order: 0, completedAt: prior.date,
+                            session: prior, exercise: bench))
+        ctx.insert(SetEntry(weight: 70, reps: 10, order: 1, completedAt: prior.date,
+                            session: prior, exercise: row))
+        try ctx.save()
+        #expect(SessionViewModel.recentExerciseNames(recentSessions: [prior], excluding: current) == ["Barbell Row"])
+    }
+
+    @Test func setKindRoundTripsThroughAddAndUpdate() throws {
+        let ctx = try makeContext()
+        let bench = try WorkoutRepository.findOrCreateExercise(named: "Bench Press", category: .push, in: ctx)
+        let session = WorkoutSession(title: "Kinds", date: Date()); ctx.insert(session)
+        let drop = try WorkoutRepository.addSet(to: session, exercise: bench, weightKg: 60,
+                                                reps: 12, kind: .drop, in: ctx)
+        #expect(drop.kind == .drop)
+        #expect(!drop.isWarmup)
+        try WorkoutRepository.updateSet(drop, kind: .warmup, in: ctx)
+        #expect(drop.kind == .warmup)
+        #expect(drop.isWarmup)
+        try WorkoutRepository.updateSet(drop, kind: .working, in: ctx)
+        #expect(drop.kind == .working)
+        #expect(!drop.isWarmup)
+    }
+
     @Test func isPrescribedMovement() throws {
         let ctx = try makeContext()
         let s = WorkoutSession(title: "X", date: Date()); ctx.insert(s)

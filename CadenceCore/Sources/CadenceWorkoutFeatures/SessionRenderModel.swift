@@ -126,19 +126,21 @@ public enum SessionRenderModel {
         public var reps: Int
         public var rpe: Double?
         public var isWarmup: Bool
+        public var kind: SetKind
         public var usesBodyweight: Bool
         public var isOwnerSet: Bool
         public var performedBy: PerformerRef?
         public var isAllTimePR: Bool
 
         public init(setID: UUID, weight: Double, reps: Int, rpe: Double?, isWarmup: Bool,
-                    usesBodyweight: Bool, isOwnerSet: Bool, performedBy: PerformerRef?,
-                    isAllTimePR: Bool) {
+                    kind: SetKind = .working, usesBodyweight: Bool, isOwnerSet: Bool,
+                    performedBy: PerformerRef?, isAllTimePR: Bool) {
             self.setID = setID
             self.weight = weight
             self.reps = reps
             self.rpe = rpe
             self.isWarmup = isWarmup
+            self.kind = kind
             self.usesBodyweight = usesBodyweight
             self.isOwnerSet = isOwnerSet
             self.performedBy = performedBy
@@ -239,6 +241,27 @@ public enum SessionRenderModel {
                 return first.id == pending.id
             }
             return pending.setIndex == sets.filter { !$0.isWarmup }.count
+        }
+
+        /// The working-set number shown to the lifter. `PendingSetDisplay.setIndex`
+        /// is the combined plan index (warm-ups included); this counts only the
+        /// working rows for this performer so a warm-up does not make the first
+        /// working set read "set 2".
+        public func workingSetNumber(for pending: PendingSetDisplay) -> Int {
+            guard pending.kind != .warmup else { return pending.setIndex + 1 }
+            if pendingSets.isEmpty, !pendingReps.isEmpty {
+                return pending.setIndex + 1
+            }
+            let performerID = pending.performerID
+            let completed = sets.filter {
+                !$0.isWarmup && (performerID == nil
+                    ? $0.isOwnerSet
+                    : $0.performedBy?.personID == performerID)
+            }.count
+            let priorPending = pendingSets.prefix { $0.id != pending.id }
+                .filter { $0.performerID == performerID && $0.kind != .warmup }
+                .count
+            return completed + priorPending + 1
         }
 
         public init(exerciseID: UUID, name: String, sets: [SetDisplay],
@@ -394,6 +417,7 @@ public enum SessionRenderModel {
                     reps: set.reps,
                     rpe: set.rpe,
                     isWarmup: set.isWarmup,
+                    kind: set.kind,
                     usesBodyweight: set.usesBodyweight,
                     isOwnerSet: set.isOwnerSet,
                     performedBy: performerRef(set.performedBy),
@@ -439,6 +463,9 @@ public enum SessionRenderModel {
                 let performerSets = exerciseSets
                     .filter { setPerformedBy($0, performerID: performer.performerID) && !$0.isWarmup }
                     .sorted { $0.order < $1.order }
+                let loggedWarmups = exerciseSets
+                    .filter { setPerformedBy($0, performerID: performer.performerID) && $0.isWarmup }
+                    .count
                 let history = PerformerSetPlanner.History(
                     repsLoggedThisSession: performerSets.map(\.reps),
                     repLadders: performer.repLadders,
@@ -447,22 +474,66 @@ public enum SessionRenderModel {
                     lastWeightThisSessionKg: performerSets.last?.weight,
                     lastPriorWorkingSet: performer.lastPriorWorkingSet)
                 var rows: [PendingSetDisplay] = []
-                if performerSets.count < plan.count {
-                    for index in performerSets.count..<plan.count {
-                        let resolved = PerformerSetPlanner.resolve(
-                            setIndex: index,
-                            performerPlan: explicitPlan,
-                            ownerPlan: explicitOwnerPlan ?? [],
-                            ownerLadder: nil,
-                            isOwner: performer.isMe,
-                            history: history,
-                            formula: formula)
-                        rows.append(PendingSetDisplay(
-                            performerID: performer.performerID, performerName: performer.label,
-                            setIndex: index, targetReps: resolved.kind == .warmup ? resolved.reps
-                                : (WorkoutEntryPreference.reps(in: session, performerID: performer.performerID) ?? resolved.reps),
-                            targetWeightKg: performerSets.last?.weight ?? resolved.weightKg, kind: resolved.kind))
+                // Skip already-logged rows per KIND, not by the combined plan
+                // index. A plan with a warm-up + working sets used to re-render
+                // the first working row after the warm-up was logged because
+                // warm-ups are excluded from `performerSets`.
+                var warmupSeen = 0
+                var workingSeen = 0
+                var pendingIndices: [Int] = []
+                for (index, prescription) in plan.enumerated() {
+                    let isWarmPlan = prescription.isWarmup || prescription.kind == .warmup
+                    let completedOfKind = isWarmPlan ? loggedWarmups : performerSets.count
+                    let seen = isWarmPlan ? warmupSeen : workingSeen
+                    if seen >= completedOfKind { pendingIndices.append(index) }
+                    if isWarmPlan { warmupSeen += 1 } else { workingSeen += 1 }
+                }
+                for index in pendingIndices {
+                    let resolved = PerformerSetPlanner.resolve(
+                        setIndex: index,
+                        performerPlan: explicitPlan,
+                        ownerPlan: explicitOwnerPlan ?? [],
+                        ownerLadder: nil,
+                        isOwner: performer.isMe,
+                        history: history,
+                        formula: formula)
+                    let isWarm = resolved.kind == .warmup
+                    let targetWeight: Double?
+                    if isWarm {
+                        // A warm-up only uses a load explicitly entered for
+                        // this performer. Never let history hand it the
+                        // previous working set's load (strength-flow v2 F6).
+                        if let explicitPlan {
+                            targetWeight = explicitPlan.indices.contains(index)
+                                ? explicitPlan[index].targetWeightKg : nil
+                        } else if performer.isMe {
+                            targetWeight = ownerPlan.indices.contains(index)
+                                ? ownerPlan[index].targetWeightKg : nil
+                        } else {
+                            targetWeight = nil
+                        }
+                    } else {
+                        // The displayed row and the one-tap check share the
+                        // same precedence: a ramp row keeps its own target,
+                        // while a flat plan carries a deliberate change.
+                        // Partners only inherit their OWN plan here; absent
+                        // one, their history stays authoritative.
+                        let workingPlan = (explicitPlan ?? (performer.isMe ? ownerPlan : []))
+                            .filter { !$0.isWarmup && $0.kind != .warmup }
+                        targetWeight = QuickLogPolicy.preferredWeight(for: .init(
+                            plannedTargetsKg: workingPlan.isEmpty
+                                ? [] : workingPlan.map(\.targetWeightKg),
+                            completedOfKind: workingPlan.isEmpty ? 0 : performerSets.count,
+                            targetReps: resolved.reps,
+                            lastWorkingWeightKg: performerSets.last?.weight,
+                            resolvedDefaultKg: resolved.weightKg,
+                            isWarmup: false))
                     }
+                    rows.append(PendingSetDisplay(
+                        performerID: performer.performerID, performerName: performer.label,
+                        setIndex: index, targetReps: resolved.kind == .warmup ? resolved.reps
+                            : (WorkoutEntryPreference.reps(in: session, performerID: performer.performerID) ?? resolved.reps),
+                        targetWeightKg: targetWeight, kind: resolved.kind))
                 }
                 pendingByPerformer.append((performer.performerID, rows))
             }

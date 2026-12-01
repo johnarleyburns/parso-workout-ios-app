@@ -67,6 +67,9 @@ extension SessionView {
         if !isAlreadyInWorkout && !isAlreadyPlanned {
             _ = try? WorkoutRepository.addAdHocExercise(exercise, to: session, in: context)
         }
+        // Show the new card (and its suggested ghost row) immediately.
+        expandedExerciseID = exercise.id
+        pendingScrollExerciseID = exercise.id
         recordActivity() // Return to the workout screen; the user adds the set.
     }
 
@@ -283,6 +286,8 @@ extension SessionView {
         let recent = (try? WorkoutRepository.recentSessions(context, limit: 21)) ?? []
         generalRepLadders = SessionRenderModel.generalRepLadders(recentSessions: recent,
                                                                  excluding: session)
+        recentExerciseNames = SessionViewModel.recentExerciseNames(recentSessions: recent,
+                                                                    excluding: session)
         plannedExerciseIndex = indexedPlannedExercises()
         refreshLiveVolume()
         cache.refresh(signature: refreshSignature) {

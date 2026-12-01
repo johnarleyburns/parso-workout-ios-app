@@ -8,20 +8,20 @@ import CadenceWorkoutFeatures
 extension SessionView {
     func updateLiveActivityNextSet() {
         guard isActiveSession,
-              let context = cache.state.contexts.first(where: { !$0.pendingSets.isEmpty }),
-              let pending = context.pendingSets.first else {
+              let target = nextUpTarget,
+              let exercise = exerciseForID(target.ctx.exerciseID) else {
             active.nextExercise = nil
             active.nextSetSummary = nil
             active.nextSetToken = nil
             return
         }
-
-        let load = pending.targetWeightKg.map {
-            "\(Format.weightValue($0, unit: settings.unit)) \(settings.unit.abbreviation)"
-        } ?? String(localized: "Bodyweight")
-        // Compatibility fallback; describes the same pending row as the summary.
-        active.nextExercise = context.name
-        active.nextSetSummary = "\(context.name) · \(load) × \(pending.targetReps)"
+        let pending = target.pending
+        let load = loadText(pending, exercise: exercise)
+        active.nextExercise = target.ctx.name
+        let who = pending.performerID == nil ? nil : pending.performerName
+        active.nextSetSummary = who.map {
+            "\(target.ctx.name) · \($0) · \(load) × \(pending.targetReps)"
+        } ?? "\(target.ctx.name) · \(load) × \(pending.targetReps)"
         active.nextSetToken = pending.id
     }
 
@@ -30,12 +30,17 @@ extension SessionView {
         recordActivity()
         switch action {
         case .logPlannedSet:
-            guard let context = cache.state.contexts.first(where: { context in
+            if let context = cache.state.contexts.first(where: { context in
                 context.pendingSets.contains { token == nil || $0.id == token }
             }),
-                  let pending = context.pendingSets.first(where: { token == nil || $0.id == token }),
-                  let exercise = exerciseForID(context.exerciseID) else { return }
-            logPendingSet(pending, for: exercise)
+               let pending = context.pendingSets.first(where: { token == nil || $0.id == token }),
+               let exercise = exerciseForID(context.exerciseID) {
+                logPendingSetV2(pending, for: exercise)
+            } else if let target = nextUpTarget,
+                      token == nil || target.pending.id == token,
+                      let exercise = exerciseForID(target.ctx.exerciseID) {
+                logPendingSetV2(target.pending, for: exercise)
+            }
         case .addRest:
             rest.add(30)
             active.restEndsAt = rest.endsAt

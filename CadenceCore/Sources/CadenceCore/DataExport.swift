@@ -216,17 +216,21 @@ public struct ExportSet: Codable, Equatable, Sendable {
     public var loadAccountingMode: String?
     /// Bodyweight set flag (v4). nil for legacy exports.
     public var usesBodyweight: Bool?
+    /// Set semantic (additive, strength-flow v2). nil = legacy working/warm-up flag only.
+    public var kind: String?
     public init(id: UUID, exerciseName: String, category: String?, weightKg: Double,
                 reps: Int, order: Int, isWarmup: Bool, rpe: Double?, note: String?, completedAt: Date,
                 performedBy: String? = nil,
                 barWeightKg: Double? = nil, loadMultiplier: Double? = nil,
-                loadAccountingMode: String? = nil, usesBodyweight: Bool? = nil) {
+                loadAccountingMode: String? = nil, usesBodyweight: Bool? = nil,
+                kind: String? = nil) {
         self.id = id; self.exerciseName = exerciseName; self.category = category
         self.weightKg = weightKg; self.reps = reps; self.order = order
         self.isWarmup = isWarmup; self.rpe = rpe; self.note = note; self.completedAt = completedAt
         self.performedBy = performedBy
         self.barWeightKg = barWeightKg; self.loadMultiplier = loadMultiplier
         self.loadAccountingMode = loadAccountingMode; self.usesBodyweight = usesBodyweight
+        self.kind = kind
     }
 }
 

@@ -656,21 +656,21 @@ final class WatchStrengthFlowModelTests {
 
         m.currentReps = 8
         _ = m.logSet() // Me -> Jo
-        m.finishRest()
+        finishRestIfNeeded(m)
         #expect(m.performerLabel == "Jo")
         #expect(m.currentWorkoutHistoryLines == [])
         #expect(m.currentWorkingSetIndex == 1)
 
         m.currentReps = 10
         _ = m.logSet() // Jo -> Sam
-        m.finishRest()
+        finishRestIfNeeded(m)
         #expect(m.performerLabel == "Sam")
         #expect(m.currentWorkoutHistoryLines == [])
         #expect(m.currentWorkingSetIndex == 1)
 
         m.currentReps = 12
         _ = m.logSet() // Sam -> Me
-        m.finishRest()
+        finishRestIfNeeded(m)
         #expect(m.performerLabel == "Me")
         #expect(m.currentWorkoutHistoryLines.map(\.reps) == [8])
         #expect(m.currentWorkingSetIndex == 2)
@@ -1006,13 +1006,56 @@ final class WatchStrengthFlowModelTests {
     }
 
     /// Logs one set via the normal button and returns the performer index who logged it.
+    /// Hand-offs deliberately skip the rest screen, so callers use
+    /// `finishRestIfNeeded` before the next assertion that expects the Set Card.
     @discardableResult
     private func logNormal(_ m: WatchStrengthFlowModel, _ ex: Exercise) -> Int {
         m.startLogSet(for: ex)
         let who = m.currentPerformerIndex
         #expect(m.logSet() != nil)
-        #expect(m.stage == .rest)
         return who
+    }
+
+    private func finishRestIfNeeded(_ m: WatchStrengthFlowModel) {
+        if m.stage == .rest { m.finishRest() }
+    }
+
+    @Test func partnerHandoffSkipsRestAndOpensTheNextLiftersCard() {
+        let (m, exs) = plannedPartnerModel(counts: [2, 2])
+        #expect(logNormal(m, exs[0]) == 0)
+        // Me -> Partner 1 is a hand-off: no rest screen, no running timer.
+        #expect(m.stage == .keypad(exs[0]))
+        #expect(m.currentPerformerIndex == 1)
+        #expect(m.currentPerformerName == "Partner 1")
+        #expect(m.restExercise == nil)
+        #expect(!m.restTimer.isRunning)
+    }
+
+    @Test func partnerRoundWrapStartsTheFullRest() {
+        let (m, exs) = plannedPartnerModel(counts: [2, 2])
+        #expect(logNormal(m, exs[0]) == 0)
+        #expect(m.stage == .keypad(exs[0]))
+        // Partner 1 -> Me wraps the round, so the full rest starts.
+        #expect(logNormal(m, exs[0]) == 1)
+        #expect(m.stage == .rest)
+        #expect(m.restTimer.isRunning)
+        #expect(m.restTimer.total == 90)
+        #expect(m.currentPerformerIndex == 0)
+    }
+
+    @Test func restPrefillsTheNextLifterAndPreservesACrownEdit() {
+        let (m, exs) = plannedPartnerModel(counts: [2, 2])
+        logNormal(m, exs[0])
+        logNormal(m, exs[0]) // Partner 1 -> Me, full rest
+        #expect(m.stage == .rest)
+        #expect(m.currentPerformerName == "Me")
+        // The rest screen's Crown edits this value; Start set must keep it.
+        m.currentWeight = 72.5
+        m.currentReps = 6
+        m.finishRest()
+        #expect(m.stage == .keypad(exs[0]))
+        #expect(m.currentWeight == 72.5)
+        #expect(Int(m.currentReps) == 6)
     }
 
     @Test func twoLiftersThreeSets_allSixTurnsInOrder_thenCompletes() {
@@ -1023,9 +1066,11 @@ final class WatchStrengthFlowModelTests {
             if case .keypad = m.stage {} else { m.startLogSet(for: ex) }
             order.append(logNormal(m, ex))
             if order.count < 6 {
-                #expect(m.exercisePendingAfterRest?.id == ex.id)
+                if m.stage == .rest {
+                    #expect(m.exercisePendingAfterRest?.id == ex.id)
+                }
                 #expect(m.currentPerformerIndex == order.count % 2)
-                m.finishRest()
+                finishRestIfNeeded(m)
                 #expect(m.stage == .keypad(ex))
             }
         }
@@ -1037,7 +1082,7 @@ final class WatchStrengthFlowModelTests {
 
     @Test func meFinalSetDoesNotLeaveWhilePartnerOutstanding() {
         let (m, exs) = plannedPartnerModel(counts: [3, 3])
-        for _ in 0..<5 { logNormal(m, exs[0]); m.finishRest() }
+        for _ in 0..<5 { logNormal(m, exs[0]); finishRestIfNeeded(m) }
         // Me3 was the fifth turn.
         #expect(m.currentPerformerIndex == 1)
         #expect(m.stage == .keypad(exs[0]))
@@ -1046,7 +1091,7 @@ final class WatchStrengthFlowModelTests {
 
     @Test func completedExerciseRoutesToNextPlannedExercise() {
         let (m, exs) = plannedPartnerModel(counts: [1, 1], exercises: ["Shared Press", "Shared Row"])
-        logNormal(m, exs[0]); m.finishRest()
+        logNormal(m, exs[0]); finishRestIfNeeded(m)
         logNormal(m, exs[0])
         #expect(m.exercisePendingAfterRest?.id == exs[1].id)
         m.finishRest()
@@ -1060,7 +1105,10 @@ final class WatchStrengthFlowModelTests {
         for _ in 0..<5 {
             if case .keypad = m.stage {} else { m.startLogSet(for: exs[0]) }
             order.append(logNormal(m, exs[0]))
-            if order.count < 5 { #expect(m.exercisePendingAfterRest?.id == exs[0].id); m.finishRest() }
+            if order.count < 5 {
+                if m.stage == .rest { #expect(m.exercisePendingAfterRest?.id == exs[0].id) }
+                finishRestIfNeeded(m)
+            }
         }
         #expect(order == [0, 1, 0, 1, 0])
         #expect(m.exercisePendingAfterRest == nil)
@@ -1072,7 +1120,10 @@ final class WatchStrengthFlowModelTests {
         for _ in 0..<6 {
             if case .keypad = m.stage {} else { m.startLogSet(for: exs[0]) }
             order.append(logNormal(m, exs[0]))
-            if order.count < 6 { #expect(m.exercisePendingAfterRest?.id == exs[0].id); m.finishRest() }
+            if order.count < 6 {
+                if m.stage == .rest { #expect(m.exercisePendingAfterRest?.id == exs[0].id) }
+                finishRestIfNeeded(m)
+            }
         }
         #expect(order == [0, 1, 2, 0, 1, 0])
         #expect(m.exercisePendingAfterRest == nil)
@@ -1090,15 +1141,15 @@ final class WatchStrengthFlowModelTests {
         m.addPartner(named: "Pat")
         let ex = simpleExercise(named: "Ad Hoc Curl")
         logNormal(m, ex)
-        #expect(m.exercisePendingAfterRest?.id == ex.id)
+        // Ad-hoc partner work still hands off without a rest screen.
+        #expect(m.stage == .keypad(ex))
         #expect(m.currentPerformerIndex == 1)
-        m.finishRest()
         #expect(!m.hasOutstandingWorkingSet(for: ex, performerIndex: 1))
     }
 
     @Test func setCardNextLifterSkipsCompleted() {
         let (m, exs) = plannedPartnerModel(counts: [2, 1, 2])
-        for _ in 0..<3 { logNormal(m, exs[0]); m.finishRest() }   // Me1, P1, P2(1)
+        for _ in 0..<3 { logNormal(m, exs[0]); finishRestIfNeeded(m) }   // Me1, P1, P2(1)
         // Selected: Me (2nd set, last for Me); Partner 1 is complete, Partner 2 remains.
         #expect(m.currentPerformerIndex == 0)
         let card = m.setCardState
@@ -1109,10 +1160,10 @@ final class WatchStrengthFlowModelTests {
     @Test func manualSelectionDoesNotOrphanPlannedPerformer() {
         let (m, exs) = plannedPartnerModel(counts: [2, 2])
         m.selectPerformer(at: 1)
-        logNormal(m, exs[0]); m.finishRest()      // Partner 1 set 1 → Me
+        logNormal(m, exs[0]); finishRestIfNeeded(m)      // Partner 1 set 1 → Me
         #expect(m.currentPerformerIndex == 0)
-        logNormal(m, exs[0]); m.finishRest()      // Me 1 → Partner 1
-        logNormal(m, exs[0]); m.finishRest()      // Partner 1 set 2 (done) → Me
+        logNormal(m, exs[0]); finishRestIfNeeded(m)      // Me 1 → Partner 1
+        logNormal(m, exs[0]); finishRestIfNeeded(m)      // Partner 1 set 2 (done) → Me
         #expect(m.currentPerformerIndex == 0)
         logNormal(m, exs[0])                      // Me 2
         #expect(m.exercisePendingAfterRest == nil)  // every planned turn is done
@@ -1123,8 +1174,10 @@ final class WatchStrengthFlowModelTests {
         let (m, exs) = plannedPartnerModel(counts: [2, 2])
         m.startLogSet(for: exs[0])
         #expect(m.logLastSet() != nil)
-        #expect(m.exercisePendingAfterRest?.id == exs[0].id)
+        // The hand-off goes straight to Partner 1's card, still inside the workout.
+        #expect(m.stage == .keypad(exs[0]))
         #expect(m.currentPerformerIndex == 1)
+        #expect(!m.allExercisesCompletePrompt)
     }
 
     @Test func deleteSetRemovesLocalSetAndEmitsPayload() {

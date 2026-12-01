@@ -108,7 +108,7 @@ struct StoreSchemaCoverageTests {
                                 "muscleSoreness", "sleepQuality", "stressMood", "updatedAt"],
             "RouteSample": ["elevation", "id", "lat", "lon", "t"],
             "SessionTemplate": ["createdAt", "id", "name", "originDevice", "updatedAt"],
-            "SetEntry": ["barWeightKg", "completedAt", "id", "isWarmup", "loadAccountingMode",
+            "SetEntry": ["barWeightKg", "completedAt", "id", "isWarmup", "kindRaw", "loadAccountingMode",
                           "loadMultiplier", "note", "order", "originDevice", "reps", "rpe", "updatedAt",
                           "usesBodyweight", "weight", "exerciseID", "exerciseKey",
                           "exerciseNameSnapshot", "performerID"],

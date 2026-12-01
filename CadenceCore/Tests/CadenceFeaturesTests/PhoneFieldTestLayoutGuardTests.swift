@@ -257,17 +257,21 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(ExpandedSetDraftModel.increments(for: .pounds).contains(5))
     }
 
-    @Test func pendingSetRowsUseAChevronAndNeverLogDirectly() throws {
+    @Test func pendingSetRowsUseAOneTapCheck() throws {
         let card = try source("Cadence/Cadence/Features/Train/ExerciseCardView.swift")
-        #expect(card.contains("Image(systemName: \"chevron.right\")"))
-        #expect(card.contains("accessibilityAction(named: \"Edit set\")"))
+        #expect(card.contains("quickLogPendingRow"))
+        #expect(card.contains("onQuickLog"))
+        #expect(!card.contains("Image(systemName: \"chevron.right\")"))
         #expect(!card.contains("onLogPending"))
-        #expect(!card.contains("session.set.log"))
-        #expect(!card.contains("plus.circle"))
+
+        let quick = try source("Cadence/Cadence/Features/Train/ExerciseCardView+QuickLog.swift")
+        #expect(quick.contains("checkmark.circle.fill"))
+        #expect(quick.contains("set.quickLog."))
+        #expect(quick.contains("quickLogAction"))
 
         let redesign = try source("Cadence/Cadence/Features/Train/SessionView+RedesignUI.swift")
         #expect(!redesign.contains("onLogPending"))
-        #expect(!redesign.contains("logPendingSet("))
+        #expect(redesign.contains("logPendingSetV2("))
     }
 
     @Test func setEditorRosterAlwaysKeepsTheOwnerForHistory() throws {

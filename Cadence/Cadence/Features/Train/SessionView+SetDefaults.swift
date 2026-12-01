@@ -68,8 +68,30 @@ extension SessionView {
             // loads are not plate increments.
             let exactRepositoryWeight = SessionViewModel.exactHistoricalWeight(
                 targetReps: resolved.reps, history: historySamples)
-            let defaultWeight = SessionViewModel.lastSessionWeight(session: session, exercise: exercise,
-                                                                   performerID: performerID)
+            let lanePlan: [PlannedSetPrescription]
+            if let explicit = session.explicitPlannedSets(forPerformerID: performerID,
+                                                          exerciseName: exercise.name) {
+                lanePlan = explicit
+            } else if performerID == nil {
+                lanePlan = session.plannedPrescriptions(forPerformerID: nil)
+                    .first { $0.exerciseName.caseInsensitiveCompare(exercise.name) == .orderedSame }?
+                    .sets ?? []
+            } else {
+                lanePlan = []
+            }
+            let explicitLane = lanePlan.filter { !$0.isWarmup && $0.kind != .warmup }
+            let lastWorking = loggedSets(for: exercise, performerID: performerID).last?.weight
+            // Ramp rows keep their own target; a flat prescription carries a
+            // deliberate change forward; a warm-up never leaks into this default.
+            let policyWeight = QuickLogPolicy.preferredWeight(for: .init(
+                plannedTargetsKg: explicitLane.isEmpty
+                    ? [] : explicitLane.map(\.targetWeightKg),
+                completedOfKind: explicitLane.isEmpty ? 0 : logged.count,
+                targetReps: resolved.reps,
+                lastWorkingWeightKg: lastWorking,
+                resolvedDefaultKg: exactRepositoryWeight ?? resolved.weightKg,
+                isWarmup: false))
+            let defaultWeight = policyWeight
                 ?? exactRepositoryWeight ?? resolved.weightKg
             let weightBasis: PerformerSetPlanner.WeightBasis = exactRepositoryWeight != nil
                 ? .exactHistory : resolved.weightBasis

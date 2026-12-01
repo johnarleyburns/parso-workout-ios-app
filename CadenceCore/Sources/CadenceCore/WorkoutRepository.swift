@@ -800,6 +800,7 @@ extension WorkoutRepository {
                               note: String? = nil,
                               completedAt: Date = Date(),
                               performedBy: Person? = nil,
+                              kind: SetKind = .working,
                               in context: ModelContext) throws -> SetEntry {
         let nextOrder = (session.sets ?? []).map(\.order).max().map { $0 + 1 } ?? 0
         // Only snapshot load accounting when the exercise has an explicit mode set
@@ -813,7 +814,8 @@ extension WorkoutRepository {
                            performedBy: performedBy,
                            barWeightKg: mode != nil ? bar : 0,
                            loadMultiplier: 1.0,
-                           loadAccountingMode: mode?.rawValue)
+                           loadAccountingMode: mode?.rawValue,
+                           kind: kind)
         context.insert(set)
         session.updatedAt = Date()
         try context.save()
@@ -920,6 +922,7 @@ extension WorkoutRepository {
                                  reps: Int? = nil,
                                  rpe: Double?? = nil,
                                  isWarmup: Bool? = nil,
+                                 kind: SetKind? = nil,
                                  usesBodyweight: Bool? = nil,
                                  note: String?? = nil,
                                  exercise: Exercise? = nil,
@@ -929,6 +932,7 @@ extension WorkoutRepository {
         if let reps { set.reps = reps }
         if let rpe { set.rpe = rpe }
         if let isWarmup { set.isWarmup = isWarmup }
+        if let kind { set.kind = kind }
         if let usesBodyweight { set.usesBodyweight = usesBodyweight }
         if let note { set.note = note }
         if let exercise { set.exercise = exercise }
@@ -1679,7 +1683,9 @@ extension WorkoutRepository {
                           barWeightKg: set.loadAccountingMode != nil ? set.barWeightKg : nil,
                           loadMultiplier: set.loadAccountingMode != nil ? set.loadMultiplier : nil,
                           loadAccountingMode: set.loadAccountingMode,
-                          usesBodyweight: set.usesBodyweight)
+                          usesBodyweight: set.usesBodyweight,
+                          kind: set.kind == .working || set.kind == .warmup
+                              ? nil : set.kind.rawValue)
             }
             return ExportSession(
                 id: session.id, title: session.title, date: session.date,
@@ -1964,7 +1970,8 @@ extension WorkoutRepository {
                                  performedBy: person,
                                  barWeightKg: set.barWeightKg ?? 0,
                                  loadMultiplier: set.loadMultiplier ?? 1.0,
-                                 loadAccountingMode: set.loadAccountingMode)
+                                 loadAccountingMode: set.loadAccountingMode,
+                                 kind: set.kind.flatMap(SetKind.init(rawValue:)) ?? .working)
                 context.insert(s)
                 pendingSamples += 1
             }

@@ -9,8 +9,32 @@ import CadencePhoneFeatures
 
 struct SessionRenderModelTests {
 
-    @Test func collapsedSummaryIncludesPrescriptionDimensionsAndPartners() {
+    @Test func workingSetNumberSkipsWarmupsAndCountsPerformer() {
         let partner = UUID()
+        func set(_ isWarmup: Bool, _ weight: Double) -> SessionRenderModel.SetDisplay {
+            .init(setID: UUID(), weight: weight, reps: 8, rpe: nil,
+                  isWarmup: isWarmup, usesBodyweight: false, isOwnerSet: false,
+                  performedBy: SessionRenderModel.PerformerRef(
+                    personID: partner, isMe: false, name: "Sam"),
+                  isAllTimePR: false)
+        }
+        let warmPending = SessionRenderModel.PendingSetDisplay(
+            performerID: partner, performerName: "Sam", setIndex: 1,
+            targetReps: 10, targetWeightKg: nil, kind: .warmup)
+        let workingPending = SessionRenderModel.PendingSetDisplay(
+            performerID: partner, performerName: "Sam", setIndex: 2,
+            targetReps: 8, targetWeightKg: 60, kind: .working)
+        let context = SessionRenderModel.ExerciseContext(
+            exerciseID: UUID(), name: "Bench Press",
+            sets: [set(false, 60), set(true, 40)],
+            pendingCount: 2, pendingReps: [],
+            performerContexts: [], pendingSets: [warmPending, workingPending],
+            hasPlannedWork: true)
+        #expect(context.workingSetNumber(for: workingPending) == 2,
+                "The completed working set counts; the warm-up does not add a set number")
+    }
+
+    @Test func collapsedSummaryIncludesPrescriptionDimensionsAndPartners() {        let partner = UUID()
         let context = SessionRenderModel.ExerciseContext(
             exerciseID: UUID(), name: "Bench Press", sets: [], pendingCount: 2,
             pendingReps: [8, 6], performerContexts: [
@@ -392,6 +416,53 @@ struct SessionRenderModelTests {
         let partnerPending = state.contexts[0].pendingSets.filter { $0.performerID == partner.id }
         #expect(partnerPending.map(\.targetReps) == [7],
                        "A legacy session (no performer data) must behave exactly as before")
+    }
+
+    @Test func rampPendingRowKeepsItsOwnTargetButFlatCarriesTheChange() throws {
+        let ctx = try makeContext()
+        let session = try WorkoutRepository.createSession(title: "Test", in: ctx)
+        let bench = try WorkoutRepository.findOrCreateExercise(named: "Bench Press", in: ctx)
+        _ = try WorkoutRepository.addSet(to: session, exercise: bench, weightKg: 85, reps: 5, in: ctx)
+        session.plannedPrescriptions = [PlannedExercisePrescription(
+            exerciseName: "Bench Press",
+            sets: [PlannedSetPrescription(targetReps: 5, targetWeightKg: 80),
+                   PlannedSetPrescription(targetReps: 5, targetWeightKg: 90),
+                   PlannedSetPrescription(targetReps: 5, targetWeightKg: 100)])]
+
+        let ramp = SessionRenderModel.build(session: session, prRule: .topWeight,
+                                            formula: .epley,
+                                            allPeople: try WorkoutRepository.allPeople(ctx))
+        let rampPending = ramp.contexts[0].pendingSets
+            .sorted { $0.setIndex < $1.setIndex }
+        #expect(rampPending.first?.targetWeightKg == 90,
+                       "Set 2 keeps its ramp target instead of copying set 1's 85 kg")
+
+        session.plannedPrescriptions = [PlannedExercisePrescription(
+            exerciseName: "Bench Press",
+            sets: [PlannedSetPrescription(targetReps: 5, targetWeightKg: 80),
+                   PlannedSetPrescription(targetReps: 5, targetWeightKg: 80)])]
+        let flat = SessionRenderModel.build(session: session, prRule: .topWeight,
+                                            formula: .epley,
+                                            allPeople: try WorkoutRepository.allPeople(ctx))
+        #expect(flat.contexts[0].pendingSets.first?.targetWeightKg == 85,
+                       "A deliberate change on a flat plan carries forward")
+    }
+
+    @Test func warmupPendingRowNeverInheritsAWorkingLoad() throws {
+        let ctx = try makeContext()
+        let session = try WorkoutRepository.createSession(title: "Test", in: ctx)
+        let bench = try WorkoutRepository.findOrCreateExercise(named: "Bench Press", in: ctx)
+        session.plannedPrescriptions = [PlannedExercisePrescription(
+            exerciseName: "Bench Press",
+            sets: [PlannedSetPrescription(targetReps: 10, isWarmup: true),
+                   PlannedSetPrescription(targetReps: 5, targetWeightKg: 80)])]
+
+        let state = SessionRenderModel.build(session: session, prRule: .topWeight,
+                                             formula: .epley,
+                                             allPeople: try WorkoutRepository.allPeople(ctx))
+        let warmup = state.contexts[0].pendingSets.first { $0.kind == .warmup }
+        #expect(warmup?.targetWeightKg == nil,
+                       "A warm-up with no load must stay blank, not borrow 80 kg")
     }
 
     /// Field test 2026-08-19 #1 reverses the 2026-08-18 policy: an entered plan

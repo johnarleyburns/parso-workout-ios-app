@@ -90,6 +90,7 @@ private struct NativeSetEntry: Codable, Equatable, Sendable {
     var reps: Int
     var order: Int
     var isWarmup: Bool
+    var kindRaw: String?
     var usesBodyweight: Bool
     var rpe: Double?
     var note: String?
@@ -437,6 +438,7 @@ public enum NativeDatabaseExport {
             try append("SetEntry", id: row.id, updatedAt: row.updatedAt,
                         NativeSetEntry(id: row.id, weight: row.weight, reps: row.reps,
                                        order: row.order, isWarmup: row.isWarmup,
+                                       kindRaw: row.kindRaw,
                                        usesBodyweight: row.usesBodyweight, rpe: row.rpe,
                                        note: row.note, completedAt: row.completedAt,
                                        updatedAt: row.updatedAt, originDevice: row.originDevice,
@@ -815,7 +817,8 @@ public enum NativeDatabaseExport {
                 context.insert(set); setsByID[value.id] = set; changed += 1
             }
             set.weight = value.weight; set.reps = value.reps; set.order = value.order
-            set.isWarmup = value.isWarmup; set.usesBodyweight = value.usesBodyweight
+            set.isWarmup = value.isWarmup; set.kindRaw = value.kindRaw
+            set.usesBodyweight = value.usesBodyweight
             set.rpe = value.rpe; set.note = value.note; set.completedAt = value.completedAt
             set.updatedAt = value.updatedAt; set.originDevice = value.originDevice
             set.barWeightKg = value.barWeightKg; set.loadMultiplier = value.loadMultiplier

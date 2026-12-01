@@ -1,3 +1,4 @@
+#if canImport(SwiftData)
 import Testing
 import Foundation
 import CadenceCore
@@ -99,3 +100,4 @@ struct EquipmentRestrictionsTests {
             for: "Pullups", locale: Locale(identifier: "ja")).isEmpty)
     }
 }
+#endif

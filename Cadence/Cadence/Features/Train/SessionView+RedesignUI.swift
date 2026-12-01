@@ -167,6 +167,18 @@ extension SessionView {
                 guard let ex = exerciseForID(ctx.exerciseID) else { return }
                 openInlineEditor(for: ex, repsOverride: pending.targetReps, performerID: pending.performerID)
             },
+            onQuickLog: { pending in
+                expandedExerciseID = ctx.exerciseID
+                guard let ex = exerciseForID(ctx.exerciseID) else { return }
+                logPendingSetV2(pending, for: ex)
+            },
+            quickLogAction: { pending in
+                exerciseForID(ctx.exerciseID).map { quickLogAction(pending, exercise: $0) } ?? .editFirst
+            },
+            onSetKind: { set, kind in
+                updateSetKind(set, kind: kind)
+            },
+            ghost: ghostPending(for: ctx),
             onRepeat: {
                 guard let ex = exerciseForID(ctx.exerciseID) else { return }
                 let sets = session.orderedSets.filter { $0.exercise?.id == ex.id }

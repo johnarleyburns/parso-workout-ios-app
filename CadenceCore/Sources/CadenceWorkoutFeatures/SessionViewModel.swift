@@ -90,12 +90,40 @@ public enum SessionViewModel {
         session.prescribedLoadKg > 0 && session.plannedExerciseNames.contains(name)
     }
 
-    /// The most recent weight logged for `exercise` by `performerID` in THIS session.
+    /// The most recent WORKING weight logged for `exercise` by `performerID` in THIS
+    /// session. Warm-up rows must never prefill a working set (strength-flow v2 F6).
     public static func lastSessionWeight(session: WorkoutSession, exercise: Exercise,
                                          performerID: UUID?) -> Double? {
         session.orderedSets.reversed().first {
-            $0.exercise?.id == exercise.id && setPerformedBy($0, performerID: performerID)
+            !$0.isWarmup
+                && $0.exercise?.id == exercise.id
+                && setPerformedBy($0, performerID: performerID)
         }?.weight
+    }
+
+    /// Exercise names from recent workouts, newest first, de-duplicated and capped.
+    /// Powers the unplanned-workout "Recent" chips under the exercise list.
+    public static func recentExerciseNames(recentSessions: [WorkoutSession],
+                                           excluding session: WorkoutSession,
+                                           excludingNames: Set<String> = [],
+                                           limit: Int = 3) -> [String] {
+        guard limit > 0 else { return [] }
+        var blocked = Set(excludingNames.map { $0.lowercased() })
+        for name in session.exercisesInOrder.map(\.name) + session.plannedExerciseNames {
+            blocked.insert(name.lowercased())
+        }
+        var seen = blocked
+        var result: [String] = []
+        for past in recentSessions.sorted(by: { $0.date > $1.date })
+        where past.id != session.id && past.deletedAt == nil {
+            for exercise in past.exercisesInOrder {
+                let key = exercise.name.lowercased()
+                guard seen.insert(key).inserted else { continue }
+                result.append(exercise.name)
+                if result.count == limit { return result }
+            }
+        }
+        return result
     }
 
     /// Returns the most recently recorded load for the requested rep count.

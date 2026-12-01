@@ -1,3 +1,4 @@
+#if canImport(SwiftData)
 import Foundation
 import Testing
 @testable import CadenceCore
@@ -35,3 +36,4 @@ struct EmptyDuplicateCleanupTests {
                                                         session(5, sets: false)]).isEmpty)
     }
 }
+#endif

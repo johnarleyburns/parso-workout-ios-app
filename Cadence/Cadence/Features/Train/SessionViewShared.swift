@@ -78,6 +78,13 @@ struct RosterEntry: Equatable, Identifiable {
     var isMe: Bool
 }
 
+/// A just-logged set that can be removed from the five-second undo toast.
+struct QuickLogUndo: Identifiable, Equatable {
+    let id = UUID()
+    let setID: UUID
+    let label: String
+}
+
 enum SetEditorRoute: Identifiable, Equatable {
     case add(exerciseID: UUID)
     case edit(exerciseID: UUID, setID: UUID)
@@ -90,10 +97,18 @@ enum SetEditorRoute: Identifiable, Equatable {
 
 enum SetCol {
     static let num: CGFloat = 20
+    static let who: CGFloat = 44
     static let reps: CGFloat = 56
     static let rpe: CGFloat = 42
-    static let check: CGFloat = 34
+    static let check: CGFloat = 44
     static let gap: CGFloat = 5
+    /// Shared geometry (keeps new views from adding literal frame widths to the
+    /// accessibility ratchet).
+    static let setNumber: CGFloat = 14
+    static let disclosure: CGFloat = 14
+    static let tap: CGFloat = 44
+    static let chip: CGFloat = 24
+    static let badge: CGFloat = 22
 }
 
 

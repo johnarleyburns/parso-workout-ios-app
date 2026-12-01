@@ -6,9 +6,11 @@ import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 extension SessionView {
+    @discardableResult
     func addSet(to exercise: Exercise, weightKg requestedWeightKg: Double, reps: Int,
                 rpe: Double?, isWarmup: Bool, usesBodyweight requestedUsesBodyweight: Bool = false,
-                note: String?, performedBy: Person? = nil) {
+                note: String?, performedBy: Person? = nil,
+                kind: SetKind = .working) -> SetEntry? {
         let normalized = SessionViewModel.normalizedSetEntry(
             exercise: exercise,
             requestedWeightKg: requestedWeightKg,
@@ -34,10 +36,12 @@ extension SessionView {
             previous: priorOwnerSamples + earlierOwnerSamples,
             rule: settings.prRule, formula: settings.formula)
         let when = session.isLogged ? session.date : Date()
-        if (try? WorkoutRepository.addSet(to: session, exercise: exercise, weightKg: weightKg,
-                                          reps: reps, rpe: rpe, isWarmup: isWarmup,
-                                          usesBodyweight: usesBodyweight, note: note,
-                                          completedAt: when, performedBy: person, in: context)) != nil {
+        let savedSet = try? WorkoutRepository.addSet(to: session, exercise: exercise, weightKg: weightKg,
+                                                     reps: reps, rpe: rpe, isWarmup: isWarmup,
+                                                     usesBodyweight: usesBodyweight, note: note,
+                                                     completedAt: when, performedBy: person,
+                                                     kind: kind, in: context)
+        if let savedSet {
             postVolumeChange(date: when, delta: isWarmup || person != nil ? [:] : exercise.volumeCredits)
             refreshLiveVolume()
         }
@@ -82,27 +86,53 @@ extension SessionView {
             UIAccessibility.post(notification: .announcement,
                                  argument: String(localized: "Set logged, \(exercise.name), \(Format.weight(weightKg, unit: settings.unit)) for \(reps)\(performerText)"))
         }
-        if settings.autoStartRest && !isWarmup && !isManualLog && active.strengthSession?.id == session.id {
+        let performerIDForRest = person?.id // nil remains the owner identity
+        let completedForRest = session.orderedSets.filter {
+            $0.exercise?.id == exercise.id &&
+            !$0.isWarmup &&
+            setPerformedBy($0, performerID: performerIDForRest)
+        }.count
+        let plannedForRest = workingPlanCount(exercise, performerID: performerIDForRest)
+        let isFinalSet = plannedForRest > 0 && completedForRest >= plannedForRest
+        if isFinalSet, let partner = nextSupersetExercise(after: exercise,
+                                                         performerID: performerIDForRest) {
+            // Superset hand-off: scroll to the partner movement after the last
+            // set, unless the next turn is another lifter on this same exercise.
+            let handoff = restSecondsAfterLoggedSet(base: 1,
+                                                    exercise: exercise,
+                                                    performerID: performerIDForRest) == 0
+            if !handoff {
+                expandedExerciseID = partner.id
+                pendingScrollExerciseID = partner.id
+            }
+        }
+        if settings.autoStartRest && !isWarmup && kind != .drop && !isManualLog
+            && active.strengthSession?.id == session.id {
             // Rest policy resolves through the single pure resolver so the
             // set-rest vs exercise-transition distinction reaches the timer.
             // A plan's set ordinal is local to its performer; counting the
             // group would make the third combined set look like Me's final set.
-            let performerID = person?.id // nil remains the owner identity
-            let completed = session.orderedSets.filter {
-                $0.exercise?.id == exercise.id &&
-                !$0.isWarmup &&
-                setPerformedBy($0, performerID: performerID)
-            }.count
+            let performerID = performerIDForRest
             if let seconds = TransitionRestResolver.restAfterSet(
                 prescriptions: session.plannedPrescriptions(forPerformerID: performerID),
                 exerciseName: exercise.name,
-                completedSetCount: completed,
+                completedSetCount: completedForRest,
                 isWarmup: isWarmup,
                 fallbackSeconds: settings.restSeconds) {
-                rest.start(seconds: seconds)
-                syncRestAlarm(to: rest.endsAt)
+                // A hand-off to another lifter is not rest for anyone; the
+                // round wrap (or a solo session) gets the full rest.
+                let adjusted = restSecondsAfterLoggedSet(base: seconds, exercise: exercise,
+                                                         performerID: performerID)
+                if adjusted > 0 {
+                    rest.start(seconds: adjusted)
+                    syncRestAlarm(to: rest.endsAt)
+                } else {
+                    rest.skip()
+                    syncRestAlarm(to: nil)
+                }
             }
         }
+        return savedSet
     }
 
     func syncRestAlarm(to endsAt: Date?) {

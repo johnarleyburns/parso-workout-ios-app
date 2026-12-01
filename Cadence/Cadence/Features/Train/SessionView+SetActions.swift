@@ -41,7 +41,7 @@ extension SessionView {
                                                      usesBodyweight: usesBodyweight, note: note,
                                                      completedAt: when, performedBy: person,
                                                      kind: kind, in: context)
-        if let savedSet {
+        if savedSet != nil {
             postVolumeChange(date: when, delta: isWarmup || person != nil ? [:] : exercise.volumeCredits)
             refreshLiveVolume()
         }

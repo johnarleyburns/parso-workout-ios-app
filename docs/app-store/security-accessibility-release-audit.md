@@ -36,10 +36,12 @@ Audit date: 2026-11-30 (DB++ 1.20 / Restrict Equipment / Coach says update)
   use 44pt targets, back navigation, and descriptive exercise info buttons.
 - **Content:** Coach says prompts are bounded to on-screen facts, require exact
   exercise/weight/rep/round details, forbid invented PRs or medical advice, and
-  strip any “Coach says” label. The model has an eight-second timeout; failure
-  shows an honest unavailable message, never canned or preloaded coaching copy.
-  The card title matches the app’s section headers and tapping opens the full
-  message.
+  strip any “Coach says” label. The live strength card computes its insight in
+  Swift and always shows that deterministic line; the model may only reword it,
+  and a reword that invents a number is rejected. The model has a twelve-second
+  timeout; the non-live surfaces show an honest unavailable message, never
+  canned or preloaded coaching copy. The card title matches the app’s section
+  headers and tapping opens the full message.
 - **Manual gate:** verify Coach says on an Apple Intelligence-capable device and
   confirm the off state never calculates; verify the badge toggle, equipment
   info sheets, and counts on the TestFlight build.

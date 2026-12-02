@@ -14,8 +14,8 @@ extension SessionView {
                 editableMetadataRow
             }
             if hasPartners { partnerRosterStrip }
-            if !isManualLog {
-                CoachSaysView(context: liveStrengthCoachSaysContext)
+            if !isManualLog, isActiveSession {
+                LiveCoachLine(input: liveStrengthCoachSaysInput)
             }
             if let plan { planBanner(plan) }
             if isEmptySession {
@@ -241,6 +241,7 @@ extension SessionView {
         .fullScreenCover(isPresented: $coolingDown, content: cooldownOverlay)
         .task { _ = try? WorkoutRepository.me(in: context) }
         .onAppear(perform: startWatchIfNeeded)
+        .onAppear { if isActiveSession { CoachSaysGenerator.prewarm() } }
         .onAppear { timers.startRestIfNeeded(now: Date()) }
         .onChange(of: rest.isRunning) { _, running in
             // The visible rest minibar and the top-level Work/Rest interval are

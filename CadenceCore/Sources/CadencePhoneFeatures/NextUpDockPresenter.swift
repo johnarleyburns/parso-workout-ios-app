@@ -29,7 +29,11 @@ public enum NextUpDockPresenter {
                             action: QuickLogPolicy.Action) -> Presentation {
         let isPartner = performerName != nil
         let title: String
-        if let performerName {
+        if performerName == "Me" {
+            // The owner's turn in a partner workout: name it, but use natural
+            // second-person copy instead of "Me is up".
+            title = "You're up"
+        } else if let performerName {
             title = "\(performerName) is up"
         } else {
             title = "\(exerciseName) · set \(setNumber)"

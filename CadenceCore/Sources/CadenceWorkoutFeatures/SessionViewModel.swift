@@ -101,8 +101,11 @@ public enum SessionViewModel {
         }?.weight
     }
 
-    /// Exercise names from recent workouts, newest first, de-duplicated and capped.
+    /// Exercise names from recent workouts, sorted alphabetically and capped.
     /// Powers the unplanned-workout "Recent" chips under the exercise list.
+    /// Callers pass a bounded window (the phone uses the past 14 days) so the
+    /// chips reflect what the user actually trains lately instead of a fixed
+    /// number of sessions.
     public static func recentExerciseNames(recentSessions: [WorkoutSession],
                                            excluding session: WorkoutSession,
                                            excludingNames: Set<String> = [],
@@ -114,16 +117,17 @@ public enum SessionViewModel {
         }
         var seen = blocked
         var result: [String] = []
-        for past in recentSessions.sorted(by: { $0.date > $1.date })
-        where past.id != session.id && past.deletedAt == nil {
+        for past in recentSessions where past.id != session.id && past.deletedAt == nil {
             for exercise in past.exercisesInOrder {
                 let key = exercise.name.lowercased()
                 guard seen.insert(key).inserted else { continue }
                 result.append(exercise.name)
-                if result.count == limit { return result }
             }
         }
         return result
+            .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+            .prefix(limit)
+            .map { $0 }
     }
 
     /// Returns the most recently recorded load for the requested rep count.

@@ -18,6 +18,11 @@ final class WatchIntervalCuePlayer {
         bells.play(.phase, owner: owner, enabled: soundsEnabled)
     }
 
+    /// Three phase bells for HIIT work-start / work-end boundaries.
+    func triple(soundsEnabled: Bool) {
+        bells.triple(.phase, owner: owner, enabled: soundsEnabled)
+    }
+
     func warning(soundsEnabled: Bool, isBoxing: Bool) {
         bells.play(.warning, owner: owner, enabled: soundsEnabled && isBoxing)
     }

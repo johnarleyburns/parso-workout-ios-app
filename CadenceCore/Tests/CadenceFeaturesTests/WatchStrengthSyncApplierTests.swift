@@ -366,6 +366,27 @@ final class WatchStrengthSyncApplierTests {
         #expect(session.plannedExerciseNames.isEmpty)
     }
 
+    @Test func deleteHistorySoftDeletesStrengthAndCardio() throws {
+        let session = try WorkoutRepository.createSession(title: "Strength", in: context)
+        let cardio = CardioWorkout(type: .run, start: Date())
+        context.insert(cardio)
+        try context.save()
+
+        let strengthAction = try WatchStrengthSyncApplier.apply(userInfo: [
+            "action": "delete_history",
+            "session_id": session.id.uuidString,
+        ], in: context)
+        #expect(strengthAction == .deleteHistory)
+        #expect(session.deletedAt != nil)
+
+        let cardioAction = try WatchStrengthSyncApplier.apply(userInfo: [
+            "action": "delete_history",
+            "cardio_id": cardio.id.uuidString,
+        ], in: context)
+        #expect(cardioAction == .deleteHistory)
+        #expect(cardio.deletedAt != nil)
+    }
+
     private func fetchSessions() throws -> [WorkoutSession] {
         try context.fetch(FetchDescriptor<WorkoutSession>())
     }

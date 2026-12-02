@@ -54,7 +54,7 @@ struct WorkoutFlowLayoutGuardTests {
         #expect(session.contains("navigationTitle(\"Volume Summary\")"))
         #expect(!session.contains("suggestExerciseButton"))
         let actions = try source("Cadence/Cadence/Features/Train/SessionView+Actions.swift")
-        #expect(actions.contains("session.addExercise"))
+        #expect(actions.contains("session.coachExercise"))
         #expect(actions.contains("suggestExercise()"))
         #expect(actions.contains("session.volumeSummary"))
         #expect(actions.contains("volumeSummaryPresented = true"))

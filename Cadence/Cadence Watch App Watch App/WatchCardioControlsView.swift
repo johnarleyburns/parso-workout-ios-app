@@ -27,8 +27,10 @@ struct WatchCardioControlsView: View {
     var body: some View {
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
             controlButton(isPaused ? "Resume" : "Pause", isPaused ? "play.fill" : "pause.fill",
+                          tint: .yellow,
                           identifier: "watchCardio.pause", action: onPause)
-            controlButton("End", "xmark", isDestructive: true, identifier: "watchCardio.end", action: onEnd)
+            controlButton("End", "stop.fill", isDestructive: true,
+                          identifier: "watchCardio.end", action: onEnd)
             controlButton("Water Lock", "drop.fill", identifier: "watchCardio.lock", action: onLock)
             if automaticallyTracksLaps {
                 Label("Auto laps", systemImage: "figure.pool.swim")
@@ -44,6 +46,7 @@ struct WatchCardioControlsView: View {
     }
 
     private func controlButton(_ label: LocalizedStringKey, _ icon: String, isDestructive: Bool = false,
+                               tint: Color = .primary,
                                identifier: String, action: @escaping () -> Void) -> some View {
         Button {
             WatchHaptics.tap()
@@ -53,7 +56,7 @@ struct WatchCardioControlsView: View {
                 Image(systemName: icon).font(.title3)
                 Text(label).font(.caption2.weight(.semibold))
             }
-            .foregroundStyle(isDestructive ? Color.red : Color.primary)
+            .foregroundStyle(isDestructive ? Color.red : tint)
             .frame(maxWidth: .infinity, minHeight: 62)
             .background(RoundedRectangle(cornerRadius: 14).fill(isDestructive ? Color.red.opacity(0.18) : WatchTone.surface))
         }

@@ -112,17 +112,6 @@ struct WatchStrengthHomeView: View {
 
                 Button {
                     WatchHaptics.tap()
-                    model.goToAddExercise(mode: .coach)
-                    onSelect()
-                } label: {
-                    Label("Coach's Exercise", systemImage: "wand.and.stars")
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("watchStrength.addExercise")
-
-                Button {
-                    WatchHaptics.tap()
                     model.goToAddExercise(mode: .find)
                     onSelect()
                 } label: {
@@ -131,6 +120,17 @@ struct WatchStrengthHomeView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("watchStrength.findExercise")
+
+                Button {
+                    WatchHaptics.tap()
+                    model.goToAddExercise(mode: .coach)
+                    onSelect()
+                } label: {
+                    Label("Coach's Pick", systemImage: "wand.and.stars")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("watchStrength.addExercise")
             }
             .padding(.horizontal, 4)
         }

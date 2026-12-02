@@ -199,13 +199,13 @@ struct PhoneFieldTestLayoutGuardTests {
         let editor = try source("Cadence/Cadence/Features/Train/InlineSetEditorView.swift")
         let panels = try source("Cadence/Cadence/Features/Train/InlineSetEditorView+Panels.swift")
         let combined = editor + panels
-        #expect(editor.contains(".custom(SetEditorSheetDetent.self)"))
+        #expect(combined.contains(".custom(SetEditorSheetDetent.self)"))
         let shared = try source("Cadence/Cadence/Features/Train/SessionViewShared.swift")
         #expect(shared.contains("SetEditorSheetMetrics.preferredHeight"))
         #expect(!shared.contains("context.maxDetentValue - 72"))
         #expect(combined.contains("historyLastTimeText"))
-        #expect(editor.contains("Who did this set?"))
-        #expect(editor.contains("setEditor.performer.top"))
+        #expect(combined.contains("Who did this set?"))
+        #expect(combined.contains("setEditor.performer.top"))
         #expect(!editor.contains("How hard did the set feel?"))
         #expect(!editor.contains("setEditor.weightSource"))
         #expect(!editor.contains("CitationLink("))
@@ -241,7 +241,8 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(editor.contains("proxy.scrollTo(increment, anchor: .center)"))
         #expect(editor.contains("config.unit == .pounds ? 5 : 2.5"))
         #expect(!editor.contains("scaledSystemFont(52"))
-        #expect(editor.contains("scaledSystemFont(40"))
+        #expect(editor.contains("scaledSystemFont(32"))
+        #expect(editor.components(separatedBy: "scaledSystemFont(32").count - 1 >= 2)
         #expect(editor.contains("setEditor.weight.increment"))
 
         // Reps uses the same step-button component as Weight.
@@ -268,6 +269,10 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(quick.contains("checkmark.circle.fill"))
         #expect(quick.contains("set.quickLog."))
         #expect(quick.contains("quickLogAction"))
+        #expect(quick.contains("targetWeightValueText"))
+        #expect(quick.contains("Text(\"\\(pending.targetReps)\")"))
+
+        #expect(card.contains("ghostPulse"))
 
         let redesign = try source("Cadence/Cadence/Features/Train/SessionView+RedesignUI.swift")
         #expect(!redesign.contains("onLogPending"))

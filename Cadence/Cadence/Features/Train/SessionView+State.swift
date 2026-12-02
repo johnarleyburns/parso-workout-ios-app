@@ -59,14 +59,9 @@ extension SessionView {
         pendingPerformerWasProvided = performerID != nil || repsOverride != nil
         timers.beginWork(now: Date())
         setEditorRoute = editingSetID.map { .edit(exerciseID: exercise.id, setID: $0) } ?? .add(exerciseID: exercise.id)
-        if !dumbbellInfoShown, case .dumbbell = exercise.equipmentValue {
-            dumbbellInfoShown = true
-            showDumbbellInfo = true
-        }
-        if !kettlebellInfoShown, case .kettlebell = exercise.equipmentValue {
-            kettlebellInfoShown = true
-            showKettlebellInfo = true
-        }
+        // Do not present the one-time dumbbell/kettlebell tip at the same time
+        // as the set editor: two competing sheets caused the first "+" to sit on
+        // a black screen for seconds.
         recordActivity(meaningful: false) // opening an editor is navigation, not a logged change
     }
     func inlineEditorConfig() -> InlineEditorConfig? {

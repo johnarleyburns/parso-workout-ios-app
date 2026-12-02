@@ -53,9 +53,13 @@ struct WatchIntervalSetupView: View {
 
     private func hiitSetup(compact: Bool) -> some View {
         VStack(spacing: 4) {
-            Text("Protocol")
+            Text(model.hiitProtocol.subtitle)
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("intervalSetup.hiitSubtitle")
             Picker("", selection: $model.hiitProtocol) {
                 ForEach(CadenceWorkoutFeatures.HIITProtocol.allCases, id: \.self) { proto in
                     Text(proto.displayName).tag(proto)

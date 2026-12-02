@@ -9,9 +9,10 @@ import CadenceWorkoutFeatures
 struct WatchStrengthControlsPage: View {
     let model: WatchStrengthFlowModel
     let onFinish: () -> Void
+    let onEndNow: () -> Void
     @Environment(WatchWorkoutManager.self) private var watchManager
     @Environment(AppSettings.self) private var watchSettings
-    @State private var confirmFinish = false
+    @State private var showingEndConfirmation = false
     @State private var showingPartners = false
     /// The HR coverage summary is intentionally refreshed every 5 seconds, not
     /// on every wrist sample; recomputing it per sample made the whole pager
@@ -24,13 +25,6 @@ struct WatchStrengthControlsPage: View {
             let side = min(proxy.size.width * 0.82, proxy.size.height * 0.48)
             let lineWidth = max(7, side * 0.10)
             VStack(spacing: 4) {
-                if watchManager.isPaused, let copy = watchManager.strengthPause.statusCopy {
-                    Text(copy)
-                        .font(.caption2)
-                        .multilineTextAlignment(.center)
-                        .padding(.top, CGFloat(WatchStrengthControlsPresentation.pauseReasonTopPadding))
-                        .accessibilityIdentifier("watchStrength.pauseReason")
-                }
                 ZStack {
                     ring(progress: summary.setsProgress, tint: WatchTone.accent,
                          diameter: side, lineWidth: lineWidth)
@@ -54,63 +48,127 @@ struct WatchStrengthControlsPage: View {
                 try? await Task.sleep(for: .seconds(5))
             }
         }
-        .navigationTitle(LocalizedStringKey(WatchStrengthControlsPresentation.title))
+        .navigationTitle(LocalizedStringKey(watchManager.isPaused ? "" : WatchStrengthControlsPresentation.title))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .bottomBar) {
-                HStack(spacing: 8) {
-                    Button {
-                        WatchHaptics.tap()
-                        watchManager.recordStrengthMeaningfulActivity(watchManager.isPaused ? .userResume : .userPause)
-                        watchManager.userToggleStrengthPause(origin: .userControl)
-                    } label: {
-                        Image(systemName: watchManager.isPaused ? "play.fill" : "pause.fill")
-                            .frame(minWidth: 44, minHeight: 44)
+            if !watchManager.isPaused && !showingEndConfirmation {
+                ToolbarItem(placement: .bottomBar) {
+                    HStack(spacing: 8) {
+                        Button {
+                            WatchHaptics.tap()
+                            watchManager.recordStrengthMeaningfulActivity(.userPause)
+                            watchManager.userToggleStrengthPause(origin: .userControl)
+                        } label: {
+                            Image(systemName: "pause.fill")
+                                .foregroundStyle(.yellow)
+                                .frame(minWidth: 44, minHeight: 44)
+                        }
+                        .accessibilityLabel(Text("Pause"))
+                        .accessibilityIdentifier("watchStrength.pause")
+
+                        Spacer(minLength: 0)
+
+                        Button {
+                            showingEndConfirmation = true
+                        } label: {
+                            Image(systemName: WatchPhasePresentation.endSystemImage)
+                                .font(.headline.weight(.bold))
+                                .foregroundStyle(.red)
+                                .frame(minWidth: 44, minHeight: 44)
+                        }
+                        .accessibilityLabel(Text("Finish"))
+                        .accessibilityIdentifier("watchStrength.finish")
+
+                        Spacer(minLength: 0)
+
+                        Button {
+                            showingPartners = true
+                        } label: {
+                            Image(systemName: "person.2.fill")
+                                .frame(minWidth: 44, minHeight: 44)
+                        }
+                        .accessibilityLabel(Text("Partners"))
+                        .accessibilityIdentifier("watchStrength.partners")
                     }
-                    .accessibilityLabel(watchManager.isPaused ? Text("Resume") : Text("Pause"))
-                    .accessibilityIdentifier("watchStrength.pause")
-
-                    Spacer(minLength: 0)
-
-                    Button {
-                        confirmFinish = true
-                    } label: {
-                        Image(systemName: WatchPhasePresentation.endSystemImage)
-                            .font(.headline.weight(.bold))
-                            .frame(minWidth: 44, minHeight: 44)
-                    }
-                    .accessibilityLabel(Text("Finish"))
-                    .accessibilityIdentifier("watchStrength.finish")
-
-                    Spacer(minLength: 0)
-
-                    Button {
-                        showingPartners = true
-                    } label: {
-                        Image(systemName: "person.2.fill")
-                            .frame(minWidth: 44, minHeight: 44)
-                    }
-                    .accessibilityLabel(Text("Partners"))
-                    .accessibilityIdentifier("watchStrength.partners")
+                    .frame(maxWidth: .infinity)
                 }
-                .frame(maxWidth: .infinity)
             }
         }
-        .confirmationDialog(
-            LocalizedStringKey(WatchStrengthControlsPresentation.finishConfirmationTitle),
-            isPresented: $confirmFinish,
-            titleVisibility: .visible
-        ) {
-            Button(LocalizedStringKey(WatchStrengthControlsPresentation.finishCoolDownTitle)) {
-                onFinish()
+        .overlay {
+            if watchManager.isPaused {
+                pausedOverlay
+            } else if showingEndConfirmation {
+                endConfirmationOverlay
             }
-            .accessibilityIdentifier("watchStrength.finish.coolDown")
-            Button(LocalizedStringKey(WatchStrengthControlsPresentation.finishCancelTitle),
-                   role: .cancel) {}
-                .accessibilityIdentifier("watchStrength.finish.cancel")
         }
         .sheet(isPresented: $showingPartners) {
             NavigationStack { WatchPartnersView(model: model) }
+        }
+    }
+
+    private var pausedOverlay: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+            VStack(spacing: 10) {
+                Text("PAUSED")
+                    .font(.system(.title, design: .rounded).weight(.black))
+                    .foregroundStyle(.yellow)
+                    .accessibilityIdentifier("watchStrength.paused")
+                Button {
+                    WatchHaptics.tap()
+                    watchManager.recordStrengthMeaningfulActivity(.userResume)
+                    watchManager.userToggleStrengthPause(origin: .userControl)
+                } label: {
+                    Image(systemName: "play.fill")
+                        .font(.title3.weight(.bold))
+                        .foregroundStyle(.green)
+                        .frame(minWidth: 48, minHeight: 48)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Resume"))
+                .accessibilityIdentifier("watchStrength.resume")
+            }
+        }
+    }
+
+    private var endConfirmationOverlay: some View {
+        ZStack {
+            Color.black.opacity(0.82).ignoresSafeArea()
+            VStack(spacing: 8) {
+                Text(LocalizedStringKey(WatchStrengthControlsPresentation.finishConfirmationTitle))
+                    .font(.headline)
+                    .multilineTextAlignment(.center)
+                Button {
+                    showingEndConfirmation = false
+                    onFinish()
+                } label: {
+                    Text(LocalizedStringKey(WatchStrengthControlsPresentation.finishCoolDownTitle))
+                        .font(.caption.bold())
+                        .frame(maxWidth: .infinity, minHeight: 34)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.blue)
+                .accessibilityIdentifier("watchStrength.finish.coolDown")
+                Button {
+                    showingEndConfirmation = false
+                    onEndNow()
+                } label: {
+                    Text(LocalizedStringKey(WatchStrengthControlsPresentation.finishEndNowTitle))
+                        .font(.caption.bold())
+                        .frame(maxWidth: .infinity, minHeight: 34)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.red)
+                .accessibilityIdentifier("watchStrength.finish.endNow")
+                Button(LocalizedStringKey(WatchStrengthControlsPresentation.finishCancelTitle)) {
+                    showingEndConfirmation = false
+                }
+                .buttonStyle(.plain)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("watchStrength.finish.cancel")
+            }
+            .padding(8)
         }
     }
 

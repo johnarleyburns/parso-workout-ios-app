@@ -21,7 +21,13 @@ public enum WatchWeekSummaryPresenter {
             setsMinimum: setsTarget / WeeklySetProgress.maximum * WeeklySetProgress.minimum,
             setsTarget: setsTarget,
             cardioMinutes: dashboard.cardioDetail.moderateEquivalentMinutes,
-            updatedAt: updatedAt
+            updatedAt: updatedAt,
+            muscleSets: dashboard.volume.reduce(into: [:]) {
+                $0[$1.group.rawValue] = $1.sets
+            },
+            muscleTargets: dashboard.volume.reduce(into: [:]) {
+                $0[$1.group.rawValue] = $1.isTracked ? 12 : 0
+            }
         )
     }
 }

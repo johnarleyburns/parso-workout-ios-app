@@ -9,12 +9,8 @@ struct WatchRootView: View {
     @Environment(WatchWorkoutManager.self) var watchManager
     @Environment(AppSettings.self) var watchAppSettings
     @Environment(\.modelContext) private var context
-    /// Only unfinished Watch sessions: the launcher needs one resumable row,
-    /// not the whole training log fetched on the main actor at launch and
-    /// again on every store change.
-    // Keep the store predicate intentionally small so SwiftData's macro can
-    // type-check it quickly on watchOS. `isResumable` applies the remaining
-    // deleted/logged checks in memory below.
+    /// Only unfinished Watch sessions; the launcher needs one resumable row.
+    /// Keep the predicate small so SwiftData's macro type-checks quickly.
     @Query(filter: #Predicate<WorkoutSession> { $0.endedAt == nil },
            sort: \WorkoutSession.date, order: .reverse)
     private var resumableSessions: [WorkoutSession]
@@ -60,11 +56,13 @@ struct WatchRootView: View {
             } else if let activeIntervalSession {
                 WatchIntervalView(plan: activeIntervalSession.plan, kind: activeIntervalSession.kind) {
                     self.activeIntervalSession = nil
+                    returnToHome()
                 }
             } else if let activeCardioKind, let activeCardioSpec {
                 WatchCardioSessionView(kind: activeCardioKind, spec: activeCardioSpec) {
                     self.activeCardioKind = nil
                     self.activeCardioSpec = nil
+                    returnToHome()
                 }
             } else {
                 launcher
@@ -136,13 +134,15 @@ struct WatchRootView: View {
                     .tag(0)
                 WatchWeekView(summary: watchManager.weekSummary, overlays: watchManager.weekLocalOverlays, currentWeekKey: WatchWorkoutManager.currentWeekKey())
                     .tag(1)
+                WatchMuscleCoverageView(summary: watchManager.weekSummary)
+                    .tag(2)
                 WatchMyWorkoutsView(plan: watchManager.todayPlan,
                                     pendingCardioCompletions: watchManager.pendingCardioCompletions,
                                     cardioHistoryRevision: watchManager.cardioHistoryRevision,
                                     distanceUnit: watchAppSettings.distanceUnit,
-                                    isActive: launcherPage == 2,
+                                    isActive: launcherPage == 3,
                                     onStartSentCardio: startPlannedCardio)
-                    .tag(2)
+                    .tag(3)
             }
             .tabViewStyle(.page)
             .navigationTitle(WatchHomeChrome.navigationTitle)

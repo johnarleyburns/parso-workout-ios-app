@@ -10,9 +10,13 @@ public enum SetEditorSheetMetrics {
     /// Slightly taller than the first pass so the bodyweight caption row still
     /// fits above the Log button without returning to near-full-height.
     public static let viewportFraction: Double = 0.64
+    /// Extra room for the partner selector label and its Change button.
+    public static let partnerExtraHeight: Double = 96
 
-    public static func preferredHeight(maxDetent: Double) -> Double {
-        guard maxDetent.isFinite, maxDetent > 0 else { return minimumHeight }
-        return min(max(minimumHeight, maxDetent * viewportFraction), maximumHeight)
+    public static func preferredHeight(maxDetent: Double, extra: Double = 0) -> Double {
+        let extra = max(0, extra)
+        guard maxDetent.isFinite, maxDetent > 0 else { return minimumHeight + extra }
+        let base = min(max(minimumHeight, maxDetent * viewportFraction), maximumHeight)
+        return base + extra
     }
 }

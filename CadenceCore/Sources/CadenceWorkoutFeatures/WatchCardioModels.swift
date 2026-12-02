@@ -367,4 +367,35 @@ public enum HIITProtocol: String, CaseIterable, Codable, Sendable, Identifiable 
         case .tenTwentyThirty: return "10-20-30"
         }
     }
+
+    /// The exact plan the Watch starts (and the phone selects) for this preset.
+    public var intervalPlan: IntervalPlan {
+        switch self {
+        case .tabata: return .tabata()
+        case .norwegian4x4: return .norwegian4x4()
+        case .gibala: return .gibala()
+        case .sit: return .sit()
+        case .rehit: return .rehit()
+        case .gillen: return .gillen()
+        case .tenTwentyThirty: return .tenTwentyThirty()
+        }
+    }
+
+    /// Shared picker copy: the protocol shape plus its total duration. The phone
+    /// preset rows and the Watch subtitle above the protocol picker both use this
+    /// exact string, so the two surfaces can never disagree.
+    public var subtitle: String {
+        let structure: String
+        switch self {
+        case .tabata: structure = "8 × 20s / 10s"
+        case .norwegian4x4: structure = "4 × 4 min / 3 min"
+        case .gibala: structure = "8 × 60s / 60s"
+        case .sit: structure = "4 × 30s all-out / 4 min"
+        case .rehit: structure = "2 × 20s sprint / 3 min"
+        case .gillen: structure = "3 × 20s all-out / 2 min"
+        case .tenTwentyThirty: structure = "5 × (30/20/10), 3 sets"
+        }
+        let totalMinutes = max(1, Int((intervalPlan.totalDuration / 60).rounded()))
+        return "\(structure) · ~ \(totalMinutes) min"
+    }
 }

@@ -58,6 +58,12 @@ public final class WatchCueBellController {
 
     /// Three bells at the policy offsets; each acquires only when it actually starts.
     public func restComplete(owner: UUID, enabled: Bool) {
+        triple(.warning, owner: owner, enabled: enabled)
+    }
+
+    /// Three strikes of the same cue. Used for workout start/finish and for HIIT
+    /// work-period boundaries so one soft bell can never be missed mid-effort.
+    public func triple(_ kind: WatchBellKind, owner: UUID, enabled: Bool) {
         guard enabled else { return }
         cancelSequence(owner: owner)
         let sequenceID = makeID()
@@ -65,7 +71,7 @@ public final class WatchCueBellController {
         for offset in offsets {
             tasks.append(scheduler.schedule(after: offset) { [weak self] in
                 guard let self, self.sequences[owner]?.id == sequenceID else { return }
-                self.start(.warning, owner: owner)
+                self.start(kind, owner: owner)
             })
         }
         sequences[owner] = Sequence(id: sequenceID, tasks: tasks)

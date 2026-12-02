@@ -8,11 +8,13 @@ struct WatchCoolDownView: View {
     let model: WatchStrengthFlowModel
     @State private var timerController = WatchCooldownTimerController()
     @Environment(WatchWorkoutManager.self) private var watchManager
+    @Environment(AppSettings.self) private var watchSettings
 
     var body: some View {
         WatchPhaseTimerView(
             title: WatchPhasePresentation.coolDownTitle,
-            tint: .orange,
+            tint: .blue,
+            centerTint: .red,
             remaining: model.cooldownTimerModel.remaining,
             isPaused: model.cooldownTimerModel.isPaused,
             bpm: watchManager.currentBPM,
@@ -41,7 +43,7 @@ struct WatchCoolDownView: View {
     }
 
     private func endCooldown() {
-        WatchHaptics.success()
+        WatchTripleCue.play(soundsEnabled: watchSettings.workoutSounds)
         model.cooldownTimerModel.skip()
         let samples = watchManager.finalizeStrengthHRCapture().samples
         model.skipCooldown()

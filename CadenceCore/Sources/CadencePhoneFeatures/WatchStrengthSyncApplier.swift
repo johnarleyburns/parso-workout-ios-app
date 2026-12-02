@@ -39,6 +39,7 @@ public enum WatchStrengthSyncApplier {
         case discardSession
         case deleteExercise
         case deleteSet
+        case deleteHistory
         case ignored
     }
 
@@ -62,9 +63,38 @@ public enum WatchStrengthSyncApplier {
             return try applyDeleteExercise(userInfo, in: context)
         case "delete_set":
             return try applyDeleteSet(userInfo, in: context)
+        case "delete_history":
+            return try applyDeleteHistory(userInfo, in: context)
         default:
             return .ignored
         }
+    }
+
+    /// Long-press delete from the Watch "My Workouts" history. The Watch sends
+    /// either a strength session id or a cardio record id; the phone soft-deletes
+    /// the same record so a later history sync cannot resurrect it.
+    private static func applyDeleteHistory(_ info: [String: Any],
+                                           in context: ModelContext) throws -> AppliedAction {
+        var changed = false
+        if let sessionID = uuid(info["session_id"]) {
+            let descriptor = FetchDescriptor<WorkoutSession>(
+                predicate: #Predicate { $0.id == sessionID })
+            if let session = try context.fetch(descriptor).first,
+               session.deletedAt == nil {
+                try WorkoutRepository.softDeleteSession(session, in: context)
+                changed = true
+            }
+        }
+        if let cardioID = uuid(info["cardio_id"]) {
+            let descriptor = FetchDescriptor<CardioWorkout>(
+                predicate: #Predicate { $0.id == cardioID })
+            if let cardio = try context.fetch(descriptor).first,
+               cardio.deletedAt == nil {
+                try WorkoutRepository.softDeleteCardio(cardio, in: context)
+                changed = true
+            }
+        }
+        return changed ? .deleteHistory : .ignored
     }
 
     private static func applyLogSet(_ info: [String: Any],

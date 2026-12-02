@@ -9,6 +9,7 @@ import CadenceWorkoutFeatures
 struct WatchPhaseTimerView: View {
     let title: String
     let tint: Color
+    var centerTint: Color = .white
     let remaining: Int
     let isPaused: Bool
     let bpm: Double?
@@ -25,48 +26,76 @@ struct WatchPhaseTimerView: View {
     var body: some View {
         ZStack {
             tint.ignoresSafeArea(.all)
-
-            VStack(spacing: 8) {
-                Text(formatTime(remaining))
-                    .font(.system(size: 52, weight: .heavy, design: .monospaced))
-                    .foregroundStyle(.white)
-                WatchLiveHeartRateBadge(bpm: bpm, zoneCode: zoneCode)
-                Spacer()
+            if isPaused {
+                pausedOverlay
+            } else {
+                VStack(spacing: 8) {
+                    Text(formatTime(remaining))
+                        .font(.system(size: 52, weight: .heavy, design: .monospaced))
+                        .foregroundStyle(.white)
+                    WatchLiveHeartRateBadge(bpm: bpm, zoneCode: zoneCode)
+                    Spacer()
+                }
+                .padding(.top, 2)
             }
-            .padding(.top, 2)
         }
-        .navigationTitle(LocalizedStringKey(title))
+        .navigationTitle(LocalizedStringKey(isPaused ? "" : title))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .bottomBar) {
-                HStack(spacing: 8) {
-                    Button(action: onPause) {
-                        Image(systemName: WatchWarmUpControlPresentation.pauseSystemImage(isPaused: isPaused))
-                            .frame(minWidth: 44, minHeight: 44)
+            if !isPaused {
+                ToolbarItem(placement: .bottomBar) {
+                    HStack(spacing: 8) {
+                        Button(action: onPause) {
+                            Image(systemName: WatchWarmUpControlPresentation.pauseSystemImage(isPaused: isPaused))
+                                .foregroundStyle(.yellow)
+                                .frame(minWidth: 44, minHeight: 44)
+                        }
+                        .accessibilityLabel(isPaused ? Text("Resume") : Text("Pause"))
+                        .accessibilityIdentifier("\(identifierPrefix).pause")
+
+                        Spacer(minLength: 0)
+
+                        Button(action: onCenter) {
+                            Image(systemName: centerSystemImage)
+                                .foregroundStyle(centerTint)
+                                .frame(minWidth: 44, minHeight: 44)
+                        }
+                        .accessibilityLabel(centerAccessibilityLabel)
+                        .accessibilityIdentifier(centerAccessibilityIdentifier)
+
+                        Spacer(minLength: 0)
+
+                        Button(action: onAddOneMinute) {
+                            Text(verbatim: WatchWarmUpControlPresentation.addOneMinuteLabel)
+                                .font(.headline.weight(.bold))
+                                .frame(minWidth: 44, minHeight: 44)
+                        }
+                        .accessibilityLabel(Text("Add one minute"))
+                        .accessibilityIdentifier("\(identifierPrefix).add")
                     }
-                    .accessibilityLabel(isPaused ? Text("Resume") : Text("Pause"))
-                    .accessibilityIdentifier("\(identifierPrefix).pause")
-
-                    Spacer(minLength: 0)
-
-                    Button(action: onCenter) {
-                        Image(systemName: centerSystemImage)
-                            .frame(minWidth: 44, minHeight: 44)
-                    }
-                    .accessibilityLabel(centerAccessibilityLabel)
-                    .accessibilityIdentifier(centerAccessibilityIdentifier)
-
-                    Spacer(minLength: 0)
-
-                    Button(action: onAddOneMinute) {
-                        Text(verbatim: WatchWarmUpControlPresentation.addOneMinuteLabel)
-                            .font(.headline.weight(.bold))
-                            .frame(minWidth: 44, minHeight: 44)
-                    }
-                    .accessibilityLabel(Text("Add one minute"))
-                    .accessibilityIdentifier("\(identifierPrefix).add")
+                    .frame(maxWidth: .infinity)
                 }
-                .frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    private var pausedOverlay: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+            VStack(spacing: 10) {
+                Text("PAUSED")
+                    .font(.system(.title, design: .rounded).weight(.black))
+                    .foregroundStyle(.yellow)
+                    .accessibilityIdentifier("\(identifierPrefix).paused")
+                Button(action: onPause) {
+                    Image(systemName: "play.fill")
+                        .font(.title3.weight(.bold))
+                        .foregroundStyle(.green)
+                        .frame(minWidth: 48, minHeight: 48)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Resume"))
+                .accessibilityIdentifier("\(identifierPrefix).resume")
             }
         }
     }

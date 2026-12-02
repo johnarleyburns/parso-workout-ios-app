@@ -24,6 +24,7 @@ extension SessionView {
                                     tint: .accentColor) {
                     usePreviousPresented = true
                 }
+                .frame(maxWidth: .infinity)
                 .accessibilityIdentifier("session.usePrevious")
 
                 ContentUnavailableView("Empty workout",

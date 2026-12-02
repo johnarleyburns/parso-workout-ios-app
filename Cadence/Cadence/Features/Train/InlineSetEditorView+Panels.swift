@@ -51,6 +51,63 @@ extension InlineSetEditorView {
         .accessibilityIdentifier("setEditor.history")
     }
 
+    /// In a partner session the first thing the user needs is whose set this
+    /// is. The question is its own line; the menu below shows only the selected
+    /// lifter and Change, so the label never has to share the button's width.
+    var performerTopSelector: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Who did this set?")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .accessibilityAddTraits(.isHeader)
+            Menu {
+                Button("Me") { performerID = nil }
+                ForEach(config.roster.filter { !$0.isMe && $0.personID != nil }) { person in
+                    Button(person.name) { performerID = person.personID }
+                }
+                if let onAddPartner {
+                    Divider()
+                    Button("Add Partner…") { onAddPartner() }
+                }
+            } label: {
+                HStack(alignment: .center, spacing: 12) {
+                    Image(systemName: performerID == nil ? "person.fill" : "person.2.fill")
+                        .font(.headline)
+                        .foregroundStyle(.tint)
+                        .frame(width: 32, height: 32)
+                        .background(.tint.opacity(0.12), in: Circle())
+                    Text(selectedPerformerName)
+                        .font(.headline)
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text("Change")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.tint)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 4)
+                .background(.background, in: RoundedRectangle(cornerRadius: 16))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Performer, \(selectedPerformerName)")
+            .accessibilityHint("Changes who this set is for")
+            .accessibilityIdentifier("setEditor.performer.top")
+        }
+    }
+
+    var detents: Set<PresentationDetent> {
+        config.hasPartners
+            ? [.custom(SetEditorPartnerSheetDetent.self)]
+            : [.custom(SetEditorSheetDetent.self)]
+    }
+
+
     var selectedPerformerName: String {
         guard let performerID else { return "Me" }
         return config.roster.first(where: { $0.personID == performerID })?.name ?? String(localized: "Partner")

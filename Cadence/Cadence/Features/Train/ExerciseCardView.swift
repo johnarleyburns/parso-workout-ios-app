@@ -45,6 +45,8 @@ struct ExerciseCardView: View {
     let onActivity: () -> Void
 
     @State private var setToDelete: SessionRenderModel.SetDisplay?
+    @State private var ghostPulse = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.cardHeadingSpacing)) {
@@ -65,6 +67,14 @@ struct ExerciseCardView: View {
                 }
                 if let ghost, context.pendingSets.isEmpty {
                     ghostPendingRow(ghost)
+                        .opacity(ghostPulse ? 0.58 : 1)
+                        .onAppear {
+                            guard !reduceMotion else { return }
+                            ghostPulse = false
+                            withAnimation(.easeInOut(duration: 1.15).repeatForever(autoreverses: true)) {
+                                ghostPulse = true
+                            }
+                        }
                 }
 
                 actionButtons

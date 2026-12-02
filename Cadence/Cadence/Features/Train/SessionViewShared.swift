@@ -120,3 +120,13 @@ struct SetEditorSheetDetent: CustomPresentationDetent {
         CGFloat(SetEditorSheetMetrics.preferredHeight(maxDetent: context.maxDetentValue))
     }
 }
+
+/// Partner sessions add the "Who did this set?" label and Change button above
+/// the number fields; pull the sheet up enough that Reps never hides under Log.
+struct SetEditorPartnerSheetDetent: CustomPresentationDetent {
+    static func height(in context: Context) -> CGFloat? {
+        CGFloat(SetEditorSheetMetrics.preferredHeight(
+            maxDetent: context.maxDetentValue,
+            extra: SetEditorSheetMetrics.partnerExtraHeight))
+    }
+}

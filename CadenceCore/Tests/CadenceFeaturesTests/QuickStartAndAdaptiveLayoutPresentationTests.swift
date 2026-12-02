@@ -43,9 +43,9 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
 
     @Test func findAndCoachsExerciseAreSeparateWorkoutActions() throws {
         let actions = try source("Cadence/Cadence/Features/Train/SessionView+Actions.swift")
-        #expect(actions.contains("session.findExercise"))
-        #expect(actions.contains("magnifyingglass"))
-        #expect(actions.contains("session.addExercise"))
+        #expect(!actions.contains("session.findExercise"))
+        #expect(!actions.contains("magnifyingglass"))
+        #expect(actions.contains("session.coachExercise"))
         #expect(actions.contains("wand.and.stars"))
 
         let picker = try source("Cadence/Cadence/Features/Train/ExercisePickerView.swift")
@@ -91,10 +91,13 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
 
     @Test func setEntryShowsAFullWidthPartnerSelectorFirst() throws {
         let editor = try source("Cadence/Cadence/Features/Train/InlineSetEditorView.swift")
+        let panels = try source("Cadence/Cadence/Features/Train/InlineSetEditorView+Panels.swift")
+        let combined = editor + panels
         #expect(editor.contains("if config.hasPartners"))
         #expect(editor.contains("performerTopSelector"))
-        #expect(editor.contains("setEditor.performer.top"))
-        #expect(editor.contains("minHeight: 64"))
+        #expect(combined.contains("setEditor.performer.top"))
+        #expect(combined.contains("Who did this set?"))
+        #expect(panels.contains("minHeight: 56"))
     }
 
     @Test func allCoachSaysPreviewsReserveFourLinesBeforeTextArrives() throws {
@@ -106,7 +109,7 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
 
     @Test func watchHasFindExerciseAndCoachsExerciseModes() {
         #expect(WatchAddExerciseMode.find.pageTitle == "Find Exercise")
-        #expect(WatchAddExerciseMode.coach.pageTitle == "Coach's Exercise")
+        #expect(WatchAddExerciseMode.coach.pageTitle == "Coach's Pick")
         #expect(WatchAddExerciseMode.find.showsSearch)
         #expect(!WatchAddExerciseMode.coach.showsSearch)
         #expect(WatchAddExerciseMode.coach.showsSuggestAnother)

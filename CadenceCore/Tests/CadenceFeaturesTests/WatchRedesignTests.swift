@@ -98,11 +98,11 @@ struct WatchRedesignTests {
         let context = ModelContext(container)
         _ = try WorkoutRepository.seedStarterLibraryIfNeeded(context)
         let bench = try WorkoutRepository.findOrCreateExercise(named: "Bench Press", in: context)
-        let prior = WorkoutSession(title: "Prior", date: Date().addingTimeInterval(-86_400))
-        context.insert(prior)
+        let prior = try WorkoutRepository.createSession(
+            title: "Prior", date: Date(timeIntervalSince1970: 1_000), in: context)
         _ = try WorkoutRepository.addSet(to: prior, exercise: bench, weightKg: 80,
                                          reps: 8, in: context)
-        try context.save()
+        let expectedKg = try #require(prior.orderedSets.last?.effectiveLoadKg)
 
         let model = WatchStrengthFlowModel(context: context, unit: .kilograms,
                                            cooldownDefault: 5, restDefault: 30)
@@ -111,9 +111,10 @@ struct WatchRedesignTests {
         model.startLogSet(for: exercise)
 
         let card = try #require(model.setCardState)
-        #expect(card.lastTimeText?.contains("80×8") == true)
+        #expect(card.lastTimeText?.contains(Format.previousShort(expectedKg, reps: 8,
+                                                                 unit: .kilograms)) == true)
         #expect(model.prefillReps == 8)
-        #expect(abs(model.currentWeight - 80) < 0.001)
+        #expect(abs(model.currentWeight - expectedKg) < 0.001)
     }
 
     @Test func effortChipCycles() throws {

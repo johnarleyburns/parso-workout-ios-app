@@ -158,10 +158,14 @@ public enum SessionViewModel {
                                            excluding session: WorkoutSession,
                                            excludingNames: Set<String> = [],
                                            limit: Int = 3) -> [String] {
-        recentExerciseNames(recentSessions: recentSessions,
-                            excludingID: session.id,
-                            excludingNames: excludingNames,
-                            limit: limit)
+        var blocked = excludingNames
+        for name in session.exercisesInOrder.map(\.name) + session.plannedExerciseNames {
+            blocked.insert(name)
+        }
+        return recentExerciseNames(recentSessions: recentSessions,
+                                   excludingID: session.id,
+                                   excludingNames: blocked,
+                                   limit: limit)
     }
 
     /// Background-safe variant that avoids passing the live session object

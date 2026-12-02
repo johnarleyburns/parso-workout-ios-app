@@ -56,8 +56,11 @@ struct WorkoutFlowLayoutGuardTests {
         let actions = try source("Cadence/Cadence/Features/Train/SessionView+Actions.swift")
         #expect(actions.contains("session.coachExercise"))
         #expect(actions.contains("suggestExercise()"))
-        #expect(actions.contains("session.volumeSummary"))
+        #expect(actions.contains("workoutMenuPresented = true"))
         #expect(actions.contains("volumeSummaryPresented = true"))
+        let options = try source("Cadence/Cadence/Features/Train/WorkoutOptionsSheet.swift")
+        #expect(options.contains("session.volumeSummary"))
+        #expect(options.contains("Volume Summary"))
     }
 
     @Test func coolDownStartsWithoutASecondConfirmation() throws {

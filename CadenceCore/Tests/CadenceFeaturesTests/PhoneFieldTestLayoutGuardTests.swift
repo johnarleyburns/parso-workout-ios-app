@@ -284,4 +284,13 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(session.contains("guard !entries.contains(where: \\.isMe) else { return entries }"))
         #expect(session.contains("RosterEntry(personID: nil, name: \"Me\", isMe: true)"))
     }
+
+    @Test func recentPillsFillDownAtTheAddExerciseHeight() throws {
+        let nextUp = try source("Cadence/Cadence/Features/Train/SessionView+NextUp.swift")
+        #expect(nextUp.contains("LazyVGrid"))
+        #expect(nextUp.contains("recentExerciseNames.prefix(6)"))
+        #expect(nextUp.contains("lineLimit(2)"))
+        #expect(nextUp.contains("minHeight: 44"))
+        #expect(!nextUp.contains("ScrollView(.horizontal"))
+    }
 }

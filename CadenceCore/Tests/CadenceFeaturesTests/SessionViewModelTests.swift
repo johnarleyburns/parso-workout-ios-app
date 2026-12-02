@@ -168,6 +168,23 @@ struct SessionViewModelTests {
                 == ["Barbell Row", "Face Pull"])
     }
 
+    @Test func plannedLastTimeTextsUseTheRecentWindowOffMain() throws {
+        let ctx = try makeContext()
+        let bench = try WorkoutRepository.findOrCreateExercise(named: "Bench Press", category: .push, in: ctx)
+        let current = WorkoutSession(title: "Today", date: Date()); ctx.insert(current)
+        let prior = WorkoutSession(title: "Prior", date: Date().addingTimeInterval(-86_400))
+        ctx.insert(prior)
+        ctx.insert(SetEntry(weight: 80, reps: 8, order: 0, completedAt: prior.date,
+                            session: prior, exercise: bench))
+        try ctx.save()
+        let text = SessionViewModel.plannedLastTimeTexts(
+            names: ["Bench Press"], recentSessions: [prior],
+            excludingID: current.id, unit: .kilograms)
+        #expect(text["Bench Press"]?.contains("80 kg × 8") == true)
+        #expect(SessionViewModel.recentExerciseNames(
+            recentSessions: [prior], excludingID: current.id, limit: 3) == ["Bench Press"])
+    }
+
     @Test func setKindRoundTripsThroughAddAndUpdate() throws {
         let ctx = try makeContext()
         let bench = try WorkoutRepository.findOrCreateExercise(named: "Bench Press", category: .push, in: ctx)

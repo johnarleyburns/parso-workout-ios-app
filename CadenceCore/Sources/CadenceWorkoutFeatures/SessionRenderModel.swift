@@ -119,7 +119,7 @@ public enum SessionRenderModel {
     }
 
     /// A single set as displayed in a completed set row.
-    public struct SetDisplay: Equatable, Identifiable {
+    public struct SetDisplay: Equatable, Identifiable, Sendable {
         public var id: UUID { setID }
         public var setID: UUID
         public var weight: Double
@@ -148,7 +148,7 @@ public enum SessionRenderModel {
         }
     }
 
-    public struct PerformerRef: Equatable {
+    public struct PerformerRef: Equatable, Sendable {
         public var personID: UUID
         public var isMe: Bool
         public var name: String
@@ -161,7 +161,7 @@ public enum SessionRenderModel {
     }
 
     /// Pre-computed context for one exercise card, scoped to one performer.
-    public struct PerformerContext: Equatable {
+    public struct PerformerContext: Equatable, Sendable {
         public var performerID: UUID?
         public var label: String
         public var isMe: Bool
@@ -197,7 +197,7 @@ public enum SessionRenderModel {
         }
     }
 
-    public struct PendingSetDisplay: Equatable, Identifiable {
+    public struct PendingSetDisplay: Equatable, Identifiable, Sendable {
         public var id: String { "\(performerID?.uuidString ?? "owner")-\(setIndex)" }
         public var performerID: UUID?
         public var performerName: String
@@ -218,7 +218,7 @@ public enum SessionRenderModel {
     }
 
     /// Everything needed to render one exercise card.
-    public struct ExerciseContext: Equatable {
+    public struct ExerciseContext: Equatable, Sendable {
         public var exerciseID: UUID
         public var name: String
         public var sets: [SetDisplay] = []
@@ -281,7 +281,7 @@ public enum SessionRenderModel {
     }
 
     /// The full precomputed render state.
-    public struct State {
+    public struct State: Sendable {
         public var contexts: [ExerciseContext]
         public var prSetIDs: Set<UUID>
 
@@ -362,7 +362,7 @@ public enum SessionRenderModel {
                                  formula: OneRepMaxFormula) -> Signature {
         let sets = session.orderedSets
         let latest = sets.map(\.updatedAt).max()
-        let exerciseIDs = session.exercisesInOrder.map(\.id)
+        let exerciseIDs = WorkoutSession.distinctExercises(inOrder: sets).map(\.id)
         return Signature(
             sessionID: session.id,
             setCount: sets.count,

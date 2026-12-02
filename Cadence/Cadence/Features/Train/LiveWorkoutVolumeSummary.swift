@@ -283,22 +283,26 @@ extension SessionView {
         var credits = LiveWorkoutVolumeCalculator.CreditCache()
         let currentSets = LiveWorkoutVolumeCalculator.sets(from: session, credits: &credits)
         let weekStart = LiveWorkoutVolumeCalculator.weekStart()
-        // Only this week's sessions can contribute to weekly totals, which are
-        // filtered per set below. A day of slack keeps a session started late
-        // the previous evening. This used to walk every set of every workout
-        // ever logged, on the main actor, twice per saved set.
+        // Only this week's sessions can contribute to weekly totals. The
+        // fetch and per-set credit walk run on a background ModelContext; the
+        // old path did them on the main actor before every set save. A day of
+        // slack keeps a session started late the previous evening.
         let windowStart = Calendar.current.date(byAdding: .day, value: -1, to: weekStart) ?? weekStart
-        let weeklySessions = ((try? WorkoutRepository.sessions(since: windowStart, in: context)) ?? [])
-            .filter { $0.countsAsStrengthHistory }
-        let weeklySets = weeklySessions
-            .flatMap { LiveWorkoutVolumeCalculator.sets(from: $0, credits: &credits) }
-        let weekCount = weeklySessions.count
+        let container = context.container
         let creditsByName = plannedCreditsByName()
         let volumePerformers = volumeSummaryPerformers(currentSets: currentSets)
         let plannedByPerformer = Dictionary(uniqueKeysWithValues: volumePerformers.map { performer in
             (performer.id, session.plannedPrescriptions(forPerformerID: performer.personID))
         })
         Task.detached(priority: .userInitiated) {
+            let weeklyContext = ModelContext(container)
+            let weeklySessions = ((try? WorkoutRepository.sessions(since: windowStart,
+                                                                   in: weeklyContext)) ?? [])
+                .filter { $0.countsAsStrengthHistory }
+            var weeklyCredits = LiveWorkoutVolumeCalculator.CreditCache()
+            let weeklySets = weeklySessions.flatMap {
+                LiveWorkoutVolumeCalculator.sets(from: $0, credits: &weeklyCredits)
+            }
             var states: [String: LiveWorkoutVolumeState] = [:]
             for performer in volumePerformers {
                 let current = LiveWorkoutVolumeCalculator.totals(
@@ -313,6 +317,7 @@ extension SessionView {
                                                                planned: planned)
             }
             let next = states[VolumeSummaryPerformer.ownerKey] ?? LiveWorkoutVolumeState()
+            let weekCount = weeklySessions.count
             await MainActor.run { [next, states, volumePerformers, weekCount] in
                 liveVolumeState = next
                 liveVolumePerformerStates = states

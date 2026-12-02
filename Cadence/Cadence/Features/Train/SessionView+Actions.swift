@@ -34,57 +34,56 @@ extension SessionView {
             .accessibilityLabel("Coach's Exercise")
         }
         ToolbarItem(placement: .topBarTrailing) {
-            Menu {
-                Button { volumeSummaryPresented = true } label: {
-                    Label("Volume Summary", systemImage: "chart.bar.xaxis")
-                }
-                .accessibilityIdentifier("session.volumeSummary")
-                .disabled(cache.state.contexts.isEmpty)
-                if let plan {
-                    NavigationLink {
-                        RoutineDetailView(plan: plan, onEditorStart: { _ in })
-                    } label: {
-                        Label("Workout details", systemImage: "info.circle")
-                    }
-                    .accessibilityIdentifier("session.info")
-                }
-                Button {
-                    editedTitle = session.title; renamePresented = true
-                } label: { Label("Edit plan", systemImage: "pencil") }
-                Button { managePartnersPresented = true } label: {
-                    Label("Partners", systemImage: "person.2")
-                }
-                Button { equipmentRestrictionsPresented = true } label: {
-                    Label("Restrict Equipment", systemImage: "checklist")
-                }
-                .accessibilityIdentifier("session.restrictEquipment")
-                Button { workoutSettings = settings.lastStrengthSettings; workoutSettingsPresented = true } label: {
-                    Label("Workout settings", systemImage: "gearshape")
-                }
-                Button { showHRInfo = true } label: {
-                    Label("Receiving live HR", systemImage: "heart.text.square")
-                }
-                .accessibilityIdentifier("session.hrInfo")
-                if active.strengthSession?.id == session.id {
-                    Button { startCooldownAfterDialog() } label: {
-                        Label("Start Cool Down", systemImage: "figure.cooldown")
-                    }.accessibilityIdentifier("session.startCoolDown")
-                }
-                Button { Task { await saveToHealth() } } label: {
-                    Label(healthSaved ? "Saved to Apple Health" : "Save to Apple Health",
-                          systemImage: healthSaved ? "checkmark.circle.fill" : "heart.text.square")
-                }
-                .disabled(session.orderedSets.isEmpty)
-                .accessibilityIdentifier("session.saveHealth")
-                Button(role: .destructive) { showDeleteConfirm = true } label: {
-                    Label("Delete workout", systemImage: "trash")
-                }
+            Button {
+                workoutMenuPresented = true
             } label: {
                 Image(systemName: "ellipsis")
             }
-            .transaction { $0.animation = nil }
             .accessibilityIdentifier("session.menu")
             .accessibilityLabel("Workout options")
+        }
+    }
+
+    func performWorkoutMenuAction() {
+        guard let action = pendingWorkoutMenuAction else { return }
+        pendingWorkoutMenuAction = nil
+        switch action {
+        case .volumeSummary:
+            volumeSummaryPresented = true
+        case .editPlan:
+            editedTitle = session.title
+            renamePresented = true
+        case .partners:
+            managePartnersPresented = true
+        case .equipment:
+            equipmentRestrictionsPresented = true
+        case .settings:
+            workoutSettings = settings.lastStrengthSettings
+            workoutSettingsPresented = true
+        case .hrInfo:
+            showHRInfo = true
+        case .coolDown:
+            startCooldownAfterDialog()
+        case .saveHealth:
+            Task { await saveToHealth() }
+        case .delete:
+            showDeleteConfirm = true
+        }
+    }
+
+    /// The planned index is built from one catalog fetch during refresh. If the
+    /// user beats that refresh, resolve it once off the button's synchronous
+    /// path and only then present the editor.
+    func openPlannedEditor(named name: String) {
+        if let ex = plannedExerciseIndex[name] {
+            openInlineEditor(for: ex)
+            return
+        }
+        Task { @MainActor in
+            plannedExerciseIndex = indexedPlannedExercises()
+            if let ex = plannedExerciseIndex[name] {
+                openInlineEditor(for: ex)
+            }
         }
     }
 
@@ -110,10 +109,7 @@ extension SessionView {
                 .accessibilityIdentifier("planned.expand.\(name)")
 
                 Button {
-                    if let ex = plannedExerciseIndex[name]
-                        ?? (try? WorkoutRepository.findOrCreateExercise(named: name, in: context)) {
-                        openInlineEditor(for: ex)
-                    }
+                    openPlannedEditor(named: name)
                 } label: {
                     Image(systemName: "plus").font(.headline)
                         .foregroundStyle(.tint).frame(width: 44, height: 44)

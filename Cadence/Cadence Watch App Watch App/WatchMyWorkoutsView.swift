@@ -107,13 +107,13 @@ struct WatchMyWorkoutsView: View {
         }
         .task(id: "\(isActive)|\(cardioHistoryRevision)|\(pendingCardioCompletions.map(\.id.uuidString).joined(separator: ","))") {
             guard isActive else { return }
-            load()
+            await load()
         }
         .onReceive(NotificationCenter.default.publisher(for: WatchLocalHistoryMutation.name)) { _ in
             // Strength is already in the Watch SwiftData store; refresh its local
             // projection immediately rather than waiting for the phone round trip.
             guard isActive else { return }
-            load()
+            Task { await load() }
         }
     }
 
@@ -155,37 +155,48 @@ struct WatchMyWorkoutsView: View {
         case .planned:
             return
         }
-        load()
+        Task { await load() }
     }
 
-    private func load() {
-        var descriptor = FetchDescriptor<WorkoutSession>(
-            predicate: #Predicate { $0.deletedAt == nil },
-            sortBy: [SortDescriptor(\.date, order: .reverse)])
-        descriptor.fetchLimit = 60
-        let sessions = (try? context.fetch(descriptor)) ?? []
-        history = sessions.filter { $0.endedAt != nil || $0.isLogged }.map {
-            WatchMyWorkouts.HistoryInput(id: $0.id, title: $0.title, date: $0.date,
-                                         setCount: $0.completedOwnerWorkingSetCount)
-        }
-        var cardioDescriptor = FetchDescriptor<WatchCardioHistoryRecord>(
-            sortBy: [SortDescriptor(\.start, order: .reverse)])
-        cardioDescriptor.fetchLimit = WatchSync.CardioHistorySnapshot.maxLiveItems
-        let mirrored = ((try? context.fetch(cardioDescriptor)) ?? []).map {
-            WatchMyWorkouts.CardioInput(id: $0.id, title: $0.title, type: $0.typeRaw, start: $0.start,
-                                        end: $0.end, distanceMeters: $0.distanceMeters,
-                                        importLabel: $0.importLabel,
-                                        hasRichSummary: $0.summaryData.flatMap(WatchWorkoutHistorySummary.decode) != nil)
-        }
-        let mirroredIDs = Set(mirrored.map(\.id))
-        let local = pendingCardioCompletions
-            .filter { !mirroredIDs.contains($0.id) }
-            .map {
-                WatchMyWorkouts.CardioInput(id: $0.id, title: $0.title ?? $0.type.displayName,
-                                            type: $0.type.rawValue, start: $0.start, end: $0.end,
-                                            distanceMeters: $0.distanceMeters,
-                                            importLabel: String(localized: "Saved on Watch"), hasRichSummary: true)
+    /// Fetch and map off the main actor; only the Sendable projections return.
+    private func load() async {
+        let container = context.container
+        let pending = pendingCardioCompletions
+        let historyLimit = WatchSync.CardioHistorySnapshot.maxLiveItems
+        let snapshot = await Task.detached(priority: .userInitiated) {
+            let bg = ModelContext(container)
+            var descriptor = FetchDescriptor<WorkoutSession>(
+                predicate: #Predicate { $0.deletedAt == nil },
+                sortBy: [SortDescriptor(\.date, order: .reverse)])
+            descriptor.fetchLimit = 60
+            let sessions = (try? bg.fetch(descriptor)) ?? []
+            let history = sessions.filter { $0.endedAt != nil || $0.isLogged }.map {
+                WatchMyWorkouts.HistoryInput(id: $0.id, title: $0.title, date: $0.date,
+                                             setCount: $0.completedOwnerWorkingSetCount)
             }
-        cardio = mirrored + local
+            var cardioDescriptor = FetchDescriptor<WatchCardioHistoryRecord>(
+                sortBy: [SortDescriptor(\.start, order: .reverse)])
+            cardioDescriptor.fetchLimit = historyLimit
+            let mirrored = ((try? bg.fetch(cardioDescriptor)) ?? []).map {
+                WatchMyWorkouts.CardioInput(id: $0.id, title: $0.title, type: $0.typeRaw,
+                                            start: $0.start, end: $0.end,
+                                            distanceMeters: $0.distanceMeters,
+                                            importLabel: $0.importLabel,
+                                            hasRichSummary: $0.summaryData.flatMap(WatchWorkoutHistorySummary.decode) != nil)
+            }
+            let mirroredIDs = Set(mirrored.map(\.id))
+            let local = pending
+                .filter { !mirroredIDs.contains($0.id) }
+                .map {
+                    WatchMyWorkouts.CardioInput(id: $0.id, title: $0.title ?? $0.type.displayName,
+                                                type: $0.type.rawValue, start: $0.start, end: $0.end,
+                                                distanceMeters: $0.distanceMeters,
+                                                importLabel: String(localized: "Saved on Watch"),
+                                                hasRichSummary: true)
+                }
+            return (history, mirrored + local)
+        }.value
+        history = snapshot.0
+        cardio = snapshot.1
     }
 }

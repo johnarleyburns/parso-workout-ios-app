@@ -21,7 +21,6 @@ struct ExerciseCardView: View {
 
     let isInlineActive: Bool
     let inlineEditingSetID: UUID?
-    let inlineConfig: InlineEditorConfig?
     let isNonWeighted: Bool
     let wouldBePR: ((Double, Int) -> Bool)?
 
@@ -38,8 +37,6 @@ struct ExerciseCardView: View {
     let onRemoveExercise: () -> Void
     let onInfo: () -> Void
     let exercise: Exercise?
-    let onSaveSet: (SetDraft) -> Void
-    let onDeleteEditingSet: () -> Void
     let onDeleteSet: (SessionRenderModel.SetDisplay) -> Void
     let onCancelInline: () -> Void
     let onActivity: () -> Void

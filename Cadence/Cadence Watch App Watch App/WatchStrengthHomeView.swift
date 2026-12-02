@@ -116,7 +116,7 @@ struct WatchStrengthHomeView: View {
                     onSelect()
                 } label: {
                     Label("Find Exercise", systemImage: "magnifyingglass")
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("watchStrength.findExercise")
@@ -127,7 +127,7 @@ struct WatchStrengthHomeView: View {
                     onSelect()
                 } label: {
                     Label("Coach's Pick", systemImage: "wand.and.stars")
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("watchStrength.addExercise")

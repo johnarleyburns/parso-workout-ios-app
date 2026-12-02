@@ -87,7 +87,7 @@ struct AppStoreSubmissionReadinessTests {
         for (surface, identifier) in [
             ("Cadence/Cadence/Features/Settings/SettingsView.swift", "settings.equipmentRestrictions"),
             ("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Overflow.swift", "editor.restrictEquipment"),
-            ("Cadence/Cadence/Features/Train/SessionView+Actions.swift", "session.restrictEquipment"),
+            ("Cadence/Cadence/Features/Train/WorkoutOptionsSheet.swift", "session.restrictEquipment"),
             ("Cadence/Cadence/Features/Train/ExercisePickerView+Controls.swift", "picker.restrictEquipment"),
         ] {
             let text = try source(surface)

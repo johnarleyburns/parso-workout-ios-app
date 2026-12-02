@@ -13,22 +13,7 @@ extension SessionView {
     }
 
     func plannedLastTimeText(for name: String) -> String? {
-        guard let exercise = plannedExerciseIndex[name]
-                ?? (try? WorkoutRepository.findOrCreateExercise(named: name, in: context)) else {
-            return nil
-        }
-        let sets = WorkoutRepository.lastTimeSets(for: exercise, excluding: session)
-        guard !sets.isEmpty else { return nil }
-        return sets.map {
-            SessionRenderModel.setLineText(
-                SessionRenderModel.SetDisplay(
-                    setID: $0.id, weight: $0.weight, reps: $0.reps,
-                    rpe: $0.rpe, isWarmup: $0.isWarmup,
-                    usesBodyweight: $0.usesBodyweight,
-                    isOwnerSet: $0.isOwnerSet,
-                    performedBy: nil, isAllTimePR: false),
-                unit: settings.unit)
-        }.joined(separator: "  ·  ")
+        plannedLastTimeTexts[name]
     }
 
     func togglePlannedExpansion(_ name: String) {

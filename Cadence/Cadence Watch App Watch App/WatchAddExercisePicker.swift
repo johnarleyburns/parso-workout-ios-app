@@ -120,11 +120,9 @@ struct WatchAddExercisePicker: View {
 
     private var findEntryScreen: some View {
         VStack(spacing: 8) {
-            Text("Exercise name")
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(.secondary)
             TextField("Exercise name", text: $query)
                 .focused($isSearchFocused)
+                .defaultFocus($isSearchFocused, true)
                 .submitLabel(.search)
                 .onSubmit(submitSearch)
                 .accessibilityIdentifier("watchAddExercise.search")
@@ -153,8 +151,10 @@ struct WatchAddExercisePicker: View {
     }
 
     private func focusFindEntry() {
+        // Present the text/dictation entry as soon as Find Exercise opens.
+        // One run-loop hop lets the field enter the hierarchy; no user tap.
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(250))
+            await Task.yield()
             isSearchFocused = true
         }
     }

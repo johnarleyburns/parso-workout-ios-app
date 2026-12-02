@@ -175,7 +175,7 @@ public enum SessionViewModel {
                                            excludingNames: Set<String> = [],
                                            limit: Int = 3) -> [String] {
         guard limit > 0 else { return [] }
-        var blocked = Set(excludingNames.map { $0.lowercased() })
+        let blocked = Set(excludingNames.map { $0.lowercased() })
         var seen = blocked
         var result: [String] = []
         for past in recentSessions where past.id != sessionID && past.deletedAt == nil {

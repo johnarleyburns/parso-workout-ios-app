@@ -11,6 +11,7 @@ struct RootTabView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(AppModel.self) private var model
     @Environment(ActiveWorkoutModel.self) private var active
+    @Environment(ContributionCoordinator.self) private var contributions
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
     @State private var selection: Tab = .home
@@ -70,7 +71,21 @@ struct RootTabView: View {
         .environment(warmupCover)
         .environment(weekSurface)
         .sheet(item: $weekSurface.surface) { surface in
+            // A sheet is a fresh presentation root. Re-inject the root-scoped
+            // environment explicitly: HomeView reads WarmupCoverController and
+            // WeekSurfacePresenter during dynamic-property updates even on the
+            // week surfaces, and a missing Observable environment traps with
+            // EXC_BREAKPOINT while the sheet is being presented.
             WeekSurfaceView(surface: surface)
+                .environment(model)
+                .environment(settings)
+                .environment(active)
+                .environment(contributions)
+                .environment(warmupCover)
+                .environment(weekSurface)
+                .environment(\.rootTabSelection, $selection)
+                .environment(\.modelContext, context)
+                .environment(\.cadenceModelContainer, context.container)
         }
         // The live workout + its finish summary share ONE root-level cover
         // (launch-blockers Phase 1b). A cover — not a NavigationStack push — so

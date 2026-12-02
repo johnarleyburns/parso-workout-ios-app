@@ -59,7 +59,7 @@ Do this once in the Apple Developer portal and CI before the first local-only su
   universal target requires.
 - Set App Privacy to `Data Not Collected`.
 - Confirm the privacy policy URL is live and accurate:
-  `https://johnarleyburns.github.io/parso-workout-ios-app/` (published from this repo's
+  `https://johnarleyburns.github.io/parso-workout-ios-app/privacy.html` (published from this repo's
   `gh-pages` branch). Remove stale iCloud/microphone claims; this build stores
   training data on device and does not use the microphone.
 - Add review notes from `docs/app-store/metadata.md`.

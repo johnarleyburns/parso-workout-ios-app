@@ -53,7 +53,7 @@ public enum CoachSaysComposer {
     public static let maximumLength = 420
     /// The app waits this long for the on-device model before saying it is
     /// unavailable. It never substitutes canned coaching copy.
-    public static let generationTimeout: Duration = .seconds(8)
+    public static let generationTimeout: Duration = .seconds(12)
 
     public static func prompt(for context: CoachSaysContext) -> String {
         let lines = [
@@ -77,27 +77,21 @@ public enum CoachSaysComposer {
     }
 
     /// Reject generic output and numeric claims that are not grounded in the
-    /// facts supplied for this particular screen.
+    /// facts supplied for this particular screen. A sentence with no digits is
+    /// allowed when it demonstrably reuses this screen's facts; the old
+    /// digit-only gate turned good copy into "unavailable" on sparse screens.
     public static func isSpecific(_ text: String,
                                   facts: [String],
                                   surface: CoachSaysSurface? = nil) -> Bool {
         let lowered = text.lowercased()
-        let responseNumbers = numericTokens(in: text)
-        let factNumbers = numericTokens(in: facts.joined(separator: " "))
-        guard responseNumbers.isSubset(of: factNumbers) else { return false }
+        guard CoachTextGuard.isGrounded(text,
+                                        against: facts.joined(separator: " "),
+                                        maxWords: 80) else { return false }
 
         let responseWords = meaningfulWords(in: text)
         let factWords = meaningfulWords(in: facts.joined(separator: " "))
-        guard responseNumbers.count > 0 || responseWords.intersection(factWords).count >= 2 else {
-            return false
-        }
+        guard responseWords.intersection(factWords).count >= 2 else { return false }
 
-        let canned = [
-            "keep it up", "great work", "stay consistent", "one session completed",
-            "you've got this", "you’ve got this", "listen to your body",
-            "crush it", "you are doing great", "you're doing great",
-        ]
-        if canned.contains(where: { lowered.contains($0) }) { return false }
         if surface == .summary {
             let wrongTense = ["next phase", "next set", "next exercise", "keep going",
                               "continue the workout", "complete the next"]
@@ -126,16 +120,6 @@ public enum CoachSaysComposer {
         guard collapsed.count > maximumLength else { return collapsed }
         let end = collapsed.index(collapsed.startIndex, offsetBy: maximumLength - 1)
         return String(collapsed[..<end]).trimmingCharacters(in: .whitespacesAndNewlines) + "…"
-    }
-
-    private static func numericTokens(in text: String) -> Set<String> {
-        let pattern = #"\d+(?:,\d{3})*(?:\.\d+)?"#
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
-        let range = NSRange(text.startIndex..., in: text)
-        return Set(regex.matches(in: text, range: range).compactMap {
-            guard let match = Range($0.range, in: text) else { return nil }
-            return text[match].replacingOccurrences(of: ",", with: "")
-        })
     }
 
     private static func meaningfulWords(in text: String) -> Set<String> {

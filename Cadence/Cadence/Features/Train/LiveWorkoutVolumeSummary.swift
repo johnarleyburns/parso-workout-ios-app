@@ -288,9 +288,11 @@ extension SessionView {
         // the previous evening. This used to walk every set of every workout
         // ever logged, on the main actor, twice per saved set.
         let windowStart = Calendar.current.date(byAdding: .day, value: -1, to: weekStart) ?? weekStart
-        let weeklySets = ((try? WorkoutRepository.sessions(since: windowStart, in: context)) ?? [])
+        let weeklySessions = ((try? WorkoutRepository.sessions(since: windowStart, in: context)) ?? [])
             .filter { $0.countsAsStrengthHistory }
+        let weeklySets = weeklySessions
             .flatMap { LiveWorkoutVolumeCalculator.sets(from: $0, credits: &credits) }
+        let weekCount = weeklySessions.count
         let creditsByName = plannedCreditsByName()
         let volumePerformers = volumeSummaryPerformers(currentSets: currentSets)
         let plannedByPerformer = Dictionary(uniqueKeysWithValues: volumePerformers.map { performer in
@@ -311,10 +313,11 @@ extension SessionView {
                                                                planned: planned)
             }
             let next = states[VolumeSummaryPerformer.ownerKey] ?? LiveWorkoutVolumeState()
-            await MainActor.run { [next, states, volumePerformers] in
+            await MainActor.run { [next, states, volumePerformers, weekCount] in
                 liveVolumeState = next
                 liveVolumePerformerStates = states
                 liveVolumePerformers = volumePerformers
+                weeklyWorkoutCount = weekCount
             }
         }
     }

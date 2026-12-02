@@ -128,68 +128,6 @@ enum CoachSaysContexts {
         return CoachSaysContext(surface: .plan, facts: facts)
     }
 
-    static func strength(session: WorkoutSession,
-                         contexts: [SessionRenderModel.ExerciseContext],
-                         unit: MeasurementUnitPreference,
-                         prHeadline: String?) -> CoachSaysContext {
-        let ownerSets = session.orderedSets.filter {
-            !$0.isWarmup && $0.isOwnerSet && $0.reps > 0
-        }
-        let plannedKeys = Set(session.plannedExerciseNames.map { ExerciseLibrary.dedupKey($0) })
-        let sessionExerciseIDs = Set(session.exercisesInOrder.map(\.id))
-        let relevant = contexts.filter { context in
-            sessionExerciseIDs.contains(context.exerciseID)
-                || plannedKeys.contains(ExerciseLibrary.dedupKey(context.name))
-        }
-
-        var facts: [String] = []
-
-        let current = relevant.first(where: { !$0.pendingSets.isEmpty })
-        if let current {
-            let completedSets = current.sets.filter { !$0.isWarmup && $0.isOwnerSet }
-            let nextPending = current.pendingSets.first(where: { $0.performerID == nil })
-                ?? current.pendingSets.first
-            facts.append("Current exercise: \(current.name).")
-            if let nextPending {
-                facts.append("Next prescribed set: \(nextPending.targetReps) reps, \(loadFact(nextPending.targetWeightKg, unit: unit)).")
-            }
-            if let last = completedSets.last {
-                let rpe = last.rpe.map { ", RPE \(String(format: "%.0f", $0))" } ?? ""
-                facts.append("Last completed set on \(current.name): \(last.reps) reps at \(setLoadText(last, unit: unit))\(rpe).")
-            }
-
-            let after = relevant
-                .drop(while: { $0.exerciseID != current.exerciseID })
-                .dropFirst()
-                .first(where: { !$0.pendingSets.isEmpty })
-            if let after {
-                var nextFact = "Next exercise after \(current.name): \(after.name), \(after.pendingCount) sets remaining."
-                if let nextPending = after.pendingSets.first(where: { $0.performerID == nil })
-                    ?? after.pendingSets.first {
-                    nextFact += " First set: \(nextPending.targetReps) reps, \(loadFact(nextPending.targetWeightKg, unit: unit))."
-                }
-                facts.append(nextFact)
-            } else {
-                facts.append("\(current.name) is the last exercise with pending sets.")
-            }
-        } else if relevant.isEmpty {
-            if let first = session.plannedExerciseNames.first {
-                facts.append("First planned exercise: \(first).")
-            }
-        } else {
-            facts.append("All planned exercises are complete.")
-            facts.append("Workout is finished: the user can add another exercise or press Stop to finish here.")
-        }
-
-        if let prHeadline, !prHeadline.isEmpty, current == nil {
-            facts.append("Personal record just achieved: \(prHeadline).")
-        }
-        return CoachSaysContext(
-            surface: .strength,
-            facts: facts,
-            refreshKey: "\(session.id.uuidString)-\(ownerSets.count)-\(ownerSets.last?.completedAt.timeIntervalSince1970 ?? 0)-\(current?.exerciseID.uuidString ?? "done")")
-    }
-
     static func cardio(title: String,
                        elapsed: TimeInterval,
                        distanceM: Double? = nil,
@@ -322,16 +260,6 @@ enum CoachSaysContexts {
             : line.topSetWeightKg.map { Format.weight($0, unit: unit) }
                 ?? "no load"
         return "\(line.name): \(line.setCount) sets; reps \(reps); top set \(load)."
-    }
-
-    private static func loadFact(_ kg: Double?, unit: MeasurementUnitPreference) -> String {
-        guard let kg, kg > 0 else { return "no load prescribed" }
-        return "prescribed load \(Format.weight(kg, unit: unit))"
-    }
-
-    private static func setLoadText(_ set: SessionRenderModel.SetDisplay,
-                                    unit: MeasurementUnitPreference) -> String {
-        set.usesBodyweight ? "bodyweight" : Format.weight(set.weight, unit: unit)
     }
 
 }

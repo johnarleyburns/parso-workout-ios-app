@@ -71,6 +71,9 @@ struct CoachSaysView: View {
             .task(id: "\(key)|\(attempt)|\(isReady)") {
                 await load(context)
             }
+            .task {
+                if settings.coachSaysEnabled { CoachSaysGenerator.prewarm() }
+            }
             .sheet(isPresented: $showingFullText) {
                 CoachSaysDetailSheet(text: text ?? placeholderText ?? "")
                     .presentationDetents([.medium, .large])

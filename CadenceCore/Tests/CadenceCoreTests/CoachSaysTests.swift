@@ -95,7 +95,17 @@ struct CoachSaysTests {
     }
 
     @Test func generationTimeoutIsShortEnoughToBeHonest() {
-        #expect(CoachSaysComposer.generationTimeout == .seconds(8))
+        #expect(CoachSaysComposer.generationTimeout == .seconds(12))
+    }
+
+    @Test func specificityGateAcceptsGroundedCopyWithoutDigits() {
+        let facts = ["No sets have been logged yet.", "First planned exercise: Bench Press."]
+        #expect(CoachSaysComposer.isSpecific(
+            "No sets have been logged yet. Bench Press is the first planned exercise.",
+            facts: facts))
+        #expect(!CoachSaysComposer.isSpecific(
+            "Great work. Keep it up and move to the next exercise.",
+            facts: facts))
     }
 
     @Test func everyPreviewReservesTheSameFourLines() {

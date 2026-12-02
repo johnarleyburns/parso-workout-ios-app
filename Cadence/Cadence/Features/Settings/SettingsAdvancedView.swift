@@ -192,6 +192,13 @@ struct SettingsAdvancedView: View {
                 .accessibilityIdentifier("settings.coach.insights")
 
                 NavigationLink {
+                    CoachSaysStatusView()
+                } label: {
+                    Label("Coach says status", systemImage: "sparkles")
+                }
+                .accessibilityIdentifier("settings.coach.status")
+
+                NavigationLink {
                     CoachAboutView()
                 } label: {
                     Label("About the Coach", systemImage: "person.fill.questionmark")

@@ -88,6 +88,9 @@ struct SessionView: View {
     @State var liveVolumeState = LiveWorkoutVolumeState()
     @State var liveVolumePerformers: [VolumeSummaryPerformer] = []
     @State var liveVolumePerformerStates: [String: LiveWorkoutVolumeState] = [:]
+    /// Number of strength sessions in the current week, used by the live Coach
+    /// says streak line. Refreshed with the bounded weekly-volume window.
+    @State var weeklyWorkoutCount = 0
     @State var liveVolumeExpanded = false
     /// Exercise the scroll view should bring to the top on the next redraw.
     @State var scrollTarget: UUID?

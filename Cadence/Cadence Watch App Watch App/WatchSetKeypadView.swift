@@ -96,19 +96,15 @@ struct WatchSetKeypadView: View {
                     .accessibilityLabel(Text("RPE"))
                     .accessibilityIdentifier("watchSet.more")
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    TimelineView(.periodic(from: .now, by: 60)) { context in
-                        Text(context.date, format: .dateTime.hour().minute())
-                            .font(.caption2.weight(.semibold).monospacedDigit())
-                            .accessibilityIdentifier("watchSet.clock")
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .topBarLeading) {
                     Button { showingExerciseInfo = true } label: {
                         Image(systemName: "info.circle")
                     }
                     .accessibilityLabel(Text("Exercise info"))
                     .accessibilityIdentifier("watchSet.exerciseInfo")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    WatchToolbarClock(identifier: "watchSet.clock")
                 }
                 ToolbarItemGroup(placement: .bottomBar) {
                     let isWeight = focus == .weight && !card.isNonWeighted

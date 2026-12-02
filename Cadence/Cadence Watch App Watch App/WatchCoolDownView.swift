@@ -43,7 +43,10 @@ struct WatchCoolDownView: View {
     }
 
     private func endCooldown() {
-        WatchTripleCue.play(soundsEnabled: watchSettings.workoutSounds)
+        WatchTripleCue.play(soundsEnabled: watchSettings.workoutSounds,
+                            spokenCuesEnabled: watchSettings.spokenCues)
+        WatchWorkoutVoiceCoach.shared.speak(.workoutComplete,
+                                            enabled: watchSettings.spokenCues)
         model.cooldownTimerModel.skip()
         let samples = watchManager.finalizeStrengthHRCapture().samples
         model.skipCooldown()

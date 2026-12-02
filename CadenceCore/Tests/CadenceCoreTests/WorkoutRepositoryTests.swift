@@ -155,6 +155,29 @@ struct WorkoutRepositoryTests {
         #expect(copied == 2)
         #expect(fresh.orderedSets.isEmpty)
         #expect(fresh.plannedExerciseNames == ["Bench Press", "Row"])
+        // The plan carries last time's per-set targets so the first "+" and
+        // dashed proposed row are prefilled, not blank/5.
+        let benchPlan = try #require(fresh.plannedPrescriptions.first {
+            $0.exerciseName == "Bench Press"
+        })
+        #expect(benchPlan.sets.first?.targetWeightKg == 100)
+        #expect(benchPlan.sets.first?.targetReps == 5)
+        let rowPlan = try #require(fresh.plannedPrescriptions.first { $0.exerciseName == "Row" })
+        #expect(rowPlan.sets.first?.targetWeightKg == 60)
+        #expect(rowPlan.sets.first?.targetReps == 8)
+    }
+
+    @Test func addingAPrescriptionPreservesOtherPlannedAndAdHocExercises() throws {
+        let ctx = try makeContext()
+        let session = try WorkoutRepository.createSession(in: ctx)
+        session.plannedExerciseNames = ["Row", "Manual Curl"]
+        session.setPlannedPrescriptionsPreservingExerciseNames([
+            PlannedExercisePrescription(
+                exerciseName: "Bench Press",
+                sets: [PlannedSetPrescription(targetReps: 5, targetWeightKg: 100)])
+        ])
+        #expect(session.plannedExerciseNames == ["Row", "Manual Curl", "Bench Press"])
+        #expect(session.plannedPrescriptions.first?.exerciseName == "Bench Press")
     }
 
     @Test func templatesAndStartSession() throws {

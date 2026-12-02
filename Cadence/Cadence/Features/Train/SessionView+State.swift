@@ -126,7 +126,11 @@ extension SessionView {
         let nonWeighted = SessionViewModel.isNonWeighted(exercise)
         let workingSets = sessionSets.filter { $0.exercise?.id == exercise.id && !$0.isWarmup }
         let number = isEditing ? (workingSets.firstIndex(where: { $0.id == editingSet?.id }).map { $0 + 1 } ?? workingSets.count + 1) : workingSets.count + 1
-        let setTotal = max(number, session.plannedRepLadder.count)
+        let plannedCount = session.explicitPlannedSets(forPerformerID: performerID,
+                                                       exerciseName: exercise.name)?
+            .filter { !$0.isWarmup && $0.kind != .warmup }.count
+            ?? session.plannedRepLadder.count
+        let setTotal = max(number, plannedCount)
         let editorContext = cache.state.contexts.first { $0.exerciseID == exercise.id }
             ?? cache.state.contexts.first {
                 ExerciseLibrary.dedupKey($0.name) == ExerciseLibrary.dedupKey(exercise.name)

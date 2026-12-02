@@ -51,7 +51,8 @@ struct WatchIntervalView: View {
                                             cardioType: kind == "HIIT" ? .hiit : .boxing,
                                             trackInactivity: false)
             watchManager.startHeartRatePolling()
-            WatchTripleCue.play(soundsEnabled: watchAppSettings.workoutSounds)
+            WatchTripleCue.play(soundsEnabled: watchAppSettings.workoutSounds,
+                                spokenCuesEnabled: watchAppSettings.spokenCues)
             WatchWorkoutVoiceCoach.shared.speak(
                 .workoutStarted(title: kind), enabled: watchAppSettings.spokenCues)
         }
@@ -291,7 +292,8 @@ struct WatchIntervalView: View {
 
     private func transitionToSummary() {
         guard !showSummary else { return }
-        WatchTripleCue.play(soundsEnabled: watchAppSettings.workoutSounds)
+        WatchTripleCue.play(soundsEnabled: watchAppSettings.workoutSounds,
+                            spokenCuesEnabled: watchAppSettings.spokenCues)
         WatchWorkoutVoiceCoach.shared.speak(.workoutComplete,
                                             enabled: watchAppSettings.spokenCues)
         let sum = watchManager.liveSummary()

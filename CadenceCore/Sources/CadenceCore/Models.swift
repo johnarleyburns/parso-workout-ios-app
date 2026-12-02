@@ -783,6 +783,24 @@ public final class WorkoutSession {
         }
     }
 
+    /// Applies prescriptions without discarding planned/ad-hoc exercise names
+    /// that do not have a prescription yet. The `plannedPrescriptions` setter
+    /// intentionally replaces the legacy name projection when a whole plan is
+    /// applied; add-one-exercise flows must preserve the rest of the workout.
+    public func setPlannedPrescriptionsPreservingExerciseNames(
+        _ prescriptions: [PlannedExercisePrescription]
+    ) {
+        let existing = plannedExerciseNames
+        plannedPrescriptions = prescriptions
+        var merged = existing
+        for prescription in prescriptions where !merged.contains(where: {
+            $0.caseInsensitiveCompare(prescription.exerciseName) == .orderedSame
+        }) {
+            merged.append(prescription.exerciseName)
+        }
+        plannedExerciseNames = merged
+    }
+
     /// Every performer's prescription, including the owner's (`performerID` nil).
     /// Empty for any session planned before this field existed.
     public var plannedPerformerPrescriptions: [PlannedPerformerPrescription] {

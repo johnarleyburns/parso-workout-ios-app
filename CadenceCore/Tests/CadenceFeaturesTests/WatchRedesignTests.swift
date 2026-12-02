@@ -93,6 +93,29 @@ struct WatchRedesignTests {
         #expect(model.lastLoggedSetWasPR, "a first-ever working set is a PR")
     }
 
+    @Test func firstSetPrefillMatchesTheLastTimeToast() throws {
+        let container = try CadenceStore.makeModelContainer(inMemory: true)
+        let context = ModelContext(container)
+        _ = try WorkoutRepository.seedStarterLibraryIfNeeded(context)
+        let bench = try WorkoutRepository.findOrCreateExercise(named: "Bench Press", in: context)
+        let prior = WorkoutSession(title: "Prior", date: Date().addingTimeInterval(-86_400))
+        context.insert(prior)
+        _ = try WorkoutRepository.addSet(to: prior, exercise: bench, weightKg: 80,
+                                         reps: 8, in: context)
+        try context.save()
+
+        let model = WatchStrengthFlowModel(context: context, unit: .kilograms,
+                                           cooldownDefault: 5, restDefault: 30)
+        model.start(title: "Quick", plannedExerciseNames: ["Bench Press"], createSession: true)
+        let exercise = try #require(model.exerciseList.first?.exercise)
+        model.startLogSet(for: exercise)
+
+        let card = try #require(model.setCardState)
+        #expect(card.lastTimeText?.contains("80×8") == true)
+        #expect(model.prefillReps == 8)
+        #expect(abs(model.currentWeight - 80) < 0.001)
+    }
+
     @Test func effortChipCycles() throws {
         let container = try CadenceStore.makeModelContainer(inMemory: true)
         let model = WatchStrengthFlowModel(context: ModelContext(container))

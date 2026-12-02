@@ -843,7 +843,9 @@ extension WorkoutRepository {
 
     /// Loads a past workout's movement plan into an active session without any
     /// completed sets. "Use Previous Workout" must leave every exercise empty so
-    /// the user logs today's work, with last-time history available as a hint.
+    /// the user logs today's work. The past owner working sets become planned
+    /// targets (reps + load), so the first "+"/dashed proposed row opens with
+    /// exactly the numbers the user saw under "Last time".
     /// Returns the number of distinct exercises copied.
     @discardableResult
     public static func copyExercisePlan(from past: WorkoutSession,
@@ -853,7 +855,23 @@ extension WorkoutRepository {
         let names = past.exercisesInOrder.map(\.name).filter {
             seen.insert($0.lowercased()).inserted
         }
+        let ownerWorkingSets = past.orderedSets.filter { $0.isOwnerSet && !$0.isWarmup }
+        let prescriptions = names.map { name -> PlannedExercisePrescription in
+            let sets = ownerWorkingSets
+                .filter { $0.exercise?.name.caseInsensitiveCompare(name) == .orderedSame }
+                .sorted { $0.order < $1.order }
+                .map { set in
+                    PlannedSetPrescription(
+                        sourceSetID: set.id,
+                        targetReps: set.reps,
+                        targetWeightKg: set.weight > 0 ? set.weight : nil,
+                        targetRPE: set.rpe,
+                        kind: set.kind)
+                }
+            return PlannedExercisePrescription(exerciseName: name, sets: sets)
+        }
         session.plannedExerciseNames = names
+        session.setPlannedPrescriptionsPreservingExerciseNames(prescriptions)
         if session.title.isEmpty || session.title == "Workout" {
             session.title = past.title
         }
@@ -1085,7 +1103,9 @@ extension WorkoutRepository {
         }) else { return false }
         let explicitBeforeAdd = session.plannedPrescriptions
         if !explicitBeforeAdd.isEmpty {
-            session.plannedPrescriptions = explicitBeforeAdd
+            // Materialize a legacy synthesized plan while keeping every
+            // planned/manual name that has no prescription row yet.
+            session.setPlannedPrescriptionsPreservingExerciseNames(explicitBeforeAdd)
         }
         session.plannedExerciseNames.append(exercise.name)
         try context.save()

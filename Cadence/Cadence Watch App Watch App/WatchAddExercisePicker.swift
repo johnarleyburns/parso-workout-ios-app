@@ -189,12 +189,17 @@ struct WatchAddExercisePicker: View {
         case .ready:
             suggestedExerciseSection
         case .calculating:
-            HStack(spacing: 6) {
-                ProgressView().controlSize(.mini)
+            // One row for the spinner, the next row for the full-width label;
+            // the old HStack squeezed both into two narrow columns.
+            VStack(alignment: .leading, spacing: 6) {
+                ProgressView()
+                    .controlSize(.small)
                 Text("Finding an exercise…")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityIdentifier("watchAddExercise.calculating")
         case .unavailable:
             VStack(alignment: .leading, spacing: 4) {

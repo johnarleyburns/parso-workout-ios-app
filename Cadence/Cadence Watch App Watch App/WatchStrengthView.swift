@@ -122,7 +122,7 @@ struct WatchStrengthView: View {
         .onChange(of: watchManager.strengthInactivityEndedSessionID) { _, id in
             // Auto-end finished the session underneath this screen; leave without re-stopping.
             guard id != nil, id == flowModel?.session?.id || flowModel?.session == nil else { return }
-            WatchTripleCue.play(soundsEnabled: watchSettings.workoutSounds)
+            playCompletionCue()
             shouldStopWorkoutOnDisappear = false
             returnToHome()
         }
@@ -134,16 +134,16 @@ struct WatchStrengthView: View {
         .ownsWatchWorkoutSession()
     }
 
-    /// Finish goes straight to the cool-down; the review/Saved summary comes after it.
+    /// Finish goes straight to the cool-down; the completion cue plays once at
+    /// the actual end (zero-cooldown summary, End Workout, or cool-down finish).
     private func finishWorkout() {
-        WatchTripleCue.play(soundsEnabled: watchSettings.workoutSounds)
         watchManager.recordStrengthMeaningfulActivity(.userPause) // explicit finish
         flowModel?.finish()
+        if case .summary = flowModel?.stage { playCompletionCue() }
     }
 
     /// "End Workout" skips the cool-down and goes straight to the Saved summary.
     private func endWorkoutNow() {
-        WatchTripleCue.play(soundsEnabled: watchSettings.workoutSounds)
         watchManager.recordStrengthMeaningfulActivity(.userPause)
         guard let model = flowModel else { return }
         model.finish()
@@ -152,6 +152,17 @@ struct WatchStrengthView: View {
         if case .cooldown = model.stage {
             model.skipCooldown()
         }
+        if case .summary = model.stage { playCompletionCue() }
+    }
+
+    /// Speech and bells are mutually exclusive: when spoken cues are enabled
+    /// the voice is the cue; otherwise the wrist gets three taps and one
+    /// three-bell sound.
+    private func playCompletionCue() {
+        WatchTripleCue.play(soundsEnabled: watchSettings.workoutSounds,
+                            spokenCuesEnabled: watchSettings.spokenCues)
+        WatchWorkoutVoiceCoach.shared.speak(.workoutComplete,
+                                            enabled: watchSettings.spokenCues)
     }
 
     @ViewBuilder
@@ -319,9 +330,10 @@ struct WatchStrengthView: View {
         }
         // Resuming after relaunch is not a workout start; only a fresh start cues.
         // Play after the workout session exists so its audio session cannot cut
-        // the three bells off.
+        // the bells off.
         if resumingSession == nil {
-            WatchTripleCue.play(soundsEnabled: watchSettings.workoutSounds)
+            WatchTripleCue.play(soundsEnabled: watchSettings.workoutSounds,
+                                spokenCuesEnabled: watchSettings.spokenCues)
         }
         WatchWorkoutVoiceCoach.shared.speak(.workoutStarted(title: title), enabled: watchSettings.spokenCues)
     }

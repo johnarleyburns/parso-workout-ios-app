@@ -32,7 +32,15 @@ struct WatchStrengthHomeView: View {
                 .accessibilityAddTraits(.isHeader)
             planItems
         }
-        .navigationBarHidden(true)
+        // Keep the same navigation chrome as the rest/set pages. Hiding the bar
+        // here made the list jump upward when swiping over from Rest.
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                WatchToolbarClock(identifier: "watchStrength.clock")
+            }
+        }
         // Transient toast instead of a List row: a conditionally-inserted row
         // shifted the whole exercise list up/down whenever an exercise was
         // added, which read as a layout "flash." Mirrors the Set Card's

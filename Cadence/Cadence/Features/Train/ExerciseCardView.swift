@@ -43,6 +43,7 @@ struct ExerciseCardView: View {
 
     @State private var setToDelete: SessionRenderModel.SetDisplay?
     @State private var ghostPulse = false
+    @State private var showingOptions = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -119,26 +120,38 @@ struct ExerciseCardView: View {
             .accessibilityLabel("\(context.name), \(compactSummary), \(isExpanded ? "expanded" : "collapsed")")
             .accessibilityAddTraits(.isButton)
             Spacer()
-            if isExpanded { Menu {
-                if exercise != nil {
-                    Button { onInfo() } label: {
-                        Label("Exercise details", systemImage: "info.circle")
+            if isExpanded {
+                // A toolbar-style `Menu` was re-presented on every timer tick
+                // (the field report's once-a-second flash). A stable button +
+                // dialog keeps the menu state independent of the live workout.
+                Button {
+                    showingOptions = true
+                } label: {
+                    Image(systemName: "ellipsis").font(.headline)
+                        .foregroundStyle(.secondary)
+                        .frame(width: SetCol.tap, height: SetCol.tap)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("exercise.menu.\(context.name)")
+                .accessibilityLabel("Exercise options")
+                .confirmationDialog("Exercise options", isPresented: $showingOptions,
+                                    titleVisibility: .visible) {
+                    if exercise != nil {
+                        Button { onInfo() } label: {
+                            Label("Exercise details", systemImage: "info.circle")
+                        }
+                        .accessibilityIdentifier("exercise.info.\(context.name)")
                     }
-                    .accessibilityIdentifier("exercise.info.\(context.name)")
+                    Button { onChangeExercise() } label: {
+                        Label("Change exercise", systemImage: "arrow.triangle.2.circlepath")
+                    }
+                    .accessibilityIdentifier("exercise.changeExercise.\(context.name)")
+                    Button(role: .destructive) { onRemoveExercise() } label: {
+                        Label("Remove exercise", systemImage: "trash")
+                    }
+                    .accessibilityIdentifier("exercise.removeExercise.\(context.name)")
+                    Button("Cancel", role: .cancel) {}
                 }
-                Button { onChangeExercise() } label: {
-                    Label("Change exercise", systemImage: "arrow.triangle.2.circlepath")
-                }
-                .accessibilityIdentifier("exercise.changeExercise.\(context.name)")
-                Button(role: .destructive) { onRemoveExercise() } label: {
-                    Label("Remove exercise", systemImage: "trash")
-                }
-            } label: {
-                Image(systemName: "ellipsis").font(.headline)
-                    .foregroundStyle(.secondary).frame(width: SetCol.tap, height: SetCol.tap)
-            }
-            .accessibilityIdentifier("exercise.menu.\(context.name)")
-            .accessibilityLabel("Exercise options")
             }
         }
     }

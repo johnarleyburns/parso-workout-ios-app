@@ -85,12 +85,14 @@ struct QuickLogUndo: Identifiable, Equatable {
     let label: String
 }
 
-enum SetEditorRoute: Identifiable, Equatable {
-    case add(exerciseID: UUID)
-    case edit(exerciseID: UUID, setID: UUID)
-    var id: String {
-        switch self { case .add(let exerciseID): return "add-\(exerciseID)"; case .edit(let exerciseID, let setID): return "edit-\(exerciseID)-\(setID)" }
-    }
+/// The set editor's entire presentation payload. The sheet content is built
+/// from this item, never from separate `inlineExercise` state, so the first
+/// presentation can never render an empty/`Color.clear` sheet.
+struct SetEditorPresentation: Identifiable {
+    let id: UUID
+    let exercise: Exercise
+    let editingSetID: UUID?
+    let config: InlineEditorConfig
 }
 
 // MARK: - Column widths (shared)

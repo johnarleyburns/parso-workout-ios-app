@@ -29,16 +29,16 @@ struct SessionView: View {
     @State var expandedPlannedNames: Set<String> = []
     @State var inlineExercise: Exercise?
     @State var inlineEditingSetID: UUID?
-    @State var setEditorIdentity = UUID()
-    @State var setEditorRoute: SetEditorRoute?
-    @State var pendingRepsOverride: Int?
-    @State var pendingPerformerID: UUID?
-    /// `nil` is the owner, so this flag distinguishes an explicitly selected
-    /// owner pending row from an add action that should choose the next turn.
-    @State var pendingPerformerWasProvided = false
+    @State var setEditorPresentation: SetEditorPresentation?
+    /// Keeps the editor target alive while the Partner sheet temporarily takes
+    /// presentation ownership.
+    @State var returningSetEditorExercise: Exercise?
+    @State var returningSetEditorSetID: UUID?
     @State var lastEffortMode: WatchEffortMode = .rpe
     @State var showWeightInfo = false
     @State var showHRInfo = false
+    @State var workoutMenuPresented = false
+    @State var pendingWorkoutMenuAction: WorkoutOptionsAction?
     @State var showDumbbellInfo = false
     @State var showKettlebellInfo = false
     @State var workoutSettingsPresented = false
@@ -74,6 +74,8 @@ struct SessionView: View {
     @State var setLoggedRevision = 0
     @State var quickLogUndo: QuickLogUndo?
     @State var recentExerciseNames: [String] = []
+    /// Planned-only rows read this cache instead of fetching in the view body.
+    @State var plannedLastTimeTexts: [String: String] = [:]
     let idleTimer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
     @State var cache = SessionHistoryCache()
     /// Each performer's rep pattern across every movement they have logged, keyed

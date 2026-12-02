@@ -94,11 +94,59 @@ public enum SessionViewModel {
     /// session. Warm-up rows must never prefill a working set (strength-flow v2 F6).
     public static func lastSessionWeight(session: WorkoutSession, exercise: Exercise,
                                          performerID: UUID?) -> Double? {
-        session.orderedSets.reversed().first {
+        lastSessionWeight(sets: session.orderedSets, exercise: exercise, performerID: performerID)
+    }
+
+    /// Same lookup against an already-sorted set snapshot, so callers that
+    /// resolved `session.orderedSets` once do not sort it again per field.
+    public static func lastSessionWeight(sets: [SetEntry], exercise: Exercise,
+                                         performerID: UUID?) -> Double? {
+        sets.reversed().first {
             !$0.isWarmup
                 && $0.exercise?.id == exercise.id
                 && setPerformedBy($0, performerID: performerID)
         }?.weight
+    }
+
+    /// The most recent prior-session display line for each planned-only
+    /// movement, using the already-fetched recent-session window instead of a
+    /// synchronous repository fetch in the view body.
+    public static func plannedLastTimeTexts(
+        names: [String],
+        recentSessions: [WorkoutSession],
+        excluding session: WorkoutSession,
+        unit: MeasurementUnitPreference
+    ) -> [String: String] {
+        plannedLastTimeTexts(names: names, recentSessions: recentSessions,
+                             excludingID: session.id, unit: unit)
+    }
+
+    /// Background-safe variant: only the session id is needed from the current
+    /// workout, so the history walk can run off the main actor.
+    public static func plannedLastTimeTexts(
+        names: [String],
+        recentSessions: [WorkoutSession],
+        excludingID sessionID: UUID,
+        unit: MeasurementUnitPreference
+    ) -> [String: String] {
+        guard !names.isEmpty else { return [:] }
+        var result: [String: String] = [:]
+        for name in names {
+            let key = ExerciseLibrary.dedupKey(name)
+            guard let past = recentSessions.first(where: { candidate in
+                candidate.id != sessionID && candidate.exercisesInOrder.contains {
+                    ExerciseLibrary.dedupKey($0.name) == key
+                }
+            }) else { continue }
+            let sets = past.orderedSets.filter {
+                !$0.isWarmup && $0.isOwnerSet
+                    && ExerciseLibrary.dedupKey($0.exercise?.name ?? "") == key
+            }
+            guard !sets.isEmpty else { continue }
+            result[name] = sets.map { Format.setLine($0, unit: unit) }
+                .joined(separator: "  ·  ")
+        }
+        return result
     }
 
     /// Exercise names from recent workouts, sorted alphabetically and capped.
@@ -110,14 +158,27 @@ public enum SessionViewModel {
                                            excluding session: WorkoutSession,
                                            excludingNames: Set<String> = [],
                                            limit: Int = 3) -> [String] {
-        guard limit > 0 else { return [] }
-        var blocked = Set(excludingNames.map { $0.lowercased() })
+        var blocked = excludingNames
         for name in session.exercisesInOrder.map(\.name) + session.plannedExerciseNames {
-            blocked.insert(name.lowercased())
+            blocked.insert(name)
         }
+        return recentExerciseNames(recentSessions: recentSessions,
+                                   excludingID: session.id,
+                                   excludingNames: blocked,
+                                   limit: limit)
+    }
+
+    /// Background-safe variant that avoids passing the live session object
+    /// across actors.
+    public static func recentExerciseNames(recentSessions: [WorkoutSession],
+                                           excludingID sessionID: UUID,
+                                           excludingNames: Set<String> = [],
+                                           limit: Int = 3) -> [String] {
+        guard limit > 0 else { return [] }
+        let blocked = Set(excludingNames.map { $0.lowercased() })
         var seen = blocked
         var result: [String] = []
-        for past in recentSessions where past.id != session.id && past.deletedAt == nil {
+        for past in recentSessions where past.id != sessionID && past.deletedAt == nil {
             for exercise in past.exercisesInOrder {
                 let key = exercise.name.lowercased()
                 guard seen.insert(key).inserted else { continue }

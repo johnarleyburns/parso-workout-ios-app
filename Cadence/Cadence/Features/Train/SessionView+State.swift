@@ -22,13 +22,20 @@ extension SessionView {
         SessionViewModel.plannedOnlyNames(session: session)
     }
     /// Resolves the planned-only movements to their catalog rows once per
-    /// structural change instead of once per redraw.
+    /// structural change. One catalog fetch serves every name; the previous
+    /// implementation fetched the entire exercise table once per name.
     func indexedPlannedExercises() -> [String: Exercise] {
         let names = SessionViewModel.plannedOnlyNames(session: session)
         guard !names.isEmpty else { return [:] }
+        let all = (try? WorkoutRepository.allExercises(context)) ?? []
         var index: [String: Exercise] = [:]
         for name in names {
-            if let ex = try? WorkoutRepository.findOrCreateExercise(named: name, in: context) {
+            let canonical = ExerciseLibrary.template(matching: name)?.name ?? name
+            if let ex = all.first(where: {
+                $0.name.compare(canonical, options: .caseInsensitive) == .orderedSame
+            }) {
+                index[name] = ex
+            } else if let ex = try? WorkoutRepository.findOrCreateExercise(named: name, in: context) {
                 index[name] = ex
             }
         }
@@ -50,32 +57,46 @@ extension SessionView {
 
     func openInlineEditor(for exercise: Exercise, editingSetID: UUID? = nil,
                                   repsOverride: Int? = nil, performerID: UUID? = nil) {
+        // Build the editor payload BEFORE presenting it. The sheet is driven by
+        // this single item, not by separate state that may not be visible yet.
+        let identity = editingSetID ?? UUID()
+        let sessionSets = session.orderedSets
+        let isEditing = editingSetID != nil
+        let editingSet = isEditing ? sessionSets.first(where: { $0.id == editingSetID }) : nil
+        if isEditing, editingSet == nil { return }
+        let performerWasProvided = performerID != nil || repsOverride != nil
+        let resolvedPerformerID: UUID? = isEditing
+            ? (editingSet?.performedBy?.isMe ?? true ? nil : editingSet?.performedBy?.id)
+            : (performerWasProvided ? performerID : nextPerson(for: exercise).flatMap { $0.isMe ? nil : $0.id })
+        guard let config = editorConfig(for: exercise,
+                                        editingSetID: editingSetID,
+                                        identity: identity,
+                                        performerID: resolvedPerformerID,
+                                        repsOverride: repsOverride,
+                                        sessionSets: sessionSets) else { return }
+
         inlineExerciseID = exercise.id
         inlineExercise = exercise
         inlineEditingSetID = editingSetID
-        setEditorIdentity = editingSetID ?? UUID()
-        pendingRepsOverride = repsOverride
-        pendingPerformerID = performerID
-        pendingPerformerWasProvided = performerID != nil || repsOverride != nil
         timers.beginWork(now: Date())
-        setEditorRoute = editingSetID.map { .edit(exerciseID: exercise.id, setID: $0) } ?? .add(exerciseID: exercise.id)
-        // Do not present the one-time dumbbell/kettlebell tip at the same time
-        // as the set editor: two competing sheets caused the first "+" to sit on
-        // a black screen for seconds.
+        setEditorPresentation = SetEditorPresentation(id: identity,
+                                                      exercise: exercise,
+                                                      editingSetID: editingSetID,
+                                                      config: config)
         recordActivity(meaningful: false) // opening an editor is navigation, not a logged change
     }
-    func inlineEditorConfig() -> InlineEditorConfig? {
-        guard inlineExerciseID != nil, let exercise = inlineExercise else { return nil }
-        let isEditing = inlineEditingSetID != nil
-        let editingSet = isEditing ? session.orderedSets.first(where: { $0.id == inlineEditingSetID }) : nil
-        if isEditing, editingSet == nil { return nil }
-        let performerID: UUID? = isEditing
-            ? (editingSet?.performedBy?.isMe ?? true ? nil : editingSet?.performedBy?.id)
-            : (pendingPerformerWasProvided
-                ? pendingPerformerID
-                : nextPerson(for: exercise).flatMap { $0.isMe ? nil : $0.id })
 
-        let defaults = performerDefaults(for: exercise)
+    func editorConfig(for exercise: Exercise,
+                      editingSetID: UUID?,
+                      identity: UUID,
+                      performerID: UUID?,
+                      repsOverride: Int?,
+                      sessionSets: [SetEntry]) -> InlineEditorConfig? {
+        let isEditing = editingSetID != nil
+        let editingSet = isEditing ? sessionSets.first(where: { $0.id == editingSetID }) : nil
+        if isEditing, editingSet == nil { return nil }
+
+        let defaults = performerDefaults(for: exercise, sessionSets: sessionSets)
         let own = defaults.first { $0.performerID == performerID }
         let weight: String
         let hint: Double?
@@ -98,12 +119,12 @@ extension SessionView {
             reps = set.reps
         } else {
             reps = WorkoutEntryPreference.reps(in: session, performerID: performerID)
-                ?? pendingRepsOverride ?? own?.reps ?? PerformerSetPlanner.defaultReps
+                ?? repsOverride ?? own?.reps ?? PerformerSetPlanner.defaultReps
         }
         let rpe: Int? = isEditing ? editingSet?.rpe.map { Int($0.rounded()) } : nil
         let bodyweight = isEditing ? (editingSet?.usesBodyweight ?? false) : isBodyweight(exercise)
         let nonWeighted = SessionViewModel.isNonWeighted(exercise)
-        let workingSets = session.orderedSets.filter { $0.exercise?.id == exercise.id && !$0.isWarmup }
+        let workingSets = sessionSets.filter { $0.exercise?.id == exercise.id && !$0.isWarmup }
         let number = isEditing ? (workingSets.firstIndex(where: { $0.id == editingSet?.id }).map { $0 + 1 } ?? workingSets.count + 1) : workingSets.count + 1
         let setTotal = max(number, session.plannedRepLadder.count)
         let editorContext = cache.state.contexts.first { $0.exerciseID == exercise.id }
@@ -114,7 +135,7 @@ extension SessionView {
             .flatMap { SessionRenderModel.lastTimeSegment(
                 label: $0.label, sets: $0.lastTimeSets, unit: settings.unit) }
         return InlineEditorConfig(
-            id: isEditing ? (editingSet?.id ?? setEditorIdentity) : setEditorIdentity,
+            id: identity,
             isEditing: isEditing,
             weight: weight,
             reps: reps,
@@ -137,6 +158,7 @@ extension SessionView {
             effortMode: lastEffortMode
         )
     }
+
     func closeInlineEditor() {
         if timers.mode == .work {
             timers.beginRest(now: Date())
@@ -144,12 +166,9 @@ extension SessionView {
         inlineExerciseID = nil
         inlineExercise = nil
         inlineEditingSetID = nil
-        pendingRepsOverride = nil
-        pendingPerformerID = nil
-        pendingPerformerWasProvided = false
-        setEditorRoute = nil
+        setEditorPresentation = nil
     }
-    func recordInlineSet(for exercise: Exercise, draft: SetDraft) {
+    func recordInlineSet(for exercise: Exercise, editingSetID: UUID?, draft: SetDraft) {
         if draft.repsWereEdited {
             WorkoutEntryPreference.setReps(draft.reps, in: session, performerID: draft.performerID)
         }
@@ -160,7 +179,7 @@ extension SessionView {
             requestedUsesBodyweight: draft.bodyweight)
         let kg = normalized.weightKg
         let rpe = draft.rpe.map(Double.init)
-        if let editingSetID = inlineEditingSetID,
+        if let editingSetID,
            let editing = session.orderedSets.first(where: { $0.id == editingSetID }) {
             let before: [MuscleGroup: Double] = editing.isWarmup || !editing.isOwnerSet
                 ? [:] : (editing.exercise?.volumeCredits ?? [:])
@@ -190,8 +209,8 @@ extension SessionView {
         // One shared path for the row check, the dock, and the Live Activity.
         logPendingSetV2(pending, for: exercise)
     }
-    func deleteInlineSet() {
-        guard let setID = inlineEditingSetID,
+    func deleteInlineSet(editingSetID: UUID?) {
+        guard let setID = editingSetID,
               let set = session.orderedSets.first(where: { $0.id == setID }) else { return }
         let delta: [MuscleGroup: Double] = set.isWarmup || !set.isOwnerSet
             ? [:] : (set.exercise?.volumeCredits ?? [:]).mapValues { -$0 }

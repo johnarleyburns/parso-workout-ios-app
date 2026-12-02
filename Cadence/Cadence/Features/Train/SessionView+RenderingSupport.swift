@@ -117,37 +117,39 @@ extension SessionView {
     }
 
     func addPartnerFromInlineEditor() {
-        setEditorRoute = nil
+        returningSetEditorExercise = inlineExercise
+        returningSetEditorSetID = inlineEditingSetID
+        setEditorPresentation = nil
         addPartnerPresented = true
     }
 
-    var inlineSetEditorSheetContent: AnyView {
-        if let cfg = inlineEditorConfig(), let ex = inlineExercise {
-            let prAction: (Double, Int) -> Bool = { kg, reps in
-                inlineWouldBePR(kg, reps: reps, exercise: ex)
-            }
-            let saveAction: (SetDraft) -> Void = { draft in
-                recordInlineSet(for: ex, draft: draft)
-            }
-            let deleteAction: (() -> Void)? = inlineEditingSetID == nil
-                ? nil
-                : { deleteInlineSet() }
-            let effortAction: (WatchEffortMode) -> Void = { mode in
-                lastEffortMode = mode
-            }
-            return AnyView(SessionInlineEditorSheet(
-                config: cfg,
-                exercise: ex,
-                wouldBePR: prAction,
-                onSave: saveAction,
-                onDelete: deleteAction,
-                onCancel: { closeInlineEditor() },
-                onActivity: { recordActivity() },
-                onEffortMode: effortAction,
-                onAddPartner: { addPartnerFromInlineEditor() }))
-        } else {
-            return AnyView(Color.clear)
+    /// The sheet content is built from the presentation item. There is no
+    /// separate-state lookup and no `Color.clear` fallback, so the first
+    /// presentation can never show an empty sheet.
+    func setEditorSheet(_ presentation: SetEditorPresentation) -> some View {
+        let exercise = presentation.exercise
+        let prAction: (Double, Int) -> Bool = { kg, reps in
+            inlineWouldBePR(kg, reps: reps, exercise: exercise)
         }
+        let saveAction: (SetDraft) -> Void = { draft in
+            recordInlineSet(for: exercise, editingSetID: presentation.editingSetID, draft: draft)
+        }
+        let deleteAction: (() -> Void)? = presentation.editingSetID == nil
+            ? nil
+            : { deleteInlineSet(editingSetID: presentation.editingSetID) }
+        let effortAction: (WatchEffortMode) -> Void = { mode in
+            lastEffortMode = mode
+        }
+        return SessionInlineEditorSheet(
+            config: presentation.config,
+            exercise: exercise,
+            wouldBePR: prAction,
+            onSave: saveAction,
+            onDelete: deleteAction,
+            onCancel: { closeInlineEditor() },
+            onActivity: { recordActivity() },
+            onEffortMode: effortAction,
+            onAddPartner: { addPartnerFromInlineEditor() })
     }
 
     func removeExerciseFromConfirmation() {
@@ -279,37 +281,6 @@ extension SessionView {
                 .padding(8)
                 .cadenceGlass(in: Capsule(), fallback: .thinMaterial)
                 .accessibilityIdentifier("session.healthSaved")
-        }
-    }
-
-    func refreshSession() async {
-        let recent = (try? WorkoutRepository.recentSessions(context, limit: 21)) ?? []
-        generalRepLadders = SessionRenderModel.generalRepLadders(recentSessions: recent,
-                                                                 excluding: session)
-        let recentCutoff = Calendar.current.date(byAdding: .day, value: -14, to: Date())
-            ?? Date().addingTimeInterval(-14 * 86_400)
-        let lastTwoWeeks = (try? WorkoutRepository.sessions(since: recentCutoff, in: context)) ?? []
-        // Two weeks is the user's actual exercise pool; show all of it rather
-        // than only the newest three, still in alphabetical order.
-        recentExerciseNames = SessionViewModel.recentExerciseNames(recentSessions: lastTwoWeeks,
-                                                                    excluding: session,
-                                                                    limit: 24)
-        plannedExerciseIndex = indexedPlannedExercises()
-        refreshLiveVolume()
-        cache.refresh(signature: refreshSignature) {
-            SessionRenderModel.build(session: session, prRule: settings.prRule,
-                                     formula: settings.formula, allPeople: allPeople,
-                                     recentSessions: recent)
-        }
-        updateLiveActivityNextSet()
-        if expandedExerciseID == nil {
-            expandedExerciseID = initiallyExpandedExerciseID
-        }
-        if let target = pendingScrollExerciseID,
-           cache.state.contexts.contains(where: { $0.exerciseID == target }) {
-            pendingScrollExerciseID = nil
-            expandedExerciseID = target
-            scrollTarget = target
         }
     }
 

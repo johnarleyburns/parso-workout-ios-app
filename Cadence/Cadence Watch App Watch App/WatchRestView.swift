@@ -158,10 +158,10 @@ struct WatchRestView: View {
     private var ring: some View {
         let fraction = isOver ? 1 : Double(remaining) / Double(max(total, remaining, 1))
         return ZStack {
-            Circle().stroke(ringColor.opacity(0.2), lineWidth: 7)
+            Circle().stroke(ringColor.opacity(0.2), lineWidth: 6)
             Circle()
                 .trim(from: 0, to: fraction)
-                .stroke(isOver || remaining <= 10 ? AnyShapeStyle(ringColor) : AnyShapeStyle(WatchTone.ringGradient), style: StrokeStyle(lineWidth: 7, lineCap: .round))
+                .stroke(isOver || remaining <= 10 ? AnyShapeStyle(ringColor) : AnyShapeStyle(WatchTone.ringGradient), style: StrokeStyle(lineWidth: 6, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .animation(.linear(duration: 1), value: remaining)
                 .shadow(color: ringColor.opacity(0.5), radius: isLuminanceReduced ? 0 : 4)
@@ -170,10 +170,10 @@ struct WatchRestView: View {
                     Text("Lift!").font(.title2.weight(.bold)).foregroundStyle(WatchTone.accent)
                 } else if let ends = model.restTimer.endsAt {
                     Text(timerInterval: Date()...max(Date(), ends), countsDown: true)
-                        .font(.system(.title, design: .rounded).weight(.bold))
+                        .font(.system(.title2, design: .rounded).weight(.bold))
                         .monospacedDigit()
                 } else {
-                    Text(format(remaining)).font(.system(.title, design: .rounded).weight(.bold)).monospacedDigit()
+                    Text(format(remaining)).font(.system(.title2, design: .rounded).weight(.bold)).monospacedDigit()
                 }
                 if !isLuminanceReduced {
                     Label(watchManager.currentBPM.map { "\(Int($0))" } ?? "--", systemImage: "heart.fill")
@@ -183,7 +183,7 @@ struct WatchRestView: View {
                 }
             }
         }
-        .frame(width: 84, height: 84)
+        .frame(width: 72, height: 72)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(isOver ? Text("Rest over") : Text("Rest, \(format(remaining)) left"))
     }

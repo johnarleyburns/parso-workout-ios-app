@@ -150,7 +150,6 @@ extension SessionView {
             },
             isInlineActive: isActive,
             inlineEditingSetID: inlineEditingSetID,
-            inlineConfig: isActive ? inlineEditorConfig() : nil,
             isNonWeighted: exercise.map(SessionViewModel.isNonWeighted) ?? false,
             wouldBePR: { [cache] kg, reps in
                 cache.state.wouldBePR(weightKg: kg, reps: reps, isWarmup: false,
@@ -212,11 +211,6 @@ extension SessionView {
                 if let ex = exerciseForID(ctx.exerciseID) { detailExercise = ex }
             },
             exercise: exerciseForID(ctx.exerciseID),
-            onSaveSet: { draft in
-                guard let ex = exerciseForID(ctx.exerciseID) else { return }
-                recordInlineSet(for: ex, draft: draft)
-            },
-            onDeleteEditingSet: { deleteInlineSet() },
             onDeleteSet: { set in
                 guard let entry = session.orderedSets.first(where: { $0.id == set.setID }) else { return }
                 try? WorkoutRepository.deleteSet(entry, keepExercisePlanned: true, in: context)

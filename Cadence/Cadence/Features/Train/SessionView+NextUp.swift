@@ -281,17 +281,30 @@ extension SessionView {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .padding(.leading, 4)
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(recentExerciseNames, id: \.self) { name in
-                            Button(name) { addRecentExercise(named: name) }
-                                .buttonStyle(.bordered)
-                                .controlSize(.small)
-                                .accessibilityIdentifier("session.recentExercise.\(name)")
+                // Fill down instead of scrolling right. Three columns × two
+                // rows keeps the names readable at the same height as the Add
+                // exercise button.
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8),
+                                         count: 3),
+                          spacing: 8) {
+                    ForEach(recentExerciseNames.prefix(6), id: \.self) { name in
+                        Button {
+                            addRecentExercise(named: name)
+                        } label: {
+                            Text(name)
+                                .lineLimit(2)
+                                .multilineTextAlignment(.leading)
+                                .frame(maxWidth: .infinity,
+                                       minHeight: 44,
+                                       alignment: .leading)
                         }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .accessibilityIdentifier("session.recentExercise.\(name)")
                     }
-                    .padding(.horizontal, 2)
                 }
+                .padding(.horizontal, 2)
             }
         }
         .padding(.top, 4)

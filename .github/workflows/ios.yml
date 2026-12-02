@@ -128,7 +128,7 @@ jobs:
     # GitHub only lets a pull request restore from its own ref and the default
     # branch, so a cache written on refs/pull/N/merge is invisible to every
     # other PR; the default branch has to write the seed that PRs restore.
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: xcode-27
     timeout-minutes: 90
     env:
@@ -155,7 +155,7 @@ jobs:
       - name: iPhone and embedded Watch build with guardrails
         # On main this job exists only to keep the shared cache warm, so it
         # skips a rebuild when a matching seed already exists.
-        if: github.event_name == 'pull_request' || steps.cache.outputs.matched-key == ''
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || steps.cache.outputs.matched-key == ''
         env:
           CADENCE_DERIVED_DATA: ${{ steps.cache.outputs.derived-data }}
           CADENCE_SOURCE_PACKAGES: ${{ steps.cache.outputs.source-packages }}
@@ -184,7 +184,7 @@ jobs:
   validate:
     # The required status context for merging into main. Runs only on pull
     # requests and fails closed on any non-success result from either gate.
-    if: always() && github.event_name == 'pull_request'
+    if: always() && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
     needs: [host-tests, app-build]
     runs-on: ubuntu-latest
     timeout-minutes: 5

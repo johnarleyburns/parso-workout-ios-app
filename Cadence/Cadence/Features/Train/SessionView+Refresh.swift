@@ -1,0 +1,75 @@
+import SwiftUI
+import SwiftData
+import CadenceCore
+import CadenceFeatures
+import CadenceWorkoutFeatures
+
+extension SessionView {
+    func refreshSession() async {
+        let signature = refreshSignature
+        let sessionID = session.id
+        let container = context.container
+        let prRule = settings.prRule
+        let formula = settings.formula
+        let plannedNames = SessionViewModel.plannedOnlyNames(session: session)
+        let excludedNames = Set(session.exercisesInOrder.map(\.name) + session.plannedExerciseNames)
+        let recentCutoff = Calendar.current.date(byAdding: .day, value: -14, to: Date())
+            ?? Date().addingTimeInterval(-14 * 86_400)
+        let unit = settings.unit
+        let buildRender = cache.needsRefresh(signature: signature)
+
+        // The render model build and both recent-history walks are
+        // relationship-heavy. Run them on a read-only background
+        // ModelContext; the main actor only applies the Sendable result.
+        let background = await Task.detached(priority: .userInitiated) {
+            let bg = ModelContext(container)
+            guard let bgSession = (try? bg.fetch(FetchDescriptor<WorkoutSession>(
+                predicate: #Predicate { $0.id == sessionID })))?.first else {
+                return (nil as SessionRenderModel.State?, [String: [[Int]]](), [String](), [String: String]())
+            }
+            let people = (try? bg.fetch(FetchDescriptor<Person>(
+                sortBy: [SortDescriptor(\.name)]))) ?? []
+            let recent = (try? WorkoutRepository.recentSessions(bg, limit: 21)) ?? []
+            let general = SessionRenderModel.generalRepLadders(recentSessions: recent,
+                                                               excluding: bgSession)
+            let state = buildRender
+                ? SessionRenderModel.build(session: bgSession, prRule: prRule,
+                                           formula: formula, allPeople: people,
+                                           recentSessions: recent)
+                : nil
+            let sessions14 = (try? WorkoutRepository.sessions(since: recentCutoff,
+                                                               in: bg)) ?? []
+            let names = SessionViewModel.recentExerciseNames(
+                recentSessions: sessions14,
+                excludingID: sessionID,
+                excludingNames: excludedNames,
+                limit: 24)
+            let plannedLastTime = SessionViewModel.plannedLastTimeTexts(
+                names: plannedNames,
+                recentSessions: sessions14,
+                excludingID: sessionID,
+                unit: unit)
+            return (state, general, names, plannedLastTime)
+        }.value
+
+        if let state = background.0 {
+            cache.apply(signature: signature, state: state)
+        }
+        generalRepLadders = background.1
+        recentExerciseNames = background.2
+        plannedLastTimeTexts = background.3
+        plannedExerciseIndex = indexedPlannedExercises()
+        refreshLiveVolume()
+        updateLiveActivityNextSet()
+        if expandedExerciseID == nil {
+            expandedExerciseID = initiallyExpandedExerciseID
+        }
+        if let target = pendingScrollExerciseID,
+           cache.state.contexts.contains(where: { $0.exerciseID == target }) {
+            pendingScrollExerciseID = nil
+            expandedExerciseID = target
+            scrollTarget = target
+        }
+    }
+
+}

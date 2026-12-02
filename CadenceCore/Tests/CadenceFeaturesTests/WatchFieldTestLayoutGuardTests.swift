@@ -248,4 +248,26 @@ struct WatchFieldTestLayoutGuardTests {
         let haptics = try watch("WatchIntervalHaptics.swift")
         #expect(haptics.contains("audio.triple"))
     }
+
+    @Test func watchFindAndCoachPickAreLeftAlignedFullWidth() throws {
+        let home = try watch("WatchStrengthHomeView.swift")
+        #expect(home.contains("Label(\"Find Exercise\", systemImage: \"magnifyingglass\")"))
+        #expect(home.contains("Label(\"Coach's Pick\", systemImage: \"wand.and.stars\")"))
+        #expect(home.components(separatedBy: "alignment: .leading").count - 1 >= 2)
+    }
+
+    @Test func watchFindExerciseOpensTheEntrySurfaceImmediately() throws {
+        let add = try watch("WatchAddExercisePicker.swift")
+        #expect(!add.contains("Text(\"Exercise name\")"))
+        #expect(add.contains("TextField(\"Exercise name\""))
+        #expect(add.contains("await Task.yield()"))
+        #expect(!add.contains("milliseconds(250)"))
+    }
+
+    @Test func watchRestRingAndTimerAreCompact() throws {
+        let rest = try watch("WatchRestView.swift")
+        #expect(rest.contains(".frame(width: 72, height: 72)"))
+        #expect(rest.contains(".system(.title2, design: .rounded)"))
+        #expect(!rest.contains(".system(.title, design: .rounded)"))
+    }
 }

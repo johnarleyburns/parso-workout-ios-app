@@ -43,7 +43,9 @@ extension SessionView {
     /// plus their own prior-session and this-session history so the editor's
     /// History card re-derives when the selected performer changes (2026-08-19 #2,
     /// 2026-08-20 issue 3).
-    func performerDefaults(for exercise: Exercise) -> [InlineEditorConfig.PerformerDefault] {
+    func performerDefaults(for exercise: Exercise,
+                           sessionSets: [SetEntry]? = nil) -> [InlineEditorConfig.PerformerDefault] {
+        let sets = sessionSets ?? session.orderedSets
         let ctx = cache.state.contexts.first { $0.exerciseID == exercise.id }
         return rosterEntries.map { entry in
             let performerID = entry.isMe ? nil : entry.personID
@@ -59,9 +61,11 @@ extension SessionView {
                 name: performerID == nil ? String(localized: "Me") : (person?.name ?? String(localized: "Partner")),
                 sets: [],
                 generalLadders: generalRepLadders[SessionRenderModel.performerKey(performerID)] ?? [])
-            let logged = loggedReps(for: exercise, performerID: performerID)
+            let performerSets = loggedSets(in: sets, for: exercise, performerID: performerID)
+            let logged = performerSets.map(\.reps)
             let resolved = resolvedSet(for: exercise, setIndex: logged.count,
-                                       performerID: performerID, cachedPerformer: pc)
+                                       performerID: performerID, cachedPerformer: pc,
+                                       sessionSets: sets)
             let historySamples = pc?.priorSamples ?? []
             // Reconcile exact same-rep history before applying any estimate or
             // plate rounding; this matters for cable stacks and machines whose
@@ -80,7 +84,7 @@ extension SessionView {
                 lanePlan = []
             }
             let explicitLane = lanePlan.filter { !$0.isWarmup && $0.kind != .warmup }
-            let lastWorking = loggedSets(for: exercise, performerID: performerID).last?.weight
+            let lastWorking = performerSets.last?.weight
             // Ramp rows keep their own target; a flat prescription carries a
             // deliberate change forward; a warm-up never leaks into this default.
             let policyWeight = QuickLogPolicy.preferredWeight(for: .init(
@@ -103,7 +107,7 @@ extension SessionView {
                 SessionRenderModel.lastTimeSegment(
                     label: $0.label, sets: $0.lastTimeSets, unit: settings.unit)
             }
-            let lastSet = SetHistoryText.lastSetThisSession(loggedSets(for: exercise, performerID: performerID).last, unit: settings.unit)
+            let lastSet = SetHistoryText.lastSetThisSession(performerSets.last, unit: settings.unit)
             return InlineEditorConfig.PerformerDefault(
                 performerID: performerID,
                 reps: WorkoutEntryPreference.reps(in: session, performerID: performerID) ?? resolved.reps, weightKg: weightKg,
@@ -116,7 +120,13 @@ extension SessionView {
     }
 
     func loggedSets(for exercise: Exercise, performerID: UUID?) -> [SetEntry] {
-        session.orderedSets.filter { $0.exercise?.id == exercise.id && !$0.isWarmup && setPerformedBy($0, performerID: performerID) }.sorted { $0.order < $1.order }
+        loggedSets(in: session.orderedSets, for: exercise, performerID: performerID)
+    }
+
+    func loggedSets(in sets: [SetEntry], for exercise: Exercise,
+                    performerID: UUID?) -> [SetEntry] {
+        sets.filter { $0.exercise?.id == exercise.id && !$0.isWarmup && setPerformedBy($0, performerID: performerID) }
+            .sorted { $0.order < $1.order }
     }
 
     func loggedReps(for exercise: Exercise, performerID: UUID?) -> [Int] {
@@ -127,7 +137,9 @@ extension SessionView {
     /// editor can never disagree with the row the user tapped to open it.
     func resolvedSet(for exercise: Exercise, setIndex: Int,
                      performerID: UUID?,
-                     cachedPerformer: SessionRenderModel.PerformerContext? = nil) -> PerformerSetPlanner.Resolved {
+                     cachedPerformer: SessionRenderModel.PerformerContext? = nil,
+                     sessionSets: [SetEntry]? = nil) -> PerformerSetPlanner.Resolved {
+        let sets = sessionSets ?? session.orderedSets
         let explicit = session.explicitPlannedSets(forPerformerID: performerID,
                                                    exerciseName: exercise.name)
         // A movement added ad-hoc (e.g. via "Add Exercise") has no explicit plan
@@ -155,11 +167,12 @@ extension SessionView {
         // used to block the main actor on several history fetches before the
         // sheet could appear. The async render cache fills history on the next
         // open, and planned/ad-hoc defaults remain usable immediately.
-        history.repsLoggedThisSession = loggedReps(for: exercise, performerID: performerID)
-        history.lastWeightThisSessionKg = loggedSets(for: exercise, performerID: performerID).last?.weight
+        let loggedThisSession = loggedSets(in: sets, for: exercise, performerID: performerID)
+        history.repsLoggedThisSession = loggedThisSession.map(\.reps)
+        history.lastWeightThisSessionKg = loggedThisSession.last?.weight
         // What they lifted for this movement *today* is a better starting load
         // than what they opened with last time.
-        if let last = SessionViewModel.lastSessionWeight(session: session, exercise: exercise,
+        if let last = SessionViewModel.lastSessionWeight(sets: sets, exercise: exercise,
                                                          performerID: performerID) {
             history.firstWorkingWeightKg = last
         }

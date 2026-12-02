@@ -199,9 +199,13 @@ extension SessionView {
         .sheet(isPresented: $managePartnersPresented) { managePartnersSheet }
         .sheet(isPresented: $addPartnerPresented) { addPartnerSheet }
         .onChange(of: addPartnerPresented) { _, presented in
-            guard !presented, inlineExercise != nil else { return }
-            setEditorRoute = inlineEditingSetID.map { .edit(exerciseID: inlineExercise!.id, setID: $0) }
-                ?? .add(exerciseID: inlineExercise!.id)
+            guard !presented else { return }
+            let exercise = inlineExercise ?? returningSetEditorExercise
+            let setID = inlineExercise != nil ? inlineEditingSetID : returningSetEditorSetID
+            returningSetEditorExercise = nil
+            returningSetEditorSetID = nil
+            guard let exercise else { return }
+            openInlineEditor(for: exercise, editingSetID: setID)
         }
         .sheet(isPresented: $usePreviousPresented) {
             PreviousWorkoutPicker(excluding: session) { past in
@@ -237,7 +241,19 @@ extension SessionView {
                 plateRounding: $workoutSettings.plateRounding)
         }
         .modifier(SuggestionFailureAlertModifier(isPresented: $suggestExerciseFailed))
-        .sheet(item: $setEditorRoute, onDismiss: closeInlineEditor) { _ in inlineSetEditorSheetContent }
+        .sheet(isPresented: $workoutMenuPresented, onDismiss: performWorkoutMenuAction) {
+            WorkoutOptionsSheet(plan: plan,
+                                isActive: active.strengthSession?.id == session.id,
+                                healthSaved: healthSaved,
+                                hasSets: session.hasSets,
+                                hasContexts: !cache.state.contexts.isEmpty) { action in
+                pendingWorkoutMenuAction = action
+                workoutMenuPresented = false
+            }
+        }
+        .sheet(item: $setEditorPresentation, onDismiss: closeInlineEditor) { presentation in
+            setEditorSheet(presentation)
+        }
         .fullScreenCover(isPresented: $coolingDown, content: cooldownOverlay)
         .task { _ = try? WorkoutRepository.me(in: context) }
         .onAppear(perform: startWatchIfNeeded)

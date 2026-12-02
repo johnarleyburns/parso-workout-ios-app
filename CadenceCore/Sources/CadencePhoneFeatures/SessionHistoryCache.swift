@@ -15,14 +15,27 @@ public final class SessionHistoryCache {
 
     public init() {}
 
+    /// Whether a rebuild is needed without running the build itself. The view
+    /// uses this to decide whether to launch the background render build.
+    public func needsRefresh(signature: SessionRenderModel.Signature) -> Bool {
+        lastSignature != signature
+    }
+
+    /// Applies a State built off the main actor. Call on the main actor.
+    public func apply(signature: SessionRenderModel.Signature,
+                      state: SessionRenderModel.State) {
+        guard needsRefresh(signature: signature) else { return }
+        rebuildCount += 1
+        lastSignature = signature
+        self.state = state
+    }
+
     /// Recomputes `state` only when `signature` differs from the prior call.
     /// `build` is a closure so the caller can capture a `ModelContext` without
     /// storing it on the cache.
     public func refresh(signature: SessionRenderModel.Signature,
                         build: () -> SessionRenderModel.State) {
-        if let last = lastSignature, last == signature { return }
-        rebuildCount += 1
-        lastSignature = signature
-        state = build()
+        guard needsRefresh(signature: signature) else { return }
+        apply(signature: signature, state: build())
     }
 }

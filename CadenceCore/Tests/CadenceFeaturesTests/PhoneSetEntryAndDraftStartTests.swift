@@ -75,9 +75,9 @@ struct PhoneSetEntryAndDraftStartTests {
     }
 
     @Test func recentPillsUseThePastFourteenDaysAlphabetically() throws {
-        let rendering = try source("Cadence/Cadence/Features/Train/SessionView+RenderingSupport.swift")
-        #expect(rendering.contains("value: -14"))
-        #expect(rendering.contains("WorkoutRepository.sessions(since: recentCutoff"))
+        let refresh = try source("Cadence/Cadence/Features/Train/SessionView+Refresh.swift")
+        #expect(refresh.contains("value: -14"))
+        #expect(refresh.contains("WorkoutRepository.sessions(since: recentCutoff"))
         let model = try source("CadenceCore/Sources/CadenceWorkoutFeatures/SessionViewModel.swift")
         #expect(model.contains("localizedCaseInsensitiveCompare"))
         let builder = try source("Cadence/Cadence/Features/Train/SessionView+NextUp.swift")
@@ -115,5 +115,57 @@ struct PhoneSetEntryAndDraftStartTests {
         #expect(setup.contains("customSubtitle"))
         let watchSetup = try source("Cadence/Cadence Watch App Watch App/WatchIntervalSetupView.swift")
         #expect(watchSetup.contains("model.hiitProtocol.subtitle"))
+    }
+
+    @Test func setEditorSheetIsDrivenByItsPresentationPayload() throws {
+        let state = try source("Cadence/Cadence/Features/Train/SessionView+State.swift")
+        #expect(state.contains("SetEditorPresentation(id:"))
+        #expect(state.contains("editorConfig(for: exercise"))
+        #expect(!state.contains("setEditorRoute"))
+        let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
+        #expect(rendering.contains(".sheet(item: $setEditorPresentation"))
+        #expect(rendering.contains("setEditorSheet(presentation)"))
+        let support = try source("Cadence/Cadence/Features/Train/SessionView+RenderingSupport.swift")
+        #expect(support.contains("func setEditorSheet(_ presentation: SetEditorPresentation)"))
+        #expect(!support.contains("AnyView(Color.clear)"))
+        #expect(!support.contains("inlineEditorConfig()"))
+    }
+
+    @Test func firstSetEditorPathHasNoMainActorRepositoryFetch() throws {
+        let state = try source("Cadence/Cadence/Features/Train/SessionView+State.swift")
+        let editorStart = try #require(state.range(of: "func openInlineEditor"))
+        let editorEnd = try #require(state.range(of: "func recordInlineSet"))
+        let editorChunk = String(state[editorStart.lowerBound..<editorEnd.lowerBound])
+        #expect(!editorChunk.contains("WorkoutRepository"))
+        let defaults = try source("Cadence/Cadence/Features/Train/SessionView+SetDefaults.swift")
+        #expect(defaults.contains("sessionSets: [SetEntry]"))
+        #expect(defaults.contains("loggedSets(in: sets"))
+        let actions = try source("Cadence/Cadence/Features/Train/SessionView+Actions.swift")
+        let plannedStart = try #require(actions.range(of: "func openPlannedEditor"))
+        let plannedChunk = String(actions[plannedStart.lowerBound...].prefix(900))
+        #expect(!plannedChunk.contains("WorkoutRepository.findOrCreateExercise"))
+        let history = try source("Cadence/Cadence/Features/Train/SessionView+PlannedExercises.swift")
+        #expect(!history.contains("WorkoutRepository.lastTimeSets"))
+        let volume = try source("Cadence/Cadence/Features/Train/LiveWorkoutVolumeSummary.swift")
+        #expect(volume.contains("ModelContext(container)"))
+        let refresh = try source("Cadence/Cadence/Features/Train/SessionView+Refresh.swift")
+        #expect(refresh.contains("Task.detached"))
+        #expect(refresh.contains("excludingID: sessionID"))
+    }
+
+    @Test func workoutOverflowUsesAStableFullHeightSheet() throws {
+        let actions = try source("Cadence/Cadence/Features/Train/SessionView+Actions.swift")
+        #expect(actions.contains("workoutMenuPresented = true"))
+        #expect(!actions.contains("Menu {\n                Button { volumeSummaryPresented"))
+        let sheet = try source("Cadence/Cadence/Features/Train/WorkoutOptionsSheet.swift")
+        #expect(sheet.contains("presentationDetents([.large])"))
+        for item in ["Volume Summary", "Workout details", "Edit plan", "Partners",
+                     "Restrict Equipment", "Workout settings", "Receiving live HR",
+                     "Start Cool Down", "Save to Apple Health", "Delete workout"] {
+            #expect(sheet.contains(item))
+        }
+        let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
+        #expect(rendering.contains("WorkoutOptionsSheet(plan: plan"))
+        #expect(rendering.contains("onDismiss: performWorkoutMenuAction"))
     }
 }

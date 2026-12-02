@@ -19,7 +19,7 @@ struct WatchPhoneWorkoutView: View {
                     .accessibilityIdentifier("watch.phoneWorkout.monitoring")
             }
 
-            Text("Heart rate is being recorded. Log sets and finish the workout on your iPhone.")
+            Text("Recording heart rate. Finish on iPhone.")
                 .font(.caption)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)

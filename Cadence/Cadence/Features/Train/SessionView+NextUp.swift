@@ -281,30 +281,31 @@ extension SessionView {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .padding(.leading, 4)
-                // Fill down instead of scrolling right. Three columns × two
-                // rows keeps the names readable at the same height as the Add
-                // exercise button.
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8),
-                                         count: 3),
-                          spacing: 8) {
-                    ForEach(recentExerciseNames.prefix(6), id: \.self) { name in
-                        Button {
-                            addRecentExercise(named: name)
-                        } label: {
-                            Text(name)
-                                .lineLimit(2)
-                                .multilineTextAlignment(.leading)
-                                .frame(maxWidth: .infinity,
-                                       minHeight: 44,
-                                       alignment: .leading)
+                // Two rows that fill down, then scroll right for the rest.
+                // Each pill is intrinsically sized so a long exercise name
+                // widens the pill instead of truncating.
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHGrid(rows: [GridItem(.fixed(44), spacing: 8),
+                                     GridItem(.fixed(44), spacing: 8)],
+                              spacing: 8) {
+                        ForEach(recentExerciseNames, id: \.self) { name in
+                            Button {
+                                addRecentExercise(named: name)
+                            } label: {
+                                Text(name)
+                                    .fixedSize(horizontal: true, vertical: false)
+                                    .padding(.horizontal, 10)
+                                    .frame(minHeight: 44)
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                            .fixedSize(horizontal: true, vertical: false)
+                            .accessibilityIdentifier("session.recentExercise.\(name)")
                         }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .accessibilityIdentifier("session.recentExercise.\(name)")
                     }
+                    .padding(.horizontal, 2)
                 }
-                .padding(.horizontal, 2)
+                .frame(height: 96)
             }
         }
         .padding(.top, 4)

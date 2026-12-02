@@ -48,7 +48,11 @@ struct WatchStrengthControlsPage: View {
                 try? await Task.sleep(for: .seconds(5))
             }
         }
-        .navigationTitle(LocalizedStringKey(watchManager.isPaused ? "" : WatchStrengthControlsPresentation.title))
+        // The finish overlay is self-explanatory; the page title behind it must
+        // not read "Workout" while the user is confirming the end.
+        .navigationTitle(LocalizedStringKey(
+            watchManager.isPaused || showingEndConfirmation
+                ? "" : WatchStrengthControlsPresentation.title))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if !watchManager.isPaused && !showingEndConfirmation {

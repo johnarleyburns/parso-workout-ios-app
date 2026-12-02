@@ -240,13 +240,74 @@ struct WatchFieldTestLayoutGuardTests {
     @Test func workoutAndHiitBoundariesUseThreeCues() throws {
         let triple = try watch("WatchTripleCue.swift")
         #expect(triple.contains("0..<3"))
-        #expect(triple.contains("bells.triple"))
+        // `opening-closing-bell.mp3` already contains three strikes; playing
+        // it once is the three-bell cue. `bells.triple` scheduled it 3×.
+        #expect(triple.contains("bells.play(.phase"))
+        #expect(!triple.contains("bells.triple"))
+        #expect(triple.contains("spokenCuesEnabled"))
         let strength = try watch("WatchStrengthView.swift")
         #expect(strength.contains("WatchTripleCue.play"))
         let interval = try watch("WatchIntervalView.swift")
         #expect(interval.contains("WatchTripleCue.play"))
         let haptics = try watch("WatchIntervalHaptics.swift")
         #expect(haptics.contains("audio.triple"))
+        // Speech replaces haptics and bells at every interval boundary.
+        #expect(haptics.contains("if spokenEnabled"))
+        #expect(haptics.contains("if !spokenEnabled { device.play(.click) }"))
+        let player = try watch("WatchIntervalCuePlayer.swift")
+        #expect(player.contains("bells.play(.phase"))
+        #expect(!player.contains("bells.triple"))
+    }
+
+    @Test func speechReplacesBellsAndTapsAtWorkoutBoundaries() throws {
+        let triple = try watch("WatchTripleCue.swift")
+        #expect(triple.contains("guard !spokenCuesEnabled else { return }"))
+        let rest = try watch("WatchRestView.swift")
+        #expect(rest.contains("if watchSettings.spokenCues"))
+        #expect(rest.contains("WatchWorkoutVoiceCoach.shared.speak(.restComplete"))
+        #expect(rest.contains("cues.restComplete"))
+        let strength = try watch("WatchStrengthView.swift")
+        #expect(strength.contains("spokenCuesEnabled: watchSettings.spokenCues"))
+        #expect(strength.contains("WatchWorkoutVoiceCoach.shared.speak(.workoutComplete"))
+    }
+
+    @Test func watchSetEntryMovesInfoBesideRPEAndKeepsTheClockRight() throws {
+        let set = try watch("WatchSetKeypadView.swift")
+        let leading = try #require(set.range(of: "ToolbarItem(placement: .topBarLeading)"))
+        let info = try #require(set.range(of: "watchSet.exerciseInfo"))
+        #expect(leading.lowerBound < info.lowerBound)
+        #expect(set.contains("WatchToolbarClock(identifier: \"watchSet.clock\")"))
+        let trailing = try #require(set.range(of: "ToolbarItem(placement: .topBarTrailing)"))
+        #expect(trailing.lowerBound > info.lowerBound)
+    }
+
+    @Test func endConfirmationHidesTheWorkoutTitle() throws {
+        let pages = try watch("WatchStrengthPages.swift")
+        #expect(pages.contains("watchManager.isPaused || showingEndConfirmation"))
+    }
+
+    @Test func coachPickLoadingIsOneSpinnerRowThenAFullWidthLabel() throws {
+        let add = try watch("WatchAddExercisePicker.swift")
+        let loading = try #require(add.range(of: "case .calculating:"))
+        let chunk = String(add[loading.lowerBound...].prefix(700))
+        #expect(chunk.contains("VStack(alignment: .leading"))
+        #expect(chunk.contains("ProgressView()"))
+        #expect(chunk.contains("Text(\"Finding an exercise…\")"))
+        #expect(chunk.contains(".frame(maxWidth: .infinity, alignment: .leading)"))
+        #expect(!chunk.contains("HStack(spacing: 6)"))
+    }
+
+    @Test func quickCardioPromotesHeartRateAndShowsLaps() throws {
+        let cardio = try watch("WatchCardioView.swift")
+        #expect(cardio.contains("isQuickCardio"))
+        #expect(cardio.contains("quickHeartRate"))
+        #expect(cardio.contains("size: 44"))
+        #expect(cardio.contains("CardioMath.zoneName"))
+        #expect(cardio.contains("lapCounter"))
+        #expect(cardio.contains("metrics.manualLapCount"))
+        #expect(cardio.contains("watch.cardio.laps"))
+        let controls = try watch("WatchCardioControlsView.swift")
+        #expect(controls.contains("controlButton(\"Lap\""))
     }
 
     @Test func watchFindAndCoachPickAreLeftAlignedFullWidth() throws {
@@ -267,7 +328,24 @@ struct WatchFieldTestLayoutGuardTests {
     @Test func watchRestRingAndTimerAreCompact() throws {
         let rest = try watch("WatchRestView.swift")
         #expect(rest.contains(".frame(width: 72, height: 72)"))
-        #expect(rest.contains(".system(.title2, design: .rounded)"))
-        #expect(!rest.contains(".system(.title, design: .rounded)"))
+        // Countdown shrinks to title3; "Lift!" grows to title.
+        #expect(rest.contains(".system(.title3, design: .rounded)"))
+        #expect(rest.contains("Text(\"Lift!\").font(.system(.title, design: .rounded)"))
+        #expect(!rest.contains(".navigationTitle(\"Rest\")"))
+        #expect(rest.contains(".navigationTitle(\"\")"))
+        #expect(rest.contains("watchRest.clock"))
+    }
+
+    @Test func planPageKeepsNavigationChromeSoItDoesNotJumpFromRest() throws {
+        let home = try watch("WatchStrengthHomeView.swift")
+        #expect(!home.contains(".navigationBarHidden(true)"))
+        #expect(home.contains(".navigationTitle(\"\")"))
+        #expect(home.contains("watchStrength.clock"))
+    }
+
+    @Test func phoneWorkoutCopyFitsAboveTheStopButton() throws {
+        let phone = try watch("WatchPhoneWorkoutView.swift")
+        #expect(phone.contains("Recording heart rate. Finish on iPhone."))
+        #expect(!phone.contains("Log sets and finish the workout on your iPhone."))
     }
 }

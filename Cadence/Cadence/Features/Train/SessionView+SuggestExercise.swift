@@ -64,7 +64,10 @@ extension SessionView {
                 }
                 prescriptions.append(PlannedExercisePrescription(exerciseName: exercise.name,
                                                                  sets: sets))
-                session.plannedPrescriptions = prescriptions
+                // Never let the prescription setter replace the legacy name
+                // projection: previous-workout and manually added exercises
+                // without prescriptions must stay in the workout.
+                session.setPlannedPrescriptionsPreservingExerciseNames(prescriptions)
             }
             try? context.save()
         }

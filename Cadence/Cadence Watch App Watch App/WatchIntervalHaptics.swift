@@ -43,35 +43,21 @@ final class WatchIntervalHaptics {
         for cue in cues {
             switch cue {
             case .warning:
-                device.play(.directionUp)
-                audio.warning(soundsEnabled: soundsEnabled, isBoxing: isBoxing)
-                voice.speak(.warning(seconds: max(1, Int(runner.phaseRemaining.rounded()))),
-                            owner: owner, enabled: spokenEnabled)
-            case .countdownTick:
-                device.play(.click)
-            case .getReady(let second):
-                device.play(.click)
-                if second == 3 { voice.speak(.warning(seconds: nil), owner: owner, enabled: spokenEnabled) }
-            case .phaseTransition(let kind):
-                switch kind {
-                case .work:
-                    if isBoxing { device.play(.notification) }
-                    playHapticSequence(.success, count: isBoxing ? 2 : 3)
-                case .rest:
-                    if isBoxing { device.play(.notification) }
-                    playHapticSequence(.directionDown, count: isBoxing ? 2 : 3)
-                case .warmup:
-                    playHapticSequence(.directionUp, count: 2)
-                case .cooldown:
-                    // The final work period ends into the cool-down; give HIIT
-                    // the same three-cue boundary as every other work end.
-                    playHapticSequence(.directionDown, count: isBoxing ? 2 : 3)
-                }
-                if !isBoxing, kind == .work || kind == .rest || kind == .cooldown {
-                    audio.triple(soundsEnabled: soundsEnabled)
+                if spokenEnabled {
+                    voice.speak(.warning(seconds: max(1, Int(runner.phaseRemaining.rounded()))),
+                                owner: owner, enabled: true)
                 } else {
-                    audio.phaseTransition(soundsEnabled: soundsEnabled, isBoxing: isBoxing)
+                    device.play(.directionUp)
+                    audio.warning(soundsEnabled: soundsEnabled, isBoxing: isBoxing)
                 }
+            case .countdownTick:
+                if !spokenEnabled { device.play(.click) }
+            case .getReady(let second):
+                if !spokenEnabled { device.play(.click) }
+                if second == 3, spokenEnabled {
+                    voice.speak(.warning(seconds: nil), owner: owner, enabled: true)
+                }
+            case .phaseTransition(let kind):
                 let voiceKind: String
                 switch kind {
                 case .work: voiceKind = "work"
@@ -79,9 +65,32 @@ final class WatchIntervalHaptics {
                 case .warmup: voiceKind = "warmup"
                 case .cooldown: voiceKind = "cooldown"
                 }
-                voice.speak(.phase(kind: voiceKind,
-                                   round: isBoxing && kind == .work ? currentRound : nil),
-                            owner: owner, enabled: spokenEnabled)
+                if spokenEnabled {
+                    // Speech replaces every bell and tap for this boundary.
+                    voice.speak(.phase(kind: voiceKind,
+                                       round: isBoxing && kind == .work ? currentRound : nil),
+                                owner: owner, enabled: true)
+                } else {
+                    switch kind {
+                    case .work:
+                        if isBoxing { device.play(.notification) }
+                        playHapticSequence(.success, count: isBoxing ? 2 : 3)
+                    case .rest:
+                        if isBoxing { device.play(.notification) }
+                        playHapticSequence(.directionDown, count: isBoxing ? 2 : 3)
+                    case .warmup:
+                        playHapticSequence(.directionUp, count: 2)
+                    case .cooldown:
+                        // The final work period ends into the cool-down; give HIIT
+                        // the same three-cue boundary as every other work end.
+                        playHapticSequence(.directionDown, count: isBoxing ? 2 : 3)
+                    }
+                    if !isBoxing, kind == .work || kind == .rest || kind == .cooldown {
+                        audio.triple(soundsEnabled: soundsEnabled)
+                    } else {
+                        audio.phaseTransition(soundsEnabled: soundsEnabled, isBoxing: isBoxing)
+                    }
+                }
                 decider.reset()
             }
         }

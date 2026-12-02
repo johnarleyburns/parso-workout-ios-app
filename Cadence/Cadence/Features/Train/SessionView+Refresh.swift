@@ -43,7 +43,7 @@ extension SessionView {
                 recentSessions: sessions14,
                 excludingID: sessionID,
                 excludingNames: excludedNames,
-                limit: 24)
+                limit: 100)
             let plannedLastTime = SessionViewModel.plannedLastTimeTexts(
                 names: plannedNames,
                 recentSessions: sessions14,

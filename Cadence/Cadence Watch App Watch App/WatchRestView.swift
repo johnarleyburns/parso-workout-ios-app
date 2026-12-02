@@ -43,7 +43,9 @@ struct WatchRestView: View {
             if !isLuminanceReduced { controls }
         }
         .padding(.horizontal, 4)
-        .navigationTitle("Rest")
+        // No "Rest" title: the ring and next-set card already make the state
+        // obvious. The clock lives where every other workout page puts it.
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if model.performerOptions.count > 1 {
@@ -54,6 +56,9 @@ struct WatchRestView: View {
                         .lineLimit(1)
                         .accessibilityIdentifier("watchRest.nextLifter")
                 }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                WatchToolbarClock(identifier: "watchRest.clock")
             }
         }
         .focusable()
@@ -75,9 +80,14 @@ struct WatchRestView: View {
                     if model.restTimer.isRunning, (1...3).contains(model.restTimer.remaining) { WatchHaptics.tap() }
                     publishWidgetState()
                     if wasRunning, !model.restTimer.isRunning, model.restTimer.remaining == 0 {
-                        cues.restComplete(soundsEnabled: watchSettings.workoutSounds)
-                        WatchWorkoutVoiceCoach.shared.speak(.restComplete, enabled: watchSettings.spokenCues)
-                        WatchHaptics.success()
+                        // Speech is the cue when enabled; never bells/taps
+                        // underneath it.
+                        if watchSettings.spokenCues {
+                            WatchWorkoutVoiceCoach.shared.speak(.restComplete, enabled: true)
+                        } else {
+                            cues.restComplete(soundsEnabled: watchSettings.workoutSounds)
+                            WatchHaptics.success()
+                        }
                     }
                 }
             }
@@ -167,13 +177,14 @@ struct WatchRestView: View {
                 .shadow(color: ringColor.opacity(0.5), radius: isLuminanceReduced ? 0 : 4)
             VStack(spacing: 2) {
                 if isOver {
-                    Text("Lift!").font(.title2.weight(.bold)).foregroundStyle(WatchTone.accent)
+                    Text("Lift!").font(.system(.title, design: .rounded).weight(.bold))
+                        .foregroundStyle(WatchTone.accent)
                 } else if let ends = model.restTimer.endsAt {
                     Text(timerInterval: Date()...max(Date(), ends), countsDown: true)
-                        .font(.system(.title2, design: .rounded).weight(.bold))
+                        .font(.system(.title3, design: .rounded).weight(.bold))
                         .monospacedDigit()
                 } else {
-                    Text(format(remaining)).font(.system(.title2, design: .rounded).weight(.bold)).monospacedDigit()
+                    Text(format(remaining)).font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit()
                 }
                 if !isLuminanceReduced {
                     Label(watchManager.currentBPM.map { "\(Int($0))" } ?? "--", systemImage: "heart.fill")

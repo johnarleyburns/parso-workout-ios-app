@@ -368,7 +368,7 @@ public final class WatchStrengthFlowModel {
                 session.planSessionID = planPayload.planSessionID
                 if let prescriptions = planPayload.strength?.prescriptions,
                    !prescriptions.isEmpty {
-                    session.plannedPrescriptions = prescriptions
+                    session.setPlannedPrescriptionsPreservingExerciseNames(prescriptions)
                 }
             }
             try? context.save()
@@ -527,11 +527,13 @@ public final class WatchStrengthFlowModel {
         let prescription = prescription
             ?? WatchStrengthPreviewSetup.customDefaultPrescription(for: resolved, payload: planPayload)
         let priorPrescriptions = session?.plannedPrescriptions ?? []
+        let priorNames = session?.plannedExerciseNames ?? []
         if let session {
             session.plannedExerciseNames.append(resolved)
             if let prescription,
                !priorPrescriptions.contains(where: { matches($0.exerciseName) }) {
-                session.plannedPrescriptions = priorPrescriptions + [prescription]
+                session.setPlannedPrescriptionsPreservingExerciseNames(
+                    priorPrescriptions + [prescription])
             }
         } else {
             pendingExercises.append(resolved)
@@ -542,10 +544,10 @@ public final class WatchStrengthFlowModel {
         } catch {
             // Undo only what this call appended; unrelated context changes stay.
             if let session {
-                if let i = session.plannedExerciseNames.lastIndex(where: matches) {
-                    session.plannedExerciseNames.remove(at: i)
-                }
+                // Restore prescriptions first: its setter rewrites the legacy
+                // name projection, so the snapshot has to be applied last.
                 session.plannedPrescriptions = priorPrescriptions
+                session.plannedExerciseNames = priorNames
             } else if let i = pendingExercises.lastIndex(where: matches) {
                 pendingExercises.remove(at: i)
                 pendingPrescriptions.removeAll { matches($0.exerciseName) }
@@ -620,9 +622,11 @@ public final class WatchStrengthFlowModel {
             history.lastWeightThisSessionKg = last
         }
         let context = session.map { SessionViewModel.ownerPlanContext(session: $0, exerciseName: exercise.name) }
+        let explicitPlan = session?.explicitPlannedSets(forPerformerID: performerID,
+                                                        exerciseName: exercise.name)
         let resolved = PerformerSetPlanner.resolve(
             setIndex: logged.count,
-            performerPlan: session?.explicitPlannedSets(forPerformerID: performerID, exerciseName: exercise.name),
+            performerPlan: explicitPlan,
             ownerPlan: context?.ownerPlan ?? [],
             // An ad-hoc movement with its own history follows that history (as on
             // the phone); one with none still follows the chosen rep scheme.
@@ -633,17 +637,26 @@ public final class WatchStrengthFlowModel {
         let prescribed = (session.map { SessionViewModel.isPrescribedMovement(exercise.name, session: $0) } == true)
             ? (session?.prescribedLoadKg ?? 0)
             : 0
-        currentReps = Double(session.flatMap { WorkoutEntryPreference.reps(in: $0, performerID: performerID) } ?? resolved.reps)
-        if let weight = history.lastWeightThisSessionKg ?? resolved.weightKg {
-            currentWeight = weight
-        } else if prescribed > 0 {
-            currentWeight = prescribed
-        } else if SessionViewModel.isBodyweight(exercise) || SessionViewModel.isNonWeighted(exercise) {
-            // A new bodyweight movement must start as BW, never with the generic
-            // barbell fallback. A previously logged added load still wins above.
-            currentWeight = 0
+        // The "Last time 80 × 8" toast is built from the local prior working
+        // set. With no explicit plan the first set must open with those exact
+        // numbers; a synced/estimated history default was producing 80 × 6.
+        let localLastWorking = prior.last { !$0.isWarmup && $0.reps > 0 }
+        if logged.isEmpty, explicitPlan == nil, let last = localLastWorking {
+            currentReps = Double(last.reps)
+            currentWeight = last.effectiveLoadKg
         } else {
-            currentWeight = unit == .pounds ? WorkoutMath.canonical(45, from: .pounds) : 20
+            currentReps = Double(session.flatMap { WorkoutEntryPreference.reps(in: $0, performerID: performerID) } ?? resolved.reps)
+            if let weight = history.lastWeightThisSessionKg ?? resolved.weightKg {
+                currentWeight = weight
+            } else if prescribed > 0 {
+                currentWeight = prescribed
+            } else if SessionViewModel.isBodyweight(exercise) || SessionViewModel.isNonWeighted(exercise) {
+                // A new bodyweight movement must start as BW, never with the generic
+                // barbell fallback. A previously logged added load still wins above.
+                currentWeight = 0
+            } else {
+                currentWeight = unit == .pounds ? WorkoutMath.canonical(45, from: .pounds) : 20
+            }
         }
         prefillWeightKg = currentWeight
         prefillReps = currentReps
@@ -1029,7 +1042,7 @@ public final class WatchStrengthFlowModel {
             }
             session?.plannedExerciseNames = resolvedPending
             if !pendingPrescriptions.isEmpty {
-                session?.plannedPrescriptions = pendingPrescriptions
+                session?.setPlannedPrescriptionsPreservingExerciseNames(pendingPrescriptions)
             }
             pendingExercises = []
             pendingPrescriptions = []

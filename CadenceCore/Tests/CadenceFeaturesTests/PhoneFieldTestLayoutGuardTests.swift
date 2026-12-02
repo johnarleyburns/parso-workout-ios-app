@@ -285,12 +285,42 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(session.contains("RosterEntry(personID: nil, name: \"Me\", isMe: true)"))
     }
 
-    @Test func recentPillsFillDownAtTheAddExerciseHeight() throws {
+    @Test func recentPillsFillTwoRowsAndExpandWithoutTruncating() throws {
         let nextUp = try source("Cadence/Cadence/Features/Train/SessionView+NextUp.swift")
-        #expect(nextUp.contains("LazyVGrid"))
-        #expect(nextUp.contains("recentExerciseNames.prefix(6)"))
-        #expect(nextUp.contains("lineLimit(2)"))
-        #expect(nextUp.contains("minHeight: 44"))
-        #expect(!nextUp.contains("ScrollView(.horizontal"))
+        #expect(nextUp.contains("ScrollView(.horizontal"))
+        #expect(nextUp.contains("LazyHGrid"))
+        #expect(nextUp.contains("GridItem(.fixed(44)"))
+        #expect(nextUp.contains("ForEach(recentExerciseNames"))
+        #expect(!nextUp.contains("recentExerciseNames.prefix(6)"))
+        #expect(nextUp.contains(".fixedSize(horizontal: true, vertical: false)"))
+        #expect(!nextUp.contains(".lineLimit(1)"))
+    }
+
+    @Test func exerciseOverflowUsesAStableDialogNotALiveMenu() throws {
+        let card = try source("Cadence/Cadence/Features/Train/ExerciseCardView.swift")
+        #expect(card.contains("showingOptions = true"))
+        #expect(card.contains("confirmationDialog(\"Exercise options\""))
+        #expect(!card.contains("if isExpanded { Menu {"))
+        #expect(card.contains("exercise.changeExercise"))
+        #expect(card.contains("exercise.removeExercise"))
+    }
+
+    @Test func suggestionsPreservePlannedAndAdHocExercises() throws {
+        let suggest = try source("Cadence/Cadence/Features/Train/SessionView+SuggestExercise.swift")
+        #expect(suggest.contains("setPlannedPrescriptionsPreservingExerciseNames"))
+        #expect(!suggest.contains("session.plannedPrescriptions = prescriptions"))
+        let models = try source("CadenceCore/Sources/CadenceCore/Models.swift")
+        #expect(models.contains("func setPlannedPrescriptionsPreservingExerciseNames"))
+    }
+
+    @Test func previousWorkoutCopiesLastTimeTargetsNotSets() throws {
+        let repository = try source("CadenceCore/Sources/CadenceCore/WorkoutRepository.swift")
+        let start = try #require(repository.range(of: "public static func copyExercisePlan"))
+        let end = try #require(repository.range(of: "public static func copyWorkout"))
+        let chunk = String(repository[start.lowerBound..<end.lowerBound])
+        #expect(chunk.contains("PlannedSetPrescription("))
+        #expect(chunk.contains("targetWeightKg: set.weight > 0 ? set.weight : nil"))
+        #expect(chunk.contains("targetReps: set.reps"))
+        #expect(!chunk.contains("addSet(to:"))
     }
 }

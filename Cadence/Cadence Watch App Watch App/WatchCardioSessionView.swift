@@ -42,7 +42,8 @@ struct WatchCardioSessionView: View {
             if metrics == nil {
                 metrics = CardioMetricsModel(kind: kind, unit: watchSettings.unit, distanceUnit: watchSettings.distanceUnit,
                                              heartRateEnabled: spec.heartRateEnabled, gpsEnabled: spec.usesGPS)
-                WatchTripleCue.play(soundsEnabled: watchSettings.workoutSounds)
+                WatchTripleCue.play(soundsEnabled: watchSettings.workoutSounds,
+                                    spokenCuesEnabled: watchSettings.spokenCues)
                 WatchWorkoutVoiceCoach.shared.speak(
                     .workoutStarted(title: String(describing: kind)), enabled: watchSettings.spokenCues)
             }
@@ -137,7 +138,8 @@ struct WatchCardioSessionView: View {
 
     private func prepareSummary() {
         isShowingConfirmEnd = false
-        WatchTripleCue.play(soundsEnabled: watchSettings.workoutSounds)
+        WatchTripleCue.play(soundsEnabled: watchSettings.workoutSounds,
+                            spokenCuesEnabled: watchSettings.spokenCues)
         WatchWorkoutVoiceCoach.shared.speak(
             .workoutComplete, enabled: watchSettings.spokenCues)
         if let metrics { update(metrics) }

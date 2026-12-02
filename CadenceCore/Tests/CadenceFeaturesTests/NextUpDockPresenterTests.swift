@@ -31,6 +31,16 @@ struct NextUpDockPresenterTests {
         #expect(p.detail.contains("— × 8"))
     }
 
+    @Test func partnerSessionNamesTheOwnerToo() {
+        let p = NextUpDockPresenter.make(
+            exerciseName: "Bench Press", setNumber: 3, performerName: "Me",
+            loadText: "80 kg", reps: 8, action: .logNow(weightKg: 80, reps: 8))
+        #expect(p.title == "You're up")
+        #expect(p.detail == "Bench Press · set 3 · 80 kg × 8")
+        #expect(p.buttonTitle == "Log for Me")
+        #expect(p.isPartner)
+    }
+
     @Test func restDetailCarriesTheNextLifterAndLoad() {
         #expect(NextUpDockPresenter.restDetail(
             exerciseName: "Bench Press", setNumber: 3, performerName: nil,

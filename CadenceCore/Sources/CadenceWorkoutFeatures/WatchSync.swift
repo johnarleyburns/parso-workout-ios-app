@@ -87,6 +87,8 @@ public enum WatchSync {
         public static let weekSetsTarget = "week.setsTarget"
         public static let weekCardioMinutes = "week.cardioMinutes"
         public static let weekUpdatedAt = "week.updatedAt"
+        public static let weekMuscleSets = "week.muscleSets"
+        public static let weekMuscleTargets = "week.muscleTargets"
 
         /// Watch Quick Talk (decision D-W2): the watch sends a ≤10 s clip; the iPhone transcribes it
         /// with SpeechAnalyzer and replies with the text (or an error code). Audio is not kept.
@@ -600,14 +602,23 @@ public enum WatchSync {
         public var setsTarget: Double
         public var cardioMinutes: Double
         public var updatedAt: Date
+        /// Per-muscle credited sets for the current week, keyed by
+        /// `MuscleGroup.rawValue`. Additive; older Watch/phone payloads simply
+        /// omit it and the Watch shows a neutral muscle list.
+        public var muscleSets: [String: Double]
+        public var muscleTargets: [String: Double]
 
         public init(sets: Double, setsMinimum: Double, setsTarget: Double,
-                    cardioMinutes: Double, updatedAt: Date) {
+                    cardioMinutes: Double, updatedAt: Date,
+                    muscleSets: [String: Double] = [:],
+                    muscleTargets: [String: Double] = [:]) {
             self.sets = max(0, sets)
             self.setsMinimum = max(0, setsMinimum)
             self.setsTarget = max(0, setsTarget)
             self.cardioMinutes = max(0, cardioMinutes)
             self.updatedAt = updatedAt
+            self.muscleSets = muscleSets
+            self.muscleTargets = muscleTargets
         }
 
         public static func contextDict(_ summary: WeekSummary) -> [String: Any] {
@@ -615,11 +626,23 @@ public enum WatchSync {
              Key.weekSetsMinimum: summary.setsMinimum,
              Key.weekSetsTarget: summary.setsTarget,
              Key.weekCardioMinutes: summary.cardioMinutes,
-             Key.weekUpdatedAt: summary.updatedAt]
+             Key.weekUpdatedAt: summary.updatedAt,
+             Key.weekMuscleSets: summary.muscleSets,
+             Key.weekMuscleTargets: summary.muscleTargets]
         }
 
         public static func from(context: [String: Any]) -> WeekSummary? {
             func number(_ key: String) -> Double? { (context[key] as? NSNumber)?.doubleValue }
+            func doubles(_ key: String) -> [String: Double] {
+                guard let raw = context[key] as? [String: Any] else { return [:] }
+                return raw.reduce(into: [:]) { result, entry in
+                    if let value = entry.value as? NSNumber {
+                        result[entry.key] = value.doubleValue
+                    } else if let value = entry.value as? Double {
+                        result[entry.key] = value
+                    }
+                }
+            }
             guard let sets = number(Key.weekSets),
                   let cardio = number(Key.weekCardioMinutes) else { return nil }
             return WeekSummary(
@@ -627,7 +650,9 @@ public enum WatchSync {
                 setsMinimum: number(Key.weekSetsMinimum) ?? 0,
                 setsTarget: number(Key.weekSetsTarget) ?? 0,
                 cardioMinutes: cardio,
-                updatedAt: (context[Key.weekUpdatedAt] as? Date) ?? Date())
+                updatedAt: (context[Key.weekUpdatedAt] as? Date) ?? Date(),
+                muscleSets: doubles(Key.weekMuscleSets),
+                muscleTargets: doubles(Key.weekMuscleTargets))
         }
     }
 

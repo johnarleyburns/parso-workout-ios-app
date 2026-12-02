@@ -43,12 +43,15 @@ extension ExerciseCardView {
                                       isWarmup: pending.kind == .warmup,
                                       isDrop: pending.kind == .drop)
                     }
-                    Text(targetText(pending))
+                    Text(targetWeightValueText(pending))
                         .font(.body.monospacedDigit())
                         .foregroundStyle(isCurrentPending ? .primary : .secondary)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity)
-                    Color.clear.frame(width: SetCol.reps)
+                    Text("\(pending.targetReps)")
+                        .font(.body.monospacedDigit())
+                        .foregroundStyle(isCurrentPending ? .primary : .secondary)
+                        .frame(width: SetCol.reps)
                     Color.clear.frame(width: SetCol.rpe)
                 }
                 .frame(minHeight: 48)
@@ -74,7 +77,9 @@ extension ExerciseCardView {
             .buttonStyle(.plain)
             .accessibilityLabel(action == .editFirst
                                 ? "Enter set \(displayNumber)"
-                                : "Log set \(displayNumber)")
+                                : (hasPartners
+                                    ? "Log for \(pending.performerName), set \(displayNumber)"
+                                    : "Log set \(displayNumber)"))
             .accessibilityHint(action == .editFirst
                                ? "Opens the set editor because a required number is missing."
                                : "Logs this set with the shown load and reps.")
@@ -113,20 +118,16 @@ extension ExerciseCardView {
         return Format.weight(kg, unit: unit)
     }
 
-    private func targetText(_ p: SessionRenderModel.PendingSetDisplay) -> String {
-        let w: String
-        if isNonWeighted {
-            w = "—"
-        } else if let exercise, SessionViewModel.isBodyweight(exercise),
-                  (p.targetWeightKg ?? 0) <= 0.001 {
-            w = "BW"
-        } else if let kg = p.targetWeightKg {
-            w = Format.weightValue(kg, unit: unit)
-        } else {
-            w = "—"
+    private func targetWeightValueText(_ p: SessionRenderModel.PendingSetDisplay) -> String {
+        if isNonWeighted { return "—" }
+        if let exercise, SessionViewModel.isBodyweight(exercise),
+           (p.targetWeightKg ?? 0) <= 0.001 {
+            return "BW"
         }
-        let kind = p.kind == .working ? "" : " · \(p.kind.displayName)"
-        return "\(w) × \(p.targetReps)\(kind)"
+        if let kg = p.targetWeightKg {
+            return Format.weightValue(kg, unit: unit)
+        }
+        return "—"
     }
 
     /// Partner mode keeps the set number beside the WHO chip.

@@ -29,6 +29,7 @@ struct CadenceActionButton: View {
     var body: some View {
         Button(action: action) {
             Label(title, systemImage: systemImage)
+                .frame(maxWidth: .infinity)
         }
         .tint(tint ?? (emphasis == .primary ? CadenceTheme.accent : .accentColor))
         .controlSize(.large)

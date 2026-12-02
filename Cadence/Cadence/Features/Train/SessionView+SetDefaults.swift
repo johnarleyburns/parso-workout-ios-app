@@ -151,29 +151,10 @@ extension SessionView {
                 lastPriorWorkingSet: cachedPerformer.lastPriorWorkingSet)
         }
         // Logged exercises already have complete performer history in the render
-        // cache. Only a movement with no history context at all may fall back to
-        // the repository here; otherwise the first "+" rescanned the same sets
-        // several times on the main actor before the sheet could appear.
-        if cachedPerformer == nil {
-            if history.repLadders.isEmpty {
-                history.repLadders = WorkoutRepository.repLadderHistory(
-                    for: exercise, performedBy: people(for: performerID), excluding: session)
-            }
-            if history.firstWorkingWeightKg == nil {
-                history.firstWorkingWeightKg = WorkoutRepository.firstWorkingSetWeight(
-                    for: exercise, performedBy: people(for: performerID), excluding: session)
-            }
-            if history.generalRepLadders.isEmpty {
-                history.generalRepLadders = generalRepLadders[SessionRenderModel.performerKey(performerID)] ?? []
-            }
-            if history.weightSamples.isEmpty {
-                history.weightSamples = (exercise.sets ?? [])
-                    .filter { $0.session?.id != session.id && !$0.isWarmup && setPerformedBy($0, performerID: performerID) }
-                    .map(SetSample.from)
-            }
-            history.lastPriorWorkingSet = WorkoutRepository.lastWorkingSet(
-                for: exercise, performedBy: people(for: performerID), excluding: session)
-        }
+        // cache. Never synchronously scan the repository here: the first "+"
+        // used to block the main actor on several history fetches before the
+        // sheet could appear. The async render cache fills history on the next
+        // open, and planned/ad-hoc defaults remain usable immediately.
         history.repsLoggedThisSession = loggedReps(for: exercise, performerID: performerID)
         history.lastWeightThisSessionKg = loggedSets(for: exercise, performerID: performerID).last?.weight
         // What they lifted for this movement *today* is a better starting load

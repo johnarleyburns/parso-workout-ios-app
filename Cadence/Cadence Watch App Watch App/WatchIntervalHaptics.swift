@@ -20,8 +20,9 @@ final class WatchIntervalHaptics {
               isBoxing: Bool, currentRound: Int) {
         guard !runner.isComplete else {
             if !didPlayCompletion {
-                playHapticSequence(.success, count: 3)
-                audio.phaseTransition(soundsEnabled: soundsEnabled, isBoxing: isBoxing)
+                // The completion cue is owned by `WatchIntervalView`'s summary
+                // transition (three bells or three haptics) so manual End and
+                // natural completion share one path.
                 didPlayCompletion = true
                 decider = IntervalCueDecider()
             }
@@ -54,17 +55,23 @@ final class WatchIntervalHaptics {
             case .phaseTransition(let kind):
                 switch kind {
                 case .work:
-                    device.play(.notification)
-                    playHapticSequence(.success, count: 2)
+                    if isBoxing { device.play(.notification) }
+                    playHapticSequence(.success, count: isBoxing ? 2 : 3)
                 case .rest:
-                    device.play(.notification)
-                    playHapticSequence(.directionDown, count: 2)
+                    if isBoxing { device.play(.notification) }
+                    playHapticSequence(.directionDown, count: isBoxing ? 2 : 3)
                 case .warmup:
                     playHapticSequence(.directionUp, count: 2)
                 case .cooldown:
-                    playHapticSequence(.directionDown, count: 2)
+                    // The final work period ends into the cool-down; give HIIT
+                    // the same three-cue boundary as every other work end.
+                    playHapticSequence(.directionDown, count: isBoxing ? 2 : 3)
                 }
-                audio.phaseTransition(soundsEnabled: soundsEnabled, isBoxing: isBoxing)
+                if !isBoxing, kind == .work || kind == .rest || kind == .cooldown {
+                    audio.triple(soundsEnabled: soundsEnabled)
+                } else {
+                    audio.phaseTransition(soundsEnabled: soundsEnabled, isBoxing: isBoxing)
+                }
                 let voiceKind: String
                 switch kind {
                 case .work: voiceKind = "work"

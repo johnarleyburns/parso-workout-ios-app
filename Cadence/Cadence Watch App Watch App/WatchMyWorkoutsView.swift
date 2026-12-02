@@ -18,8 +18,12 @@ struct WatchMyWorkoutsView: View {
     var isActive: Bool = true
     let onStartSentCardio: (WatchSync.TodayPlan.Session) -> Void
     @Environment(\.modelContext) private var context
+    @Environment(WatchWorkoutManager.self) private var watchManager
     @State private var history: [WatchMyWorkouts.HistoryInput] = []
     @State private var cardio: [WatchMyWorkouts.CardioInput] = []
+    @State private var pendingDelete: WatchMyWorkoutRow?
+    @State private var destinationRow: WatchMyWorkoutRow?
+    @State private var longPressHandled = false
 
     private var rows: [WatchMyWorkoutRow] { WatchMyWorkouts.rows(plan: plan, history: history, cardio: cardio) }
 
@@ -32,34 +36,75 @@ struct WatchMyWorkoutsView: View {
                     .font(.caption2).foregroundStyle(.secondary)
             }
             ForEach(rows) { row in
-                NavigationLink {
-                    WatchMyWorkoutDestination(row: row, pendingCardioCompletions: pendingCardioCompletions)
-                } label: {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(row.status == .planned ? "Planned" : "Done")
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(row.status == .planned ? WatchTone.accent : .secondary)
-                    Text(row.title).font(.footnote.weight(.semibold)).lineLimit(2)
-                    if let date = row.date {
-                        subtitle(row, date: date)
-                            .font(.caption2).foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if let origin = row.originLabel {
-                            Text(origin).font(.caption2).foregroundStyle(.secondary)
-                                .lineLimit(3).fixedSize(horizontal: false, vertical: true)
-                        }
-                    } else if !row.exerciseNames.isEmpty {
-                        Text(row.exerciseNames.prefix(3).joined(separator: " · "))
-                            .font(.caption2).foregroundStyle(.secondary).lineLimit(2)
+                Button {
+                    // A long press arms deletion; it must not also open the row.
+                    guard !longPressHandled else {
+                        longPressHandled = false
+                        return
                     }
+                    destinationRow = row
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(row.status == .planned ? "Planned" : "Done")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(row.status == .planned ? WatchTone.accent : .secondary)
+                        Text(row.title).font(.footnote.weight(.semibold)).lineLimit(2)
+                        if let date = row.date {
+                            subtitle(row, date: date)
+                                .font(.caption2).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                            if let origin = row.originLabel {
+                                Text(origin).font(.caption2).foregroundStyle(.secondary)
+                                    .lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                            }
+                        } else if !row.exerciseNames.isEmpty {
+                            Text(row.exerciseNames.prefix(3).joined(separator: " · "))
+                                .font(.caption2).foregroundStyle(.secondary).lineLimit(2)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .accessibilityElement(children: .combine)
                 }
-                .accessibilityElement(children: .combine)
+                .buttonStyle(.plain)
+                .accessibilityAction(named: Text("Delete workout")) {
+                    guard row.status == .completed else { return }
+                    pendingDelete = row
                 }
+                .simultaneousGesture(LongPressGesture(minimumDuration: 0.6).onEnded { _ in
+                    guard row.status == .completed else { return }
+                    WatchHaptics.tap()
+                    longPressHandled = true
+                    pendingDelete = row
+                    // If no tap follows the long press, don't swallow the next real tap.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1) { longPressHandled = false }
+                })
             }
         }
         .listStyle(.plain)
         .navigationTitle("My Workouts")
         .accessibilityIdentifier("watch.myWorkouts")
+        .navigationDestination(isPresented: Binding(
+            get: { destinationRow != nil },
+            set: { if !$0 { destinationRow = nil } }
+        )) {
+            if let destinationRow {
+                WatchMyWorkoutDestination(row: destinationRow,
+                                          pendingCardioCompletions: pendingCardioCompletions)
+            }
+        }
+        .alert("Delete workout?", isPresented: Binding(
+            get: { pendingDelete != nil },
+            set: { if !$0 { pendingDelete = nil } }
+        ), presenting: pendingDelete) { row in
+            Button("Delete", role: .destructive) {
+                delete(row)
+                pendingDelete = nil
+            }
+            Button("Cancel", role: .cancel) { pendingDelete = nil }
+        } message: { row in
+            Text("Remove \(row.title) from your Watch and iPhone history?")
+        }
         .task(id: "\(isActive)|\(cardioHistoryRevision)|\(pendingCardioCompletions.map(\.id.uuidString).joined(separator: ","))") {
             guard isActive else { return }
             load()
@@ -77,6 +122,40 @@ struct WatchMyWorkoutsView: View {
         if row.showsSetCount { return day + Text(verbatim: " · ") + Text("\(row.setCount) sets") }
         if let summary = row.cardioSummary(distanceUnit: distanceUnit) { return day + Text(verbatim: " · \(summary)") }
         return day
+    }
+
+    private func delete(_ row: WatchMyWorkoutRow) {
+        let now = Date()
+        switch row.source {
+        case .strength(let id):
+            let descriptor = FetchDescriptor<WorkoutSession>(
+                predicate: #Predicate { $0.id == id })
+            if let session = (try? context.fetch(descriptor))?.first {
+                session.deletedAt = now
+                try? context.save()
+            }
+            WatchSyncSender.send([
+                "action": "delete_history",
+                "session_id": id.uuidString,
+                "timestamp": now.timeIntervalSince1970,
+            ])
+        case .cardio(let id):
+            let descriptor = FetchDescriptor<WatchCardioHistoryRecord>(
+                predicate: #Predicate { $0.id == id })
+            if let record = (try? context.fetch(descriptor))?.first {
+                context.delete(record)
+                try? context.save()
+            }
+            watchManager.discardPendingCardioCompletion(id)
+            WatchSyncSender.send([
+                "action": "delete_history",
+                "cardio_id": id.uuidString,
+                "timestamp": now.timeIntervalSince1970,
+            ])
+        case .planned:
+            return
+        }
+        load()
     }
 
     private func load() {

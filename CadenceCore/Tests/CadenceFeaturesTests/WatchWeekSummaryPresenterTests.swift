@@ -11,8 +11,9 @@ import CadencePhoneFeatures
 /// constructor of the published `WatchSync.WeekSummary`, so this pins its exact
 /// numeric mapping independent of when/why a publish is triggered.
 struct WatchWeekSummaryPresenterTests {
-    private func row(_ sets: Double, isTracked: Bool) -> HomeDashboardState.VolumeRow {
-        .init(group: .chest, displayName: "Chest", scientificName: "Pectoralis Major",
+    private func row(_ sets: Double, isTracked: Bool,
+                     group: MuscleGroup = .chest) -> HomeDashboardState.VolumeRow {
+        .init(group: group, displayName: group.displayName, scientificName: "Stub",
               sets: sets, zone: .productive, rangeText: "", normalized: 0,
               isTracked: isTracked, citationID: "stub")
     }
@@ -65,5 +66,20 @@ struct WatchWeekSummaryPresenterTests {
         #expect(summary.updatedAt == stamp)
         #expect(summary.sets == 12)
         #expect(summary.cardioMinutes == 30)
+    }
+
+    @Test func muscleSetsAndTargetsTravelWithTheSummary() {
+        let state = dashboard(rows: [row(7, isTracked: true, group: .chest),
+                                     row(3, isTracked: false, group: .biceps)],
+                              cardioMinutes: 12)
+        let summary = WatchWeekSummaryPresenter.make(dashboard: state)
+        #expect(summary.muscleSets["chest"] == 7)
+        #expect(summary.muscleSets["biceps"] == 3)
+        #expect(summary.muscleTargets["chest"] == 12)
+        #expect(summary.muscleTargets["biceps"] == 0)
+
+        let restored = WatchSync.WeekSummary.from(context: WatchSync.WeekSummary.contextDict(summary))
+        #expect(restored?.muscleSets == summary.muscleSets)
+        #expect(restored?.muscleTargets == summary.muscleTargets)
     }
 }

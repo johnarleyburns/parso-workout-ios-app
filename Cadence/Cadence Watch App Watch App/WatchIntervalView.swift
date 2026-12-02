@@ -51,6 +51,7 @@ struct WatchIntervalView: View {
                                             cardioType: kind == "HIIT" ? .hiit : .boxing,
                                             trackInactivity: false)
             watchManager.startHeartRatePolling()
+            WatchTripleCue.play(soundsEnabled: watchAppSettings.workoutSounds)
             WatchWorkoutVoiceCoach.shared.speak(
                 .workoutStarted(title: kind), enabled: watchAppSettings.spokenCues)
         }
@@ -150,8 +151,10 @@ struct WatchIntervalView: View {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
                     controlTile(runner.isPaused ? "Resume" : "Pause",
                                 systemImage: runner.isPaused ? "play.fill" : "pause.fill",
+                                tint: .yellow,
                                 identifier: "watchInterval.pause") { togglePause() }
-                    controlTile("End", systemImage: "xmark", destructive: true,
+                    controlTile("End", systemImage: WatchPhasePresentation.endSystemImage,
+                                destructive: true,
                                 identifier: "watchInterval.end") { isShowingConfirmEnd = true }
                     controlTile("Skip phase", systemImage: "forward.end.fill",
                                 identifier: "watchInterval.skip") { skipPhase(); page = .main }
@@ -163,7 +166,8 @@ struct WatchIntervalView: View {
         }
     }
 
-    private func controlTile(_ title: LocalizedStringKey, systemImage: String, destructive: Bool = false,
+    private func controlTile(_ title: LocalizedStringKey, systemImage: String,
+                             destructive: Bool = false, tint: Color = .primary,
                              identifier: String, action: @escaping () -> Void) -> some View {
         Button {
             WatchHaptics.tap()
@@ -173,9 +177,10 @@ struct WatchIntervalView: View {
                 Image(systemName: systemImage).font(.title3)
                 Text(title).font(.caption2.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
             }
-            .foregroundStyle(destructive ? Color.red : Color.primary)
+            .foregroundStyle(destructive ? Color.red : tint)
             .frame(maxWidth: .infinity, minHeight: 62)
-            .background(RoundedRectangle(cornerRadius: 14).fill(destructive ? Color.red.opacity(0.18) : WatchTone.surface))
+            .background(RoundedRectangle(cornerRadius: 14)
+                .fill(destructive ? Color.red.opacity(0.18) : WatchTone.surface))
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier)
@@ -285,6 +290,8 @@ struct WatchIntervalView: View {
     }
 
     private func transitionToSummary() {
+        guard !showSummary else { return }
+        WatchTripleCue.play(soundsEnabled: watchAppSettings.workoutSounds)
         WatchWorkoutVoiceCoach.shared.speak(.workoutComplete,
                                             enabled: watchAppSettings.spokenCues)
         let sum = watchManager.liveSummary()

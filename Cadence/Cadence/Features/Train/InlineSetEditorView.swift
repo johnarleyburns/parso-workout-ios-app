@@ -115,61 +115,14 @@ struct InlineSetEditorView: View {
         }
         // Leave the live workout header (elapsed / BPM / Work-Rest) visible
         // above the editor instead of covering it with a full-height sheet.
-        .presentationDetents([.custom(SetEditorSheetDetent.self)])
+        // Partner sessions carry one extra selector row, so the detent grows
+        // rather than letting Reps hide behind the Log footer.
+        .presentationDetents(detents)
         .presentationDragIndicator(.visible)
         .accessibilityIdentifier("setEditor.sheet")
         // Performer selection changes attribution/history only. The current
         // reps and load are the user's in-progress set, so switching the partner
         // at the end of entry must never overwrite work already typed.
-    }
-
-    /// In a partner session the first thing the user needs is whose set this
-    /// is. Keep it at the very top, full width, tall enough for the label and
-    /// the selected name at larger Dynamic Type sizes.
-    private var performerTopSelector: some View {
-        Menu {
-            Button("Me") { performerID = nil }
-            ForEach(config.roster.filter { !$0.isMe && $0.personID != nil }) { person in
-                Button(person.name) { performerID = person.personID }
-            }
-            if let onAddPartner {
-                Divider()
-                Button("Add Partner…") { onAddPartner() }
-            }
-        } label: {
-            HStack(alignment: .center, spacing: 12) {
-                Image(systemName: performerID == nil ? "person.fill" : "person.2.fill")
-                    .font(.headline)
-                    .foregroundStyle(.tint)
-                    .frame(width: 32, height: 32)
-                    .background(.tint.opacity(0.12), in: Circle())
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Who did this set?")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Text(selectedPerformerName)
-                        .font(.headline)
-                        .foregroundStyle(.primary)
-                        .lineLimit(1)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Text("Change")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.tint)
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 4)
-            .background(.background, in: RoundedRectangle(cornerRadius: 16))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Performer, \(selectedPerformerName)")
-        .accessibilityHint("Changes who this set is for")
-        .accessibilityIdentifier("setEditor.performer.top")
     }
 
     private var headerContext: some View {
@@ -304,7 +257,7 @@ struct InlineSetEditorView: View {
                 Button { typedWeight = weightText; keypadPresented = true } label: {
                     HStack(alignment: .lastTextBaseline, spacing: 6) {
                         Text(weightText)
-                            .scaledSystemFont(40, relativeTo: .largeTitle, weight: .bold, design: .rounded)
+                            .scaledSystemFont(32, relativeTo: .title2, weight: .bold, design: .rounded)
                             .monospacedDigit()
                             .lineLimit(1)
                             .allowsTightening(true)
@@ -339,7 +292,7 @@ struct InlineSetEditorView: View {
                     repsKeypadPresented = true
                 } label: {
                     Text("\(draft.reps)")
-                        .scaledSystemFont(42, relativeTo: .title, weight: .bold, design: .rounded)
+                        .scaledSystemFont(32, relativeTo: .title2, weight: .bold, design: .rounded)
                         .monospacedDigit()
                         .frame(maxWidth: .infinity)
                 }

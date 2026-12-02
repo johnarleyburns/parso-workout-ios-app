@@ -14,9 +14,11 @@ struct WatchRestView: View {
     @Environment(AppSettings.self) private var watchSettings
     @Environment(WatchWorkoutManager.self) private var watchManager
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var timer: Timer?
     @State private var cues = WatchIntervalCuePlayer()
     @State private var total: Int = 1
+    @State private var focus: WatchSetCardField = .weight
 
     init(model: WatchStrengthFlowModel) {
         self.bindableModel = model
@@ -30,13 +32,8 @@ struct WatchRestView: View {
         restExercise.map(SessionViewModel.isNonWeighted) ?? false
     }
 
-    private var showsBodyweightLabel: Bool {
-        guard let exercise = restExercise else { return false }
-        return SessionViewModel.isBodyweight(exercise) && model.currentWeight <= 0.001
-    }
-
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 2) {
             ring
             nextSetCard
             if model.plannedRestApplied && !isOver {
@@ -48,12 +45,22 @@ struct WatchRestView: View {
         .padding(.horizontal, 4)
         .navigationTitle("Rest")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if model.performerOptions.count > 1 {
+                ToolbarItem(placement: .topBarLeading) {
+                    Text("Next · \(model.currentPerformerName)")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(WatchTone.accent)
+                        .lineLimit(1)
+                        .accessibilityIdentifier("watchRest.nextLifter")
+                }
+            }
+        }
         .focusable()
-        .digitalCrownRotation($bindableModel.currentWeightDisplay,
-                              from: increment.range.lowerBound,
-                              through: increment.range.upperBound,
-                              by: WatchSetCardMetricLayout.crownStep(weightFocused: true,
-                                                                     nonWeighted: isNonWeighted),
+        .digitalCrownRotation(crownBinding,
+                              from: crownRange.lowerBound,
+                              through: crownRange.upperBound,
+                              by: crownStep,
                               sensitivity: .medium,
                               isContinuous: false,
                               isHapticFeedbackEnabled: true)
@@ -85,18 +92,24 @@ struct WatchRestView: View {
 
     @ViewBuilder
     private var nextSetCard: some View {
-        if restExercise != nil {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 4) {
-                    nextSetName
-                    nextSetMetric
-                    nextSetReps
-                }
-                VStack(spacing: 2) {
-                    nextSetName
+        if let exercise = restExercise {
+            Group {
+                if isNonWeighted {
                     HStack(spacing: 4) {
-                        nextSetMetric
-                        nextSetReps
+                        Text("BW")
+                            .font(.caption.weight(.bold))
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                        repsField
+                    }
+                } else if WatchSetCardMetricLayout.fields(isAccessibilitySize: dynamicTypeSize >= .accessibility1) == .stacked {
+                    VStack(spacing: 3) {
+                        weightField(exercise)
+                        repsField
+                    }
+                } else {
+                    HStack(spacing: 4) {
+                        weightField(exercise)
+                        repsField
                     }
                 }
             }
@@ -105,36 +118,41 @@ struct WatchRestView: View {
         }
     }
 
-    @ViewBuilder
-    private var nextSetName: some View {
-        if model.performerOptions.count > 1 {
-            Text("Next · \(model.currentPerformerName)")
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(WatchTone.accent)
-                .lineLimit(2)
-        }
+    private func weightField(_ exercise: Exercise) -> some View {
+        WatchMetricField(
+            value: model.currentWeightText,
+            unit: model.unit.abbreviation,
+            isFocused: focus == .weight,
+            accessibilityName: Text("Next weight, \(exercise.name.localizedExerciseName)"),
+            hint: Text("Select weight, then use the Digital Crown"),
+            onFocus: { focus = .weight })
+            .accessibilityIdentifier("watchRest.nextWeight")
     }
 
-    @ViewBuilder
-    private var nextSetMetric: some View {
-        if isNonWeighted || showsBodyweightLabel {
-            Text("BW").font(.caption.weight(.bold))
-        } else if let exercise = restExercise {
-            WatchMetricField(
-                value: model.currentWeightText,
-                unit: model.unit.abbreviation,
-                isFocused: true,
-                accessibilityName: Text("Next weight, \(exercise.name.localizedExerciseName)"),
-                hint: Text("Turn the Digital Crown to change the next set's weight"),
-                onFocus: {})
-                .accessibilityIdentifier("watchRest.nextWeight")
-        }
+    private var repsField: some View {
+        WatchMetricField(
+            value: "\(Int(model.currentReps))",
+            unit: String(localized: "rps"),
+            isFocused: focus == .reps || isNonWeighted,
+            accessibilityName: Text("Next reps"),
+            hint: Text("Select reps, then use the Digital Crown"),
+            onFocus: { focus = .reps })
+            .accessibilityIdentifier("watchRest.nextReps")
     }
 
-    private var nextSetReps: some View {
-        Text("× \(Int(model.currentReps))")
-            .font(.caption.weight(.semibold))
-            .monospacedDigit()
+    private var crownBinding: Binding<Double> {
+        focus == .weight && !isNonWeighted
+            ? $bindableModel.currentWeightDisplay
+            : $bindableModel.currentReps
+    }
+
+    private var crownRange: ClosedRange<Double> {
+        focus == .weight && !isNonWeighted ? increment.range : 1...100
+    }
+
+    private var crownStep: Double {
+        WatchSetCardMetricLayout.crownStep(weightFocused: focus == .weight,
+                                           nonWeighted: isNonWeighted)
     }
 
     private var ring: some View {
@@ -165,7 +183,7 @@ struct WatchRestView: View {
                 }
             }
         }
-        .frame(width: 96, height: 96)
+        .frame(width: 84, height: 84)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(isOver ? Text("Rest over") : Text("Rest, \(format(remaining)) left"))
     }

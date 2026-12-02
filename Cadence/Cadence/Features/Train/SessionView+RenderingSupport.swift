@@ -286,8 +286,14 @@ extension SessionView {
         let recent = (try? WorkoutRepository.recentSessions(context, limit: 21)) ?? []
         generalRepLadders = SessionRenderModel.generalRepLadders(recentSessions: recent,
                                                                  excluding: session)
-        recentExerciseNames = SessionViewModel.recentExerciseNames(recentSessions: recent,
-                                                                    excluding: session)
+        let recentCutoff = Calendar.current.date(byAdding: .day, value: -14, to: Date())
+            ?? Date().addingTimeInterval(-14 * 86_400)
+        let lastTwoWeeks = (try? WorkoutRepository.sessions(since: recentCutoff, in: context)) ?? []
+        // Two weeks is the user's actual exercise pool; show all of it rather
+        // than only the newest three, still in alphabetical order.
+        recentExerciseNames = SessionViewModel.recentExerciseNames(recentSessions: lastTwoWeeks,
+                                                                    excluding: session,
+                                                                    limit: 24)
         plannedExerciseIndex = indexedPlannedExercises()
         refreshLiveVolume()
         cache.refresh(signature: refreshSignature) {

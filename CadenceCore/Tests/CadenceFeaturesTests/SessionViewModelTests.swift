@@ -148,10 +148,11 @@ struct SessionViewModelTests {
         #expect(SessionViewModel.lastSessionWeight(session: s, exercise: bench, performerID: nil) == 80)
     }
 
-    @Test func recentExerciseNamesSkipCurrentWorkoutAndDuplicates() throws {
+    @Test func recentExerciseNamesSkipCurrentWorkoutAndDuplicatesAndSortAlphabetically() throws {
         let ctx = try makeContext()
         let bench = try WorkoutRepository.findOrCreateExercise(named: "Bench Press", category: .push, in: ctx)
         let row = try WorkoutRepository.findOrCreateExercise(named: "Barbell Row", category: .pull, in: ctx)
+        let facePull = try WorkoutRepository.findOrCreateExercise(named: "Face Pull", category: .pull, in: ctx)
         let current = WorkoutSession(title: "Today", date: Date()); ctx.insert(current)
         current.plannedExerciseNames = ["Bench Press"]
         let prior = WorkoutSession(title: "Prior", date: Date().addingTimeInterval(-86_400))
@@ -160,8 +161,11 @@ struct SessionViewModelTests {
                             session: prior, exercise: bench))
         ctx.insert(SetEntry(weight: 70, reps: 10, order: 1, completedAt: prior.date,
                             session: prior, exercise: row))
+        ctx.insert(SetEntry(weight: 20, reps: 15, order: 2, completedAt: prior.date,
+                            session: prior, exercise: facePull))
         try ctx.save()
-        #expect(SessionViewModel.recentExerciseNames(recentSessions: [prior], excluding: current) == ["Barbell Row"])
+        #expect(SessionViewModel.recentExerciseNames(recentSessions: [prior], excluding: current)
+                == ["Barbell Row", "Face Pull"])
     }
 
     @Test func setKindRoundTripsThroughAddAndUpdate() throws {

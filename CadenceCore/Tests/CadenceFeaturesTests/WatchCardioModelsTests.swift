@@ -426,6 +426,15 @@ struct WatchCardioModelsTests {
         }
     }
 
+    @Test func eachHIITProtocolSubtitleEndsWithItsTotalMinutes() {
+        for proto in CadenceWorkoutFeatures.HIITProtocol.allCases {
+            let subtitle = proto.subtitle
+            #expect(subtitle.contains("· ~"), "\(proto.displayName) needs a total")
+            #expect(subtitle.hasSuffix(" min"), "\(proto.displayName) must end in minutes")
+            #expect(proto.intervalPlan.totalDuration > 0)
+        }
+    }
+
     @Test func boxingDefaultsRounds() {
         let m = IntervalSetupModel(kind: "Boxing")
         #expect(m.rounds == 8)

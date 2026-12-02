@@ -59,4 +59,12 @@ extension WatchWorkoutManager {
         UserDefaults.standard.set(lastPhoneSyncAt, forKey: "watch.lastPhoneSyncAt")
         phoneSyncState = .synced(lastPhoneSyncAt!)
     }
+
+    /// History deletion from the Watch: remove the local pending completion (if
+    /// any) without claiming the phone acknowledged a completed workout.
+    func discardPendingCardioCompletion(_ id: UUID) {
+        pendingCardioCompletions.removeAll { $0.id == id }
+        persistPendingCardioCompletions()
+        acknowledgeWeekOverlay(id: id)
+    }
 }

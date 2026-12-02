@@ -1707,7 +1707,8 @@ extension AppModel {
         }
         guard let action = userInfo["action"] as? String else { return }
         guard ["cardio_completion", "log_set", "end_session", "discard_session",
-               "delete_exercise", "delete_set", "set_unit", "set_distance_unit"]
+               "delete_exercise", "delete_set", "delete_history",
+               "set_unit", "set_distance_unit"]
                 .contains(action) else { return }
         guard applicationIsActive else {
             enqueuePendingWatchImport(userInfo)
@@ -1811,7 +1812,8 @@ extension AppModel {
         switch action {
         case "cardio_completion":
             return handleWatchCardioCompletion(info)
-        case "log_set", "end_session", "discard_session", "delete_exercise", "delete_set":
+        case "log_set", "end_session", "discard_session", "delete_exercise",
+             "delete_set", "delete_history":
             return handleWatchStrengthMutation(info)
         case "set_unit":
             handleWatchSetUnit(info)

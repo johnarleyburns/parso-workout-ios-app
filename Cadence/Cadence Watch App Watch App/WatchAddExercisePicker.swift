@@ -30,6 +30,7 @@ struct WatchAddExercisePicker: View {
     @State private var customName = ""
     @State private var customAttribution = WatchCustomExerciseMuscleAttribution()
     @State private var searchGeneration = 0
+    @State private var hasSubmittedSearch = false
     @State private var feedback: String?
     @State private var suggestionShell = WatchSuggestedExerciseShell()
     @State private var suggestedExercise: SuggestedWorkoutExercise?
@@ -44,6 +45,8 @@ struct WatchAddExercisePicker: View {
                     feedback: feedback,
                     onCreate: { report(onCreateCustom(customName, customAttribution)) },
                     onBack: { showingCustomExercise = false })
+            } else if mode == .find && !hasSubmittedSearch {
+                findEntryScreen
             } else {
                 picker
             }
@@ -55,7 +58,18 @@ struct WatchAddExercisePicker: View {
             ToolbarItem(placement: .topBarLeading) {
                 WatchBackButton { onBack() }
             }
-            if mode.showsSuggestAnother {
+            if mode == .find && hasSubmittedSearch {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        hasSubmittedSearch = false
+                        focusFindEntry()
+                    } label: {
+                        Image(systemName: "magnifyingglass")
+                    }
+                    .accessibilityIdentifier("watchAddExercise.editSearch")
+                    .accessibilityLabel("Edit search")
+                }
+            } else if mode.showsSuggestAnother {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         WatchHaptics.tap()
@@ -70,16 +84,20 @@ struct WatchAddExercisePicker: View {
             }
         }
         .task {
+            guard mode == .coach else { return }
             suggestionShell.start(activeNames: existingNames,
                                   activeWorkingSets: activeWorkingSets)
         }
         .onChange(of: suggestionShell.session.state, initial: true) { _, _ in
+            guard mode == .coach else { return }
             updateSuggestion(suggestionShell.phase)
         }
         .onChange(of: catalog.isLoaded) { _, _ in
+            guard mode == .coach else { return }
             updateSuggestion(suggestionShell.phase)
         }
         .onChange(of: existingNames) { _, _ in
+            guard mode == .coach else { return }
             updateSuggestion(suggestionShell.phase)
         }
         .task(id: newestExercise.first?.updatedAt) {
@@ -92,13 +110,52 @@ struct WatchAddExercisePicker: View {
             scheduleSearch()
         }
         .onAppear {
-            // Focus is one tap away; watchOS still requires the user's own tap
-            // to present the keyboard/dictation sheet.
-            if mode.showsSearch { isSearchFocused = true }
+            if mode == .find && !hasSubmittedSearch { focusFindEntry() }
         }
         .onDisappear {
             searchTask?.cancel()
             suggestionShell.cancel()
+        }
+    }
+
+    private var findEntryScreen: some View {
+        VStack(spacing: 8) {
+            Text("Exercise name")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(.secondary)
+            TextField("Exercise name", text: $query)
+                .focused($isSearchFocused)
+                .submitLabel(.search)
+                .onSubmit(submitSearch)
+                .accessibilityIdentifier("watchAddExercise.search")
+            Button {
+                submitSearch()
+            } label: {
+                Label("Search", systemImage: "magnifyingglass")
+                    .font(.caption.bold())
+                    .frame(maxWidth: .infinity, minHeight: 36)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(WatchTone.accent)
+            .disabled(queryTrimmed.isEmpty)
+            .accessibilityIdentifier("watchAddExercise.submitSearch")
+        }
+        .padding(.horizontal, 6)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+    }
+
+    private func submitSearch() {
+        guard !queryTrimmed.isEmpty else { return }
+        WatchHaptics.tap()
+        isSearchFocused = false
+        hasSubmittedSearch = true
+        scheduleSearch(immediate: true)
+    }
+
+    private func focusFindEntry() {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(250))
+            isSearchFocused = true
         }
     }
 
@@ -110,28 +167,20 @@ struct WatchAddExercisePicker: View {
                     .foregroundStyle(.orange)
                     .accessibilityIdentifier("watchAddExercise.feedback")
             }
-            if mode.showsSearch {
-                TextField("Search", text: $query)
-                    .focused($isSearchFocused)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .accessibilityIdentifier("watchAddExercise.search")
-
-                if queryIsEmpty {
-                    suggestedExerciseSection
-                } else {
-                    Section("Matches") {
-                        searchPhaseContent
-                    }
-                }
-                // Add Custom is always the last row, after the suggestions or the
-                // matches, so it never pushes the exercise list down from the top.
-                if mode.showsCustomExercise {
-                    addCustomRow
-                }
+            if mode == .find {
+                Text("Matches")
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(WatchTone.accent)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 2, trailing: 0))
+                    .listRowBackground(Color.clear)
+                    .accessibilityIdentifier("watchAddExercise.matchesHeader")
+                searchPhaseContent
+                if mode.showsCustomExercise { addCustomRow }
             } else {
                 coachSuggestionContent
             }
         }
+        .listSectionSpacing(.compact)
     }
 
     @ViewBuilder
@@ -253,6 +302,7 @@ struct WatchAddExercisePicker: View {
             Text(row.displayName)
                 .lineLimit(WatchAddExercisePresentation.exerciseNameMaxLines, reservesSpace: true)
                 .multilineTextAlignment(.leading)
+                .foregroundStyle(WatchTone.accent)
                 .frame(maxWidth: .infinity,
                        minHeight: WatchAddExercisePresentation.minimumTouchHeight,
                        alignment: .leading)
@@ -330,7 +380,6 @@ struct WatchAddExercisePicker: View {
         query.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private var queryIsEmpty: Bool { queryTrimmed.isEmpty }
 }
 
 struct WatchAddExerciseSearchRow: Identifiable, Sendable {

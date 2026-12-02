@@ -98,8 +98,7 @@ extension SessionView {
     var nextUpDockPresentation: (presentation: NextUpDockPresenter.Presentation, tint: Color)? {
         guard let target = nextUpTarget,
               let exercise = exerciseForID(target.ctx.exerciseID) else { return nil }
-        let performerName: String? = target.pending.performerID == nil
-            ? nil : target.pending.performerName
+        let performerName = nextUpPerformerName(target.pending)
         let presentation = NextUpDockPresenter.make(
             exerciseName: target.ctx.name,
             setNumber: target.ctx.workingSetNumber(for: target.pending),
@@ -115,14 +114,19 @@ extension SessionView {
     var restNextUpText: String? {
         guard let target = nextUpTarget,
               let exercise = exerciseForID(target.ctx.exerciseID) else { return nil }
-        let performerName: String? = target.pending.performerID == nil
-            ? nil : target.pending.performerName
         return NextUpDockPresenter.restDetail(
             exerciseName: target.ctx.name,
             setNumber: target.ctx.workingSetNumber(for: target.pending),
-            performerName: performerName,
+            performerName: nextUpPerformerName(target.pending),
             loadText: loadText(target.pending, exercise: exercise),
             reps: target.pending.targetReps)
+    }
+
+    /// In a partner workout even the owner's turn is named: "Log for Me" (never
+    /// the ambiguous "Log set"). Solo keeps the shorter copy.
+    private func nextUpPerformerName(_ pending: SessionRenderModel.PendingSetDisplay) -> String? {
+        guard hasPartners else { return nil }
+        return pending.performerID == nil ? "Me" : pending.performerName
     }
 
     func logNextUp() {

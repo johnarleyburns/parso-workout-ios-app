@@ -41,7 +41,7 @@ struct WatchFieldTestBatch2Tests {
     @Test func phaseScreensUseTheRequestedTitlesAndEndGlyph() {
         #expect(WatchPhasePresentation.warmUpTitle == "Warm-up")
         #expect(WatchPhasePresentation.coolDownTitle == "Cool Down")
-        #expect(WatchPhasePresentation.endSystemImage == "xmark")
+        #expect(WatchPhasePresentation.endSystemImage == "stop.fill")
         #expect(WatchWarmUpControlPresentation.skipSystemImage == "chevron.forward.2")
     }
 
@@ -59,6 +59,7 @@ struct WatchFieldTestBatch2Tests {
         #expect(WatchStrengthControlsPresentation.title == "Workout")
         #expect(WatchStrengthControlsPresentation.finishConfirmationTitle == "End Workout?")
         #expect(WatchStrengthControlsPresentation.finishCoolDownTitle == "Cool Down")
+        #expect(WatchStrengthControlsPresentation.finishEndNowTitle == "End Workout")
         #expect(WatchStrengthControlsPresentation.finishCancelTitle == "Cancel")
     }
 }

@@ -112,6 +112,10 @@ struct WatchFieldTestLayoutGuardTests {
         let rest = try watch("WatchRestView.swift")
         #expect(!rest.contains("Resting after"))
         #expect(rest.contains("Next ·"))
+        #expect(rest.contains("watchRest.nextReps"))
+        #expect(rest.contains("WatchMetricField("))
+        #expect(rest.contains("WatchSetCardMetricLayout.fields"))
+        #expect(rest.contains(".topBarLeading"))
     }
 
     @Test func liftPreviewOpensAddExerciseInsteadOfSuggest() throws {
@@ -130,10 +134,12 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(add.contains("WatchAddExerciseSuggestionPresentation.customRowTitle"))
         #expect(add.contains("WatchAddExerciseSuggestionPresentation.rowIdentifierPrefix"))
         #expect(add.contains("WatchExerciseSuggestionGuard"))
-        #expect(add.contains("queryIsEmpty"))
         #expect(!add.contains("watchAddExercise.cancel"))
-        #expect(add.contains("TextField(\"Search\""))
-        #expect(add.contains(".frame(maxWidth: .infinity, minHeight: 44)"))
+        #expect(add.contains("findEntryScreen"))
+        #expect(add.contains("TextField(\"Exercise name\""))
+        #expect(add.contains("hasSubmittedSearch"))
+        #expect(add.contains("watchAddExercise.matchesHeader"))
+        #expect(add.contains("listSectionSpacing(.compact)"))
         #expect(!add.contains("customExerciseButton"))
     }
 
@@ -146,10 +152,10 @@ struct WatchFieldTestLayoutGuardTests {
 
     @Test func addCustomIsTheLastRowInAddExercise() throws {
         let add = try watch("WatchAddExercisePicker.swift")
-        let matches = try #require(add.range(of: "Section(\"Matches\")"))
-        let custom = try #require(add.range(of: "addCustomRow\n"))
+        let matches = try #require(add.range(of: "watchAddExercise.matchesHeader"))
+        let custom = try #require(add.range(of: "if mode.showsCustomExercise { addCustomRow }"))
         #expect(matches.lowerBound < custom.lowerBound)
-        #expect(add.contains("Add Custom is always the last row"))
+        #expect(!add.contains("queryIsEmpty"))
     }
 
     @Test func liftPreviewUsesTheBriefTitleAndLongPressDelete() throws {
@@ -182,5 +188,64 @@ struct WatchFieldTestLayoutGuardTests {
         let presenter = try source("CadenceCore/Sources/CadenceWorkoutFeatures/SuggestedWorkoutPresenter.swift")
         #expect(presenter.contains("\"Lift\""))
         #expect(!presenter.contains("View Personalized Workout"))
+    }
+
+    @Test func watchFinishesReturnToTheHomeFace() throws {
+        let root = try watch("WatchRootView.swift")
+        #expect(root.contains("self.activeIntervalSession = nil"))
+        #expect(root.contains("self.activeCardioKind = nil"))
+        #expect(root.contains("homeSelection.dismissStart()"))
+        #expect(root.components(separatedBy: "returnToHome()").count - 1 >= 4)
+    }
+
+    @Test func muscleCoverageSitsBetweenWeekAndHistory() throws {
+        let root = try watch("WatchRootView.swift")
+        #expect(root.contains("WatchWeekView("))
+        #expect(root.contains("WatchMuscleCoverageView(summary:"))
+        #expect(root.contains("WatchMyWorkoutsView("))
+        #expect(root.contains(".tag(1)"))
+        #expect(root.contains(".tag(2)"))
+        #expect(root.contains(".tag(3)"))
+        let muscles = try watch("WatchMuscleCoverageView.swift")
+        #expect(muscles.contains("MuscleMapLayout.colourLayers"))
+        #expect(muscles.contains("MuscleGroup.canonicalOrder"))
+        #expect(muscles.contains("ScrollView"))
+    }
+
+    @Test func pausedAndEndedStatesUseTheRequestedColours() throws {
+        let pages = try watch("WatchStrengthPages.swift")
+        #expect(pages.contains("watchStrength.paused"))
+        #expect(pages.contains("PAUSED"))
+        #expect(pages.contains(".foregroundStyle(.yellow)"))
+        #expect(pages.contains("onEndNow"))
+        #expect(pages.contains("watchStrength.finish.endNow"))
+        #expect(pages.contains(".tint(.blue)"))
+        #expect(pages.contains(".tint(.red)"))
+        #expect(!pages.contains("watchStrength.pauseReason"))
+
+        let coolDown = try watch("WatchCoolDownView.swift")
+        #expect(coolDown.contains("tint: .blue"))
+        #expect(coolDown.contains("centerTint: .red"))
+        #expect(coolDown.contains("watchSettings.workoutSounds"))
+    }
+
+    @Test func workoutHistoryDeletesOnLongPress() throws {
+        let history = try watch("WatchMyWorkoutsView.swift")
+        #expect(history.contains("LongPressGesture(minimumDuration: 0.6)"))
+        #expect(history.contains("Delete workout?"))
+        #expect(history.contains("action\": \"delete_history\""))
+        #expect(history.contains("discardPendingCardioCompletion"))
+    }
+
+    @Test func workoutAndHiitBoundariesUseThreeCues() throws {
+        let triple = try watch("WatchTripleCue.swift")
+        #expect(triple.contains("0..<3"))
+        #expect(triple.contains("bells.triple"))
+        let strength = try watch("WatchStrengthView.swift")
+        #expect(strength.contains("WatchTripleCue.play"))
+        let interval = try watch("WatchIntervalView.swift")
+        #expect(interval.contains("WatchTripleCue.play"))
+        let haptics = try watch("WatchIntervalHaptics.swift")
+        #expect(haptics.contains("audio.triple"))
     }
 }

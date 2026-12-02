@@ -115,7 +115,10 @@ struct WatchSetKeypadView: View {
                     let amount = isWeight ? WatchSetCardMetricLayout.buttonWeightStep(unit: model.unit) : 1
                     Button { adjustFocusedValue(by: -amount) } label: {
                         Image(systemName: "minus")
+                            .font(.title2.weight(.bold))
+                            .frame(minWidth: 52, minHeight: 48)
                     }
+                    .buttonStyle(.plain)
                     .accessibilityLabel("Subtract \(stepText(amount)) \(isWeight ? card.unitText : "reps")")
                     .accessibilityIdentifier(isWeight ? "watchWeight.minus" : "watchReps.minus")
                     Spacer()
@@ -125,7 +128,10 @@ struct WatchSetKeypadView: View {
                     Spacer()
                     Button { adjustFocusedValue(by: amount) } label: {
                         Image(systemName: "plus")
+                            .font(.title2.weight(.bold))
+                            .frame(minWidth: 52, minHeight: 48)
                     }
+                    .buttonStyle(.plain)
                     .accessibilityLabel("Add \(stepText(amount)) \(isWeight ? card.unitText : "reps")")
                     .accessibilityIdentifier(isWeight ? "watchWeight.plus" : "watchReps.plus")
                 }
@@ -247,13 +253,13 @@ struct WatchSetKeypadView: View {
                     ProgressView()
                 } else {
                     Image(systemName: WatchSetEntryPresentation.logButtonSystemImage)
-                        .font(.title3.weight(.bold))
+                        .font(.title2.weight(.bold))
                         .foregroundStyle(WatchTone.accent)
                 }
             }
-            // Bare green checkbox: the toolbar already gives it a 44 pt hit area,
+            // Bare green checkbox: the toolbar hit area is enlarged to 54×52
             // without a capsule/box around it.
-            .frame(minWidth: 44, minHeight: 44)
+            .frame(minWidth: 54, minHeight: 52)
         }
         .buttonStyle(.plain)
         .disabled(isLogging)

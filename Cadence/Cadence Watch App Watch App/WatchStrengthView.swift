@@ -122,6 +122,7 @@ struct WatchStrengthView: View {
         .onChange(of: watchManager.strengthInactivityEndedSessionID) { _, id in
             // Auto-end finished the session underneath this screen; leave without re-stopping.
             guard id != nil, id == flowModel?.session?.id || flowModel?.session == nil else { return }
+            WatchTripleCue.play(soundsEnabled: watchSettings.workoutSounds)
             shouldStopWorkoutOnDisappear = false
             returnToHome()
         }
@@ -135,9 +136,22 @@ struct WatchStrengthView: View {
 
     /// Finish goes straight to the cool-down; the review/Saved summary comes after it.
     private func finishWorkout() {
-        WatchHaptics.success()
+        WatchTripleCue.play(soundsEnabled: watchSettings.workoutSounds)
         watchManager.recordStrengthMeaningfulActivity(.userPause) // explicit finish
         flowModel?.finish()
+    }
+
+    /// "End Workout" skips the cool-down and goes straight to the Saved summary.
+    private func endWorkoutNow() {
+        WatchTripleCue.play(soundsEnabled: watchSettings.workoutSounds)
+        watchManager.recordStrengthMeaningfulActivity(.userPause)
+        guard let model = flowModel else { return }
+        model.finish()
+        // A workout with no logged sets is discarded by `finish()`; only skip
+        // the cool-down when there is an actual session to summarize.
+        if case .cooldown = model.stage {
+            model.skipCooldown()
+        }
     }
 
     @ViewBuilder
@@ -162,7 +176,8 @@ struct WatchStrengthView: View {
 
     private func pager(_ model: WatchStrengthFlowModel) -> some View {
         TabView(selection: $page) {
-            WatchStrengthControlsPage(model: model, onFinish: { finishWorkout() })
+            WatchStrengthControlsPage(model: model, onFinish: { finishWorkout() },
+                                      onEndNow: { endWorkoutNow() })
             .tag(Page.controls)
 
             ZStack {
@@ -254,7 +269,6 @@ struct WatchStrengthView: View {
 
     private func startIfNeeded() {
         guard flowModel == nil else { return }
-        WatchHaptics.success()
         // The Custom start screen's rest choice lives only in this view's init, so a
         // resumed session (relaunch) would otherwise fall back to the global default.
         let activeRestKey = "watch.strength.activeRestSeconds"
@@ -302,6 +316,12 @@ struct WatchStrengthView: View {
             if watchManager.isPaused { watchManager.recordStrengthMeaningfulActivity(.userResume); watchManager.userToggleStrengthPause(origin: .userControl) }
         } else {
             watchManager.startWorkout(type: "strength")
+        }
+        // Resuming after relaunch is not a workout start; only a fresh start cues.
+        // Play after the workout session exists so its audio session cannot cut
+        // the three bells off.
+        if resumingSession == nil {
+            WatchTripleCue.play(soundsEnabled: watchSettings.workoutSounds)
         }
         WatchWorkoutVoiceCoach.shared.speak(.workoutStarted(title: title), enabled: watchSettings.spokenCues)
     }

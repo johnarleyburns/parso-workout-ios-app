@@ -81,7 +81,7 @@ public enum WatchHeartRateZoneText {
 public enum WatchPhasePresentation {
     public static let warmUpTitle = "Warm-up"
     public static let coolDownTitle = "Cool Down"
-    public static let endSystemImage = "xmark"
+    public static let endSystemImage = "stop.fill"
 }
 
 /// Sets and cardio values shown as the two rings on the active-workout Summary
@@ -136,6 +136,7 @@ public enum WatchStrengthControlsPresentation {
     public static let pauseReasonTopPadding: Double = 2
     public static let finishConfirmationTitle = "End Workout?"
     public static let finishCoolDownTitle = "Cool Down"
+    public static let finishEndNowTitle = "End Workout"
     public static let finishCancelTitle = "Cancel"
 }
 

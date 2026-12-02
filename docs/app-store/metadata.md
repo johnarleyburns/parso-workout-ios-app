@@ -170,8 +170,8 @@ Optional contribution:
 - Contribute to development — $9.99, one-time consumable
 The contribution is processed by Apple, unlocks nothing, and only adds a
 Supporter badge to Home after a successful purchase.
-Privacy Policy: https://johnarleyburns.github.io/parso-workout-ios-app/
-Terms (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://johnarleyburns.github.io/parso-workout-ios-app/privacy.html
+Terms of Service: https://johnarleyburns.github.io/parso-workout-ios-app/terms.html
 ```
 
 ## What's New
@@ -276,7 +276,7 @@ Rationale:
 
 - Marketing URL: `https://www.parso.guru`
 - Support URL: `https://github.com/johnarleyburns/parso-workout-ios-app/issues`
-- Privacy Policy URL: `https://johnarleyburns.github.io/parso-workout-ios-app/` (published from
+- Privacy Policy URL: `https://johnarleyburns.github.io/parso-workout-ios-app/privacy.html` (published from
   this repo's `gh-pages` branch; migrated off `parso.guru/cladiron_privacy`)
 - Source URL: `https://github.com/johnarleyburns/parso-workout-ios-app`
 - Apple App Review Guidelines: `https://developer.apple.com/app-store/review/guidelines/`

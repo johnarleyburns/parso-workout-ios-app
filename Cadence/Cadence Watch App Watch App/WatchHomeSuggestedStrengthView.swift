@@ -103,5 +103,4 @@ struct WatchHomeSuggestedStrengthView: View {
             }
         }.value
     }
-    }
 }

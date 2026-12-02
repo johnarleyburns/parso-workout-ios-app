@@ -57,6 +57,25 @@ struct HomeAndProgressToolbarGuardTests {
         #expect(home.contains("Button(\"Done\") { dismiss() }"))
     }
 
+    /// Regression: the week-surface sheet is a separate presentation root.
+    /// HomeView's dynamic-property pass reads the root-scoped observables even
+    /// for Strength/Cardio surfaces, and a missing WarmupCoverController traps
+    /// with EXC_BREAKPOINT during sheet presentation. Pin the explicit
+    /// re-injection of every root environment the sheet needs.
+    @Test func weekSurfaceSheetReinjectsRootEnvironment() throws {
+        let root = try source("Cadence/Cadence/App/RootTabView.swift")
+        #expect(root.contains("WeekSurfaceView(surface: surface)"))
+        #expect(root.contains(".environment(warmupCover)"))
+        #expect(root.contains(".environment(weekSurface)"))
+        #expect(root.contains(".environment(model)"))
+        #expect(root.contains(".environment(settings)"))
+        #expect(root.contains(".environment(active)"))
+        #expect(root.contains(".environment(contributions)"))
+        #expect(root.contains(".environment(\\.rootTabSelection, $selection)"))
+        #expect(root.contains(".environment(\\.modelContext, context)"))
+        #expect(root.contains(".environment(\\.cadenceModelContainer, context.container)"))
+    }
+
     @Test func progressSectionsLiveInOneMenu() throws {
         let progress = try source("Cadence/Cadence/Features/Progress/ProgressView.swift")
         #expect(!progress.contains("pickerOnly"))

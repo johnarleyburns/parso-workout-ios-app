@@ -26,6 +26,7 @@ struct WatchRootView: View {
     @State private var resumingSession: WorkoutSession?
     @State private var confirmDiscardResume = false
     @State private var startingQuickLift = false
+    @State private var screenshotStrength = false
     @State private var launcherPage = 0
     @State private var homeSelection = WatchHomeWorkoutSelection.persisted()
     /// Bumped on every `returnToHome()` call so nested views with their own
@@ -47,9 +48,19 @@ struct WatchRootView: View {
         homeResetToken += 1
     }
 
+    /// Debug-only App Screenshots launch mode. It never affects releases.
+    private var isScreenshotLaunch: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-CadenceWatchScreenshotSeed")
+        #else
+        false
+        #endif
+    }
+
     var body: some View {
         Group {
-            if watchManager.needsInitialHealthAuthorization && !watchManager.isActive && !watchManager.isMonitoring {
+            if watchManager.needsInitialHealthAuthorization && !isScreenshotLaunch
+                && !watchManager.isActive && !watchManager.isMonitoring {
                 WatchHealthAuthorizationView()
             } else if watchManager.isPhoneOwnedWorkoutActive {
                 WatchPhoneWorkoutView()
@@ -68,7 +79,21 @@ struct WatchRootView: View {
                 launcher
             }
         }
-        .task { watchManager.applyCustomExercisesInBackground(container: context.container) }
+        .task {
+            #if DEBUG
+            let arguments = ProcessInfo.processInfo.arguments
+            if arguments.contains("-CadenceWatchScreenshotSeed") {
+                WatchScreenshotSupport.seedIfRequested(in: context)
+                if arguments.contains("-CadenceWatchScreenshotStrength") {
+                    screenshotStrength = true
+                } else if arguments.contains("-CadenceWatchScreenshotCardio") {
+                    activeCardioKind = .other
+                    activeCardioSpec = WorkoutConfigurationSpec(for: "other")
+                }
+            }
+            #endif
+            watchManager.applyCustomExercisesInBackground(container: context.container)
+        }
         .onChange(of: watchManager.customExercisesUpdatedAt) { _, _ in
             // Stored in the background; skipped when the phone replays an unchanged list.
             watchManager.applyCustomExercisesInBackground(container: context.container)
@@ -164,6 +189,10 @@ struct WatchRootView: View {
             }
             .navigationDestination(item: $resumingSession) { session in WatchStrengthView(resuming: session) }
             .navigationDestination(isPresented: $startingQuickLift) { WatchStrengthView(title: "Strength") }
+            .navigationDestination(isPresented: $screenshotStrength) {
+                WatchStrengthView(title: "Quick Lift",
+                                  plannedExerciseNames: ["Bench Press", "Barbell Row"])
+            }
             .alert("Discard this workout?", isPresented: $confirmDiscardResume) {
                 Button("Discard", role: .destructive) {
                     if let resume = resumableStrengthSession { discardResumable(resume) }
@@ -180,7 +209,7 @@ struct WatchRootView: View {
 
     private var launcherList: some View {
         List {
-            if needsHealthAccess {
+            if needsHealthAccess && !isScreenshotLaunch {
                 Button {
                     Task { _ = await watchManager.requestWorkoutAuthorization() }
                 } label: {

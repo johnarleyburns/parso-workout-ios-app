@@ -39,3 +39,31 @@ jobs:
           name: cadence-${{ matrix.device }}-screenshots
           path: ${{ runner.temp }}/screenshots-${{ matrix.device }}
           if-no-files-found: error
+
+  watch-screenshots:
+    name: Generate Apple Watch screenshots
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Select supported release Xcode
+        run: |
+          XCODE=$(find /Applications -maxdepth 1 -type d -name 'Xcode_*.app' \
+            ! -iname '*beta*' ! -iname '*rc*' -print | sort -V | tail -1)
+          test -n "$XCODE"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Generate Apple Watch screenshots
+        run: |
+          bash scripts/generate-watch-screenshots.sh \
+            --output "$RUNNER_TEMP/screenshots-watch"
+
+      - name: Upload Apple Watch screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: cadence-watch-screenshots
+          path: ${{ runner.temp }}/screenshots-watch
+          if-no-files-found: error

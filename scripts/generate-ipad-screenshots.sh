@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #
 # Generate reproducible iPhone or iPad screenshots from a Debug simulator build.
+# Every screen is captured in both light and dark appearance.
 #
 # The app accepts DEBUG-only launch arguments used here:
 #   -CadenceScreenshotSeed
@@ -8,6 +9,9 @@
 #   -CadenceScreenshotEquipment
 #   -CadenceScreenshotProgress
 #   -CadenceScreenshotFind
+#   -CadenceScreenshotPrograms
+#   -CadenceScreenshotCoach
+#   -CadenceScreenshotWorkout
 #   -CadenceScreenshotPurchaseAttempt
 #
 # Usage:
@@ -23,7 +27,7 @@ output_dir=""
 bundle_id="guru.parso.ios-workout-app"
 
 usage() {
-  sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 while [ "$#" -gt 0 ]; do
@@ -42,8 +46,8 @@ case "$device" in
 esac
 
 test -n "$output_dir"
-mkdir -p "$output_dir"
-find "$output_dir" -maxdepth 1 -name '*.png' -delete
+rm -rf "$output_dir"
+mkdir -p "$output_dir/light" "$output_dir/dark"
 derived_data="${CADENCE_SCREENSHOT_DERIVED_DATA:-$ROOT/.build/${device}-screenshots}"
 
 destinations="$(mktemp)"
@@ -88,7 +92,6 @@ fi
 echo "Using $label simulator $udid"
 xcrun simctl boot "$udid" 2>/dev/null || true
 xcrun simctl bootstatus "$udid" -b >/dev/null 2>&1 || true
-xcrun simctl ui "$udid" appearance light 2>/dev/null || true
 xcrun simctl status_bar "$udid" override \
   --time "9:41" \
   --batteryState charged \
@@ -111,32 +114,48 @@ xcrun simctl uninstall "$udid" "$bundle_id" >/dev/null 2>&1 || true
 xcrun simctl install "$udid" "$app"
 
 capture() {
-  local name="$1" delay="$2"; shift 2
+  local appearance="$1" name="$2" delay="$3"; shift 3
   xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
   xcrun simctl launch "$udid" "$bundle_id" -CadenceScreenshotSeed "$@" >/dev/null
   sleep "$delay"
-  xcrun simctl io "$udid" screenshot "$output_dir/$prefix-$name.png" >/dev/null
-  echo "Captured $output_dir/$prefix-$name.png"
+  xcrun simctl io "$udid" screenshot "$output_dir/$appearance/$prefix-$name.png" >/dev/null
+  echo "Captured $output_dir/$appearance/$prefix-$name.png"
 }
 
-if [ "$device" = "iphone" ]; then
-  capture settings 6 -CadenceScreenshotSettings
-  capture support-purchase 10 \
-    -CadenceScreenshotSettings -CadenceScreenshotPurchaseAttempt
-else
-  capture home 14
-  capture settings 6 -CadenceScreenshotSettings
-  capture equipment 6 -CadenceScreenshotEquipment
-  capture progress 6 -CadenceScreenshotProgress
-  capture find 6 -CadenceScreenshotFind
-fi
+capture_appearance() {
+  local appearance="$1"
+  xcrun simctl ui "$udid" appearance "$appearance" 2>/dev/null || true
+  # First launch seeds; later launches reuse the same store.
+  capture "$appearance" home 14
+  capture "$appearance" workout 7 -CadenceScreenshotWorkout
+  capture "$appearance" progress 6 -CadenceScreenshotProgress
+  capture "$appearance" coach 6 -CadenceScreenshotCoach
+  capture "$appearance" programs 6 -CadenceScreenshotPrograms
+  capture "$appearance" settings 6 -CadenceScreenshotSettings
+  capture "$appearance" equipment 6 -CadenceScreenshotEquipment
+  capture "$appearance" find 6 -CadenceScreenshotFind
+  capture "$appearance" support 8 -CadenceScreenshotSettings -CadenceScreenshotPurchaseAttempt
+}
+
+# Reinstall once per appearance so launch-time seeding is deterministic.
+light_appearance() { xcrun simctl ui "$udid" appearance light 2>/dev/null || true; }
+dark_appearance() { xcrun simctl ui "$udid" appearance dark 2>/dev/null || true; }
+
+light_appearance
+capture_appearance light
+xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
+xcrun simctl uninstall "$udid" "$bundle_id" >/dev/null 2>&1 || true
+xcrun simctl install "$udid" "$app"
+dark_appearance
+capture_appearance dark
 
 xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
 {
   echo "Cadence $label screenshots"
   echo "Generated: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  for file in "$output_dir"/*.png; do
-    printf '%s\t' "$(basename "$file")"
+  for file in "$output_dir"/light/*.png "$output_dir"/dark/*.png; do
+    [ -e "$file" ] || continue
+    printf '%s\t' "${file#"$output_dir"/}"
     sips -g pixelWidth -g pixelHeight "$file" 2>/dev/null \
       | awk '/pixelWidth|pixelHeight/{printf "%s ", $2} END{print ""}'
   done

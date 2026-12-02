@@ -127,6 +127,17 @@ struct WatchCardioSessionView: View {
     }
 
     private func update(_ metrics: CardioMetricsModel) {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-CadenceWatchScreenshotCardio") {
+            metrics.elapsed = 754
+            metrics.hrBPM = 142
+            metrics.hrZone = 3
+            metrics.lapCount = 4
+            metrics.manualLapCount = 4
+            metrics.setAutoPaused(false)
+            return
+        }
+        #endif
         let live = watchManager.liveSummary()
         metrics.updateElapsed(live.duration)
         metrics.updateHR(watchManager.currentBPM)

@@ -26,6 +26,49 @@ enum ScreenshotSupport {
         #endif
     }
 
+    /// A live-looking strength session for the App Store "Strength logging"
+    /// screenshot. It is separate from the historical seed so the capture can
+    /// show completed + proposed sets without mutating the seeded history.
+    @MainActor
+    static func makeScreenshotWorkout(in context: ModelContext) -> WorkoutSession? {
+        #if DEBUG
+        let stale = (try? context.fetch(FetchDescriptor<WorkoutSession>(
+            predicate: #Predicate { $0.originDevice == "screenshot-live" }))) ?? []
+        for session in stale { context.delete(session) }
+
+        let exercises = (try? context.fetch(FetchDescriptor<Exercise>())) ?? []
+        func exercise(_ needle: String) -> Exercise? {
+            exercises.first { $0.name.localizedCaseInsensitiveContains(needle) }
+        }
+        guard let bench = exercise("Bench Press"),
+              let press = exercise("Overhead Press"),
+              let row = exercise("Barbell Row") else { return nil }
+        let session = WorkoutSession(title: "Upper Strength", date: Date(),
+                                     originDevice: "screenshot-live")
+        session.plannedExerciseNames = [bench.name, press.name, row.name]
+        context.insert(session)
+        let prescriptions = [
+            (bench, 80.0, [8, 8, 7]),
+            (press, 50.0, [8, 8, 7]),
+            (row, 60.0, [10, 10, 9]),
+        ]
+        session.setPlannedPrescriptionsPreservingExerciseNames(
+            prescriptions.map { exercise, weight, reps in
+                PlannedExercisePrescription(
+                    exerciseName: exercise.name,
+                    sets: reps.map { PlannedSetPrescription(targetReps: $0,
+                                                            targetWeightKg: weight) })
+            })
+        _ = try? WorkoutRepository.addSet(to: session, exercise: bench, weightKg: 80, reps: 8,
+                                          rpe: 8, completedAt: Date(),
+                                          performedBy: nil, in: context)
+        try? context.save()
+        return session
+        #else
+        return nil
+        #endif
+    }
+
     #if DEBUG
     @MainActor
     private static func seed(_ context: ModelContext) throws {

@@ -123,20 +123,10 @@ struct ProgressAnalyticsView: View {
                                                  deletedAt: $0.deletedAt) }
     }
 
-    /// App Store captures skip the live coach strip: Foundation Models is
-    /// intentionally unavailable in the simulator, and an "unavailable"
-    /// placeholder must never ship in marketing screenshots.
-    private var hidesCoachSaysForScreenshot: Bool {
-        #if DEBUG
-        ProcessInfo.processInfo.arguments.contains("-CadenceScreenshotNoCoachSays")
-        #else
-        false
-        #endif
-    }
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                if !hidesCoachSaysForScreenshot {
+                if !ScreenshotSupport.hidesCoachSays {
                     CoachSaysView(context: progressCoachSaysContext,
                                   cachePolicy: .daily,
                                   isReady: progressCoachSaysReady)

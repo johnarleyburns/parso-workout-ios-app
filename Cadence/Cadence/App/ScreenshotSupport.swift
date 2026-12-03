@@ -7,6 +7,17 @@ import CadenceCore
 enum ScreenshotSupport {
     private static let seedMarker = "screenshot.seed.v1"
 
+    /// Progress captures skip the live coach strip: Foundation Models is
+    /// intentionally unavailable in the simulator, and an "unavailable"
+    /// placeholder must never ship in marketing screenshots.
+    static var hidesCoachSays: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-CadenceScreenshotNoCoachSays")
+        #else
+        false
+        #endif
+    }
+
     @MainActor
     static func seedIfRequested(container: ModelContainer) {
         #if DEBUG

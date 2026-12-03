@@ -8,18 +8,19 @@ identifiers.
 ## Capture matrix
 
 The **App Screenshots** GitHub workflow runs
-`scripts/generate-ipad-screenshots.sh --device iphone|ipad` and
-`scripts/generate-watch-screenshots.sh`, then uploads:
+`scripts/generate-ipad-screenshots.sh --device iphone|ipad`. The iPhone job
+also runs `scripts/generate-watch-screenshots.sh` against the watch app embedded
+in that build. It uploads:
 
-- `cadence-iphone-screenshots` — light and dark: Home, Progress, Coach,
-  Strength logging, Programs, Restrict Equipment, Settings/Support, Find.
+- `cadence-iphone-screenshots` — light and dark: Home, Progress, Strength
+  logging, Programs, Restrict Equipment, Settings/Support, Find.
 - `cadence-ipad-screenshots` — the same screens in light and dark at iPad
   regular width.
 - `cadence-watch-screenshots` — light and dark: Watch Home, set entry, and
   Quick Cardio.
 
-The workflow has a `target` input (`all`, `iphone`, `ipad`, `watch`) so a single
-device can be recaptured without rebuilding the other two.
+The workflow has a `target` input (`all`, `iphone`, `ipad`) so the iPhone
+(including Watch) or iPad set can be recaptured independently.
 
 ## Publish
 
@@ -45,8 +46,10 @@ the light set is part of the published matrix, not a one-off.
 `-CadenceScreenshotSeed` seeds deterministic strength/cardio history.
 `-CadenceScreenshotSettings`, `-CadenceScreenshotEquipment`,
 `-CadenceScreenshotProgress`, `-CadenceScreenshotFind`,
-`-CadenceScreenshotPrograms`, `-CadenceScreenshotCoach`, and
-`-CadenceScreenshotWorkout` open the corresponding phone surface. The live
+`-CadenceScreenshotPrograms`, and `-CadenceScreenshotWorkout` open the
+corresponding phone surface. Progress captures also pass
+`-CadenceScreenshotNoCoachSays` so the simulator-only "Coach unavailable"
+placeholder never reaches marketing. The live
 workout route is captured last because an active session persists across app
 relaunches.
 

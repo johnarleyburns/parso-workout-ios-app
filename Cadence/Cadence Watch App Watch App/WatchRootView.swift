@@ -8,7 +8,7 @@ import CadenceWorkoutFeatures
 struct WatchRootView: View {
     @Environment(WatchWorkoutManager.self) var watchManager
     @Environment(AppSettings.self) var watchAppSettings
-    @Environment(\.modelContext) private var context
+    @Environment(\.modelContext) var context
     /// Only unfinished Watch sessions; the launcher needs one resumable row.
     /// Keep the predicate small so SwiftData's macro type-checks quickly.
     @Query(filter: #Predicate<WorkoutSession> { $0.endedAt == nil },
@@ -19,14 +19,14 @@ struct WatchRootView: View {
     @AppStorage("watch.swim.poolLength") private var cardioLapLength: Double = 25
     @State private var plannedSwimSpec: WorkoutConfigurationSpec?
     @State private var cardioStartError: String?
-    @State private var activeCardioKind: WorkoutConfigurationSpec.CardioKind?
-    @State private var activeCardioSpec: WorkoutConfigurationSpec?
+    @State var activeCardioKind: WorkoutConfigurationSpec.CardioKind?
+    @State var activeCardioSpec: WorkoutConfigurationSpec?
     @State private var activeIntervalSession: ActiveIntervalSession? = nil
     @State private var plannedStrengthSession: WatchSync.TodayPlan.Session?
     @State private var resumingSession: WorkoutSession?
     @State private var confirmDiscardResume = false
     @State private var startingQuickLift = false
-    @State private var screenshotStrength = false
+    @State var screenshotStrength = false
     @State private var launcherPage = 0
     @State private var homeSelection = WatchHomeWorkoutSelection.persisted()
     /// Bumped on every `returnToHome()` call so nested views with their own
@@ -48,18 +48,9 @@ struct WatchRootView: View {
         homeResetToken += 1
     }
 
-    /// Debug-only App Screenshots launch mode. It never affects releases.
-    private var isScreenshotLaunch: Bool {
-        #if DEBUG
-        ProcessInfo.processInfo.arguments.contains("-CadenceWatchScreenshotSeed")
-        #else
-        false
-        #endif
-    }
-
     var body: some View {
         Group {
-            if watchManager.needsInitialHealthAuthorization && !isScreenshotLaunch
+            if watchManager.needsInitialHealthAuthorization && !WatchScreenshotSupport.isScreenshotLaunch
                 && !watchManager.isActive && !watchManager.isMonitoring {
                 WatchHealthAuthorizationView()
             } else if watchManager.isPhoneOwnedWorkoutActive {
@@ -80,18 +71,7 @@ struct WatchRootView: View {
             }
         }
         .task {
-            #if DEBUG
-            let arguments = ProcessInfo.processInfo.arguments
-            if arguments.contains("-CadenceWatchScreenshotSeed") {
-                WatchScreenshotSupport.seedIfRequested(in: context)
-                if arguments.contains("-CadenceWatchScreenshotStrength") {
-                    screenshotStrength = true
-                } else if arguments.contains("-CadenceWatchScreenshotCardio") {
-                    activeCardioKind = .other
-                    activeCardioSpec = WorkoutConfigurationSpec(for: "other")
-                }
-            }
-            #endif
+            applyScreenshotRoute(in: context)
             watchManager.applyCustomExercisesInBackground(container: context.container)
         }
         .onChange(of: watchManager.customExercisesUpdatedAt) { _, _ in
@@ -189,10 +169,7 @@ struct WatchRootView: View {
             }
             .navigationDestination(item: $resumingSession) { session in WatchStrengthView(resuming: session) }
             .navigationDestination(isPresented: $startingQuickLift) { WatchStrengthView(title: "Strength") }
-            .navigationDestination(isPresented: $screenshotStrength) {
-                WatchStrengthView(title: "Quick Lift",
-                                  plannedExerciseNames: ["Bench Press", "Barbell Row"])
-            }
+            .navigationDestination(isPresented: $screenshotStrength) { screenshotStrengthDestination }
             .alert("Discard this workout?", isPresented: $confirmDiscardResume) {
                 Button("Discard", role: .destructive) {
                     if let resume = resumableStrengthSession { discardResumable(resume) }
@@ -209,7 +186,7 @@ struct WatchRootView: View {
 
     private var launcherList: some View {
         List {
-            if needsHealthAccess && !isScreenshotLaunch {
+            if needsHealthAccess && !WatchScreenshotSupport.isScreenshotLaunch {
                 Button {
                     Task { _ = await watchManager.requestWorkoutAuthorization() }
                 } label: {
@@ -352,17 +329,6 @@ struct WatchRootView: View {
 
     /// Deletes an abandoned watch-only session in place and tells the phone to
     /// drop its copy, without opening the workout.
-    private func discardResumable(_ session: WorkoutSession) {
-        WatchHaptics.tap()
-        // The discarded lift's session must stop too, or it keeps recording with nothing to resume.
-        if watchManager.isActive, watchManager.workoutType == "strength", watchManager.phoneRequestID == nil {
-            watchManager.stopWorkout(save: false)
-        }
-        guard let payload = WatchResumableSession.discard(session, in: context) else { return }
-        guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return }
-        WCSession.default.transferUserInfo(payload)
-    }
-
     private func startPlannedCardio(_ session: WatchSync.TodayPlan.Session) {
         let ct = cardioType(from: session.cardioType)
         if ct == .hiit || ct == .boxing {

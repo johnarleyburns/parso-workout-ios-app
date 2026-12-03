@@ -2,6 +2,7 @@ name: Watch Sim Probe
 
 on:
   workflow_dispatch:
+  push:
 
 permissions:
   contents: read

@@ -8,6 +8,10 @@ enum WatchScreenshotSupport {
     #if DEBUG
     private static let marker = "watch.screenshot.seed.v1"
 
+    static var isScreenshotLaunch: Bool {
+        ProcessInfo.processInfo.arguments.contains("-CadenceWatchScreenshotSeed")
+    }
+
     @MainActor
     static func seedIfRequested(in context: ModelContext) {
         guard ProcessInfo.processInfo.arguments.contains("-CadenceWatchScreenshotSeed") else {

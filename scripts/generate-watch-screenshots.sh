@@ -60,9 +60,10 @@ for line in text.splitlines():
 
 def preference(pair):
     name = pair[2]
-    return (0 if "Ultra" in name else 1,
-            0 if "49mm" in name else 1,
-            0 if "46mm" in name else 1)
+    return (0 if "Series" in name else 1,
+            0 if "46mm" in name else 1,
+            0 if "Ultra" in name else 1,
+            0 if "49mm" in name else 1)
 
 pairs.sort(key=preference)
 if pairs:
@@ -73,7 +74,7 @@ PY
 watch_udid="$(printf '%s\n' "$pairing" | awk '{print $1}')"
 phone_udid="$(printf '%s\n' "$pairing" | awk '{print $2}')"
 if [ -z "$watch_udid" ]; then
-  watch_udid="$(pick_device "Apple Watch Ultra.*49mm" "Apple Watch.*46mm")"
+  watch_udid="$(pick_device "Apple Watch Series.*46mm" "Apple Watch Ultra.*49mm")"
 fi
 if [ -z "$watch_udid" ]; then
   watch_udid="$(pick_device "Apple Watch" "")"
@@ -109,7 +110,7 @@ if [ -n "$phone_udid" ]; then
   wait_booted "$phone_udid" 240 || true
   xcrun simctl pair "$watch_udid" "$phone_udid" 2>/dev/null || true
 fi
-xcrun simctl boot "$watch_udid" 2>/dev/null || true
+xcrun simctl boot "$watch_udid" || true
 if ! wait_booted "$watch_udid" 300; then
   echo "Apple Watch simulator did not reach Booted state" >&2
   xcrun simctl list devices >&2

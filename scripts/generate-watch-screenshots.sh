@@ -29,45 +29,20 @@ devices="$(mktemp)"
 trap 'rm -f "$devices"' EXIT
 xcrun simctl list devices available > "$devices"
 
-pairing="$(python3 - <<'PY'
-import json, subprocess
+pick_device() {
+  local pattern="$1" fallback="$2" udid
+  udid="$(grep -E "$pattern" "$devices" | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/' || true)"
+  if [ -z "$udid" ] && [ -n "$fallback" ]; then
+    udid="$(grep -E "$fallback" "$devices" | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/' || true)"
+  fi
+  printf '%s' "$udid"
+}
 
-devices = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "-j", "devices"]))["devices"]
-watches = []
-for runtime, entries in devices.items():
-    if "watchOS" not in runtime:
-        continue
-    for entry in entries:
-        if entry.get("isAvailable", True):
-            watches.append(entry)
-
-def preference(entry):
-    name = entry.get("name", "")
-    preferred = ["Ultra", "49mm", "46mm", "45mm", "44mm", "42mm"]
-    return (next((i for i, token in enumerate(preferred) if token in name), len(preferred)),
-            entry.get("name", ""))
-
-watches.sort(key=preference)
-if not watches:
-    raise SystemExit(1)
-
-pairs = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "-j", "pairs"]))["pairs"]
-def udid(value):
-    return value.get("udid") if isinstance(value, dict) else value
-
-for watch in watches:
-    for pair in pairs:
-        if not isinstance(pair, dict):
-            continue
-        if udid(pair.get("watch")) == watch["udid"]:
-            print(watch["udid"], udid(pair.get("phone")) or "")
-            raise SystemExit(0)
-print(watches[0]["udid"])
-PY
-)" || true
-
-watch_udid="$(printf '%s\n' "$pairing" | awk '{print $1}')"
-phone_udid="$(printf '%s\n' "$pairing" | awk '{print $2}')"
+watch_udid="$(pick_device "Apple Watch Ultra.*49mm" "Apple Watch.*46mm")"
+if [ -z "$watch_udid" ]; then
+  watch_udid="$(pick_device "Apple Watch" "")"
+fi
+phone_udid="$(pick_device "iPhone 18 Pro Max.*Shutdown" "iPhone")"
 if [ -z "$watch_udid" ]; then
   echo "No Apple Watch simulator found" >&2
   cat "$devices" >&2
@@ -76,6 +51,9 @@ fi
 
 echo "Using Apple Watch simulator $watch_udid (paired phone: ${phone_udid:-none})"
 if [ -n "$phone_udid" ]; then
+  # A watch simulator only boots with a paired iPhone. `simctl pair` is
+  # idempotent for an existing pair, so ignore its "already paired" failure.
+  xcrun simctl pair "$watch_udid" "$phone_udid" 2>/dev/null || true
   xcrun simctl boot "$phone_udid" 2>/dev/null || true
   xcrun simctl bootstatus "$phone_udid" -b
 fi

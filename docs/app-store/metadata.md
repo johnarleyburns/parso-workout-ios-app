@@ -184,7 +184,10 @@ Cladiron launches as an open-source, privacy-first strength app for iPhone and A
 
 ## Screenshot Storyboard
 
-Use seeded, credible workout data. Do not show debug text or placeholder values.
+Use seeded, credible workout data. The published matrix is dark-first, with a
+complete light set alongside it. Do not show debug text or placeholder values.
+Native-resolution sources live in `docs/app-store/screenshots/{iphone,ipad,watch}/{light,dark}/`;
+the website uses the 900×1947 WebP copies in `docs/assets/`.
 
 1. Coach's Pick
    - Caption: `Know what to train today`

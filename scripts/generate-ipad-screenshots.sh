@@ -127,8 +127,8 @@ capture_appearance() {
   xcrun simctl ui "$udid" appearance "$appearance" 2>/dev/null || true
   # First launch seeds; later launches reuse the same store.
   capture "$appearance" home 14
-  capture "$appearance" progress 6 -CadenceScreenshotProgress
-  capture "$appearance" coach 6 -CadenceScreenshotCoach
+  capture "$appearance" progress 14 -CadenceScreenshotProgress
+  capture "$appearance" coach 14 -CadenceScreenshotCoach
   capture "$appearance" programs 6 -CadenceScreenshotPrograms
   capture "$appearance" settings 6 -CadenceScreenshotSettings
   capture "$appearance" equipment 6 -CadenceScreenshotEquipment

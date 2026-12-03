@@ -104,10 +104,10 @@ echo "Using Apple Watch simulator $watch_udid (paired phone: ${phone_udid:-none}
 open -a Simulator 2>/dev/null || true
 if [ -n "$phone_udid" ]; then
   xcrun simctl boot "$phone_udid" 2>/dev/null || true
-  wait_booted "$phone_udid" 240 || true
+  wait_booted "$phone_udid" 600 || true
 fi
 xcrun simctl boot "$watch_udid" || true
-if ! wait_booted "$watch_udid" 300; then
+if ! wait_booted "$watch_udid" 600; then
   echo "Apple Watch simulator did not reach Booted state" >&2
   xcrun simctl list devices >&2
   exit 1

@@ -19,7 +19,6 @@ ROOT = Path(__file__).resolve().parents[1]
 PHONE_NAMES = {
     "home": "01-home",
     "progress": "02-progress",
-    "coach": "03-coach",
     "workout": "04-strength",
     "programs": "05-programs",
     "equipment": "06-equipment",

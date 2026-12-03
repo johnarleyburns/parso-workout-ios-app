@@ -15,13 +15,12 @@ permissions:
 jobs:
   screenshots:
     name: Generate ${{ matrix.device }} screenshots
-    if: github.event.inputs.target == 'all' || github.event.inputs.target == matrix.device
     runs-on: xcode-27
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        device: [ipad, iphone]
+        device: ${{ (github.event.inputs.target == 'all' && fromJSON('["iphone","ipad"]')) || (github.event.inputs.target == 'iphone' && fromJSON('["iphone"]')) || (github.event.inputs.target == 'ipad' && fromJSON('["ipad"]')) || fromJSON('[]') }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v7

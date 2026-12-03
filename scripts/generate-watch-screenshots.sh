@@ -49,16 +49,34 @@ if [ -z "$watch_udid" ]; then
   exit 1
 fi
 
+wait_booted() {
+  local id="$1" seconds="${2:-240}"
+  local i
+  for i in $(seq 1 "$seconds"); do
+    if xcrun simctl list devices | grep -q "($id) (Booted)"; then
+      return 0
+    fi
+    sleep 1
+  done
+  return 1
+}
+
 echo "Using Apple Watch simulator $watch_udid (paired phone: ${phone_udid:-none})"
+open -a Simulator 2>/dev/null || true
 if [ -n "$phone_udid" ]; then
   # A watch simulator only boots with a paired iPhone. `simctl pair` is
   # idempotent for an existing pair, so ignore its "already paired" failure.
   xcrun simctl pair "$watch_udid" "$phone_udid" 2>/dev/null || true
   xcrun simctl boot "$phone_udid" 2>/dev/null || true
-  xcrun simctl bootstatus "$phone_udid" -b
+  wait_booted "$phone_udid" 240 || true
+  xcrun simctl pair "$watch_udid" "$phone_udid" 2>/dev/null || true
 fi
 xcrun simctl boot "$watch_udid" 2>/dev/null || true
-xcrun simctl bootstatus "$watch_udid" -b
+if ! wait_booted "$watch_udid" 300; then
+  echo "Apple Watch simulator did not reach Booted state" >&2
+  xcrun simctl list devices >&2
+  exit 1
+fi
 
 derived_data="${CADENCE_WATCH_SCREENSHOT_DERIVED_DATA:-$ROOT/.build/watch-screenshots}"
 echo "Building $scheme for the Watch simulator"

@@ -52,10 +52,15 @@ if not watches:
     raise SystemExit(1)
 
 pairs = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "-j", "pairs"]))["pairs"]
+def udid(value):
+    return value.get("udid") if isinstance(value, dict) else value
+
 for watch in watches:
     for pair in pairs:
-        if pair.get("watch", {}).get("udid") == watch["udid"]:
-            print(watch["udid"], pair.get("phone", {}).get("udid", ""))
+        if not isinstance(pair, dict):
+            continue
+        if udid(pair.get("watch")) == watch["udid"]:
+            print(watch["udid"], udid(pair.get("phone")) or "")
             raise SystemExit(0)
 print(watches[0]["udid"])
 PY

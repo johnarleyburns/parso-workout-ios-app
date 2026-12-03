@@ -60,9 +60,6 @@ enum ScreenshotSupport {
                     sets: reps.map { PlannedSetPrescription(targetReps: $0,
                                                             targetWeightKg: weight) })
             })
-        _ = try? WorkoutRepository.addSet(to: session, exercise: bench, weightKg: 80, reps: 8,
-                                          rpe: 8, completedAt: Date(),
-                                          performedBy: nil, in: context)
         try? context.save()
         return session
         #else

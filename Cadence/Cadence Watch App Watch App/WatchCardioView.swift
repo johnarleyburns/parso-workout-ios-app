@@ -129,7 +129,9 @@ struct WatchCardioView: View {
                 HStack(spacing: 3) {
                     Image(systemName: "heart.fill")
                     Text(bpm).monospacedDigit()
-                    if let zone = presentation.hrZone { Text(verbatim: "Z\(zone)") }
+                    if let zone = presentation.hrZone ?? (metrics.hrZone > 0 ? metrics.hrZone : nil) {
+                        Text(verbatim: "Z\(zone)")
+                    }
                 }
                 .foregroundStyle(zoneColor(presentation.hrTint))
                 .accessibilityElement(children: .combine)
@@ -149,11 +151,11 @@ struct WatchCardioView: View {
                         .font(.system(size: 44, weight: .bold, design: .rounded))
                         .monospacedDigit()
                 }
-                .foregroundStyle(zoneColor(presentation.hrTint))
-                if let zone = presentation.hrZone {
+                .foregroundStyle(zoneColor(zoneTint(presentation)))
+                if let zone = presentation.hrZone ?? (metrics.hrZone > 0 ? metrics.hrZone : nil) {
                     Text(verbatim: "Z\(zone) · \(CardioMath.zoneName(zone))")
                         .font(.caption.bold())
-                        .foregroundStyle(zoneColor(presentation.hrTint))
+                        .foregroundStyle(zoneColor(zoneTint(presentation)))
                 }
             } else {
                 Text("—")
@@ -184,6 +186,10 @@ struct WatchCardioView: View {
         Text(text)
             .font(.system(size: size, weight: .bold, design: .rounded))
             .monospacedDigit()
+    }
+
+    private func zoneTint(_ presentation: WatchCardioLivePresentation) -> HRZoneTint {
+        presentation.hrZone != nil ? presentation.hrTint : HRZoneTint.tint(for: metrics.hrZone)
     }
 
     private func zoneColor(_ tint: HRZoneTint) -> Color {

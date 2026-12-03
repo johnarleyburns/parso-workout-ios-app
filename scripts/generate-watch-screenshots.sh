@@ -38,11 +38,49 @@ pick_device() {
   printf '%s' "$udid"
 }
 
-watch_udid="$(pick_device "Apple Watch Ultra.*49mm" "Apple Watch.*46mm")"
+pairing="$(python3 - <<'PY'
+import re
+import subprocess
+
+text = subprocess.check_output(["xcrun", "simctl", "list", "pairs"],
+                               text=True, errors="replace")
+udid = re.compile(r"[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}")
+watch = None
+pairs = []
+for line in text.splitlines():
+    stripped = line.strip()
+    if stripped.startswith("Watch:"):
+        match = udid.search(line)
+        watch = (match.group(0), line) if match else None
+    elif stripped.startswith("Phone:") and watch:
+        match = udid.search(line)
+        if match:
+            pairs.append((watch[0], match.group(0), watch[1]))
+        watch = None
+
+def preference(pair):
+    name = pair[2]
+    return (0 if "Ultra" in name else 1,
+            0 if "49mm" in name else 1,
+            0 if "46mm" in name else 1)
+
+pairs.sort(key=preference)
+if pairs:
+    print(pairs[0][0], pairs[0][1])
+PY
+)" || true
+
+watch_udid="$(printf '%s\n' "$pairing" | awk '{print $1}')"
+phone_udid="$(printf '%s\n' "$pairing" | awk '{print $2}')"
+if [ -z "$watch_udid" ]; then
+  watch_udid="$(pick_device "Apple Watch Ultra.*49mm" "Apple Watch.*46mm")"
+fi
 if [ -z "$watch_udid" ]; then
   watch_udid="$(pick_device "Apple Watch" "")"
 fi
-phone_udid="$(pick_device "iPhone 18 Pro Max.*Shutdown" "iPhone")"
+if [ -z "$phone_udid" ]; then
+  phone_udid="$(pick_device "iPhone 18 Pro Max.*Shutdown" "iPhone")"
+fi
 if [ -z "$watch_udid" ]; then
   echo "No Apple Watch simulator found" >&2
   cat "$devices" >&2

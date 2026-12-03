@@ -16,8 +16,9 @@ in that build. It uploads:
   logging, Programs, Restrict Equipment, Settings/Support, Find.
 - `cadence-ipad-screenshots` — the same screens in light and dark at iPad
   regular width.
-- `cadence-watch-screenshots` — light and dark: Watch Home, set entry, and
-  Quick Cardio.
+- `cadence-watch-screenshots` — Watch Quick Cardio with live BPM, zone, and
+  laps. Watch workout UI is dark-first; the phone/iPad sets carry the light
+  theme matrix.
 
 The workflow has a `target` input (`all`, `iphone`, `ipad`) so the iPhone
 (including Watch) or iPad set can be recaptured independently.
@@ -56,4 +57,6 @@ relaunches.
 `-CadenceWatchScreenshotSeed` seeds Watch-local history.
 `-CadenceWatchScreenshotStrength` opens a Quick Lift set card and
 `-CadenceWatchScreenshotCardio` opens Quick Cardio with deterministic demo
-metrics. Production launches ignore every hook.
+metrics. The watchOS simulator runtime is not always bootable on hosted CI, so
+the watch-only job is best-effort; the iPhone job also attempts the same capture
+from its embedded watch build. Production launches ignore every hook.

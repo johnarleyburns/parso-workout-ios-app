@@ -103,12 +103,8 @@ wait_booted() {
 echo "Using Apple Watch simulator $watch_udid (paired phone: ${phone_udid:-none})"
 open -a Simulator 2>/dev/null || true
 if [ -n "$phone_udid" ]; then
-  # A watch simulator only boots with a paired iPhone. `simctl pair` is
-  # idempotent for an existing pair, so ignore its "already paired" failure.
-  xcrun simctl pair "$watch_udid" "$phone_udid" 2>/dev/null || true
   xcrun simctl boot "$phone_udid" 2>/dev/null || true
   wait_booted "$phone_udid" 240 || true
-  xcrun simctl pair "$watch_udid" "$phone_udid" 2>/dev/null || true
 fi
 xcrun simctl boot "$watch_udid" || true
 if ! wait_booted "$watch_udid" 300; then

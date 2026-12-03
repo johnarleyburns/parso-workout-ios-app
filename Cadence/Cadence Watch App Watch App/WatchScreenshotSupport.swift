@@ -5,12 +5,16 @@ import CadenceCore
 /// Debug-only data for the App Screenshots workflow. Production launches never
 /// take this path.
 enum WatchScreenshotSupport {
+    static var isScreenshotLaunch: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-CadenceWatchScreenshotSeed")
+        #else
+        false
+        #endif
+    }
+
     #if DEBUG
     private static let marker = "watch.screenshot.seed.v1"
-
-    static var isScreenshotLaunch: Bool {
-        ProcessInfo.processInfo.arguments.contains("-CadenceWatchScreenshotSeed")
-    }
 
     @MainActor
     static func seedIfRequested(in context: ModelContext) {

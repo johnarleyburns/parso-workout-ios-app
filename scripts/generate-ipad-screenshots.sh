@@ -127,13 +127,15 @@ capture_appearance() {
   xcrun simctl ui "$udid" appearance "$appearance" 2>/dev/null || true
   # First launch seeds; later launches reuse the same store.
   capture "$appearance" home 14
-  capture "$appearance" workout 7 -CadenceScreenshotWorkout
   capture "$appearance" progress 6 -CadenceScreenshotProgress
   capture "$appearance" coach 6 -CadenceScreenshotCoach
   capture "$appearance" programs 6 -CadenceScreenshotPrograms
   capture "$appearance" settings 6 -CadenceScreenshotSettings
   capture "$appearance" equipment 6 -CadenceScreenshotEquipment
   capture "$appearance" find 6 -CadenceScreenshotFind
+  # The live-session capture starts/persists an active workout; keep it last so
+  # later relaunches don't recover it over Progress/Coach/Settings.
+  capture "$appearance" workout 7 -CadenceScreenshotWorkout
 }
 
 # Reinstall once per appearance so launch-time seeding is deterministic.

@@ -78,8 +78,9 @@ capture_appearance() {
   local appearance="$1"
   xcrun simctl ui "$watch_udid" appearance "$appearance" 2>/dev/null || true
   capture "$appearance" home 10
-  capture "$appearance" strength 9 -CadenceWatchScreenshotStrength
   capture "$appearance" cardio 9 -CadenceWatchScreenshotCardio
+  # Strength last: it starts a persisted workout that later launches recover.
+  capture "$appearance" strength 9 -CadenceWatchScreenshotStrength
 }
 
 install_app

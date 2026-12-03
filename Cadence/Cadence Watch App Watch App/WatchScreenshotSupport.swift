@@ -19,7 +19,8 @@ enum WatchScreenshotSupport {
             try WorkoutRepository.seedStarterLibraryIfNeeded(context)
             let exercises = try context.fetch(FetchDescriptor<Exercise>())
             func exercise(_ needle: String) -> Exercise? {
-                exercises.first { $0.name.localizedCaseInsensitiveContains(needle) }
+                exercises.first { $0.name.caseInsensitiveCompare(needle) == .orderedSame }
+                    ?? exercises.first { $0.name.localizedCaseInsensitiveContains(needle) }
             }
             let prior = try WorkoutRepository.createSession(
                 title: "Upper Strength",

@@ -38,7 +38,8 @@ enum ScreenshotSupport {
 
         let exercises = (try? context.fetch(FetchDescriptor<Exercise>())) ?? []
         func exercise(_ needle: String) -> Exercise? {
-            exercises.first { $0.name.localizedCaseInsensitiveContains(needle) }
+            exercises.first { $0.name.caseInsensitiveCompare(needle) == .orderedSame }
+                ?? exercises.first { $0.name.localizedCaseInsensitiveContains(needle) }
         }
         guard let bench = exercise("Bench Press"),
               let press = exercise("Overhead Press"),
@@ -74,7 +75,8 @@ enum ScreenshotSupport {
     private static func seed(_ context: ModelContext) throws {
         let exercises = try context.fetch(FetchDescriptor<Exercise>())
         func exercise(_ needle: String) -> Exercise? {
-            exercises.first { $0.name.localizedCaseInsensitiveContains(needle) }
+            exercises.first { $0.name.caseInsensitiveCompare(needle) == .orderedSame }
+                ?? exercises.first { $0.name.localizedCaseInsensitiveContains(needle) }
         }
 
         let now = Date()

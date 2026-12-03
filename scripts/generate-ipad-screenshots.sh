@@ -134,7 +134,6 @@ capture_appearance() {
   capture "$appearance" settings 6 -CadenceScreenshotSettings
   capture "$appearance" equipment 6 -CadenceScreenshotEquipment
   capture "$appearance" find 6 -CadenceScreenshotFind
-  capture "$appearance" support 8 -CadenceScreenshotSettings -CadenceScreenshotPurchaseAttempt
 }
 
 # Reinstall once per appearance so launch-time seeding is deterministic.

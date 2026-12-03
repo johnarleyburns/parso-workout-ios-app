@@ -29,9 +29,9 @@ devices="$(mktemp)"
 trap 'rm -f "$devices"' EXIT
 xcrun simctl list devices available > "$devices"
 
-watch_udid="$(grep -E "Apple Watch.*\\([0-9A-F-]+\\) \\(Booted\\)" "$devices" | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')"
+watch_udid="$(grep -E "Apple Watch.*\\([0-9A-F-]+\\) \\(Booted\\)" "$devices" | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/' || true)"
 if [ -z "$watch_udid" ]; then
-  watch_udid="$(grep -E "Apple Watch.*\\([0-9A-F-]+\\)" "$devices" | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')"
+  watch_udid="$(grep -E "Apple Watch.*\\([0-9A-F-]+\\)" "$devices" | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/' || true)"
 fi
 if [ -z "$watch_udid" ]; then
   echo "No Apple Watch simulator found" >&2

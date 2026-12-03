@@ -29,19 +29,53 @@ devices="$(mktemp)"
 trap 'rm -f "$devices"' EXIT
 xcrun simctl list devices available > "$devices"
 
-watch_udid="$(grep -E "Apple Watch.*\\([0-9A-F-]+\\) \\(Booted\\)" "$devices" | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/' || true)"
-if [ -z "$watch_udid" ]; then
-  watch_udid="$(grep -E "Apple Watch.*\\([0-9A-F-]+\\)" "$devices" | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/' || true)"
-fi
+pairing="$(python3 - <<'PY'
+import json, subprocess
+
+devices = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "-j", "devices"]))["devices"]
+watches = []
+for runtime, entries in devices.items():
+    if "watchOS" not in runtime:
+        continue
+    for entry in entries:
+        if entry.get("isAvailable", True):
+            watches.append(entry)
+
+def preference(entry):
+    name = entry.get("name", "")
+    preferred = ["Ultra", "49mm", "46mm", "45mm", "44mm", "42mm"]
+    return (next((i for i, token in enumerate(preferred) if token in name), len(preferred)),
+            entry.get("name", ""))
+
+watches.sort(key=preference)
+if not watches:
+    raise SystemExit(1)
+
+pairs = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "-j", "pairs"]))["pairs"]
+for watch in watches:
+    for pair in pairs:
+        if pair.get("watch", {}).get("udid") == watch["udid"]:
+            print(watch["udid"], pair.get("phone", {}).get("udid", ""))
+            raise SystemExit(0)
+print(watches[0]["udid"])
+PY
+)" || true
+
+watch_udid="$(printf '%s\n' "$pairing" | awk '{print $1}')"
+phone_udid="$(printf '%s\n' "$pairing" | awk '{print $2}')"
 if [ -z "$watch_udid" ]; then
   echo "No Apple Watch simulator found" >&2
   cat "$devices" >&2
   exit 1
 fi
 
-echo "Using Apple Watch simulator $watch_udid"
+echo "Using Apple Watch simulator $watch_udid (paired phone: ${phone_udid:-none})"
+if [ -n "$phone_udid" ]; then
+  xcrun simctl boot "$phone_udid" 2>/dev/null || true
+  xcrun simctl bootstatus "$phone_udid" -b
+fi
 xcrun simctl boot "$watch_udid" 2>/dev/null || true
-xcrun simctl bootstatus "$watch_udid" -b >/dev/null 2>&1 || true
+xcrun simctl bootstatus "$watch_udid" -b
 
 derived_data="${CADENCE_WATCH_SCREENSHOT_DERIVED_DATA:-$ROOT/.build/watch-screenshots}"
 echo "Building $scheme for the Watch simulator"
@@ -53,8 +87,12 @@ xcodebuild build \
   -derivedDataPath "$derived_data" \
   CODE_SIGNING_ALLOWED=NO
 
-app="$(find "$derived_data/Build/Products" -maxdepth 2 -type d -name '*.app' | head -1)"
-test -n "$app"
+app="$(find "$derived_data/Build/Products/Debug-watchsimulator" -maxdepth 2 -type d -name '*.app' | head -1)"
+if [ -z "$app" ]; then
+  echo "No watchOS .app found under $derived_data/Build/Products" >&2
+  find "$derived_data/Build/Products" -maxdepth 2 -type d -name '*.app' >&2 || true
+  exit 1
+fi
 bundle_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist" 2>/dev/null || true)"
 if [ -z "$bundle_id" ]; then
   bundle_id="guru.parso.ios-workout-app.watchkitapp"

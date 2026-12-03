@@ -2,6 +2,12 @@ name: App Screenshots
 
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: Capture all devices or one device
+        type: choice
+        options: [all, iphone, ipad, watch]
+        default: all
 
 permissions:
   contents: read
@@ -9,6 +15,7 @@ permissions:
 jobs:
   screenshots:
     name: Generate ${{ matrix.device }} screenshots
+    if: github.event.inputs.target == 'all' || github.event.inputs.target == matrix.device
     runs-on: xcode-27
     timeout-minutes: 60
     strategy:
@@ -42,6 +49,7 @@ jobs:
 
   watch-screenshots:
     name: Generate Apple Watch screenshots
+    if: github.event.inputs.target == 'all' || github.event.inputs.target == 'watch'
     runs-on: xcode-27
     timeout-minutes: 60
     steps:

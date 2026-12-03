@@ -4,7 +4,10 @@
 # build. Captures light and dark appearance.
 #
 # Usage:
-#   scripts/generate-watch-screenshots.sh --output DIR
+#   scripts/generate-watch-screenshots.sh --output DIR [--app WATCH_APP]
+#
+# --app reuses the watch app already built by the iPhone scheme; omit it to
+# build the watch scheme directly.
 #
 set -euo pipefail
 
@@ -12,11 +15,13 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 output_dir=""
+app=""
 scheme="${CADENCE_WATCH_SCREENSHOT_SCHEME:-Cadence Watch App Watch App}"
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --output) output_dir="$2"; shift 2 ;;
+    --app) app="$2"; shift 2 ;;
     -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
@@ -125,20 +130,20 @@ if ! wait_booted "$watch_udid" 600; then
   exit 1
 fi
 
-derived_data="${CADENCE_WATCH_SCREENSHOT_DERIVED_DATA:-$ROOT/.build/watch-screenshots}"
-echo "Building $scheme for the Watch simulator"
-xcodebuild build \
-  -project Cadence/Cadence.xcodeproj \
-  -scheme "$scheme" \
-  -configuration Debug \
-  -destination "platform=watchOS Simulator,id=$watch_udid" \
-  -derivedDataPath "$derived_data" \
-  CODE_SIGNING_ALLOWED=NO
-
-app="$(find "$derived_data/Build/Products/Debug-watchsimulator" -maxdepth 2 -type d -name '*.app' | head -1)"
 if [ -z "$app" ]; then
-  echo "No watchOS .app found under $derived_data/Build/Products" >&2
-  find "$derived_data/Build/Products" -maxdepth 2 -type d -name '*.app' >&2 || true
+  derived_data="${CADENCE_WATCH_SCREENSHOT_DERIVED_DATA:-$ROOT/.build/watch-screenshots}"
+  echo "Building $scheme for the Watch simulator"
+  xcodebuild build \
+    -project Cadence/Cadence.xcodeproj \
+    -scheme "$scheme" \
+    -configuration Debug \
+    -destination "platform=watchOS Simulator,id=$watch_udid" \
+    -derivedDataPath "$derived_data" \
+    CODE_SIGNING_ALLOWED=NO
+  app="$(find "$derived_data/Build/Products/Debug-watchsimulator" -maxdepth 2 -type d -name '*.app' | head -1)"
+fi
+if [ ! -d "$app" ]; then
+  echo "No watchOS .app found (looked for ${app:-a watch build product})" >&2
   exit 1
 fi
 bundle_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist" 2>/dev/null || true)"

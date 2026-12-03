@@ -13,26 +13,32 @@ run_timeout() {
   return "$status"
 }
 
+echo "=== runtimes ==="
+xcrun simctl list runtimes || true
 echo "=== pairs ==="
 xcrun simctl list pairs || true
 echo "=== watches ==="
 xcrun simctl list devices available | grep -i "Apple Watch" || true
 
-phone="$(xcrun simctl list devices available | grep -E "iPhone 18 Pro Max.*iOS 27.2" | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/' || true)"
-if [ -z "$phone" ]; then
-  phone="$(xcrun simctl list devices available | grep -E "iPhone 18 Pro Max" | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/' || true)"
+if ! xcrun simctl list runtimes | grep -qi "watchOS"; then
+  echo "=== download watchOS platform ==="
+  sudo xcodebuild -downloadPlatform watchOS || true
+  echo "=== runtimes after download ==="
+  xcrun simctl list runtimes || true
 fi
+
+phone="$(xcrun simctl list devices available | grep -E "iPhone 18 Pro Max" | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/' || true)"
 watch="$(xcrun simctl list devices available | grep -E "Apple Watch Series.*46mm" | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/' || true)"
 echo "phone=$phone watch=$watch"
 
 if [ -n "$phone" ]; then
   echo "=== boot phone ==="
-  run_timeout 60 xcrun simctl boot "$phone" || true
+  run_timeout 90 xcrun simctl boot "$phone" || true
   sleep 10
   xcrun simctl list devices | grep "$phone" || true
 fi
 if [ -n "$watch" ]; then
-  echo "=== boot watch (paired or standalone) ==="
+  echo "=== boot watch ==="
   run_timeout 90 xcrun simctl boot "$watch" || true
   sleep 20
   xcrun simctl list devices | grep "$watch" || true

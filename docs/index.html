@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-shots="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -117,12 +117,24 @@
   .phone-stage .phone { width: min(100%, 340px); transform: perspective(1400px) rotateY(-5deg) rotateX(2deg); }
 
   .section-head.row { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; max-width: none; }
+  .shot-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .shot-controls { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: rgba(251, 253, 251, 0.78); border-radius: 999px; padding: 4px; }
+  .shot-controls span { padding: 0 8px; color: var(--muted); font-size: 12px; font-weight: 650; }
+  .shot-controls button { appearance: none; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; padding: 7px 12px; }
+  .shot-controls button.active { background: var(--ink); color: #fff; }
+  .shot-note { margin: 0 0 18px; color: var(--muted); font-size: 0.86rem; }
   .shot-rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 286px); gap: 26px; overflow-x: auto; padding: 10px 4px 30px; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
   .shot { margin: 0; scroll-snap-align: center; }
   .shot .phone { width: 100%; }
   .shot figcaption { display: grid; gap: 4px; padding: 16px 4px 0; }
   .shot figcaption strong { font-size: 0.98rem; letter-spacing: -0.015em; }
   .shot figcaption span { color: var(--muted); font-size: 0.86rem; line-height: 1.45; }
+  html[data-shots="dark"] .shot-light, html[data-shots="dark"] .watch-light { display: none; }
+  html[data-shots="light"] .shot-dark, html[data-shots="light"] .watch-dark { display: none; }
+  .watch-rail { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin-top: 26px; }
+  .watch-shot { margin: 0; width: min(170px, 30vw); text-align: center; }
+  .watch-shot img { display: block; width: 100%; border-radius: 26px; background: #000; box-shadow: 0 24px 48px rgba(14, 30, 18, 0.22); }
+  .watch-shot figcaption { margin-top: 10px; color: var(--muted); font-size: 0.82rem; }
 
   .free-band { background: radial-gradient(60% 80% at 90% 20%, rgba(31, 157, 85, 0.18), transparent 70%), var(--dark); color: #f4fbf6; padding: clamp(60px, 8vw, 92px) 0; }
   .free-inner { display: flex; align-items: center; justify-content: space-between; gap: 42px; }
@@ -234,9 +246,9 @@
       </div>
       <div class="hero-art" aria-hidden="true">
         <div class="glow"></div>
-        <div class="phone side left"><img src="assets/03-coach-insight-expanded.webp" alt="" width="900" height="1947"></div>
-        <div class="phone main"><img src="assets/01-home-coach.webp" alt="" width="900" height="1947"></div>
-        <div class="phone side right"><img src="assets/06-progress.webp" alt="" width="900" height="1947"></div>
+        <div class="phone side left"><img src="assets/dark/04-strength.webp" alt="" width="900" height="1947"></div>
+        <div class="phone main"><img src="assets/dark/01-home.webp" alt="" width="900" height="1947"></div>
+        <div class="phone side right"><img src="assets/dark/02-progress.webp" alt="" width="900" height="1947"></div>
       </div>
     </div>
   </section>
@@ -263,7 +275,7 @@
       <article class="card">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 7h12M6 12h12M6 17h8"/><path d="M3 7h.01M3 12h.01M3 17h.01"/></svg></span>
         <h3>Fast set logging</h3>
-        <p>Weight, reps, RPE, notes and last-time recall. Built for the middle of a real workout.</p>
+        <p>Weight, reps, RPE, notes and last-time recall. Use Previous Workout fills every proposed set, and Recent stays one tap away in two scrollable rows.</p>
       </article>
       <article class="card">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 2 5-6"/></svg></span>
@@ -283,7 +295,7 @@
       <article class="card">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.7"/><path d="M10.5 18.5h3"/></svg></span>
         <h3>Apple Watch included</h3>
-        <p>Phone-free strength, HIIT and cardio with live wrist heart rate. Workouts save to Apple Health and relay back to iPhone.</p>
+        <p>Phone-free strength, HIIT and cardio with live wrist heart rate. One three-bell start/finish cue, spoken cues that replace bells, and Quick Cardio with a large BPM/zone block and lap counter.</p>
       </article>
     </div>
   </section>
@@ -301,21 +313,28 @@
           <li>On-device only; no prompts or training data sent to us</li>
         </ul>
       </div>
-      <div class="phone-stage"><div class="phone"><img src="assets/03-coach-insight-expanded.webp" alt="Cladiron Coach insights showing cited training science" width="900" height="1947" loading="lazy"></div></div>
+      <div class="phone-stage"><div class="phone"><img src="assets/dark/04-strength.webp" alt="Cladiron live coach insight inside a strength workout" width="900" height="1947" loading="lazy"></div></div>
     </div>
   </section>
 
   <section class="section wrap" id="screens">
-    <div class="section-head row">
-      <div><p class="kicker">Screenshots</p><h2>Take a look around.</h2></div>
+    <div class="shot-head">
+      <div class="section-head"><p class="kicker">Screenshots</p><h2>Take a look around.</h2></div>
+      <div class="shot-controls" role="group" aria-label="Screenshot appearance">
+        <span>Appearance</span>
+        <button type="button" data-shot-theme="dark" class="active">Dark</button>
+        <button type="button" data-shot-theme="light">Light</button>
+      </div>
     </div>
+    <p class="shot-note">Dark theme shown by default. Cladiron follows your iPhone appearance; switch to Light to see the same screens in light mode.</p>
     <div class="shot-rail" aria-label="Cladiron app screenshots" tabindex="0">
-      <figure class="shot"><div class="phone"><img src="assets/01-home-coach.webp" alt="Cladiron home with today's coach plan" width="900" height="1947" loading="lazy"></div><figcaption><strong>Today</strong><span>Your plan, coach context and what to train.</span></figcaption></figure>
-      <figure class="shot"><div class="phone"><img src="assets/03-coach-insight-expanded.webp" alt="Cladiron coach insights with research citation" width="900" height="1947" loading="lazy"></div><figcaption><strong>Coach insights</strong><span>What it noticed, why it matters, and the science.</span></figcaption></figure>
-      <figure class="shot"><div class="phone"><img src="assets/05-strength-logging.webp" alt="Cladiron strength workout set logging" width="900" height="1947" loading="lazy"></div><figcaption><strong>Strength logging</strong><span>Fast sets with RPE, PR context and last-time recall.</span></figcaption></figure>
-      <figure class="shot"><div class="phone"><img src="assets/06-progress.webp" alt="Cladiron strength and volume progress" width="900" height="1947" loading="lazy"></div><figcaption><strong>Progress</strong><span>Strength, volume and consistency over time.</span></figcaption></figure>
-      <figure class="shot"><div class="phone"><img src="assets/07-programs.webp" alt="Cladiron programs and routines" width="900" height="1947" loading="lazy"></div><figcaption><strong>Programs</strong><span>Built-in routines with cited rationale.</span></figcaption></figure>
-      <figure class="shot"><div class="phone"><img src="assets/08-backup-export.webp" alt="Cladiron JSON backup and export" width="900" height="1947" loading="lazy"></div><figcaption><strong>Export</strong><span>A complete backup you can take anywhere.</span></figcaption></figure>
+      <figure class="shot"><div class="phone"><img class="shot-dark" src="assets/dark/01-home.webp" alt="Cladiron home in dark mode" width="900" height="1947" loading="lazy"><img class="shot-light" src="assets/light/01-home.webp" alt="Cladiron home in light mode" width="900" height="1947" loading="lazy"></div><figcaption><strong>Today</strong><span>Your plan, coach context and what to train.</span></figcaption></figure>
+      <figure class="shot"><div class="phone"><img class="shot-dark" src="assets/dark/04-strength.webp" alt="Cladiron strength workout set logging in dark mode" width="900" height="1947" loading="lazy"><img class="shot-light" src="assets/light/04-strength.webp" alt="Cladiron strength workout set logging in light mode" width="900" height="1947" loading="lazy"></div><figcaption><strong>Strength logging</strong><span>Fast sets with RPE, last-time targets and a two-row Recent rail.</span></figcaption></figure>
+      <figure class="shot"><div class="phone"><img class="shot-dark" src="assets/dark/02-progress.webp" alt="Cladiron strength and volume progress in dark mode" width="900" height="1947" loading="lazy"><img class="shot-light" src="assets/light/02-progress.webp" alt="Cladiron strength and volume progress in light mode" width="900" height="1947" loading="lazy"></div><figcaption><strong>Progress</strong><span>Strength, volume and consistency over time.</span></figcaption></figure>
+      <figure class="shot"><div class="phone"><img class="shot-dark" src="assets/dark/08-find.webp" alt="Cladiron exercise library search in dark mode" width="900" height="1947" loading="lazy"><img class="shot-light" src="assets/light/08-find.webp" alt="Cladiron exercise library search in light mode" width="900" height="1947" loading="lazy"></div><figcaption><strong>Find any movement</strong><span>Search the full library, with equipment restrictions applied.</span></figcaption></figure>
+      <figure class="shot"><div class="phone"><img class="shot-dark" src="assets/dark/05-programs.webp" alt="Cladiron programs and routines in dark mode" width="900" height="1947" loading="lazy"><img class="shot-light" src="assets/light/05-programs.webp" alt="Cladiron programs and routines in light mode" width="900" height="1947" loading="lazy"></div><figcaption><strong>Programs</strong><span>Built-in routines with cited rationale.</span></figcaption></figure>
+      <figure class="shot"><div class="phone"><img class="shot-dark" src="assets/dark/06-equipment.webp" alt="Cladiron equipment restrictions in dark mode" width="900" height="1947" loading="lazy"><img class="shot-light" src="assets/light/06-equipment.webp" alt="Cladiron equipment restrictions in light mode" width="900" height="1947" loading="lazy"></div><figcaption><strong>Your gym, your equipment</strong><span>Suggestions stay within what you actually have.</span></figcaption></figure>
+      <figure class="shot"><div class="phone"><img class="shot-dark" src="assets/dark/07-settings.webp" alt="Cladiron settings and optional support in dark mode" width="900" height="1947" loading="lazy"><img class="shot-light" src="assets/light/07-settings.webp" alt="Cladiron settings and optional support in light mode" width="900" height="1947" loading="lazy"></div><figcaption><strong>Private by default</strong><span>On-device data, full export, and optional support that unlocks nothing.</span></figcaption></figure>
     </div>
   </section>
 
@@ -333,6 +352,18 @@
       <article class="device-card"><div class="device-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div><h3>Apple Health</h3><p>Import steps, heart rate and workouts; write workout summaries back so they count toward your rings.</p></article>
       <article class="device-card"><div class="device-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg></div><h3>On-device Coach says</h3><p>Short progress and encouragement messages reworded locally by Apple Foundation Models. Turn it off anytime.</p></article>
     </div>
+  </section>
+
+  <section class="section wrap" id="watch">
+    <div class="section-head">
+      <p class="kicker">On the wrist</p>
+      <h2>Same log. No phone needed.</h2>
+      <p class="section-sub">Quick Lift, rest, and Quick Cardio on Apple Watch. Speech replaces bells and vibration when spoken cues are on, so a workout never talks over itself.</p>
+    </div>
+    <div class="watch-rail" aria-label="Cladiron Apple Watch screenshot">
+      <figure class="watch-shot"><img class="watch-dark" src="assets/watch/dark/watch-cardio.webp" alt="Cladiron Watch Quick Cardio with live heart rate and lap count" loading="lazy"><img class="watch-light" src="assets/watch/light/watch-cardio.webp" alt="Cladiron Watch Quick Cardio with live heart rate and lap count" loading="lazy"><figcaption>Quick Cardio · live BPM, zone and laps</figcaption></figure>
+    </div>
+    <p class="shot-note">Apple Watch uses its dark-first workout UI. The iPhone and iPad sets above include the full light theme.</p>
   </section>
 
   <section class="privacy-wrap" id="privacy">
@@ -361,5 +392,21 @@
   </div>
   <div class="wrap footer-bottom"><span>© 2026 Parso Consulting. Cladiron is open source under GPLv3 with an App Store exception.</span><span>General training guidance, not medical advice.</span></div>
 </footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  const buttons = [...document.querySelectorAll('[data-shot-theme]')];
+  const setTheme = (theme) => {
+    root.dataset.shots = theme;
+    buttons.forEach((button) => {
+      button.classList.toggle('active', button.dataset.shotTheme === theme);
+    });
+  };
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => setTheme(button.dataset.shotTheme));
+  });
+  setTheme(root.dataset.shots || 'dark');
+})();
+</script>
 </body>
 </html>

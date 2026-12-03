@@ -312,7 +312,7 @@ struct WatchStrengthView: View {
         )
         flowModel = m
         watchManager.strengthModelContainer = modelContext.container
-        if let id = m.session?.id {
+        if !WatchScreenshotSupport.isScreenshotLaunch, let id = m.session?.id {
             watchManager.beginStrengthInactivityTracking(sessionID: id, explicitResume: resumingSession != nil)
         }
         page = m.exerciseList.isEmpty ? .plan : .main
@@ -323,10 +323,12 @@ struct WatchStrengthView: View {
         }
         CadenceWatchWidgetStore.save(CadenceWatchWidgetState(workoutTitle: title))
         WidgetCenter.shared.reloadTimelines(ofKind: "CadenceWatchSmartStackWidget")
-        if watchManager.isActive {
-            if watchManager.isPaused { watchManager.recordStrengthMeaningfulActivity(.userResume); watchManager.userToggleStrengthPause(origin: .userControl) }
-        } else {
-            watchManager.startWorkout(type: "strength")
+        if !WatchScreenshotSupport.isScreenshotLaunch {
+            if watchManager.isActive {
+                if watchManager.isPaused { watchManager.recordStrengthMeaningfulActivity(.userResume); watchManager.userToggleStrengthPause(origin: .userControl) }
+            } else {
+                watchManager.startWorkout(type: "strength")
+            }
         }
         // Resuming after relaunch is not a workout start; only a fresh start cues.
         // Play after the workout session exists so its audio session cannot cut

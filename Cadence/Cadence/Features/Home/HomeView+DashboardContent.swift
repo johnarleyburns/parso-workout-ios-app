@@ -101,10 +101,19 @@ extension HomeView {
             path.append(HomeRoute.equipmentRestrictions)
         } else if arguments.contains("-CadenceScreenshotSettings") {
             path.append(HomeRoute.settings)
+        } else if arguments.contains("-CadenceScreenshotPrograms") {
+            path.append(HomeRoute.savedWorkouts)
+        } else if arguments.contains("-CadenceScreenshotCoach") {
+            path.append(HomeRoute.coach)
         } else if arguments.contains("-CadenceScreenshotFind") {
             rootTabSelection.wrappedValue = .search
         } else if arguments.contains("-CadenceScreenshotProgress") {
             rootTabSelection.wrappedValue = .progress
+        } else if arguments.contains("-CadenceScreenshotWorkout") {
+            if active.strengthSession == nil,
+               let session = ScreenshotSupport.makeScreenshotWorkout(in: context) {
+                active.startStrength(session)
+            }
         }
         #endif
     }

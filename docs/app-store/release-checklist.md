@@ -53,10 +53,11 @@ Do this once in the Apple Developer portal and CI before the first local-only su
   - SKU: `cladiron-ios-v1`
   - Price: Free
 - Fill App Information from `docs/app-store/metadata.md`.
-- Upload final screenshots using the screenshot storyboard in
-  `docs/app-store/metadata.md`, including at least one Apple Watch screenshot
-  (required — the archive embeds a watchOS app) and the iPad screenshots the
-  universal target requires.
+- Upload final screenshots from `docs/app-store/screenshots/{iphone,ipad,watch}/{light,dark}/`
+  using the screenshot storyboard in `docs/app-store/metadata.md`. Include at
+  least one Apple Watch screenshot (required — the archive embeds a watchOS app)
+  and the iPad screenshots the universal target requires. Prefer the dark set
+  for the primary slots and keep the light set for the light-appearance slots.
 - Set App Privacy to `Data Not Collected`.
 - Confirm the privacy policy URL is live and accurate:
   `https://johnarleyburns.github.io/parso-workout-ios-app/privacy.html` (published from this repo's

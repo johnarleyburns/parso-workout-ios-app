@@ -122,13 +122,16 @@ struct ProgressAnalyticsView: View {
                                                  updatedAt: $0.updatedAt,
                                                  deletedAt: $0.deletedAt) }
     }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                CoachSaysView(context: progressCoachSaysContext,
-                              cachePolicy: .daily,
-                              isReady: progressCoachSaysReady)
-                    .padding(.top, 20)
+                if !ScreenshotSupport.hidesCoachSays {
+                    CoachSaysView(context: progressCoachSaysContext,
+                                  cachePolicy: .daily,
+                                  isReady: progressCoachSaysReady)
+                        .padding(.top, 20)
+                }
                 ProgressQuestionContentView(selection: questionSelection,
                                             sessions: activeSessions,
                                             detailContent: { progressQuestionContent(for: $0) })

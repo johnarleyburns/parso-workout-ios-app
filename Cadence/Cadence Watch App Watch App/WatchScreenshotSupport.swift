@@ -1,0 +1,52 @@
+import Foundation
+import SwiftData
+import CadenceCore
+
+/// Debug-only data for the App Screenshots workflow. Production launches never
+/// take this path.
+enum WatchScreenshotSupport {
+    static var isScreenshotLaunch: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-CadenceWatchScreenshotSeed")
+        #else
+        false
+        #endif
+    }
+
+    #if DEBUG
+    private static let marker = "watch.screenshot.seed.v1"
+
+    @MainActor
+    static func seedIfRequested(in context: ModelContext) {
+        guard ProcessInfo.processInfo.arguments.contains("-CadenceWatchScreenshotSeed") else {
+            return
+        }
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: marker) else { return }
+        do {
+            try WorkoutRepository.seedStarterLibraryIfNeeded(context)
+            let exercises = try context.fetch(FetchDescriptor<Exercise>())
+            func exercise(_ needle: String) -> Exercise? {
+                exercises.first { $0.name.caseInsensitiveCompare(needle) == .orderedSame }
+                    ?? exercises.first { $0.name.localizedCaseInsensitiveContains(needle) }
+            }
+            let prior = try WorkoutRepository.createSession(
+                title: "Upper Strength",
+                date: Date().addingTimeInterval(-86_400),
+                in: context)
+            if let bench = exercise("Bench Press") {
+                _ = try WorkoutRepository.addSet(to: prior, exercise: bench, weightKg: 80,
+                                                 reps: 8, rpe: 8, in: context)
+            }
+            if let row = exercise("Barbell Row") {
+                _ = try WorkoutRepository.addSet(to: prior, exercise: row, weightKg: 60,
+                                                 reps: 10, rpe: 8, in: context)
+            }
+            try context.save()
+            defaults.set(true, forKey: marker)
+        } catch {
+            // Screenshot-only convenience; a failed seed must not affect the app.
+        }
+    }
+    #endif
+}

@@ -184,7 +184,10 @@ Cladiron launches as an open-source, privacy-first strength app for iPhone and A
 
 ## Screenshot Storyboard
 
-Use seeded, credible workout data. Do not show debug text or placeholder values.
+Use seeded, credible workout data. The published matrix is dark-first, with a
+complete light set alongside it. Do not show debug text or placeholder values.
+Native-resolution sources live in `docs/app-store/screenshots/{iphone,ipad,watch}/{light,dark}/`;
+the website uses the 900×1947 WebP copies in `docs/assets/`.
 
 1. Coach's Pick
    - Caption: `Know what to train today`
@@ -217,9 +220,9 @@ Use seeded, credible workout data. Do not show debug text or placeholder values.
 Apple Watch screenshots (required — the archive embeds a watchOS app; App Store
 Connect will not submit without at least one Apple Watch screenshot):
 
-1. Watch strength session — set logging with partner rotation.
-2. Watch cardio — live HR during a run/cycle.
-3. Watch HIIT — round timer.
+1. Watch Quick Cardio — large live BPM/zone and the lap counter.
+2. Optional: Watch strength set entry and a HIIT round timer when a bootable
+   watchOS simulator is available on the capture host.
 
 ## Review Notes
 

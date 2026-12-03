@@ -2,6 +2,12 @@ name: App Screenshots
 
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: Capture all devices or one device
+        type: choice
+        options: [all, iphone, ipad, watch]
+        default: all
 
 permissions:
   contents: read
@@ -14,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [ipad, iphone]
+        device: ${{ (github.event.inputs.target == 'all' && fromJSON('["iphone","ipad"]')) || (github.event.inputs.target == 'iphone' && fromJSON('["iphone"]')) || (github.event.inputs.target == 'ipad' && fromJSON('["ipad"]')) || fromJSON('[]') }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -38,4 +44,49 @@ jobs:
         with:
           name: cadence-${{ matrix.device }}-screenshots
           path: ${{ runner.temp }}/screenshots-${{ matrix.device }}
+          if-no-files-found: error
+
+      - name: Generate Apple Watch screenshots from the iPhone build
+        if: matrix.device == 'iphone'
+        run: |
+          bash scripts/generate-watch-screenshots.sh \
+            --output "$RUNNER_TEMP/screenshots-watch" \
+            --app "$GITHUB_WORKSPACE/.build/iphone-screenshots/Build/Products/Debug-watchsimulator/Cadence Watch App Watch App.app"
+
+      - name: Upload Apple Watch screenshots
+        if: matrix.device == 'iphone'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cadence-watch-screenshots
+          path: ${{ runner.temp }}/screenshots-watch
+          if-no-files-found: error
+
+
+  watch-screenshots:
+    name: Generate Apple Watch screenshots
+    if: github.event.inputs.target == 'all' || github.event.inputs.target == 'watch'
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Select supported release Xcode
+        run: |
+          XCODE=$(find /Applications -maxdepth 1 -type d -name 'Xcode_*.app' \
+            ! -iname '*beta*' ! -iname '*rc*' -print | sort -V | tail -1)
+          test -n "$XCODE"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Generate Apple Watch screenshots
+        run: |
+          bash scripts/generate-watch-screenshots.sh \
+            --output "$RUNNER_TEMP/screenshots-watch"
+
+      - name: Upload Apple Watch screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: cadence-watch-screenshots
+          path: ${{ runner.temp }}/screenshots-watch
           if-no-files-found: error

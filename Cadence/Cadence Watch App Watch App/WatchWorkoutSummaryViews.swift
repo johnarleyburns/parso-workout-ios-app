@@ -193,7 +193,7 @@ struct WatchMyWorkoutDestination: View {
             return
         }
         let container = context.container
-        let value = await Task.detached(priority: .userInitiated) {
+        let value: WatchWorkoutHistorySummary? = await Task.detached(priority: .userInitiated) {
             let bg = ModelContext(container)
             switch route {
             case .strengthSummary(let id):

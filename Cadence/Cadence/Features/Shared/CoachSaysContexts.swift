@@ -77,57 +77,6 @@ enum CoachSaysContexts {
         return CoachSaysContext(surface: .week, facts: facts)
     }
 
-    static func plan(_ plan: EditablePlan,
-                     unit: MeasurementUnitPreference) -> CoachSaysContext {
-        let totalSets = plan.exercises.reduce(0) { $0 + $1.sets.count }
-        let allReps = plan.exercises.flatMap { $0.sets.map(\.targetReps) }
-        let allLoads = plan.exercises.flatMap { $0.sets.compactMap(\.targetWeight) }
-        let totalVolume = plan.exercises.reduce(0.0) { total, exercise in
-            total + exercise.sets.reduce(0.0) { sum, set in
-                sum + (set.targetWeight ?? 0) * Double(set.targetReps)
-            }
-        }
-        let categories = plan.exercises.compactMap {
-            ExerciseLibrary.template(matching: $0.name)?.category
-        }
-        let categoryCounts = Dictionary(grouping: categories, by: { $0 })
-            .map { "\($0.key.displayName) \($0.value.count)" }
-            .sorted()
-
-        var facts = [
-            "Workout name: \(plan.title).",
-            "Planned exercises: \(plan.exercises.count) across \(totalSets) sets.",
-        ]
-        if !plan.exercises.isEmpty {
-            let lines = plan.exercises.prefix(8).map {
-                "\($0.name) — \(setPrescription($0.sets, unit: unit))"
-            }
-            facts.append("All planned exercises: \(lines.joined(separator: "; ")).")
-        } else {
-            facts.append("No exercises are planned yet.")
-        }
-        if !categoryCounts.isEmpty {
-            facts.append("Exercise mix: \(categoryCounts.joined(separator: ", ")).")
-        }
-        if let lowReps = allReps.min(), let highReps = allReps.max() {
-            facts.append("Rep range: \(lowReps)–\(highReps) reps per set.")
-        }
-        if let lowLoad = allLoads.min(), let highLoad = allLoads.max() {
-            facts.append("Load range: \(Format.weight(lowLoad, unit: unit))–\(Format.weight(highLoad, unit: unit)).")
-        }
-        if totalVolume > 0 {
-            facts.append("Total planned volume: \(Format.weight(totalVolume, unit: unit, decimals: 0)).")
-        }
-        if let style = plan.suggestedWorkoutStyle {
-            facts.append("Workout style: \(style.displayName).")
-        }
-        if let why = plan.recommendationRationale?.whyWorkout,
-           !why.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            facts.append("Why this whole workout: \(why)")
-        }
-        return CoachSaysContext(surface: .plan, facts: facts)
-    }
-
     static func cardio(title: String,
                        elapsed: TimeInterval,
                        distanceM: Double? = nil,
@@ -221,34 +170,6 @@ enum CoachSaysContexts {
     }
 
     // MARK: - Private formatting
-
-    private static func setPrescription(_ sets: [EditableSet],
-                                        unit: MeasurementUnitPreference) -> String {
-        guard !sets.isEmpty else { return "no sets planned" }
-        let reps = sets.map(\.targetReps)
-        let repsText = Set(reps).count == 1
-            ? "\(reps.count) sets of \(reps[0]) reps"
-            : "reps \(reps.map(String.init).joined(separator: "/"))"
-        let loads = sets.map(\.targetWeight)
-        let loadText: String
-        if sets.allSatisfy({ $0.loadMode == .bodyweight }) {
-            loadText = "bodyweight"
-        } else if let first = loads.first, let first,
-                  Set(loads.compactMap { $0 }).count == 1 {
-            loadText = "at \(Format.weight(first, unit: unit))"
-        } else if loads.contains(where: { $0 != nil }) {
-            let formatted = loads.map { value in
-                value.map { Format.weight($0, unit: unit) } ?? "not set"
-            }
-            loadText = "loads \(formatted.joined(separator: ", "))"
-        } else if let percent = sets.compactMap(\.oneRepMaxPercent).first {
-            let value = percent <= 1 ? percent * 100 : percent
-            loadText = "at \(Int(value.rounded()))% 1RM"
-        } else {
-            loadText = "load not set"
-        }
-        return "\(repsText), \(loadText)"
-    }
 
     private static func exerciseLineFact(_ line: WorkoutSummaryData.ExerciseLine,
                                          unit: MeasurementUnitPreference) -> String {

@@ -197,10 +197,15 @@ extension WatchStrengthFlowModel {
         guard let session else { return [] }
         let performerID = performerIndex > 0 && performerIndex <= partners.count
             ? partners[performerIndex - 1].id : nil
-        let sets = session.explicitPlannedSets(forPerformerID: performerID, exerciseName: exercise.name)
+        let prescribed = session.explicitPlannedSets(forPerformerID: performerID,
+                                                      exerciseName: exercise.name)
             ?? session.plannedPrescriptions(forPerformerID: performerID)
                 .first { $0.exerciseName.caseInsensitiveCompare(exercise.name) == .orderedSame }?.sets
-            ?? []
+        let sets = prescribed ?? session.plannedRepLadder.map {
+            PlannedSetPrescription(
+                targetReps: $0,
+                targetWeightKg: session.prescribedLoadKg > 0 ? session.prescribedLoadKg : nil)
+        }
         return sets.filter { $0.kind != .warmup && !$0.isWarmup }
     }
 

@@ -26,7 +26,8 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(rows.contains("defaultMinListRowHeight"))
         #expect(rows.contains(".listRowInsets("))
         #expect(rows.contains("bottom: 1"))
-        #expect(rows.contains("minHeight: 52"))
+        #expect(rows.contains("minHeight: 38"))
+        #expect(rows.contains(".font(.footnote.weight(.semibold))"))
     }
 
     @Test func liftDoesNotBlankAndReloadOnEveryBodyUpdate() throws {
@@ -72,8 +73,8 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(set.contains("WatchSetEntryPresentation.fieldTopSpacing"))
         let components = try watch("WatchKitComponents.swift")
         #expect(components.contains(".font(.system(.title3"))
-        #expect(components.contains(".padding(.top, 6)"))
-        #expect(components.contains(".padding(.bottom, 2)"))
+        #expect(components.contains(".padding(.top, 1)"))
+        #expect(components.contains(".padding(.bottom, 0)"))
         #expect(!set.contains(".borderedProminent"))
         #expect(!set.contains("Text(\"Log\")"))
         #expect(!set.contains("lineLimit(2, reservesSpace: true)"))
@@ -271,14 +272,15 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(strength.contains("WatchWorkoutVoiceCoach.shared.speak(.workoutComplete"))
     }
 
-    @Test func watchSetEntryMovesInfoBesideRPEAndKeepsTheClockRight() throws {
+    @Test func watchSetEntryLeavesTheWallClockToTheSystemStatusBar() throws {
         let set = try watch("WatchSetKeypadView.swift")
         let leading = try #require(set.range(of: "ToolbarItem(placement: .topBarLeading)"))
         let info = try #require(set.range(of: "watchSet.exerciseInfo"))
         #expect(leading.lowerBound < info.lowerBound)
-        #expect(set.contains("WatchToolbarClock(identifier: \"watchSet.clock\")"))
-        let trailing = try #require(set.range(of: "ToolbarItem(placement: .topBarTrailing)"))
-        #expect(trailing.lowerBound > info.lowerBound)
+        for view in ["WatchSetKeypadView.swift", "WatchRestView.swift",
+                     "WatchStrengthHomeView.swift"] {
+            #expect(!(try watch(view)).contains("WatchToolbarClock"))
+        }
     }
 
     @Test func endConfirmationHidesTheWorkoutTitle() throws {
@@ -328,19 +330,24 @@ struct WatchFieldTestLayoutGuardTests {
     @Test func watchRestRingAndTimerAreCompact() throws {
         let rest = try watch("WatchRestView.swift")
         #expect(rest.contains(".frame(width: 72, height: 72)"))
-        // Countdown shrinks to title3; "Lift!" grows to title.
+        // Countdown and the "Lift!" end state both fit inside the ring.
         #expect(rest.contains(".system(.title3, design: .rounded)"))
-        #expect(rest.contains("Text(\"Lift!\").font(.system(.title, design: .rounded)"))
+        #expect(rest.contains("Text(\"Lift!\")"))
+        #expect(rest.contains(".font(.system(.headline, design: .rounded).weight(.bold))"))
+        #expect(!rest.contains("Text(\"Lift!\").font(.system(.title, design: .rounded)"))
         #expect(!rest.contains(".navigationTitle(\"Rest\")"))
         #expect(rest.contains(".navigationTitle(\"\")"))
-        #expect(rest.contains("watchRest.clock"))
+        #expect(!rest.contains("WatchToolbarClock"))
     }
 
-    @Test func planPageKeepsNavigationChromeSoItDoesNotJumpFromRest() throws {
+    @Test func planPageKeepsNavigationChromeAndCarriesTheRepScheme() throws {
         let home = try watch("WatchStrengthHomeView.swift")
         #expect(!home.contains(".navigationBarHidden(true)"))
         #expect(home.contains(".navigationTitle(\"\")"))
-        #expect(home.contains("watchStrength.clock"))
+        #expect(home.contains("watchStrength.repScheme"))
+        #expect(home.contains("RepSchemePreset.all"))
+        #expect(!home.contains("WatchToolbarClock"))
+        #expect(home.contains(".font(.footnote.weight(.medium))"))
     }
 
     @Test func phoneWorkoutCopyFitsAboveTheStopButton() throws {

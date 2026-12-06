@@ -103,9 +103,6 @@ struct WatchSetKeypadView: View {
                     .accessibilityLabel(Text("Exercise info"))
                     .accessibilityIdentifier("watchSet.exerciseInfo")
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    WatchToolbarClock(identifier: "watchSet.clock")
-                }
                 ToolbarItemGroup(placement: .bottomBar) {
                     let isWeight = focus == .weight && !card.isNonWeighted
                     let amount = isWeight ? WatchSetCardMetricLayout.buttonWeightStep(unit: model.unit) : 1

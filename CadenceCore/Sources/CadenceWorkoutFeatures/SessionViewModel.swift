@@ -51,21 +51,20 @@ public enum SessionViewModel {
         session.plannedRepLadder.isEmpty ? nil : session.plannedRepLadder
     }
 
-    /// The owner's plan and ladder that seed a movement's defaults. A movement
-    /// with no explicit plan entry — for example one added ad-hoc via "Add
-    /// Exercise" — must not inherit the session's legacy `plannedRepLadder`,
-    /// which only reflects the *first* planned exercise's set scheme. Doing so
-    /// made a newly added Snatch default to the ladder's reps instead of the
-    /// user's own previous load (field report: invalid set default).
+    /// The owner's plan and ladder that seed a movement's defaults. Every
+    /// movement follows the live workout's Rep Scheme unless it has its own
+    /// explicit prescription; adding a movement is no longer an exception
+    /// (field test 2026-12-05).
     public static func ownerPlanContext(
         session: WorkoutSession,
         exerciseName: String
     ) -> (ownerPlan: [PlannedSetPrescription], ownerLadder: [Int]?) {
+        let ladder = effectiveLadder(session: session)
         if let ownerPlan = session.explicitPlannedSets(forPerformerID: nil,
                                                        exerciseName: exerciseName) {
-            return (ownerPlan, effectiveLadder(session: session))
+            return (ownerPlan, ladder)
         }
-        return ([], nil)
+        return ([], ladder)
     }
 
     /// How many planned set rows an exercise should pre-seed (ladder length).
@@ -228,13 +227,16 @@ public enum SessionViewModel {
     public static func plannedSetsLine(session: WorkoutSession,
                                        exerciseName: String,
                                        unit: MeasurementUnitPreference) -> String? {
-        guard let sets = session.explicitPlannedSets(forPerformerID: nil,
-                                                      exerciseName: exerciseName) else {
-            return nil
+        if let sets = session.explicitPlannedSets(forPerformerID: nil,
+                                                   exerciseName: exerciseName) {
+            return WorkoutPlanPrescriptionFormatting.line(sets,
+                                                          exerciseName: exerciseName,
+                                                          unit: unit)
         }
-        return WorkoutPlanPrescriptionFormatting.line(sets,
-                                                      exerciseName: exerciseName,
-                                                      unit: unit)
+        // An ad-hoc movement follows the workout-wide Rep Scheme. Show that
+        // scheme as its plan line even before the first set is logged.
+        guard let ladder = effectiveLadder(session: session) else { return nil }
+        return ladder.map(String.init).joined(separator: "-") + " reps"
     }
 
     /// Default reps for the set at `setIndex`: the ladder rung if any, else a

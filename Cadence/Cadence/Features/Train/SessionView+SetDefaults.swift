@@ -143,9 +143,8 @@ extension SessionView {
         let explicit = session.explicitPlannedSets(forPerformerID: performerID,
                                                    exerciseName: exercise.name)
         // A movement added ad-hoc (e.g. via "Add Exercise") has no explicit plan
-        // entry, so it must fall through to its own history instead of inheriting
-        // the session's legacy rep ladder (which only reflects the first planned
-        // exercise). See SessionViewModel.ownerPlanContext.
+        // entry, but it still follows the live workout's Rep Scheme; its own
+        // history supplies the load. See SessionViewModel.ownerPlanContext.
         let ownerContext = SessionViewModel.ownerPlanContext(session: session,
                                                              exerciseName: exercise.name)
         var history = cache.state.performerHistory(forExerciseID: exercise.id, performerID: performerID)

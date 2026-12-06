@@ -11,7 +11,8 @@ struct WatchHomeWorkoutSelectionTests {
         #expect(state.choices.map(\.id) == HomeWorkoutStartChoice.allChoices.map(\.id))
         #expect(state.choices.map(\.title) == HomeWorkoutStartChoice.allChoices.map(\.title))
         #expect(state.choices.contains(.suggestedCardio))
-        #expect(state.choices.prefix(3).map(\.title) == ["Quick Lift", "Quick Cardio", "Coach's Lift"])
+        #expect(state.choices.prefix(2).map(\.title) == ["Quick Lift", "Quick Cardio"])
+        #expect(!state.choices.contains(.strength(.suggested)))
         #expect(state.launchChoice == nil)
     }
 
@@ -33,11 +34,11 @@ struct WatchHomeWorkoutSelectionTests {
 
     @Test func startSnapshotsTheSelectionUntilDismissed() {
         var state = WatchHomeWorkoutSelection()
-        state.select(.strength(.suggested))
+        state.select(.strength(.quick))
         state.start()
-        #expect(state.launchChoice == .strength(.suggested))
+        #expect(state.launchChoice == .strength(.quick))
         state.select(.cardio(.swim))
-        #expect(state.launchChoice == .strength(.suggested))
+        #expect(state.launchChoice == .strength(.quick))
         state.dismissStart()
         #expect(state.launchChoice == nil)
         state.start()
@@ -57,7 +58,8 @@ struct WatchHomeWorkoutSelectionTests {
         defaults.removeObject(forKey: WatchHomeWorkoutSelection.storageKey)
         defaults.set("strength.suggested", forKey: WatchHomeWorkoutSelection.legacyStrengthStorageKey)
         defaults.removeObject(forKey: WatchHomeWorkoutSelection.legacyCardioStorageKey)
-        #expect(WatchHomeWorkoutSelection.persisted(defaults: defaults).choice == .strength(.suggested))
+        // Retired list rows restore to the safe Quick Lift default.
+        #expect(WatchHomeWorkoutSelection.persisted(defaults: defaults).choice == .strength(.quick))
 
         defaults.removeObject(forKey: WatchHomeWorkoutSelection.legacyStrengthStorageKey)
         defaults.set("cardio.swim", forKey: WatchHomeWorkoutSelection.legacyCardioStorageKey)

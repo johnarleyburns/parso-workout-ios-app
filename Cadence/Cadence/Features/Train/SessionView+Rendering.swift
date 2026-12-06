@@ -14,10 +14,10 @@ extension SessionView {
                 editableMetadataRow
             }
             if hasPartners { partnerRosterStrip }
-            if !isManualLog, isActiveSession {
-                LiveCoachLine(input: liveStrengthCoachSaysInput)
-            }
             if let plan { planBanner(plan) }
+            if isActiveSession || isManualLog {
+                SessionRepSchemeSection(scheme: currentRepScheme, onChange: setRepScheme)
+            }
             if isEmptySession {
                 CadenceActionButton(title: String(localized: "Use Previous Workout"),
                                     systemImage: "clock.arrow.circlepath",
@@ -38,7 +38,11 @@ extension SessionView {
                     exerciseCardView(for: ctx)
                         .id(ctx.exerciseID)
                 }
-                ForEach(plannedOnlyNames, id: \.self) { name in
+                ForEach(plannedOnlyNames.filter { name in
+                    !cache.state.contexts.contains {
+                        $0.name.caseInsensitiveCompare(name) == .orderedSame
+                    }
+                }, id: \.self) { name in
                     plannedCard(name)
                 }
             }
@@ -257,7 +261,6 @@ extension SessionView {
         .fullScreenCover(isPresented: $coolingDown, content: cooldownOverlay)
         .task { _ = try? WorkoutRepository.me(in: context) }
         .onAppear(perform: startWatchIfNeeded)
-        .onAppear { if isActiveSession { CoachSaysGenerator.prewarm() } }
         .onAppear { timers.startRestIfNeeded(now: Date()) }
         .onChange(of: rest.isRunning) { _, running in
             // The visible rest minibar and the top-level Work/Rest interval are
@@ -277,13 +280,16 @@ extension SessionView {
         .onReceive(idleTimer) { date in
             handleIdleTimer(date)
         }
-        .alert("Rename workout", isPresented: $renamePresented) {
-            TextField("Title", text: $editedTitle).accessibilityIdentifier("rename.field")
-            Button("Save") {
-                session.title = editedTitle.trimmingCharacters(in: .whitespaces)
-                try? context.save()
-            }
-            Button("Cancel", role: .cancel) { }
+        .confirmationDialog("End workout?", isPresented: $showEndWorkoutConfirmation,
+                            titleVisibility: .visible) {
+            Button("Cool down, then finish") { startCooldownAfterDialog() }
+                .accessibilityIdentifier("workout.endCoolDown")
+            Button("End", role: .destructive) { endWorkout() }
+                .accessibilityIdentifier("workout.endConfirm")
+            Button("Keep going", role: .cancel) {}
+                .accessibilityIdentifier("workout.endCancel")
+        } message: {
+            Text("This finishes and saves your workout.")
         }
         .modifier(SessionDeleteConfirmationModifier(isPresented: $showDeleteConfirm,
                                                      onDelete: deleteSessionFromConfirmation))

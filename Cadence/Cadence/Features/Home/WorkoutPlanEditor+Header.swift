@@ -43,7 +43,6 @@ extension WorkoutPlanEditor {
             .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityIdentifier("editor.planHeader")
-            CoachSaysView(context: CoachSaysContexts.plan(plan, unit: settings.unit))
         }
     }
 

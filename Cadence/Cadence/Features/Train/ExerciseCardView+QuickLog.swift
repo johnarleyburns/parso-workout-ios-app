@@ -62,16 +62,25 @@ extension ExerciseCardView {
             .accessibilityHint(label.hint)
             .accessibilityIdentifier("set.pending.\(context.name).\(pending.setIndex + 1)")
 
-            // Trailing check: ONE tap logs the prefilled set (Hevy/Strong grammar).
+            // Trailing square checkbox: blank until checked, then ONE tap logs
+            // the prefilled set and the workout advances.
             Button {
-                switch action {
-                case .logNow: onQuickLog(pending)
-                case .editFirst: onTapPending(pending)
+                guard checkedPendingID == nil else { return }
+                withAnimation(.easeOut(duration: 0.12)) { checkedPendingID = pending.id }
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(160))
+                    checkedPendingID = nil
+                    switch action {
+                    case .logNow: onQuickLog(pending)
+                    case .editFirst: onTapPending(pending)
+                    }
                 }
             } label: {
-                Image(systemName: isCurrentPending ? "checkmark.circle.fill" : "circle")
+                Image(systemName: checkedPendingID == pending.id
+                      ? "checkmark.square.fill" : "square")
                     .font(.title2)
-                    .foregroundStyle(isCurrentPending ? CadenceTheme.positive : Color.secondary)
+                    .foregroundStyle(checkedPendingID == pending.id
+                                     ? CadenceTheme.positive : Color.secondary)
                     .frame(width: SetCol.check, height: SetCol.check)
             }
             .buttonStyle(.plain)
@@ -89,11 +98,13 @@ extension ExerciseCardView {
         .opacity(isCurrentPending ? 1 : 0.72)
         .accessibilityRotorEntry(id: "pending-\(pending.id)", in: rotorNamespace)
         .overlay {
-            if isGhost {
+            if isGhost || isCurrentPending {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .strokeBorder(CadenceTheme.accent.opacity(0.65),
-                                  style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                                  style: StrokeStyle(lineWidth: isGhost ? 1 : 1.5,
+                                                     dash: isGhost ? [4, 3] : [5, 4]))
                     .padding(.horizontal, -4)
+                    .accessibilityHidden(true)
             }
         }
     }

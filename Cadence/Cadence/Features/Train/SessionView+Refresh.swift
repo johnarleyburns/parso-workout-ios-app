@@ -32,10 +32,19 @@ extension SessionView {
             let recent = (try? WorkoutRepository.recentSessions(bg, limit: 21)) ?? []
             let general = SessionRenderModel.generalRepLadders(recentSessions: recent,
                                                                excluding: bgSession)
+            // Planned-only movements need a full card (plan, last time, and the
+            // workout's pending rep-scheme rows) before their first set exists.
+            let allExercises = (try? bg.fetch(FetchDescriptor<Exercise>())) ?? []
+            let plannedExercises = allExercises.filter { exercise in
+                bgSession.plannedExerciseNames.contains {
+                    $0.caseInsensitiveCompare(exercise.name) == .orderedSame
+                }
+            }
             let state = buildRender
                 ? SessionRenderModel.build(session: bgSession, prRule: prRule,
                                            formula: formula, allPeople: people,
-                                           recentSessions: recent)
+                                           recentSessions: recent,
+                                           plannedExercises: plannedExercises)
                 : nil
             let sessions14 = (try? WorkoutRepository.sessions(since: recentCutoff,
                                                                in: bg)) ?? []

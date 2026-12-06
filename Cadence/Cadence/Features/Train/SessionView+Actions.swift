@@ -50,9 +50,6 @@ extension SessionView {
         switch action {
         case .volumeSummary:
             volumeSummaryPresented = true
-        case .editPlan:
-            editedTitle = session.title
-            renamePresented = true
         case .partners:
             managePartnersPresented = true
         case .equipment:
@@ -91,31 +88,12 @@ extension SessionView {
     func plannedCard(_ name: String) -> some View {
         VStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.cardRowSpacing)) {
             HStack(spacing: 4) {
-                Button { togglePlannedExpansion(name) } label: {
-                    HStack(spacing: 8) {
-                        Text(name).font(.headline)
-                            .accessibilityIdentifier("exerciseCard.\(name)")
-                        Spacer(minLength: 4)
-                        Image(systemName: expandedPlannedNames.contains(name)
-                              ? "chevron.up" : "chevron.down")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                    }
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(name), \(expandedPlannedNames.contains(name) ? "expanded" : "collapsed")")
-                .accessibilityIdentifier("planned.expand.\(name)")
+                Text(name).font(.headline)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("exerciseCard.\(name)")
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
 
-                Button {
-                    openPlannedEditor(named: name)
-                } label: {
-                    Image(systemName: "plus").font(.headline)
-                        .foregroundStyle(.tint).frame(width: 44, height: 44)
-                }
-                .accessibilityIdentifier("set.add.\(name)")
-                .accessibilityLabel("Add set to \(name)")
                 Menu {
                     if let ex = plannedExerciseIndex[name] {
                         Button {
@@ -140,6 +118,18 @@ extension SessionView {
                 }
                 .accessibilityIdentifier("planned.menu.\(name)")
                 .accessibilityLabel("Planned exercise options")
+
+                Button { togglePlannedExpansion(name) } label: {
+                    Image(systemName: expandedPlannedNames.contains(name)
+                          ? "chevron.up" : "chevron.down")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.secondary)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(name), \(expandedPlannedNames.contains(name) ? "expanded" : "collapsed")")
+                .accessibilityIdentifier("planned.expand.\(name)")
             }
 
             if expandedPlannedNames.contains(name) {

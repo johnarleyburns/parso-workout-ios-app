@@ -248,6 +248,38 @@ struct SessionRenderModelTests {
         #expect(state.contexts[0].sets[0].reps == 5)
     }
 
+    @Test func plannedOnlyExerciseBuildsAFullCardWithRepSchemeRows() throws {
+        let ctx = try makeContext()
+        let session = try WorkoutRepository.createSession(title: "Test", in: ctx)
+        let bench = try WorkoutRepository.findOrCreateExercise(named: "Bench Press", in: ctx)
+        session.plannedExerciseNames = ["Bench Press"]
+        session.plannedRepLadder = [8, 8, 8]
+        try ctx.save()
+
+        let state = SessionRenderModel.build(
+            session: session, prRule: .topWeight, formula: .epley,
+            allPeople: try WorkoutRepository.allPeople(ctx),
+            plannedExercises: [bench])
+
+        #expect(state.contexts.count == 1)
+        #expect(state.contexts[0].name == "Bench Press")
+        #expect(state.contexts[0].pendingSets.count == 3)
+        #expect(state.contexts[0].pendingReps == [8, 8, 8])
+    }
+
+    @Test func signatureChangesWhenTheWorkoutRepSchemeChanges() {
+        let sig1 = SessionRenderModel.Signature(
+            sessionID: UUID(), setCount: 0, latestSetUpdate: nil,
+            exerciseIDs: [], plannedNames: [], plannedRepLadder: [],
+            rosterIDs: [], prRule: .topWeight, formula: .epley)
+        let sig2 = SessionRenderModel.Signature(
+            sessionID: sig1.sessionID, setCount: 0, latestSetUpdate: nil,
+            exerciseIDs: [], plannedNames: [], plannedRepLadder: [5, 5, 5],
+            rosterIDs: [], prRule: .topWeight, formula: .epley)
+
+        #expect(sig1 != sig2)
+    }
+
     @Test func prSetIDsContainsPRSet() throws {
         let ctx = try makeContext()
         let session = try WorkoutRepository.createSession(title: "Test", in: ctx)

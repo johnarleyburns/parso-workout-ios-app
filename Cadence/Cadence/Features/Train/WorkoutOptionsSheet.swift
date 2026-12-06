@@ -7,7 +7,6 @@ import CadenceWorkoutFeatures
 /// timer tick; a sheet also gives the full-height list the actions need.
 enum WorkoutOptionsAction: Hashable {
     case volumeSummary
-    case editPlan
     case partners
     case equipment
     case settings
@@ -47,13 +46,6 @@ struct WorkoutOptionsSheet: View {
                         }
                         .accessibilityIdentifier("session.info")
                     }
-
-                    Button {
-                        onSelect(.editPlan)
-                    } label: {
-                        Label("Edit plan", systemImage: "pencil")
-                    }
-                    .accessibilityIdentifier("session.editPlan")
 
                     Button {
                         onSelect(.partners)

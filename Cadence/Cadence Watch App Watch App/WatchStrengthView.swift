@@ -204,12 +204,15 @@ struct WatchStrengthView: View {
                 .tag(Page.heart)
         }
         .tabViewStyle(.page)
-        .alert("All exercises complete, finish workout?", isPresented: Binding(
+        .alert("End workout?", isPresented: Binding(
             get: { model.allExercisesCompletePrompt },
             set: { model.allExercisesCompletePrompt = $0 }
         )) {
-            Button("Done") { finishWorkout() }
+            Button("Cool down, then finish") { finishWorkout() }
+            Button("End workout") { endWorkoutNow() }
             Button("Keep going", role: .cancel) {}
+        } message: {
+            Text("This finishes and saves your workout.")
         }
     }
 
@@ -290,13 +293,18 @@ struct WatchStrengthView: View {
             defaults.removeObject(forKey: activeRestKey)
         }
         let storedRest = resumingSession != nil ? defaults.object(forKey: activeRestKey) as? Int : nil
+        let recent = (try? WorkoutRepository.recentSessions(modelContext, limit: 20)) ?? []
+        let defaultScheme = WorkoutRepScheme.lastUsed(in: recent,
+                                                      excluding: resumingSession?.id)
+            ?? WorkoutRepScheme.fallback
         let m = WatchStrengthFlowModel(
             context: modelContext,
             unit: watchSettings.unit,
             cooldownDefault: watchSettings.cooldownMinutes,
             restDefault: restSecondsOverride ?? storedRest ?? watchSettings.restSeconds,
             warmupDefault: watchSettings.warmupMinutes,
-            setDefaultHistory: PersistedWatchSetDefaultHistory()
+            setDefaultHistory: PersistedWatchSetDefaultHistory(),
+            defaultRepScheme: defaultScheme
         )
         m.prRule = watchSettings.prRule
         m.prFormula = watchSettings.formula

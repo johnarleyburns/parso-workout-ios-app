@@ -337,18 +337,21 @@ public enum SessionRenderModel {
         public var latestSetUpdate: Date?
         public var exerciseIDs: [UUID]
         public var plannedNames: [String]
+        public var plannedRepLadder: [Int]
         public var rosterIDs: [String]
         public var prRule: PRRule
         public var formula: OneRepMaxFormula
 
         public init(sessionID: UUID, setCount: Int, latestSetUpdate: Date?,
                     exerciseIDs: [UUID], plannedNames: [String],
+                    plannedRepLadder: [Int] = [],
                     rosterIDs: [String], prRule: PRRule, formula: OneRepMaxFormula) {
             self.sessionID = sessionID
             self.setCount = setCount
             self.latestSetUpdate = latestSetUpdate
             self.exerciseIDs = exerciseIDs
             self.plannedNames = plannedNames
+            self.plannedRepLadder = plannedRepLadder
             self.rosterIDs = rosterIDs
             self.prRule = prRule
             self.formula = formula
@@ -369,6 +372,7 @@ public enum SessionRenderModel {
             latestSetUpdate: latest,
             exerciseIDs: exerciseIDs,
             plannedNames: session.plannedExerciseNames,
+            plannedRepLadder: session.plannedRepLadder,
             rosterIDs: session.activePartnerIDs,
             prRule: prRule,
             formula: formula
@@ -386,7 +390,8 @@ public enum SessionRenderModel {
                              prRule: PRRule,
                              formula: OneRepMaxFormula,
                              allPeople: [Person],
-                             recentSessions: [WorkoutSession] = []) -> State {
+                             recentSessions: [WorkoutSession] = [],
+                             plannedExercises: [Exercise] = []) -> State {
         var contexts: [ExerciseContext] = []
         var prSetIDs = Set<UUID>()
 
@@ -394,7 +399,16 @@ public enum SessionRenderModel {
         let activePartners = SessionRoster.scopedPartners(activePartnerIDs: session.activePartnerIDs, allPeople: allPeople)
         let generalLadders = generalRepLadders(recentSessions: recentSessions, excluding: session)
 
-        for exercise in session.exercisesInOrder {
+        let loggedExercises = session.exercisesInOrder
+        let loggedIDs = Set(loggedExercises.map(\.id))
+        let planned = plannedExercises.filter { exercise in
+            guard !loggedIDs.contains(exercise.id) else { return false }
+            return session.plannedExerciseNames.contains {
+                $0.caseInsensitiveCompare(exercise.name) == .orderedSame
+            }
+        }
+
+        for exercise in loggedExercises + planned {
             let exerciseSets = session.orderedSets.filter { $0.exercise?.id == exercise.id }
             let allExerciseSets = (exercise.sets ?? [])
             let excludingCurrent = allExerciseSets.filter { $0.session?.id != session.id }
@@ -489,11 +503,20 @@ public enum SessionRenderModel {
                     if isWarmPlan { warmupSeen += 1 } else { workingSeen += 1 }
                 }
                 for index in pendingIndices {
+                    // The workout-wide Rep Scheme is a plan: it must outrank
+                    // old history for every unstarted movement so the rows the
+                    // athlete checks are exactly the scheme they chose.
+                    // The owner's workout-wide Rep Scheme outranks history. A
+                    // partner without their own plan keeps their own habitual
+                    // reps, matching the existing partner-parity behavior.
+                    let workoutPlan = explicitPlan
+                        ?? (performer.isMe ? ownerPlan : [])
                     let resolved = PerformerSetPlanner.resolve(
                         setIndex: index,
-                        performerPlan: explicitPlan,
+                        performerPlan: workoutPlan,
                         ownerPlan: explicitOwnerPlan ?? [],
-                        ownerLadder: nil,
+                        ownerLadder: performer.isMe && !session.plannedRepLadder.isEmpty
+                            ? session.plannedRepLadder : nil,
                         isOwner: performer.isMe,
                         history: history,
                         formula: formula)

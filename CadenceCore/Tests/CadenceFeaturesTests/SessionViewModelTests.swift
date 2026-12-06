@@ -91,11 +91,9 @@ struct SessionViewModelTests {
         #expect(SessionViewModel.plannedSetCount(session: s) == 3)
     }
 
-    @Test func ownerPlanContextDoesNotLeakLadderToUnplannedExercise() throws {
+    @Test func ownerPlanContextGivesUnplannedExercisesTheWorkoutRepScheme() throws {
         let ctx = try makeContext()
         let s = WorkoutSession(title: "X", date: Date()); ctx.insert(s)
-        // A planned workout whose legacy ladder reflects only the first planned
-        // exercise's set scheme.
         s.plannedRepLadder = [6, 6, 6]
         s.plannedPrescriptions = [
             PlannedExercisePrescription(
@@ -105,11 +103,10 @@ struct SessionViewModelTests {
                        PlannedSetPrescription(targetReps: 6)])
         ]
 
-        // An ad-hoc "Add Exercise" movement has no explicit plan entry, so it
-        // must fall through to its own history instead of inheriting the ladder.
+        // An ad-hoc "Add Exercise" movement follows the workout-wide scheme.
         let unplanned = SessionViewModel.ownerPlanContext(session: s, exerciseName: "Snatch")
         #expect(unplanned.ownerPlan.isEmpty)
-        #expect(unplanned.ownerLadder == nil)
+        #expect(unplanned.ownerLadder == [6, 6, 6])
 
         // A genuinely planned movement keeps both its explicit plan and ladder.
         let planned = SessionViewModel.ownerPlanContext(session: s, exerciseName: "Back Squat")

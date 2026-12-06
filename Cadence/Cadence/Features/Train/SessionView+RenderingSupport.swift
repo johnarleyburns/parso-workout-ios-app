@@ -57,6 +57,7 @@ extension SessionView {
                                               timeoutMinutes: settings.idleTimeoutMinutes) != nil {
             try? context.save()
         }
+        seedRepSchemeIfNeeded()
         if expandedExerciseID == nil {
             expandedExerciseID = initiallyExpandedExerciseID
         }

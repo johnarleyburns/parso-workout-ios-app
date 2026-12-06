@@ -983,6 +983,44 @@ final class WatchStrengthFlowModelTests {
         #expect(m.allExercisesCompletePrompt)
     }
 
+    @Test func seededRepSchemeDrivesWatchProgressAndCanBeChanged() throws {
+        let m = WatchStrengthFlowModel(context: context, unit: .kilograms,
+                                       cooldownDefault: 5, restDefault: 90,
+                                       defaultRepScheme: [8, 8, 8])
+        m.start(title: "Strength", createSession: true)
+        let ex = simpleExercise(named: "Scheme Press")
+        m.addExercise(named: ex.name)
+
+        #expect(m.session?.plannedRepLadder == [8, 8, 8])
+        #expect(m.currentRepScheme == [8, 8, 8])
+        #expect(m.plannedWorkingSets(for: ex).count == 3)
+        #expect(m.setCardState == nil)
+
+        m.startLogSet(for: ex)
+        let card = try #require(m.setCardState)
+        #expect(card.exerciseProgress.plannedSetCount == 3)
+
+        m.setRepScheme([5, 5, 5])
+        #expect(m.session?.plannedRepLadder == [5, 5, 5])
+        #expect(m.plannedWorkingSets(for: ex).count == 3)
+        #expect(m.repSchemeRevision == 1)
+    }
+
+    @Test func finalSetOfTheFinalExerciseRaisesTheEndPromptOnTheWatch() throws {
+        let m = WatchStrengthFlowModel(context: context, unit: .kilograms,
+                                       cooldownDefault: 5, restDefault: 90,
+                                       defaultRepScheme: [5])
+        m.start(title: "Strength", createSession: true)
+        let ex = simpleExercise(named: "Final Press")
+        m.addExercise(named: ex.name)
+        m.startLogSet(for: ex)
+
+        #expect(m.logSet() != nil)
+        #expect(m.allExercisesCompletePrompt)
+        m.finishRest()
+        #expect(m.stage == .home)
+    }
+
     // MARK: - Exercise-wide partner completion (#444)
 
     /// Starts a session with partners and explicit working-set counts per lifter

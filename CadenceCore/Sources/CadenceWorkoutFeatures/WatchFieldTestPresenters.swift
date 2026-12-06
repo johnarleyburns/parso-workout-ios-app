@@ -125,9 +125,9 @@ public enum WatchSetEntryPresentation {
     public static let repsUnit = "rps"
     /// Tight spacing between the small header rows.
     public static let headerSpacing: Double = 4
-    /// Extra breathing room below the header and above the weight/reps row;
-    /// the row itself sits tighter to the space below it.
-    public static let fieldTopSpacing: Double = 10
+    /// Small separation below the header and above the weight/reps row; the
+    /// row itself sits tight to the space below it.
+    public static let fieldTopSpacing: Double = 3
 }
 
 public enum WatchStrengthControlsPresentation {

@@ -48,13 +48,12 @@ struct SessionView: View {
     @AppStorage("dumbbellInfoShown") var dumbbellInfoShown = false
     @AppStorage("kettlebellInfoShown") var kettlebellInfoShown = false
     @State var showDeleteConfirm = false
+    @State var showEndWorkoutConfirmation = false
 
     @State var healthSaved = false
     @Query(sort: \Person.name) var allPeople: [Person]
     @State var addPartnerPresented = false
     @State var newPartnerName = ""
-    @State var renamePresented = false
-    @State var editedTitle = ""
     @State var datePickerPresented = false
     @State var endDatePickerPresented = false
     @State var exerciseToRemove: Exercise?
@@ -74,6 +73,7 @@ struct SessionView: View {
     @State var setLoggedRevision = 0
     @State var quickLogUndo: QuickLogUndo?
     @State var recentExerciseNames: [String] = []
+    @State var recentExerciseSelection: String?
     /// Planned-only rows read this cache instead of fetching in the view body.
     @State var plannedLastTimeTexts: [String: String] = [:]
     let idleTimer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()

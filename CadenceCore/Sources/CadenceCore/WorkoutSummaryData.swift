@@ -76,6 +76,24 @@ public struct WorkoutSummaryData: Equatable, Sendable {
         }
     }
 
+    /// A new record set in this workout. The summary and Coach says must surface
+    /// the exercise name, not just a bare weight and rep count.
+    public struct PersonalRecordLine: Equatable, Sendable, Identifiable {
+        public let exerciseName: String
+        public let weightKg: Double
+        public let reps: Int
+        public let usesBodyweight: Bool
+        public var id: String { "\(exerciseName)|\(weightKg)|\(reps)" }
+
+        public init(exerciseName: String, weightKg: Double, reps: Int,
+                    usesBodyweight: Bool = false) {
+            self.exerciseName = exerciseName
+            self.weightKg = weightKg
+            self.reps = reps
+            self.usesBodyweight = usesBodyweight
+        }
+    }
+
     /// A training partner's roll-up within a strength summary (feedback batch 3):
     /// their working sets, so partnered history shows what the partner did too.
     public struct PartnerSummary: Equatable, Sendable, Identifiable {
@@ -109,6 +127,8 @@ public struct WorkoutSummaryData: Equatable, Sendable {
     public let setCount: Int                 // strength: owner working-set count
     public let totalReps: Int                // strength: owner working-set reps, summed
     public let exercises: [ExerciseLine]     // strength: owner's working sets
+    /// Strength only: new all-time records set in this workout, in exercise order.
+    public let personalRecords: [PersonalRecordLine]
     public let partners: [PartnerSummary]    // strength: each partner's working sets
     /// Fractional muscle-group volume credited by the owner's working sets.
     /// The summary view uses this for the same volume card shown during a workout.
@@ -149,6 +169,7 @@ public struct WorkoutSummaryData: Equatable, Sendable {
                 setCount: Int = 0,
                 totalReps: Int = 0,
                 exercises: [ExerciseLine] = [],
+                personalRecords: [PersonalRecordLine] = [],
                 partners: [PartnerSummary] = [],
                 volume: [MuscleGroup: Double] = [:],
                 volumeByPerformer: [String: [MuscleGroup: Double]] = [:],
@@ -182,6 +203,7 @@ public struct WorkoutSummaryData: Equatable, Sendable {
         self.setCount = setCount
         self.totalReps = totalReps
         self.exercises = exercises
+        self.personalRecords = personalRecords
         self.partners = partners
         self.volume = volume
         self.volumeByPerformer = volumeByPerformer
@@ -229,6 +251,7 @@ public struct WorkoutSummaryData: Equatable, Sendable {
             && lhs.setCount == rhs.setCount
             && lhs.totalReps == rhs.totalReps
             && lhs.exercises == rhs.exercises
+            && lhs.personalRecords == rhs.personalRecords
             && lhs.partners == rhs.partners
             && lhs.volume == rhs.volume
             && lhs.volumeByPerformer == rhs.volumeByPerformer
@@ -251,7 +274,9 @@ public struct WorkoutSummaryData: Equatable, Sendable {
     /// owner's working sets only. HR data comes from the optional `hrSamples`
     /// collected during the session (FR-2.3 strength HR).
     public static func from(session: WorkoutSession,
-                            hrSamples: [HRSamplePoint] = []) -> WorkoutSummaryData {
+                            hrSamples: [HRSamplePoint] = [],
+                            rule: PRRule = SettingsDefault.prRule,
+                            formula: OneRepMaxFormula = SettingsDefault.oneRepMaxFormula) -> WorkoutSummaryData {
         // List every exercise the owner actually performed, in order. Previously
         // an exercise whose only sets were warmups was silently dropped, so a
         // logged movement could vanish from history (round4b feedback #7). Now we
@@ -298,6 +323,7 @@ public struct WorkoutSummaryData: Equatable, Sendable {
             PartnerSummary(name: name,
                            exercises: lines(in: session) { $0.performedBy?.name == name && !($0.performedBy?.isMe ?? true) })
         }
+        let personalRecords = personalRecords(in: session, rule: rule, formula: formula)
         let sortedHR = (hrSamples.isEmpty ? session.hrSamplePoints : hrSamples).sorted { $0.t < $1.t }
         let bpmValues = sortedHR.map(\.bpm)
         return WorkoutSummaryData(
@@ -313,6 +339,7 @@ public struct WorkoutSummaryData: Equatable, Sendable {
             setCount: setCount,
             totalReps: totalReps,
             exercises: exercises,
+            personalRecords: personalRecords,
             partners: partners,
             volume: volume,
             volumeByPerformer: volumeByPerformer,
@@ -346,6 +373,38 @@ public struct WorkoutSummaryData: Equatable, Sendable {
                                 usesBodyweight: working.contains { $0.usesBodyweight },
                                 performers: includePerformers
                                     ? performerLines(in: session, exerciseID: ex.id) : [])
+        }
+    }
+
+    /// New records set in this session, compared with the same exercise's
+    /// earlier history. One line per exercise: the best progressive PR of the
+    /// workout, so a ramp of PR sets does not flood the summary.
+    private static func personalRecords(in session: WorkoutSession,
+                                        rule: PRRule,
+                                        formula: OneRepMaxFormula) -> [PersonalRecordLine] {
+        session.exercisesInOrder.compactMap { exercise in
+            let current = session.orderedSets
+                .filter {
+                    $0.exercise?.id == exercise.id && $0.isOwnerSet
+                        && !$0.isWarmup && $0.reps > 0
+                }
+                .sorted { $0.order < $1.order }
+            guard !current.isEmpty else { return nil }
+            let prior = (exercise.sets ?? [])
+                .filter {
+                    $0.session?.id != session.id && $0.isOwnerSet
+                        && !$0.isWarmup && $0.reps > 0 && $0.effectiveLoadKg > 0
+                }
+                .map(SetSample.from)
+            let indices = PRCalculator.progressivePRIndices(
+                current.map(SetSample.from), prior: prior, rule: rule, formula: formula)
+            guard let index = indices.max(), current.indices.contains(index) else { return nil }
+            let set = current[index]
+            guard set.effectiveLoadKg > 0 else { return nil }
+            return PersonalRecordLine(exerciseName: exercise.name,
+                                      weightKg: set.effectiveLoadKg,
+                                      reps: set.reps,
+                                      usesBodyweight: set.usesBodyweight)
         }
     }
 

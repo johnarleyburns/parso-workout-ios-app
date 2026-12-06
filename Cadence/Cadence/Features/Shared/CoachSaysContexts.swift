@@ -20,6 +20,7 @@ enum CoachSaysContexts {
                      progressTrends: [String] = [],
                      lastWeekHighlights: [String] = [],
                      consistencyLine: String? = nil,
+                     highlight: CoachSaysHighlight? = nil,
                      now: Date = Date()) -> CoachSaysContext {
         let strength = Int(dashboard.strength.completed.rounded())
         let strengthTarget = Int(dashboard.strength.target.rounded())
@@ -32,11 +33,10 @@ enum CoachSaysContexts {
         var facts: [String] = []
         // Lead with recent progress so the message is not a zero-filled status
         // report at the start of a new week.
-        if !lastWeekPRs.isEmpty {
-            facts.append("Recent PRs from last week: \(lastWeekPRs.prefix(2).joined(separator: "; ")).")
-        }
         if !recentPRs.isEmpty {
-            facts.append("PRs already achieved this week: \(recentPRs.prefix(2).joined(separator: "; ")).")
+            facts.append("TOP HIGHLIGHT — New personal record already achieved this week: \(recentPRs.prefix(2).joined(separator: "; ")).")
+        } else if !lastWeekPRs.isEmpty {
+            facts.append("TOP HIGHLIGHT — New personal record from last week: \(lastWeekPRs.prefix(2).joined(separator: "; ")).")
         }
         if !progressTrends.isEmpty {
             facts.append("Progress trends from the last 12 weeks: \(progressTrends.prefix(3).joined(separator: "; ")).")
@@ -62,9 +62,11 @@ enum CoachSaysContexts {
         if completedWorkouts > 0 {
             facts.append("Workouts completed this week: \(completedWorkouts).")
         }
-        facts.append("Planned sessions remaining: \(plannedRemaining).")
+        facts.append(CoachSaysComposer.sessionsRemainingFact(
+            plannedRemaining: plannedRemaining, includesToday: true))
         if let todayPlannedTitle {
             facts.append("Today's planned workout: \(todayPlannedTitle).")
+            facts.append("Today is one of the remaining training days; its planned session is counted above, not subtracted from it.")
         } else {
             facts.append("No workout is scheduled today.")
         }
@@ -74,7 +76,7 @@ enum CoachSaysContexts {
         if !muscleGaps.isEmpty {
             facts.append("Muscle groups behind the 12-set weekly target: \(muscleGaps.prefix(3).joined(separator: ", ")).")
         }
-        return CoachSaysContext(surface: .week, facts: facts)
+        return CoachSaysContext(surface: .week, facts: facts, highlight: highlight)
     }
 
     static func cardio(title: String,
@@ -127,17 +129,31 @@ enum CoachSaysContexts {
             "Duration: \(minutes) minutes.",
             "Status: the workout is finished. Do not give next-set or next-phase instructions.",
         ]
+        var highlight: CoachSaysHighlight?
         switch data.kind {
         case .strength:
+            let recordLines = data.personalRecords.map {
+                "\($0.exerciseName) \(Format.weight($0.weightKg, unit: unit)) × \($0.reps)"
+            }
+            if let first = recordLines.first {
+                let all = recordLines.prefix(3).joined(separator: "; ")
+                facts.insert("TOP HIGHLIGHT — New personal record: \(all).", at: 0)
+                highlight = CoachSaysHighlight(text: first, kind: .personalRecord)
+            }
             facts.append("Working sets: \(data.setCount).")
             facts.append("Total reps: \(data.totalReps).")
             if let volume = data.totalVolumeKg, volume > 0 {
                 facts.append("Total volume: \(Format.weight(volume, unit: unit, decimals: 0)).")
             }
-            if let top = data.exercises.max(by: {
+            let topLift = data.exercises.max(by: {
                 ($0.topSetWeightKg ?? 0) < ($1.topSetWeightKg ?? 0)
-            }), let weight = top.topSetWeightKg, weight > 0 {
-                facts.append("Heaviest set: \(top.name) at \(Format.weight(weight, unit: unit)) for \(top.reps.max() ?? 0) reps.")
+            })
+            if let top = topLift, let weight = top.topSetWeightKg, weight > 0 {
+                let line = "\(top.name) at \(Format.weight(weight, unit: unit)) for \(top.reps.max() ?? 0) reps"
+                facts.append("Heaviest set: \(line).")
+                if highlight == nil {
+                    highlight = CoachSaysHighlight(text: line, kind: .topLift)
+                }
             }
             if let mostSets = data.exercises.max(by: { $0.setCount < $1.setCount }) {
                 facts.append("Most sets: \(mostSets.name) with \(mostSets.setCount) sets.")
@@ -166,7 +182,7 @@ enum CoachSaysContexts {
                 facts.append("Active calories: \(Int(calories.rounded())) kcal.")
             }
         }
-        return CoachSaysContext(surface: .summary, facts: facts)
+        return CoachSaysContext(surface: .summary, facts: facts, highlight: highlight)
     }
 
     // MARK: - Private formatting

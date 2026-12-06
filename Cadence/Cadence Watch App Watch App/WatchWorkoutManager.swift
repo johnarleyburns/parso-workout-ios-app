@@ -11,9 +11,9 @@ import CadenceWorkoutFeatures
 @MainActor
 final class WatchWorkoutManager: NSObject {
 
-    // Updated by the dedicated heart-rate polling extension as well as the
-    // manager's HealthKit/Bluetooth paths.
+    // Updated by the heart-rate polling extension and the HealthKit/Bluetooth paths.
     var currentBPM: Double?
+    var lastCardioInactivityReconcile = Date.distantPast
     var isActive: Bool = false
     var isMonitoring: Bool = false
     var workoutType: String?
@@ -350,8 +350,8 @@ final class WatchWorkoutManager: NSObject {
     /// the saved aggregate and sample history as well as the live display.
     func applyPolledHeartRate(_ bpm: Double, sampleEnd: Date? = nil) {
         guard isActive || isMonitoring, hrSource == .appleWatch, bpm > 0 else { return }
-        currentBPM = bpm; reconcileWatchStrengthInactivity() // reconcile only; HR is never activity
-        reconcileCardioInactivity(); recordCardioHeartRate(bpm, sampleEnd: sampleEnd)
+        currentBPM = bpm
+        recordCardioHeartRate(bpm, sampleEnd: sampleEnd)
         accumulatedHR += bpm
         hrCount += 1
         if maxHeartRate == nil || bpm > (maxHeartRate ?? 0) { maxHeartRate = bpm }
@@ -374,7 +374,7 @@ final class WatchWorkoutManager: NSObject {
     /// Applies one builder callback's values on the main actor.
     func apply(_ sample: CollectedSample) {
         guard isActive || isMonitoring else { return }
-        reconcileCardioInactivity()
+        reconcileCardioInactivityIfDue()
         if let id = sample.builderID, builder.map(ObjectIdentifier.init) != id { return }
         if let bpm = sample.bpm {
             currentBPM = bpm

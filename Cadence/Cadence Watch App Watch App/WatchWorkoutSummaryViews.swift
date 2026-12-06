@@ -151,41 +151,71 @@ struct WatchMyWorkoutDestination: View {
     let pendingCardioCompletions: [WatchCardioCompletion]
     @Environment(\.modelContext) private var context
     @Environment(AppSettings.self) private var watchSettings
+    @State private var summary: WatchWorkoutHistorySummary?
+    @State private var loaded = false
+
+    private var route: WatchMyWorkoutRoute { WatchMyWorkoutRoute.route(for: row) }
 
     var body: some View {
-        switch WatchMyWorkoutRoute.route(for: row) {
-        case .plannedDetail:
-            WatchPlannedWorkoutDetailView(row: row)
-        case .strengthSummary(let id):
-            if let summary = strengthSummary(id) {
-                WatchHistoricalWorkoutSummaryView(summary: summary)
-            } else {
+        Group {
+            switch route {
+            case .plannedDetail:
+                WatchPlannedWorkoutDetailView(row: row)
+            case .strengthSummary, .cardioSummary:
+                if let summary {
+                    WatchHistoricalWorkoutSummaryView(summary: summary)
+                } else if loaded {
+                    WatchBasicWorkoutFallbackView(row: row)
+                } else {
+                    ProgressView()
+                }
+            case .cardioFallback:
                 WatchBasicWorkoutFallbackView(row: row)
             }
-        case .cardioSummary(let id):
-            if let summary = cardioSummary(id) {
-                WatchHistoricalWorkoutSummaryView(summary: summary)
-            } else {
-                WatchBasicWorkoutFallbackView(row: row)
+        }
+        // Never fetch a session, decode its HR, or build the summary inside
+        // body: the push transition used to hitch on exactly that work.
+        .task(id: row.id) { await load() }
+    }
+
+    private func load() async {
+        guard !loaded else { return }
+        let profile = watchSettings.resolvedCardioIntensityProfile
+        let pending = pendingCardioCompletions
+        let route = route
+        let needsLoad: Bool
+        switch route {
+        case .strengthSummary, .cardioSummary: needsLoad = true
+        default: needsLoad = false
+        }
+        guard needsLoad else {
+            loaded = true
+            return
+        }
+        let container = context.container
+        let value = await Task.detached(priority: .userInitiated) {
+            let bg = ModelContext(container)
+            switch route {
+            case .strengthSummary(let id):
+                let descriptor = FetchDescriptor<WorkoutSession>(
+                    predicate: #Predicate { $0.id == id })
+                guard let session = (try? bg.fetch(descriptor))?.first else { return nil }
+                return WatchWorkoutHistorySummary.make(session: session, profile: profile)
+            case .cardioSummary(let id):
+                let descriptor = FetchDescriptor<WatchCardioHistoryRecord>(
+                    predicate: #Predicate { $0.id == id })
+                if let data = (try? bg.fetch(descriptor))?.first?.summaryData,
+                   let summary = WatchWorkoutHistorySummary.decode(data) { return summary }
+                return pending.first { $0.id == id }.map {
+                    .make(completion: $0, profile: profile)
+                }
+            default:
+                return nil
             }
-        case .cardioFallback:
-            WatchBasicWorkoutFallbackView(row: row)
-        }
-    }
-
-    private func strengthSummary(_ id: UUID) -> WatchWorkoutHistorySummary? {
-        let descriptor = FetchDescriptor<WorkoutSession>(predicate: #Predicate { $0.id == id })
-        guard let session = (try? context.fetch(descriptor))?.first else { return nil }
-        return .make(session: session, profile: watchSettings.resolvedCardioIntensityProfile)
-    }
-
-    private func cardioSummary(_ id: UUID) -> WatchWorkoutHistorySummary? {
-        let descriptor = FetchDescriptor<WatchCardioHistoryRecord>(predicate: #Predicate { $0.id == id })
-        if let data = (try? context.fetch(descriptor))?.first?.summaryData,
-           let summary = WatchWorkoutHistorySummary.decode(data) { return summary }
-        return pendingCardioCompletions.first { $0.id == id }.map {
-            .make(completion: $0, profile: watchSettings.resolvedCardioIntensityProfile)
-        }
+        }.value
+        guard !Task.isCancelled else { return }
+        summary = value
+        loaded = true
     }
 }
 

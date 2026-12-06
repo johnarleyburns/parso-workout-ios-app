@@ -98,8 +98,18 @@ extension SessionView {
         } else {
             expandedExerciseID = nil
             if active.strengthSession?.id == session.id {
-                showEndWorkoutConfirmation = true
+                showWorkoutCompletePrompt = true
             }
+        }
+    }
+
+    /// The completion prompt's Add Exercise action. The picker is presented
+    /// after the dialog finishes dismissing so SwiftUI never drops it.
+    func addExerciseAfterCompletionPrompt() {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(200))
+            guard !Task.isCancelled else { return }
+            pickerPresented = true
         }
     }
 

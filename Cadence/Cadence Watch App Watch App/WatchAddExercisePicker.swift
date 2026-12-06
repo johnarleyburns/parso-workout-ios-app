@@ -9,6 +9,9 @@ import CadenceWorkoutFeatures
 /// this view only owns search, the local suggestion, and feedback.
 struct WatchAddExercisePicker: View {
     var mode: WatchAddExerciseMode = .find
+    /// True inside the live-workout pager, where the pager hides the system
+    /// navigation bar and every page supplies one stable compact header.
+    var embeddedInPager: Bool = false
     let existingNames: [String]
     let activeWorkingSets: [WatchSuggestionSet]
     let onAddCatalog: (ExerciseCatalogEntry) -> WatchExerciseAddResult
@@ -21,8 +24,8 @@ struct WatchAddExercisePicker: View {
     /// One row, used only to notice catalog changes.
     @Query(ExerciseCatalogSnapshot.changeSignalDescriptor) private var newestExercise: [Exercise]
     @State private var catalog = ExerciseCatalogSnapshot.empty
-    @State private var query = ""
-    @FocusState private var isSearchFocused: Bool
+    @State var query = ""
+    @FocusState var isSearchFocused: Bool
     @State private var searchResults: [WatchAddExerciseSearchRow] = []
     @State private var isSearching = false
     @State private var searchTask: Task<Void, Never>?
@@ -30,60 +33,73 @@ struct WatchAddExercisePicker: View {
     @State private var customName = ""
     @State private var customAttribution = WatchCustomExerciseMuscleAttribution()
     @State private var searchGeneration = 0
-    @State private var hasSubmittedSearch = false
+    @State var hasSubmittedSearch = false
     @State private var feedback: String?
     @State private var suggestionShell = WatchSuggestedExerciseShell()
     @State private var suggestedExercise: SuggestedWorkoutExercise?
     @State private var suggestedEntry: ExerciseCatalogEntry?
 
     var body: some View {
-        Group {
-            if showingCustomExercise {
-                WatchCustomExerciseForm(
-                    name: $customName,
-                    attribution: $customAttribution,
-                    feedback: feedback,
-                    onCreate: { report(onCreateCustom(customName, customAttribution)) },
-                    onBack: { showingCustomExercise = false })
-            } else if mode == .find && !hasSubmittedSearch {
-                findEntryScreen
-            } else {
-                picker
+        VStack(spacing: 2) {
+            if embeddedInPager { pageHeader }
+            Group {
+                if showingCustomExercise {
+                    WatchCustomExerciseForm(
+                        name: $customName,
+                        attribution: $customAttribution,
+                        feedback: feedback,
+                        onCreate: { report(onCreateCustom(customName, customAttribution)) },
+                        onBack: { showingCustomExercise = false })
+                } else if mode == .find && !hasSubmittedSearch {
+                    findEntryScreen
+                } else {
+                    picker
+                }
             }
         }
-        .navigationTitle(LocalizedStringKey(mode.pageTitle))
+        .navigationTitle(embeddedInPager ? "" : mode.pageTitle)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                WatchBackButton { onBack() }
-            }
-            if mode == .find && hasSubmittedSearch {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        hasSubmittedSearch = false
-                        focusFindEntry()
-                    } label: {
-                        Image(systemName: "magnifyingglass")
-                    }
-                    .accessibilityIdentifier("watchAddExercise.editSearch")
-                    .accessibilityLabel("Edit search")
+            if !embeddedInPager {
+                ToolbarItem(placement: .topBarLeading) {
+                    WatchBackButton { onBack() }
                 }
-            } else if mode.showsSuggestAnother {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        WatchHaptics.tap()
-                        suggestionShell.suggestAnother(activeNames: existingNames,
-                                                       activeWorkingSets: activeWorkingSets)
-                    } label: {
-                        Image(systemName: "arrow.clockwise")
+                if mode == .find && hasSubmittedSearch {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            hasSubmittedSearch = false
+                            focusFindEntry()
+                        } label: {
+                            Image(systemName: "magnifyingglass")
+                        }
+                        .accessibilityIdentifier("watchAddExercise.editSearch")
+                        .accessibilityLabel("Edit search")
                     }
-                    .accessibilityIdentifier("watchAddExercise.another")
-                    .accessibilityLabel("Suggest another")
+                } else if mode.showsSuggestAnother {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            WatchHaptics.tap()
+                            suggestionShell.suggestAnother(activeNames: existingNames,
+                                                           activeWorkingSets: activeWorkingSets)
+                        } label: {
+                            Image(systemName: "arrow.clockwise")
+                        }
+                        .accessibilityIdentifier("watchAddExercise.another")
+                        .accessibilityLabel("Suggest another")
+                    }
                 }
             }
         }
         .task {
+            if embeddedInPager, mode == .find, !hasSubmittedSearch {
+                // Give the page transition a beat, then present text entry
+                // without a tap. The old one-run-loop yield was too early on
+                // watch hardware.
+                try? await Task.sleep(for: .milliseconds(400))
+                guard !Task.isCancelled else { return }
+                focusFindEntry()
+            }
             guard mode == .coach else { return }
             suggestionShell.start(activeNames: existingNames,
                                   activeWorkingSets: activeWorkingSets)
@@ -118,44 +134,27 @@ struct WatchAddExercisePicker: View {
         }
     }
 
-    private var findEntryScreen: some View {
-        VStack(spacing: 8) {
-            TextField("Exercise name", text: $query)
-                .focused($isSearchFocused)
-                .defaultFocus($isSearchFocused, true)
-                .submitLabel(.search)
-                .onSubmit(submitSearch)
-                .accessibilityIdentifier("watchAddExercise.search")
-            Button {
-                submitSearch()
-            } label: {
-                Label("Search", systemImage: "magnifyingglass")
-                    .font(.caption.bold())
-                    .frame(maxWidth: .infinity, minHeight: 36)
+    /// The title is the first thing on the page, not a navigation-bar row that
+    /// shifts with the previous page's toolbar.
+    private var pageHeader: some View {
+        WatchPageHeader(title: LocalizedStringKey(mode.pageTitle)) {
+            WatchHeaderButton(systemImage: "chevron.left", label: "Back",
+                              identifier: "watch.back") { onBack() }
+        } trailing: {
+            if mode == .find && hasSubmittedSearch {
+                WatchHeaderButton(systemImage: "magnifyingglass", label: "Edit search",
+                                  identifier: "watchAddExercise.editSearch") {
+                    hasSubmittedSearch = false
+                    focusFindEntry()
+                }
+            } else if mode.showsSuggestAnother {
+                WatchHeaderButton(systemImage: "arrow.clockwise", label: "Suggest another",
+                                  identifier: "watchAddExercise.another") {
+                    WatchHaptics.tap()
+                    suggestionShell.suggestAnother(activeNames: existingNames,
+                                                   activeWorkingSets: activeWorkingSets)
+                }
             }
-            .buttonStyle(.borderedProminent)
-            .tint(WatchTone.accent)
-            .disabled(queryTrimmed.isEmpty)
-            .accessibilityIdentifier("watchAddExercise.submitSearch")
-        }
-        .padding(.horizontal, 6)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-    }
-
-    private func submitSearch() {
-        guard !queryTrimmed.isEmpty else { return }
-        WatchHaptics.tap()
-        isSearchFocused = false
-        hasSubmittedSearch = true
-        scheduleSearch(immediate: true)
-    }
-
-    private func focusFindEntry() {
-        // Present the text/dictation entry as soon as Find Exercise opens.
-        // One run-loop hop lets the field enter the hierarchy; no user tap.
-        Task { @MainActor in
-            await Task.yield()
-            isSearchFocused = true
         }
     }
 
@@ -346,7 +345,7 @@ struct WatchAddExercisePicker: View {
         }
     }
 
-    private func scheduleSearch(immediate: Bool = false) {
+    func scheduleSearch(immediate: Bool = false) {
         searchGeneration &+= 1
         let generation = searchGeneration
         searchTask?.cancel()
@@ -381,7 +380,7 @@ struct WatchAddExercisePicker: View {
         }
     }
 
-    private var queryTrimmed: String {
+    var queryTrimmed: String {
         query.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 

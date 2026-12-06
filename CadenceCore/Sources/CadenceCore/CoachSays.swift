@@ -12,11 +12,32 @@ public enum CoachSaysSurface: String, Codable, Sendable {
     case progress
 }
 
+/// A deterministic, already-verified highlight shown above the generated copy.
+/// PRs use the gold trophy treatment; the top lift uses a neutral chart glyph.
+/// Keeping this outside the model guarantees the critical fact and its exercise
+/// name are always visible, even while the model is loading or unavailable.
+public struct CoachSaysHighlight: Equatable, Sendable {
+    public enum Kind: String, Sendable {
+        case personalRecord
+        case topLift
+    }
+
+    public let text: String
+    public let kind: Kind
+
+    public init(text: String, kind: Kind) {
+        self.text = text
+        self.kind = kind
+    }
+}
+
 public struct CoachSaysContext: Equatable, Sendable {
     public let surface: CoachSaysSurface
     /// Short factual lines the model may use. Never include health identifiers,
     /// free-form notes, or anything that is not already visible on screen.
     public let facts: [String]
+    /// Verified item surfaced above the generated copy (PR or top lift).
+    public let highlight: CoachSaysHighlight?
     /// Changes the refresh cadence without putting volatile seconds in the prompt.
     public let refreshKey: String
     /// Live screens include elapsed time in their facts, which changes every
@@ -24,12 +45,15 @@ public struct CoachSaysContext: Equatable, Sendable {
     /// they opt out of hashing the volatile facts into the cache/task identity.
     public let cacheKeyUsesFacts: Bool
 
-    public init(surface: CoachSaysSurface, facts: [String], refreshKey: String = "",
+    public init(surface: CoachSaysSurface, facts: [String],
+                highlight: CoachSaysHighlight? = nil,
+                refreshKey: String = "",
                 cacheKeyUsesFacts: Bool = true) {
         self.surface = surface
         self.facts = Array(facts
             .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
             .prefix(18))
+        self.highlight = highlight
         self.refreshKey = refreshKey
         self.cacheKeyUsesFacts = cacheKeyUsesFacts
     }
@@ -76,6 +100,21 @@ public enum CoachSaysComposer {
         return lines.joined(separator: "\n")
     }
 
+    /// The weekly session-count fact. Sunday is the last training day of the
+    /// Monday-based week, so "1 day left" and "1 session planned today" are the
+    /// same session — never subtract today from the count.
+    public static func sessionsRemainingFact(plannedRemaining: Int,
+                                             includesToday: Bool) -> String {
+        let count = max(0, plannedRemaining)
+        let prefix = includesToday
+            ? "Sessions remaining this week (today is included):"
+            : "Sessions remaining this week:"
+        if count == 1 {
+            return "\(prefix) 1 session."
+        }
+        return "\(prefix) \(count) sessions."
+    }
+
     /// Reject generic output and numeric claims that are not grounded in the
     /// facts supplied for this particular screen. A sentence with no digits is
     /// allowed when it demonstrably reuses this screen's facts; the old
@@ -92,12 +131,45 @@ public enum CoachSaysComposer {
         let factWords = meaningfulWords(in: facts.joined(separator: " "))
         guard responseWords.intersection(factWords).count >= 2 else { return false }
 
+        if contradictsSessionsRemaining(lowered, facts: facts) { return false }
+
         if surface == .summary {
             let wrongTense = ["next phase", "next set", "next exercise", "keep going",
                               "continue the workout", "complete the next"]
             if wrongTense.contains(where: { lowered.contains($0) }) { return false }
         }
         return true
+    }
+
+    /// A model that reports "0 sessions left" while the fact says one remains
+    /// is wrong, even though both digits appear somewhere in the fact bundle.
+    static func contradictsSessionsRemaining(_ lowered: String, facts: [String]) -> Bool {
+        guard let expected = sessionsRemainingValue(in: facts) else { return false }
+        if expected > 0,
+           lowered.contains("0 sessions") || lowered.contains("zero sessions")
+            || lowered.contains("no sessions") {
+            return true
+        }
+        // Reject a numeric session count that disagrees with the supplied fact.
+        for number in numericTokens(in: lowered) where number != expected {
+            if lowered.contains("\(number) session") { return true }
+        }
+        return false
+    }
+
+    private static func sessionsRemainingValue(in facts: [String]) -> Int? {
+        for fact in facts {
+            guard let range = fact.range(of: "Sessions remaining this week") else { continue }
+            let tail = fact[range.upperBound...]
+            for token in numericTokens(in: String(tail)) {
+                return token
+            }
+        }
+        return nil
+    }
+
+    private static func numericTokens(in text: String) -> [Int] {
+        text.split { !$0.isNumber }.compactMap { Int($0) }
     }
 
     public static func sanitized(_ text: String) -> String {
@@ -141,8 +213,10 @@ public enum CoachSaysComposer {
         case .week:
             return """
             This is the weekly dashboard. Help the user decide what matters for the remainder of this training week.
-            Prioritize a meaningful recent PR, positive progress trend, or completed training highlight when one exists.
+            If the facts include a new personal record, your first sentence must celebrate it and name the exercise and its weight and reps.
+            Otherwise prioritize a positive progress trend or completed training highlight when one exists.
             Relate that progress to the remaining planned sessions or a weekly target only when those facts are present.
+            The session count already includes today: never subtract today from it and never say zero sessions left when the fact says one remains.
             If there is no meaningful progress highlight, identify the most useful remaining planned workout or target.
             Do not list every metric, lead with a zero, or frame a normal early-week shortfall as failure.
             """
@@ -174,7 +248,9 @@ public enum CoachSaysComposer {
         case .summary:
             return """
             This is the completed-workout summary. Reflect on what actually happened in this session.
-            Select the most meaningful recorded result, such as a notable lift, set, total volume, distance, pace, or completed interval result.
+            If the facts include a new personal record, your first sentence must celebrate it and name the exercise and its weight and reps.
+            Otherwise select the most meaningful recorded result, such as a notable lift, set, total volume, distance, pace, or completed interval result.
+            Whenever you mention a lift's weight, reps, or top set, name the exercise it belongs to.
             Explain why that result stands out only when the facts support the explanation.
             A next-session suggestion is allowed only if an explicit target or comparison in the facts supports it.
             Do not give live-workout instructions, tell the user to complete another set or phase, or claim improvement without comparison data.

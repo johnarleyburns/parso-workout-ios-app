@@ -15,6 +15,9 @@ struct WatchStrengthSummaryView: View {
     @State private var sentEnd = false
     @State private var receipt = WatchSaveReceipt.make(savedOnWatch: true, pendingTransfers: 0,
                                                        phoneReachable: false, transferError: nil)
+    /// Building this walks the full HR series. Cache it once instead of
+    /// recomputing it on every body evaluation while the page is scrolling.
+    @State private var presentation: WatchWorkoutSummaryPresentation?
 
     var body: some View {
         WatchSummaryScrollView {
@@ -29,9 +32,11 @@ struct WatchStrengthSummaryView: View {
                     .font(.caption2).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel(Text("Duration \(model.durationText)") + Text(verbatim: ", ") + Text("\(model.setCount) sets"))
+                if let presentation {
                 WatchSummaryHeartRateBlock(presentation: presentation, profile: intensityProfile,
                                            pending: watchManager.strengthCompletionOutbox.failedRecoverably
                                                || model.completionHeartRateOmitted)
+                }
                 if watchManager.strengthCompletionOutbox.failedRecoverably || model.completionHeartRateOmitted {
                     Text("Heart rate is saved on this watch and will retry sending to iPhone.")
                         .font(.caption2).foregroundStyle(.secondary)
@@ -54,11 +59,16 @@ struct WatchStrengthSummaryView: View {
             }
         }
         .task {
+            if presentation == nil { presentation = makePresentation() }
             sendEnd(force: false)
             while !Task.isCancelled {
                 refreshReceipt()
                 try? await Task.sleep(for: .seconds(1))
             }
+        }
+        // Rebuild only when a late HR chunk actually arrives, not per second.
+        .onChange(of: model.recordedHeartRate.count) { _, _ in
+            presentation = makePresentation()
         }
     }
 
@@ -66,8 +76,9 @@ struct WatchStrengthSummaryView: View {
         watchSettings.resolvedCardioIntensityProfile
     }
 
-    /// Same presentation layer the read-only history uses.
-    private var presentation: WatchWorkoutSummaryPresentation {
+    /// Same presentation layer the read-only history uses. Called once, not on
+    /// every body evaluation.
+    private func makePresentation() -> WatchWorkoutSummaryPresentation {
         let now = Date()
         let summary = WatchWorkoutHistorySummary(
             id: UUID(), kind: .strength, title: "", start: now.addingTimeInterval(-model.durationSeconds),
@@ -83,8 +94,10 @@ struct WatchStrengthSummaryView: View {
         let reachable = WCSession.isSupported() && WCSession.default.activationState == .activated && WCSession.default.isReachable
         // The WCSession delegate records real transfer failures (didFinish userInfoTransfer:error:).
         let error = watchManager.lastPhoneSyncError
-        receipt = WatchSaveReceipt.make(savedOnWatch: true, pendingTransfers: WatchSyncSender.pendingTransfers,
-                                        phoneReachable: reachable, transferError: error)
+        let next = WatchSaveReceipt.make(savedOnWatch: true, pendingTransfers: WatchSyncSender.pendingTransfers,
+                                          phoneReachable: reachable, transferError: error)
+        guard next != receipt else { return }
+        receipt = next
     }
 
     private func sendEnd(force: Bool) {

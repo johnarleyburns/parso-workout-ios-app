@@ -188,7 +188,8 @@ struct WatchStrengthView: View {
     private func pager(_ model: WatchStrengthFlowModel) -> some View {
         TabView(selection: $page) {
             WatchStrengthControlsPage(model: model, onFinish: { finishWorkout() },
-                                      onEndNow: { endWorkoutNow() })
+                                      onEndNow: { endWorkoutNow() },
+                                      isVisible: page == .controls)
             .tag(Page.controls)
 
             ZStack {
@@ -204,15 +205,21 @@ struct WatchStrengthView: View {
                 .tag(Page.heart)
         }
         .tabViewStyle(.page)
-        .alert("End workout?", isPresented: Binding(
+        // One stable header per page; no per-page toolbar-height jump.
+        .toolbar(.hidden, for: .navigationBar)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .alert("Workout complete", isPresented: Binding(
             get: { model.allExercisesCompletePrompt },
             set: { model.allExercisesCompletePrompt = $0 }
         )) {
-            Button("Cool down, then finish") { finishWorkout() }
-            Button("End workout") { endWorkoutNow() }
+            Button("Add exercise") {
+                model.restTimer.skip()
+                model.goToAddExercise(mode: .find)
+            }
+            Button("Finish workout") { endWorkoutNow() }
             Button("Keep going", role: .cancel) {}
         } message: {
-            Text("This finishes and saves your workout.")
+            Text("Add another exercise or finish and save your workout.")
         }
     }
 

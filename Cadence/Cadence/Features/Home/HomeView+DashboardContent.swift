@@ -156,7 +156,11 @@ extension HomeView {
             recentPRs: coachSaysHistory.recentPRs,
             progressTrends: coachSaysHistory.progressTrends,
             lastWeekHighlights: coachSaysHistory.lastWeekHighlights,
-            consistencyLine: coachSaysHistory.consistencyLine)
+            consistencyLine: coachSaysHistory.consistencyLine,
+            highlight: (coachSaysHistory.recentPRs.first
+                ?? coachSaysHistory.lastWeekPRs.first).map {
+                    CoachSaysHighlight(text: $0, kind: .personalRecord)
+                })
     }
 
     var workoutStartControls: some View {

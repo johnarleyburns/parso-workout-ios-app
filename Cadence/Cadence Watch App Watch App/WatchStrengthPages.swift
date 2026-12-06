@@ -4,12 +4,15 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// P1 — Summary (swipe right): live elapsed time, sets/cardio rings, and one
-/// bottom toolbar (pause, guarded finish, partners).
+/// P1 — Workout (swipe right): sets/cardio rings and the inline pause, guarded
+/// finish, and partners controls. Elapsed time and HR live on the BPM page.
 struct WatchStrengthControlsPage: View {
     let model: WatchStrengthFlowModel
     let onFinish: () -> Void
     let onEndNow: () -> Void
+    /// The pager builds sibling pages eagerly; only the visible page should run
+    /// its five-second summary loop (which normalizes HR samples).
+    var isVisible: Bool = true
     @Environment(WatchWorkoutManager.self) private var watchManager
     @Environment(AppSettings.self) private var watchSettings
     @State private var showingEndConfirmation = false
@@ -21,96 +24,40 @@ struct WatchStrengthControlsPage: View {
         setsCompleted: 0, setsPlanned: 0, cardioMinutes: 0)
 
     var body: some View {
-        GeometryReader { proxy in
-            let side = min(proxy.size.width * 0.82, proxy.size.height * 0.48)
-            let lineWidth = max(7, side * 0.10)
-            VStack(spacing: 4) {
-                ZStack {
-                    ring(progress: summary.setsProgress, tint: WatchTone.accent,
-                         diameter: side, lineWidth: lineWidth)
-                    ring(progress: summary.cardioProgress, tint: WatchTone.cardio,
-                         diameter: side * 0.62, lineWidth: lineWidth)
-                    // The circle is the workout face: elapsed time and live BPM
-                    // inside it, with the wall clock left to the system status bar.
-                    VStack(spacing: 0) {
-                        TimelineView(.periodic(from: .now, by: 1)) { _ in
-                            Text(Duration.seconds(watchManager.effectiveElapsed)
-                                .formatted(.time(pattern: .hourMinuteSecond)))
-                                .font(.system(.footnote, design: .rounded).weight(.bold))
-                                .monospacedDigit()
-                        }
-                        Label(watchManager.currentBPM.map { "\(Int($0))" } ?? "--",
-                              systemImage: "heart.fill")
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(WatchTone.heart)
-                            .accessibilityLabel(Text("Heart rate \(watchManager.currentBPM.map { "\(Int($0))" } ?? "unknown")"))
+        VStack(spacing: 2) {
+            WatchPageHeader(title: "Workout")
+            GeometryReader { proxy in
+                let side = min(proxy.size.width * 0.82, proxy.size.height * 0.72)
+                let lineWidth = max(7, side * 0.10)
+                VStack(spacing: 4) {
+                    ZStack {
+                        ring(progress: summary.setsProgress, tint: WatchTone.accent,
+                             diameter: side, lineWidth: lineWidth)
+                        ring(progress: summary.cardioProgress, tint: WatchTone.cardio,
+                             diameter: side * 0.62, lineWidth: lineWidth)
                     }
+                    .frame(width: side, height: side)
+                    .accessibilityHidden(true)
+                    HStack(spacing: 6) {
+                        legend("Sets", value: setsText(summary), tint: WatchTone.accent)
+                        legend("Cardio", value: "\(summary.cardioMinutes) min", tint: WatchTone.cardio)
+                    }
+                    Spacer(minLength: 0)
                 }
-                .frame(width: side, height: side)
-                .accessibilityHidden(true)
-                HStack(spacing: 6) {
-                    legend("Sets", value: setsText(summary), tint: WatchTone.accent)
-                    legend("Cardio", value: "\(summary.cardioMinutes) min", tint: WatchTone.cardio)
-                }
-                Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .padding(.horizontal, 2)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .task {
-            while !Task.isCancelled {
-                summary = computeLiveSummary()
-                try? await Task.sleep(for: .seconds(5))
+            if !watchManager.isPaused && !showingEndConfirmation {
+                controlsBar
             }
         }
-        // The finish overlay is self-explanatory; the page title behind it must
-        // not read "Workout" while the user is confirming the end.
-        .navigationTitle(LocalizedStringKey(
-            watchManager.isPaused || showingEndConfirmation
-                ? "" : WatchStrengthControlsPresentation.title))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if !watchManager.isPaused && !showingEndConfirmation {
-                ToolbarItem(placement: .bottomBar) {
-                    HStack(spacing: 8) {
-                        Button {
-                            WatchHaptics.tap()
-                            watchManager.recordStrengthMeaningfulActivity(.userPause)
-                            watchManager.userToggleStrengthPause(origin: .userControl)
-                        } label: {
-                            Image(systemName: "pause.fill")
-                                .foregroundStyle(.yellow)
-                                .frame(minWidth: 44, minHeight: 44)
-                        }
-                        .accessibilityLabel(Text("Pause"))
-                        .accessibilityIdentifier("watchStrength.pause")
-
-                        Spacer(minLength: 0)
-
-                        Button {
-                            showingEndConfirmation = true
-                        } label: {
-                            Image(systemName: WatchPhasePresentation.endSystemImage)
-                                .font(.headline.weight(.bold))
-                                .foregroundStyle(.red)
-                                .frame(minWidth: 44, minHeight: 44)
-                        }
-                        .accessibilityLabel(Text("Finish"))
-                        .accessibilityIdentifier("watchStrength.finish")
-
-                        Spacer(minLength: 0)
-
-                        Button {
-                            showingPartners = true
-                        } label: {
-                            Image(systemName: "person.2.fill")
-                                .frame(minWidth: 44, minHeight: 44)
-                        }
-                        .accessibilityLabel(Text("Partners"))
-                        .accessibilityIdentifier("watchStrength.partners")
-                    }
-                    .frame(maxWidth: .infinity)
-                }
+        .task(id: isVisible) {
+            guard isVisible else { return }
+            summary = computeLiveSummary()
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(5))
+                guard !Task.isCancelled else { return }
+                summary = computeLiveSummary()
             }
         }
         .overlay {
@@ -123,6 +70,51 @@ struct WatchStrengthControlsPage: View {
         .sheet(isPresented: $showingPartners) {
             NavigationStack { WatchPartnersView(model: model) }
         }
+    }
+
+    /// The controls live inside the page instead of a system bottom toolbar:
+    /// toolbars reserve different heights on different pages and made the pager
+    /// content jump when swiping to BPM.
+    private var controlsBar: some View {
+        HStack(spacing: 8) {
+            Button {
+                WatchHaptics.tap()
+                watchManager.recordStrengthMeaningfulActivity(.userPause)
+                watchManager.userToggleStrengthPause(origin: .userControl)
+            } label: {
+                Image(systemName: "pause.fill")
+                    .foregroundStyle(.yellow)
+                    .frame(minWidth: 44, minHeight: 36)
+            }
+            .accessibilityLabel(Text("Pause"))
+            .accessibilityIdentifier("watchStrength.pause")
+
+            Spacer(minLength: 0)
+
+            Button {
+                showingEndConfirmation = true
+            } label: {
+                Image(systemName: WatchPhasePresentation.endSystemImage)
+                    .font(.headline.weight(.bold))
+                    .foregroundStyle(.red)
+                    .frame(minWidth: 44, minHeight: 36)
+            }
+            .accessibilityLabel(Text("Finish"))
+            .accessibilityIdentifier("watchStrength.finish")
+
+            Spacer(minLength: 0)
+
+            Button {
+                showingPartners = true
+            } label: {
+                Image(systemName: "person.2.fill")
+                    .frame(minWidth: 44, minHeight: 36)
+            }
+            .accessibilityLabel(Text("Partners"))
+            .accessibilityIdentifier("watchStrength.partners")
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 4)
     }
 
     private var pausedOverlay: some View {
@@ -237,22 +229,27 @@ struct WatchHeartPage: View {
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 
     var body: some View {
-        VStack(spacing: 4) {
-            Text(LiveHeartRateDisplay(bpm: watchManager.currentBPM).valueText)
-                .font(.system(size: 44, weight: .bold, design: .rounded))
-                .monospacedDigit()
-                .foregroundStyle(WatchTone.heart)
-                .accessibilityLabel(Text("Heart rate \(LiveHeartRateDisplay(bpm: watchManager.currentBPM).valueText) beats per minute"))
-            Text("BPM").font(.caption2).foregroundStyle(.secondary)
-            if !isLuminanceReduced {
-                TimelineView(.periodic(from: .now, by: 1)) { _ in
-                    Text(Duration.seconds(watchManager.effectiveElapsed).formatted(.time(pattern: .hourMinuteSecond)))
-                        .font(.footnote.monospacedDigit())
+        VStack(spacing: 2) {
+            WatchPageHeader(title: "BPM")
+            VStack(spacing: 4) {
+                Text(LiveHeartRateDisplay(bpm: watchManager.currentBPM).valueText)
+                    .font(.system(size: 44, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(WatchTone.heart)
+                    .accessibilityLabel(Text("Heart rate \(LiveHeartRateDisplay(bpm: watchManager.currentBPM).valueText) beats per minute"))
+                Text("BPM").font(.caption2).foregroundStyle(.secondary)
+                if !isLuminanceReduced {
+                    TimelineView(.periodic(from: .now, by: 1)) { _ in
+                        Text(Duration.seconds(watchManager.effectiveElapsed).formatted(.time(pattern: .hourMinuteSecond)))
+                            .font(.footnote.monospacedDigit())
+                    }
+                    (watchManager.hrSource == .bluetooth ? Text("Chest strap") : Text("Wrist sensor"))
+                        .font(.caption2).foregroundStyle(.secondary)
                 }
-                (watchManager.hrSource == .bluetooth ? Text("Chest strap") : Text("Wrist sensor"))
-                    .font(.caption2).foregroundStyle(.secondary)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .accessibilityIdentifier("watchStrength.heart")
     }
 }

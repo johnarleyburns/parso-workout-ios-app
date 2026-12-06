@@ -35,14 +35,20 @@ struct WatchIntervalView: View {
             if showSummary {
                 summaryView
             } else {
-                TimelineView(.periodic(from: .now, by: 0.5)) { context in
-                    pager
-                        .onChange(of: context.date) { _, d in advance(to: d) }
-                }
-                .alert("End Workout?", isPresented: $isShowingConfirmEnd) {
-                    Button("End", role: .destructive) { endWorkout() }
-                    Button("Cancel", role: .cancel) {}
-                }
+                // Update the runner itself rather than rebuilding the whole
+                // pager every half second; scrolling on the Heart page used to
+                // fight those invalidations.
+                pager
+                    .task {
+                        while !Task.isCancelled {
+                            advance(to: Date())
+                            try? await Task.sleep(for: .milliseconds(500))
+                        }
+                    }
+                    .alert("End Workout?", isPresented: $isShowingConfirmEnd) {
+                        Button("End", role: .destructive) { endWorkout() }
+                        Button("Cancel", role: .cancel) {}
+                    }
             }
         }
         .onAppear {

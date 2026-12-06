@@ -123186,6 +123186,58 @@
           }
         }
       }
+    },
+    "Add another exercise or finish and save your workout." : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Add another exercise or finish and save your workout."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Füge eine weitere Übung hinzu oder beende und speichere dein Training."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Añade otro ejercicio o finaliza y guarda tu entrenamiento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajoutez un autre exercice ou terminez et enregistrez votre séance."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Voeg nog een oefening toe of rond je training af en sla deze op."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adicione outro exercício ou finalize e salve seu treino."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "添加另一个动作，或完成并保存你的训练。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "新增另一個動作，或完成並儲存你的訓練。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

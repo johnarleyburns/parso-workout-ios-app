@@ -75,54 +75,59 @@ struct WatchCardioSessionView: View {
     }
 
     private func activePages(_ metrics: CardioMetricsModel) -> some View {
-        TimelineView(.periodic(from: .now, by: 1.0)) { context in
-            // I2 — the same pager as strength and intervals: Controls ◂ Metrics ▸ Heart.
-            TabView(selection: $page) {
-                WatchCardioControlsView(
-                    isSwim: kind == .swim,
-                    isPaused: watchManager.isPaused,
-                    automaticallyTracksLaps: spec.poolLengthMeters != nil,
-                    onEnd: { isShowingConfirmEnd = true },
-                    onPause: {
-                        watchManager.togglePause()
-                        WatchWorkoutVoiceCoach.shared.speak(
-                            watchManager.isPaused ? .paused : .resumed,
-                            enabled: watchSettings.spokenCues)
+        // The pager is deliberately NOT wrapped in TimelineView: that rebuilt
+        // every page (and its list) once a second while the user was scrolling.
+        // The metrics model updates itself below; only its readers invalidate.
+        TabView(selection: $page) {
+            WatchCardioControlsView(
+                isSwim: kind == .swim,
+                isPaused: watchManager.isPaused,
+                automaticallyTracksLaps: spec.poolLengthMeters != nil,
+                onEnd: { isShowingConfirmEnd = true },
+                onPause: {
+                    watchManager.togglePause()
+                    WatchWorkoutVoiceCoach.shared.speak(
+                        watchManager.isPaused ? .paused : .resumed,
+                        enabled: watchSettings.spokenCues)
+                    update(metrics)
+                },
+                onLock: { watchManager.enableWaterLock() },
+                onLap: { watchManager.incrementManualLap(); update(metrics) }
+            )
+            .tag(Page.controls)
+            WatchCardioView(metrics: metrics, kind: kind, spec: spec)
+                .navigationTitle(Text(kindTitle))
+                .tag(Page.metrics)
+            WatchHeartPage()
+                .tag(Page.heart)
+        }
+        .tabViewStyle(.page)
+        .safeAreaInset(edge: .bottom) {
+            if watchManager.cardioAutoPaused {
+                VStack(spacing: 4) {
+                    Text("Paused automatically because no activity was detected. It will end and save if not resumed.")
+                        .font(.caption2).multilineTextAlignment(.center)
+                    Button("Resume") {
+                        watchManager.resumeCardioFromBanner()
+                        WatchWorkoutVoiceCoach.shared.speak(.resumed, enabled: watchSettings.spokenCues)
                         update(metrics)
-                    },
-                    onLock: { watchManager.enableWaterLock() },
-                    onLap: { watchManager.incrementManualLap(); update(metrics) }
-                )
-                .tag(Page.controls)
-                WatchCardioView(metrics: metrics, kind: kind, spec: spec)
-                    .navigationTitle(Text(kindTitle))
-                    .tag(Page.metrics)
-                WatchHeartPage()
-                    .tag(Page.heart)
-            }
-            .tabViewStyle(.page)
-            .safeAreaInset(edge: .bottom) {
-                if watchManager.cardioAutoPaused {
-                    VStack(spacing: 4) {
-                        Text("Paused automatically because no activity was detected. It will end and save if not resumed.")
-                            .font(.caption2).multilineTextAlignment(.center)
-                        Button("Resume") {
-                            watchManager.resumeCardioFromBanner()
-                            WatchWorkoutVoiceCoach.shared.speak(.resumed, enabled: watchSettings.spokenCues)
-                            update(metrics)
-                        }
-                        .accessibilityIdentifier("watch.cardio.autoPaused.resume")
                     }
-                    .accessibilityElement(children: .contain)
-                    .accessibilityIdentifier("watch.cardio.autoPaused")
+                    .accessibilityIdentifier("watch.cardio.autoPaused.resume")
                 }
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("watch.cardio.autoPaused")
             }
-            .alert("End Workout?", isPresented: $isShowingConfirmEnd) {
-                Button("End", role: .destructive) { prepareSummary() }
-                Button("Cancel", role: .cancel) {}
+        }
+        .alert("End Workout?", isPresented: $isShowingConfirmEnd) {
+            Button("End", role: .destructive) { prepareSummary() }
+            Button("Cancel", role: .cancel) {}
+        }
+        .onAppear { update(metrics) }
+        .task {
+            while !Task.isCancelled {
+                update(metrics)
+                try? await Task.sleep(for: .seconds(1))
             }
-            .onAppear { update(metrics) }
-            .onChange(of: context.date) { _, _ in update(metrics) }
         }
     }
 

@@ -17,6 +17,15 @@ import CadenceWorkoutFeatures
 extension WatchWorkoutManager {
     var cardioInactivity: WatchCardioInactivityTracker { WatchCardioInactivityTracker() }
 
+    /// Builder callbacks arrive more than once a second. The durable deadline
+    /// task is authoritative; this keeps a periodic app-level reconciliation
+    /// without decoding the inactivity record per sample on the main actor.
+    func reconcileCardioInactivityIfDue(now: Date = Date()) {
+        guard now.timeIntervalSince(lastCardioInactivityReconcile) >= 30 else { return }
+        lastCardioInactivityReconcile = now
+        reconcileCardioInactivity()
+    }
+
     private var cardioAutoPauseEnabled: Bool {
         UserDefaults.standard.object(forKey: "watch.cardio.autoPause") as? Bool ?? true
     }

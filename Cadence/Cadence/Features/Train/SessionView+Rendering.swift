@@ -280,16 +280,16 @@ extension SessionView {
         .onReceive(idleTimer) { date in
             handleIdleTimer(date)
         }
-        .confirmationDialog("End workout?", isPresented: $showEndWorkoutConfirmation,
+        .confirmationDialog("Workout complete", isPresented: $showWorkoutCompletePrompt,
                             titleVisibility: .visible) {
-            Button("Cool down, then finish") { startCooldownAfterDialog() }
-                .accessibilityIdentifier("workout.endCoolDown")
-            Button("End", role: .destructive) { endWorkout() }
-                .accessibilityIdentifier("workout.endConfirm")
+            Button("Add exercise") { addExerciseAfterCompletionPrompt() }
+                .accessibilityIdentifier("workout.complete.addExercise")
+            Button("Finish workout") { endWorkout() }
+                .accessibilityIdentifier("workout.complete.finish")
             Button("Keep going", role: .cancel) {}
-                .accessibilityIdentifier("workout.endCancel")
+                .accessibilityIdentifier("workout.complete.cancel")
         } message: {
-            Text("This finishes and saves your workout.")
+            Text("Add another exercise or finish and save your workout.")
         }
         .modifier(SessionDeleteConfirmationModifier(isPresented: $showDeleteConfirm,
                                                      onDelete: deleteSessionFromConfirmation))

@@ -42,13 +42,6 @@ extension WatchPageHeader where Leading == EmptyView, Trailing == EmptyView {
     }
 }
 
-extension WatchPageHeader where Leading == EmptyView {
-    init(title: LocalizedStringKey,
-         @ViewBuilder trailing: () -> Trailing) {
-        self.init(title: title, leading: { EmptyView() }, trailing: trailing)
-    }
-}
-
 extension WatchPageHeader where Trailing == EmptyView {
     init(title: LocalizedStringKey,
          @ViewBuilder leading: () -> Leading) {

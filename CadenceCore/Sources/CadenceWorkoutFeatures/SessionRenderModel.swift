@@ -506,12 +506,11 @@ public enum SessionRenderModel {
                     // The workout-wide Rep Scheme is a plan: it must outrank
                     // old history for every unstarted movement so the rows the
                     // athlete checks are exactly the scheme they chose.
+                    // The owner's workout-wide Rep Scheme outranks history. A
+                    // partner without their own plan keeps their own habitual
+                    // reps, matching the existing partner-parity behavior.
                     let workoutPlan = explicitPlan
-                        ?? (performer.isMe
-                            ? ownerPlan
-                            : session.plannedRepLadder.map {
-                                PlannedSetPrescription(targetReps: $0)
-                            })
+                        ?? (performer.isMe ? ownerPlan : [])
                     let resolved = PerformerSetPlanner.resolve(
                         setIndex: index,
                         performerPlan: workoutPlan,

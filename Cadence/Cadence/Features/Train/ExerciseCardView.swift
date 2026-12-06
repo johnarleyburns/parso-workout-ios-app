@@ -44,7 +44,7 @@ struct ExerciseCardView: View {
     @State private var setToDelete: SessionRenderModel.SetDisplay?
     @State private var ghostPulse = false
     @State private var showingOptions = false
-    @State private var checkedPendingID: String?
+    @State var checkedPendingID: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {

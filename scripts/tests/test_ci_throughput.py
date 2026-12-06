@@ -186,7 +186,8 @@ esac
             scripts.mkdir()
             for name in ['ci-test', 'xcodebuild-safe', 'check-owned-warnings',
                          'test-check-owned-warnings', 'check-test-pyramid', 'check-no-network',
-                         'check-history-safety', 'check-watch-appicon', 'check-watch-background-modes',
+                         'check-history-safety', 'check-localization-coverage',
+                         'check-watch-appicon', 'check-watch-background-modes',
                          'check-xcodebuild-platform', 'check-ci-no-simulators', 'check-release-safety']:
                 (scripts / (name + '.sh')).write_text(
                     '#!/bin/bash\nprintf "%s\\n" "' + name + ' $*" >> "$CAPTURE"\n'

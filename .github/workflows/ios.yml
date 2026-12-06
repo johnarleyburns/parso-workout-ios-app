@@ -105,6 +105,7 @@ jobs:
       - name: Watch AppIcon and Xcode platform guardrails
         if: steps.attest.outputs.skip != 'true'
         run: |
+          bash scripts/check-localization-coverage.sh
           bash scripts/check-watch-appicon.sh
           bash scripts/check-watch-background-modes.sh
           bash scripts/check-xcodebuild-platform.sh

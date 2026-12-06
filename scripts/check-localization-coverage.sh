@@ -11,7 +11,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 python3 - <<'PY'
-import json, pathlib, re, sys
+import collections, json, pathlib, re, sys
 
 locales = ["en-GB", "de", "es", "fr", "nl", "pt-BR", "zh-Hans", "zh-Hant"]
 catalogs = [
@@ -42,6 +42,12 @@ def units(loc):
 def is_plural(loc):
     return bool(loc and loc.get("variations", {}).get("plural"))
 
+placeholder_re = re.compile(r"%(?:\d+\$)?(?:@|lld|ld|d|\.\d+f|f|s)|%%")
+
+def placeholders(text):
+    return collections.Counter(re.sub(r"%(\d+)\$", "%", token)
+                               for token in placeholder_re.findall(text or ""))
+
 total = 0
 for path in catalogs:
     p = pathlib.Path(path)
@@ -66,6 +72,9 @@ for path in catalogs:
                 errors.append(f"{path}: {key!r} has an unexpected {locale} state")
             elif english_plural and not is_plural(locs.get(locale)):
                 errors.append(f"{path}: {key!r} varies by plural in English but not in {locale}")
+            for unit in us:
+                if placeholders(unit.get("value")) != placeholders(key):
+                    errors.append(f"{path}: {key!r} changes its placeholders in {locale}")
 
 sidecar = json.loads(pathlib.Path("CadenceCore/Sources/CadenceCore/Resources/exercise-names.i18n.json").read_text())
 for name, values in sidecar.items():
@@ -91,3 +100,5 @@ if errors:
     sys.exit(1)
 print(f"localization guardrail: {len(catalogs)} catalogs, {total} keys, {len(locales) + 1} locales, {len(sidecar)} DB++ names")
 PY
+
+exec python3 "$ROOT/scripts/check-source-localization-coverage.py"

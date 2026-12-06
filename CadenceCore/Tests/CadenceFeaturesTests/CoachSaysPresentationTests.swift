@@ -16,10 +16,12 @@ struct CoachSaysPresentationTests {
     @Test func coachSaysAppearsOnEveryRequestedPhoneSurface() throws {
         #expect(try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
             .contains("CoachSaysView(context: weeklyCoachSaysContext"))
-        #expect(try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Header.swift")
-            .contains("CoachSaysContexts.plan(plan, unit: settings.unit)"))
-        #expect(try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
-            .contains("LiveCoachLine(input: liveStrengthCoachSaysInput)"))
+        // Field test 2026-12-05: Workout Plan and the live Workout page no
+        // longer calculate or show Coach says.
+        let planHeader = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Header.swift")
+        #expect(!planHeader.contains("CoachSays"))
+        let liveRendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
+        #expect(!liveRendering.contains("LiveCoachLine"))
         #expect(try source("Cadence/Cadence/Features/Workout/WorkoutSummaryView.swift")
             .contains("CoachSaysContexts.summary(data, unit: settings.unit)"))
         for path in [
@@ -62,17 +64,12 @@ struct CoachSaysPresentationTests {
         #expect(settings.contains("on-device Foundation Models"))
 
         let contexts = try source("Cadence/Cadence/Features/Shared/CoachSaysContexts.swift")
-        #expect(contexts.contains("Why this whole workout"))
+        #expect(!contexts.contains("static func plan("))
         #expect(contexts.contains("Heaviest set"))
         #expect(contexts.contains("Muscle groups behind the 12-set weekly target"))
         #expect(contexts.contains("Status: the workout is finished"))
         #expect(contexts.contains("cacheKeyUsesFacts: false"))
         #expect(!contexts.contains("fallback:"))
-        let live = try source("Cadence/Cadence/Features/Shared/LiveCoachLine.swift")
-        #expect(live.contains("LiveInsightEngine.candidates"))
-        #expect(live.contains("CoachSaysGenerator.phrase"))
-        #expect(live.contains("CoachSourcesLink"))
-        #expect(live.contains("if settings.coachSaysEnabled"))
     }
 
     private func watchSourceText() throws -> String {
@@ -115,48 +112,30 @@ struct CoachSaysPresentationTests {
         #expect(progressContext.contains("CoachSaysContexts.progress"))
     }
 
-    @Test func liveWorkoutAndSummaryDoNotReuseStaleOrWrongSurfaceCopy() throws {
+    @Test func summaryStillUsesTheCompletedWorkoutSurfaceCopy() throws {
         let contexts = try source("Cadence/Cadence/Features/Shared/CoachSaysContexts.swift")
         #expect(contexts.contains("Status: the workout is finished"))
         #expect(contexts.contains("Do not give next-set or next-phase instructions"))
-        let live = try source("Cadence/Cadence/Features/Shared/LiveCoachLine.swift")
-        #expect(live.contains("LiveInsightEngine.candidates"))
-        #expect(live.contains("inputKey"))
-        let input = try source("Cadence/Cadence/Features/Train/SessionCoachSays.swift")
-        #expect(input.contains("LiveInsightInputBuilder.make("))
-        #expect(input.contains("liveVolumeState.weekly"))
-        #expect(!input.contains("WorkoutRepository"))
         let view = try source("Cadence/Cadence/Features/Shared/CoachSaysView.swift")
         #expect(view.contains("textKey"))
         #expect(view.contains("CoachSaysCache.text"))
         #expect(view.contains("CoachSaysCache.store"))
     }
 
-    @Test func liveCoachLineIsAlwaysGroundedAndCitesItsTopic() throws {
-        let live = try source("Cadence/Cadence/Features/Shared/LiveCoachLine.swift")
-        #expect(live.contains("if settings.coachSaysEnabled"))
-        #expect(live.contains("LiveInsightEngine.candidates"))
-        #expect(live.contains("CoachSaysGenerator.phrase"))
-        #expect(live.contains("CoachTextGuard") == false)
-        #expect(live.contains("CoachSourcesLink"))
-        #expect(live.contains("coachSays.text"))
-        #expect(!live.contains("coachSays.unavailable"))
-        #expect(!live.contains("ProgressView"))
-
-        let input = try source("Cadence/Cadence/Features/Train/SessionCoachSays.swift")
-        #expect(input.contains("LiveInsightInputBuilder.make("))
-        #expect(input.contains("owner?.lastTimeSets"))
-        #expect(input.contains("owner?.priorSamples"))
-        #expect(input.contains("liveVolumeState.weekly"))
-        #expect(input.contains("weeklyWorkoutCount"))
-        #expect(input.contains("guard !isManualLog"))
-        #expect(input.contains("?? \"Workout\""))
-        #expect(input.contains("$0.isOwnerSet && !$0.isWarmup"))
-        #expect(!input.contains("WorkoutRepository"))
-
+    @Test func workoutPlanAndLiveWorkoutDroppedTheirCoachCalculators() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        #expect(!FileManager.default.fileExists(
+            atPath: root.appendingPathComponent(
+                "Cadence/Cadence/Features/Train/SessionCoachSays.swift").path))
         let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
-        #expect(rendering.contains("LiveCoachLine(input: liveStrengthCoachSaysInput)"))
-        #expect(rendering.contains("CoachSaysGenerator.prewarm()"))
+        #expect(!rendering.contains("LiveCoachLine"))
+        #expect(!rendering.contains("CoachSaysGenerator.prewarm()"))
+        let planHeader = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Header.swift")
+        #expect(!planHeader.contains("CoachSays"))
     }
 
     @Test func coachSaysStatusIsLocalOnlyAndReportsTheRealReason() throws {

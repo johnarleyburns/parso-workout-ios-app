@@ -55,6 +55,29 @@ extension SessionView {
         SessionViewModel.isPrescribedMovement(name, session: session)
     }
 
+    /// The live workout uses one workout-wide ladder. New sessions inherit the
+    /// last completed workout's scheme (or 8-8-8), so the Rep Scheme section is
+    /// usable before the user touches it.
+    func seedRepSchemeIfNeeded() {
+        guard isActiveSession, session.plannedRepLadder.isEmpty else { return }
+        let recent = (try? WorkoutRepository.recentSessions(context, limit: 20)) ?? []
+        WorkoutRepScheme.seedIfNeeded(session, from: recent)
+        try? context.save()
+    }
+
+    /// Change the workout default without rewriting an exercise that has
+    /// already begun. `WorkoutRepScheme` freezes started movements and updates
+    /// every unstarted movement/preset row.
+    func setRepScheme(_ reps: [Int]) {
+        guard WorkoutRepScheme.apply(reps, to: session) else { return }
+        try? context.save()
+        recordActivity()
+    }
+
+    var currentRepScheme: [Int] {
+        WorkoutRepScheme.effective(for: session)
+    }
+
     func openInlineEditor(for exercise: Exercise, editingSetID: UUID? = nil,
                                   repsOverride: Int? = nil, performerID: UUID? = nil) {
         // Build the editor payload BEFORE presenting it. The sheet is driven by
@@ -230,6 +253,7 @@ extension SessionView {
     }
     func exerciseForID(_ id: UUID) -> Exercise? {
         session.exercisesInOrder.first { $0.id == id }
+            ?? plannedExerciseIndex.values.first { $0.id == id }
     }
     func setPerformedBy(_ set: SetEntry, performerID: UUID?) -> Bool {
         SessionViewModel.setPerformedBy(set, performerID: performerID)

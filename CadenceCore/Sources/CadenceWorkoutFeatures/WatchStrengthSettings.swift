@@ -136,8 +136,19 @@ public enum WatchExerciseSearchPresenter {
 /// The rep-scheme presets offered identically on iPhone and Apple Watch.
 public struct RepSchemePreset: Equatable, Sendable, Identifiable {
     public let ladder: [Int]
+
+    public init(ladder: [Int]) {
+        self.ladder = ladder
+    }
+
     public var id: String { ladder.map(String.init).joined(separator: "-") }
-    public var title: String { id }
+    /// Olympic single-rep sessions read as "10×1" / "20×1", not a wall of 1s.
+    public var title: String {
+        if ladder.count > 1, ladder.allSatisfy({ $0 == 1 }) {
+            return "\(ladder.count)×1"
+        }
+        return id
+    }
     /// Stable accessibility identifier (legacy ids kept for the original three).
     public var accessibilityID: String {
         switch ladder {
@@ -148,7 +159,30 @@ public struct RepSchemePreset: Equatable, Sendable, Identifiable {
         }
     }
 
-    public static let all: [RepSchemePreset] =
-        [RepSchemePreset(ladder: [8, 5])]
-        + WatchRepPattern.popular.map { RepSchemePreset(ladder: $0.reps) }
+    /// The workout-face order. Common hypertrophy/strength ladders come first;
+    /// the Olympic single-rep schemes close the list.
+    public static let sessionPresets: [RepSchemePreset] = [
+        RepSchemePreset(ladder: [5, 5, 5]),
+        RepSchemePreset(ladder: [8, 8, 8]),
+        RepSchemePreset(ladder: [10, 10, 10]),
+        RepSchemePreset(ladder: [12, 12, 12]),
+        RepSchemePreset(ladder: [3, 3, 3]),
+        RepSchemePreset(ladder: [6, 6, 6]),
+        RepSchemePreset(ladder: [20, 20, 20]),
+        RepSchemePreset(ladder: [8, 8, 8, 8]),
+        RepSchemePreset(ladder: [5, 5, 5, 5, 5]),
+        RepSchemePreset(ladder: [3, 3, 3, 3, 3]),
+        RepSchemePreset(ladder: [12, 10, 8]),
+        RepSchemePreset(ladder: [12, 10, 8, 6]),
+        RepSchemePreset(ladder: [8, 5]),
+        RepSchemePreset(ladder: [5, 3, 1]),
+        RepSchemePreset(ladder: [15, 12, 10]),
+        RepSchemePreset(ladder: [20, 15, 12]),
+        RepSchemePreset(ladder: Array(repeating: 1, count: 10)),
+        RepSchemePreset(ladder: Array(repeating: 1, count: 20)),
+    ]
+
+    /// Every preset, including the flexible-template ladders. Kept as the one
+    /// shared catalog so phone and Watch can never drift.
+    public static let all: [RepSchemePreset] = sessionPresets
 }

@@ -47,9 +47,9 @@ public enum HomeWorkoutStartChoice: Hashable, Identifiable, Sendable {
         allChoices.first { $0.id == identifier } ?? defaultChoice
     }
 
-    /// Both strength paths remain available: Quick Lift starts empty; Coach's
-    /// Lift opens the current personalized suggestion.
-    public static let strengthChoices: [Self] = [.strength(.quick), .strength(.suggested)]
+    /// The workout list offers Quick Lift only. Coach's Lift stays available
+    /// from the dashboard suggestion card, not as a generic list row.
+    public static let strengthChoices: [Self] = [.strength(.quick)]
     /// Fixed cardio types first, then the coach's recommendation last. Putting
     /// Recommend at the bottom keeps the concrete choices predictable while
     /// still offering the personalized option.
@@ -61,7 +61,7 @@ public enum HomeWorkoutStartChoice: Hashable, Identifiable, Sendable {
             + [HomeWorkoutStartChoice.suggestedCardio]
     }()
     public static let allChoices: [Self] = [
-        .strength(.quick), .quickCardio, .strength(.suggested)
+        .strength(.quick), .quickCardio
     ] + cardioChoices
 
     public var id: String {
@@ -85,7 +85,7 @@ public enum HomeWorkoutStartChoice: Hashable, Identifiable, Sendable {
 
     public var symbol: String {
         switch self {
-        case .strength(.quick): "bolt.fill"
+        case .strength(.quick): "dumbbell.fill"
         case .strength(.suggested): "sparkles"
         case .cardio(let type): type.symbol
         case .quickCardio: "bolt.heart.fill"

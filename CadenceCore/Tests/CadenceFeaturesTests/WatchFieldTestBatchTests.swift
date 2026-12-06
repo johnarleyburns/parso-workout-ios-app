@@ -87,7 +87,8 @@ struct WatchFieldTestBatchTests {
         #expect(WatchSetEntryPresentation.logButtonSystemImage == "checkmark.square.fill")
         #expect(WatchSetEntryPresentation.repsUnit == "rps")
         #expect(WatchSetEntryPresentation.headerSpacing >= 2)
-        #expect(WatchSetEntryPresentation.fieldTopSpacing >= 8)
+        #expect(WatchSetEntryPresentation.fieldTopSpacing > 0)
+        #expect(WatchSetEntryPresentation.fieldTopSpacing <= 4)
     }
 
     @Test func workoutPageIsTitledAndUsesOnlyASmallPauseMargin() {

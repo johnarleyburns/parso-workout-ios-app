@@ -62,16 +62,45 @@ extension SessionView {
                              performerID: pending.performerID)
             return
         }
-        if let set = addSet(to: exercise, weightKg: kg, reps: reps, rpe: nil,
-                            isWarmup: pending.kind == .warmup,
-                            usesBodyweight: isBodyweight(exercise), note: nil,
-                            performedBy: people(for: pending.performerID),
-                            kind: pending.kind) {
-            beginQuickLogUndo(setID: set.id, exerciseName: exercise.name,
-                              weightKg: set.effectiveLoadKg, reps: reps)
+        let contextBeforeLog = cache.state.contexts.first {
+            $0.exerciseID == exercise.id
         }
-        expandedExerciseID = exercise.id
-        pendingScrollExerciseID = exercise.id
+        let wasFinalPending = (contextBeforeLog?.pendingSets.count ?? 1) <= 1
+        guard let set = addSet(to: exercise, weightKg: kg, reps: reps, rpe: nil,
+                               isWarmup: pending.kind == .warmup,
+                               usesBodyweight: isBodyweight(exercise), note: nil,
+                               performedBy: people(for: pending.performerID),
+                               kind: pending.kind) else { return }
+        beginQuickLogUndo(setID: set.id, exerciseName: exercise.name,
+                          weightKg: set.effectiveLoadKg, reps: reps)
+        if wasFinalPending {
+            advanceAfterLoggingExercise(exercise)
+        } else {
+            expandedExerciseID = exercise.id
+            pendingScrollExerciseID = exercise.id
+        }
+    }
+
+    /// The phone's one-tap check advances the workout: next pending set in the
+    /// same exercise, then the first set of the next exercise, then (only on the
+    /// true final set) the shared End Workout confirmation.
+    func advanceAfterLoggingExercise(_ exercise: Exercise) {
+        let contexts = cache.state.contexts
+        guard let index = contexts.firstIndex(where: { $0.exerciseID == exercise.id }) else {
+            expandedExerciseID = exercise.id
+            return
+        }
+        let next = contexts[(index + 1)...].first { !$0.pendingSets.isEmpty }
+            ?? contexts[..<index].first { !$0.pendingSets.isEmpty }
+        if let next {
+            expandedExerciseID = next.exerciseID
+            pendingScrollExerciseID = next.exerciseID
+        } else {
+            expandedExerciseID = nil
+            if active.strengthSession?.id == session.id {
+                showEndWorkoutConfirmation = true
+            }
+        }
     }
 
     // MARK: Next-up dock
@@ -278,34 +307,33 @@ extension SessionView {
 
             if !recentExerciseNames.isEmpty {
                 Text("Recent")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .padding(.leading, 4)
-                // Two rows that fill down, then scroll right for the rest.
-                // Each pill is intrinsically sized so a long exercise name
-                // widens the pill instead of truncating.
-                ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHGrid(rows: [GridItem(.fixed(44), spacing: 8),
-                                     GridItem(.fixed(44), spacing: 8)],
-                              spacing: 8) {
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                HStack(spacing: 8) {
+                    Picker("Recent exercise", selection: Binding(
+                        get: { recentExerciseSelection ?? recentExerciseNames.first ?? "" },
+                        set: { recentExerciseSelection = $0 })) {
                         ForEach(recentExerciseNames, id: \.self) { name in
-                            Button {
-                                addRecentExercise(named: name)
-                            } label: {
-                                Text(name)
-                                    .fixedSize(horizontal: true, vertical: false)
-                                    .padding(.horizontal, 10)
-                                    .frame(minHeight: 44)
-                            }
-                            .buttonStyle(.bordered)
-                            .controlSize(.small)
-                            .fixedSize(horizontal: true, vertical: false)
-                            .accessibilityIdentifier("session.recentExercise.\(name)")
+                            Text(name).tag(name)
                         }
                     }
-                    .padding(.horizontal, 2)
+                    .pickerStyle(.menu)
+                    .labelsHidden()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("session.recentExercise.picker")
+
+                    Button {
+                        let name = recentExerciseSelection ?? recentExerciseNames.first
+                        if let name { addRecentExercise(named: name) }
+                    } label: {
+                        Image(systemName: "plus")
+                            .font(.headline.weight(.semibold))
+                            .frame(minWidth: 44, minHeight: 44)
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityLabel("Add selected recent exercise")
+                    .accessibilityIdentifier("session.recentExercise.add")
                 }
-                .frame(height: 96)
             }
         }
         .padding(.top, 4)

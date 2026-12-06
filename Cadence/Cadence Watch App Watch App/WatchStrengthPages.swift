@@ -30,6 +30,21 @@ struct WatchStrengthControlsPage: View {
                          diameter: side, lineWidth: lineWidth)
                     ring(progress: summary.cardioProgress, tint: WatchTone.cardio,
                          diameter: side * 0.62, lineWidth: lineWidth)
+                    // The circle is the workout face: elapsed time and live BPM
+                    // inside it, with the wall clock left to the system status bar.
+                    VStack(spacing: 0) {
+                        TimelineView(.periodic(from: .now, by: 1)) { _ in
+                            Text(Duration.seconds(watchManager.effectiveElapsed)
+                                .formatted(.time(pattern: .hourMinuteSecond)))
+                                .font(.system(.footnote, design: .rounded).weight(.bold))
+                                .monospacedDigit()
+                        }
+                        Label(watchManager.currentBPM.map { "\(Int($0))" } ?? "--",
+                              systemImage: "heart.fill")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(WatchTone.heart)
+                            .accessibilityLabel(Text("Heart rate \(watchManager.currentBPM.map { "\(Int($0))" } ?? "unknown")"))
+                    }
                 }
                 .frame(width: side, height: side)
                 .accessibilityHidden(true)

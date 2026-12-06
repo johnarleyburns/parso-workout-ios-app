@@ -112,13 +112,15 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(hr.contains("Spacer(minLength: 12).frame(maxHeight: 40)"))
     }
 
-    @Test func addSetSitsOnTheWeightRepsHeaderRow() throws {
+    @Test func addSetLivesBelowTheRowsNotInTheHeaderToolbar() throws {
         let card = try source("Cadence/Cadence/Features/Train/ExerciseCardView.swift")
         let header = try #require(card.range(of: "private var setColumnHeader"))
         let actions = try #require(card.range(of: "private var actionButtons"))
         let headerText = String(card[header.lowerBound..<actions.lowerBound])
-        #expect(headerText.contains("onAddSet()"))
-        #expect(headerText.contains("set.add."))
+        #expect(!headerText.contains("onAddSet()"))
+        #expect(!headerText.contains("set.add."))
+        #expect(card.contains("Button { onAddSet() }"))
+        #expect(card.contains("set.add.\\(context.name)"))
     }
 
     @Test func volumeSummaryIgnoresHistoricalUnknownPartners() throws {
@@ -266,17 +268,23 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(!card.contains("onLogPending"))
 
         let quick = try source("Cadence/Cadence/Features/Train/ExerciseCardView+QuickLog.swift")
-        #expect(quick.contains("checkmark.circle.fill"))
+        #expect(quick.contains("checkmark.square.fill"))
+        #expect(quick.contains(": \"square\""))
         #expect(quick.contains("set.quickLog."))
         #expect(quick.contains("quickLogAction"))
         #expect(quick.contains("targetWeightValueText"))
         #expect(quick.contains("Text(\"\\(pending.targetReps)\")"))
+        #expect(quick.contains("isGhost || isCurrentPending"))
+        #expect(quick.contains("dash: isGhost ? [4, 3] : [5, 4]"))
 
         #expect(card.contains("ghostPulse"))
 
         let redesign = try source("Cadence/Cadence/Features/Train/SessionView+RedesignUI.swift")
         #expect(!redesign.contains("onLogPending"))
         #expect(redesign.contains("logPendingSetV2("))
+        let nextUp = try source("Cadence/Cadence/Features/Train/SessionView+NextUp.swift")
+        #expect(nextUp.contains("advanceAfterLoggingExercise"))
+        #expect(nextUp.contains("showEndWorkoutConfirmation = true"))
     }
 
     @Test func setEditorRosterAlwaysKeepsTheOwnerForHistory() throws {
@@ -285,15 +293,17 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(session.contains("RosterEntry(personID: nil, name: \"Me\", isMe: true)"))
     }
 
-    @Test func recentPillsFillTwoRowsAndExpandWithoutTruncating() throws {
+    @Test func recentExercisesAreOneAlphabeticalPickerWithAnAddButton() throws {
         let nextUp = try source("Cadence/Cadence/Features/Train/SessionView+NextUp.swift")
-        #expect(nextUp.contains("ScrollView(.horizontal"))
-        #expect(nextUp.contains("LazyHGrid"))
-        #expect(nextUp.contains("GridItem(.fixed(44)"))
+        #expect(nextUp.contains("Text(\"Recent\")"))
+        #expect(nextUp.contains("Picker(\"Recent exercise\""))
+        #expect(nextUp.contains("session.recentExercise.picker"))
+        #expect(nextUp.contains("session.recentExercise.add"))
         #expect(nextUp.contains("ForEach(recentExerciseNames"))
-        #expect(!nextUp.contains("recentExerciseNames.prefix(6)"))
-        #expect(nextUp.contains(".fixedSize(horizontal: true, vertical: false)"))
-        #expect(!nextUp.contains(".lineLimit(1)"))
+        #expect(!nextUp.contains("LazyHGrid"))
+        #expect(!nextUp.contains("ScrollView(.horizontal"))
+        let refresh = try source("Cadence/Cadence/Features/Train/SessionView+Refresh.swift")
+        #expect(refresh.contains("limit: 100"))
     }
 
     @Test func exerciseOverflowUsesAStableDialogNotALiveMenu() throws {

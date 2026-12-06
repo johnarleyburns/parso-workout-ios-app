@@ -57,9 +57,6 @@ struct WatchRestView: View {
                         .accessibilityIdentifier("watchRest.nextLifter")
                 }
             }
-            ToolbarItem(placement: .topBarTrailing) {
-                WatchToolbarClock(identifier: "watchRest.clock")
-            }
         }
         .focusable()
         .digitalCrownRotation(crownBinding,
@@ -177,7 +174,9 @@ struct WatchRestView: View {
                 .shadow(color: ringColor.opacity(0.5), radius: isLuminanceReduced ? 0 : 4)
             VStack(spacing: 2) {
                 if isOver {
-                    Text("Lift!").font(.system(.title, design: .rounded).weight(.bold))
+                    Text("Lift!")
+                        .font(.system(.headline, design: .rounded).weight(.bold))
+                        .lineLimit(1)
                         .foregroundStyle(WatchTone.accent)
                 } else if let ends = model.restTimer.endsAt {
                     Text(timerInterval: Date()...max(Date(), ends), countsDown: true)

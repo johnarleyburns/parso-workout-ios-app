@@ -35,20 +35,6 @@ enum WatchTone {
     static let ringGradient = AngularGradient(colors: [accent.opacity(0.55), accent, accentBright], center: .center)
 }
 
-/// The wall clock shown in the top-right of every workout page. A single
-/// component keeps the type and refresh cadence identical while paging.
-struct WatchToolbarClock: View {
-    var identifier: String = "watch.clock"
-
-    var body: some View {
-        TimelineView(.periodic(from: .now, by: 60)) { context in
-            Text(context.date, format: .dateTime.hour().minute())
-                .font(.caption2.weight(.semibold).monospacedDigit())
-                .accessibilityIdentifier(identifier)
-        }
-    }
-}
-
 /// §3 `MetricField`: one big number with its unit; outlined while it owns the Crown. Tapping selects
 /// the value, so the visible +/- controls and the Crown always adjust the same number.
 struct WatchMetricField: View {
@@ -86,9 +72,9 @@ struct WatchMetricField: View {
                 VStack(alignment: .center, spacing: 0) { metricValue; metricUnit }
             }
             .padding(.horizontal, 6)
-            .padding(.top, 6)
-            .padding(.bottom, 2)
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .padding(.top, 1)
+            .padding(.bottom, 0)
+            .frame(maxWidth: .infinity, minHeight: 42)
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(isFocused ? WatchTone.accentSoft : Color.clear))
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)

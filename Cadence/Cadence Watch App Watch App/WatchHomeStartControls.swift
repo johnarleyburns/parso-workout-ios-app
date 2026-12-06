@@ -15,22 +15,24 @@ extension WatchRootView {
                 selection.wrappedValue.selectAndStart(option)
                 selection.wrappedValue.persist()
             } label: {
-                HStack(spacing: 10) {
+                HStack(spacing: 8) {
                     Image(systemName: option.symbol)
+                        .font(.footnote)
                         .foregroundStyle(tint)
-                        .frame(width: 26, height: 26)
+                        .frame(width: 22, height: 22)
                         .background(tint.opacity(0.16), in: Circle())
                     Text(LocalizedStringKey(option.title))
+                        .font(.footnote.weight(.semibold))
+                        .lineLimit(2)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: "chevron.right")
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(.secondary)
                 }
-                // Keep the comfortable row height but remove the extra vertical
-                // padding/inset gap that made every choice look far apart.
-                .frame(minHeight: 52, alignment: .leading)
-                .padding(.vertical, 1)
-                .padding(.horizontal, 6)
+                // Compact rows show more choices without scrolling.
+                .frame(minHeight: 38, alignment: .leading)
+                .padding(.vertical, 0)
+                .padding(.horizontal, 5)
                 .contentShape(Rectangle())
                 // Painterly row backgrounds inside the row are cheaper on the
                 // Watch than a custom `.listRowBackground` shape per row.

@@ -5,9 +5,9 @@ import CadenceCore
 @testable import CadenceWorkoutFeatures
 
 struct HomeWorkoutStartChoiceTests {
-    @Test func quickAndCoachedStrengthAreSeparateLaunches() {
+    @Test func quickLiftIsTheOnlyStrengthChoiceInTheWorkoutList() {
         #expect(HomeStrengthStartChoice.allCases.map(\.title) == ["Quick Lift", "Coach's Lift"])
-        #expect(HomeWorkoutStartChoice.strengthChoices.map(\.title) == ["Quick Lift", "Coach's Lift"])
+        #expect(HomeWorkoutStartChoice.strengthChoices.map(\.title) == ["Quick Lift"])
         #expect(HomeWorkoutStartChoice.defaultChoice == .strength(.quick))
         #expect(HomeRecentCardioChoices.recent(["run", "run", "walk", "cycle", "swim"]) ==
                        ["run", "walk", "cycle"])
@@ -16,10 +16,11 @@ struct HomeWorkoutStartChoiceTests {
     @Test func unifiedPhoneAndWatchChoicesIncludeEveryWorkoutOnce() {
         let choices = HomeWorkoutStartChoice.allChoices
         #expect(choices.map(\.title) == [
-            "Quick Lift", "Quick Cardio", "Coach's Lift", "HIIT",
+            "Quick Lift", "Quick Cardio", "HIIT",
             "Run", "Walk", "Cycle", "Rowing", "Swim", "Elliptical", "Stairs", "Boxing", "Other",
             "Cardio for You"
         ])
+        #expect(!choices.contains(.strength(.suggested)))
         #expect(Set(choices.map(\.id)).count == choices.count)
         for type in WorkoutType.allCases where type != .weights {
             #expect(choices.contains(.cardio(type)))

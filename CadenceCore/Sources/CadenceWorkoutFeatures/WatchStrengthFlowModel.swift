@@ -282,6 +282,12 @@ public final class WatchStrengthFlowModel {
     let cooldownDefault: Int
     let warmupDefault: Int
     let restDefault: Int
+    /// The workout-wide ladder a fresh Watch session starts with. `nil` keeps a
+    /// bare test/legacy model on its historical no-plan behavior.
+    let defaultRepScheme: [Int]?
+    /// Bumped when the workout ladder changes so the Plan page can refresh its
+    /// cached progress rings without waiting for a set to be logged.
+    public private(set) var repSchemeRevision = 0
     private let context: WatchStrengthPersistence
     private(set) var exercisePendingAfterRest: Exercise?
     /// The card whose values `prepareLogSet` filled, so rest can preserve a
@@ -308,13 +314,15 @@ public final class WatchStrengthFlowModel {
 
     public init(context: WatchStrengthPersistence, unit: MeasurementUnitPreference = .kilograms,
                 cooldownDefault: Int = 5, restDefault: Int = 90, warmupDefault: Int = 0,
-                setDefaultHistory: WatchSetDefaultHistoryProviding? = nil) {
+                setDefaultHistory: WatchSetDefaultHistoryProviding? = nil,
+                defaultRepScheme: [Int]? = nil) {
         self.context = context
         self.setDefaultHistory = setDefaultHistory
         self.unit = unit
         self.cooldownDefault = cooldownDefault
         self.warmupDefault = warmupDefault
         self.restDefault = restDefault
+        self.defaultRepScheme = defaultRepScheme
         self.restTimer = RestTimerModel()
         self.cooldownTimerModel = RestTimerModel()
         self.warmupTimerModel = RestTimerModel()
@@ -370,6 +378,13 @@ public final class WatchStrengthFlowModel {
                    !prescriptions.isEmpty {
                     session.setPlannedPrescriptionsPreservingExerciseNames(prescriptions)
                 }
+            }
+            // A new Watch workout inherits the phone/history default unless the
+            // launch already carried an explicit ladder or prescription.
+            if session.plannedRepLadder.isEmpty,
+               let defaultRepScheme,
+               WorkoutRepScheme.isValid(defaultRepScheme) {
+                session.plannedRepLadder = WorkoutRepScheme.used(by: session) ?? defaultRepScheme
             }
             try? context.save()
         } else {
@@ -562,6 +577,19 @@ public final class WatchStrengthFlowModel {
         return .added(name: resolved)
     }
 
+    /// The ladder the Watch picker shows for this workout.
+    public var currentRepScheme: [Int] {
+        WorkoutRepScheme.effective(for: session)
+    }
+
+    /// Change the workout default. Started exercises keep their own scheme;
+    /// unstarted exercises (and the next added one) follow the new ladder.
+    public func setRepScheme(_ reps: [Int]) {
+        guard let session, WorkoutRepScheme.apply(reps, to: session) else { return }
+        try? context.save()
+        repSchemeRevision &+= 1
+    }
+
     public func startLogSet(for exercise: Exercise) {
         isWarmupSet = false
         effortMode = .rpe
@@ -628,10 +656,10 @@ public final class WatchStrengthFlowModel {
             setIndex: logged.count,
             performerPlan: explicitPlan,
             ownerPlan: context?.ownerPlan ?? [],
-            // An ad-hoc movement with its own history follows that history (as on
-            // the phone); one with none still follows the chosen rep scheme.
+            // The workout-wide Rep Scheme outranks old history for reps; a
+            // movement with an explicit plan already carries its own ladder.
             ownerLadder: context?.ownerLadder
-                ?? (ladders.contains { !$0.isEmpty } ? nil : session.flatMap { SessionViewModel.effectiveLadder(session: $0) }),
+                ?? session.flatMap { SessionViewModel.effectiveLadder(session: $0) },
             isOwner: performerID == nil,
             history: history)
         let prescribed = (session.map { SessionViewModel.isPrescribedMovement(exercise.name, session: $0) } == true)
@@ -641,7 +669,9 @@ public final class WatchStrengthFlowModel {
         // set. With no explicit plan the first set must open with those exact
         // numbers; a synced/estimated history default was producing 80 × 6.
         let localLastWorking = prior.last { !$0.isWarmup && $0.reps > 0 }
-        if logged.isEmpty, explicitPlan == nil, let last = localLastWorking {
+        let usesWorkoutScheme = !(session?.plannedRepLadder.isEmpty ?? true)
+        if logged.isEmpty, explicitPlan == nil, !usesWorkoutScheme, let last = localLastWorking {
+            // Legacy/no-scheme behavior: repeat the exact previous reps.
             currentReps = Double(last.reps)
             currentWeight = last.effectiveLoadKg
         } else {
@@ -684,7 +714,13 @@ public final class WatchStrengthFlowModel {
 
     public func logSet() -> SetEntry? {
         guard case .keypad = stage else { return nil }
-        return logCurrentSet(forceFinish: false)
+        let set = logCurrentSet(forceFinish: false)
+        // The final logged set of the final exercise uses the same end prompt
+        // as the stop button; earlier sets rest/advance automatically.
+        if set != nil, exercisePendingAfterRest == nil {
+            allExercisesCompletePrompt = true
+        }
+        return set
     }
 
     /// Logs the set, rests, then moves on to the next exercise instead of returning here.

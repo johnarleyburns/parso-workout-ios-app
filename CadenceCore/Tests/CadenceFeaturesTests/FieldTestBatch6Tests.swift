@@ -1,0 +1,166 @@
+import Foundation
+import Testing
+import CadenceCore
+@testable import CadenceFeatures
+@testable import CadenceWorkoutFeatures
+
+/// Acceptance locks for the 2026-12-05 field-test batch. SwiftUI rendering is
+/// verified on device; these tests keep the requested production wiring in place.
+struct FieldTestBatch6Tests {
+    private func source(_ relativePath: String) throws -> String {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        return try String(contentsOf: root.appendingPathComponent(relativePath), encoding: .utf8)
+    }
+
+    private func watch(_ name: String) throws -> String {
+        try source("Cadence/Cadence Watch App Watch App/\(name)")
+    }
+
+    @Test func quickLiftUsesADumbbellOnPhoneAndWatch() {
+        #expect(HomeWorkoutStartChoice.strength(.quick).symbol == "dumbbell.fill")
+    }
+
+    @Test func coachsLiftIsNotAWorkoutListOption() throws {
+        #expect(!HomeWorkoutStartChoice.allChoices.contains(.strength(.suggested)))
+        #expect(!HomeWorkoutStartChoice.strengthChoices.contains(.strength(.suggested)))
+        let rows = HomeStartList.rows(recentCardio: [])
+        #expect(!rows.contains(.choice(.strength(.suggested))))
+        let watchHome = try watch("WatchHomeStartControls.swift")
+        #expect(watchHome.contains("selection.wrappedValue.choices"))
+    }
+
+    @Test func coachSaysIsGoneFromPlanAndLiveWorkout() throws {
+        let planHeader = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Header.swift")
+        #expect(!planHeader.contains("CoachSays"))
+        let live = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
+        #expect(!live.contains("LiveCoachLine"))
+        let contexts = try source("Cadence/Cadence/Features/Shared/CoachSaysContexts.swift")
+        #expect(!contexts.contains("static func plan("))
+    }
+
+    @Test func editPlanIsGoneFromTheWorkoutOverflow() throws {
+        let sheet = try source("Cadence/Cadence/Features/Train/WorkoutOptionsSheet.swift")
+        #expect(!sheet.contains("Edit plan"))
+        #expect(!sheet.contains("editPlan"))
+        let actions = try source("Cadence/Cadence/Features/Train/SessionView+Actions.swift")
+        #expect(!actions.contains("case .editPlan"))
+    }
+
+    @Test func recentExercisesAreOnePickerAndAddButton() throws {
+        let nextUp = try source("Cadence/Cadence/Features/Train/SessionView+NextUp.swift")
+        #expect(nextUp.contains("Text(\"Recent\")"))
+        #expect(nextUp.contains("Picker(\"Recent exercise\""))
+        #expect(nextUp.contains("session.recentExercise.add"))
+        #expect(!nextUp.contains("LazyHGrid"))
+    }
+
+    @Test func repSchemeCatalogIncludesOlympicSinglesAndSessionLadders() {
+        let ladders = RepSchemePreset.sessionPresets.map(\.ladder)
+        #expect(ladders.contains([5, 5, 5]))
+        #expect(ladders.contains([8, 8, 8]))
+        #expect(ladders.contains([12, 10, 8]))
+        #expect(ladders.contains([12, 10, 8, 6]))
+        #expect(RepSchemePreset(ladder: Array(repeating: 1, count: 10)).title == "10×1")
+        #expect(RepSchemePreset(ladder: Array(repeating: 1, count: 20)).title == "20×1")
+        #expect(WorkoutRepScheme.fallback == [8, 8, 8])
+    }
+
+    @Test func repSchemeSectionSitsAboveTheFirstExercise() throws {
+        let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
+        let scheme = try #require(rendering.range(of: "SessionRepSchemeSection("))
+        let firstExercise = try #require(rendering.range(of: "ForEach(cache.state.contexts"))
+        #expect(scheme.lowerBound < firstExercise.lowerBound)
+        let section = try source("Cadence/Cadence/Features/Train/SessionRepSchemeSection.swift")
+        #expect(section.contains("Text(\"Rep Scheme\")"))
+        #expect(section.contains("pickerStyle(.wheel)"))
+        #expect(section.contains("frame(maxWidth: .infinity)"))
+    }
+
+    @Test func watchWorkoutFaceCarriesTheRepSchemePicker() throws {
+        let home = try watch("WatchStrengthHomeView.swift")
+        #expect(home.contains("watchStrength.repScheme"))
+        #expect(home.contains("RepSchemePreset.all"))
+    }
+
+    @Test func exerciseRowEndsWithExpandAndKeepsOverflowToItsLeft() throws {
+        let card = try source("Cadence/Cadence/Features/Train/ExerciseCardView.swift")
+        let ellipsis = try #require(card.range(of: "Image(systemName: \"ellipsis\")"))
+        let expand = try #require(card.range(of: "isExpanded ? \"chevron.up\" : \"chevron.down\""))
+        #expect(ellipsis.lowerBound < expand.lowerBound)
+        #expect(!card.contains("Image(systemName: isExpanded ? \"chevron.down\" : \"chevron.right\")"))
+        let header = try #require(card.range(of: "private var setColumnHeader"))
+        let actions = try #require(card.range(of: "private var actionButtons"))
+        let headerText = String(card[header.lowerBound..<actions.lowerBound])
+        #expect(!headerText.contains("onAddSet()"))
+    }
+
+    @Test func pendingSetUsesASquareCheckboxAndAdvances() throws {
+        let quick = try source("Cadence/Cadence/Features/Train/ExerciseCardView+QuickLog.swift")
+        #expect(quick.contains("checkmark.square.fill"))
+        #expect(quick.contains(": \"square\""))
+        #expect(quick.contains("isGhost || isCurrentPending"))
+        let nextUp = try source("Cadence/Cadence/Features/Train/SessionView+NextUp.swift")
+        #expect(nextUp.contains("advanceAfterLoggingExercise"))
+        #expect(nextUp.contains("showEndWorkoutConfirmation = true"))
+        let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
+        #expect(rendering.contains("confirmationDialog(\"End workout?\""))
+    }
+
+    @Test func watchUsesTheSameSchemeDrivenCompletionAndEndPrompt() throws {
+        let setCard = try source("CadenceCore/Sources/CadenceWorkoutFeatures/WatchSetCard.swift")
+        #expect(setCard.contains("session.plannedRepLadder.map"))
+        let model = try source("CadenceCore/Sources/CadenceWorkoutFeatures/WatchStrengthFlowModel.swift")
+        #expect(model.contains("currentRepScheme"))
+        #expect(model.contains("setRepScheme"))
+        #expect(model.contains("allExercisesCompletePrompt = true"))
+        let view = try watch("WatchStrengthView.swift")
+        #expect(view.contains("Button(\"Cool down, then finish\")"))
+        #expect(view.contains("Button(\"End workout\")"))
+    }
+
+    @Test func watchRestAndSetEntryAreCompact() throws {
+        let rest = try watch("WatchRestView.swift")
+        #expect(rest.contains("Text(\"Lift!\")"))
+        #expect(rest.contains(".font(.system(.headline, design: .rounded).weight(.bold))"))
+        #expect(!rest.contains(".font(.system(.title, design: .rounded)"))
+        let components = try watch("WatchKitComponents.swift")
+        #expect(components.contains(".padding(.top, 1)"))
+        #expect(components.contains(".padding(.bottom, 0)"))
+        #expect(WatchSetEntryPresentation.fieldTopSpacing <= 4)
+    }
+
+    @Test func watchLeavesTheWallClockToTheSystemStatusBar() throws {
+        for name in ["WatchStrengthHomeView.swift", "WatchSetKeypadView.swift",
+                     "WatchRestView.swift"] {
+            let text = try watch(name)
+            #expect(!text.contains("WatchToolbarClock"))
+        }
+        let pages = try watch("WatchStrengthPages.swift")
+        #expect(pages.contains("watchManager.effectiveElapsed"))
+        #expect(pages.contains("watchManager.currentBPM"))
+    }
+
+    @Test func watchListsUseSmallerTypeAndTighterRows() throws {
+        let home = try watch("WatchStrengthHomeView.swift")
+        #expect(home.contains(".font(.footnote.weight(.medium))"))
+        #expect(home.contains(".frame(minHeight: 32"))
+        #expect(home.contains(".padding(.vertical, 1)"))
+        let choices = try watch("WatchHomeStartControls.swift")
+        #expect(choices.contains(".font(.footnote.weight(.semibold))"))
+        #expect(choices.contains(".frame(minHeight: 38"))
+    }
+
+    @Test func longExerciseNamesGetTwoLinesOnPhone() throws {
+        let card = try source("Cadence/Cadence/Features/Train/ExerciseCardView.swift")
+        #expect(card.contains(".lineLimit(2)"))
+        #expect(card.contains(".fixedSize(horizontal: false, vertical: true)"))
+        let dock = try source("Cadence/Cadence/Features/Train/SessionView+DockViews.swift")
+        #expect(dock.contains("Text(presentation.title)"))
+        #expect(dock.contains(".lineLimit(2)"))
+        #expect(!dock.contains("Text(presentation.title).font(.headline).lineLimit(1)"))
+    }
+}

@@ -159,11 +159,13 @@ struct PhoneSetEntryAndDraftStartTests {
         #expect(!actions.contains("Menu {\n                Button { volumeSummaryPresented"))
         let sheet = try source("Cadence/Cadence/Features/Train/WorkoutOptionsSheet.swift")
         #expect(sheet.contains("presentationDetents([.large])"))
-        for item in ["Volume Summary", "Workout details", "Edit plan", "Partners",
+        for item in ["Volume Summary", "Workout details", "Partners",
                      "Restrict Equipment", "Workout settings", "Receiving live HR",
                      "Start Cool Down", "Save to Apple Health", "Delete workout"] {
             #expect(sheet.contains(item))
         }
+        #expect(!sheet.contains("Edit plan"))
+        #expect(!sheet.contains("session.editPlan"))
         let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
         #expect(rendering.contains("WorkoutOptionsSheet(plan: plan"))
         #expect(rendering.contains("onDismiss: performWorkoutMenuAction"))

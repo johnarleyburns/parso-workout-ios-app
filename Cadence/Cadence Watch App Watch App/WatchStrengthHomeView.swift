@@ -24,8 +24,26 @@ struct WatchStrengthHomeView: View {
 
     private var planList: some View {
         VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Rep Scheme")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityAddTraits(.isHeader)
+                Picker("Rep Scheme", selection: Binding(
+                    get: { model.currentRepScheme },
+                    set: { model.setRepScheme($0) })) {
+                    ForEach(repSchemeOptions) { preset in
+                        Text(preset.title).tag(preset.ladder)
+                    }
+                }
+                .pickerStyle(.navigationLink)
+                .labelsHidden()
+                .accessibilityIdentifier("watchStrength.repScheme")
+            }
+            .padding(.horizontal, 4)
             Text("Exercises")
-                .font(.footnote.weight(.semibold))
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 8)
@@ -36,11 +54,6 @@ struct WatchStrengthHomeView: View {
         // here made the list jump upward when swiping over from Rest.
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                WatchToolbarClock(identifier: "watchStrength.clock")
-            }
-        }
         // Transient toast instead of a List row: a conditionally-inserted row
         // shifted the whole exercise list up/down whenever an exercise was
         // added, which read as a layout "flash." Mirrors the Set Card's
@@ -73,9 +86,19 @@ struct WatchStrengthHomeView: View {
             withAnimation { toastAddedName = nil }
         }
         .onChange(of: model.setCount, initial: true) { _, _ in refreshRowPresentations() }
+        .onChange(of: model.repSchemeRevision) { _, _ in refreshRowPresentations() }
         .onChange(of: model.exerciseList.count) { _, _ in refreshRowPresentations() }
         .onChange(of: model.partners.count) { _, _ in refreshRowPresentations() }
         .onChange(of: model.stage) { _, _ in refreshRowPresentations() }
+    }
+
+    private var repSchemeOptions: [RepSchemePreset] {
+        var all = RepSchemePreset.all
+        let current = model.currentRepScheme
+        if !all.contains(where: { $0.ladder == current }) {
+            all.append(RepSchemePreset(ladder: current))
+        }
+        return all
     }
 
     private func refreshRowPresentations() {
@@ -166,16 +189,16 @@ struct WatchStrengthHomeView: View {
             WatchExerciseProgressRing(presentation: presentation)
             HStack(spacing: 4) {
                 Text(exercise.name.localizedExerciseName)
-                    .font(.body)
+                    .font(.footnote.weight(.medium))
                     .lineLimit(presentation.exerciseNameMaxLines, reservesSpace: true)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if pendingExerciseID == exercise.id { ProgressView().controlSize(.mini) }
             }
         }
-        .frame(minHeight: 44, alignment: .leading)
-        .padding(.vertical, 4)
-        .padding(.horizontal, 6)
+        .frame(minHeight: 32, alignment: .leading)
+        .padding(.vertical, 1)
+        .padding(.horizontal, 4)
         .contentShape(Rectangle())
         .background(RoundedRectangle(cornerRadius: 12)
             .fill(isCurrent(exercise) ? WatchTone.accentSoft : WatchTone.surface))

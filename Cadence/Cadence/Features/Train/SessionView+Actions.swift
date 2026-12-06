@@ -206,7 +206,12 @@ extension SessionView {
                 active.finalizeHeartRate(profile: profile, sessionID: recorder.sessionID)
                 AccessibilityNotification.Announcement(active.heartRatePendingSessionID == nil ? String(localized: "Cardio measurements saved.") : String(localized: "Waiting for cardio measurements. Retry from the summary.")).post()
             }
-            active.finishedSummary = FinishedSummary(data: .from(session: session, hrSamples: session.hrSamplePoints), session: session)
+            active.finishedSummary = FinishedSummary(
+                data: .from(session: session,
+                            hrSamples: session.hrSamplePoints,
+                            rule: settings.prRule,
+                            formula: settings.formula),
+                session: session)
         }
     }
 

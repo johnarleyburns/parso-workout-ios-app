@@ -19,6 +19,9 @@ struct WatchRestView: View {
     @State private var cues = WatchIntervalCuePlayer()
     @State private var total: Int = 1
     @State private var focus: WatchSetCardField = .weight
+    /// Widget state is unchanged for the whole countdown; write it only when a
+    /// real field changes, not on every one-second tick.
+    @State private var lastWidgetState: CadenceWatchWidgetState?
 
     init(model: WatchStrengthFlowModel) {
         self.bindableModel = model
@@ -34,6 +37,15 @@ struct WatchRestView: View {
 
     var body: some View {
         VStack(spacing: 2) {
+            WatchPageHeader(title: "Workout") {
+                if model.performerOptions.count > 1 {
+                    Text("Next · \(model.currentPerformerName)")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(WatchTone.accent)
+                        .lineLimit(1)
+                        .accessibilityIdentifier("watchRest.nextLifter")
+                }
+            }
             ring
             nextSetCard
             if model.plannedRestApplied && !isOver {
@@ -43,21 +55,6 @@ struct WatchRestView: View {
             if !isLuminanceReduced { controls }
         }
         .padding(.horizontal, 4)
-        // No "Rest" title: the ring and next-set card already make the state
-        // obvious. The clock lives where every other workout page puts it.
-        .navigationTitle("")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if model.performerOptions.count > 1 {
-                ToolbarItem(placement: .topBarLeading) {
-                    Text("Next · \(model.currentPerformerName)")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(WatchTone.accent)
-                        .lineLimit(1)
-                        .accessibilityIdentifier("watchRest.nextLifter")
-                }
-            }
-        }
         .focusable()
         .digitalCrownRotation(crownBinding,
                               from: crownRange.lowerBound,
@@ -251,11 +248,15 @@ struct WatchRestView: View {
     }
 
     private func publishWidgetState() {
-        CadenceWatchWidgetStore.save(CadenceWatchWidgetState(
+        let state = CadenceWatchWidgetState(
             workoutTitle: model.session?.title ?? "Workout",
             restEndsAt: model.restTimer.endsAt,
             restTotalSeconds: total,
-            nextSet: nextSetText))
+            nextSet: nextSetText)
+        guard state != lastWidgetState else { return }
+        lastWidgetState = state
+        CadenceWatchWidgetStore.save(state)
+        reloadWidget()
     }
 
     private func reloadWidget() {

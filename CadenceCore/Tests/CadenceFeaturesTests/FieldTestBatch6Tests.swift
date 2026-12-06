@@ -105,9 +105,9 @@ struct FieldTestBatch6Tests {
         #expect(quick.contains("isGhost || isCurrentPending"))
         let nextUp = try source("Cadence/Cadence/Features/Train/SessionView+NextUp.swift")
         #expect(nextUp.contains("advanceAfterLoggingExercise"))
-        #expect(nextUp.contains("showEndWorkoutConfirmation = true"))
+        #expect(nextUp.contains("showWorkoutCompletePrompt = true"))
         let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
-        #expect(rendering.contains("confirmationDialog(\"End workout?\""))
+        #expect(rendering.contains("confirmationDialog(\"Workout complete\""))
     }
 
     @Test func watchUsesTheSameSchemeDrivenCompletionAndEndPrompt() throws {
@@ -118,8 +118,8 @@ struct FieldTestBatch6Tests {
         #expect(model.contains("setRepScheme"))
         #expect(model.contains("allExercisesCompletePrompt = true"))
         let view = try watch("WatchStrengthView.swift")
-        #expect(view.contains("Button(\"Cool down, then finish\")"))
-        #expect(view.contains("Button(\"End workout\")"))
+        #expect(view.contains("Button(\"Add exercise\")"))
+        #expect(view.contains("Button(\"Finish workout\")"))
     }
 
     @Test func watchRestAndSetEntryAreCompact() throws {

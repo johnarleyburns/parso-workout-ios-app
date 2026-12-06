@@ -21,9 +21,27 @@ struct WatchSuggestedExerciseInfoView: View {
         }
         .navigationTitle(name)
         .task(id: name) {
+            // One indexed row first; only a rare alias miss falls back to the
+            // full catalog, and that scan runs on a background context.
+            var descriptor = FetchDescriptor<Exercise>(predicate: #Predicate { $0.name == name })
+            descriptor.fetchLimit = 1
+            if let exact = (try? context.fetch(descriptor))?.first {
+                exercise = exact
+                loaded = true
+                return
+            }
             let key = ExerciseLibrary.dedupKey(name)
-            exercise = (try? WorkoutRepository.allExercises(context))?.first {
-                ExerciseLibrary.dedupKey($0.name) == key
+            let container = context.container
+            let matchedName = await Task.detached(priority: .userInitiated) {
+                let bg = ModelContext(container)
+                return (try? WorkoutRepository.allExercises(bg))?.first {
+                    ExerciseLibrary.dedupKey($0.name) == key
+                }?.name
+            }.value
+            if let matchedName {
+                var match = FetchDescriptor<Exercise>(predicate: #Predicate { $0.name == matchedName })
+                match.fetchLimit = 1
+                exercise = (try? context.fetch(match))?.first
             }
             loaded = true
         }

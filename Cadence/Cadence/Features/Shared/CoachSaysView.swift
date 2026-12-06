@@ -58,6 +58,31 @@ struct CoachSaysView: View {
                             .padding(.bottom, 8)
                             .accessibilityAddTraits(.isHeader)
                     }
+                    // Verified PR/top-set line above the generated copy. The
+                    // model may omit it; this row cannot, and it still names the
+                    // exercise and the exact load/reps.
+                    if let highlight = context.highlight {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Image(systemName: highlight.kind == .personalRecord
+                                  ? "trophy.fill" : "chart.bar.fill")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(highlight.kind == .personalRecord
+                                                 ? CadenceTheme.achievement : (tint ?? Color.primary))
+                            Text(highlight.kind == .personalRecord
+                                 ? String(localized: "Personal record")
+                                 : String(localized: "Top set"))
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(highlight.kind == .personalRecord
+                                                 ? CadenceTheme.achievement : (tint ?? Color.primary))
+                            Text(verbatim: highlight.text)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(tint ?? Color.primary)
+                                .lineLimit(2)
+                        }
+                        .padding(.bottom, 6)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("coachSays.highlight")
+                    }
                     preview(for: key)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

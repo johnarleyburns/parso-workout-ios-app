@@ -3,9 +3,12 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// Watch redesign §5 P3 — the Plan page (swipe left): today's exercises with their progress, tap to
-/// jump to one, and Add exercise. Removing an exercise: long-press a row (or Set Card's More); row swipe
-/// actions can't be reached on a page of a horizontal pager (the swipe turns the page).
+/// Watch redesign §5 P3 — the Exercises page (swipe left): the one workout-wide
+/// rep scheme, today's exercises with their progress, tap to jump to one, and
+/// Add exercise. Everything lives in ONE page-level ScrollView so the rep
+/// scheme, the list, and both add buttons scroll together and are always
+/// reachable. Removing an exercise: long-press a row (or Set Card's More); row
+/// swipe actions can't be reached on a page of a horizontal pager.
 struct WatchStrengthHomeView: View {
     let model: WatchStrengthFlowModel
     let onSelect: () -> Void
@@ -14,46 +17,23 @@ struct WatchStrengthHomeView: View {
     /// Set when a long-press fires so the button's tap on finger-lift doesn't also navigate away.
     @State private var longPressHandled = false
     @State private var toastAddedName: String?
+    @State private var showingRepScheme = false
     /// Cached per-exercise progress. Computing planned/completed sets inside a
     /// scrolling row repeatedly made the Lift page sluggish on watch hardware.
     @State private var rowPresentations: [UUID: WatchWorkoutExerciseRowPresentation] = [:]
 
     var body: some View {
-        planList
-    }
-
-    private var planList: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text("Rep Scheme")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .accessibilityAddTraits(.isHeader)
-                Picker("Rep Scheme", selection: Binding(
-                    get: { model.currentRepScheme },
-                    set: { model.setRepScheme($0) })) {
-                    ForEach(repSchemeOptions) { preset in
-                        Text(preset.title).tag(preset.ladder)
-                    }
+        VStack(spacing: 2) {
+            WatchPageHeader(title: "Exercises")
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 4) {
+                    repSchemeSection
+                    planRows
                 }
-                .pickerStyle(.navigationLink)
-                .labelsHidden()
-                .accessibilityIdentifier("watchStrength.repScheme")
+                .padding(.horizontal, 4)
             }
-            .padding(.horizontal, 4)
-            Text("Exercises")
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 8)
-                .accessibilityAddTraits(.isHeader)
-            planItems
         }
-        // Keep the same navigation chrome as the rest/set pages. Hiding the bar
-        // here made the list jump upward when swiping over from Rest.
-        .navigationTitle("")
-        .navigationBarTitleDisplayMode(.inline)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         // Transient toast instead of a List row: a conditionally-inserted row
         // shifted the whole exercise list up/down whenever an exercise was
         // added, which read as a layout "flash." Mirrors the Set Card's
@@ -90,6 +70,56 @@ struct WatchStrengthHomeView: View {
         .onChange(of: model.exerciseList.count) { _, _ in refreshRowPresentations() }
         .onChange(of: model.partners.count) { _, _ in refreshRowPresentations() }
         .onChange(of: model.stage) { _, _ in refreshRowPresentations() }
+        .sheet(isPresented: $showingRepScheme) {
+            repSchemeSheet
+        }
+        .alert("Remove \(exerciseToRemove?.name ?? "")?", isPresented: removeAlertBinding,
+               presenting: exerciseToRemove) { exercise in
+            Button("Remove exercise and its sets", role: .destructive) {
+                WatchHaptics.delete()
+                if let payload = model.deleteExercise(exercise) { WatchSyncSender.send(payload) }
+                exerciseToRemove = nil
+            }
+            Button("Keep", role: .cancel) { exerciseToRemove = nil }
+        }
+    }
+
+    /// The workout-wide default. Once an exercise has started it keeps its own
+    /// scheme; the picker only changes the ladder for exercises not yet begun.
+    private var repSchemeSection: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text("Rep Scheme")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .accessibilityAddTraits(.isHeader)
+            Button {
+                WatchHaptics.tap()
+                showingRepScheme = true
+            } label: {
+                HStack(spacing: 4) {
+                    Text(repSchemeTitle)
+                        .font(.footnote.weight(.semibold))
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, minHeight: 28)
+                .padding(.horizontal, 8)
+                .background(RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .fill(WatchTone.surface))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Rep Scheme"))
+            .accessibilityValue(Text(repSchemeTitle))
+            .accessibilityIdentifier("watchStrength.repScheme")
+        }
+    }
+
+    private var repSchemeTitle: String {
+        RepSchemePreset(ladder: model.currentRepScheme).title
     }
 
     private var repSchemeOptions: [RepSchemePreset] {
@@ -99,6 +129,39 @@ struct WatchStrengthHomeView: View {
             all.append(RepSchemePreset(ladder: current))
         }
         return all
+    }
+
+    private var repSchemeSheet: some View {
+        NavigationStack {
+            List {
+                ForEach(repSchemeOptions) { preset in
+                    Button {
+                        WatchHaptics.tap()
+                        model.setRepScheme(preset.ladder)
+                        showingRepScheme = false
+                    } label: {
+                        HStack {
+                            Text(preset.title).font(.body)
+                            Spacer(minLength: 4)
+                            if preset.ladder == model.currentRepScheme {
+                                Image(systemName: "checkmark")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(WatchTone.accent)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("watchStrength.repScheme.\(preset.accessibilityID)")
+                }
+            }
+            .navigationTitle("Rep Scheme")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { showingRepScheme = false }
+                }
+            }
+        }
     }
 
     private func refreshRowPresentations() {
@@ -113,66 +176,54 @@ struct WatchStrengthHomeView: View {
         rowPresentations = next
     }
 
-    private var planItems: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 4) {
-                ForEach(model.exerciseList, id: \.exercise.persistentModelID) { item in
-                    Button {
-                        if longPressHandled { longPressHandled = false; return }
-                        WatchHaptics.tap()
-                        pendingExerciseID = item.exercise.id
-                        DispatchQueue.main.async {
-                            model.startLogSet(for: item.exercise)
-                            pendingExerciseID = nil
-                            onSelect()
-                        }
-                    } label: {
-                        row(item.exercise)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("watchStrength.exercise.\(item.exercise.name)")
-                    .simultaneousGesture(LongPressGesture(minimumDuration: 0.6).onEnded { _ in
-                        WatchHaptics.tap()
-                        longPressHandled = true
-                        exerciseToRemove = item.exercise
-                        // If no tap follows the long-press, don't swallow the user's next real tap.
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { longPressHandled = false }
-                    })
-                    .accessibilityAction(named: Text("Remove exercise")) { exerciseToRemove = item.exercise }
-                }
-
-                Button {
-                    WatchHaptics.tap()
-                    model.goToAddExercise(mode: .find)
+    @ViewBuilder
+    private var planRows: some View {
+        ForEach(model.exerciseList, id: \.exercise.persistentModelID) { item in
+            Button {
+                if longPressHandled { longPressHandled = false; return }
+                WatchHaptics.tap()
+                pendingExerciseID = item.exercise.id
+                DispatchQueue.main.async {
+                    model.startLogSet(for: item.exercise)
+                    pendingExerciseID = nil
                     onSelect()
-                } label: {
-                    Label("Find Exercise", systemImage: "magnifyingglass")
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("watchStrength.findExercise")
+            } label: {
+                row(item.exercise)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("watchStrength.exercise.\(item.exercise.name)")
+            .simultaneousGesture(LongPressGesture(minimumDuration: 0.6).onEnded { _ in
+                WatchHaptics.tap()
+                longPressHandled = true
+                exerciseToRemove = item.exercise
+                // If no tap follows the long-press, don't swallow the user's next real tap.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) { longPressHandled = false }
+            })
+            .accessibilityAction(named: Text("Remove exercise")) { exerciseToRemove = item.exercise }
+        }
 
-                Button {
-                    WatchHaptics.tap()
-                    model.goToAddExercise(mode: .coach)
-                    onSelect()
-                } label: {
-                    Label("Coach's Pick", systemImage: "wand.and.stars")
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("watchStrength.addExercise")
-            }
-            .padding(.horizontal, 4)
+        Button {
+            WatchHaptics.tap()
+            model.goToAddExercise(mode: .find)
+            onSelect()
+        } label: {
+            Label("Find Exercise", systemImage: "magnifyingglass")
+                .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
         }
-        .alert("Remove \(exerciseToRemove?.name ?? "")?", isPresented: removeAlertBinding, presenting: exerciseToRemove) { exercise in
-            Button("Remove exercise and its sets", role: .destructive) {
-                WatchHaptics.delete()
-                if let payload = model.deleteExercise(exercise) { WatchSyncSender.send(payload) }
-                exerciseToRemove = nil
-            }
-            Button("Keep", role: .cancel) { exerciseToRemove = nil }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("watchStrength.findExercise")
+
+        Button {
+            WatchHaptics.tap()
+            model.goToAddExercise(mode: .coach)
+            onSelect()
+        } label: {
+            Label("Coach's Pick", systemImage: "wand.and.stars")
+                .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
         }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("watchStrength.addExercise")
     }
 
     private var removeAlertBinding: Binding<Bool> {
@@ -180,11 +231,10 @@ struct WatchStrengthHomeView: View {
     }
 
     private func row(_ exercise: Exercise) -> some View {
+        // Use the cache built by `refreshRowPresentations`; never re-filter the
+        // workout's sets inside a scrolling row.
         let presentation = rowPresentations[exercise.id] ?? WatchWorkoutExerciseRowPresentation(
-            exerciseName: exercise.name,
-            completedSetCount: model.completedWorkingSets(for: exercise),
-            plannedSetCount: model.plannedWorkingSets(for: exercise).count
-        )
+            exerciseName: exercise.name, completedSetCount: 0, plannedSetCount: 0)
         return HStack(spacing: 8) {
             WatchExerciseProgressRing(presentation: presentation)
             HStack(spacing: 4) {

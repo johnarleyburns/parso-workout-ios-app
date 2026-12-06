@@ -12,6 +12,7 @@ struct WatchAddExerciseView: View {
     var body: some View {
         WatchAddExercisePicker(
             mode: mode,
+            embeddedInPager: true,
             existingNames: model.suggestionActiveExerciseNames,
             activeWorkingSets: model.suggestionActiveWorkingSets,
             onAddCatalog: { model.addExercise(id: $0.id, named: $0.name) },

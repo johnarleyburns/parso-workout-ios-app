@@ -284,7 +284,7 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(redesign.contains("logPendingSetV2("))
         let nextUp = try source("Cadence/Cadence/Features/Train/SessionView+NextUp.swift")
         #expect(nextUp.contains("advanceAfterLoggingExercise"))
-        #expect(nextUp.contains("showEndWorkoutConfirmation = true"))
+        #expect(nextUp.contains("showWorkoutCompletePrompt = true"))
     }
 
     @Test func setEditorRosterAlwaysKeepsTheOwnerForHistory() throws {

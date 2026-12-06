@@ -45,6 +45,14 @@ public struct PlanningDraftSummary: Equatable, Sendable {
     }
 
     public static func countText(_ count: Int) -> String {
-        count == 1 ? "1 exercise" : "\(count) exercises"
+        #if os(Linux)
+        if count == 1 { return "1 exercise" }
+        return "\(count) exercises"
+        #else
+        if count == 1 {
+            return String(localized: "1 exercise", bundle: FeatureLocalization.bundle)
+        }
+        return String(localized: "\(count) exercises", bundle: FeatureLocalization.bundle)
+        #endif
     }
 }

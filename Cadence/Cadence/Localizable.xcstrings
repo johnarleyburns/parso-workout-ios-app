@@ -18031,25 +18031,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Elegir levantamientos para el gráfico"
+            "value" : "Elegir ejercicios para el gráfico"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Choisir les mouvements à afficher"
+            "value" : "Choisir les exercices à afficher"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lifts voor de grafiek kiezen"
+            "value" : "Oefeningen voor de grafiek kiezen"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Escolher levantamentos para o gráfico"
+            "value" : "Escolher exercícios para o gráfico"
           }
         },
         "zh-Hans" : {
@@ -24411,25 +24411,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Levantamientos personalizados"
+            "value" : "Ejercicios personalizados"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mouvements personnalisés"
+            "value" : "Exercices personnalisés"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Eigen lifts"
+            "value" : "Aangepaste oefeningen"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Levantamentos personalizados"
+            "value" : "Exercícios personalizados"
           }
         },
         "zh-Hans" : {
@@ -24994,25 +24994,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Levantamientos predeterminados"
+            "value" : "Ejercicios predeterminados"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mouvements par défaut"
+            "value" : "Exercices par défaut"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Standaardlifts"
+            "value" : "Standaard oefeningen"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Levantamentos padrão"
+            "value" : "Exercícios padrão"
           }
         },
         "zh-Hans" : {
@@ -41666,25 +41666,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Levantamiento"
+            "value" : "Ejercicio"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mouvement"
+            "value" : "Exercice"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lift"
+            "value" : "Oefening"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Levantamento"
+            "value" : "Exercício"
           }
         },
         "zh-Hans" : {
@@ -65521,7 +65521,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gesicherte Trainings"
+            "value" : "Gespeicherte Trainings"
           }
         },
         "en-GB" : {
@@ -92171,37 +92171,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Levantamientos"
+            "value" : "Ejercicios"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Levés"
+            "value" : "Exercices"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lifts"
+            "value" : "Oefeningen"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Levantamentos"
+            "value" : "Exercícios"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "举重动作"
+            "value" : "动作"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "舉重動作"
+            "value" : "動作"
           }
         }
       },

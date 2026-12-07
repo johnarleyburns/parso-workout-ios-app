@@ -1,6 +1,59 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ is above the 12-set maximum for this week. Consider reducing volume or allowing more recovery before adding more work." : {
+      "comment" : "UI text shown in: Home weekly volume warning",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ is above the 12-set maximum for this week. Consider reducing volume or allowing more recovery before adding more work."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ liegt über dem Maximum von 12 Sätzen für diese Woche. Erwäge, das Volumen zu reduzieren oder mehr Erholung zuzulassen, bevor du mehr Arbeit hinzufügst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ supera el máximo de 12 series de esta semana. Considera reducir el volumen o permitir más recuperación antes de añadir más trabajo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ dépasse le maximum de 12 séries pour cette semaine. Envisage de réduire le volume ou d’accorder plus de récupération avant d’ajouter du travail."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ zit boven het maximum van 12 sets deze week. Overweeg het volume te verlagen of meer herstel toe te staan voordat je meer werk toevoegt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ está acima do máximo de 12 séries desta semana. Considere reduzir o volume ou permitir mais recuperação antes de adicionar mais trabalho."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 超过本周 12 组的上限。考虑减少训练量，或在增加训练前留出更多恢复时间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 超過本週 12 組的上限。考慮減少訓練量，或在增加訓練前留出更多恢復時間。"
+          }
+        }
+      }
+    },
     "0 sets" : {
       "comment" : "UI text shown in: Home and Find",
       "localizations" : {

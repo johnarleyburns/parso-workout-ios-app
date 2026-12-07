@@ -1,0 +1,90 @@
+name: App Store Listing
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Inspect or apply the Cladiron App Store listing
+        required: true
+        type: choice
+        options: [inspect, apply]
+        default: inspect
+      locale:
+        description: App Store locale to update
+        required: false
+        default: en-US
+      metadata:
+        description: Metadata JSON path (for example marketing/en-US.json)
+        required: false
+      confirm:
+        description: Type UPDATE to apply
+        required: false
+      create_version:
+        description: Create this App Store version if none is editable
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  listing:
+    name: ${{ inputs.action }} App Store listing
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ASC_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+      ASC_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+      APP_BUNDLE_ID: guru.parso.ios-workout-app
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Write App Store Connect API key
+        run: |
+          key="$RUNNER_TEMP/appstore-key.p8"
+          printf '%s\n' "$ASC_KEY" > "$key"
+          chmod 600 "$key"
+          echo "ASC_KEY_PATH=$key" >> "$GITHUB_ENV"
+
+      - name: Inspect listing
+        if: inputs.action == 'inspect'
+        run: ruby scripts/app_store_listing.rb inspect
+
+      - name: Flatten screenshots
+        if: inputs.action == 'apply'
+        env:
+          LOCALE: ${{ inputs.locale }}
+        run: |
+          set -Eeuo pipefail
+          root="docs/app-store/screenshots"
+          if [ "$LOCALE" = "de-DE" ]; then root="$root/de"; fi
+          out="$RUNNER_TEMP/cladiron-screenshots"
+          mkdir -p "$out"
+          for device in iphone ipad watch; do
+            for appearance in light dark; do
+              src="$root/$device/$appearance"
+              [ -d "$src" ] || continue
+              for file in "$src"/*.png; do
+                [ -e "$file" ] || continue
+                cp -f "$file" "$out/$device-$appearance-$(basename "$file")"
+              done
+            done
+          done
+          find "$out" -maxdepth 1 -type f -name '*.png' -printf '%f\n' | sort
+
+      - name: Apply listing
+        if: inputs.action == 'apply'
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          LOCALE: ${{ inputs.locale }}
+          METADATA: ${{ inputs.metadata }}
+          CREATE_VERSION: ${{ inputs.create_version }}
+        run: |
+          set -Eeuo pipefail
+          test "$CONFIRM" = "UPDATE" || { echo "Type UPDATE in confirm to apply" >&2; exit 2; }
+          args=(apply --screenshots "$RUNNER_TEMP/cladiron-screenshots" --locale "$LOCALE")
+          if [ -n "$METADATA" ]; then args+=(--metadata "$METADATA"); fi
+          if [ -n "$CREATE_VERSION" ]; then args+=(--create-version "$CREATE_VERSION"); fi
+          ruby scripts/app_store_listing.rb "${args[@]}"

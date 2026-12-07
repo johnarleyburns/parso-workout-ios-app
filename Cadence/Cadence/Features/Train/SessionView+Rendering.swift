@@ -107,6 +107,7 @@ extension SessionView {
         .overlay { sessionTopOverlay }
         .overlay(alignment: .bottom) {
             if isActiveSession && !settings.hasSeenFirstSetCoachMark &&
+               !ScreenshotSupport.hidesFirstSetCoachMark &&
                session.orderedSets.isEmpty && !cache.state.contexts.isEmpty {
                 FirstSetCoachMark {
                     settings.hasSeenFirstSetCoachMark = true

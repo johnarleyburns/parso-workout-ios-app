@@ -285,3 +285,24 @@ Rationale:
 - Apple App Review Guidelines: `https://developer.apple.com/app-store/review/guidelines/`
 - Apple screenshot specifications: `https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications/`
 - Apple app privacy setup: `https://developer.apple.com/help/app-store-connect/manage-app-privacy/`
+
+## Localized listing sources
+
+The store JSON is the machine-readable source used by the App Store listing
+workflow:
+
+- English (U.S.): `marketing/en-US.json`
+- German (Germany): `marketing/de-DE.json`
+
+Marketing sites:
+
+- English: https://johnarleyburns.github.io/parso-workout-ios-app/
+- German: https://johnarleyburns.github.io/parso-workout-ios-app/de/
+- Screenshots: https://johnarleyburns.github.io/parso-workout-ios-app/#screens
+- Source: https://github.com/johnarleyburns/parso-workout-ios-app
+
+The published screenshot matrix is 5 dark + 5 light iPhone screens, 5 dark +
+5 light iPad screens, and 3 dark Apple Watch screens for each locale. The
+website and App Store set are generated from the same current build by
+`scripts/generate-ipad-screenshots.sh`, `scripts/generate-watch-screenshots.sh`,
+and `scripts/publish-screenshots.py`.

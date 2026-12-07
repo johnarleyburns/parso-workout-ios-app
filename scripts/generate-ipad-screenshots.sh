@@ -15,7 +15,7 @@
 #   -CadenceScreenshotPurchaseAttempt
 #
 # Usage:
-#   scripts/generate-ipad-screenshots.sh --device ipad|iphone --output DIR
+#   scripts/generate-ipad-screenshots.sh --device ipad|iphone --output DIR [--language en|de]
 #
 set -euo pipefail
 
@@ -24,7 +24,9 @@ cd "$ROOT"
 
 device="ipad"
 output_dir=""
+language="en"
 bundle_id="guru.parso.ios-workout-app"
+LAUNCH_LANGUAGE_ARGS=()
 
 usage() {
   sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
@@ -34,6 +36,7 @@ while [ "$#" -gt 0 ]; do
   case "$1" in
     --device) device="$2"; shift 2 ;;
     --output) output_dir="$2"; shift 2 ;;
+    --language) language="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "unknown argument: $1" >&2; usage >&2; exit 2 ;;
   esac
@@ -43,6 +46,12 @@ case "$device" in
   ipad) label="iPad"; prefix="ipad" ;;
   iphone) label="iPhone"; prefix="iphone" ;;
   *) echo "--device must be ipad or iphone" >&2; exit 2 ;;
+esac
+
+case "$language" in
+  en) locale="en_US" ;;
+  de) locale="de_DE" ;;
+  *) echo "--language must be en or de" >&2; exit 2 ;;
 esac
 
 test -n "$output_dir"
@@ -89,9 +98,14 @@ if [ -z "$udid" ]; then
   exit 1
 fi
 
-echo "Using $label simulator $udid"
+echo "Using $label simulator $udid ($language)"
 xcrun simctl boot "$udid" 2>/dev/null || true
 xcrun simctl bootstatus "$udid" -b >/dev/null 2>&1 || true
+xcrun simctl spawn "$udid" defaults write .GlobalPreferences AppleLanguages \
+  -array "$language" >/dev/null 2>&1 || true
+xcrun simctl spawn "$udid" defaults write .GlobalPreferences AppleLocale \
+  "$locale" >/dev/null 2>&1 || true
+LAUNCH_LANGUAGE_ARGS=(-AppleLanguages "($language)" -AppleLocale "$locale")
 xcrun simctl status_bar "$udid" override \
   --time "9:41" \
   --batteryState charged \
@@ -116,7 +130,8 @@ xcrun simctl install "$udid" "$app"
 capture() {
   local appearance="$1" name="$2" delay="$3"; shift 3
   xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
-  xcrun simctl launch "$udid" "$bundle_id" -CadenceScreenshotSeed "$@" >/dev/null
+  xcrun simctl launch "$udid" "$bundle_id" -CadenceScreenshotSeed \
+    "${LAUNCH_LANGUAGE_ARGS[@]}" "$@" >/dev/null
   sleep "$delay"
   xcrun simctl io "$udid" screenshot "$output_dir/$appearance/$prefix-$name.png" >/dev/null
   echo "Captured $output_dir/$appearance/$prefix-$name.png"
@@ -134,7 +149,7 @@ capture_appearance() {
   capture "$appearance" find 6 -CadenceScreenshotFind
   # The live-session capture starts/persists an active workout; keep it last so
   # later relaunches don't recover it over Progress/Coach/Settings.
-  capture "$appearance" workout 7 -CadenceScreenshotWorkout
+  capture "$appearance" workout 9 -CadenceScreenshotWorkout -CadenceScreenshotNoCoachMark
 }
 
 # Reinstall once per appearance so launch-time seeding is deterministic.
@@ -152,6 +167,7 @@ capture_appearance dark
 xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
 {
   echo "Cadence $label screenshots"
+  echo "Language: $language"
   echo "Generated: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   for file in "$output_dir"/light/*.png "$output_dir"/dark/*.png; do
     [ -e "$file" ] || continue

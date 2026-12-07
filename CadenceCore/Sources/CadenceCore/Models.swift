@@ -523,6 +523,20 @@ public enum ExerciseCategory: String, CaseIterable, Codable, Sendable, Identifia
         case .other: return "Other"
         }
     }
+
+    /// Presentation only; `displayName` remains the stable English identity
+    /// used by search tags and persisted data.
+    public var localizedDisplayName: String {
+        switch self {
+        case .push: return String(localized: "Push", bundle: .module)
+        case .pull: return String(localized: "Pull", bundle: .module)
+        case .legs: return String(localized: "Legs", bundle: .module)
+        case .core: return String(localized: "Core", bundle: .module)
+        case .cardio: return String(localized: "Cardio", bundle: .module)
+        case .plyometrics: return String(localized: "Plyometrics", bundle: .module)
+        case .other: return String(localized: "Other", bundle: .module)
+        }
+    }
 }
 
 // MARK: Session

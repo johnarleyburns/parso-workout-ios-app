@@ -8,8 +8,8 @@ identifiers.
 ## Capture matrix
 
 The **App Screenshots** GitHub workflow runs
-`scripts/generate-ipad-screenshots.sh --device iphone|ipad --language en|de`.
-The iPhone job also runs `scripts/generate-watch-screenshots.sh --language en|de`
+`scripts/generate-ipad-screenshots.sh --device iphone|ipad --language en|de|zh-Hans`.
+The iPhone job also runs `scripts/generate-watch-screenshots.sh --language en|de|zh-Hans`
 against the watch app embedded in that build. It uploads:
 
 - `cadence-iphone-screenshots` — light and dark: Home, Progress, Strength
@@ -20,8 +20,8 @@ against the watch app embedded in that build. It uploads:
   laps. Watch workout UI is dark-first; the phone/iPad sets carry the light
   theme matrix.
 
-The workflow has a `target` input (`all`, `iphone`, `ipad`) so the iPhone
-(including Watch) or iPad set can be recaptured independently.
+The workflow has a `target` input (`all`, `iphone`, `ipad`, `watch`) so the
+iPhone (including Watch), iPad, or Watch set can be recaptured independently.
 
 ## Publish
 

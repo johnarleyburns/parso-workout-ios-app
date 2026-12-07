@@ -28,9 +28,10 @@ PHONE_NAMES = {
     "find": "08-find",
 }
 WATCH_NAMES = {
-    "home": "01-home",
-    "strength": "02-strength",
-    "cardio": "03-cardio",
+    "home": "02-home",
+    "strength": "03-strength",
+    # The App Store listing expects the single Watch cardio shot as 01-cardio.
+    "cardio": "01-cardio",
 }
 WEB_SIZE = (900, 1947)
 WEB_IPAD_SIZE = (1200, 1600)

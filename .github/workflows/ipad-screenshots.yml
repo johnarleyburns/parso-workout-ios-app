@@ -58,6 +58,7 @@ jobs:
       - name: Generate Apple Watch (${{ inputs.language }}) screenshots from the iPhone build
         if: matrix.device == 'iphone'
         continue-on-error: true
+        timeout-minutes: 15
         run: |
           bash scripts/generate-watch-screenshots.sh \
             --language "${{ inputs.language }}" \
@@ -92,6 +93,7 @@ jobs:
 
       - name: Generate Apple Watch (${{ inputs.language }}) screenshots
         continue-on-error: true
+        timeout-minutes: 15
         run: |
           bash scripts/generate-watch-screenshots.sh \
             --language "${{ inputs.language }}" \

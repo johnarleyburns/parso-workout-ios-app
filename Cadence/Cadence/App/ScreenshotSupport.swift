@@ -192,9 +192,9 @@ enum ScreenshotSupport {
         // days so the App Store capture shows a populated routine list rather
         // than the empty-state copy.
         let templatePlans: [(String, [(name: String, sets: Int, reps: Int)])] = [
-            (seedFullBodyTitle, [("Bench Press", 3, 8), ("Squat", 3, 5), ("Barbell Row", 3, 8)]),
+            (seedFullBodyTitle, [("Bench Press", 3, 8), ("Back Squat", 3, 5), ("Barbell Row", 3, 8)]),
             (seedStrengthTitle, [("Bench Press", 4, 8), ("Overhead Press", 3, 8), ("Barbell Row", 3, 10)]),
-            (seedLowerTitle, [("Squat", 5, 5), ("Deadlift", 3, 5), ("Walking Lunge", 3, 12)]),
+            (seedLowerTitle, [("Back Squat", 5, 5), ("Deadlift", 3, 5), ("Walking Lunge", 3, 12)]),
         ]
         for (name, exercises) in templatePlans {
             let existing = (try? context.fetch(FetchDescriptor<SessionTemplate>(

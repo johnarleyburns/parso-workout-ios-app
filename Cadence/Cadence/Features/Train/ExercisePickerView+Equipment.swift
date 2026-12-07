@@ -115,7 +115,7 @@ extension ExercisePickerView {
         // Precomputed with the catalog; it used to be regrouped
         // and re-sorted on every redraw.
         ForEach(catalog.categorySections) { section in
-            Section(section.category.displayName) {
+            Section(section.category.localizedDisplayName) {
                 exerciseRows(section.entries)
             }
         }

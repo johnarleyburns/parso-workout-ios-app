@@ -33,13 +33,21 @@ public struct PRTakeover: Equatable, Sendable {
 public enum PRMomentPresenter {
     public static func takeover(for event: PREvent, unit: MeasurementUnitPreference,
                                 performerName: String? = nil) -> PRTakeover {
-        let headline = performerName.map { "\($0)'s new personal record" } ?? {
+        let headline: String
+        if let performerName {
             #if os(Linux)
-            "New personal record"
+            headline = "\(performerName)'s new personal record"
             #else
-            String(localized: "New personal record", bundle: FeatureLocalization.bundle)
+            headline = String(localized: "\(performerName)'s new personal record",
+                              bundle: FeatureLocalization.bundle)
             #endif
-        }()
+        } else {
+            #if os(Linux)
+            headline = "New personal record"
+            #else
+            headline = String(localized: "New personal record", bundle: FeatureLocalization.bundle)
+            #endif
+        }
         let previous = event.previous.map { valueLabel($0, kind: event.kind, unit: unit) }
         let improvement = event.previous.map {
             deltaLabel(event.value - $0, kind: event.kind, unit: unit)
@@ -68,7 +76,7 @@ public enum PRMomentPresenter {
             #endif
         }()
         }
-        return PRTakeover(headline: headline, exerciseName: event.exerciseName,
+        return PRTakeover(headline: headline, exerciseName: event.exerciseName.localizedExerciseName,
                           newValue: valueLabel(event.value, kind: event.kind, unit: unit),
                           previousValue: previous, improvement: improvement,
                           ruleLabel: ruleLabel)
@@ -78,14 +86,29 @@ public enum PRMomentPresenter {
                               isNewPR: Bool, isWarmup: Bool, isPartnerSet: Bool,
                               performerName: String? = nil) -> PRMoment? {
         guard isNewPR, !isWarmup else { return nil }
-        let headline = isPartnerSet ? "\(performerName ?? "Partner")'s new personal record" : {
+        let headline: String
+        if isPartnerSet {
+            let partner: String
             #if os(Linux)
-            "New personal record"
+            partner = performerName ?? "Partner"
             #else
-            String(localized: "New personal record", bundle: FeatureLocalization.bundle)
+            partner = performerName ?? String(localized: "Partner", bundle: FeatureLocalization.bundle)
             #endif
-        }()
-        return PRMoment(headline: headline, context: "\(exercise) \(loadText) · \(changeText)",
+            #if os(Linux)
+            headline = "\(partner)'s new personal record"
+            #else
+            headline = String(localized: "\(partner)'s new personal record",
+                              bundle: FeatureLocalization.bundle)
+            #endif
+        } else {
+            #if os(Linux)
+            headline = "New personal record"
+            #else
+            headline = String(localized: "New personal record", bundle: FeatureLocalization.bundle)
+            #endif
+        }
+        return PRMoment(headline: headline,
+                        context: "\(exercise.localizedExerciseName) \(loadText) · \(changeText)",
                         performerName: performerName)
     }
 
@@ -95,7 +118,13 @@ public enum PRMomentPresenter {
         case .weight: return Format.weight(value, unit: unit, decimals: 0)
         case .e1RM: return "\(Format.weight(value, unit: unit, decimals: 0)) e1RM"
         case .volume:
-            return "\(Int(WorkoutMath.display(value, in: unit).rounded())) \(unit.abbreviation)·reps"
+            let reps = Int(WorkoutMath.display(value, in: unit).rounded())
+            #if os(Linux)
+            return "\(reps) \(unit.abbreviation)·reps"
+            #else
+            return String(localized: "\(reps) \(unit.abbreviation)·reps",
+                          bundle: FeatureLocalization.bundle)
+            #endif
         }
     }
 
@@ -103,9 +132,20 @@ public enum PRMomentPresenter {
                                    unit: MeasurementUnitPreference) -> String {
         switch kind {
         case .weight, .e1RM:
-            return "+\(Format.weight(value, unit: unit, decimals: 0)) over previous"
+            let text = Format.weight(value, unit: unit, decimals: 0)
+            #if os(Linux)
+            return "+\(text) over previous"
+            #else
+            return String(localized: "+\(text) over previous", bundle: FeatureLocalization.bundle)
+            #endif
         case .volume:
-            return "+\(Int(WorkoutMath.display(value, in: unit).rounded())) \(unit.abbreviation)·reps over previous"
+            let reps = Int(WorkoutMath.display(value, in: unit).rounded())
+            #if os(Linux)
+            return "+\(reps) \(unit.abbreviation)·reps over previous"
+            #else
+            return String(localized: "+\(reps) \(unit.abbreviation)·reps over previous",
+                          bundle: FeatureLocalization.bundle)
+            #endif
         }
     }
 }

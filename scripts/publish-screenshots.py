@@ -2,7 +2,7 @@
 """Publish downloaded App Screenshots artifacts into docs + App Store assets.
 
 Usage:
-    python3 scripts/publish-screenshots.py --input /path/to/downloaded/artifacts --language en|de
+    python3 scripts/publish-screenshots.py --input /path/to/downloaded/artifacts --language en|de|zh-Hans
 
 The input directory is the root produced by `gh run download`, containing
 `cadence-iphone-<language>-screenshots`, `cadence-ipad-<language>-screenshots`,
@@ -52,10 +52,24 @@ def copy(source: Path, destination: Path):
     print(f"copy {destination.relative_to(ROOT)}")
 
 
+LANGUAGE_SLUGS = {
+    "en": "en",
+    "de": "de",
+    "zh-Hans": "zh-hans",
+    "zh-Hant": "zh-hant",
+    "es": "es",
+    "fr": "fr",
+    "nl": "nl",
+    "pt-BR": "pt-br",
+    "en-GB": "en-gb",
+}
+
+
 def asset_root(language: str, app_store: bool = False) -> Path:
     base = ROOT / "docs" / "app-store" / "screenshots" if app_store else ROOT / "docs" / "assets"
-    if language != "en":
-        base = base / language
+    slug = LANGUAGE_SLUGS.get(language, language.lower())
+    if slug != "en":
+        base = base / slug
     return base
 
 
@@ -112,7 +126,7 @@ def publish_watch(input_root: Path, language: str):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True, type=Path)
-    parser.add_argument("--language", choices=["en", "de"], default="en")
+    parser.add_argument("--language", choices=sorted(LANGUAGE_SLUGS), default="en")
     args = parser.parse_args()
 
     publish_phone_like(args.input, "iphone", "iphone", "iphone",

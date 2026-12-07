@@ -53,20 +53,41 @@ enum ScreenshotSupport {
     /// The screenshot runner launches the app with the target AppleLanguages.
     /// Keep seeded session titles in that language instead of leaking English
     /// workout names into a German App Store shot.
-    private static var seedIsGerman: Bool {
-        Locale.preferredLanguages.first?.hasPrefix("de") == true
+    private static var seedLanguage: String {
+        (Locale.preferredLanguages.first ?? "en").lowercased()
     }
 
     private static var seedStrengthTitle: String {
-        seedIsGerman ? "Oberkörper" : "Upper Strength"
+        if seedLanguage.hasPrefix("de") { return "Oberkörper" }
+        if seedLanguage.hasPrefix("zh-hans") { return "上肢力量" }
+        if seedLanguage.hasPrefix("zh-hant") { return "上肢力量" }
+        if seedLanguage.hasPrefix("es") { return "Tren superior" }
+        if seedLanguage.hasPrefix("fr") { return "Haut du corps" }
+        if seedLanguage.hasPrefix("nl") { return "Bovenlichaam" }
+        if seedLanguage.hasPrefix("pt") { return "Superior" }
+        return "Upper Strength"
     }
 
     private static var seedLowerTitle: String {
-        seedIsGerman ? "Unterkörper" : "Lower Strength"
+        if seedLanguage.hasPrefix("de") { return "Unterkörper" }
+        if seedLanguage.hasPrefix("zh-hans") { return "下肢力量" }
+        if seedLanguage.hasPrefix("zh-hant") { return "下肢力量" }
+        if seedLanguage.hasPrefix("es") { return "Tren inferior" }
+        if seedLanguage.hasPrefix("fr") { return "Bas du corps" }
+        if seedLanguage.hasPrefix("nl") { return "Onderlichaam" }
+        if seedLanguage.hasPrefix("pt") { return "Inferior" }
+        return "Lower Strength"
     }
 
     private static var seedFullBodyTitle: String {
-        seedIsGerman ? "Ganzkörper" : "Full Body"
+        if seedLanguage.hasPrefix("de") { return "Ganzkörper" }
+        if seedLanguage.hasPrefix("zh-hans") { return "全身训练" }
+        if seedLanguage.hasPrefix("zh-hant") { return "全身訓練" }
+        if seedLanguage.hasPrefix("es") { return "Cuerpo completo" }
+        if seedLanguage.hasPrefix("fr") { return "Corps entier" }
+        if seedLanguage.hasPrefix("nl") { return "Volledig lichaam" }
+        if seedLanguage.hasPrefix("pt") { return "Corpo inteiro" }
+        return "Full Body"
     }
 
     @MainActor

@@ -7,8 +7,8 @@ extension HomeView {
             HStack(spacing: 10) {
                 ProgressView()
                 Text(suggestedCardioCalculating
-                     ? "Building your cardio workout…"
-                     : "Building your strength workout…")
+                     ? LocalizedStringKey("Building your cardio workout…")
+                     : LocalizedStringKey("Building your strength workout…"))
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(2)
                 Spacer(minLength: 4)

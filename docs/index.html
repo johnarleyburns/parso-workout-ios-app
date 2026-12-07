@@ -10,6 +10,8 @@
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="alternate" hreflang="en" href="https://johnarleyburns.github.io/parso-workout-ios-app/">
 <link rel="alternate" hreflang="de" href="https://johnarleyburns.github.io/parso-workout-ios-app/de/">
+<link rel="alternate" hreflang="zh-Hans" href="https://johnarleyburns.github.io/parso-workout-ios-app/zh-hans/">
+<link rel="canonical" href="https://johnarleyburns.github.io/parso-workout-ios-app/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Cladiron — Private Strength Coach">
 <meta property="og:description" content="A private, science-based strength coach. Cited coaching, fast logging, and no account, ads, or telemetry.">
@@ -61,8 +63,17 @@
   .nav nav a:hover { color: var(--ink); }
   .pill { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: rgba(251, 253, 251, 0.75); border-radius: 999px; padding: 7px 12px; color: var(--muted); font-size: 12px; font-weight: 650; white-space: nowrap; }
   .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(31, 157, 85, 0.12); }
-  .lang-link { color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 750; letter-spacing: 0.08em; padding: 8px 2px; }
-  .lang-link:hover { color: var(--ink); }
+  .lang-select { appearance: none; border: 1px solid var(--line); border-radius: 999px; background: rgba(251, 253, 251, 0.78) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='m1 1 4 4 4-4' fill='none' stroke='%235c6a60' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center; color: var(--muted); cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; padding: 7px 26px 7px 11px; }
+  .lang-select:hover { color: var(--ink); }
+  .compare-table-wrap { overflow-x: auto; margin-top: 28px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); }
+  .compare-table { width: 100%; min-width: 760px; border-collapse: collapse; }
+  .compare-table th, .compare-table td { padding: 14px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  .compare-table thead th { background: var(--surface-2); color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: 0.1em; text-transform: uppercase; }
+  .compare-table tbody th { color: var(--ink); font-weight: 650; font-size: 0.92rem; }
+  .compare-table td { color: var(--muted); font-size: 0.9rem; }
+  .compare-table td.yes { color: var(--accent); font-weight: 750; }
+  .compare-table tr:last-child th, .compare-table tr:last-child td { border-bottom: 0; }
+  .compare-note { margin: 14px 0 0; color: var(--muted); font-size: 0.8rem; }
   .tablet-stage { display: flex; justify-content: center; margin-top: 34px; }
   .tablet { width: min(760px, 100%); padding: 14px; border-radius: 36px; background: linear-gradient(148deg, #3a453d 0%, #0b0f0c 52%, #202a23 100%); box-shadow: var(--shadow); }
   .tablet img { display: block; width: 100%; height: auto; border-radius: 25px; background: #000; }
@@ -228,11 +239,16 @@
     <a class="brand" href="#top" aria-label="Cladiron home"><img src="assets/icon-32.png" alt="" width="30" height="30"><span>Cladiron</span></a>
     <nav aria-label="Primary">
       <a href="#features">Features</a>
+      <a href="#compare">Compare</a>
       <a href="#screens">Screenshots</a>
       <a href="#privacy">Privacy</a>
       <a href="https://github.com/johnarleyburns/parso-workout-ios-app">Source</a>
     </nav>
-    <a class="lang-link" href="de/" hreflang="de" lang="de">DE</a>
+    <select class="lang-select" aria-label="Language">
+      <option value="./" selected>English</option>
+      <option value="de/">Deutsch</option>
+      <option value="zh-hans/">简体中文</option>
+    </select>
     <a class="pill" href="https://apps.apple.com/app/id6776911562" rel="noopener">Coming soon</a>
   </div>
 </header>
@@ -326,6 +342,28 @@
     </div>
   </section>
 
+  <section class="section wrap" id="compare">
+    <div class="section-head">
+      <p class="kicker">Why Cladiron</p>
+      <h2>Free, open, and built to explain itself.</h2>
+      <p class="section-sub">Most trackers are closed, account-based services with paid tiers. Apple Fitness+ is a subscription class library, not a strength log. Cladiron is a complete, free, open-source tracker that keeps your training on your device and cites its coaching.</p>
+    </div>
+    <div class="compare-table-wrap">
+      <table class="compare-table">
+        <thead><tr><th scope="col">Feature</th><th scope="col">Cladiron</th><th scope="col">Strong</th><th scope="col">Hevy</th><th scope="col">Apple Fitness+</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Full tracker free</th><td class="yes">Yes</td><td>Free tier + PRO</td><td>Free tier + Pro</td><td>Subscription</td></tr>
+          <tr><th scope="row">Account required</th><td class="yes">No</td><td>Yes</td><td>Yes</td><td>Apple ID + subscription</td></tr>
+          <tr><th scope="row">Open source</th><td class="yes">Yes</td><td>No</td><td>No</td><td>No</td></tr>
+          <tr><th scope="row">Data on your device, no developer server</th><td class="yes">Yes</td><td>Cloud sync</td><td>Cloud sync</td><td>Cloud service</td></tr>
+          <tr><th scope="row">Cited coaching</th><td class="yes">Every recommendation</td><td>No citations</td><td>No citations</td><td>Classes, not a lifting log</td></tr>
+          <tr><th scope="row">Free equipment-aware suggestions</th><td class="yes">Yes</td><td>Manual routines</td><td>Trainer is Pro</td><td>No</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="compare-note">Based on each product's public feature set as of December 2026. Strong and Hevy are trademarks of their owners; Apple Fitness+ is an Apple service. Cladiron is not affiliated with them. Check their current terms before subscribing.</p>
+  </section>
+
   <section class="section wrap" id="screens">
     <div class="shot-head">
       <div class="section-head"><p class="kicker">Screenshots</p><h2>Take a look around.</h2></div>
@@ -407,12 +445,15 @@
 <footer class="footer">
   <div class="wrap footer-inner">
     <div class="footer-brand"><img src="assets/icon-180.png" alt="" width="42" height="42"><div><strong>Cladiron</strong><span>Private strength coach.</span></div></div>
-    <nav aria-label="Footer"><a href="#features">Features</a><a href="#screens">Screenshots</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/johnarleyburns/parso-workout-ios-app">Source</a><a href="https://github.com/johnarleyburns/parso-workout-ios-app/issues">Support</a><a href="de/" hreflang="de" lang="de">Deutsch</a><a href="mailto:info@parso.guru">Contact</a></nav>
+    <nav aria-label="Footer"><a href="#features">Features</a><a href="#screens">Screenshots</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/johnarleyburns/parso-workout-ios-app">Source</a><a href="https://github.com/johnarleyburns/parso-workout-ios-app/issues">Support</a><a href="./" hreflang="en">English</a><a href="de/" hreflang="de" lang="de">Deutsch</a><a href="zh-hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a><a href="mailto:info@parso.guru">Contact</a></nav>
   </div>
   <div class="wrap footer-bottom"><span>© 2026 Parso Consulting. Cladiron is open source under GPLv3 with an App Store exception.</span><span>General training guidance, not medical advice.</span></div>
 </footer>
 <script>
 (() => {
+  document.querySelectorAll('.lang-select').forEach((select) => {
+    select.addEventListener('change', () => { if (select.value) location.href = select.value; });
+  });
   const root = document.documentElement;
   const buttons = [...document.querySelectorAll('[data-shot-theme]')];
   const setTheme = (theme) => {

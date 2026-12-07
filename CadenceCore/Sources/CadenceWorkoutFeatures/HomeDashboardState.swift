@@ -148,7 +148,13 @@ public struct HomeDashboardState: Sendable, Equatable {
                     String(localized: "Below moderate", bundle: FeatureLocalization.bundle)
                     #endif
                 }(), "\(Self.format(belowModerateMinutes)) min",
-                             "0 min credited"))
+                             {
+                                 #if os(Linux)
+                                 "0 min credited"
+                                 #else
+                                 String(localized: "\(Self.format(0)) min credited", bundle: FeatureLocalization.bundle)
+                                 #endif
+                             }()))
             }
             if moderateMinutes > 0 {
                 rows.append(({

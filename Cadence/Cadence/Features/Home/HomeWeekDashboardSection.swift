@@ -114,10 +114,10 @@ struct HomeWeekDashboardSection: View {
     private var volumeDetail: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                legendItem(String(localized: "Below"), color: .blue)
-                legendItem(String(localized: "Building"), color: .yellow)
-                legendItem(String(localized: "Productive"), color: .green)
-                legendItem(String(localized: "Above"), color: .red)
+                legendItem("Below", color: .blue)
+                legendItem("Building", color: .yellow)
+                legendItem("Productive", color: .green)
+                legendItem("Above", color: .red)
             }
             .font(.caption2)
             .foregroundStyle(.secondary)
@@ -177,7 +177,7 @@ struct HomeWeekDashboardSection: View {
         .accessibilityIdentifier("home.week.muscleGroupVolume.expanded")
     }
 
-    private func legendItem(_ title: String, color: Color) -> some View {
+    private func legendItem(_ title: LocalizedStringKey, color: Color) -> some View {
         HStack(spacing: 3) {
             Circle().fill(color).frame(width: 7, height: 7)
             Text(title)

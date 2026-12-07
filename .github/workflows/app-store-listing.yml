@@ -77,7 +77,10 @@ jobs:
         run: |
           set -Eeuo pipefail
           root="docs/app-store/screenshots"
-          if [ "$LOCALE" = "de-DE" ]; then root="$root/de"; fi
+          case "$LOCALE" in
+            de-DE) root="$root/de" ;;
+            zh-Hans) root="$root/zh-hans" ;;
+          esac
           out="$RUNNER_TEMP/cladiron-screenshots"
           mkdir -p "$out"
           for device in iphone ipad watch; do

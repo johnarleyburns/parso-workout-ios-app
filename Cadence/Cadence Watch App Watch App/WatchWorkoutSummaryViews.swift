@@ -226,7 +226,7 @@ struct WatchPlannedWorkoutDetailView: View {
         List {
             Text("Planned").font(.caption2.weight(.bold)).foregroundStyle(WatchTone.accent)
             ForEach(Array(row.exerciseNames.enumerated()), id: \.offset) { _, name in
-                Text(name).font(.footnote)
+                Text(name.localizedExerciseName).font(.footnote)
             }
         }
         .navigationTitle(row.title)

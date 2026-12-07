@@ -27,7 +27,7 @@ struct TemplatesView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(t.name).font(.headline)
-                        Text(t.orderedExercises.map(\.exerciseName).joined(separator: ", "))
+                        Text(t.orderedExercises.map { $0.exerciseName.localizedExerciseName }.joined(separator: ", "))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     Button {

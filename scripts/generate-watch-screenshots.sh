@@ -123,14 +123,10 @@ wait_booted() {
 
 boot_device() {
   local id="$1"
-  # `simctl boot` can block for several minutes on a first watch boot. Start
-  # it in the background, stop waiting on the CLI after 90 s, then poll state.
-  xcrun simctl boot "$id" 2>/dev/null &
-  local pid=$!
-  ( sleep 90; kill -9 "$pid" 2>/dev/null ) &
-  local watchdog=$!
-  wait "$pid" || true
-  kill "$watchdog" 2>/dev/null || true
+  # `simctl boot` can block for several minutes on a first watch boot. Let it
+  # finish (killing it aborts the boot) and then wait for boot status.
+  xcrun simctl boot "$id" 2>/dev/null || true
+  xcrun simctl bootstatus "$id" -b >/dev/null 2>&1 || true
 }
 
 echo "Using Apple Watch simulator $watch_udid (paired phone: ${phone_udid:-none})"

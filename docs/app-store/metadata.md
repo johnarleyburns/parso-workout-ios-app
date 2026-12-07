@@ -302,7 +302,9 @@ Marketing sites:
 - Source: https://github.com/johnarleyburns/parso-workout-ios-app
 
 The published screenshot matrix is 5 dark + 5 light iPhone screens, 5 dark +
-5 light iPad screens, and 3 dark Apple Watch screens for each locale. The
-website and App Store set are generated from the same current build by
+5 light iPad screens, and one dark Apple Watch cardio screen for each locale
+(watchOS has no light appearance; the Watch simulator capture job is currently
+unreliable, so the existing cardio capture is retained). The website and App
+Store set are generated from the same current build by
 `scripts/generate-ipad-screenshots.sh`, `scripts/generate-watch-screenshots.sh`,
 and `scripts/publish-screenshots.py`.

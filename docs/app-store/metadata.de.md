@@ -27,7 +27,7 @@ inklusive, optionale Unterstützung ohne Freischaltung.
 
 - iPhone: 5 dunkle + 5 helle Screens
 - iPad: 5 dunkle + 5 helle Screens
-- Apple Watch: 3 dunkle Screens (watchOS hat keine helle Darstellung)
+- Apple Watch: 1 dunkler Cardio-Screen (watchOS hat keine helle Darstellung; der Watch-Simulator-Job ist derzeit unzuverlässig)
 
 Die Bilder liegen unter `docs/app-store/screenshots/de/` und werden aus dem
 aktuellen Build erzeugt, nicht in einem Designwerkzeug zusammengesetzt.

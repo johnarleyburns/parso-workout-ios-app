@@ -17,50 +17,48 @@ struct TemplatesView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            List {
-                if templates.isEmpty {
-                    ContentUnavailableView("No templates",
-                                           systemImage: "square.stack.3d.up",
-                                           description: Text("Create a reusable day like “Push Day”."))
+        List {
+            if templates.isEmpty {
+                ContentUnavailableView("No templates",
+                                       systemImage: "square.stack.3d.up",
+                                       description: Text("Create a reusable day like “Push Day”."))
+            }
+            ForEach(templates) { t in
+                VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(t.name).font(.headline)
+                        Text(t.orderedExercises.map(\.exerciseName).joined(separator: ", "))
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    Button {
+                        onStart(EditablePlan.from(template: t))
+                    } label: {
+                        Label("Start Workout", systemImage: "play.fill")
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                    .accessibilityIdentifier("templateRow.start.\(t.name)")
                 }
-                ForEach(templates) { t in
-                    VStack(alignment: .leading, spacing: 8) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(t.name).font(.headline)
-                            Text(t.orderedExercises.map(\.exerciseName).joined(separator: ", "))
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
-                        Button {
-                            onStart(EditablePlan.from(template: t))
-                        } label: {
-                            Label("Start Workout", systemImage: "play.fill")
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.small)
-                        .accessibilityIdentifier("templateRow.start.\(t.name)")
-                    }
-                    .accessibilityIdentifier("templateRow.\(t.name)")
-                    .swipeActions {
-                        Button(role: .destructive) {
-                            try? WorkoutRepository.deleteTemplate(t, in: context)
-                        } label: { Label("Delete", systemImage: "trash") }
-                    }
+                .accessibilityIdentifier("templateRow.\(t.name)")
+                .swipeActions {
+                    Button(role: .destructive) {
+                        try? WorkoutRepository.deleteTemplate(t, in: context)
+                    } label: { Label("Delete", systemImage: "trash") }
                 }
             }
-            .navigationTitle("Saved Workouts")
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("New") { editorPresented = true }
-                        .accessibilityIdentifier("templates.new")
-                }
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { dismiss() }
-                }
-            }
-            .sheet(isPresented: $editorPresented) { TemplateEditorView() }
         }
+        .navigationTitle("Saved Workouts")
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("New") { editorPresented = true }
+                    .accessibilityIdentifier("templates.new")
+            }
+            ToolbarItem(placement: .cancellationAction) {
+                Button("Done") { dismiss() }
+            }
+        }
+        .sheet(isPresented: $editorPresented) { TemplateEditorView() }
     }
 }
 

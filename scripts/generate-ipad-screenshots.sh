@@ -143,10 +143,10 @@ capture_appearance() {
   # First launch seeds; later launches reuse the same store.
   capture "$appearance" home 14
   capture "$appearance" progress 14 -CadenceScreenshotProgress -CadenceScreenshotNoCoachSays
-  capture "$appearance" programs 6 -CadenceScreenshotPrograms
-  capture "$appearance" settings 6 -CadenceScreenshotSettings
-  capture "$appearance" equipment 6 -CadenceScreenshotEquipment
-  capture "$appearance" find 6 -CadenceScreenshotFind
+  capture "$appearance" programs 14 -CadenceScreenshotPrograms
+  capture "$appearance" settings 10 -CadenceScreenshotSettings
+  capture "$appearance" equipment 10 -CadenceScreenshotEquipment
+  capture "$appearance" find 10 -CadenceScreenshotFind
   # The live-session capture starts/persists an active workout; keep it last so
   # later relaunches don't recover it over Progress/Coach/Settings.
   capture "$appearance" workout 9 -CadenceScreenshotWorkout -CadenceScreenshotNoCoachMark

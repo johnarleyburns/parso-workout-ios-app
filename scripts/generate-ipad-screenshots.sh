@@ -51,7 +51,14 @@ esac
 case "$language" in
   en) locale="en_US" ;;
   de) locale="de_DE" ;;
-  *) echo "--language must be en or de" >&2; exit 2 ;;
+  zh-Hans) locale="zh_CN" ;;
+  zh-Hant) locale="zh_TW" ;;
+  es) locale="es_ES" ;;
+  fr) locale="fr_FR" ;;
+  nl) locale="nl_NL" ;;
+  pt-BR) locale="pt_BR" ;;
+  en-GB) locale="en_GB" ;;
+  *) echo "unsupported --language: $language" >&2; exit 2 ;;
 esac
 
 test -n "$output_dir"

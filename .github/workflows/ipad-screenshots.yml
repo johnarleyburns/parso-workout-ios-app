@@ -11,7 +11,7 @@ on:
       language:
         description: App language for the captures
         type: choice
-        options: [en, de]
+        options: [en, de, zh-Hans]
         default: en
 
 permissions:

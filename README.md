@@ -2,7 +2,9 @@
 
 An open-source, privacy-first, science-based **strength app** for iPhone and Apple Watch. The complete app—including logging, history, Progress, Tests, Coach, planning, and export—is free forever. An optional one-time $9.99 Supporter contribution unlocks nothing and only adds a Supporter badge. Log strength workouts with per-set tracking and partner rotation from your wrist, get cited coaching recommendations grounded in published research, track PRs, and review your training history. Cardio recording and HIIT intervals are supported on both phone and watch. **Companion Apple Watch app included** — run a full "watch-only fitness" session without your phone: strength (with partners, lbs, warm-up/cool-down), HIIT/Boxing with customizable rounds, and cardio (Run/Walk/Cycle indoor & outdoor, Swim with lap counter, Rowing, Other). Live HR streams from the wrist; every completed workout saves to HealthKit for rings credit and auto-ingests back to the phone. Your data stays on-device, with a full JSON export/import so you can back it up or move it to a fresh install at any time. Cardio activities can also be exchanged as standard FIT files, including heart-rate and GPS route samples; FIT is not a replacement for the lossless JSON backup.
 
-**Websites:** [English](https://johnarleyburns.github.io/parso-workout-ios-app/) · [Deutsch](https://johnarleyburns.github.io/parso-workout-ios-app/de/) · [Source](https://github.com/johnarleyburns/parso-workout-ios-app)
+**Websites:** [English](https://johnarleyburns.github.io/parso-workout-ios-app/) · [Deutsch](https://johnarleyburns.github.io/parso-workout-ios-app/de/) · [简体中文](https://johnarleyburns.github.io/parso-workout-ios-app/zh-hans/) · [App Store](https://apps.apple.com/app/id6776911562) · [Source](https://github.com/johnarleyburns/parso-workout-ios-app)
+
+The in-app **About** page links to the localized website, App Store listing, source code, and support.
 
 **Every single coaching output cites published, user-navigable science.** Cladiron never makes a recommendation, insight, warning, or deferred decision without a tappable "The science >" link to the study behind it.
 

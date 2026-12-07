@@ -6,9 +6,27 @@ import SwiftUI
 /// online privacy policy.
 /// "Cladiron" is the public product name; the internal target is still "Cadence".
 struct AboutView: View {
-    private let privacyURL = URL(string: "https://johnarleyburns.github.io/parso-workout-ios-app/privacy.html")!
+    /// The marketing site follows the app language for the locales that have
+    /// a translated site; other languages fall back to the English page.
+    private static var siteSlug: String {
+        let code = (Bundle.main.preferredLocalizations.first ?? "en").lowercased()
+        if code.hasPrefix("de") { return "de" }
+        if code.hasPrefix("zh-hans") { return "zh-hans" }
+        if code.hasPrefix("zh-hant") { return "zh-hant" }
+        return ""
+    }
+
+    private var cladironSiteURL: URL {
+        let base = "https://johnarleyburns.github.io/parso-workout-ios-app/"
+        return URL(string: Self.siteSlug.isEmpty ? base : base + Self.siteSlug + "/")!
+    }
+
+    private var privacyURL: URL { cladironSiteURL.appendingPathComponent("privacy.html") }
     private let siteURL = URL(string: "https://www.parso.guru")!
-    private let sourceURL = URL(string: "https://github.com/johnarleyburns/parso-workout-ios-app/blob/main/LICENSE")!
+    private let appStoreURL = URL(string: "https://apps.apple.com/app/id6776911562")!
+    private let sourceURL = URL(string: "https://github.com/johnarleyburns/parso-workout-ios-app")!
+    private let issuesURL = URL(string: "https://github.com/johnarleyburns/parso-workout-ios-app/issues")!
+    private let licenseURL = URL(string: "https://github.com/johnarleyburns/parso-workout-ios-app/blob/main/LICENSE")!
     private let exerciseDBURL = URL(string: "https://github.com/yuhonas/free-exercise-db")!
     private let exerciseAnnotationURL = URL(string: "https://github.com/johnarleyburns/free-exercise-db-plusplus")!
     private let enginePackageURL = URL(string: "https://github.com/johnarleyburns/free-exercise-db-plusplus")!
@@ -19,6 +37,9 @@ struct AboutView: View {
             VStack(alignment: .leading, spacing: 0) {
                 appHeader
                     .padding(.horizontal, 20).padding(.top, 24).padding(.bottom, 28)
+                Divider()
+                onlineLinks
+                    .padding(.horizontal, 20).padding(.vertical, 24)
                 Divider()
                 principles
                     .padding(.horizontal, 20).padding(.vertical, 24)
@@ -77,6 +98,23 @@ struct AboutView: View {
                     .font(.subheadline).foregroundStyle(.secondary)
             }
         }
+    }
+
+    // MARK: Online links
+
+    private var onlineLinks: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Cladiron online").font(.title3.bold())
+            Link("Website", destination: cladironSiteURL)
+                .accessibilityIdentifier("about.websiteLink")
+            Link("App Store", destination: appStoreURL)
+                .accessibilityIdentifier("about.appStoreLink")
+            Link("Source code", destination: sourceURL)
+                .accessibilityIdentifier("about.sourceLink")
+            Link("Help & support", destination: issuesURL)
+                .accessibilityIdentifier("about.supportLink")
+        }
+        .font(.body)
     }
 
     // MARK: Principles
@@ -169,7 +207,7 @@ struct AboutView: View {
             Text("The application source is public so anyone can inspect, modify, and redistribute it under those terms. Cladiron's name, icon, logo, screenshots, and other brand assets remain protected; see TRADEMARKS.md. Cladiron is built on the open free-exercise-db-plusplus project, whose database, annotations, and related tooling remain available under their own license.")
                 .font(.body).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            Link("View the GPLv3 license and App Store Exception", destination: sourceURL)
+            Link("View the GPLv3 license and App Store Exception", destination: licenseURL)
                 .font(.body).accessibilityIdentifier("about.licenseLink")
             Link("View the open free-exercise-db-plusplus project", destination: exerciseAnnotationURL)
                 .font(.body).accessibilityIdentifier("about.dbppLink")

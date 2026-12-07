@@ -33,6 +33,7 @@ WATCH_NAMES = {
     "cardio": "03-cardio",
 }
 WEB_SIZE = (900, 1947)
+WEB_IPAD_SIZE = (1200, 1600)
 
 
 def webp(source: Path, destination: Path, size=None):
@@ -69,8 +70,11 @@ def artifact_dir(input_root: Path, family: str, language: str) -> Path:
 
 
 def publish_phone_like(input_root: Path, family: str, prefix: str,
-                       app_store_name: str, language: str, web_assets: bool):
+                       app_store_name: str, language: str, web_assets: bool,
+                       web_subdir: str | None = None,
+                       web_size: tuple[int, int] = WEB_SIZE):
     family_root = artifact_dir(input_root, family, language)
+    web_family = asset_root(language) / web_subdir if web_subdir else asset_root(language)
     for appearance in ("light", "dark"):
         source_dir = family_root / appearance
         if not source_dir.is_dir():
@@ -82,8 +86,8 @@ def publish_phone_like(input_root: Path, family: str, prefix: str,
                 print(f"skip missing {source}")
                 continue
             if web_assets:
-                webp(source, asset_root(language) / appearance / f"{published}.webp",
-                     WEB_SIZE)
+                webp(source, web_family / appearance / f"{published}.webp",
+                     web_size)
             copy(source, asset_root(language, app_store=True) / app_store_name
                  / appearance / f"{published}.png")
 
@@ -115,7 +119,8 @@ def main():
     publish_phone_like(args.input, "iphone", "iphone", "iphone",
                        args.language, web_assets=True)
     publish_phone_like(args.input, "ipad", "ipad", "ipad",
-                       args.language, web_assets=False)
+                       args.language, web_assets=True,
+                       web_subdir="ipad", web_size=WEB_IPAD_SIZE)
     publish_watch(args.input, args.language)
 
 

@@ -15621,13 +15621,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "容量"
+            "value" : "训练量"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "總量"
+            "value" : "訓練量"
           }
         }
       },

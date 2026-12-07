@@ -8,9 +8,9 @@ identifiers.
 ## Capture matrix
 
 The **App Screenshots** GitHub workflow runs
-`scripts/generate-ipad-screenshots.sh --device iphone|ipad`. The iPhone job
-also runs `scripts/generate-watch-screenshots.sh` against the watch app embedded
-in that build. It uploads:
+`scripts/generate-ipad-screenshots.sh --device iphone|ipad --language en|de`.
+The iPhone job also runs `scripts/generate-watch-screenshots.sh --language en|de`
+against the watch app embedded in that build. It uploads:
 
 - `cadence-iphone-screenshots` — light and dark: Home, Progress, Strength
   logging, Programs, Restrict Equipment, Settings/Support, Find.
@@ -32,9 +32,12 @@ gh run download <run-id> -D /tmp/cadence-screenshots
 python3 scripts/publish-screenshots.py --input /tmp/cadence-screenshots
 ```
 
-That writes:
+Add `--language de` to write the German set to `docs/assets/de/...` and
+`docs/app-store/screenshots/de/...`. The English set stays at the existing root
+paths. That writes:
 
-- `docs/assets/{light,dark}/` at 900×1947 WebP for the website.
+- `docs/assets/{light,dark}/` at 900×1947 WebP for the website, plus
+  `docs/assets/ipad/{light,dark}/` at 1200×1600.
 - `docs/assets/watch/{light,dark}/` for the Watch strip.
 - `docs/app-store/screenshots/{iphone,ipad,watch}/{light,dark}/` at native
   simulator resolution for App Store Connect.

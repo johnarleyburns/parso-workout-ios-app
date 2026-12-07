@@ -7,7 +7,8 @@
 #
 # Usage:
 #   scripts/app_store_listing.rb inspect
-#   scripts/app_store_listing.rb apply --screenshots DIR [--locale en-US]
+#   scripts/app_store_listing.rb apply --screenshots DIR [--locale en-US] [--version 1.1]
+#   scripts/app_store_listing.rb rename-version --version 1.0 --to-version 1.1
 #
 # Apply replaces the iPhone, iPad and Watch screenshot sets with the current
 # dark-first/light set and patches the localized version metadata.
@@ -432,6 +433,22 @@ def apply_listing(
   end
 end
 
+def rename_version(api, from, to)
+  app = app_record(api)
+  version = versions(api, app).find { |item| item.dig("attributes", "versionString") == from }
+  abort "No App Store version #{from} found for #{BUNDLE_ID}" unless version
+  state = version.dig("attributes", "appStoreState")
+  abort "Version #{from} is #{state}, not PREPARE_FOR_SUBMISSION" unless state == "PREPARE_FOR_SUBMISSION"
+  api.patch("/appStoreVersions/#{version.fetch('id')}", {
+    data: {
+      type: "appStoreVersions",
+      id: version.fetch("id"),
+      attributes: { versionString: to }
+    }
+  })
+  puts "Renamed App Store version #{from} to #{to}"
+end
+
 def remove_listing(api, locale, confirmation)
   abort "Type UPDATE in confirm to remove a localization" unless confirmation == "UPDATE"
   app = app_record(api)
@@ -461,6 +478,7 @@ end
 options = {
   locale: "en-US",
   version: nil,
+  to_version: nil,
   screenshots: nil,
   create_version: nil,
   metadata: nil,
@@ -472,6 +490,7 @@ OptionParser.new do |parser|
   parser.on("--screenshots DIR") { |value| options[:screenshots] = value }
   parser.on("--locale LOCALE") { |value| options[:locale] = value }
   parser.on("--version VERSION") { |value| options[:version] = value }
+  parser.on("--to-version VERSION") { |value| options[:to_version] = value }
   parser.on("--create-version VERSION") { |value| options[:create_version] = value }
   parser.on("--metadata FILE") { |value| options[:metadata] = value }
   parser.on("--localized") { options[:localized] = true }
@@ -497,8 +516,11 @@ when "apply"
     options[:localized],
     options[:metadata_only]
   )
+when "rename-version"
+  abort "--version and --to-version are required" unless options[:version] && options[:to_version]
+  rename_version(api, options[:version], options[:to_version])
 when "remove"
   remove_listing(api, options[:locale], options[:confirm])
 else
-  abort "Usage: #{$PROGRAM_NAME} inspect|apply|remove ..."
+  abort "Usage: #{$PROGRAM_NAME} inspect|apply|rename-version|remove ..."
 end

@@ -7,7 +7,7 @@ on:
         description: Inspect or apply the Cladiron App Store listing
         required: true
         type: choice
-        options: [inspect, apply]
+        options: [inspect, apply, rename-version]
         default: inspect
       locale:
         description: App Store locale to update
@@ -15,6 +15,12 @@ on:
         default: en-US
       metadata:
         description: Metadata JSON path (for example marketing/en-US.json)
+        required: false
+      version:
+        description: Target version (for apply) or current version (for rename-version)
+        required: false
+      to_version:
+        description: New version string (for rename-version)
         required: false
       confirm:
         description: Type UPDATE to apply
@@ -52,6 +58,18 @@ jobs:
         if: inputs.action == 'inspect'
         run: ruby scripts/app_store_listing.rb inspect
 
+      - name: Rename version
+        if: inputs.action == 'rename-version'
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          FROM_VERSION: ${{ inputs.version }}
+          TO_VERSION: ${{ inputs.to_version }}
+        run: |
+          set -Eeuo pipefail
+          test "$CONFIRM" = "UPDATE" || { echo "Type UPDATE in confirm to rename" >&2; exit 2; }
+          test -n "$FROM_VERSION" && test -n "$TO_VERSION"
+          ruby scripts/app_store_listing.rb rename-version --version "$FROM_VERSION" --to-version "$TO_VERSION"
+
       - name: Flatten screenshots
         if: inputs.action == 'apply'
         env:
@@ -80,11 +98,13 @@ jobs:
           CONFIRM: ${{ inputs.confirm }}
           LOCALE: ${{ inputs.locale }}
           METADATA: ${{ inputs.metadata }}
+          VERSION: ${{ inputs.version }}
           CREATE_VERSION: ${{ inputs.create_version }}
         run: |
           set -Eeuo pipefail
           test "$CONFIRM" = "UPDATE" || { echo "Type UPDATE in confirm to apply" >&2; exit 2; }
           args=(apply --screenshots "$RUNNER_TEMP/cladiron-screenshots" --locale "$LOCALE")
+          if [ -n "$VERSION" ]; then args+=(--version "$VERSION"); fi
           if [ -n "$METADATA" ]; then args+=(--metadata "$METADATA"); fi
           if [ -n "$CREATE_VERSION" ]; then args+=(--create-version "$CREATE_VERSION"); fi
           ruby scripts/app_store_listing.rb "${args[@]}"

@@ -1,6 +1,59 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Start a strength workout or a cardio session today. Quick Lift begins an empty workout; Quick Cardio starts logging right away." : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Start a strength workout or a cardio session today. Quick Lift begins an empty workout; Quick Cardio starts logging right away."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beginne heute mit einem Krafttraining oder einer Cardio-Einheit. Schnelles Training beginnt ein leeres Training; Schnelles Cardio startet sofort mit dem Loggen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Empieza hoy un entrenamiento de fuerza o una sesión de cardio. Levantamiento rápido inicia un entrenamiento vacío; Cardio rápido empieza a registrar de inmediato."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Commence aujourd’hui un entraînement de force ou une séance de cardio. Séance rapide commence un entraînement vide ; Cardio rapide démarre immédiatement la séance."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Begin vandaag met een krachttraining of cardiosessie. Snelle training begint een lege training; Snelle cardio start meteen met loggen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comece hoje um treino de força ou uma sessão de cardio. Treino rápido inicia um treino vazio; Cardio rápido começa a registrar imediatamente."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天开始力量训练或有氧运动。快速力量训练会开始一次空训练；快速有氧运动会立即开始记录训练。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天開始力量訓練或有氧運動。快速力量訓練會開始一次空訓練；快速有氧運動會立即開始記錄訓練。"
+          }
+        }
+      },
+      "comment" : "UI text shown in: Home Coach says placeholder"
+    },
     "%@ is above the 12-set maximum for this week. Consider reducing volume or allowing more recovery before adding more work." : {
       "comment" : "UI text shown in: Home weekly volume warning",
       "localizations" : {
@@ -1285,43 +1338,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wähle aus, was verfügbar ist, wenn Cladiron Workouts vorschlägt, Übungen hinzufügt und Find durchsucht."
+            "value" : "Wähle aus, was verfügbar ist, wenn Cladiron Workouts vorschlägt, Übungen hinzufügt und Finden durchsucht."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Elige qué tienes disponible cuando Cladiron sugiere entrenamientos, añade ejercicios y busca en Find."
+            "value" : "Elige lo que está disponible cuando Cladiron sugiere entrenamientos, añade ejercicios y busca en Encontrar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Choisissez ce qui est disponible lorsque Cladiron suggère des séances, ajoute des exercices et effectue des recherches dans Find."
+            "value" : "Choisis ce qui est disponible lorsque Cladiron suggère des séances, ajoute des exercices et effectue des recherches dans Trouver."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kies wat beschikbaar is wanneer Cladiron trainingen voorstelt, oefeningen toevoegt en zoekt in Find."
+            "value" : "Kies wat beschikbaar is wanneer Cladiron trainingen voorstelt, oefeningen toevoegt en zoekt in Vind."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Escolha o que está disponível quando o Cladiron sugere treinos, adiciona exercícios e pesquisa no Find."
+            "value" : "Escolha o que está disponível quando o Cladiron sugere treinos, adiciona exercícios e pesquisa no Encontrar."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "选择 Cladiron 推荐训练、添加动作和搜索 Find 时可用的器械。"
+            "value" : "选择在 Cladiron 推荐训练、添加动作和在“寻找”中搜索时可用的器械。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "選擇 Cladiron 推薦訓練、新增動作和搜尋 Find 時可用的器材。"
+            "value" : "選擇在 Cladiron 推薦訓練、新增動作和在「尋找」中搜尋時可用的器材。"
           }
         }
       }
@@ -1338,43 +1391,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aktivierte Ausrüstung steht zur Verfügung, wenn Cladiron Workouts vorschlägt, dieses Workout neu erstellt, Übungen hinzufügt und Find durchsucht. Deaktiviere alles, was dir nicht zur Verfügung steht – zum Beispiel ein Hotel-Fitnessraum mit Kurzhanteln und einer Bank."
+            "value" : "Aktivierte Ausrüstung steht zur Verfügung, wenn Cladiron Workouts vorschlägt, dieses Workout neu erstellt, Übungen hinzufügt und Finden durchsucht. Deaktiviere alles, was dir nicht zur Verfügung steht – zum Beispiel ein Hotel-Fitnessraum mit Kurzhanteln und einer Bank."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "El equipamiento marcado estará disponible cuando Cladiron sugiera entrenamientos, regenere este entrenamiento, añada ejercicios y busque en Find. Desmarca lo que no tengas, por ejemplo un gimnasio de hotel con mancuernas y un banco."
+            "value" : "El equipamiento marcado estará disponible cuando Cladiron sugiera entrenamientos, regenere este entrenamiento, añada ejercicios y busque en Encontrar. Desmarca lo que no tengas, por ejemplo un gimnasio de hotel con mancuernas y un banco."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "L’équipement coché est disponible lorsque Cladiron suggère des séances, régénère cette séance, ajoute des exercices et effectue des recherches dans Find. Décochez ce dont vous ne disposez pas — par exemple une salle d’hôtel avec haltères et banc."
+            "value" : "L’équipement coché est disponible lorsque Cladiron suggère des séances, régénère cette séance, ajoute des exercices et effectue des recherches dans Trouver. Décochez ce dont vous ne disposez pas — par exemple une salle d’hôtel avec haltères et banc."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aangevinkte apparatuur is beschikbaar wanneer Cladiron trainingen voorstelt, deze training opnieuw genereert, oefeningen toevoegt en zoekt in Find. Vink uit wat je niet hebt — bijvoorbeeld een hotelgym met dumbbells en een bank."
+            "value" : "Aangevinkte apparatuur is beschikbaar wanneer Cladiron trainingen voorstelt, deze training opnieuw genereert, oefeningen toevoegt en zoekt in Vind. Vink uit wat je niet hebt — bijvoorbeeld een hotelgym met dumbbells en een bank."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O equipamento marcado fica disponível quando o Cladiron sugere treinos, regenera este treino, adiciona exercícios e pesquisa no Find. Desmarque o que você não tiver — por exemplo, uma academia de hotel com halteres e um banco."
+            "value" : "O equipamento marcado fica disponível quando o Cladiron sugere treinos, regenera este treino, adiciona exercícios e pesquisa no Encontrar. Desmarque o que você não tiver — por exemplo, uma academia de hotel com halteres e um banco."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "勾选的器械会在 Cladiron 推荐训练、重新生成此训练、添加动作和搜索 Find 时可用。取消勾选你没有的器械，例如只有哑铃和平凳的酒店健身房。"
+            "value" : "勾选的器械会在 Cladiron 推荐训练、重新生成此训练、添加动作和在“寻找”中搜索时可用。取消勾选你没有的器械，例如只有哑铃和平凳的酒店健身房。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "勾選的器材會在 Cladiron 推薦訓練、重新產生此訓練、新增動作和搜尋 Find 時可用。取消勾選你沒有的器材，例如只有啞鈴和平凳的飯店健身房。"
+            "value" : "勾選的器材會在 Cladiron 推薦訓練、重新產生此訓練、新增動作和在「尋找」中搜尋時可用。取消勾選你沒有的器材，例如只有啞鈴和平凳的飯店健身房。"
           }
         }
       }
@@ -116767,58 +116820,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "開始訓練"
-          }
-        }
-      }
-    },
-    "Start a strength workout or a cardio session today. Quick Lift begins an empty workout; Quick Cardio starts recording right away." : {
-      "localizations" : {
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Start a strength workout or a cardio session today. Quick Lift begins an empty workout; Quick Cardio starts recording right away."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Beginnen Sie noch heute mit einem Krafttraining oder einer Cardio-Sitzung. Quick Lift beginnt ein leeres Training; Quick Cardio beginnt sofort mit der Aufnahme."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Comience hoy un entrenamiento de fuerza o una sesión de cardio. Quick Lift comienza un entrenamiento vacío; Quick Cardio comienza a grabar de inmediato."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Commencez dès aujourd’hui un entraînement de force ou une séance de cardio. Quick Lift commence un entraînement vide ; Quick Cardio commence immédiatement à enregistrer."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Begin vandaag nog met een krachttraining of een cardiosessie. Quick Lift begint een lege training; Quick Cardio begint meteen met opnemen."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Comece hoje mesmo um treino de força ou uma sessão de cardio. Quick Lift inicia um treino vazio; Quick Cardio começa a gravar imediatamente."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "今天开始力量训练或有氧运动。 Quick Lift 开始空训练； Quick Cardio 立即开始录音。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "今天開始力量訓練或有氧運動。 Quick Lift 開始空訓練； Quick Cardio 立即開始錄音。"
           }
         }
       }

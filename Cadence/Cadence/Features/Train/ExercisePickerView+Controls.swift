@@ -354,7 +354,7 @@ extension ExercisePickerView {
                 Section("Category") {
                     Picker("Category", selection: $selectedCreationCategory) {
                         ForEach(ExerciseCategory.allCases.filter { $0 != .cardio && $0 != .plyometrics }) { cat in
-                            Text(cat.displayName).tag(cat)
+                            Text(cat.localizedDisplayName).tag(cat)
                         }
                     }
                     .pickerStyle(.menu)

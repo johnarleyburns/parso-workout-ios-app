@@ -5,6 +5,7 @@
   "overhead press": {"en":"Overhead Press","en-GB":"Overhead Press","de":"Schulterdrücken","es":"Press militar","fr":"Développé militaire","nl":"Overhead press","pt-BR":"Desenvolvimento","zh-Hans":"肩上推举","zh-Hant":"肩上推舉"},
   "barbell row": {"en":"Barbell Row","en-GB":"Barbell Row","de":"Langhantelrudern","es":"Remo con barra","fr":"Rowing barre","nl":"Barbell row","pt-BR":"Remada com barra","zh-Hans":"杠铃划船","zh-Hant":"槓鈴划船"},
   "barbell squat": {"en":"Barbell Squat","en-GB":"Barbell Squat","de":"Kniebeuge","es":"Sentadilla con barra","fr":"Squat barre","nl":"Barbell squat","pt-BR":"Agachamento com barra","zh-Hans":"杠铃深蹲","zh-Hant":"槓鈴深蹲"},
+  "walking lunge": {"en":"Walking Lunge","en-GB":"Walking Lunge","de":"Gehender Ausfallschritt","es":"Zancada caminando","fr":"Fente marchée","nl":"Wandelende lunge","pt-BR":"Avanço caminhando","zh-Hans":"行走弓步","zh-Hant":"行走弓步"},
   "pull up": {"en":"Pull-Up","en-GB":"Pull-Up","de":"Klimmzug","es":"Dominada","fr":"Traction","nl":"Optrekken","pt-BR":"Barra fixa","zh-Hans":"引体向上","zh-Hant":"引體向上"},
   "push up": {"en":"Push-Up","en-GB":"Push-Up","de":"Liegestütz","es":"Flexión","fr":"Pompe","nl":"Push-up","pt-BR":"Flexão","zh-Hans":"俯卧撑","zh-Hant":"伏地挺身"},
   "dumbbell curl": {"en":"Dumbbell Curl","en-GB":"Dumbbell Curl","de":"Kurzhantelcurl","es":"Curl con mancuernas","fr":"Curl haltères","nl":"Dumbbell curl","pt-BR":"Rosca com halteres","zh-Hans":"哑铃弯举","zh-Hant":"啞鈴彎舉"},

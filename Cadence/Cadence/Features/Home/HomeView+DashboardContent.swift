@@ -39,7 +39,7 @@ extension HomeView {
         CoachSaysView(context: weeklyCoachSaysContext,
                       cachePolicy: .daily,
                       isReady: coachSaysHistoryLoaded,
-                      placeholderText: String(localized: "Start a strength workout or a cardio session today. Quick Lift begins an empty workout; Quick Cardio starts recording right away."))
+                      placeholderText: String(localized: "Start a strength workout or a cardio session today. Quick Lift begins an empty workout; Quick Cardio starts logging right away."))
     }
 
     var thisWeekPanel: some View {

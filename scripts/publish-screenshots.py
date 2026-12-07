@@ -2,11 +2,13 @@
 """Publish downloaded App Screenshots artifacts into docs + App Store assets.
 
 Usage:
-    python3 scripts/publish-screenshots.py --input /path/to/downloaded/artifacts
+    python3 scripts/publish-screenshots.py --input /path/to/downloaded/artifacts --language en|de
 
 The input directory is the root produced by `gh run download`, containing
-`cadence-iphone-screenshots`, `cadence-ipad-screenshots`, and
-`cadence-watch-screenshots` folders with light/dark subdirectories.
+`cadence-iphone-<language>-screenshots`, `cadence-ipad-<language>-screenshots`,
+and `cadence-watch-<language>-screenshots` folders with light/dark
+subdirectories. Older English artifacts without the language suffix are also
+accepted.
 """
 import argparse
 import shutil
@@ -49,11 +51,28 @@ def copy(source: Path, destination: Path):
     print(f"copy {destination.relative_to(ROOT)}")
 
 
-def publish_phone_like(input_root: Path, artifact: str, prefix: str,
-                       app_store_name: str, web_assets: bool):
-    family = input_root / artifact
+def asset_root(language: str, app_store: bool = False) -> Path:
+    if language == "en":
+        return ROOT / "docs" / ("app-store" / "screenshots" if app_store else "assets")
+    base = ROOT / "docs" / ("app-store" / "screenshots" / language
+                             if app_store else "assets" / language)
+    return base
+
+
+def artifact_dir(input_root: Path, family: str, language: str) -> Path:
+    for name in (f"cadence-{family}-{language}-screenshots",
+                 f"cadence-{family}-screenshots"):
+        candidate = input_root / name
+        if candidate.is_dir():
+            return candidate
+    return input_root / f"cadence-{family}-{language}-screenshots"
+
+
+def publish_phone_like(input_root: Path, family: str, prefix: str,
+                       app_store_name: str, language: str, web_assets: bool):
+    family_root = artifact_dir(input_root, family, language)
     for appearance in ("light", "dark"):
-        source_dir = family / appearance
+        source_dir = family_root / appearance
         if not source_dir.is_dir():
             print(f"skip missing {source_dir}")
             continue
@@ -63,14 +82,14 @@ def publish_phone_like(input_root: Path, artifact: str, prefix: str,
                 print(f"skip missing {source}")
                 continue
             if web_assets:
-                webp(source, ROOT / "docs" / "assets" / appearance / f"{published}.webp",
+                webp(source, asset_root(language) / appearance / f"{published}.webp",
                      WEB_SIZE)
-            copy(source, ROOT / "docs" / "app-store" / "screenshots" / app_store_name
+            copy(source, asset_root(language, app_store=True) / app_store_name
                  / appearance / f"{published}.png")
 
 
-def publish_watch(input_root: Path):
-    family = input_root / "cadence-watch-screenshots"
+def publish_watch(input_root: Path, language: str):
+    family = artifact_dir(input_root, "watch", language)
     for appearance in ("light", "dark"):
         source_dir = family / appearance
         if not source_dir.is_dir():
@@ -81,22 +100,23 @@ def publish_watch(input_root: Path):
             if not source.is_file():
                 print(f"skip missing {source}")
                 continue
-            webp(source, ROOT / "docs" / "assets" / "watch" / appearance
+            webp(source, asset_root(language) / "watch" / appearance
                  / f"watch-{published.split('-', 1)[1]}.webp")
-            copy(source, ROOT / "docs" / "app-store" / "screenshots" / "watch"
+            copy(source, asset_root(language, app_store=True) / "watch"
                  / appearance / f"{published}.png")
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True, type=Path)
+    parser.add_argument("--language", choices=["en", "de"], default="en")
     args = parser.parse_args()
 
-    publish_phone_like(args.input, "cadence-iphone-screenshots", "iphone",
-                       "iphone", web_assets=True)
-    publish_phone_like(args.input, "cadence-ipad-screenshots", "ipad",
-                       "ipad", web_assets=False)
-    publish_watch(args.input)
+    publish_phone_like(args.input, "iphone", "iphone", "iphone",
+                       args.language, web_assets=True)
+    publish_phone_like(args.input, "ipad", "ipad", "ipad",
+                       args.language, web_assets=False)
+    publish_watch(args.input, args.language)
 
 
 if __name__ == "__main__":

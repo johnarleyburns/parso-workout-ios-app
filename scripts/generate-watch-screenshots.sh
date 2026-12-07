@@ -4,7 +4,7 @@
 # build. Captures light and dark appearance.
 #
 # Usage:
-#   scripts/generate-watch-screenshots.sh --output DIR [--app WATCH_APP]
+#   scripts/generate-watch-screenshots.sh --output DIR [--app WATCH_APP] [--language en|de]
 #
 # --app reuses the watch app already built by the iPhone scheme; omit it to
 # build the watch scheme directly.
@@ -16,17 +16,26 @@ cd "$ROOT"
 
 output_dir=""
 app=""
+language="en"
 scheme="${CADENCE_WATCH_SCREENSHOT_SCHEME:-Cadence Watch App Watch App}"
+LAUNCH_LANGUAGE_ARGS=()
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --output) output_dir="$2"; shift 2 ;;
     --app) app="$2"; shift 2 ;;
+    --language) language="$2"; shift 2 ;;
     -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
 test -n "$output_dir"
+
+case "$language" in
+  en) locale="en_US" ;;
+  de) locale="de_DE" ;;
+  *) echo "--language must be en or de" >&2; exit 2 ;;
+esac
 rm -rf "$output_dir"
 mkdir -p "$output_dir/light" "$output_dir/dark"
 
@@ -130,6 +139,12 @@ if ! wait_booted "$watch_udid" 600; then
   exit 1
 fi
 
+xcrun simctl spawn "$watch_udid" defaults write .GlobalPreferences AppleLanguages \
+  -array "$language" >/dev/null 2>&1 || true
+xcrun simctl spawn "$watch_udid" defaults write .GlobalPreferences AppleLocale \
+  "$locale" >/dev/null 2>&1 || true
+LAUNCH_LANGUAGE_ARGS=(-AppleLanguages "($language)" -AppleLocale "$locale")
+
 if [ -z "$app" ]; then
   derived_data="${CADENCE_WATCH_SCREENSHOT_DERIVED_DATA:-$ROOT/.build/watch-screenshots}"
   echo "Building $scheme for the Watch simulator"
@@ -159,7 +174,8 @@ install_app() {
 capture() {
   local appearance="$1" name="$2" delay="$3"; shift 3
   xcrun simctl terminate "$watch_udid" "$bundle_id" >/dev/null 2>&1 || true
-  xcrun simctl launch "$watch_udid" "$bundle_id" -CadenceWatchScreenshotSeed "$@" >/dev/null
+  xcrun simctl launch "$watch_udid" "$bundle_id" -CadenceWatchScreenshotSeed \
+    "${LAUNCH_LANGUAGE_ARGS[@]}" "$@" >/dev/null
   sleep "$delay"
   xcrun simctl io "$watch_udid" screenshot "$output_dir/$appearance/watch-$name.png" >/dev/null
   echo "Captured $output_dir/$appearance/watch-$name.png"
@@ -184,6 +200,7 @@ capture_appearance dark
 xcrun simctl terminate "$watch_udid" "$bundle_id" >/dev/null 2>&1 || true
 {
   echo "Cadence Watch screenshots"
+  echo "Language: $language"
   echo "Generated: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   for file in "$output_dir"/light/*.png "$output_dir"/dark/*.png; do
     [ -e "$file" ] || continue

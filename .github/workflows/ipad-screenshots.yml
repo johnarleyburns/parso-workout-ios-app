@@ -8,13 +8,18 @@ on:
         type: choice
         options: [all, iphone, ipad, watch]
         default: all
+      language:
+        description: App language for the captures
+        type: choice
+        options: [en, de]
+        default: en
 
 permissions:
   contents: read
 
 jobs:
   screenshots:
-    name: Generate ${{ matrix.device }} screenshots
+    name: Generate ${{ matrix.device }} (${{ inputs.language }}) screenshots
     runs-on: xcode-27
     timeout-minutes: 60
     strategy:
@@ -33,37 +38,39 @@ jobs:
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
 
-      - name: Generate ${{ matrix.device }} screenshots
+      - name: Generate ${{ matrix.device }} (${{ inputs.language }}) screenshots
         run: |
           bash scripts/generate-ipad-screenshots.sh \
             --device "${{ matrix.device }}" \
-            --output "$RUNNER_TEMP/screenshots-${{ matrix.device }}"
+            --language "${{ inputs.language }}" \
+            --output "$RUNNER_TEMP/screenshots-${{ matrix.device }}-${{ inputs.language }}"
 
       - name: Upload ${{ matrix.device }} screenshots
         uses: actions/upload-artifact@v4
         with:
-          name: cadence-${{ matrix.device }}-screenshots
-          path: ${{ runner.temp }}/screenshots-${{ matrix.device }}
+          name: cadence-${{ matrix.device }}-${{ inputs.language }}-screenshots
+          path: ${{ runner.temp }}/screenshots-${{ matrix.device }}-${{ inputs.language }}
           if-no-files-found: error
 
-      - name: Generate Apple Watch screenshots from the iPhone build
+      - name: Generate Apple Watch (${{ inputs.language }}) screenshots from the iPhone build
         if: matrix.device == 'iphone'
         run: |
           bash scripts/generate-watch-screenshots.sh \
-            --output "$RUNNER_TEMP/screenshots-watch" \
+            --language "${{ inputs.language }}" \
+            --output "$RUNNER_TEMP/screenshots-watch-${{ inputs.language }}" \
             --app "$GITHUB_WORKSPACE/.build/iphone-screenshots/Build/Products/Debug-watchsimulator/Cadence Watch App Watch App.app"
 
       - name: Upload Apple Watch screenshots
         if: matrix.device == 'iphone'
         uses: actions/upload-artifact@v4
         with:
-          name: cadence-watch-screenshots
-          path: ${{ runner.temp }}/screenshots-watch
+          name: cadence-watch-${{ inputs.language }}-screenshots
+          path: ${{ runner.temp }}/screenshots-watch-${{ inputs.language }}
           if-no-files-found: error
 
 
   watch-screenshots:
-    name: Generate Apple Watch screenshots
+    name: Generate Apple Watch (${{ inputs.language }}) screenshots
     if: github.event.inputs.target == 'all' || github.event.inputs.target == 'watch'
     runs-on: xcode-27
     timeout-minutes: 60
@@ -79,14 +86,15 @@ jobs:
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
 
-      - name: Generate Apple Watch screenshots
+      - name: Generate Apple Watch (${{ inputs.language }}) screenshots
         run: |
           bash scripts/generate-watch-screenshots.sh \
-            --output "$RUNNER_TEMP/screenshots-watch"
+            --language "${{ inputs.language }}" \
+            --output "$RUNNER_TEMP/screenshots-watch-${{ inputs.language }}"
 
       - name: Upload Apple Watch screenshots
         uses: actions/upload-artifact@v4
         with:
-          name: cadence-watch-screenshots
-          path: ${{ runner.temp }}/screenshots-watch
+          name: cadence-watch-standalone-${{ inputs.language }}-screenshots
+          path: ${{ runner.temp }}/screenshots-watch-${{ inputs.language }}
           if-no-files-found: error

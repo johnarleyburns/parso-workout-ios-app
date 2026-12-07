@@ -40,6 +40,25 @@ enum ScreenshotSupport {
     /// A live-looking strength session for the App Store "Strength logging"
     /// screenshot. It is separate from the historical seed so the capture can
     /// show completed + proposed sets without mutating the seeded history.
+    /// The screenshot runner launches the app with the target AppleLanguages.
+    /// Keep seeded session titles in that language instead of leaking English
+    /// workout names into a German App Store shot.
+    private static var seedIsGerman: Bool {
+        Locale.preferredLanguages.first?.hasPrefix("de") == true
+    }
+
+    private static var seedStrengthTitle: String {
+        seedIsGerman ? "Oberkörper" : "Upper Strength"
+    }
+
+    private static var seedLowerTitle: String {
+        seedIsGerman ? "Unterkörper" : "Lower Strength"
+    }
+
+    private static var seedFullBodyTitle: String {
+        seedIsGerman ? "Ganzkörper" : "Full Body"
+    }
+
     @MainActor
     static func makeScreenshotWorkout(in context: ModelContext) -> WorkoutSession? {
         #if DEBUG
@@ -55,7 +74,7 @@ enum ScreenshotSupport {
         guard let bench = exercise("Bench Press"),
               let press = exercise("Overhead Press"),
               let row = exercise("Barbell Row") else { return nil }
-        let session = WorkoutSession(title: "Upper Strength", date: Date(),
+        let session = WorkoutSession(title: seedStrengthTitle, date: Date(),
                                      originDevice: "screenshot-live")
         session.plannedExerciseNames = [bench.name, press.name, row.name]
         context.insert(session)
@@ -89,17 +108,17 @@ enum ScreenshotSupport {
 
         let now = Date()
         let plans: [(String, TimeInterval, [(String, Double, [Int])])] = [
-            ("Upper Strength", -3 * 3600, [
+            (seedStrengthTitle, -3 * 3600, [
                 ("Bench Press", 80, [8, 8, 7]),
                 ("Overhead Press", 50, [8, 8, 7]),
                 ("Barbell Row", 60, [10, 10, 9]),
             ]),
-            ("Lower Strength", -2 * 3600, [
+            (seedLowerTitle, -2 * 3600, [
                 ("Squat", 110, [6, 6, 6]),
                 ("Deadlift", 140, [5, 5]),
                 ("Walking Lunge", 20, [12, 12]),
             ]),
-            ("Full Body", -1 * 3600, [
+            (seedFullBodyTitle, -1 * 3600, [
                 ("Bench Press", 82.5, [6, 6, 5]),
                 ("Squat", 112.5, [5, 5, 5]),
                 ("Barbell Row", 62.5, [8, 8, 8]),

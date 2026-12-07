@@ -46,101 +46,74 @@ esac
 rm -rf "$output_dir"
 mkdir -p "$output_dir/light" "$output_dir/dark"
 
-devices="$(mktemp)"
-trap 'rm -f "$devices"' EXIT
-xcrun simctl list devices available > "$devices"
+destinations="$(mktemp)"
+destinations_err="$(mktemp)"
+trap 'rm -f "$destinations" "$destinations_err"' EXIT
 
-pick_device() {
-  local pattern="$1" fallback="$2" udid
-  udid="$(grep -E "$pattern" "$devices" | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/' || true)"
-  if [ -z "$udid" ] && [ -n "$fallback" ]; then
-    udid="$(grep -E "$fallback" "$devices" | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/' || true)"
+# Select a watch simulator from the destinations this Xcode and project can
+# actually build for. `simctl list` can show stale devices from runtimes that
+# Xcode has no destination for, which then fail the build later.
+echo "Inspecting watch simulator destinations for $scheme"
+xcodebuild -project Cadence/Cadence.xcodeproj \
+  -scheme "$scheme" \
+  -showdestinations > "$destinations" 2> "$destinations_err" || {
+    cat "$destinations_err" >&2
+    exit 1
+  }
+
+pick_destination() {
+  local name="$1" matches id
+  matches="$(grep "platform:watchOS Simulator" "$destinations" \
+    | grep "name:$name" \
+    | grep 'arch:arm64' || true)"
+  if [ -z "$matches" ]; then
+    matches="$(grep "platform:watchOS Simulator" "$destinations" | grep "name:$name" || true)"
   fi
-  printf '%s' "$udid"
+  id="$(printf '%s\n' "$matches" \
+    | sort -t: -k5,5V \
+    | tail -1 \
+    | sed -E 's/.*id:([0-9A-F-]+).*/\1/' || true)"
+  printf '%s' "$id"
 }
 
-pairing="$(python3 - <<'PY'
-import re
-import subprocess
-
-text = subprocess.check_output(["xcrun", "simctl", "list", "pairs"],
-                               text=True, errors="replace")
-udid = re.compile(r"[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}")
-watch = None
-pairs = []
-for line in text.splitlines():
-    stripped = line.strip()
-    if stripped.startswith("Watch:"):
-        match = udid.search(line)
-        watch = (match.group(0), line) if match else None
-    elif stripped.startswith("Phone:") and watch:
-        match = udid.search(line)
-        if match:
-            pairs.append((watch[0], match.group(0), watch[1]))
-        watch = None
-
-def preference(pair):
-    name = pair[2]
-    return (0 if "Series" in name else 1,
-            0 if "46mm" in name else 1,
-            0 if "Ultra" in name else 1,
-            0 if "49mm" in name else 1)
-
-pairs.sort(key=preference)
-if pairs:
-    print(pairs[0][0], pairs[0][1])
-PY
-)" || true
-
-watch_udid="$(printf '%s\n' "$pairing" | awk '{print $1}')"
-phone_udid="$(printf '%s\n' "$pairing" | awk '{print $2}')"
+watch_udid=""
+while IFS= read -r name; do
+  [ -z "$name" ] && continue
+  watch_udid="$(pick_destination "$name")"
+  [ -n "$watch_udid" ] && break
+done <<< $'Apple Watch Series 12 (46mm)\nApple Watch Series 11 (46mm)\nApple Watch Series 10 (46mm)'
 if [ -z "$watch_udid" ]; then
-  watch_udid="$(pick_device "Apple Watch Series.*46mm" "Apple Watch Ultra.*49mm")"
+  watch_udid="$(pick_destination "Apple Watch")"
 fi
 if [ -z "$watch_udid" ]; then
-  watch_udid="$(pick_device "Apple Watch" "")"
-fi
-if [ -z "$phone_udid" ]; then
-  phone_udid="$(pick_device "iPhone 18 Pro Max.*Shutdown" "iPhone")"
-fi
-if [ -z "$watch_udid" ]; then
-  echo "No Apple Watch simulator found" >&2
-  cat "$devices" >&2
+  echo "No Apple Watch simulator available. Available destinations:" >&2
+  cat "$destinations" >&2
   exit 1
 fi
-
-wait_booted() {
-  local id="$1" seconds="${2:-240}"
-  local i
-  for i in $(seq 1 "$seconds"); do
-    if xcrun simctl list devices | grep -q "($id) (Booted)"; then
-      return 0
-    fi
-    sleep 1
-  done
-  return 1
-}
 
 boot_device() {
   local id="$1"
-  # `simctl boot` can block for several minutes on a first watch boot. Let it
-  # finish (killing it aborts the boot) and then wait for boot status.
+  # `simctl bootstatus -b` can wait forever when CoreSimulator wedges on a
+  # hosted runner. Run it in the background, cap the wait, and let the build,
+  # install, and launch below decide whether the device is usable.
   xcrun simctl boot "$id" 2>/dev/null || true
-  xcrun simctl bootstatus "$id" -b >/dev/null 2>&1 || true
+  xcrun simctl bootstatus "$id" -b >/dev/null 2>&1 &
+  local pid=$!
+  local waited=0
+  while kill -0 "$pid" 2>/dev/null; do
+    if [ "$waited" -ge 180 ]; then
+      kill "$pid" 2>/dev/null || true
+      echo "Simulator $id did not finish booting within 180s; continuing." >&2
+      return 0
+    fi
+    sleep 2
+    waited=$((waited + 2))
+  done
+  wait "$pid" || true
 }
 
-echo "Using Apple Watch simulator $watch_udid (paired phone: ${phone_udid:-none})"
-open -a Simulator 2>/dev/null || true
-if [ -n "$phone_udid" ]; then
-  boot_device "$phone_udid"
-  wait_booted "$phone_udid" 600 || true
-fi
+echo "Using Apple Watch simulator $watch_udid"
 boot_device "$watch_udid"
-if ! wait_booted "$watch_udid" 600; then
-  echo "Apple Watch simulator did not reach Booted state" >&2
-  xcrun simctl list devices >&2
-  exit 1
-fi
 
 xcrun simctl spawn "$watch_udid" defaults write .GlobalPreferences AppleLanguages \
   -array "$language" >/dev/null 2>&1 || true

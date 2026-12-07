@@ -167,6 +167,21 @@ enum ScreenshotSupport {
             }
         }
 
+        // Saved Workouts is the current Programs screen. Seed a few reusable
+        // days so the App Store capture shows a populated routine list rather
+        // than the empty-state copy.
+        let templatePlans: [(String, [(name: String, sets: Int, reps: Int)])] = [
+            (seedFullBodyTitle, [("Bench Press", 3, 8), ("Squat", 3, 5), ("Barbell Row", 3, 8)]),
+            (seedStrengthTitle, [("Bench Press", 4, 8), ("Overhead Press", 3, 8), ("Barbell Row", 3, 10)]),
+            (seedLowerTitle, [("Squat", 5, 5), ("Deadlift", 3, 5), ("Walking Lunge", 3, 12)]),
+        ]
+        for (name, exercises) in templatePlans {
+            let existing = (try? context.fetch(FetchDescriptor<SessionTemplate>(
+                predicate: #Predicate { $0.name == name }))) ?? []
+            guard existing.isEmpty else { continue }
+            try WorkoutRepository.createTemplate(name: name, exercises: exercises, in: context)
+        }
+
         let cardio: [(CardioType, TimeInterval, Double, Double)] = [
             (.run, -5 * 3600, 5_200, 330),
             (.walk, -4 * 3600, 2_100, 150),

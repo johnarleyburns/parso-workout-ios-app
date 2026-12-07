@@ -12,7 +12,6 @@ struct AboutView: View {
         let code = (Bundle.main.preferredLocalizations.first ?? "en").lowercased()
         if code.hasPrefix("de") { return "de" }
         if code.hasPrefix("zh-hans") { return "zh-hans" }
-        if code.hasPrefix("zh-hant") { return "zh-hant" }
         return ""
     }
 

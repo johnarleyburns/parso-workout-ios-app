@@ -38,21 +38,19 @@ SCREENSHOT_FILES = {
   ],
   "APP_IPAD_PRO_3GEN_129" => %w[
     ipad-dark-01-home.png
-    ipad-dark-04-strength.png
+    ipad-dark-06-equipment.png
     ipad-dark-02-progress.png
     ipad-dark-05-programs.png
     ipad-dark-07-settings.png
     ipad-light-01-home.png
-    ipad-light-04-strength.png
+    ipad-light-06-equipment.png
     ipad-light-02-progress.png
     ipad-light-05-programs.png
     ipad-light-07-settings.png
   ],
   # watchOS has no light appearance; publish the three real watch screens.
   "APP_WATCH_SERIES_10" => %w[
-    watch-dark-01-home.png
-    watch-dark-02-strength.png
-    watch-dark-03-cardio.png
+    watch-dark-01-cardio.png
   ]
 }.freeze
 

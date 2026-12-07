@@ -149,7 +149,7 @@ capture_appearance() {
   capture "$appearance" find 6 -CadenceScreenshotFind
   # The live-session capture starts/persists an active workout; keep it last so
   # later relaunches don't recover it over Progress/Coach/Settings.
-  capture "$appearance" workout 7 -CadenceScreenshotWorkout
+  capture "$appearance" workout 9 -CadenceScreenshotWorkout -CadenceScreenshotNoCoachMark
 }
 
 # Reinstall once per appearance so launch-time seeding is deterministic.

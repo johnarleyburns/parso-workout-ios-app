@@ -53,10 +53,9 @@ def copy(source: Path, destination: Path):
 
 
 def asset_root(language: str, app_store: bool = False) -> Path:
-    if language == "en":
-        return ROOT / "docs" / ("app-store" / "screenshots" if app_store else "assets")
-    base = ROOT / "docs" / ("app-store" / "screenshots" / language
-                             if app_store else "assets" / language)
+    base = ROOT / "docs" / "app-store" / "screenshots" if app_store else ROOT / "docs" / "assets"
+    if language != "en":
+        base = base / language
     return base
 
 

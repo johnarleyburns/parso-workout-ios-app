@@ -18,6 +18,16 @@ enum ScreenshotSupport {
         #endif
     }
 
+    /// The first-set teaching card would cover the Recent rail in the live
+    /// workout marketing shot; it is a debug-only capture, never a real session.
+    static var hidesFirstSetCoachMark: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-CadenceScreenshotNoCoachMark")
+        #else
+        false
+        #endif
+    }
+
     @MainActor
     static func seedIfRequested(container: ModelContainer) {
         #if DEBUG
@@ -77,6 +87,7 @@ enum ScreenshotSupport {
         let session = WorkoutSession(title: seedStrengthTitle, date: Date(),
                                      originDevice: "screenshot-live")
         session.plannedExerciseNames = [bench.name, press.name, row.name]
+        session.plannedRepLadder = [8, 8, 8]
         context.insert(session)
         let prescriptions = [
             (bench, 80.0, [8, 8, 7]),

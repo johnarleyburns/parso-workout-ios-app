@@ -5120,7 +5120,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Verstrichen"
+            "value" : "Vergangen"
           }
         },
         "en-GB" : {
@@ -6657,7 +6657,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bahnen"
+            "value" : "Runden"
           }
         },
         "en-GB" : {
@@ -6669,19 +6669,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Largos"
+            "value" : "Vueltas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Longueurs"
+            "value" : "Tours"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Banen"
+            "value" : "Rondes"
           }
         },
         "pt-BR" : {
@@ -6693,13 +6693,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "趟数"
+            "value" : "圈数"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "趟數"
+            "value" : "圈數"
           }
         }
       },

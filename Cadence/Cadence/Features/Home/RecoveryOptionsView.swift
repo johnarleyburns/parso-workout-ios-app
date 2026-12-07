@@ -37,7 +37,7 @@ struct RecoveryOptionsView: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("Light resistance")
-                                Text("\(resistancePlan.exercises.map(\.name).joined(separator: ", ")) · 1 × 8 · no added weight · at least 5 reps left in reserve")
+                                Text("\(resistancePlan.exercises.map { $0.name.localizedExerciseName }.joined(separator: ", ")) · 1 × 8 · no added weight · at least 5 reps left in reserve")
                                     .font(.subheadline).foregroundStyle(.secondary)
                             }
                         }

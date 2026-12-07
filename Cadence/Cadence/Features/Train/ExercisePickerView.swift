@@ -204,7 +204,7 @@ struct ExercisePickerView: View {
         let percent = ExerciseSearch.primaryFocusPercent(primaryMuscles: ex.primaryMuscleGroups,
                                                          group: group)
         guard percent > 0 else { return nil }
-        return group.displayName + " primary focus " + String(percent) + "%"
+        return String(localized: "\(group.displayName) primary focus \(percent)%")
     }
 
     var exactMatchExists: Bool { outcome.exactMatch }

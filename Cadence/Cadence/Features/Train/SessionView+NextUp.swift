@@ -139,7 +139,7 @@ extension SessionView {
               let exercise = exerciseForID(target.ctx.exerciseID) else { return nil }
         let performerName = nextUpPerformerName(target.pending)
         let presentation = NextUpDockPresenter.make(
-            exerciseName: target.ctx.name,
+            exerciseName: target.ctx.name.localizedExerciseName,
             setNumber: target.ctx.workingSetNumber(for: target.pending),
             performerName: performerName,
             loadText: loadText(target.pending, exercise: exercise),
@@ -154,7 +154,7 @@ extension SessionView {
         guard let target = nextUpTarget,
               let exercise = exerciseForID(target.ctx.exerciseID) else { return nil }
         return NextUpDockPresenter.restDetail(
-            exerciseName: target.ctx.name,
+            exerciseName: target.ctx.name.localizedExerciseName,
             setNumber: target.ctx.workingSetNumber(for: target.pending),
             performerName: nextUpPerformerName(target.pending),
             loadText: loadText(target.pending, exercise: exercise),
@@ -324,7 +324,7 @@ extension SessionView {
                         get: { recentExerciseSelection ?? recentExerciseNames.first ?? "" },
                         set: { recentExerciseSelection = $0 })) {
                         ForEach(recentExerciseNames, id: \.self) { name in
-                            Text(name).tag(name)
+                            Text(name.localizedExerciseName).tag(name)
                         }
                     }
                     .pickerStyle(.menu)

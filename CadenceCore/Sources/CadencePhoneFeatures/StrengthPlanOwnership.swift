@@ -31,7 +31,7 @@ public enum StrengthDraftSectionPresenter {
     public static let sectionIdentifier = "weights.draftWorkout"
     public static let emptyIdentifier = "weights.draftWorkout.empty"
     public static let continueIdentifier = "weights.draftWorkout.continue"
-    public static let emptyMessage = "Add exercises from Find to begin a draft workout."
+    public static var emptyMessage: String { String(localized: "Add exercises from Find to begin a draft workout.", bundle: FeatureLocalization.bundle) }
 
     public static func state(for summary: PlanningDraftSummary?) -> State {
         guard let summary, summary.exerciseCount > 0 else { return .empty }

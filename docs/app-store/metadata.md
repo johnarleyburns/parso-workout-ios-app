@@ -293,11 +293,13 @@ workflow:
 
 - English (U.S.): `marketing/en-US.json`
 - German (Germany): `marketing/de-DE.json`
+- Simplified Chinese: `marketing/zh-Hans.json`
 
 Marketing sites:
 
 - English: https://johnarleyburns.github.io/parso-workout-ios-app/
 - German: https://johnarleyburns.github.io/parso-workout-ios-app/de/
+- Simplified Chinese: https://johnarleyburns.github.io/parso-workout-ios-app/zh-hans/
 - Screenshots: https://johnarleyburns.github.io/parso-workout-ios-app/#screens
 - Source: https://github.com/johnarleyburns/parso-workout-ios-app
 

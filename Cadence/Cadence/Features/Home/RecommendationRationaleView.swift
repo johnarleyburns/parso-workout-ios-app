@@ -15,7 +15,7 @@ struct RecommendationRationaleContent: View {
 
             ForEach(rationale.exercises, id: \.exerciseName) { exercise in
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Why this exercise: \(exercise.exerciseName)")
+                    Text("Why this exercise: \(exercise.exerciseName.localizedExerciseName)")
                         .font(.subheadline.weight(.semibold))
                     Text(exercise.whyExercise)
                     Text(exercise.whySetRep)

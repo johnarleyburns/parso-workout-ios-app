@@ -38,8 +38,8 @@ public final class PlanningDraftEditorModel {
 
     // MARK: Derived state
 
-    public static let statusText = "Draft · saved automatically"
-    public static let emptyMessage = "No exercises yet. Tap Find exercises to add some."
+    public static var statusText: String { String(localized: "Draft · saved automatically", bundle: FeatureLocalization.bundle) }
+    public static var emptyMessage: String { String(localized: "No exercises yet. Tap Find exercises to add some.", bundle: FeatureLocalization.bundle) }
 
     public var isEmpty: Bool { plan.exercises.isEmpty }
     public var canStart: Bool { !isEmpty && !isDiscarded }

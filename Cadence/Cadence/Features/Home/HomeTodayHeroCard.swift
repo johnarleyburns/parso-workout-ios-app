@@ -184,7 +184,7 @@ struct HomeTodayHeroCard: View {
     }
 
 
-    private func fact(_ value: String, _ label: String) -> some View {
+    private func fact(_ value: String, _ label: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value).font(.headline.monospacedDigit())
             Text(label).font(.caption).foregroundStyle(.secondary)

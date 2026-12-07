@@ -32,21 +32,23 @@ public enum NextUpDockPresenter {
         if performerName == "Me" {
             // The owner's turn in a partner workout: name it, but use natural
             // second-person copy instead of "Me is up".
-            title = "You're up"
+            title = String(localized: "You're up", bundle: FeatureLocalization.bundle)
         } else if let performerName {
-            title = "\(performerName) is up"
+            title = String(localized: "\(performerName) is up", bundle: FeatureLocalization.bundle)
         } else {
-            title = "\(exerciseName) · set \(setNumber)"
+            title = String(localized: "\(exerciseName) · set \(setNumber)", bundle: FeatureLocalization.bundle)
         }
-        let setText = "\(exerciseName) · set \(setNumber)"
+        let setText = String(localized: "\(exerciseName) · set \(setNumber)", bundle: FeatureLocalization.bundle)
         let values = "\(loadText) × \(reps)"
         let detail = isPartner ? "\(setText) · \(values)" : values
         let buttonTitle: String
         switch action {
         case .editFirst:
-            buttonTitle = "Enter set"
+            buttonTitle = String(localized: "Enter set", bundle: FeatureLocalization.bundle)
         case .logNow:
-            buttonTitle = isPartner ? "Log for \(performerName ?? "")" : "Log set"
+            buttonTitle = isPartner
+                ? String(localized: "Log for \(performerName ?? "")", bundle: FeatureLocalization.bundle)
+                : String(localized: "Log set", bundle: FeatureLocalization.bundle)
         }
         return Presentation(title: title, detail: detail,
                             buttonTitle: buttonTitle, isPartner: isPartner)
@@ -59,6 +61,7 @@ public enum NextUpDockPresenter {
                                   loadText: String,
                                   reps: Int) -> String {
         let who = performerName.map { "\($0) · " } ?? ""
-        return "Up next · \(who)set \(setNumber) · \(loadText) × \(reps) · \(exerciseName)"
+        return String(localized: "Up next · \(who)set \(setNumber) · \(loadText) × \(reps) · \(exerciseName)",
+                      bundle: FeatureLocalization.bundle)
     }
 }

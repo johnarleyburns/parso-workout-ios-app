@@ -268,7 +268,7 @@ struct WatchStrengthView: View {
             VStack(spacing: 4) {
                 Text("New record").font(.caption.weight(.bold)).foregroundStyle(WatchTone.gold)
                 Image(systemName: "trophy.fill").font(.largeTitle).foregroundStyle(WatchTone.gold)
-                Text(exercise).font(.headline).multilineTextAlignment(.center)
+                Text(exercise.localizedExerciseName).font(.headline).multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(RadialGradient(colors: [WatchTone.gold.opacity(0.4), .black], center: .center, startRadius: 0, endRadius: 140))

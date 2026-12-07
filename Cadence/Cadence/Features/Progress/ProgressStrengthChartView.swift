@@ -113,7 +113,7 @@ struct ProgressStrengthChartView: View {
                             .fill(seriesColor(for: series.exercise))
                             .frame(width: 8, height: 8)
                             .accessibilityHidden(true)
-                        Text(series.exercise)
+                        Text(displayName(for: series.exercise))
                             .font(.subheadline)
                             .lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -127,7 +127,7 @@ struct ProgressStrengthChartView: View {
                             .frame(minWidth: 82, alignment: .trailing)
                     }
                     .accessibilityElement(children: .combine)
-                    .accessibilityLabel("\(series.exercise): \(Format.weight(series.current, unit: unit, decimals: 0)), \(trendLabel(series.trend, delta: series.delta))")
+                    .accessibilityLabel("\(displayName(for: series.exercise)): \(Format.weight(series.current, unit: unit, decimals: 0)), \(trendLabel(series.trend, delta: series.delta))")
                 }
             }
             .padding(.top, 8)
@@ -136,7 +136,7 @@ struct ProgressStrengthChartView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "circle.dashed")
                         .foregroundStyle(CadenceTheme.attention)
-                    Text("\(name) · no sessions yet")
+                    Text("\(name.localizedExerciseName) · no sessions yet")
                         .foregroundStyle(.secondary)
                     Spacer()
                     Button("Add") { onAddLift(name) }
@@ -146,7 +146,7 @@ struct ProgressStrengthChartView: View {
                 }
                 .frame(minHeight: 44)
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel("\(name), no sessions yet, Add")
+                .accessibilityLabel("\(name.localizedExerciseName), no sessions yet, Add")
             }
         }
     }
@@ -232,16 +232,16 @@ struct ProgressStrengthChartView: View {
             }
         } label: {
             if selectedNames.contains(name) {
-                Label(name, systemImage: "checkmark")
+                Label(displayName(for: name), systemImage: "checkmark")
             } else {
-                Text(name)
+                Text(displayName(for: name))
             }
         }
         .accessibilityIdentifier("progress.strength.lift.\(name.lowercased().replacingOccurrences(of: " ", with: "-"))")
     }
 
     private var accessibilitySummary: String {
-        let names = selectedSeries.map(\.exercise)
+        let names = selectedSeries.map { displayName(for: $0.exercise) }
         return names.isEmpty ? String(localized: "No lifts selected.") : names.joined(separator: ", ")
     }
 
@@ -253,7 +253,12 @@ struct ProgressStrengthChartView: View {
         guard let nearest = points.min(by: {
             abs($0.1.weekStart.timeIntervalSince(selectedDate)) < abs($1.1.weekStart.timeIntervalSince(selectedDate))
         }) else { return nil }
-        return "\(nearest.0) · \(nearest.1.weekStart.formatted(date: .abbreviated, time: .omitted)) · \(Format.weight(nearest.1.e1rm, unit: unit, decimals: 0))"
+        return "\(displayName(for: nearest.0)) · \(nearest.1.weekStart.formatted(date: .abbreviated, time: .omitted)) · \(Format.weight(nearest.1.e1rm, unit: unit, decimals: 0))"
+    }
+
+    private func displayName(for exercise: String) -> String {
+        if exercise == StrengthProgress.totalSeriesName { return String(localized: "Total") }
+        return exercise.localizedExerciseName
     }
 
     private func seriesColor(for exercise: String) -> Color {
@@ -303,7 +308,10 @@ private struct ProgressChartAccessibility: AXChartDescriptorRepresentable {
                                                      Format.weight(value, unit: unit)
                                                  })
         let series = data.map { item in
-            AXDataSeriesDescriptor(name: item.exercise, isContinuous: true,
+            let name = item.exercise == StrengthProgress.totalSeriesName
+                ? String(localized: "Total")
+                : item.exercise.localizedExerciseName
+            return AXDataSeriesDescriptor(name: name, isContinuous: true,
                                    dataPoints: item.points.map { point in
                                        AXDataPoint(x: point.weekStart.formatted(date: .abbreviated,
                                                                                   time: .omitted),

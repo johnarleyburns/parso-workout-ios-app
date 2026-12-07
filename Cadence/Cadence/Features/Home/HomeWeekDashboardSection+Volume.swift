@@ -33,7 +33,7 @@ extension HomeWeekDashboardSection {
         .accessibilityElement(children: .combine)
         .accessibilityLabel(row.displayName)
         .accessibilityValue("\(formattedSets(row.sets)) sets")
-        .accessibilityHint(row.isTracked ? "" : "Not a tracked muscle group")
+        .accessibilityHint(row.isTracked ? Text("") : Text("Not a tracked muscle group"))
         .accessibilityIdentifier("home.week.muscleGroupVolume.row.\(row.group.rawValue)")
     }
 

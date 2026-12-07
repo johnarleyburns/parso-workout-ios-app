@@ -32,8 +32,8 @@ gh run download <run-id> -D /tmp/cadence-screenshots
 python3 scripts/publish-screenshots.py --input /tmp/cadence-screenshots
 ```
 
-Add `--language de` to write the German set to `docs/assets/de/...` and
-`docs/app-store/screenshots/de/...`. The English set stays at the existing root
+Add `--language de` or `--language zh-Hans` to write the localized set to
+`docs/assets/<slug>/...` and `docs/app-store/screenshots/<slug>/...`. The English set stays at the existing root
 paths. That writes:
 
 - `docs/assets/{light,dark}/` at 900×1947 WebP for the website, plus

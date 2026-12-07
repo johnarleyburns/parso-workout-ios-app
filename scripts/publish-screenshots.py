@@ -28,9 +28,8 @@ PHONE_NAMES = {
     "find": "08-find",
 }
 WATCH_NAMES = {
-    "home": "02-home",
-    "strength": "03-strength",
-    # The App Store listing expects the single Watch cardio shot as 01-cardio.
+    # The website and App Store use the single Watch cardio shot. Capture
+    # home/strength too, but do not publish incomplete pre-roll frames.
     "cardio": "01-cardio",
 }
 WEB_SIZE = (900, 1947)

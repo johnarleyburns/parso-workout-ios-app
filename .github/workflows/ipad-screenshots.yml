@@ -52,28 +52,6 @@ jobs:
           path: ${{ runner.temp }}/screenshots-${{ matrix.device }}-${{ inputs.language }}
           if-no-files-found: error
 
-      # The watchOS simulator on the macOS runner can fail to boot. Keep the
-      # already-uploaded iPhone/iPad artifacts usable and fall back to the
-      # existing Watch capture instead of failing the whole localized run.
-      - name: Generate Apple Watch (${{ inputs.language }}) screenshots from the iPhone build
-        if: matrix.device == 'iphone'
-        continue-on-error: true
-        timeout-minutes: 15
-        run: |
-          bash scripts/generate-watch-screenshots.sh \
-            --language "${{ inputs.language }}" \
-            --output "$RUNNER_TEMP/screenshots-watch-${{ inputs.language }}" \
-            --app "$GITHUB_WORKSPACE/.build/iphone-screenshots/Build/Products/Debug-watchsimulator/Cadence Watch App Watch App.app"
-
-      - name: Upload Apple Watch screenshots
-        if: matrix.device == 'iphone'
-        uses: actions/upload-artifact@v4
-        with:
-          name: cadence-watch-${{ inputs.language }}-screenshots
-          path: ${{ runner.temp }}/screenshots-watch-${{ inputs.language }}
-          if-no-files-found: ignore
-
-
   watch-screenshots:
     name: Generate Apple Watch (${{ inputs.language }}) screenshots
     if: github.event.inputs.target == 'all' || github.event.inputs.target == 'watch'
@@ -93,7 +71,7 @@ jobs:
 
       - name: Generate Apple Watch (${{ inputs.language }}) screenshots
         continue-on-error: true
-        timeout-minutes: 15
+        timeout-minutes: 30
         run: |
           bash scripts/generate-watch-screenshots.sh \
             --language "${{ inputs.language }}" \
@@ -102,6 +80,6 @@ jobs:
       - name: Upload Apple Watch screenshots
         uses: actions/upload-artifact@v4
         with:
-          name: cadence-watch-standalone-${{ inputs.language }}-screenshots
+          name: cadence-watch-${{ inputs.language }}-screenshots
           path: ${{ runner.temp }}/screenshots-watch-${{ inputs.language }}
           if-no-files-found: ignore

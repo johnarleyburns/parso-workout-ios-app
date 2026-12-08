@@ -24,17 +24,20 @@ enum WatchScreenshotSupport {
         #endif
     }
 
-    #if DEBUG
     /// Logs the first deterministic set so `WatchRestView` is the real screen
-    /// the user sees after a set, not a mock. No-op for other launches.
+    /// the user sees after a set, not a mock. No-op for other launches,
+    /// including every Release build.
     @MainActor
     static func prepareRestScreenshotIfNeeded(_ model: WatchStrengthFlowModel) {
+        #if DEBUG
         guard wantsRestScreenshot, case .keypad = model.stage else { return }
         model.currentWeight = 80
         model.currentReps = 8
         _ = model.logSet()
+        #endif
     }
 
+    #if DEBUG
     private static let marker = "watch.screenshot.seed.v1"
 
     @MainActor

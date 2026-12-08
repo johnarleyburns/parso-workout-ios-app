@@ -346,13 +346,13 @@ struct WatchStrengthView: View {
             }
         }
         // Resuming after relaunch is not a workout start; only a fresh start cues.
-        // Play after the workout session exists so its audio session cannot cut
-        // the bells off.
-        if resumingSession == nil {
+        // Play after the workout session exists. Screenshot launches skip audio
+        // so a hosted Watch simulator never waits on audio activation.
+        if resumingSession == nil, !WatchScreenshotSupport.isScreenshotLaunch {
             WatchTripleCue.play(soundsEnabled: watchSettings.workoutSounds,
                                 spokenCuesEnabled: watchSettings.spokenCues)
+            WatchWorkoutVoiceCoach.shared.speak(.workoutStarted(title: title), enabled: watchSettings.spokenCues)
         }
-        WatchWorkoutVoiceCoach.shared.speak(.workoutStarted(title: title), enabled: watchSettings.spokenCues)
     }
 }
 

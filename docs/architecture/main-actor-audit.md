@@ -21,6 +21,13 @@ republish UI state at high frequency.
   `.equatable()`; the menu also opts out of inherited animation. Unrelated
   timer/HR updates therefore no longer rebuild the menu's presentation
   transaction.
+- **Plan-editor rows no longer rescan history from `body`.** The editor keeps
+  one `lastTimeTexts` snapshot, rebuilt only when rows/history change. Applying
+  a new rep structure no longer triggers N history indexes (the audit's top
+  rep-scheme hitch).
+- **The Watch Exercises page is visibility-gated.** The strength pager keeps
+  the page alive, but while the Set Card is showing it no longer recomputes
+  every exercise's completed/planned sets on each logged set.
 - **Watch Home pages are lazy.** The page-style `TabView` still owns four peer
   pages, but This Week, Muscle Groups, and My Workouts render `Color.clear`
   until visible. Their expensive ring geometry, anatomy maps, 20-row volume
@@ -43,6 +50,19 @@ republish UI state at high frequency.
 | HealthKit, WatchConnectivity, AVFoundation, WidgetKit callbacks | Framework callbacks and sessions are main-actor/queue-bound; handlers only translate into small state changes or hand work to existing background queues. |
 | Presentation sequencing (`Task { @MainActor in ... }` after a sheet/dialog) | Deliberate short hops that let SwiftUI finish a presentation transaction; no file or database work runs inside them. |
 | Cue/audio/haptic controllers | `AVAudioSession`, timers, and `WKInterfaceDevice` haptics require main-actor coordination. |
+
+## Remaining larger opportunities
+
+The audit also identified work that is real but too invasive for this batch:
+`SuggestedExerciseRequestFactory.make` still builds its input synchronously on
+tap; `WatchWorkoutManager.init` loads several durable stores before first paint;
+the HR outbox rewrites its journal on the main actor per sample; the Watch
+mesocycle mirror is encoded/decoded on main during sync; draft-editor rep
+steppers encode/save the full plan; and PR-timeline share PNGs render from row
+bodies. Each has a concrete follow-up (background `ModelContext` + `detached`
+input assembly, async bootstrap, coalesced outbox writes, revision sidecar,
+debounced draft saves, and tap-time share rendering) and should be scheduled as
+its own performance batch.
 
 ## Manual follow-up
 

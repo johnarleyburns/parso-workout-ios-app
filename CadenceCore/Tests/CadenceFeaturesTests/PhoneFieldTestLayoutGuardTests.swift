@@ -142,9 +142,9 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(nextUp.contains("Button(action: onOpen)"))
         let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
         #expect(rendering.contains("onOpen: openNextUpEditor"))
-        let nextUp = try source("Cadence/Cadence/Features/Train/SessionView+NextUp.swift")
-        #expect(nextUp.contains("func openNextUpEditor()"))
-        #expect(nextUp.contains("openInlineEditor(for: exercise"))
+        let nextUpSource = try source("Cadence/Cadence/Features/Train/SessionView+NextUp.swift")
+        #expect(nextUpSource.contains("func openNextUpEditor()"))
+        #expect(nextUpSource.contains("openInlineEditor(for: exercise"))
     }
 
     @Test func connectHeartRateKeepsContinueClose() throws {

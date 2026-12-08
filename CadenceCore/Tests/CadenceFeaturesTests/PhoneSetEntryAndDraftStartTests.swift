@@ -80,7 +80,7 @@ struct PhoneSetEntryAndDraftStartTests {
         #expect(refresh.contains("WorkoutRepository.sessions(since: recentCutoff"))
         let model = try source("CadenceCore/Sources/CadenceWorkoutFeatures/SessionViewModel.swift")
         #expect(model.contains("localizedCaseInsensitiveCompare"))
-        let builder = try source("Cadence/Cadence/Features/Train/SessionView+NextUp.swift")
+        let builder = try source("Cadence/Cadence/Features/Train/SessionView+AddExercise.swift")
         #expect(builder.contains("recentExerciseNames"))
     }
 

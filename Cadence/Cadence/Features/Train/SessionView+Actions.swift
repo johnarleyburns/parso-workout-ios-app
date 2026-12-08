@@ -31,6 +31,7 @@ extension SessionView {
             } label: {
                 Image(systemName: "ellipsis")
             }
+            .transaction { $0.animation = nil }
             .accessibilityIdentifier("session.menu")
             .accessibilityLabel("Workout options")
         }

@@ -19,7 +19,7 @@ struct WatchSuggestedExerciseInfoView: View {
                 ProgressView("Loading details…")
             }
         }
-        .navigationTitle(exercise?.localizedExerciseName ?? name)
+        .navigationTitle(exercise?.name.localizedExerciseName ?? name)
         .task(id: name) {
             // One indexed row first; only a rare alias miss falls back to the
             // full catalog, and that scan runs on a background context.

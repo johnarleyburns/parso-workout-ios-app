@@ -181,15 +181,37 @@ prewarm() {
   xcrun simctl terminate "$watch_udid" "$bundle_id" >/dev/null 2>&1 || true
 }
 
+prewarm_route() {
+  # Load a navigation destination once before the timed capture. The Watch
+  # simulator is slow on hosted runners and a first push can still be on the
+  # launch splash when the screen-on window closes.
+  xcrun simctl launch "$watch_udid" "$bundle_id" -CadenceWatchScreenshotSeed \
+    "${LAUNCH_LANGUAGE_ARGS[@]}" "$@" >/dev/null
+  sleep 22
+  xcrun simctl terminate "$watch_udid" "$bundle_id" >/dev/null 2>&1 || true
+}
+
+capture_last() {
+  local appearance="$1" name="$2" delay="$3"; shift 3
+  xcrun simctl terminate "$watch_udid" "$bundle_id" >/dev/null 2>&1 || true
+  xcrun simctl launch "$watch_udid" "$bundle_id" -CadenceWatchScreenshotSeed \
+    "${LAUNCH_LANGUAGE_ARGS[@]}" "$@" >/dev/null
+  sleep "$delay"
+  xcrun simctl io "$watch_udid" screenshot "$output_dir/$appearance/watch-$name.png" >/dev/null
+  echo "Captured $output_dir/$appearance/watch-$name.png"
+}
+
 capture_appearance() {
   local appearance="$1"
   xcrun simctl ui "$watch_udid" appearance "$appearance" 2>/dev/null || true
   capture_best "$appearance" home "6 9 12"
-  capture_best "$appearance" howto "10 14 18" -CadenceWatchScreenshotHowTo
+  prewarm_route -CadenceWatchScreenshotHowTo
+  capture_last "$appearance" howto 10 -CadenceWatchScreenshotHowTo
   capture_best "$appearance" cardio "8 12 16" -CadenceWatchScreenshotCardio
   capture_best "$appearance" intervals "8 12 16" -CadenceWatchScreenshotIntervals
+  prewarm_route -CadenceWatchScreenshotStrength
   # Strength last: it starts a persisted workout that later launches recover.
-  capture_best "$appearance" strength "12 18 24 30" -CadenceWatchScreenshotStrength
+  capture_last "$appearance" strength 12 -CadenceWatchScreenshotStrength
 }
 
 install_app

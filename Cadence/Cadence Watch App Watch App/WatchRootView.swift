@@ -67,6 +67,10 @@ struct WatchRootView: View {
                     self.activeCardioSpec = nil
                     returnToHome()
                 }
+            } else if screenshotHowTo {
+                NavigationStack {
+                    WatchSuggestedExerciseInfoView(name: "Bench Press")
+                }
             } else {
                 launcher
             }
@@ -171,9 +175,6 @@ struct WatchRootView: View {
             .navigationDestination(item: $resumingSession) { session in WatchStrengthView(resuming: session) }
             .navigationDestination(isPresented: $startingQuickLift) { WatchStrengthView(title: "Strength") }
             .navigationDestination(isPresented: $screenshotStrength) { screenshotStrengthDestination }
-            .navigationDestination(isPresented: $screenshotHowTo) {
-                WatchSuggestedExerciseInfoView(name: "Bench Press")
-            }
             .alert("Discard this workout?", isPresented: $confirmDiscardResume) {
                 Button("Discard", role: .destructive) {
                     if let resume = resumableStrengthSession { discardResumable(resume) }

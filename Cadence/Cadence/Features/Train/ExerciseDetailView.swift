@@ -44,7 +44,7 @@ struct ExerciseDetailView: View {
                 facets
 
                 if !volumeMuscles.isEmpty {
-                    volumeSection
+                    volumeSection.id(ScreenshotSection.muscles.rawValue)
                 }
 
                 NavigationLink {
@@ -61,7 +61,7 @@ struct ExerciseDetailView: View {
                 }
 
                 if !exercise.directMuscles.isEmpty || !exercise.indirectMuscles.isEmpty || !exercise.stabilizerMuscles.isEmpty {
-                    muscles.id(ScreenshotSection.muscles.rawValue)
+                    muscles
                 }
 
                 evidence
@@ -73,6 +73,9 @@ struct ExerciseDetailView: View {
                 attribution
             }
             .padding()
+            // The marketing how-to capture needs enough room below the
+            // instructions for them to align at the top of a tall phone.
+            .padding(.bottom, screenshotSection == .instructions ? 420 : 0)
         }
         .task {
             #if DEBUG

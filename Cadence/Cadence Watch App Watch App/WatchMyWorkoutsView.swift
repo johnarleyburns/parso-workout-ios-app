@@ -38,7 +38,7 @@ struct WatchMyWorkoutsView: View {
 
     private var content: some View {
         let rows = self.rows
-        List {
+        return List {
             WatchSentWorkoutsSection(onStartCardio: onStartSentCardio)
             if rows.isEmpty && WatchSentWorkoutStore.shared.pending.isEmpty {
                 Text("No workouts yet. Planned and completed workouts appear here.")

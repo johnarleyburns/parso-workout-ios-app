@@ -30,6 +30,13 @@ extension HomeView {
                 // exact set of sections they left open.
                 next.persist()
             }
+            .onChange(of: settings.coachSchedulePreferences) { _, _ in
+                // Goals change the tracked-group denominator, the per-muscle
+                // set goal and the cardio target. Rebuild the cached dashboard
+                // so Home's rings, coverage and Watch snapshot update as soon
+                // as the Goals sheet closes.
+                publishCachedDashboard()
+            }
             .onReceive(NotificationCenter.default.publisher(for: .workoutHistoryChanged)) { _ in
                 // A past workout's date was edited (SessionView). The coach signature
                 // keys on counts + token, not per-session dates, so bump the token to

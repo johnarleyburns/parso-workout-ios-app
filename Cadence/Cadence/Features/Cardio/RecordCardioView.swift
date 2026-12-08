@@ -19,6 +19,8 @@ struct RecordCardioView: View {
     var tracksGPS: Bool? = nil
     var customTitle: String? = nil
     var captureHR = false
+    var estimatedIntensity: EstimatedCardioIntensity? = nil
+    var showsCoachSays = true
     /// Notifies the presenter (Home) the instant a workout is persisted, so its
     /// history-derived surfaces refresh without waiting for app re-entry.
     var onSaved: (CardioWorkout) -> Void = { _ in }
@@ -182,7 +184,9 @@ struct RecordCardioView: View {
                 .monospacedDigit()
                 .accessibilityIdentifier("record.elapsed")
 
-            CoachSaysView(context: liveCoachSays(recorder))
+            if showsCoachSays {
+                CoachSaysView(context: liveCoachSays(recorder))
+            }
 
             if recorder.usesGPS {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
@@ -247,6 +251,7 @@ struct RecordCardioView: View {
         summary.intensitySummary = CardioMinuteAccumulator.summarize(
             duration: summary.end.timeIntervalSince(summary.start),
             samples: summary.hrSamples, profile: profile)
+        summary.applyEstimatedIntensity(estimatedIntensity)
         summary.metEstimate = METEstimator.cardio(type: summary.type,
                                                    duration: summary.end.timeIntervalSince(summary.start))
         let saved = try? WorkoutRepository.saveRecordedCardio(summary, source: .iphone,

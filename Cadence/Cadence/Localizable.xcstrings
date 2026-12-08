@@ -125741,6 +125741,174 @@
           }
         }
       }
+    },
+    "Weekly Goals" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Weekly Goals" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Wochenziele" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Objetivos semanales" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Objectifs hebdomadaires" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Wekelijkse doelen" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Metas semanais" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "每周目标" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "每週目標" } }
+      }
+    },
+    "Credited sets per muscle group" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Credited sets per muscle group" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Angerechnete Sätze pro Muskelgruppe" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Series acreditadas por grupo muscular" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Séries créditées par groupe musculaire" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Toegekende sets per spiergroep" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Séries creditadas por grupo muscular" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "每个肌群计入的组数" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "每個肌群計入的組數" } }
+      }
+    },
+    "Weekly strength target" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Weekly strength target" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Wöchentliches Kraftziel" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Objetivo semanal de fuerza" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Objectif hebdomadaire de force" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Wekelijks krachtdoel" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Meta semanal de força" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "每周力量目标" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "每週力量目標" } }
+      }
+    },
+    "Muscle groups" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Muscle groups" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Muskelgruppen" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Grupos musculares" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Groupes musculaires" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Spiergroepen" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Grupos musculares" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "肌群" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "肌群" } }
+      }
+    },
+    "Moderate minutes" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Moderate minutes" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Moderate Minuten" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Minutos moderados" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Minutes modérées" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Matige minuten" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Minutos moderados" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "中等强度分钟" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "中等強度分鐘" } }
+      }
+    },
+    "Vigorous minutes" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Vigorous minutes" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Intensive Minuten" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Minutos intensos" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Minutes intenses" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Intensieve minuten" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Minutos intensos" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "高强度分钟" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "高強度分鐘" } }
+      }
+    },
+    "Reset to defaults" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Reset to defaults" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Auf Standard zurücksetzen" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Restablecer valores predeterminados" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Réinitialiser" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Standaardwaarden herstellen" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Redefinir padrões" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "恢复默认值" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "恢復預設值" } }
+      }
+    },
+    "Set target…" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Set target…" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Ziel festlegen…" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Establecer objetivo…" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Définir l’objectif…" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Doel instellen…" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Definir meta…" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "设置目标…" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "設定目標…" } }
+      }
+    },
+    "No heart rate? Estimate intensity" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "No heart rate? Estimate intensity" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Keine Herzfrequenz? Intensität schätzen" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "¿Sin frecuencia cardíaca? Estima la intensidad" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Pas de fréquence cardiaque ? Estimez l’intensité" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Geen hartslag? Schat de intensiteit" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Sem frequência cardíaca? Estime a intensidade" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "没有心率？估算强度" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "沒有心率？估算強度" } }
+      }
+    },
+    "The workout's minutes will be credited at this intensity." : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "The workout's minutes will be credited at this intensity." } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Die Minuten des Trainings werden mit dieser Intensität angerechnet." } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Los minutos del entrenamiento se acreditarán con esta intensidad." } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Les minutes de la séance seront créditées à cette intensité." } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "De minuten van de training worden met deze intensiteit gecrediteerd." } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Os minutos do treino serão creditados com essa intensidade." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "训练的分钟数将按此强度计入。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "訓練的分鐘數將按此強度計入。" } }
+      }
+    },
+    "Credited sets use the app's direct = 1, indirect = 0.5 accounting." : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Credited sets use the app's direct = 1, indirect = 0.5 accounting." } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Angerechnete Sätze nutzen die App-Logik direkt = 1, indirekt = 0,5." } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Las series acreditadas usan la lógica directa = 1, indirecta = 0,5." } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Les séries créditées utilisent la logique direct = 1, indirect = 0,5." } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Toegekende sets gebruiken direct = 1, indirect = 0,5." } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "As séries creditadas usam direto = 1, indireto = 0,5." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "计入组数采用直接 = 1、间接 = 0.5 的规则。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "計入組數採用直接 = 1、間接 = 0.5 的規則。" } }
+      }
+    },
+    "Vigorous minutes count double. 150 vigorous is equivalent to 300 moderate." : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Vigorous minutes count double. 150 vigorous is equivalent to 300 moderate." } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Intensive Minuten zählen doppelt. 150 intensive Minuten entsprechen 300 moderaten." } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Los minutos intensos cuentan doble. 150 intensos equivalen a 300 moderados." } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Les minutes intenses comptent double. 150 minutes intenses équivalent à 300 modérées." } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Intensieve minuten tellen dubbel. 150 intensief komt overeen met 300 matig." } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Minutos intensos contam em dobro. 150 intensos equivalem a 300 moderados." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "高强度分钟按双倍计算。150 分钟高强度相当于 300 分钟中等强度。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "高強度分鐘按雙倍計算。150 分鐘高強度相當於 300 分鐘中等強度。" } }
+      }
+    },
+    "Choose which muscle groups carry a weekly target and how many credited sets each one needs. The total strength target is the group count times the per-muscle goal." : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Choose which muscle groups carry a weekly target and how many credited sets each one needs. The total strength target is the group count times the per-muscle goal." } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Wähle, welche Muskelgruppen ein Wochenziel haben und wie viele angerechnete Sätze jede braucht. Das gesamte Kraftziel ist die Anzahl der Gruppen mal das Ziel pro Muskel." } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Elige qué grupos musculares tienen un objetivo semanal y cuántas series acreditadas necesita cada uno. El objetivo total de fuerza es el número de grupos por el objetivo por músculo." } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Choisissez les groupes musculaires qui ont un objectif hebdomadaire et le nombre de séries créditées nécessaires. L’objectif total de force est le nombre de groupes multiplié par l’objectif par muscle." } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Kies welke spiergroepen een weekdoel hebben en hoeveel toegekende sets elk nodig heeft. Het totale krachtdoel is het aantal groepen maal het doel per spier." } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Escolha quais grupos musculares têm uma meta semanal e quantas séries creditadas cada um precisa. A meta total de força é o número de grupos vezes a meta por músculo." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "选择哪些肌群有每周目标，以及每个肌群需要多少计入组数。总力量目标是肌群数量乘以每个肌群的目标。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "選擇哪些肌群有每週目標，以及每個肌群需要多少計入組數。總力量目標是肌群數量乘以每個肌群的目標。" } }
+      }
+    },
+    "Estimate intensity" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Estimate intensity" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Intensität schätzen" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Estimar intensidad" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Estimer l’intensité" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Intensiteit schatten" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Estimar intensidade" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "估算强度" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "估算強度" } }
+      }
     }
   },
   "version" : "1.0"

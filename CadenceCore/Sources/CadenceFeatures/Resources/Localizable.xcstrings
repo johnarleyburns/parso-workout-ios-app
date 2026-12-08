@@ -19016,6 +19016,30 @@
           }
         }
       }
+    },
+    "Map" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Map" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Karte" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Mapa" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Carte" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Kaart" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Mapa" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "地图" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "地圖" } }
+      }
+    },
+    "List" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "List" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Liste" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Lista" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Liste" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Lijst" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Lista" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "列表" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "列表" } }
+      }
     }
   },
   "version" : "1.0"

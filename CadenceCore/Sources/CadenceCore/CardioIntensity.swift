@@ -178,6 +178,7 @@ public enum IntensityMethod: String, Codable, Sendable, Equatable, Hashable {
     case heartRateReserve
     case percentMaximumHeartRate
     case activityMetadata
+    case estimatedIntensity
     case unavailable
 
     public var displayName: String {
@@ -197,6 +198,13 @@ public enum IntensityMethod: String, Codable, Sendable, Equatable, Hashable {
             String(localized: "Activity metadata", bundle: .module)
             #endif
         }()
+        case .estimatedIntensity: return {
+            #if os(Linux)
+            "Estimated intensity"
+            #else
+            String(localized: "Estimated intensity", bundle: .module)
+            #endif
+        }()
         case .unavailable: return {
             #if os(Linux)
             "Unavailable"
@@ -205,6 +213,44 @@ public enum IntensityMethod: String, Codable, Sendable, Equatable, Hashable {
             #endif
         }()
         }
+    }
+}
+
+/// The user's pre-workout choice when no heart-rate source is available. The
+/// whole recorded duration is credited at the chosen guideline intensity.
+public enum EstimatedCardioIntensity: String, Codable, CaseIterable, Sendable, Hashable, Identifiable {
+    case moderate
+    case vigorous
+
+    public var id: String { rawValue }
+
+    public var displayName: String {
+        switch self {
+        case .moderate:
+            return {
+                #if os(Linux)
+                "Moderate"
+                #else
+                String(localized: "Moderate", bundle: .module)
+                #endif
+            }()
+        case .vigorous:
+            return {
+                #if os(Linux)
+                "Vigorous"
+                #else
+                String(localized: "Vigorous", bundle: .module)
+                #endif
+            }()
+        }
+    }
+
+    public func minuteSummary(duration: TimeInterval) -> CardioMinuteSummary {
+        let minutes = max(0, Int((duration / 60).rounded()))
+        return CardioMinuteSummary.estimated(
+            duration: duration,
+            moderateMinutes: self == .moderate ? minutes : 0,
+            vigorousMinutes: self == .vigorous ? minutes : 0)
     }
 }
 
@@ -543,6 +589,31 @@ public struct CardioMinuteSummary: Codable, Equatable, Sendable {
             belowModerateDuration: 0, moderateDuration: 0, vigorousDuration: 0, zoneDurations: [:],
             method: .unavailable, confidence: .unavailable
         ).withManualMinutes(moderate: moderate, vigorous: vigorous)
+    }
+
+    /// A user estimate chosen before a no-HR workout. It is deliberately marked
+    /// as estimated so the summary can say where the minutes came from.
+    public static func estimated(duration: TimeInterval,
+                                 moderateMinutes: Int,
+                                 vigorousMinutes: Int) -> CardioMinuteSummary {
+        let mod = TimeInterval(max(0, moderateMinutes) * 60)
+        let vig = TimeInterval(max(0, vigorousMinutes) * 60)
+        let actual = max(duration, mod + vig)
+        return CardioMinuteSummary(
+            actualDuration: actual, classifiedDuration: mod + vig,
+            unclassifiedDuration: max(0, actual - mod - vig), belowModerateDuration: 0,
+            moderateDuration: mod, vigorousDuration: vig, zoneDurations: [:],
+            method: .estimatedIntensity, confidence: .estimated)
+    }
+}
+
+public extension CardioWorkoutSummary {
+    /// Apply a user's pre-workout intensity estimate only when no measured HR
+    /// arrived. Measured samples always win over an estimate.
+    mutating func applyEstimatedIntensity(_ estimate: EstimatedCardioIntensity?) {
+        guard let estimate, hrSamples.isEmpty else { return }
+        intensitySummary = estimate.minuteSummary(
+            duration: max(0, end.timeIntervalSince(start)))
     }
 }
 

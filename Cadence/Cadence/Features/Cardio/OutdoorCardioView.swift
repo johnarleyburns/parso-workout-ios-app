@@ -22,6 +22,8 @@ struct OutdoorCardioView: View {
     /// is saved on the workout. nil ⇒ no goal.
     var goalMeters: Double? = nil
     var captureHR = false
+    var estimatedIntensity: EstimatedCardioIntensity? = nil
+    var showsCoachSays = true
     /// Notifies the presenter (Home) the instant a workout is persisted, so its
     /// history-derived surfaces refresh without waiting for app re-entry.
     var onSaved: (CardioWorkout) -> Void = { _ in }
@@ -97,7 +99,9 @@ struct OutdoorCardioView: View {
                     .monospacedDigit()
                     .accessibilityIdentifier("outdoor.elapsed")
 
-                CoachSaysView(context: liveCoachSays)
+                if showsCoachSays {
+                    CoachSaysView(context: liveCoachSays)
+                }
 
                 HStack(spacing: 14) {
                     bigMetric(Format.distance(recorder?.distanceMeters ?? 0), String(localized: "Distance"), id: "outdoor.distance")
@@ -262,6 +266,7 @@ struct OutdoorCardioView: View {
         summary.intensitySummary = CardioMinuteAccumulator.summarize(
             duration: summary.end.timeIntervalSince(summary.start),
             samples: summary.hrSamples, profile: profile)
+        summary.applyEstimatedIntensity(estimatedIntensity)
         summary.metEstimate = METEstimator.cardio(type: summary.type,
                                                    duration: summary.end.timeIntervalSince(summary.start))
         let saved = try? WorkoutRepository.saveRecordedCardio(summary, source: .iphone,

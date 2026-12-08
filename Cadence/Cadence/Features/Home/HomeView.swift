@@ -67,6 +67,14 @@ struct HomeView: View {
         nonmutating set { pathBinding.wrappedValue = newValue }
     }
     @State var cardioType: CardioType?
+    /// Quick Cardio is a picker-first flow; it also suppresses the live cardio
+    /// Coach says card. Reset when the cardio presentation ends.
+    @State var quickCardioFlow = false
+    /// Pre-workout estimate used when the user starts cardio without HR.
+    @State var pendingCardioEstimate: EstimatedCardioIntensity?
+    /// True when a Quick Cardio setup screen follows the HR gate, so its
+    /// completion launches directly instead of showing the HR gate twice.
+    @State var cardioSetupAfterHR = false
     /// Explicit indoor/outdoor choice for distance-capable cardio. nil keeps
     /// the standalone recorder's legacy default for non-distance flows.
     @State var cardioTracksGPS: Bool?
@@ -95,6 +103,7 @@ struct HomeView: View {
     @State var outdoorGoalMeters: Double?
     @State var showAlternatives = false
     @State var showSupport = false
+    @State var goalsPresented = false
     @State var pendingAddGapsDeficits: [MuscleGroup: Double]?
     // Kept while Home's legacy readiness helpers remain available to routes
     // outside the Today dashboard; the check-in surface lives in Progress.
@@ -180,11 +189,11 @@ struct HomeView: View {
         let todayScheduled = scheduledWorkouts.first {
             Calendar.current.isDateInToday($0.scheduledDate) && $0.isVisible
         }
-        let targetedRows = dashboard.volume.filter {
-            $0.isTracked && $0.group.isTargetedByDefault
-        }
-        let target = targetedRows.reduce(0.0) { total, _ in total + 12 }
-        model.updateWatchWeekSummary(WatchWeekSummaryPresenter.make(dashboard: dashboard))
+        let goal = settings.coachSchedulePreferences.weeklySetsPerMuscleGoal
+        let targetedRows = dashboard.volume.filter(\.isTracked)
+        let target = targetedRows.reduce(0.0) { total, _ in total + Double(goal) }
+        model.updateWatchWeekSummary(WatchWeekSummaryPresenter.make(
+            dashboard: dashboard, setsPerMuscleGoal: goal))
         CadencePlatformSnapshotStore.save(CadenceTodaySnapshot(
             dayKey: Self.dayString(),
             planTitle: todayScheduled?.title ?? String(localized: "Recovery day"),
@@ -197,7 +206,7 @@ struct HomeView: View {
             cardioTarget: dashboard.cardioDetail.targetMinutes,
             weeklyMuscles: dashboard.volume.map {
                 CadenceWeeklyMuscleSnapshot(id: $0.displayName, sets: $0.sets,
-                                            target: $0.isTracked && $0.group.isTargetedByDefault ? 12 : 0)
+                                            target: $0.isTracked ? goal : 0)
             },
             updatedAt: Date()))
     }

@@ -4,17 +4,18 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
-/// Compact phone Today card. It shows the three major groups furthest from the
-/// productive 8-set band and sends the full inspectable map to Progress. The
-/// full 440 pt anatomy belongs on Progress, not in Today's start flow.
+/// Compact phone Today card. It shows the three tracked groups furthest from
+/// the user's weekly set goal and sends the full inspectable map to Progress.
+/// The full 440 pt anatomy belongs on Progress, not in Today's start flow.
 struct TodayMuscleCoverageCard: View {
     let rows: [HomeDashboardState.VolumeRow]
     let coverage: HomeDashboardState.MuscleCoverage
+    let setsPerMuscleGoal: Int
     let onViewAll: () -> Void
 
     private var behind: [HomeDashboardState.VolumeRow] {
-        rows.filter { $0.isTracked && $0.group.isTargetedByDefault
-            && $0.sets < WeeklySetProgress.productive }
+        rows.filter { $0.isTracked
+            && $0.sets < Double(max(1, setsPerMuscleGoal)) }
             .sorted {
                 if $0.sets != $1.sets { return $0.sets < $1.sets }
                 return MuscleGroup.canonicalIndex($0.group) < MuscleGroup.canonicalIndex($1.group)
@@ -51,16 +52,16 @@ struct TodayMuscleCoverageCard: View {
                         Text(row.displayName)
                             .font(.subheadline)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        Text("\(WeeklySetProgress.formattedSets(row.sets))/12")
+                        Text("\(WeeklySetProgress.formattedSets(row.sets))/\(setsPerMuscleGoal)")
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
-                        ProgressView(value: row.normalized)
+                        ProgressView(value: min(1, row.sets / Double(max(1, setsPerMuscleGoal))))
                             .tint(CadenceTheme.muscleFill(for: row.sets))
                             .frame(width: 72)
                     }
                     .frame(minHeight: 28)
                     .accessibilityElement(children: .combine)
-                    .accessibilityLabel("\(row.displayName), \(WeeklySetProgress.formattedSets(row.sets)) of 12 sets")
+                    .accessibilityLabel("\(row.displayName), \(WeeklySetProgress.formattedSets(row.sets)) of \(setsPerMuscleGoal) sets")
                 }
             }
         }

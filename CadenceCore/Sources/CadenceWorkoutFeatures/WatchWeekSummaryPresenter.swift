@@ -10,12 +10,12 @@ import CadenceCore
 public enum WatchWeekSummaryPresenter {
     public static func make(
         dashboard: HomeDashboardState,
+        setsPerMuscleGoal: Int = 12,
         updatedAt: Date = Date()
     ) -> WatchSync.WeekSummary {
-        let targetedRows = dashboard.volume.filter {
-            $0.isTracked && $0.group.isTargetedByDefault
-        }
-        let setsTarget = targetedRows.reduce(0.0) { total, _ in total + 12 }
+        let goal = Double(max(1, setsPerMuscleGoal))
+        let targetedRows = dashboard.volume.filter(\.isTracked)
+        let setsTarget = targetedRows.reduce(0.0) { total, _ in total + goal }
 
         return WatchSync.WeekSummary(
             sets: dashboard.volume.reduce(0.0) { $0 + $1.sets },
@@ -27,8 +27,7 @@ public enum WatchWeekSummaryPresenter {
                 $0[$1.group.rawValue] = $1.sets
             },
             muscleTargets: dashboard.volume.reduce(into: [:]) {
-                let isTargeted = $1.isTracked && $1.group.isTargetedByDefault
-                $0[$1.group.rawValue] = isTargeted ? 12 : 0
+                $0[$1.group.rawValue] = $1.isTracked ? goal : 0
             }
         )
     }

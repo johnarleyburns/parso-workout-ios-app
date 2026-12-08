@@ -107,8 +107,8 @@ public enum CoachSaysComposer {
                                              includesToday: Bool) -> String {
         let count = max(0, plannedRemaining)
         let prefix = includesToday
-            ? "Sessions remaining this week (today is included):"
-            : "Sessions remaining this week:"
+            ? "Sessions remaining this week (plan; today is included):"
+            : "Sessions remaining this week (plan):"
         if count == 1 {
             return "\(prefix) 1 session."
         }

@@ -20,6 +20,7 @@ struct HomeWeekDashboardSection: View {
     let weeklyVolumeKgByPerformer: [String: Double]
     let weeklyVolumePerformers: [VolumeSummaryPerformer]
     let totalVolumeKg: Double
+    let setsPerMuscleGoal: Int
     var isVolumeLoading = false
     let unit: MeasurementUnitPreference
     let onOpenWorkout: (TodayActivityPresenter.Entry) -> Void
@@ -29,6 +30,7 @@ struct HomeWeekDashboardSection: View {
     let onPlanWorkout: (EditablePlan) -> Void
     let onSuggestCardio: () -> Void
     let onShowHistory: () -> Void
+    var onSetTarget: () -> Void = {}
     @State var showsCardioDetails = false
     @State var volumeWarningMessage: String?
     /// A fresh identity on every selection lets SwiftUI present the detail sheet
@@ -60,11 +62,10 @@ struct HomeWeekDashboardSection: View {
             if scope == .strength {
                 sectionCard {
                     VStack(alignment: .leading, spacing: 12) {
-                        let coverage = dashboard.muscleCoverage
+                        let coverage = dashboard.muscleCoverage(
+                            setsPerMuscleGoal: setsPerMuscleGoal)
                         let coverageTint = WeeklyActivityColor.strength(
-                            Double(coverage.atTarget) / Double(max(1, coverage.target))
-                                * Double(MuscleGroup.defaultTargeted.count)
-                                * WeeklySetProgress.maximum)
+                            Double(coverage.atTarget) * Double(max(1, setsPerMuscleGoal)))
                         HStack {
                             Text("Muscle coverage").font(.headline)
                                 .foregroundStyle(CadenceTheme.weeklyTint(coverageTint))
@@ -73,6 +74,9 @@ struct HomeWeekDashboardSection: View {
                                 .font(.headline)
                                 .foregroundStyle(CadenceTheme.weeklyTint(coverageTint))
                         }
+                        Button("Set target…", action: onSetTarget)
+                            .font(.caption.weight(.semibold))
+                            .accessibilityIdentifier("home.week.setGoals")
                         muscleMapSummary
                     }
                 }
@@ -199,7 +203,8 @@ struct HomeWeekDashboardSection: View {
                 // resolved when the sheet is built, keeping the tap path cheap
                 // and giving repeated taps a new sheet identity.
                 selectedMuscleSelection = MuscleDetailSelection(group: group)
-            })
+            },
+            setsPerMuscleGoal: setsPerMuscleGoal)
         .sheet(item: $selectedMuscleSelection) { selection in
             let currentSets = selectedVolume[selection.group] ?? 0
             let selectedHistory = selectedVolumePerformerKey.flatMap {

@@ -11,12 +11,17 @@ extension HomeView {
         if let kind = hrGateKind {
             PreWorkoutHRView(
                 workoutType: kind.cardioType,
-                onContinue: { source in
+                showsIntensityEstimate: kind.cardioType != nil,
+                onContinue: { source, estimate in
                     hrGateKind = nil
                     captureHR = source != .none
+                    pendingCardioEstimate = source == .none ? estimate : nil
                     proceedFromHRGate(kind, useHR: source != .none)
                 },
-                onCancel: { hrGateKind = nil })
+                onCancel: {
+                    hrGateKind = nil
+                    resetAbandonedQuickCardio()
+                })
                 .transition(.identity)
                 .zIndex(2)
         }

@@ -43969,6 +43969,18 @@
           }
         }
       }
+    },
+    "Estimated intensity" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Estimated intensity" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Geschätzte Intensität" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Intensidad estimada" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Intensité estimée" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Geschatte intensiteit" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Intensidade estimada" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "估算强度" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "估算強度" } }
+      }
     }
   },
   "version" : "1.0"

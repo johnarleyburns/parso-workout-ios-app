@@ -11,6 +11,8 @@ import CadencePhoneFeatures
 /// laps, then End to save. Deliberately minimal, per "just time and number of
 /// target laps, nothing complex."
 struct SwimRecordView: View {
+    var estimatedIntensity: EstimatedCardioIntensity? = nil
+    var showsCoachSays = true
     /// Notifies the presenter (Home) the instant a workout is persisted, so its
     /// history-derived surfaces refresh without waiting for app re-entry.
     var onSaved: (CardioWorkout) -> Void = { _ in }
@@ -159,12 +161,14 @@ struct SwimRecordView: View {
                 .scaledSystemFont(56, relativeTo: .largeTitle, weight: .bold, design: .rounded).monospacedDigit()
                 .accessibilityIdentifier("swim.elapsed")
 
-            CoachSaysView(context: CoachSaysContexts.cardio(
-                title: String(localized: "Swim"),
-                elapsed: elapsed,
-                laps: laps,
-                targetLaps: targetLaps,
-                refreshKey: "\(Int(elapsed / 30))-\(laps)"))
+            if showsCoachSays {
+                CoachSaysView(context: CoachSaysContexts.cardio(
+                    title: String(localized: "Swim"),
+                    elapsed: elapsed,
+                    laps: laps,
+                    targetLaps: targetLaps,
+                    refreshKey: "\(Int(elapsed / 30))-\(laps)"))
+            }
 
             VStack(spacing: 4) {
                 Text("\(laps)/\(targetLaps)")
@@ -210,7 +214,10 @@ struct SwimRecordView: View {
         Task {
             let profile = await cardioIntensityProfile(model: model, settings: settings)
             let duration = end.timeIntervalSince(startDate)
-            let intensity = CardioMinuteAccumulator.summarize(duration: duration, samples: [], profile: profile)
+            var intensity = CardioMinuteAccumulator.summarize(duration: duration, samples: [], profile: profile)
+            if let estimatedIntensity {
+                intensity = estimatedIntensity.minuteSummary(duration: duration)
+            }
             let summary = CardioWorkoutSummary(id: UUID(), type: .swim, start: startDate, end: end,
                                                hrSamples: [], route: [], intensityProfile: profile,
                                                intensitySummary: intensity,

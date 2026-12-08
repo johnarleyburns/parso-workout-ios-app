@@ -73,6 +73,16 @@ struct ProgressStrengthChartView: View {
         data.exerciseNames.filter { !defaultNames.contains($0) }
     }
 
+    /// Default choices include the canonical lifts even when the 12-week window
+    /// has no sessions for them. That is what lets a user remove Deadlift after
+    /// adding Snatch and Clean & Jerk instead of being stuck on
+    /// "Deadlift · no sessions yet".
+    private var pickerDefaultNames: [String] {
+        ProgressStrengthSelection.pickerNames(defaults: defaultNames,
+                                              available: data.exerciseNames,
+                                              empty: data.emptyLifts)
+    }
+
     var body: some View {
         content
             .sheet(isPresented: $showInfo) { infoSheet }
@@ -179,7 +189,7 @@ struct ProgressStrengthChartView: View {
             }
             .padding(.top, 8)
 
-            ForEach(data.emptyLifts, id: \.self) { name in
+            ForEach(data.emptyLifts.filter { selectedNames.contains($0) }, id: \.self) { name in
                 HStack(spacing: 8) {
                     Image(systemName: "circle.dashed")
                         .foregroundStyle(CadenceTheme.attention)
@@ -190,10 +200,20 @@ struct ProgressStrengthChartView: View {
                         .buttonStyle(.bordered)
                         .controlSize(.small)
                         .tint(CadenceTheme.link)
+                    Button {
+                        selectedNames.remove(name)
+                    } label: {
+                        Image(systemName: "xmark.circle")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Remove \(name.localizedExerciseName) from Lifts")
+                    .accessibilityIdentifier("progress.strength.remove.\(name.lowercased().replacingOccurrences(of: " ", with: "-"))")
                 }
                 .frame(minHeight: 44)
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel("\(name.localizedExerciseName), no sessions yet, Add")
             }
         }
     }
@@ -201,7 +221,7 @@ struct ProgressStrengthChartView: View {
     private var liftPicker: some View {
         Menu {
             Section("Default lifts") {
-                ForEach(data.exerciseNames.filter { defaultNames.contains($0) }, id: \.self) { name in
+                ForEach(pickerDefaultNames, id: \.self) { name in
                     toggleButton(name)
                 }
             }
@@ -301,20 +321,6 @@ struct ProgressStrengthChartView: View {
             abs($0.1.weekStart.timeIntervalSince(selectedDate)) < abs($1.1.weekStart.timeIntervalSince(selectedDate))
         }) else { return nil }
         return "\(displayName(for: nearest.0)) · \(nearest.1.weekStart.formatted(date: .abbreviated, time: .omitted)) · \(Format.weight(nearest.1.e1rm, unit: unit, decimals: 0))"
-    }
-
-    private func displayName(for exercise: String) -> String {
-        if exercise == StrengthProgress.totalSeriesName {
-            return String(localized: "Powerlifting total")
-        }
-        return exercise.localizedExerciseName
-    }
-
-    private func seriesColor(for exercise: String) -> Color {
-        let colors: [Color] = [CadenceTheme.accent, CadenceTheme.link,
-                               CadenceTheme.attention, .purple]
-        let index = data.allSeries.firstIndex { $0.exercise == exercise } ?? 0
-        return colors[index % colors.count]
     }
 
     private func trendLabel(_ trend: TrendDirection, delta: Double, sessions: Int) -> String {

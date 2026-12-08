@@ -77,7 +77,7 @@ extension ExercisePickerView {
                     }
                 }
 
-                if isFind && trimmedQuery.isEmpty && selectedTab == .browse && catalog.isLoaded
+                if usesFindLayout && trimmedQuery.isEmpty && selectedTab == .browse && catalog.isLoaded
                     && selectedGroup == nil && selectedEquipment == nil {
                     forYouSections
                 } else if selectedTab == .recents, trimmedQuery.isEmpty, catalog.isLoaded, catalog.recent.isEmpty {

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # Generate reproducible iPhone or iPad screenshots from a Debug simulator build.
-# Every screen is captured in both light and dark appearance.
+# By default every screen is captured in both light and dark appearance;
+# --appearance narrows a refresh to one theme.
 #
 # The app accepts DEBUG-only launch arguments used here:
 #   -CadenceScreenshotSeed
@@ -16,6 +17,7 @@
 #
 # Usage:
 #   scripts/generate-ipad-screenshots.sh --device ipad|iphone --output DIR [--language en|de]
+#                                        [--appearance both|light|dark]
 #
 set -euo pipefail
 
@@ -25,6 +27,7 @@ cd "$ROOT"
 device="ipad"
 output_dir=""
 language="en"
+appearance_mode="both"
 bundle_id="guru.parso.ios-workout-app"
 LAUNCH_LANGUAGE_ARGS=()
 
@@ -37,10 +40,16 @@ while [ "$#" -gt 0 ]; do
     --device) device="$2"; shift 2 ;;
     --output) output_dir="$2"; shift 2 ;;
     --language) language="$2"; shift 2 ;;
+    --appearance) appearance_mode="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "unknown argument: $1" >&2; usage >&2; exit 2 ;;
   esac
 done
+
+case "$appearance_mode" in
+  both|light|dark) ;;
+  *) echo "--appearance must be both, light, or dark" >&2; exit 2 ;;
+esac
 
 case "$device" in
   ipad) label="iPad"; prefix="ipad" ;;
@@ -165,13 +174,17 @@ capture_appearance() {
 light_appearance() { xcrun simctl ui "$udid" appearance light 2>/dev/null || true; }
 dark_appearance() { xcrun simctl ui "$udid" appearance dark 2>/dev/null || true; }
 
-light_appearance
-capture_appearance light
-xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
-xcrun simctl uninstall "$udid" "$bundle_id" >/dev/null 2>&1 || true
-xcrun simctl install "$udid" "$app"
-dark_appearance
-capture_appearance dark
+if [ "$appearance_mode" != "dark" ]; then
+  light_appearance
+  capture_appearance light
+  xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
+  xcrun simctl uninstall "$udid" "$bundle_id" >/dev/null 2>&1 || true
+  xcrun simctl install "$udid" "$app"
+fi
+if [ "$appearance_mode" != "light" ]; then
+  dark_appearance
+  capture_appearance dark
+fi
 
 xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
 {

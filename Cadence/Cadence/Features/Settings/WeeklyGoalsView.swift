@@ -24,7 +24,7 @@ struct WeeklyGoalsView: View {
             Section {
                 Stepper(value: setGoalBinding, in: 1...30) {
                     HStack {
-                        Text("Credited sets per muscle group")
+                        Text("Target sets per muscle group")
                         Spacer()
                         Text("\(settingsObject.coachSchedulePreferences.weeklySetsPerMuscleGoal)")
                             .monospacedDigit()

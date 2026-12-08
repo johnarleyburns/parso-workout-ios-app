@@ -80,7 +80,7 @@ extension SessionView {
                                      onChange: { syncRestAlarm(to: $0) })
                     } else if let dock = nextUpDockPresentation {
                         NextUpDock(presentation: dock.presentation, tint: dock.tint,
-                                   onLog: logNextUp)
+                                   onLog: logNextUp, onOpen: openNextUpEditor)
                     }
                     WorkoutControlBar(
                         isPaused: active.isPaused,

@@ -22,6 +22,7 @@ struct CoachSaysTests {
     @Test func eachSurfaceHasItsOwnTask() {
         let surfaces: [(CoachSaysSurface, String)] = [
             (.week, "weekly dashboard"),
+            (.observations, "Observations supplied"),
             (.plan, "workout-plan editor"),
             (.strength, "live strength-workout screen"),
             (.cardio, "live cardio workout"),

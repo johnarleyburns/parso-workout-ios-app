@@ -5,6 +5,7 @@ import Foundation
 /// There is no canned or preloaded coaching copy.
 public enum CoachSaysSurface: String, Codable, Sendable {
     case week
+    case observations
     case plan
     case strength
     case cardio
@@ -100,21 +101,6 @@ public enum CoachSaysComposer {
         return lines.joined(separator: "\n")
     }
 
-    /// The weekly session-count fact. Sunday is the last training day of the
-    /// Monday-based week, so "1 day left" and "1 session planned today" are the
-    /// same session — never subtract today from the count.
-    public static func sessionsRemainingFact(plannedRemaining: Int,
-                                             includesToday: Bool) -> String {
-        let count = max(0, plannedRemaining)
-        let prefix = includesToday
-            ? "Sessions remaining this week (plan; today is included):"
-            : "Sessions remaining this week (plan):"
-        if count == 1 {
-            return "\(prefix) 1 session."
-        }
-        return "\(prefix) \(count) sessions."
-    }
-
     /// Reject generic output and numeric claims that are not grounded in the
     /// facts supplied for this particular screen. A sentence with no digits is
     /// allowed when it demonstrably reuses this screen's facts; the old
@@ -131,7 +117,9 @@ public enum CoachSaysComposer {
         let factWords = meaningfulWords(in: facts.joined(separator: " "))
         guard responseWords.intersection(factWords).count >= 2 else { return false }
 
-        if contradictsSessionsRemaining(lowered, facts: facts) { return false }
+        if surface == .observations, inventsRemainingSessions(lowered, facts: facts) {
+            return false
+        }
 
         if surface == .summary {
             let wrongTense = ["next phase", "next set", "next exercise", "keep going",
@@ -141,35 +129,17 @@ public enum CoachSaysComposer {
         return true
     }
 
-    /// A model that reports "0 sessions left" while the fact says one remains
-    /// is wrong, even though both digits appear somewhere in the fact bundle.
-    static func contradictsSessionsRemaining(_ lowered: String, facts: [String]) -> Bool {
-        guard let expected = sessionsRemainingValue(in: facts) else { return false }
-        if expected > 0,
-           lowered.contains("0 sessions") || lowered.contains("zero sessions")
-            || lowered.contains("no sessions") {
+    /// Home summarises Observations only. A plan-shaped sentence such as
+    /// "7 sessions remain" is still wrong even when the number happens to
+    /// appear in an observation, because the app does not plan sessions/week.
+    static func inventsRemainingSessions(_ lowered: String, facts: [String]) -> Bool {
+        let factText = facts.joined(separator: " ").lowercased()
+        for phrase in ["sessions remain", "sessions left", "training days left",
+                       "days left this week"] where lowered.contains(phrase)
+            && !factText.contains(phrase) {
             return true
         }
-        // Reject a numeric session count that disagrees with the supplied fact.
-        for number in numericTokens(in: lowered) where number != expected {
-            if lowered.contains("\(number) session") { return true }
-        }
         return false
-    }
-
-    private static func sessionsRemainingValue(in facts: [String]) -> Int? {
-        for fact in facts {
-            guard let range = fact.range(of: "Sessions remaining this week") else { continue }
-            let tail = fact[range.upperBound...]
-            for token in numericTokens(in: String(tail)) {
-                return token
-            }
-        }
-        return nil
-    }
-
-    private static func numericTokens(in text: String) -> [Int] {
-        text.split { !$0.isNumber }.compactMap { Int($0) }
     }
 
     public static func sanitized(_ text: String) -> String {
@@ -215,10 +185,18 @@ public enum CoachSaysComposer {
             This is the weekly dashboard. Help the user decide what matters for the remainder of this training week.
             If the facts include a new personal record, your first sentence must celebrate it and name the exercise and its weight and reps.
             Otherwise prioritize a positive progress trend or completed training highlight when one exists.
-            Relate that progress to the remaining planned sessions or a weekly target only when those facts are present.
-            The session count already includes today: never subtract today from it and never say zero sessions left when the fact says one remains.
-            If there is no meaningful progress highlight, identify the most useful remaining planned workout or target.
+            Relate that progress to a weekly target only when those facts are present.
+            Never state how many sessions remain or how many training days are left: the app does not plan sessions per week.
+            If there is no meaningful progress highlight, identify the most useful target.
             Do not list every metric, lead with a zero, or frame a normal early-week shortfall as failure.
+            """
+        case .observations:
+            return """
+            This is the phone Home screen. The ONLY source material is the current Observations supplied below.
+            Write one short summary of those Observations. Use their titles and messages; do not add a second topic.
+            State only what the Observations state. Do not mention workouts completed, sessions remaining, training days left, weekly plans, schedules, or any metric that is not in an Observation.
+            Never say how many sessions remain: the app does not plan sessions per week.
+            Do not add motivation, generic praise, advice, or a next action that is not already in the Observations.
             """
         case .plan:
             return """

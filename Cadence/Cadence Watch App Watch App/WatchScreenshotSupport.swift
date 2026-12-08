@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 import CadenceCore
+import CadenceWorkoutFeatures
 
 /// Debug-only data for the App Screenshots workflow. Production launches never
 /// take this path.
@@ -10,6 +11,29 @@ enum WatchScreenshotSupport {
         ProcessInfo.processInfo.arguments.contains("-CadenceWatchScreenshotSeed")
         #else
         false
+        #endif
+    }
+
+    /// The rest capture starts a Quick Lift and logs its first set so the real
+    /// rest screen (ring, timer, next set) is shown, rather than a mock.
+    static var wantsRestScreenshot: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-CadenceWatchScreenshotRest")
+        #else
+        false
+        #endif
+    }
+
+    /// Logs the first deterministic set so `WatchRestView` is the real screen
+    /// the user sees after a set, not a mock. No-op for other launches,
+    /// including every Release build.
+    @MainActor
+    static func prepareRestScreenshotIfNeeded(_ model: WatchStrengthFlowModel) {
+        #if DEBUG
+        guard wantsRestScreenshot, case .keypad = model.stage else { return }
+        model.currentWeight = 80
+        model.currentReps = 8
+        _ = model.logSet()
         #endif
     }
 

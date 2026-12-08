@@ -9,21 +9,29 @@ struct NextUpDock: View {
     let presentation: NextUpDockPresenter.Presentation
     let tint: Color
     let onLog: () -> Void
+    /// Tapping anywhere outside the Log Set button opens the normal Add Set
+    /// sheet, so a full edit is one tap away instead of a hidden gesture.
+    let onOpen: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(presentation.title)
-                    .font(.headline)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(presentation.detail)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
+            Button(action: onOpen) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(presentation.title)
+                        .font(.headline)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(presentation.detail)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            Spacer(minLength: 8)
+            .buttonStyle(.plain)
+            .accessibilityHint("Opens the Add Set sheet")
             Button(action: onLog) {
                 Text(presentation.buttonTitle)
                     .fontWeight(.semibold)
@@ -35,7 +43,10 @@ struct NextUpDock: View {
             .controlSize(.large)
         }
         .padding(.leading, 16).padding(.trailing, 8).padding(.vertical, 8)
-        .cadenceGlass(in: Capsule(), fallback: .thinMaterial)
+        // A smaller radius than the old capsule keeps the title, detail and
+        // button on the same row without the corner eating the text width.
+        .cadenceGlass(in: RoundedRectangle(cornerRadius: 14, style: .continuous),
+                      fallback: .thinMaterial)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("session.nextUpDock")
     }

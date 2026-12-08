@@ -10,11 +10,11 @@ extension ExercisePickerView {
     /// wrapping removable chips. Mode and the secondary dimension live in `filterMenu`.
     var browseControls: some View {
         VStack(alignment: .leading, spacing: 4) {
-            if isFind {
+            if usesFindLayout {
                 primaryFacetRow
             } else if trimmedQuery.isEmpty && selectedTab == .browse { primaryFacetRow }
-            if !isFind && filterState.hasFacets { activeConstraintChips }
-            if !isFind && !trimmedQuery.isEmpty && filterState.hasFacets {
+            if !usesFindLayout && filterState.hasFacets { activeConstraintChips }
+            if !usesFindLayout && !trimmedQuery.isEmpty && filterState.hasFacets {
                 Button { clearFacets() } label: {
                     Label("Search all exercises", systemImage: "magnifyingglass")
                         .frame(minHeight: ExerciseFilterAccessibility.minimumHitTarget.cgFloat)
@@ -29,7 +29,7 @@ extension ExercisePickerView {
     }
 
     var showsBrowseControls: Bool {
-        if isFind { return findScope == .equipment || findScope == .muscleGroup }
+        if usesFindLayout { return findScope == .equipment || findScope == .muscleGroup }
         if trimmedQuery.isEmpty { return selectedTab == .browse }
         return filterState.hasFacets
     }
@@ -40,24 +40,24 @@ extension ExercisePickerView {
             HStack(spacing: 8) {
                 switch browseMode {
                 case .byMuscleGroup:
-                    if !isFind {
+                    if !usesFindLayout {
                         chip("All", active: selectedGroup == nil) { selectedGroup = nil }
                             .accessibilityIdentifier("picker.filter.all")
                     }
                     ForEach(availableGroups) { group in
                         chip(group.displayName, active: selectedGroup == group) {
-                            selectedGroup = isFind ? group : ((selectedGroup == group) ? nil : group)
+                            selectedGroup = usesFindLayout ? group : ((selectedGroup == group) ? nil : group)
                         }
                         .accessibilityIdentifier("picker.filter.\(group.rawValue)")
                     }
                 case .byEquipment:
-                    if !isFind {
+                    if !usesFindLayout {
                         chip("All", active: selectedEquipment == nil) { selectedEquipment = nil }
                             .accessibilityIdentifier("picker.equip.all")
                     }
                     ForEach(availableEquipment) { eq in
                         chip(eq.displayName, active: selectedEquipment == eq) {
-                            selectedEquipment = isFind ? eq : ((selectedEquipment == eq) ? nil : eq)
+                            selectedEquipment = usesFindLayout ? eq : ((selectedEquipment == eq) ? nil : eq)
                         }
                         .accessibilityIdentifier("picker.equip.\(eq.rawValue)")
                     }
@@ -107,7 +107,7 @@ extension ExercisePickerView {
     /// dedicated row out of the screen. Browse is the default checked scope.
     var filterMenu: some View {
         Menu {
-            if isFind {
+            if usesFindLayout {
                 Picker("Show exercises", selection: Binding(
                     get: { findScope }, set: { selectFindScope($0) })) {
                     ForEach(FindScope.allCases) { scope in
@@ -153,7 +153,7 @@ extension ExercisePickerView {
             }
             .accessibilityIdentifier("picker.restrictEquipment")
         } label: {
-            Label(isFind ? findScope.title : String(localized: "Filter"), systemImage: filterState.hasFacets
+            Label(usesFindLayout ? findScope.title : String(localized: "Filter"), systemImage: filterState.hasFacets
                   ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
                 .frame(minWidth: 44, minHeight: 44)
         }
@@ -178,7 +178,7 @@ extension ExercisePickerView {
     }
 
     func clearFacets() {
-        if isFind { selectFindScope(.all); return }
+        if usesFindLayout { selectFindScope(.all); return }
         var state = filterState
         state.clearFacets()
         selectedGroup = state.group; selectedEquipment = state.equipment

@@ -13,7 +13,8 @@ extension WatchRootView {
         guard WatchScreenshotSupport.isScreenshotLaunch else { return }
         WatchScreenshotSupport.seedIfRequested(in: context)
         let arguments = ProcessInfo.processInfo.arguments
-        if arguments.contains("-CadenceWatchScreenshotStrength") {
+        if arguments.contains("-CadenceWatchScreenshotStrength")
+            || WatchScreenshotSupport.wantsRestScreenshot {
             screenshotStrength = true
         } else if arguments.contains("-CadenceWatchScreenshotHowTo") {
             screenshotHowTo = true
@@ -29,6 +30,8 @@ extension WatchRootView {
         #endif
     }
 
+    /// Rendered as the root view for screenshot launches. A launch-time
+    /// NavigationStack push left the hosted Watch simulator on its splash.
     var screenshotStrengthDestination: some View {
         WatchStrengthView(title: "Quick Lift",
                           plannedExerciseNames: ["Bench Press", "Barbell Row"],

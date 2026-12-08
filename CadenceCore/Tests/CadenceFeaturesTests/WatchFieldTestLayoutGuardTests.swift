@@ -218,6 +218,43 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(muscles.contains("ScrollView"))
     }
 
+    @Test func watchRestScreenshotUsesTheRealRestScreen() throws {
+        let support = try watch("WatchScreenshotSupport.swift")
+        #expect(support.contains("wantsRestScreenshot"))
+        #expect(support.contains("prepareRestScreenshotIfNeeded"))
+        #expect(support.contains("model.logSet()"))
+        let strength = try watch("WatchStrengthView.swift")
+        #expect(strength.contains("prepareRestScreenshotIfNeeded(m)"))
+        #expect(strength.contains("!WatchScreenshotSupport.isScreenshotLaunch"))
+        let root = try watch("WatchRootView+Screenshots.swift")
+        #expect(root.contains("WatchScreenshotSupport.wantsRestScreenshot"))
+        #expect(root.contains("screenshotStrength = true"))
+        let rootView = try watch("WatchRootView.swift")
+        #expect(rootView.contains("} else if screenshotStrength {"))
+        #expect(rootView.contains("screenshotStrengthDestination"))
+        #expect(!rootView.contains("navigationDestination(isPresented: $screenshotStrength)"))
+    }
+
+    @Test func watchHomeOnlyBuildsTheVisiblePagedContent() throws {
+        let root = try watch("WatchRootView.swift")
+        #expect(root.contains("isActive: launcherPage == 1"))
+        #expect(root.contains("isActive: launcherPage == 2"))
+        for name in ["WatchWeekView.swift", "WatchMuscleCoverageView.swift", "WatchMyWorkoutsView.swift"] {
+            let view = try watch(name)
+            #expect(view.contains("if isActive"), "\(name)")
+            #expect(view.contains("Color.clear"), "\(name)")
+        }
+    }
+
+    @Test func watchHiddenPlanPageDoesNotRefreshEveryRow() throws {
+        let home = try watch("WatchStrengthHomeView.swift")
+        #expect(home.contains("var isVisible: Bool = true"))
+        #expect(home.contains("if isVisible"))
+        #expect(home.contains("Color.clear"))
+        let strength = try watch("WatchStrengthView.swift")
+        #expect(strength.contains("isVisible: page == .plan"))
+    }
+
     @Test func pausedAndEndedStatesUseTheRequestedColours() throws {
         let pages = try watch("WatchStrengthPages.swift")
         #expect(pages.contains("watchStrength.paused"))

@@ -11,7 +11,7 @@ struct ExercisePickerView: View {
 
         var navigationTitle: String {
             switch self {
-            case .add: return String(localized: "Find Exercise")
+            case .add: return String(localized: "Add Exercise")
             case .swap: return String(localized: "Swap Exercise")
             case .use: return String(localized: "Find Exercise")
             }
@@ -100,6 +100,15 @@ struct ExercisePickerView: View {
     /// Find adds the tapped row immediately instead of opening its detail page.
     let directPick: Bool
     var isFind: Bool { mode == .planningDraft }
+    /// The live workout's Add Exercise sheet uses Find's landing layout
+    /// (large title, recents, frequently trained, common lifts, scoped filter)
+    /// while still completing a single add and dismissing. Other modal pickers
+    /// keep their compact inline layout.
+    var usesFindLayout: Bool {
+        if isFind { return true }
+        if case .picker(.add) = mode, directPick { return true }
+        return false
+    }
     var action: PickAction {
         if case .picker(let action) = mode { return action }
         return .use
@@ -258,8 +267,8 @@ struct ExercisePickerView: View {
                 }
             }
             .navigationTitle(isFind ? String(localized: "Find") : action.navigationTitle)
-            .navigationBarTitleDisplayMode(isFind ? .large : .inline)
-            .scrollDismissesKeyboard(isFind ? .interactively : .immediately)
+            .navigationBarTitleDisplayMode(usesFindLayout ? .large : .inline)
+            .scrollDismissesKeyboard(usesFindLayout ? .interactively : .immediately)
             .searchable(text: $query,
                         placement: .navigationBarDrawer(displayMode: .always),
                         prompt: "Search name, muscle, or equipment")
@@ -279,7 +288,7 @@ struct ExercisePickerView: View {
             let loaded = await ExercisePickerSearch.load(from: context.container)
             search = ExercisePickerSearch(catalog: loaded.catalog.filtering(
                 allowedEquipmentIDs: settings.allowedEquipmentIDs))
-            if isFind { selectFindScope(findScope) }
+            if usesFindLayout { selectFindScope(findScope) }
             if !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 outcome = search.outcome(for: query)
             }

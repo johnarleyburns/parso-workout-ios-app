@@ -3,6 +3,7 @@
 
 Usage:
     python3 scripts/publish-screenshots.py --input /path/to/downloaded/artifacts --language en|de|zh-Hans
+        [--family all|iphone|ipad|watch] [--appearance both|light|dark] [--keys home,workout]
 
 The input directory is the root produced by `gh run download`, containing
 `cadence-iphone-<language>-screenshots`, `cadence-ipad-<language>-screenshots`,
@@ -35,6 +36,7 @@ WATCH_NAMES = {
     "cardio": ("01-cardio", "watch-cardio"),
     "home": ("watch-home", "watch-home"),
     "strength": ("watch-strength", "watch-strength"),
+    "rest": ("watch-rest", "watch-rest"),
     "howto": ("watch-howto", "watch-howto"),
     "intervals": ("watch-intervals", "watch-intervals"),
 }
@@ -88,18 +90,30 @@ def artifact_dir(input_root: Path, family: str, language: str) -> Path:
     return input_root / f"cadence-{family}-{language}-screenshots"
 
 
+def selected_keys(names: dict, requested: list[str] | None) -> list[str]:
+    if not requested:
+        return list(names)
+    unknown = sorted(set(requested) - set(names))
+    if unknown:
+        raise SystemExit(f"unknown --keys: {', '.join(unknown)}")
+    return requested
+
+
 def publish_phone_like(input_root: Path, family: str, prefix: str,
                        app_store_name: str, language: str, web_assets: bool,
                        web_subdir: str | None = None,
-                       web_size: tuple[int, int] = WEB_SIZE):
+                       web_size: tuple[int, int] = WEB_SIZE,
+                       appearances: tuple[str, ...] = ("light", "dark"),
+                       keys: list[str] | None = None):
     family_root = artifact_dir(input_root, family, language)
     web_family = asset_root(language) / web_subdir if web_subdir else asset_root(language)
-    for appearance in ("light", "dark"):
+    for appearance in appearances:
         source_dir = family_root / appearance
         if not source_dir.is_dir():
             print(f"skip missing {source_dir}")
             continue
-        for key, published in PHONE_NAMES.items():
+        for key in selected_keys(PHONE_NAMES, keys):
+            published = PHONE_NAMES[key]
             source = source_dir / f"{prefix}-{key}.png"
             if not source.is_file():
                 print(f"skip missing {source}")
@@ -111,20 +125,23 @@ def publish_phone_like(input_root: Path, family: str, prefix: str,
                  / appearance / f"{published}.png")
 
 
-def publish_watch(input_root: Path, language: str):
+def publish_watch(input_root: Path, language: str,
+                  appearances: tuple[str, ...] = ("light", "dark"),
+                  keys: list[str] | None = None):
     family = artifact_dir(input_root, "watch", language)
-    for appearance in ("light", "dark"):
+    for appearance in appearances:
         source_dir = family / appearance
         if not source_dir.is_dir():
             print(f"skip missing {source_dir}")
             continue
-        for key, (published, web_name) in WATCH_NAMES.items():
+        for key in selected_keys(WATCH_NAMES, keys):
+            published, web_name = WATCH_NAMES[key]
             source = source_dir / f"watch-{key}.png"
-            # The Watch workout UI is dark-first. The first light-appearance
-            # launch on a hosted simulator can still be on the app icon when
-            # the capture fires, so reuse the real dark set card for light.
-            if key == "strength" and appearance == "light":
-                dark = family / "dark" / "watch-strength.png"
+            # The Watch workout UI is dark-first. A light-appearance launch on
+            # a hosted simulator can still be on the app icon when the capture
+            # fires, so reuse the real dark frame for those workout screens.
+            if key in ("strength", "rest") and appearance == "light":
+                dark = family / "dark" / f"watch-{key}.png"
                 if dark.is_file():
                     source = dark
             if not source.is_file():
@@ -140,14 +157,29 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True, type=Path)
     parser.add_argument("--language", choices=sorted(LANGUAGE_SLUGS), default="en")
+    parser.add_argument("--family", choices=["all", "iphone", "ipad", "watch"],
+                        default="all")
+    parser.add_argument("--appearance", choices=["both", "light", "dark"],
+                        default="both")
+    parser.add_argument("--keys",
+                        help="comma-separated capture keys, e.g. home,workout or rest")
     args = parser.parse_args()
+    appearances = (("light", "dark") if args.appearance == "both"
+                   else (args.appearance,))
+    keys = [key.strip() for key in args.keys.split(",") if key.strip()] if args.keys else None
 
-    publish_phone_like(args.input, "iphone", "iphone", "iphone",
-                       args.language, web_assets=True)
-    publish_phone_like(args.input, "ipad", "ipad", "ipad",
-                       args.language, web_assets=True,
-                       web_subdir="ipad", web_size=WEB_IPAD_SIZE)
-    publish_watch(args.input, args.language)
+    if args.family in ("all", "iphone"):
+        publish_phone_like(args.input, "iphone", "iphone", "iphone",
+                           args.language, web_assets=True,
+                           appearances=appearances, keys=keys)
+    if args.family in ("all", "ipad"):
+        publish_phone_like(args.input, "ipad", "ipad", "ipad",
+                           args.language, web_assets=True,
+                           web_subdir="ipad", web_size=WEB_IPAD_SIZE,
+                           appearances=appearances, keys=keys)
+    if args.family in ("all", "watch"):
+        publish_watch(args.input, args.language,
+                      appearances=appearances, keys=keys)
 
 
 if __name__ == "__main__":

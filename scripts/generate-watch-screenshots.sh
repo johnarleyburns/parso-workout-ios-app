@@ -5,6 +5,7 @@
 #
 # Usage:
 #   scripts/generate-watch-screenshots.sh --output DIR [--app WATCH_APP] [--language en|de]
+#                                          [--appearance both|light|dark]
 #
 # --app reuses the watch app already built by the iPhone scheme; omit it to
 # build the watch scheme directly.
@@ -17,6 +18,7 @@ cd "$ROOT"
 output_dir=""
 app=""
 language="en"
+appearance_mode="both"
 scheme="${CADENCE_WATCH_SCREENSHOT_SCHEME:-Cadence Watch App Watch App}"
 LAUNCH_LANGUAGE_ARGS=()
 
@@ -25,11 +27,16 @@ while [ "$#" -gt 0 ]; do
     --output) output_dir="$2"; shift 2 ;;
     --app) app="$2"; shift 2 ;;
     --language) language="$2"; shift 2 ;;
+    --appearance) appearance_mode="$2"; shift 2 ;;
     -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
 test -n "$output_dir"
+case "$appearance_mode" in
+  both|light|dark) ;;
+  *) echo "--appearance must be both, light, or dark" >&2; exit 2 ;;
+esac
 
 case "$language" in
   en) locale="en_US" ;;
@@ -187,7 +194,10 @@ prewarm_route() {
   # launch splash when the screen-on window closes.
   xcrun simctl launch "$watch_udid" "$bundle_id" -CadenceWatchScreenshotSeed \
     "${LAUNCH_LANGUAGE_ARGS[@]}" "$@" >/dev/null
-  sleep 22
+  # The first strength/rest push on a hosted Watch simulator can spend a long
+  # time behind the launch screen while SwiftData warms up. Give it enough
+  # runway that the real UI is already rendered when the timed capture starts.
+  sleep 40
   xcrun simctl terminate "$watch_udid" "$bundle_id" >/dev/null 2>&1 || true
 }
 
@@ -210,20 +220,28 @@ capture_appearance() {
   capture_best "$appearance" cardio "8 12 16" -CadenceWatchScreenshotCardio
   capture_best "$appearance" intervals "8 12 16" -CadenceWatchScreenshotIntervals
   prewarm_route -CadenceWatchScreenshotStrength
-  # Strength last: it starts a persisted workout that later launches recover.
-  # The workout keeps the screen awake, so the extra wait is safe on a cold
+  # Strength starts a persisted workout that later launches recover. The
+  # workout keeps the screen awake, so the extra wait is safe on a cold
   # light-appearance launch.
-  capture_last "$appearance" strength 20 -CadenceWatchScreenshotStrength
+  capture_best "$appearance" strength "12 20 30 45 60" -CadenceWatchScreenshotStrength
+  prewarm_route -CadenceWatchScreenshotRest
+  # Rest is the website's new frame: log the first set of a Quick Lift, then
+  # show the real draining-ring rest screen.
+  capture_best "$appearance" rest "12 20 30 45 60" -CadenceWatchScreenshotRest
 }
 
 install_app
-xcrun simctl ui "$watch_udid" appearance light 2>/dev/null || true
-prewarm
-capture_appearance light
-install_app
-xcrun simctl ui "$watch_udid" appearance dark 2>/dev/null || true
-prewarm
-capture_appearance dark
+if [ "$appearance_mode" != "dark" ]; then
+  xcrun simctl ui "$watch_udid" appearance light 2>/dev/null || true
+  prewarm
+  capture_appearance light
+  install_app
+fi
+if [ "$appearance_mode" != "light" ]; then
+  xcrun simctl ui "$watch_udid" appearance dark 2>/dev/null || true
+  prewarm
+  capture_appearance dark
+fi
 
 xcrun simctl terminate "$watch_udid" "$bundle_id" >/dev/null 2>&1 || true
 {

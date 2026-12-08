@@ -47,16 +47,28 @@ extension WorkoutPlanEditor {
     }
 
     /// The most recent prior session's working sets for this movement, in the
-    /// same language as the live set editor. Nil until history is available or
-    /// when the movement has never been trained.
+    /// same language as the live set editor. The snapshot is rebuilt only when
+    /// the plan's movements or history change, never from a row body.
     func lastTimeText(for exercise: EditableExercise) -> String? {
-        guard let historyIndex else { return nil }
-        let history = historyIndex.history(forExerciseNamed: exercise.name,
-                                           performerID: nil,
-                                           people: allPeople)
-        return WorkoutPlanHistoryPresentation.lastTimeLine(
-            history,
-            isBodyweight: ExerciseLoading.isBodyweight(named: exercise.name),
-            unit: settings.unit)
+        lastTimeTexts[exercise.id]
+    }
+
+    func refreshLastTimeTexts() {
+        guard let historyIndex else {
+            lastTimeTexts = [:]
+            return
+        }
+        var next: [UUID: String] = [:]
+        next.reserveCapacity(plan.exercises.count)
+        for exercise in plan.exercises {
+            let history = historyIndex.history(forExerciseNamed: exercise.name,
+                                               performerID: nil,
+                                               people: allPeople)
+            next[exercise.id] = WorkoutPlanHistoryPresentation.lastTimeLine(
+                history,
+                isBodyweight: ExerciseLoading.isBodyweight(named: exercise.name),
+                unit: settings.unit)
+        }
+        lastTimeTexts = next
     }
 }

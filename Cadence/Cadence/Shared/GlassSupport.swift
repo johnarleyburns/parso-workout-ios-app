@@ -55,6 +55,21 @@ extension View {
         }
     }
 
+    /// Toolbar controls sit inside the system's own Liquid Glass container on
+    /// iOS 26. Adding a second `glassEffect` there draws a visible ring inside
+    /// the toolbar's ring, so only the pre-26 fallback gets a background.
+    @ViewBuilder
+    func cadenceToolbarGlassFallback<S: Shape>(
+        in shape: S = Capsule(),
+        fallback: Material = .ultraThinMaterial
+    ) -> some View {
+        if #available(iOS 26.0, *) {
+            self
+        } else {
+            background(fallback, in: shape)
+        }
+    }
+
     /// Adds glass only when the SDK/runtime supports it; older OSes render the
     /// view exactly as provided by the caller.
     @ViewBuilder

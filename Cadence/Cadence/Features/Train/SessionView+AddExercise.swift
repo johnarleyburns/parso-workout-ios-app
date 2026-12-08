@@ -15,7 +15,7 @@ extension SessionView {
                 Button {
                     pickerPresented = true
                 } label: {
-                    Label("Add exercise", systemImage: "plus")
+                    Text("Add exercise")
                         .font(.headline)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }

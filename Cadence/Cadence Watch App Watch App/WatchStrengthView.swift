@@ -6,7 +6,6 @@ import WatchKit
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
-
 /// Watch redesign §5 P1–P4 (decision D-W1) — the workout pager, Apple Workout's grammar applied to
 /// lifting: Controls ◂ Set Card ▸ Plan ▸ Heart. It always returns to the Set Card. Pausing never
 /// leaves the workout; Finish starts the cool-down, then the Saved summary follows (F1).
@@ -52,10 +51,8 @@ struct WatchStrengthView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(WatchWorkoutManager.self) private var watchManager
     @Environment(AppSettings.self) private var watchSettings
-    /// Every completion/discard/auto-end path below uses this instead of
-    /// `@Environment(\.dismiss)` so finishing a strength workout always lands
-    /// on Home, regardless of how deep this screen was pushed (see
-    /// WatchHomeResetSignal.swift).
+    /// Every completion/discard/auto-end path lands on Home, at any push
+    /// depth; see WatchHomeResetSignal.swift.
     @Environment(\.watchReturnToHome) private var returnToHome
 
     var body: some View {
@@ -198,7 +195,7 @@ struct WatchStrengthView: View {
             }
             .tag(Page.main)
 
-            WatchStrengthHomeView(model: model, onSelect: { page = .main })
+            WatchStrengthHomeView(model: model, onSelect: { page = .main }, isVisible: page == .plan)
                 .tag(Page.plan)
 
             WatchHeartPage()
@@ -300,7 +297,8 @@ struct WatchStrengthView: View {
             defaults.removeObject(forKey: activeRestKey)
         }
         let storedRest = resumingSession != nil ? defaults.object(forKey: activeRestKey) as? Int : nil
-        let recent = (try? WorkoutRepository.recentSessions(modelContext, limit: 20)) ?? []
+        let recent: [WorkoutSession] = WatchScreenshotSupport.isScreenshotLaunch ? []
+            : ((try? WorkoutRepository.recentSessions(modelContext, limit: 20)) ?? [])
         let defaultScheme = WorkoutRepScheme.lastUsed(in: recent,
                                                       excluding: resumingSession?.id)
             ?? WorkoutRepScheme.fallback
@@ -336,6 +334,7 @@ struct WatchStrengthView: View {
         } else {
             startFirstPlannedSet(m)
         }
+        WatchScreenshotSupport.prepareRestScreenshotIfNeeded(m)
         CadenceWatchWidgetStore.save(CadenceWatchWidgetState(workoutTitle: title))
         WidgetCenter.shared.reloadTimelines(ofKind: "CadenceWatchSmartStackWidget")
         if !WatchScreenshotSupport.isScreenshotLaunch {
@@ -346,13 +345,13 @@ struct WatchStrengthView: View {
             }
         }
         // Resuming after relaunch is not a workout start; only a fresh start cues.
-        // Play after the workout session exists so its audio session cannot cut
-        // the bells off.
-        if resumingSession == nil {
+        // Play after the workout session exists. Screenshot launches skip audio
+        // so a hosted Watch simulator never waits on audio activation.
+        if resumingSession == nil, !WatchScreenshotSupport.isScreenshotLaunch {
             WatchTripleCue.play(soundsEnabled: watchSettings.workoutSounds,
                                 spokenCuesEnabled: watchSettings.spokenCues)
+            WatchWorkoutVoiceCoach.shared.speak(.workoutStarted(title: title), enabled: watchSettings.spokenCues)
         }
-        WatchWorkoutVoiceCoach.shared.speak(.workoutStarted(title: title), enabled: watchSettings.spokenCues)
     }
 }
 

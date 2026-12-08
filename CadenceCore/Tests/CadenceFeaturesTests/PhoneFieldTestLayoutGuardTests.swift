@@ -109,6 +109,44 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(bar.contains(".accessibilityLabel(endTitle)"))
     }
 
+    @Test func planEditorSnapshotsLastTimeInsteadOfRebuildingItPerRow() throws {
+        let editor = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor.swift")
+        #expect(editor.contains("lastTimeTexts: [UUID: String]"))
+        #expect(editor.contains("refreshLastTimeTexts()"))
+        let header = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Header.swift")
+        #expect(header.contains("lastTimeTexts[exercise.id]"))
+        #expect(header.contains("func refreshLastTimeTexts()"))
+        let headerLookup = try #require(header.range(of: "func lastTimeText(for exercise: EditableExercise)"))
+        let headerEnd = try #require(header.range(of: "func refreshLastTimeTexts()"))
+        let lookupBody = String(header[headerLookup.lowerBound..<headerEnd.lowerBound])
+        #expect(!lookupBody.contains("historyIndex.history"))
+    }
+
+    @Test func repSchemeMenuDoesNotInheritLiveWorkoutAnimations() throws {
+        let section = try source("Cadence/Cadence/Features/Train/SessionRepSchemeSection.swift")
+        #expect(section.contains(".transaction { $0.animation = nil }"))
+        #expect(section.contains("Menu {"))
+        let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
+        #expect(rendering.contains("SessionRepSchemeSection(scheme: currentRepScheme, onChange: setRepScheme)"))
+        #expect(!rendering.contains(".equatable()"))
+    }
+
+    @Test func nextUpDockOpensSetEntryAndUsesASmallerRadius() throws {
+        let dock = try source("Cadence/Cadence/Features/Train/SessionView+DockViews.swift")
+        let start = try #require(dock.range(of: "struct NextUpDock"))
+        let end = try #require(dock.range(of: "struct UndoToast"))
+        let nextUp = String(dock[start.lowerBound..<end.lowerBound])
+        #expect(nextUp.contains("RoundedRectangle(cornerRadius: 14, style: .continuous)"))
+        #expect(!nextUp.contains("cadenceGlass(in: Capsule()"))
+        #expect(nextUp.contains("let onOpen: () -> Void"))
+        #expect(nextUp.contains("Button(action: onOpen)"))
+        let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
+        #expect(rendering.contains("onOpen: openNextUpEditor"))
+        let nextUpSource = try source("Cadence/Cadence/Features/Train/SessionView+NextUp.swift")
+        #expect(nextUpSource.contains("func openNextUpEditor()"))
+        #expect(nextUpSource.contains("openInlineEditor(for: exercise"))
+    }
+
     @Test func connectHeartRateKeepsContinueClose() throws {
         let hr = try source("Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift")
         #expect(hr.contains("Spacer(minLength: 12).frame(maxHeight: 40)"))

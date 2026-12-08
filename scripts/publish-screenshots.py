@@ -132,8 +132,14 @@ def publish_watch(input_root: Path, language: str,
     for appearance in appearances:
         source_dir = family / appearance
         if not source_dir.is_dir():
-            print(f"skip missing {source_dir}")
-            continue
+            # The Watch UI is dark-first. A dark-only capture run still has to
+            # fill the website's light slots, or light mode shows a broken
+            # image.
+            if appearance == "light" and (family / "dark").is_dir():
+                source_dir = family / "dark"
+            else:
+                print(f"skip missing {source_dir}")
+                continue
         for key in selected_keys(WATCH_NAMES, keys):
             published, web_name = WATCH_NAMES[key]
             source = source_dir / f"watch-{key}.png"

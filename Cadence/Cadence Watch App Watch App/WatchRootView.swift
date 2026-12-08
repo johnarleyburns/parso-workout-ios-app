@@ -21,12 +21,13 @@ struct WatchRootView: View {
     @State private var cardioStartError: String?
     @State var activeCardioKind: WorkoutConfigurationSpec.CardioKind?
     @State var activeCardioSpec: WorkoutConfigurationSpec?
-    @State private var activeIntervalSession: ActiveIntervalSession? = nil
+    @State var activeIntervalSession: ActiveIntervalSession? = nil
     @State private var plannedStrengthSession: WatchSync.TodayPlan.Session?
     @State private var resumingSession: WorkoutSession?
     @State private var confirmDiscardResume = false
     @State private var startingQuickLift = false
     @State var screenshotStrength = false
+    @State var screenshotHowTo = false
     @State private var launcherPage = 0
     @State private var homeSelection = WatchHomeWorkoutSelection.persisted()
     /// Bumped on every `returnToHome()` call so nested views with their own
@@ -65,6 +66,10 @@ struct WatchRootView: View {
                     self.activeCardioKind = nil
                     self.activeCardioSpec = nil
                     returnToHome()
+                }
+            } else if screenshotHowTo {
+                NavigationStack {
+                    WatchSuggestedExerciseInfoView(name: "Bench Press")
                 }
             } else {
                 launcher

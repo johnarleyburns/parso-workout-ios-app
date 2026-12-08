@@ -15,6 +15,13 @@ extension WatchRootView {
         let arguments = ProcessInfo.processInfo.arguments
         if arguments.contains("-CadenceWatchScreenshotStrength") {
             screenshotStrength = true
+        } else if arguments.contains("-CadenceWatchScreenshotHowTo") {
+            screenshotHowTo = true
+        } else if arguments.contains("-CadenceWatchScreenshotIntervals") {
+            // Start on the work interval so the capture shows the live HIIT UI,
+            // not the warm-up or a pre-roll frame.
+            activeIntervalSession = ActiveIntervalSession(
+                plan: .tabata(warmup: 0, cooldown: 0), kind: "HIIT")
         } else if arguments.contains("-CadenceWatchScreenshotCardio") {
             activeCardioKind = .other
             activeCardioSpec = WorkoutConfigurationSpec(for: "other")
@@ -24,7 +31,8 @@ extension WatchRootView {
 
     var screenshotStrengthDestination: some View {
         WatchStrengthView(title: "Quick Lift",
-                          plannedExerciseNames: ["Bench Press", "Barbell Row"])
+                          plannedExerciseNames: ["Bench Press", "Barbell Row"],
+                          skipsWarmup: true)
     }
 
     func discardResumable(_ session: WorkoutSession) {

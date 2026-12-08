@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cladiron — 私人力量教练</title>
-<meta name="description" content="Cladiron 是一款私密、基于科学的力量与有氧训练应用，适用于 iPhone 和 Apple Watch。每条建议都引用运动科学，快速记录，无需账号、广告或遥测。">
+<meta name="description" content="Cladiron 是一款私密、循证的力量与有氧训练应用，适用于 iPhone 和 Apple Watch。73 篇引用论文、独立手表训练、Garmin FIT 导出，无需账号、广告或遥测。">
 <meta name="theme-color" content="#f2f6f2">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
 <link rel="apple-touch-icon" href="../assets/icon-180.png">
@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="zh-Hans" href="https://johnarleyburns.github.io/parso-workout-ios-app/zh-hans/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Cladiron — 私人力量教练">
-<meta property="og:description" content="一款私密、基于科学的力量教练。每条建议都有研究依据，快速记录，无需账号、广告或遥测。">
+<meta property="og:description" content="一款私密、循证的力量与有氧教练。73 篇引用论文、独立手表训练、Garmin FIT 导出，无需账号、广告或遥测。">
 <meta property="og:url" content="https://johnarleyburns.github.io/parso-workout-ios-app/zh-hans/">
 <meta property="og:image" content="https://johnarleyburns.github.io/parso-workout-ios-app/assets/icon-512.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -233,6 +233,101 @@
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
+
+  /* --- Evidence, protocol, DB++ and Garmin sections ------------------- */
+  .watch-shot figcaption strong { display: block; color: var(--ink); font-size: 0.86rem; }
+  .watch-shot figcaption span { display: block; margin-top: 2px; }
+  .watch-story { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-top: 34px; }
+  .watch-copy h3 { margin: 0 0 8px; font-size: 1.16rem; letter-spacing: -0.02em; }
+  .watch-copy p { margin: 0 0 12px; color: var(--muted); font-size: 0.96rem; line-height: 1.6; }
+  .watch-points { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 9px; }
+  .watch-points li { position: relative; padding-left: 24px; color: var(--muted); font-size: 0.91rem; line-height: 1.5; }
+  .watch-points li::before { content: ""; position: absolute; left: 2px; top: 0.55em; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(31, 157, 85, 0.12); }
+  .watch-proof { display: flex; align-items: center; gap: 18px; margin-top: 24px; padding: 18px 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+  .watch-proof strong { font-size: 2.1rem; line-height: 1; letter-spacing: -0.06em; color: var(--accent); }
+  .watch-proof span { color: var(--muted); font-size: 0.9rem; }
+
+  .evidence-band { background: var(--surface); border-block: 1px solid var(--line); padding: clamp(64px, 8vw, 96px) 0; }
+  .evidence-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
+  .evidence-stat { border: 1px solid var(--line); border-radius: 18px; background: var(--bg); padding: 22px; }
+  .evidence-stat strong { display: block; font-size: 2.1rem; letter-spacing: -0.055em; line-height: 1; }
+  .evidence-stat span { display: block; margin-top: 7px; color: var(--muted); font-size: 0.82rem; }
+  .evidence-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 38px; align-items: start; margin-top: 34px; }
+  .evidence-grid h3, .dbplus-grid h3 { margin: 0 0 10px; font-size: 1.25rem; letter-spacing: -0.025em; }
+  .evidence-grid p, .dbplus-grid p { margin: 0 0 13px; color: var(--muted); font-size: 0.96rem; line-height: 1.6; }
+  .evidence-list { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 11px; }
+  .evidence-list li { position: relative; padding-left: 26px; color: var(--muted); font-size: 0.93rem; line-height: 1.5; }
+  .evidence-list li::before { content: "✓"; position: absolute; left: 0; top: -1px; color: var(--accent); font-weight: 800; }
+  .source-links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+  .source-links a { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; background: var(--surface); color: var(--ink); font-size: 12.5px; font-weight: 700; text-decoration: none; }
+  .source-links a:hover { border-color: var(--accent); color: var(--accent); }
+  .evidence-panel { border: 1px solid var(--line); border-radius: 22px; background: var(--bg); padding: 26px; }
+  .evidence-panel .kicker { margin-bottom: 8px; }
+  .evidence-panel h3 { margin: 0 0 8px; font-size: 1.18rem; letter-spacing: -0.02em; }
+  .evidence-panel p { margin: 0 0 11px; color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
+  .evidence-panel .evidence-use { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--ink); font-size: 0.86rem; }
+  .evidence-panel a { color: var(--accent); }
+
+  .protocol-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 30px; }
+  .protocol-card { border: 1px solid var(--line); border-radius: 22px; background: rgba(251, 253, 251, 0.84); padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  .protocol-card h3 { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 1.1rem; letter-spacing: -0.02em; }
+  .protocol-card h3 span { color: var(--accent); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; white-space: nowrap; }
+  .protocol-intervals { display: flex; flex-wrap: wrap; gap: 6px; }
+  .protocol-intervals span { border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 5px 8px; font-size: 11.5px; color: var(--muted); }
+  .protocol-intervals b { color: var(--ink); font-weight: 750; }
+  .protocol-card p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
+  .protocol-cite { margin-top: auto; padding-top: 11px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+  .protocol-cite a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .protocol-cite a:hover { color: var(--accent); }
+  .protocol-cite em { font-style: italic; }
+  .protocol-boxing { grid-column: 1 / -1; }
+  .protocol-note { margin: 20px 0 0; color: var(--muted); font-size: 0.82rem; line-height: 1.55; }
+
+  .dbplus-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: 40px; align-items: start; }
+  .dbplus-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .dbplus-shots figure { margin: 0; }
+  .dbplus-shots img { width: 100%; border-radius: 22px; border: 1px solid var(--line); background: var(--surface); display: block; }
+  .dbplus-shots figcaption { margin-top: 8px; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+  .dbplus-shots figcaption strong { display: block; color: var(--ink); font-size: 0.84rem; }
+  .attribution-table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 0.9rem; }
+  .attribution-table th, .attribution-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .attribution-table th { color: var(--muted); font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; }
+  .attribution-table td:last-child { text-align: right; font-weight: 750; white-space: nowrap; }
+  .attribution-note { margin-top: 12px; color: var(--muted); font-size: 0.8rem; line-height: 1.5; }
+
+  .garmin-band { background: linear-gradient(135deg, #0b1a2a, #102b3d); color: #fff; padding: clamp(64px, 8vw, 96px) 0; }
+  .garmin-band .kicker { color: #7fd4ff; }
+  .garmin-band h2 { color: #fff; }
+  .garmin-band p { color: rgba(255, 255, 255, 0.72); }
+  .garmin-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: 42px; align-items: center; }
+  .garmin-lockup { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+  .garmin-lockup img { width: 150px; height: auto; background: #fff; border-radius: 10px; padding: 9px 12px; }
+  .garmin-lockup span { color: #7fd4ff; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+  .garmin-links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+  .garmin-links a { display: inline-flex; align-items: center; gap: 7px; border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 999px; padding: 9px 14px; color: #fff; font-size: 12.5px; font-weight: 700; text-decoration: none; background: rgba(255, 255, 255, 0.06); }
+  .garmin-links a:hover { background: rgba(255, 255, 255, 0.14); }
+  .garmin-panel { border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 22px; background: rgba(255, 255, 255, 0.055); padding: 26px; }
+  .garmin-panel h3 { margin: 0 0 12px; font-size: 1rem; }
+  .garmin-panel ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .garmin-panel li { position: relative; padding-left: 24px; color: rgba(255, 255, 255, 0.7); font-size: 0.88rem; line-height: 1.5; }
+  .garmin-panel li::before { content: "→"; position: absolute; left: 0; color: #7fd4ff; font-weight: 800; }
+  .garmin-band code { color: #fff; background: rgba(255, 255, 255, 0.12); padding: 1px 5px; border-radius: 4px; }
+  .garmin-legal { margin: 20px 0 0; color: rgba(255, 255, 255, 0.45); font-size: 10.5px; line-height: 1.5; }
+  .garmin-backup { margin-top: 10px; color: rgba(255, 255, 255, 0.58); font-size: 0.78rem; }
+
+  @media (max-width: 980px) {
+    .watch-story, .evidence-grid, .dbplus-grid, .garmin-grid { grid-template-columns: 1fr; }
+    .evidence-stats { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 720px) {
+    .protocol-grid { grid-template-columns: 1fr; }
+    .protocol-boxing { grid-column: auto; }
+  }
+  @media (max-width: 560px) {
+    .dbplus-shots { grid-template-columns: 1fr; }
+    .evidence-stats { grid-template-columns: 1fr; }
+  }
+
 </style>
 <link rel="canonical" href="https://johnarleyburns.github.io/parso-workout-ios-app/zh-hans/">
 </head>
@@ -243,10 +338,13 @@
     <a class="brand" href="#top" aria-label="Cladiron 首页"><img src="../assets/icon-32.png" alt="" width="30" height="30"><span>Cladiron</span></a>
     <nav aria-label="主导航">
       <a href="#features">功能</a>
+      <a href="#watch">手表</a>
+      <a href="#cardio">有氧</a>
+      <a href="#evidence">证据</a>
+      <a href="#garmin-fit">FIT</a>
       <a href="#compare">对比</a>
       <a href="#screens">截图</a>
       <a href="#privacy">隐私</a>
-      <a href="https://github.com/johnarleyburns/parso-workout-ios-app">源代码</a>
     </nav>
     <select class="lang-select" aria-label="语言">
       <option value="../">English</option>
@@ -417,14 +515,211 @@
 
   <section class="section wrap" id="watch">
     <div class="section-head">
-      <p class="kicker">在手腕上</p>
-      <h2>同样的记录，无需手机。</h2>
-      <p class="section-sub">Apple Watch 上的 Quick Lift、休息和 Quick Cardio。开启语音提示后，语音会替代铃声和振动，让训练提示不会互相打断。</p>
+      <p class="kicker">腕上训练</p>
+      <h2>整个健身房，手机不用带。</h2>
+      <p class="section-sub">Cladiron 是独立的 Apple Watch 应用。抬腕即可开始力量训练、逐组记录、查看分步动作要领、执行 HIIT 协议或记录有氧——全部在手表上完成。手表保留自己的训练日志，并在 iPhone 靠近时把完成的训练传回手机。</p>
     </div>
     <div class="watch-rail" aria-label="Cladiron Apple Watch 截图">
-      <figure class="watch-shot"><img class="watch-dark" src="../assets/zh-hans/watch/dark/watch-cardio.webp" alt="Cladiron Watch Quick Cardio，显示实时心率和圈数" loading="lazy"><img class="watch-light" src="../assets/zh-hans/watch/light/watch-cardio.webp" alt="Cladiron Watch Quick Cardio，显示实时心率和圈数" loading="lazy"><figcaption>Quick Cardio · 实时心率、区间和圈数</figcaption></figure>
+      <figure class="watch-shot"><img class="watch-dark" src="../assets/zh-hans/watch/dark/watch-home.webp" alt="Cladiron Watch 今日界面" loading="lazy"><img class="watch-light" src="../assets/zh-hans/watch/light/watch-home.webp" alt="Cladiron Watch 今日界面" loading="lazy"><figcaption><strong>今日</strong><span>从手腕直接开始力量、有氧或间歇训练。</span></figcaption></figure>
+      <figure class="watch-shot"><img class="watch-dark" src="../assets/zh-hans/watch/dark/watch-strength.webp" alt="Cladiron Watch 逐组记录界面" loading="lazy"><img class="watch-light" src="../assets/zh-hans/watch/light/watch-strength.webp" alt="Cladiron Watch 逐组记录界面" loading="lazy"><figcaption><strong>逐组记录</strong><span>重量、次数、RPE 和伙伴轮换，一组一组记录。</span></figcaption></figure>
+      <figure class="watch-shot"><img class="watch-dark" src="../assets/zh-hans/watch/dark/watch-howto.webp" alt="Cladiron Watch 动作要领界面" loading="lazy"><img class="watch-light" src="../assets/zh-hans/watch/light/watch-howto.webp" alt="Cladiron Watch 动作要领界面" loading="lazy"><figcaption><strong>动作要领</strong><span>腕上查看图片和分步说明。</span></figcaption></figure>
+      <figure class="watch-shot"><img class="watch-dark" src="../assets/zh-hans/watch/dark/watch-intervals.webp" alt="Cladiron Watch HIIT 间歇界面" loading="lazy"><img class="watch-light" src="../assets/zh-hans/watch/light/watch-intervals.webp" alt="Cladiron Watch HIIT 间歇界面" loading="lazy"><figcaption><strong>HIIT 间歇</strong><span>工作、休息和回合倒计时，配合触觉与语音提示。</span></figcaption></figure>
+      <figure class="watch-shot"><img class="watch-dark" src="../assets/zh-hans/watch/dark/watch-cardio.webp" alt="Cladiron Watch 有氧界面" loading="lazy"><img class="watch-light" src="../assets/zh-hans/watch/light/watch-cardio.webp" alt="Cladiron Watch 有氧界面" loading="lazy"><figcaption><strong>有氧</strong><span>实时心率、区间、圈数、距离和配速。</span></figcaption></figure>
     </div>
-    <p class="shot-note">Apple Watch 使用深色优先的训练界面。上方的 iPhone 和 iPad 截图包含完整的浅色主题。</p>
+    <div class="watch-story">
+      <div class="watch-copy">
+        <h3>为独立运行而设计。</h3>
+        <p>训练时 Watch 应用不需要 iPhone。它保留自己的 SwiftData 日志，在本地运行间歇引擎，并在手机靠近时通过 WatchConnectivity 把完成的训练同步回去。把手机留在储物柜里。</p>
+        <ul class="watch-points">
+          <li>无需手机的力量训练，支持伙伴、热身、冷身和每组 RPE。</li>
+          <li>七种有研究依据的 HIIT 协议，外加可配置拳击回合。</li>
+          <li>室内外跑步、步行、骑行，带计圈的游泳、划船、椭圆机、爬楼机或其他有氧。</li>
+          <li>每次完成的训练都会保存到 HealthKit，并回到 iPhone 日志。</li>
+        </ul>
+      </div>
+      <div class="watch-copy">
+        <h3>心率，随你选择。</h3>
+        <p>连接蓝牙胸带——已用 Garmin 胸带测试——或使用 Apple Watch 的光学心率传感器。实时心率和区间会显示在组卡、间歇倒计时和有氧屏幕旁。</p>
+        <p>iPhone 和 Watch 应用已在超过 1,000 次训练中经过实地测试，从午休快速训练到完整间歇课。</p>
+        <div class="watch-proof"><strong>1,000+</strong><span>在 iPhone 和 Apple Watch 上实地测试的训练次数</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="cardio">
+    <div class="section-head">
+      <p class="kicker">有氧与 HIIT</p>
+      <h2>每个间歇背后都有一篇论文。</h2>
+      <p class="section-sub">七种有研究依据的 HIIT 协议，外加可配置拳击回合。工作与恢复时间按已发表协议实现为间歇模板，而不是为营销页面编造。</p>
+    </div>
+    <div class="protocol-grid">
+        <article class="protocol-card">
+          <h3>Tabata <span>8 组</span></h3>
+          <div class="protocol-intervals"><span><b>20 秒</b> 全力</span><span><b>10 秒</b> 休息</span><span><b>5 分钟</b> 热身</span><span><b>5 分钟</b> 冷身</span></div>
+          <p>经典 4 分钟训练块：8 组 20 秒全力冲刺，组间休息 10 秒。Cladiron 在前后加上 5 分钟热身和 5 分钟冷身。</p>
+          <div class="protocol-cite">Tabata 等（1996）。<em>Effects of moderate-intensity endurance and high-intensity intermittent training on anaerobic capacity and VO₂max.</em> <a href="https://doi.org/10.1097/00005768-199610000-00018">DOI ↗</a>。</div>
+        </article>
+        <article class="protocol-card">
+          <h3>Norwegian 4×4 <span>4 组</span></h3>
+          <div class="protocol-intervals"><span><b>4 分钟</b> 高强度</span><span><b>3 分钟</b> 主动恢复</span><span><b>10 分钟</b> 热身</span><span><b>5 分钟</b> 冷身</span></div>
+          <p>4 组 4 分钟高强度训练，强度约为最大心率的 90–95%，组间 3 分钟主动恢复。这是研究最充分的健康成年人 VO₂max 提升方案之一。</p>
+          <div class="protocol-cite">Helgerud 等（2007）。<em>Aerobic high-intensity intervals improve VO₂max more than moderate training.</em> <a href="https://doi.org/10.1249/mss.0b013e3180304570">DOI ↗</a>。</div>
+        </article>
+        <article class="protocol-card">
+          <h3>Gibala <span>8 组</span></h3>
+          <div class="protocol-intervals"><span><b>60 秒</b> 高强度</span><span><b>60 秒</b> 恢复</span><span><b>3 分钟</b> 热身</span><span><b>2 分钟</b> 冷身</span></div>
+          <p>8 组 60 秒高强度训练，组间恢复 1 分钟，总计约 20 分钟。来自 Gibala 实验室低训练量间歇研究的实用模板。</p>
+          <div class="protocol-cite">Gibala 等（2006）。<em>Short-term sprint interval versus traditional endurance training.</em> <a href="https://doi.org/10.1113/jphysiol.2006.112094">DOI ↗</a>。</div>
+        </article>
+        <article class="protocol-card">
+          <h3>SIT（Wingate） <span>4 次冲刺</span></h3>
+          <div class="protocol-intervals"><span><b>30 秒</b> 全力</span><span><b>4 分钟</b> 恢复</span><span><b>3 分钟</b> 热身</span><span><b>3 分钟</b> 冷身</span></div>
+          <p>4 组 30 秒全力 Wingate 冲刺，组间恢复 4 分钟。效果强、要求高，适合有经验的训练者。</p>
+          <div class="protocol-cite">Sloth 等（2013）。<em>Effects of sprint interval training on VO₂max and aerobic performance.</em> <a href="https://doi.org/10.1111/sms.12092">Sloth DOI ↗</a> · <a href="https://doi.org/10.2165/00007256-198704060-00001">Bar-Or DOI ↗</a>。</div>
+        </article>
+        <article class="protocol-card">
+          <h3>REHIT <span>2 次冲刺</span></h3>
+          <div class="protocol-intervals"><span><b>20 秒</b> 全力</span><span><b>3 分钟</b> 恢复</span><span><b>2 分钟</b> 热身</span><span><b>2 分钟</b> 冷身</span></div>
+          <p>低强度努力 HIIT：在短时间内完成 2 组 20 秒冲刺。是间歇库中时间投入最少的方案。</p>
+          <div class="protocol-cite">Metcalfe 等（2012）。<em>Towards the minimal amount of exercise for improving metabolic health.</em> <a href="https://doi.org/10.1007/s00421-011-2254-z">DOI ↗</a>。</div>
+        </article>
+        <article class="protocol-card">
+          <h3>Gillen <span>3 次冲刺</span></h3>
+          <div class="protocol-intervals"><span><b>20 秒</b> 全力</span><span><b>2 分钟</b> 恢复</span><span><b>2 分钟</b> 热身</span><span><b>3 分钟</b> 冷身</span></div>
+          <p>10 分钟冲刺间歇课：3 组 20 秒全力冲刺，组间 2 分钟轻松恢复。</p>
+          <div class="protocol-cite">Gillen 等（2016）。<em>Twelve weeks of sprint interval training improves indices of cardiometabolic health.</em> <a href="https://doi.org/10.1371/journal.pone.0154075">DOI ↗</a>。</div>
+        </article>
+        <article class="protocol-card">
+          <h3>10-20-30 <span>3 × 5</span></h3>
+          <div class="protocol-intervals"><span><b>30 秒</b> 轻松</span><span><b>20 秒</b> 中等</span><span><b>10 秒</b> 冲刺</span><span><b>2 分钟</b> 组间</span><span><b>5 分钟</b> 热身</span><span><b>2 分钟</b> 冷身</span></div>
+          <p>每组 5 个 30/20/10 循环，共 3 组，组间休息 2 分钟。这种阶梯节奏让你用更少的总量跑得更快。</p>
+          <div class="protocol-cite">Gunnarsson &amp; Bangsbo（2012）。<em>The 10-20-30 training concept improves performance and health profile.</em> <a href="https://doi.org/10.1152/japplphysiol.00334.2012">DOI ↗</a>。</div>
+        </article>
+        <article class="protocol-card protocol-boxing">
+          <h3>拳击 <span>可配置</span></h3>
+          <div class="protocol-intervals"><span><b>8 回合</b> 默认</span><span><b>3 分钟</b> 工作</span><span><b>1 分钟</b> 休息</span><span><b>1–20</b> 回合</span><span><b>2–3 分钟</b> 每回合</span><span><b>30–60 秒</b> 休息</span></div>
+          <p>拳击是可配置格式，不是带引用的 HIIT 协议：按你的健身房或课程设置回合数、工作时间和休息。Cladiron 仍会处理提示、心率和总结。</p>
+          <div class="protocol-cite">没有研究引用——这是训练格式，不是试验中的协议。</div>
+        </article>
+    </div>
+    <p class="protocol-note">这些协议是间歇模板。原始研究使用的是完整的训练计划，持续时间、频率和人群各不相同；Cladiron 实现的是工作/恢复模式，并不声称拥有该研究的临床结果。全力协议需主动选择，不构成医疗建议。</p>
+  </section>
+
+  <section class="evidence-band" id="evidence">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">科学证据</p>
+        <h2>73 篇论文。每次建议都有引用。</h2>
+        <p class="section-sub">Cladiron 的教练是设备端运行的确定性专家系统。每条建议都带有主张类别、理由和背后的已发表论文。没有云端模型替你写处方。</p>
+      </div>
+      <div class="evidence-stats">
+        <div class="evidence-stat"><strong>73</strong><span>篇引用论文</span></div>
+        <div class="evidence-stat"><strong>17</strong><span>个主张类别</span></div>
+        <div class="evidence-stat"><strong>938</strong><span>个标注动作</span></div>
+        <div class="evidence-stat"><strong>1,000+</strong><span>次实地测试训练</span></div>
+      </div>
+      <div class="evidence-grid">
+        <div>
+          <h3>这里的“有引用”意味着什么。</h3>
+          <p>每条教练输出都会标记主张类别——力量训练量、VO₂ 训练、恢复、场地测试有效性等等。为某一类别精选的引用，绝不会被复用到无关主张上。规则引擎是确定性的；同样的日志会产生同样的建议，并附上同样的依据。</p>
+          <ul class="evidence-list">
+          <li>建议、理由和引用显示在同一屏。</li>
+          <li>主张类别防止把力量论文用于有氧结论。</li>
+          <li>来源链接到 PubMed、DOI 或开放获取全文。</li>
+          <li>完整参考文献列表公开在 docs/CITATIONS.md。</li>
+          <li>更正通过 Pull Request 提交，而不是营销编辑。</li>
+          </ul>
+        <div class="source-links">
+          <a href="https://github.com/johnarleyburns/parso-workout-ios-app/blob/main/docs/CITATIONS.md">阅读全部 73 篇引用 →</a>
+          <a href="https://github.com/johnarleyburns/parso-workout-ios-app/blob/main/CadenceCore/Sources/CadenceCore/Citation.swift">引用注册表 →</a>
+          <a href="https://github.com/johnarleyburns/parso-workout-ios-app#the-coach">教练如何工作 →</a>
+        </div>
+        </div>
+        <aside class="evidence-panel">
+          <p class="kicker">引用示例</p>
+          <h3>Schoenfeld 等（2021）</h3>
+          <p><em><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7927075/">Loading Recommendations for Muscle Strength, Hypertrophy, and Local Endurance: A Re-Examination of the Repetition Continuum.</a></em></p>
+          <p>Sports 9(2):32 · PMC7927075</p>
+          <p class="evidence-use">用于：强度 × 目标规则，以及各目标的次数范围和目标 RIR。</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="exercise-db">
+    <div class="section-head">
+      <p class="kicker">Free Exercise DB++</p>
+      <h2>可以检查的肌肉归属。</h2>
+      <p class="section-sub">Cladiron 的动作库基于 Free Exercise DB++ v1.20.0——它是 Free Exercise DB 之上开放、经证据审核的标注层。它保留每条上游记录，并添加动作分类、肌肉角色、训练量资格、置信度和内嵌证据来源。</p>
+    </div>
+    <div class="dbplus-grid">
+      <div>
+        <h3>938 个动作。78 条内嵌参考。</h3>
+        <p>每个动作都带有主要、次要和稳定肌群角色。同一套角色驱动每周训练量：卧推完整计入胸部，部分计入肱三头肌——稳定肌绝不会虚增某块肌肉的组数。</p>
+        <table class="attribution-table">
+          <thead><tr><th scope="col">角色</th><th scope="col">组数折算</th><th scope="col">含义</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">主要</th><td>1.0</td><td>主要目标或主要贡献</td></tr>
+            <tr><th scope="row">次要</th><td>0.5</td><td>有实质贡献，但不是完整直接组</td></tr>
+            <tr><th scope="row">稳定</th><td>0.0</td><td>有意义的稳定作用，不计训练量</td></tr>
+          </tbody>
+        </table>
+        <p class="attribution-note">DB++ 是分析模型，不是医学诊断。它不估计个体肌肉激活或受伤风险。</p>
+        <ul class="evidence-list">
+          <li>在 source 下保留完整上游记录。</li>
+          <li>规范动作模式和训练类型。</li>
+          <li>主要 / 次要 / 稳定角色及置信度。</li>
+          <li>训练量资格和所需器械。</li>
+          <li>多语言名称和说明，并带审核状态。</li>
+        </ul>
+        <div class="source-links">
+          <a href="https://github.com/johnarleyburns/free-exercise-db-plusplus">GitHub 上的 Free Exercise DB++ →</a>
+          <a href="https://github.com/johnarleyburns/free-exercise-db-plusplus/blob/main/docs/METHODOLOGY.md">方法论 →</a>
+          <a href="https://github.com/johnarleyburns/free-exercise-db-plusplus/releases/tag/v1.20.0">v1.20.0 发布 →</a>
+          <a href="https://github.com/johnarleyburns/free-exercise-db-plusplus/raw/main/free-exercise-db-plusplus.json">下载 JSON →</a>
+        </div>
+      </div>
+      <div class="dbplus-shots">
+          <figure>
+            <img class="shot-dark" src="../assets/zh-hans/dark/09-howto.webp" alt="动作说明 (dark)" loading="lazy">
+            <img class="shot-light" src="../assets/zh-hans/light/09-howto.webp" alt="动作说明 (light)" loading="lazy">
+            <figcaption><strong>动作说明</strong>分步要领属于同一条动作记录。</figcaption>
+          </figure>
+          <figure>
+            <img class="shot-dark" src="../assets/zh-hans/dark/10-muscles.webp" alt="肌肉角色 (dark)" loading="lazy">
+            <img class="shot-light" src="../assets/zh-hans/light/10-muscles.webp" alt="肌肉角色 (light)" loading="lazy">
+            <figcaption><strong>肌肉角色</strong>主要肌群显示满格，次要肌群显示半格。</figcaption>
+          </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="garmin-band" id="garmin-fit">
+    <div class="wrap garmin-grid">
+      <div>
+        <div class="garmin-lockup"><img src="../assets/garmin-logo.svg" alt="Garmin" width="150" height="22"><span>Garmin FIT</span></div>
+        <p class="kicker">Garmin FIT 导出</p>
+        <h2>你的训练记录，用 Garmin 自己的格式。</h2>
+        <p>完成的训练会导出为 Garmin 有效的 <code>.fit</code> 活动文件，包含标准 File Id、Session、Lap 和 Event 消息。DB++ 开发者字段 sidecar 携带完整的 Cladiron 训练数据，因此文件可以无损导回。全部在设备上完成；不需要 Garmin 账号、网络或遥测。</p>
+        <div class="garmin-links">
+          <a href="https://www.garmin.com/">Garmin ↗</a>
+          <a href="https://developer.garmin.com/fit/overview/">Garmin FIT ↗</a>
+          <a href="https://github.com/johnarleyburns/parso-workout-ios-app/blob/main/README.md#garmin-fit-importexport">导出详情 →</a>
+        </div>
+        <p class="garmin-backup">FIT 是活动交换格式。JSON 仍是力量组数、评估和偏好的完整无损备份。</p>
+        <p class="garmin-legal">Garmin 和 Garmin 标志是 Garmin Ltd. 或其子公司的商标。Cladiron 与 Garmin 没有关联，也未获得 Garmin 的认可或赞助。</p>
+      </div>
+      <aside class="garmin-panel">
+        <h3>文件包含什么</h3>
+        <ul>
+          <li>标准 Garmin 活动、会话、圈和事件消息。</li>
+          <li>记录到的计时、距离、卡路里和心率采样。</li>
+          <li>户外有氧的 GPS 路线采样。</li>
+          <li>带有完整训练数据的 DB++ sidecar，供 Cladiron 重新导入。</li>
+          <li>严格导入：没有 sidecar 的通用 FIT 文件绝不会被猜测成组数和次数。</li>
+        </ul>
+      </aside>
+    </div>
   </section>
 
   <section class="privacy-wrap" id="privacy">
@@ -449,7 +744,7 @@
 <footer class="footer">
   <div class="wrap footer-inner">
     <div class="footer-brand"><img src="../assets/icon-180.png" alt="" width="42" height="42"><div><strong>Cladiron</strong><span>私人力量教练。</span><a class="footer-maker" href="https://parso.guru/">由 Parso 打造</a></div></div>
-    <nav aria-label="页脚"><a href="#features">功能</a><a href="#screens">截图</a><a href="privacy.html">隐私</a><a href="terms.html">条款</a><a href="https://github.com/johnarleyburns/parso-workout-ios-app">源代码</a><a href="https://github.com/johnarleyburns/parso-workout-ios-app/issues">支持</a><a href="../" hreflang="en">English</a><a href="../de/" hreflang="de" lang="de">Deutsch</a><a href="./" hreflang="zh-Hans" lang="zh-Hans">简体中文</a><a href="mailto:info@parso.guru">联系我们</a></nav>
+    <nav aria-label="页脚"><a href="features">功能</a><a href="watch">手表</a><a href="cardio">有氧</a><a href="evidence">证据</a><a href="exercise-db">动作库</a><a href="garmin-fit">Garmin FIT</a><a href="screens">截图</a><a href="compare">对比</a><a href="privacy.html">隐私</a><a href="terms.html">条款</a><a href="https://github.com/johnarleyburns/parso-workout-ios-app">源代码</a><a href="https://github.com/johnarleyburns/parso-workout-ios-app/issues">支持</a><a href="../" hreflang="en">English</a><a href="../de/" hreflang="de" lang="de">Deutsch</a><a href="./" hreflang="zh-Hans" lang="zh-Hans">简体中文</a><a href="mailto:info@parso.guru">联系</a></nav>
   </div>
   <div class="wrap footer-bottom"><span>© 2026 <a href="https://parso.guru/">Parso Consulting</a>. Cladiron 是开源软件，采用 GPLv3 与 App Store 例外条款。</span><span>一般训练建议，不构成医疗建议。</span></div>
 </footer>

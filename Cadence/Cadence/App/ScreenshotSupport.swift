@@ -47,6 +47,31 @@ enum ScreenshotSupport {
         #endif
     }
 
+    /// The section an exercise-detail marketing capture should reveal.
+    static var exerciseDetailSection: ExerciseDetailView.ScreenshotSection? {
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("-CadenceScreenshotExerciseMuscles") { return .muscles }
+        if arguments.contains("-CadenceScreenshotExerciseHowTo") { return .instructions }
+        #endif
+        return nil
+    }
+
+    /// Resolve a catalog exercise for a debug screenshot route, seeding the
+    /// starter library first when a clean simulator has not done so yet.
+    @MainActor
+    static func screenshotExercise(named name: String, in context: ModelContext) -> Exercise? {
+        #if DEBUG
+        var descriptor = FetchDescriptor<Exercise>(predicate: #Predicate { $0.name == name })
+        descriptor.fetchLimit = 1
+        if let found = (try? context.fetch(descriptor))?.first { return found }
+        try? WorkoutRepository.seedStarterLibraryIfNeeded(context)
+        return (try? context.fetch(descriptor))?.first
+        #else
+        return nil
+        #endif
+    }
+
     /// A live-looking strength session for the App Store "Strength logging"
     /// screenshot. It is separate from the historical seed so the capture can
     /// show completed + proposed sets without mutating the seeded history.

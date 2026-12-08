@@ -147,7 +147,51 @@ install_app() {
   xcrun simctl install "$watch_udid" "$app"
 }
 
-capture() {
+capture_best() {
+  local appearance="$1" name="$2" delays="$3"; shift 3
+  local tmp="$output_dir/.watch-$name.png"
+  local elapsed=0 delay size best_size=0
+  xcrun simctl terminate "$watch_udid" "$bundle_id" >/dev/null 2>&1 || true
+  xcrun simctl launch "$watch_udid" "$bundle_id" -CadenceWatchScreenshotSeed \
+    "${LAUNCH_LANGUAGE_ARGS[@]}" "$@" >/dev/null
+  for delay in $delays; do
+    if [ "$delay" -gt "$elapsed" ]; then
+      sleep $((delay - elapsed))
+      elapsed="$delay"
+    fi
+    xcrun simctl io "$watch_udid" screenshot "$tmp" >/dev/null
+    size="$(wc -c < "$tmp" | tr -d ' ')"
+    # A splash or Always-On frame is mostly black and compresses much smaller
+    # than the fully rendered app. Keep the richest frame from this launch.
+    if [ "$size" -gt "$best_size" ]; then
+      best_size="$size"
+      cp "$tmp" "$output_dir/$appearance/watch-$name.png"
+    fi
+  done
+  rm -f "$tmp"
+  echo "Captured $output_dir/$appearance/watch-$name.png (${best_size} bytes)"
+}
+
+prewarm() {
+  # The first launch seeds SwiftData and builds the library; doing it before
+  # the timed captures keeps each marketing frame inside the screen-on window.
+  xcrun simctl launch "$watch_udid" "$bundle_id" -CadenceWatchScreenshotSeed \
+    "${LAUNCH_LANGUAGE_ARGS[@]}" >/dev/null
+  sleep 45
+  xcrun simctl terminate "$watch_udid" "$bundle_id" >/dev/null 2>&1 || true
+}
+
+prewarm_route() {
+  # Load a navigation destination once before the timed capture. The Watch
+  # simulator is slow on hosted runners and a first push can still be on the
+  # launch splash when the screen-on window closes.
+  xcrun simctl launch "$watch_udid" "$bundle_id" -CadenceWatchScreenshotSeed \
+    "${LAUNCH_LANGUAGE_ARGS[@]}" "$@" >/dev/null
+  sleep 22
+  xcrun simctl terminate "$watch_udid" "$bundle_id" >/dev/null 2>&1 || true
+}
+
+capture_last() {
   local appearance="$1" name="$2" delay="$3"; shift 3
   xcrun simctl terminate "$watch_udid" "$bundle_id" >/dev/null 2>&1 || true
   xcrun simctl launch "$watch_udid" "$bundle_id" -CadenceWatchScreenshotSeed \
@@ -160,17 +204,23 @@ capture() {
 capture_appearance() {
   local appearance="$1"
   xcrun simctl ui "$watch_udid" appearance "$appearance" 2>/dev/null || true
-  capture "$appearance" home 30
-  capture "$appearance" cardio 25 -CadenceWatchScreenshotCardio
+  capture_best "$appearance" home "6 9 12"
+  prewarm_route -CadenceWatchScreenshotHowTo
+  capture_last "$appearance" howto 10 -CadenceWatchScreenshotHowTo
+  capture_best "$appearance" cardio "8 12 16" -CadenceWatchScreenshotCardio
+  capture_best "$appearance" intervals "8 12 16" -CadenceWatchScreenshotIntervals
+  prewarm_route -CadenceWatchScreenshotStrength
   # Strength last: it starts a persisted workout that later launches recover.
-  capture "$appearance" strength 30 -CadenceWatchScreenshotStrength
+  capture_last "$appearance" strength 12 -CadenceWatchScreenshotStrength
 }
 
 install_app
 xcrun simctl ui "$watch_udid" appearance light 2>/dev/null || true
+prewarm
 capture_appearance light
 install_app
 xcrun simctl ui "$watch_udid" appearance dark 2>/dev/null || true
+prewarm
 capture_appearance dark
 
 xcrun simctl terminate "$watch_udid" "$bundle_id" >/dev/null 2>&1 || true

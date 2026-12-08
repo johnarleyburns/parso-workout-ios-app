@@ -42,6 +42,10 @@ enum WatchScreenshotSupport {
                 _ = try WorkoutRepository.addSet(to: prior, exercise: row, weightKg: 60,
                                                  reps: 10, rpe: 8, in: context)
             }
+            // A completed prior session gives Home useful history without
+            // showing the marketing capture an "Unfinished" resume card.
+            prior.endedAt = prior.date.addingTimeInterval(45 * 60)
+            prior.isLogged = true
             try context.save()
             defaults.set(true, forKey: marker)
         } catch {

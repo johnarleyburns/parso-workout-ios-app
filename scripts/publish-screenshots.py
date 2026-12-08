@@ -26,11 +26,17 @@ PHONE_NAMES = {
     "equipment": "06-equipment",
     "settings": "07-settings",
     "find": "08-find",
+    "howto": "09-howto",
+    "muscles": "10-muscles",
 }
 WATCH_NAMES = {
-    # The website and App Store use the single Watch cardio shot. Capture
-    # home/strength too, but do not publish incomplete pre-roll frames.
-    "cardio": "01-cardio",
+    # The App Store Watch slot still uses the single cardio shot; the website
+    # uses the full set to tell the standalone-watch story.
+    "cardio": ("01-cardio", "watch-cardio"),
+    "home": ("watch-home", "watch-home"),
+    "strength": ("watch-strength", "watch-strength"),
+    "howto": ("watch-howto", "watch-howto"),
+    "intervals": ("watch-intervals", "watch-intervals"),
 }
 WEB_SIZE = (900, 1947)
 WEB_IPAD_SIZE = (1200, 1600)
@@ -112,13 +118,13 @@ def publish_watch(input_root: Path, language: str):
         if not source_dir.is_dir():
             print(f"skip missing {source_dir}")
             continue
-        for key, published in WATCH_NAMES.items():
+        for key, (published, web_name) in WATCH_NAMES.items():
             source = source_dir / f"watch-{key}.png"
             if not source.is_file():
                 print(f"skip missing {source}")
                 continue
             webp(source, asset_root(language) / "watch" / appearance
-                 / f"watch-{published.split('-', 1)[1]}.webp")
+                 / f"{web_name}.webp")
             copy(source, asset_root(language, app_store=True) / "watch"
                  / appearance / f"{published}.png")
 

@@ -191,6 +191,10 @@
   .footer nav { display: flex; flex-wrap: wrap; gap: 12px 20px; }
   .footer nav a { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 600; }
   .footer nav a:hover { color: var(--ink); }
+  .footer-maker { display: inline-block; margin-top: 4px; color: var(--accent); font-size: 12px; font-weight: 650; text-decoration: none; }
+  .footer-maker:hover { text-decoration: underline; }
+  .footer-bottom a { color: inherit; text-decoration: none; }
+  .footer-bottom a:hover { text-decoration: underline; }
   .footer-bottom { display: flex; justify-content: space-between; gap: 20px; margin-top: 34px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11.5px; }
 
   @media (max-width: 980px) {
@@ -444,10 +448,10 @@
 
 <footer class="footer">
   <div class="wrap footer-inner">
-    <div class="footer-brand"><img src="../assets/icon-180.png" alt="" width="42" height="42"><div><strong>Cladiron</strong><span>Privater Krafttrainer.</span></div></div>
+    <div class="footer-brand"><img src="../assets/icon-180.png" alt="" width="42" height="42"><div><strong>Cladiron</strong><span>Privater Krafttrainer.</span><a class="footer-maker" href="https://parso.guru/">Von Parso entwickelt</a></div></div>
     <nav aria-label="Fußzeile"><a href="#features">Funktionen</a><a href="#screens">Screenshots</a><a href="privacy.html">Datenschutz</a><a href="terms.html">Bedingungen</a><a href="https://github.com/johnarleyburns/parso-workout-ios-app">Quellcode</a><a href="https://github.com/johnarleyburns/parso-workout-ios-app/issues">Support</a><a href="../" hreflang="en" lang="en">English</a><a href="./" hreflang="de" lang="de">Deutsch</a><a href="../zh-hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a><a href="mailto:info@parso.guru">Kontakt</a></nav>
   </div>
-  <div class="wrap footer-bottom"><span>© 2026 Parso Consulting. Cladiron ist Open Source unter GPLv3 mit einer App-Store-Ausnahme.</span><span>Allgemeine Trainingshinweise, keine medizinische Beratung.</span></div>
+  <div class="wrap footer-bottom"><span>© 2026 <a href="https://parso.guru/">Parso Consulting</a>. Cladiron ist Open Source unter GPLv3 mit einer App-Store-Ausnahme.</span><span>Allgemeine Trainingshinweise, keine medizinische Beratung.</span></div>
 </footer>
 <script>
 (() => {

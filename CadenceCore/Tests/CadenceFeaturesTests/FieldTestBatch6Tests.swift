@@ -50,11 +50,13 @@ struct FieldTestBatch6Tests {
         #expect(!actions.contains("case .editPlan"))
     }
 
-    @Test func recentExercisesAreOnePickerAndAddButton() throws {
-        let nextUp = try source("Cadence/Cadence/Features/Train/SessionView+NextUp.swift")
+    @Test func recentExercisesAreOneMenuThatAddsOnSelection() throws {
+        let nextUp = try source("Cadence/Cadence/Features/Train/SessionView+AddExercise.swift")
         #expect(nextUp.contains("Text(\"Recent\")"))
-        #expect(nextUp.contains("Picker(\"Recent exercise\""))
-        #expect(nextUp.contains("session.recentExercise.add"))
+        #expect(nextUp.contains("Menu {"))
+        #expect(!nextUp.contains("Picker(\"Recent exercise\""))
+        #expect(nextUp.contains("session.recentExercise.picker"))
+        #expect(!nextUp.contains("session.recentExercise.add"))
         #expect(!nextUp.contains("LazyHGrid"))
     }
 
@@ -69,15 +71,20 @@ struct FieldTestBatch6Tests {
         #expect(WorkoutRepScheme.fallback == [8, 8, 8])
     }
 
-    @Test func repSchemeSectionSitsAboveTheFirstExercise() throws {
+    @Test func repSchemeSectionSitsAboveTheFirstExerciseBeforeAnySets() throws {
         let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
         let scheme = try #require(rendering.range(of: "SessionRepSchemeSection("))
         let firstExercise = try #require(rendering.range(of: "ForEach(cache.state.contexts"))
         #expect(scheme.lowerBound < firstExercise.lowerBound)
+        #expect(rendering.contains("session.orderedSets.isEmpty"))
         let section = try source("Cadence/Cadence/Features/Train/SessionRepSchemeSection.swift")
-        #expect(section.contains("Text(\"Rep Scheme\")"))
-        #expect(section.contains("pickerStyle(.wheel)"))
-        #expect(section.contains("frame(maxWidth: .infinity)"))
+        #expect(section.contains("Text(\"Rep scheme\")"))
+        #expect(section.contains("Menu {"))
+        #expect(!section.contains("pickerStyle(.wheel)"))
+        #expect(section.contains("session.repScheme"))
+        let options = try source("Cadence/Cadence/Features/Train/WorkoutOptionsSheet.swift")
+        #expect(options.contains("session.repScheme.menu"),
+                "the same presets must remain available after the first set")
     }
 
     @Test func watchWorkoutFaceCarriesTheRepSchemePicker() throws {
@@ -87,11 +94,12 @@ struct FieldTestBatch6Tests {
     }
 
     @Test func exerciseRowEndsWithExpandAndKeepsOverflowToItsLeft() throws {
-        let card = try source("Cadence/Cadence/Features/Train/ExerciseCardView.swift")
-        let ellipsis = try #require(card.range(of: "Image(systemName: \"ellipsis\")"))
-        let expand = try #require(card.range(of: "isExpanded ? \"chevron.up\" : \"chevron.down\""))
+        let headerSource = try source("Cadence/Cadence/Features/Train/ExerciseCardView+Header.swift")
+        let ellipsis = try #require(headerSource.range(of: "Image(systemName: \"ellipsis\")"))
+        let expand = try #require(headerSource.range(of: "isExpanded ? \"chevron.up\" : \"chevron.down\""))
         #expect(ellipsis.lowerBound < expand.lowerBound)
-        #expect(!card.contains("Image(systemName: isExpanded ? \"chevron.down\" : \"chevron.right\")"))
+        #expect(!headerSource.contains("Image(systemName: isExpanded ? \"chevron.down\" : \"chevron.right\")"))
+        let card = try source("Cadence/Cadence/Features/Train/ExerciseCardView.swift")
         let header = try #require(card.range(of: "private var setColumnHeader"))
         let actions = try #require(card.range(of: "private var actionButtons"))
         let headerText = String(card[header.lowerBound..<actions.lowerBound])
@@ -156,6 +164,7 @@ struct FieldTestBatch6Tests {
 
     @Test func longExerciseNamesGetTwoLinesOnPhone() throws {
         let card = try source("Cadence/Cadence/Features/Train/ExerciseCardView.swift")
+            + (try source("Cadence/Cadence/Features/Train/ExerciseCardView+Header.swift"))
         #expect(card.contains(".lineLimit(2)"))
         #expect(card.contains(".fixedSize(horizontal: false, vertical: true)"))
         let dock = try source("Cadence/Cadence/Features/Train/SessionView+DockViews.swift")

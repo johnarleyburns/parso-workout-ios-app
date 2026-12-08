@@ -18,10 +18,9 @@ public enum HomeStartRow: Equatable, Identifiable, Sendable {
 public enum HomeStartList {
     public static let recentCardioLimit = 3
 
-    /// The two immediate starts, the three most recently logged cardio types
-    /// (deduplicated, most recent first), then More. Short histories are padded
-    /// with canonical concrete cardio types.
-    public static func rows(recentCardio: [WorkoutType]) -> [HomeStartRow] {
+    /// The three most recently logged cardio types (deduplicated, most recent
+    /// first), padded with canonical concrete cardio types for a new install.
+    public static func recentChoices(recentCardio: [WorkoutType]) -> [HomeWorkoutStartChoice] {
         var picks: [WorkoutType] = []
         for type in recentCardio where type != .weights && type != .other && !picks.contains(type) {
             picks.append(type)
@@ -30,10 +29,17 @@ public enum HomeStartList {
         for fallback in paddingOrder where picks.count < recentCardioLimit {
             if !picks.contains(fallback) { picks.append(fallback) }
         }
-        return [
+        return picks.map { .cardio($0) }
+    }
+
+    /// The two immediate starts, the three most recently logged cardio types
+    /// (deduplicated, most recent first), then More. Short histories are padded
+    /// with canonical concrete cardio types.
+    public static func rows(recentCardio: [WorkoutType]) -> [HomeStartRow] {
+        [
             .choice(.strength(.quick)),
             .choice(.quickCardio),
-        ] + picks.map { HomeStartRow.choice(.cardio($0)) }
+        ] + recentChoices(recentCardio: recentCardio).map { HomeStartRow.choice($0) }
           + [.more]
     }
 

@@ -12,9 +12,10 @@ public enum WatchWeekSummaryPresenter {
         dashboard: HomeDashboardState,
         updatedAt: Date = Date()
     ) -> WatchSync.WeekSummary {
-        let setsTarget = dashboard.volume
-            .filter(\.isTracked)
-            .reduce(0.0) { total, _ in total + 12 }
+        let targetedRows = dashboard.volume.filter {
+            $0.isTracked && $0.group.isTargetedByDefault
+        }
+        let setsTarget = targetedRows.reduce(0.0) { total, _ in total + 12 }
 
         return WatchSync.WeekSummary(
             sets: dashboard.volume.reduce(0.0) { $0 + $1.sets },
@@ -26,7 +27,8 @@ public enum WatchWeekSummaryPresenter {
                 $0[$1.group.rawValue] = $1.sets
             },
             muscleTargets: dashboard.volume.reduce(into: [:]) {
-                $0[$1.group.rawValue] = $1.isTracked ? 12 : 0
+                let isTargeted = $1.isTracked && $1.group.isTargetedByDefault
+                $0[$1.group.rawValue] = isTargeted ? 12 : 0
             }
         )
     }

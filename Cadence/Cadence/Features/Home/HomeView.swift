@@ -44,6 +44,7 @@ struct HomeView: View {
     @Query(sort: \CardioWorkout.start, order: .reverse) var cardio: [CardioWorkout]
     @Query(sort: \Assessment.date, order: .reverse) var assessments: [Assessment]
     @Query(sort: \ReadinessEntry.date, order: .reverse) var readinessEntries: [ReadinessEntry]
+    @Query(sort: \PlanningDraft.updatedAt, order: .reverse) var planningDrafts: [PlanningDraft]
     @Query(sort: [SortDescriptor(\ScheduledWorkout.scheduledDate),
                   SortDescriptor(\ScheduledWorkout.title)])
     var scheduledWorkouts: [ScheduledWorkout]
@@ -174,32 +175,15 @@ struct HomeView: View {
     @State var cachedWeeklyActivityDose: WeeklyActivitySummary?
     @State var weeklyIntent: HomeWeeklyIntentSnapshot?
     @State var dashboardActivityReady = false
-    var dashboard: HomeDashboardState {
-        if let cachedDashboard { return cachedDashboard }
-        return makeDashboard()
-    }
-    func makeDashboard() -> HomeDashboardState {
-        let snapshot = CoachSnapshot(facts: coachSnapshot.facts, coachFacts: coachSnapshot.coachFacts,
-                                     insights: coachSnapshot.insights, recommendation: coachSnapshot.recommendation,
-                                     decision: coachSnapshot.decision, plan: coachSnapshot.plan,
-                                     behindPlan: coachSnapshot.behindPlan, addOn: coachSnapshot.addOn,
-                                     readiness: coachSnapshot.readiness, optimizedPlan: coachSnapshot.optimizedPlan,
-                                     engineObservation: coachSnapshot.engineObservation)
-        return HomeDashboardPresenter.make(snapshot: snapshot,
-                                           schedule: settings.coachSchedulePreferences,
-                                           goal: settings.trainingGoal,
-                                           experience: settings.experienceLevel,
-                                           userAge: settings.userAge,
-                                           liveVolumeDelta: liveVolumeDelta, weeklyCardio: weeklyIntent?.weeklyCardioSummary ?? cachedWeeklyCardio,
-                                           activityDose: cachedWeeklyActivityDose,
-                                           restoredWeeklySetsByMuscle: weeklyIntent?.setsByMuscle)
-    }
 
     func savePlatformSnapshot(for dashboard: HomeDashboardState) {
         let todayScheduled = scheduledWorkouts.first {
             Calendar.current.isDateInToday($0.scheduledDate) && $0.isVisible
         }
-        let target = dashboard.volume.filter(\.isTracked).reduce(0.0) { total, _ in total + 12 }
+        let targetedRows = dashboard.volume.filter {
+            $0.isTracked && $0.group.isTargetedByDefault
+        }
+        let target = targetedRows.reduce(0.0) { total, _ in total + 12 }
         model.updateWatchWeekSummary(WatchWeekSummaryPresenter.make(dashboard: dashboard))
         CadencePlatformSnapshotStore.save(CadenceTodaySnapshot(
             dayKey: Self.dayString(),
@@ -207,12 +191,13 @@ struct HomeView: View {
             sessionTitles: todayScheduled.map { [$0.title] } ?? [],
             readinessLabel: todayReadiness.map { ReadinessCheckInPresenter.summary(for: $0) },
             estimatedMinutes: nil,
-            setsCompleted: dashboard.volume.reduce(0) { $0 + $1.sets },
+            setsCompleted: targetedRows.reduce(0) { $0 + $1.sets },
             setsTarget: target,
             cardioMinutes: dashboard.cardioDetail.moderateEquivalentMinutes,
             cardioTarget: dashboard.cardioDetail.targetMinutes,
             weeklyMuscles: dashboard.volume.map {
-                CadenceWeeklyMuscleSnapshot(id: $0.displayName, sets: $0.sets, target: $0.isTracked ? 12 : 0)
+                CadenceWeeklyMuscleSnapshot(id: $0.displayName, sets: $0.sets,
+                                            target: $0.isTracked && $0.group.isTargetedByDefault ? 12 : 0)
             },
             updatedAt: Date()))
     }

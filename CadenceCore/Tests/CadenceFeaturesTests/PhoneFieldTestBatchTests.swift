@@ -54,6 +54,7 @@ struct PhoneFieldTestBatchTests {
 
     @Test func activeWorkoutUsesSwipeDeleteAndKeepsInfoInOverflow() throws {
         let card = try source("Cadence/Cadence/Features/Train/ExerciseCardView.swift")
+            + (try source("Cadence/Cadence/Features/Train/ExerciseCardView+Header.swift"))
         #expect(!card.contains("@State private var isEditing"))
         #expect(!card.contains("exercise.edit."))
         #expect(!card.contains("Text(isEditing ? \"Done\" : \"Edit\")"))

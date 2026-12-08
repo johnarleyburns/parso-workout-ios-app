@@ -49,6 +49,10 @@ struct HomeDashboardPresenterTests {
         #expect(gaps.count > 3)
         #expect(gaps.contains(.abductors))
         #expect(gaps.contains(.biceps))
+        #expect(!gaps.contains(.neck))
+        #expect(!gaps.contains(.tibialis))
+        #expect(!gaps.contains(.rotatorCuff))
+        #expect(!gaps.contains(.hipFlexors))
     }
 
     @Test func gapTiersSeparateMissingBelowMinimumAndBelowRecommended() {
@@ -120,6 +124,26 @@ struct HomeDashboardPresenterTests {
         #expect(!dashboard.cardio.displayText.contains("credit"))
         #expect(dashboard.cardio.displayText.hasSuffix("min"))
         #expect(dashboard.cardio.displayText.contains("/"))
+    }
+
+    @Test func weeklyStrengthTargetUsesTheSixteenMajorGroups() throws {
+        let dashboard = try dashboard(chestSets: 3, now: Date())
+        #expect(MuscleGroup.defaultTargeted.count == 16)
+        #expect(!MuscleGroup.defaultTargeted.contains(.neck))
+        #expect(!MuscleGroup.defaultTargeted.contains(.tibialis))
+        #expect(!MuscleGroup.defaultTargeted.contains(.rotatorCuff))
+        #expect(!MuscleGroup.defaultTargeted.contains(.hipFlexors))
+        #expect(dashboard.strength.target == 192)
+    }
+
+    @Test func muscleCoverageCountsProductiveMajorGroupsOnly() throws {
+        let below = try dashboard(chestSets: 7, now: Date()).muscleCoverage
+        let atTarget = try dashboard(chestSets: 8, now: Date()).muscleCoverage
+        #expect(below.atTarget == 0)
+        #expect(atTarget.atTarget == 1)
+        #expect(atTarget.target == 16)
+        #expect(atTarget.displayText == "1/16 muscles")
+        #expect(abs(atTarget.normalized - 1.0 / 16.0) <= 0.001)
     }
 
     @Test func weeklyVolumeUsesTheExplicitCurrentWeekFacts() {

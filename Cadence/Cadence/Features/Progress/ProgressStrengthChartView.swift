@@ -26,13 +26,45 @@ struct ProgressStrengthChartView: View {
         }
     }
 
+    /// The three canonical powerlifting lifts, independent of which individual
+    /// lines the user has checked. A total is only meaningful when all three
+    /// exist, and it must never silently include an accessory lift.
+    private var powerliftingLifts: [E1RMSeries] {
+        let canonical: Set<String> = ["Bench Press", "Back Squat", "Barbell Squat", "Deadlift"]
+        return data.allSeries.filter { canonical.contains($0.exercise) }
+    }
+
+    private var hasPowerliftingTotal: Bool {
+        let names = Set(powerliftingLifts.map(\.exercise))
+        let hasSquat = names.contains("Back Squat") || names.contains("Barbell Squat")
+        return names.contains("Bench Press") && hasSquat && names.contains("Deadlift")
+    }
+
     private var selectedSeries: [E1RMSeries] {
         var series = chartedLiftSeries
-        if selectedNames.contains(StrengthProgress.totalSeriesName) {
-            let total = StrengthProgress.totalSeries(from: chartedLiftSeries)
+        if selectedNames.contains(StrengthProgress.totalSeriesName), hasPowerliftingTotal {
+            let total = StrengthProgress.totalSeries(from: powerliftingLifts)
             if !total.points.isEmpty { series.append(total) }
         }
         return series
+    }
+
+    /// Lines need two weekly points to have a direction. One-point lifts still
+    /// appear in the table so the session is acknowledged, but they do not get a
+    /// fake "flat" trend or a lone line on the chart.
+    private var chartedForChart: [E1RMSeries] {
+        selectedSeries.filter { $0.points.count >= 2 }
+    }
+
+    /// Total is displayed from the same rounded components the table shows, so
+    /// 101 + 163 can never render beside 265.
+    private func currentValue(for series: E1RMSeries) -> Double {
+        guard series.exercise == StrengthProgress.totalSeriesName else {
+            return series.current
+        }
+        return powerliftingLifts
+            .map { WorkoutMath.display($0.current, in: unit).rounded() }
+            .reduce(0, +)
     }
 
     private var defaultNames: Set<String> { ProgressStrengthSelection.defaultNames }
@@ -58,38 +90,53 @@ struct ProgressStrengthChartView: View {
             }
         } else {
             liftHeader
-            Chart {
-                ForEach(selectedSeries) { series in
-                    ForEach(series.points) { point in
-                        LineMark(x: .value("Week", point.weekStart),
-                                 y: .value("e1RM", WorkoutMath.display(point.e1rm, in: unit)))
-                            .foregroundStyle(by: .value("Lift", series.exercise))
-                            .interpolationMethod(.linear)
-                        PointMark(x: .value("Week", point.weekStart),
-                                  y: .value("e1RM", WorkoutMath.display(point.e1rm, in: unit)))
-                            .foregroundStyle(by: .value("Lift", series.exercise))
-                            .symbolSize(series.points.last?.id == point.id ? 65 : 28)
-                            .annotation(position: .top, spacing: 3) {
-                                if series.points.last?.id == point.id {
-                                    Text(Format.weight(point.e1rm, unit: unit, decimals: 0))
-                                        .font(.caption2.weight(.bold))
-                                        .foregroundStyle(.primary)
+            if chartedForChart.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Label("Not enough sessions for a trend",
+                          systemImage: "chart.line.uptrend.xyaxis")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    Text("Log one more session for a lift to see its direction. A single point is not a trend.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, minHeight: 110, alignment: .leading)
+                .accessibilityIdentifier("progress.strength.needMoreSessions")
+            } else {
+                Chart {
+                    ForEach(chartedForChart) { series in
+                        ForEach(series.points) { point in
+                            LineMark(x: .value("Week", point.weekStart),
+                                     y: .value("e1RM", WorkoutMath.display(point.e1rm, in: unit)))
+                                .foregroundStyle(by: .value("Lift", series.exercise))
+                                .interpolationMethod(.linear)
+                            PointMark(x: .value("Week", point.weekStart),
+                                      y: .value("e1RM", WorkoutMath.display(point.e1rm, in: unit)))
+                                .foregroundStyle(by: .value("Lift", series.exercise))
+                                .symbolSize(series.points.last?.id == point.id ? 65 : 28)
+                                .annotation(position: .top, spacing: 3) {
+                                    if series.points.last?.id == point.id {
+                                        Text(Format.weight(point.e1rm, unit: unit, decimals: 0))
+                                            .font(.caption2.weight(.bold))
+                                            .foregroundStyle(.primary)
+                                    }
                                 }
-                            }
+                        }
                     }
                 }
+                .chartForegroundStyleScale(range: [CadenceTheme.accent, CadenceTheme.link,
+                                                    CadenceTheme.attention, .purple])
+                .chartLegend(.hidden)
+                .chartXSelection(value: $selectedDate)
+                .chartYScale(domain: .automatic(includesZero: false))
+                .frame(height: 175)
+                .accessibilityChartDescriptor(ProgressChartAccessibility(data: chartedForChart,
+                                                                          unit: unit))
+                .accessibilityElement()
+                .accessibilityLabel("Estimated 1RM trend, last 12 weeks")
+                .accessibilityValue(accessibilitySummary)
             }
-            .chartForegroundStyleScale(range: [CadenceTheme.accent, CadenceTheme.link,
-                                                CadenceTheme.attention, .purple])
-            .chartLegend(.hidden)
-            .chartXSelection(value: $selectedDate)
-            .chartYScale(domain: .automatic(includesZero: false))
-            .frame(height: 175)
-            .accessibilityChartDescriptor(ProgressChartAccessibility(data: selectedSeries,
-                                                                      unit: unit))
-            .accessibilityElement()
-            .accessibilityLabel("Estimated 1RM trend, last 12 weeks")
-            .accessibilityValue(accessibilitySummary)
 
             if let selectionText {
                 Text(selectionText)
@@ -119,15 +166,15 @@ struct ProgressStrengthChartView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Text(series.points.isEmpty
                              ? "—"
-                             : Format.weight(series.current, unit: unit, decimals: 0))
+                             : Format.weight(currentValue(for: series), unit: unit, decimals: 0))
                             .font(.subheadline.weight(.semibold))
                             .monospacedDigit()
                             .frame(minWidth: 88, alignment: .trailing)
-                        trendTag(series.trend, delta: series.delta)
+                        trendTag(series.trend, delta: series.delta, sessions: series.points.count)
                             .frame(minWidth: 82, alignment: .trailing)
                     }
                     .accessibilityElement(children: .combine)
-                    .accessibilityLabel("\(displayName(for: series.exercise)): \(Format.weight(series.current, unit: unit, decimals: 0)), \(trendLabel(series.trend, delta: series.delta))")
+                    .accessibilityLabel("\(displayName(for: series.exercise)): \(Format.weight(currentValue(for: series), unit: unit, decimals: 0)), \(trendLabel(series.trend, delta: series.delta, sessions: series.points.count))")
                 }
             }
             .padding(.top, 8)
@@ -257,7 +304,9 @@ struct ProgressStrengthChartView: View {
     }
 
     private func displayName(for exercise: String) -> String {
-        if exercise == StrengthProgress.totalSeriesName { return String(localized: "Total") }
+        if exercise == StrengthProgress.totalSeriesName {
+            return String(localized: "Powerlifting total")
+        }
         return exercise.localizedExerciseName
     }
 
@@ -268,13 +317,19 @@ struct ProgressStrengthChartView: View {
         return colors[index % colors.count]
     }
 
-    private func trendLabel(_ trend: TrendDirection, delta: Double) -> String {
-        ProgressPresenter.trendLabel(trend, delta: delta, unit: unit)
+    private func trendLabel(_ trend: TrendDirection, delta: Double, sessions: Int) -> String {
+        guard sessions >= 2 else { return String(localized: "1 session") }
+        return ProgressPresenter.trendLabel(trend, delta: delta, unit: unit)
     }
 
     @ViewBuilder
-    private func trendTag(_ trend: TrendDirection, delta: Double) -> some View {
-        switch trend {
+    private func trendTag(_ trend: TrendDirection, delta: Double, sessions: Int) -> some View {
+        if sessions < 2 {
+            Label("1 session", systemImage: "clock")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        } else {
+            switch trend {
         case .rising:
             Label("+" + Format.weight(abs(delta), unit: unit, decimals: 0), systemImage: "arrow.up.right")
                 .font(.caption)
@@ -287,6 +342,7 @@ struct ProgressStrengthChartView: View {
             Label("flat", systemImage: "minus")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+            }
         }
     }
 }

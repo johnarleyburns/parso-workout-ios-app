@@ -43,7 +43,7 @@ struct ExerciseCardView: View {
 
     @State private var setToDelete: SessionRenderModel.SetDisplay?
     @State private var ghostPulse = false
-    @State private var showingOptions = false
+    @State var showingOptions = false
     @State var checkedPendingID: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -97,72 +97,6 @@ struct ExerciseCardView: View {
             Button("Cancel", role: .cancel) { setToDelete = nil }
         } message: {
             Text("The set will be removed from this workout.")
-        }
-    }
-
-    private var headerRow: some View {
-        HStack(alignment: .center, spacing: 4) {
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(context.name.localizedExerciseName)
-                        .font(.headline)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if isCurrent {
-                        Image(systemName: "arrow.right.circle.fill")
-                            .foregroundStyle(.green)
-                            .font(.caption)
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-
-            // A toolbar-style `Menu` was re-presented on every timer tick
-            // (the field report's once-a-second flash). A stable button +
-            // dialog keeps the menu state independent of the live workout.
-            Button {
-                showingOptions = true
-            } label: {
-                Image(systemName: "ellipsis").font(.headline)
-                    .foregroundStyle(.secondary)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("exercise.menu.\(context.name)")
-            .accessibilityLabel("Exercise options")
-            .confirmationDialog("Exercise options", isPresented: $showingOptions,
-                                titleVisibility: .visible) {
-                if exercise != nil {
-                    Button { onInfo() } label: {
-                        Label("Exercise details", systemImage: "info.circle")
-                    }
-                    .accessibilityIdentifier("exercise.info.\(context.name)")
-                }
-                Button { onChangeExercise() } label: {
-                    Label("Change exercise", systemImage: "arrow.triangle.2.circlepath")
-                }
-                .accessibilityIdentifier("exercise.changeExercise.\(context.name)")
-                Button(role: .destructive) { onRemoveExercise() } label: {
-                    Label("Remove exercise", systemImage: "trash")
-                }
-                .accessibilityIdentifier("exercise.removeExercise.\(context.name)")
-                Button("Cancel", role: .cancel) {}
-            }
-
-            // Expand/collapse is deliberately the last control on the row.
-            Button(action: onToggleExpansion) {
-                Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(.secondary)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier(isExpanded ? "exercise.expanded" : "exercise.collapsed")
-            .accessibilityValue(context.exerciseID.uuidString)
-            .accessibilityLabel("\(context.name), \(compactSummary), \(isExpanded ? "expanded" : "collapsed")")
-            .accessibilityAddTraits(.isButton)
         }
     }
 
@@ -252,20 +186,30 @@ struct ExerciseCardView: View {
             }
 
             Button { onTapSet(set) } label: {
-                if set.usesBodyweight && set.weight <= 0 {
-                    Text("BW").monospacedDigit().lineLimit(1)
-                        .frame(maxWidth: .infinity)
-                } else {
-                    Text(isNonWeighted ? "—" : Format.weightValueQuarter(set.weight, unit: unit))
-                        .monospacedDigit().lineLimit(1)
-                        .frame(maxWidth: .infinity)
+                HStack(spacing: 3) {
+                    if set.usesBodyweight && set.weight <= 0 {
+                        Text("BW").monospacedDigit().lineLimit(1)
+                    } else {
+                        Text(isNonWeighted ? "—" : Format.weightValueQuarter(set.weight, unit: unit))
+                            .monospacedDigit().lineLimit(1)
+                    }
+                    Image(systemName: "pencil")
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(.tertiary)
                 }
+                .frame(maxWidth: .infinity)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("set.editWeight.\(context.name).\(number)")
 
             Button { onTapSet(set) } label: {
-                Text("\(set.reps)").monospacedDigit().frame(width: SetCol.reps)
+                HStack(spacing: 2) {
+                    Text("\(set.reps)").monospacedDigit()
+                    Image(systemName: "pencil")
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(.tertiary)
+                }
+                .frame(width: SetCol.reps)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("set.editReps.\(context.name).\(number)")

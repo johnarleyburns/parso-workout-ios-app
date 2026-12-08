@@ -37,7 +37,7 @@ public struct PlanningDraftSummary: Equatable, Sendable {
         self.id = id; self.title = title; self.exerciseCount = exerciseCount
     }
 
-    public static var emptyMessage: String { String(localized: "No workout draft yet. Add exercises to start one.", bundle: FeatureLocalization.bundle) }
+    public static var emptyMessage: String { String(localized: "No exercises yet. Add exercises to start a workout.", bundle: FeatureLocalization.bundle) }
 
     public static func headline(_ summary: PlanningDraftSummary?) -> String {
         guard let summary, summary.exerciseCount > 0 else { return emptyMessage }

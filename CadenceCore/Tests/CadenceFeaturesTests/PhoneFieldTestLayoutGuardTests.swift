@@ -95,16 +95,18 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(rendering.contains(".confirmationDialog(\"Heart Rate\""))
     }
 
-    @Test func workoutDockButtonsUseTheCompactHeight() throws {
+    @Test func workoutDockButtonsUseTheCompactHeightAndLabelFinish() throws {
         let bar = try source("Cadence/Cadence/Features/Shared/WorkoutControlBar.swift")
         #expect(bar.contains("compact: true"))
         #expect(bar.contains("compactTargetHeight"))
         #expect(!bar.contains("minimumTargetHeight"))
-        // Pause and End are icon-only; accessibility keeps the words.
-        #expect(bar.contains("Image(systemName: pause.systemImage)"))
-        #expect(bar.contains("Image(systemName: WorkoutDockPresenter.endSystemImage)"))
-        #expect(!bar.contains("Label(LocalizedStringKey(pause.title)"))
+        // Pause is the primary action; Finish is separated and labelled so the
+        // destructive control is not an equal-weight icon beside the thumb.
+        #expect(bar.contains("Label(pause.title, systemImage: pause.systemImage)"))
+        #expect(bar.contains("Label(endTitle, systemImage: WorkoutDockPresenter.endSystemImage)"))
+        #expect(bar.contains("Spacer(minLength: 20)"))
         #expect(bar.contains(".accessibilityLabel(pause.title)"))
+        #expect(bar.contains(".accessibilityLabel(endTitle)"))
     }
 
     @Test func connectHeartRateKeepsContinueClose() throws {
@@ -293,12 +295,13 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(session.contains("RosterEntry(personID: nil, name: \"Me\", isMe: true)"))
     }
 
-    @Test func recentExercisesAreOneAlphabeticalPickerWithAnAddButton() throws {
-        let nextUp = try source("Cadence/Cadence/Features/Train/SessionView+NextUp.swift")
+    @Test func recentExercisesAreOneMenuThatAddsOnSelection() throws {
+        let nextUp = try source("Cadence/Cadence/Features/Train/SessionView+AddExercise.swift")
         #expect(nextUp.contains("Text(\"Recent\")"))
-        #expect(nextUp.contains("Picker(\"Recent exercise\""))
+        #expect(nextUp.contains("Menu {"))
+        #expect(!nextUp.contains("Picker(\"Recent exercise\""))
         #expect(nextUp.contains("session.recentExercise.picker"))
-        #expect(nextUp.contains("session.recentExercise.add"))
+        #expect(!nextUp.contains("session.recentExercise.add"))
         #expect(nextUp.contains("ForEach(recentExerciseNames"))
         #expect(!nextUp.contains("LazyHGrid"))
         #expect(!nextUp.contains("ScrollView(.horizontal"))
@@ -308,6 +311,7 @@ struct PhoneFieldTestLayoutGuardTests {
 
     @Test func exerciseOverflowUsesAStableDialogNotALiveMenu() throws {
         let card = try source("Cadence/Cadence/Features/Train/ExerciseCardView.swift")
+            + (try source("Cadence/Cadence/Features/Train/ExerciseCardView+Header.swift"))
         #expect(card.contains("showingOptions = true"))
         #expect(card.contains("confirmationDialog(\"Exercise options\""))
         #expect(!card.contains("if isExpanded { Menu {"))

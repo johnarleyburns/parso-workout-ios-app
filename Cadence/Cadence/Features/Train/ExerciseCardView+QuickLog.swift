@@ -43,15 +43,35 @@ extension ExerciseCardView {
                                       isWarmup: pending.kind == .warmup,
                                       isDrop: pending.kind == .drop)
                     }
-                    Text(targetWeightValueText(pending))
-                        .font(.body.monospacedDigit())
-                        .foregroundStyle(isCurrentPending ? .primary : .secondary)
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity)
-                    Text("\(pending.targetReps)")
-                        .font(.body.monospacedDigit())
-                        .foregroundStyle(isCurrentPending ? .primary : .secondary)
-                        .frame(width: SetCol.reps)
+                    HStack(spacing: 3) {
+                        Text(targetWeightValueText(pending))
+                            .lineLimit(1)
+                        if isCurrentPending {
+                            Image(systemName: "pencil")
+                                .font(.system(size: 9, weight: .semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                    }
+                    .font(.body.monospacedDigit())
+                    .foregroundStyle(isCurrentPending ? .primary : .secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 3)
+                    .background(isCurrentPending ? Color.accentColor.opacity(0.08) : Color.clear,
+                                in: RoundedRectangle(cornerRadius: 6))
+                    HStack(spacing: 2) {
+                        Text("\(pending.targetReps)")
+                        if isCurrentPending {
+                            Image(systemName: "pencil")
+                                .font(.system(size: 9, weight: .semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                    }
+                    .font(.body.monospacedDigit())
+                    .foregroundStyle(isCurrentPending ? .primary : .secondary)
+                    .frame(width: SetCol.reps)
+                    .padding(.vertical, 3)
+                    .background(isCurrentPending ? Color.accentColor.opacity(0.08) : Color.clear,
+                                in: RoundedRectangle(cornerRadius: 6))
                     Color.clear.frame(width: SetCol.rpe)
                 }
                 .frame(minHeight: 48)

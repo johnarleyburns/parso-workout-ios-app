@@ -100,6 +100,46 @@ public enum SessionRenderModel {
         return parts.joined(separator: " · ")
     }
 
+    /// The one-line caption drawn under a collapsed exercise name. Solo work
+    /// gets sets done plus the last load; partner work falls back to the
+    /// per-performer history line so the caption never implies combined sets.
+    public static func collapsedLine(context: ExerciseContext,
+                                     unit: MeasurementUnitPreference) -> String {
+        let completed = context.sets.filter { !$0.isWarmup }.count
+        let planned = max(completed, completed + context.pendingSets.count)
+        var parts: [String] = [{
+            #if os(Linux)
+            "\(completed)/\(planned) sets"
+            #else
+            String(localized: "\(completed)/\(planned) sets", bundle: FeatureLocalization.bundle)
+            #endif
+        }()]
+        if context.hasPartners, !context.performerContexts.isEmpty {
+            return compactSummary(context: context, unit: unit)
+        }
+        let lastPrefix: String = {
+            #if os(Linux)
+            "Last: "
+            #else
+            String(localized: "Last: ", bundle: FeatureLocalization.bundle)
+            #endif
+        }()
+        if let last = context.sets.last(where: { !$0.isWarmup }) {
+            parts.append(lastPrefix + setLineText(last, unit: unit))
+        } else if let prior = context.performerContexts.first?.lastTimeSets.last {
+            parts.append(lastPrefix + setLineText(prior, unit: unit))
+        } else if let pending = context.pendingSets.first {
+            parts.append({
+                #if os(Linux)
+                "Target \(pending.targetReps) reps"
+                #else
+                String(localized: "Target \(pending.targetReps) reps", bundle: FeatureLocalization.bundle)
+                #endif
+            }())
+        }
+        return parts.joined(separator: " · ")
+    }
+
     /// One performer's collapsed "last time" segment, e.g. `Me: 185 lb × 5, 190 lb × 6`.
     /// `nil` when the performer has no prior-session sets — never a fake 0.
     public static func lastTimeSegment(label: String, sets: [SetDisplay],

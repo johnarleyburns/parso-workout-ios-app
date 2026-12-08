@@ -146,6 +146,13 @@ public enum MuscleMapLayout {
         "MuscleMask-\(panel.rawValue)-\(group.rawValue)"
     }
 
+    /// Neutral overlay for head, hands and feet. These regions are part of the
+    /// artwork but cannot be trained with sets, so they must not carry a volume
+    /// colour or appear in the legend.
+    public static func nonTrainingMaskAssetName(for panel: MuscleMapPanel) -> String {
+        "MuscleMask-\(panel.rawValue)-nonTraining"
+    }
+
     /// The panel that best shows a group on its own (its callout's panel), used
     /// by single-muscle thumbnails.
     public static func primaryPanel(for group: MuscleGroup) -> MuscleMapPanel {

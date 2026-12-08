@@ -44,7 +44,7 @@ struct WorkoutDraftView: View {
                                        description: Text(loadError))
             } else { ProgressView() }
         }
-        .navigationTitle("Workout draft")
+        .navigationTitle("Workout")
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("planningDraft.root")
         .task {
@@ -88,7 +88,7 @@ struct WorkoutDraftView: View {
                 }
                 .buttonStyle(.bordered)
                 .accessibilityIdentifier("planningDraft.findExercises")
-                Button("Discard draft", role: .destructive) {
+                Button("Discard workout", role: .destructive) {
                     if model.needsDiscardConfirmation { confirmDiscard = true } else { discard(model) }
                 }
                 .frame(minHeight: 44)
@@ -98,11 +98,11 @@ struct WorkoutDraftView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) { actions(model) }
-        .confirmationDialog("Discard this draft?", isPresented: $confirmDiscard, titleVisibility: .visible) {
-            Button("Discard draft", role: .destructive) { discard(model) }
-            Button("Keep draft", role: .cancel) {}
+        .confirmationDialog("Discard this workout?", isPresented: $confirmDiscard, titleVisibility: .visible) {
+            Button("Discard workout", role: .destructive) { discard(model) }
+            Button("Keep workout", role: .cancel) {}
         } message: {
-            Text("This removes \(model.exerciseCountText) from your saved draft. It can't be undone.")
+            Text("This removes \(model.exerciseCountText) from your saved workout. It can't be undone.")
         }
     }
 

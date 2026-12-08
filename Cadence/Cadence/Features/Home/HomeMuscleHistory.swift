@@ -138,6 +138,10 @@ struct HomeMuscleDetailSheet: View {
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.trailing)
                     }
+                    Text("Direct sets count once toward weekly volume, indirect sets count half, and stabilisers count zero.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                     HStack {
                         Text("This week's exercises")
                             .font(.headline)

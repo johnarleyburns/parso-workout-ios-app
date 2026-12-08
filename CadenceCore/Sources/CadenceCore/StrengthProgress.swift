@@ -149,11 +149,12 @@ public enum StrengthProgress {
         .sorted { $0.current > $1.current }
     }
 
-    /// The fixed series shown by Progress: Bench Press, Barbell Squat, Deadlift,
+    /// The fixed series shown by Progress: Bench Press, Back Squat, Deadlift,
     /// and a Total across every canonical and custom lift in the chart. Older
-    /// history may use barbell or Back Squat aliases; those normalize into the
-    /// fixed labels here. Other lifts remain available as selectable custom
-    /// series. The view recomputes the Total from the charted lifts only.
+    /// history may use "Squat" or "Barbell Squat"; those normalize into the
+    /// canonical Back Squat label here. Other lifts remain available as
+    /// selectable custom series. The view recomputes the Total from the charted
+    /// lifts only.
     public static func chartData(from sessions: [StrengthProgressSessionInput],
                                  now: Date = Date(),
                                  weeks: Int = 12,
@@ -164,7 +165,7 @@ public enum StrengthProgress {
                                    formula: formula, calendar: calendar)
         let aliases: [(String, Set<String>)] = [
             ("Bench Press", ["benchpress", "barbellbenchpress"]),
-            ("Barbell Squat", ["squat", "backsquat", "barbellsquat"]),
+            ("Back Squat", ["squat", "backsquat", "barbellsquat"]),
             ("Deadlift", ["deadlift", "barbelldeadlift"])
         ]
         var pointsByLift: [String: [Date: Double]] = [:]

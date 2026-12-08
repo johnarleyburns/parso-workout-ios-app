@@ -19,24 +19,25 @@ struct SessionLiveHRInline: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 5)) { context in
-            HStack(spacing: 5) {
-                Image(systemName: "heart.fill")
-                    .font(.caption)
-                    .foregroundStyle(.red)
-                Text(bpmText(now: context.date))
-                    .font(.headline.monospacedDigit().weight(.semibold))
-                    .monospacedDigit()
+            if let bpm = bpm(now: context.date) {
+                HStack(spacing: 5) {
+                    Image(systemName: "heart.fill")
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                    Text("\(Int(bpm)) bpm")
+                        .font(.headline.monospacedDigit().weight(.semibold))
+                        .monospacedDigit()
+                }
             }
         }
     }
 
-    private func bpmText(now: Date) -> String {
+    private func bpm(now: Date) -> Double? {
         if model.hrm.source == .appleWatch,
            !model.watchHRConnection.isSampleFresh(now: now) {
-            return "—"
+            return nil
         }
-        guard let bpm = model.hrm.currentBPM else { return "—" }
-        return "\(Int(bpm)) bpm"
+        return model.hrm.currentBPM
     }
 }
 

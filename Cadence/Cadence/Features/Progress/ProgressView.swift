@@ -10,7 +10,7 @@ private struct ProgressSessionSignature: Equatable {
     let updatedAt: Date
     let deletedAt: Date?
 }
-private struct ProgressPreparedSnapshot: Sendable {
+struct ProgressPreparedSnapshot: Sendable {
     let strength: StrengthProgressChartData
     let prEvents: [PREvent]
 }
@@ -111,11 +111,26 @@ struct ProgressAnalyticsView: View {
     @State var preparedStrengthData: StrengthProgressChartData?
     @State var preparedPREvents: [PREvent] = []
     @State var preparedFacts: TrainingFacts?
+    @State var preparedMuscleHistory: [HomeMuscleHistory] = []
     @State var selectedStrengthNames = ProgressStrengthSelection.persisted().selectedNames
     @State private var addLiftPlan: EditablePlan?
     @State private var readinessPresented = false
     var activeSessions: [WorkoutSession] { sessions.filter { $0.deletedAt == nil } }
     var facts: TrainingFacts? { preparedFacts }
+
+    private var consistencySummary: String {
+        let calendar = Calendar.current
+        let now = Date()
+        let end = calendar.date(byAdding: .day, value: 1,
+                                to: calendar.startOfDay(for: now)) ?? now
+        let rawStart = calendar.date(byAdding: .day, value: -7 * 17, to: end) ?? end
+        let start = calendar.dateInterval(of: .weekOfYear, for: rawStart)?.start
+            ?? calendar.startOfDay(for: rawStart)
+        return ConsistencyHeatmapPresenter.display(
+            sessionDates: activeSessions.map(\.date),
+            range: DateInterval(start: start, end: end),
+            calendar: calendar).summary
+    }
 
     private var progressSignature: [ProgressSessionSignature] {
         sessions.map { ProgressSessionSignature(id: $0.id, date: $0.date,
@@ -131,6 +146,16 @@ struct ProgressAnalyticsView: View {
                                   cachePolicy: .daily,
                                   isReady: progressCoachSaysReady)
                         .padding(.top, 20)
+                }
+                if let facts = preparedFacts {
+                    ProgressThisWeekCard(
+                        rows: HomeDashboardPresenter.volumeRows(
+                            setsByGroup: facts.weeklySetsByGroup,
+                            tracked: settings.coachSchedulePreferences.trackedMuscleGroups),
+                        experience: settings.experienceLevel,
+                        consistencySummary: consistencySummary,
+                        muscleHistory: preparedMuscleHistory,
+                        unit: settings.unit)
                 }
                 ProgressQuestionContentView(selection: questionSelection,
                                             sessions: activeSessions,
@@ -157,50 +182,6 @@ struct ProgressAnalyticsView: View {
         }
     }
 
-    private func prepareProgressData() async {
-        let inputs = activeSessions.map { session in
-            StrengthProgressSessionInput(
-                date: session.date,
-                deleted: session.deletedAt != nil,
-                sets: session.orderedSets.compactMap { set in
-                    guard let name = set.resolvedExerciseName else { return nil }
-                    return StrengthProgressSetInput(exerciseName: name,
-                                                    completedAt: set.completedAt,
-                                                    weightKg: set.effectiveLoadKg,
-                                                    reps: set.reps,
-                                                    isWarmup: set.isWarmup,
-                                                    isOwnerSet: set.isOwnerSet)
-                })
-        }
-        let prSamples = inputs.flatMap { session in
-            session.sets.filter { $0.isOwnerSet }.map {
-                ExerciseSetSample(exerciseName: $0.exerciseName,
-                                  sample: SetSample(weight: $0.weightKg,
-                                                    reps: $0.reps,
-                                                    date: $0.completedAt,
-                                                    isWarmup: $0.isWarmup))
-            }
-        }
-        let formula = settings.formula
-        let rule = settings.prRule
-        let prepared = await Task.detached(priority: .userInitiated) {
-            ProgressPreparedSnapshot(
-                strength: StrengthProgress.chartData(from: inputs, formula: formula, prRule: rule),
-                prEvents: PRTimeline.events(sets: prSamples, rule: rule, formula: formula))
-        }.value
-        guard !Task.isCancelled else { return }
-        preparedStrengthData = prepared.strength
-        preparedPREvents = prepared.prEvents
-        // The slower insight facts are prepared once per history snapshot. The
-        // chart and PR tabs never depend on this work, so they remain responsive
-        // even while the secondary reports are being refreshed.
-        await Task.yield()
-        preparedFacts = TrainingFacts.make(sessions: activeSessions,
-                                           assessments: allAssessments,
-                                           goal: settings.trainingGoal,
-                                           experience: settings.experienceLevel,
-                                           formula: formula)
-    }
     @ViewBuilder
     private func progressQuestionContent(for question: ProgressQuestion) -> some View {
         switch question {

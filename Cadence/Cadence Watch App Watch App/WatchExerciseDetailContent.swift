@@ -26,9 +26,9 @@ struct WatchExerciseDetailContent: View {
             }
         }
 
-        if !exercise.instructions.isEmpty {
+        if !exercise.localizedInstructions.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                ForEach(Array(exercise.instructions.prefix(4).enumerated()), id: \.offset) { index, step in
+                ForEach(Array(exercise.localizedInstructions.prefix(4).enumerated()), id: \.offset) { index, step in
                     Text("\(index + 1). \(step)")
                         .font(.caption2)
                 }

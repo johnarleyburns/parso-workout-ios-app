@@ -120,6 +120,13 @@ def publish_watch(input_root: Path, language: str):
             continue
         for key, (published, web_name) in WATCH_NAMES.items():
             source = source_dir / f"watch-{key}.png"
+            # The Watch workout UI is dark-first. The first light-appearance
+            # launch on a hosted simulator can still be on the app icon when
+            # the capture fires, so reuse the real dark set card for light.
+            if key == "strength" and appearance == "light":
+                dark = family / "dark" / "watch-strength.png"
+                if dark.is_file():
+                    source = dark
             if not source.is_file():
                 print(f"skip missing {source}")
                 continue

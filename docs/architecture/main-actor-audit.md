@@ -16,11 +16,10 @@ republish UI state at high frequency.
   and `WeeklyPlanRemainingPresenter` are removed. Home uses the new
   `.observations` surface; the generated copy is rejected if it invents
   “sessions remain / sessions left / training days left”.
-- **Rep-scheme menu is isolated from live-workout redraws.**
-  `SessionRepSchemeSection` is `Equatable` on its ladder and rendered with
-  `.equatable()`; the menu also opts out of inherited animation. Unrelated
-  timer/HR updates therefore no longer rebuild the menu's presentation
-  transaction.
+- **Rep-scheme menu no longer inherits live-workout animation.**
+  `SessionRepSchemeSection` opts out of the parent transaction so the live
+  timer/HR redraws cannot animate its presentation. The dominant repeated-work
+  path was the plan editor, below.
 - **Plan-editor rows no longer rescan history from `body`.** The editor keeps
   one `lastTimeTexts` snapshot, rebuilt only when rows/history change. Applying
   a new rep structure no longer triggers N history indexes (the audit's top

@@ -8,6 +8,16 @@ import CadenceCore
 struct WatchExerciseDetailContent: View {
     let exercise: Exercise
 
+    /// The marketing how-to capture needs the steps visible beside the
+    /// demonstration photos; the normal watch screen keeps them full-size.
+    private var compactImageHeight: CGFloat? {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-CadenceWatchScreenshotHowTo") ? 78 : nil
+        #else
+        nil
+        #endif
+    }
+
     var body: some View {
         let imageURLs = WatchExerciseImageCatalog.imageURLs(forImageName: exercise.imageName)
         if !imageURLs.isEmpty {
@@ -16,9 +26,9 @@ struct WatchExerciseDetailContent: View {
             }
         }
 
-        if !exercise.instructions.isEmpty {
+        if !exercise.localizedInstructions.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                ForEach(Array(exercise.instructions.prefix(4).enumerated()), id: \.offset) { index, step in
+                ForEach(Array(exercise.localizedInstructions.prefix(4).enumerated()), id: \.offset) { index, step in
                     Text("\(index + 1). \(step)")
                         .font(.caption2)
                 }
@@ -38,6 +48,7 @@ struct WatchExerciseDetailContent: View {
                 .resizable()
                 .scaledToFit()
                 .frame(maxWidth: .infinity)
+                .frame(maxHeight: compactImageHeight)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
         } else {
             RoundedRectangle(cornerRadius: 8)

@@ -154,6 +154,8 @@ capture_appearance() {
   capture "$appearance" settings 10 -CadenceScreenshotSettings
   capture "$appearance" equipment 10 -CadenceScreenshotEquipment
   capture "$appearance" find 10 -CadenceScreenshotFind
+  capture "$appearance" howto 12 -CadenceScreenshotExerciseHowTo
+  capture "$appearance" muscles 12 -CadenceScreenshotExerciseMuscles
   # The live-session capture starts/persists an active workout; keep it last so
   # later relaunches don't recover it over Progress/Coach/Settings.
   capture "$appearance" workout 9 -CadenceScreenshotWorkout -CadenceScreenshotNoCoachMark

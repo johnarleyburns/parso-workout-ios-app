@@ -114,6 +114,12 @@ extension HomeView {
                let session = ScreenshotSupport.makeScreenshotWorkout(in: context) {
                 active.startStrength(session)
             }
+        } else if arguments.contains("-CadenceScreenshotExerciseHowTo")
+                    || arguments.contains("-CadenceScreenshotExerciseMuscles") {
+            if let exercise = ScreenshotSupport.screenshotExercise(named: "Bench Press",
+                                                                   in: context) {
+                path.append(HomeRoute.exerciseDetail(exercise.id))
+            }
         }
         #endif
     }

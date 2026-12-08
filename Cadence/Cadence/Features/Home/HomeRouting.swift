@@ -56,6 +56,7 @@ enum HomeRoute: Hashable {
     case customExercises
     case equipmentRestrictions
     case runAssessment(AssessmentKind)
+    case exerciseDetail(UUID)
 }
 
 /// History destinations carry stable identifiers only. SwiftData models are

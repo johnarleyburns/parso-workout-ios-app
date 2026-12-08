@@ -234,6 +234,100 @@
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
+
+  /* --- Evidence, protocol, DB++ and Garmin sections ------------------- */
+  .watch-shot figcaption strong { display: block; color: var(--ink); font-size: 0.86rem; }
+  .watch-shot figcaption span { display: block; margin-top: 2px; }
+  .watch-story { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-top: 34px; }
+  .watch-copy h3 { margin: 0 0 8px; font-size: 1.16rem; letter-spacing: -0.02em; }
+  .watch-copy p { margin: 0 0 12px; color: var(--muted); font-size: 0.96rem; line-height: 1.6; }
+  .watch-points { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 9px; }
+  .watch-points li { position: relative; padding-left: 24px; color: var(--muted); font-size: 0.91rem; line-height: 1.5; }
+  .watch-points li::before { content: ""; position: absolute; left: 2px; top: 0.55em; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(31, 157, 85, 0.12); }
+  .watch-proof { display: flex; align-items: center; gap: 18px; margin-top: 24px; padding: 18px 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+  .watch-proof strong { font-size: 2.1rem; line-height: 1; letter-spacing: -0.06em; color: var(--accent); }
+  .watch-proof span { color: var(--muted); font-size: 0.9rem; }
+
+  .evidence-band { background: var(--surface); border-block: 1px solid var(--line); padding: clamp(64px, 8vw, 96px) 0; }
+  .evidence-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
+  .evidence-stat { border: 1px solid var(--line); border-radius: 18px; background: var(--bg); padding: 22px; }
+  .evidence-stat strong { display: block; font-size: 2.1rem; letter-spacing: -0.055em; line-height: 1; }
+  .evidence-stat span { display: block; margin-top: 7px; color: var(--muted); font-size: 0.82rem; }
+  .evidence-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 38px; align-items: start; margin-top: 34px; }
+  .evidence-grid h3, .dbplus-grid h3 { margin: 0 0 10px; font-size: 1.25rem; letter-spacing: -0.025em; }
+  .evidence-grid p, .dbplus-grid p { margin: 0 0 13px; color: var(--muted); font-size: 0.96rem; line-height: 1.6; }
+  .evidence-list { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 11px; }
+  .evidence-list li { position: relative; padding-left: 26px; color: var(--muted); font-size: 0.93rem; line-height: 1.5; }
+  .evidence-list li::before { content: "✓"; position: absolute; left: 0; top: -1px; color: var(--accent); font-weight: 800; }
+  .source-links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+  .source-links a { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; background: var(--surface); color: var(--ink); font-size: 12.5px; font-weight: 700; text-decoration: none; }
+  .source-links a:hover { border-color: var(--accent); color: var(--accent); }
+  .evidence-panel { border: 1px solid var(--line); border-radius: 22px; background: var(--bg); padding: 26px; }
+  .evidence-panel .kicker { margin-bottom: 8px; }
+  .evidence-panel h3 { margin: 0 0 8px; font-size: 1.18rem; letter-spacing: -0.02em; }
+  .evidence-panel p { margin: 0 0 11px; color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
+  .evidence-panel .evidence-use { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--ink); font-size: 0.86rem; }
+  .evidence-panel a { color: var(--accent); }
+
+  .protocol-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 30px; }
+  .protocol-card { border: 1px solid var(--line); border-radius: 22px; background: rgba(251, 253, 251, 0.84); padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  .protocol-card h3 { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 1.1rem; letter-spacing: -0.02em; }
+  .protocol-card h3 span { color: var(--accent); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; white-space: nowrap; }
+  .protocol-intervals { display: flex; flex-wrap: wrap; gap: 6px; }
+  .protocol-intervals span { border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 5px 8px; font-size: 11.5px; color: var(--muted); }
+  .protocol-intervals b { color: var(--ink); font-weight: 750; }
+  .protocol-card p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
+  .protocol-cite { margin-top: auto; padding-top: 11px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+  .protocol-cite a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .protocol-cite a:hover { color: var(--accent); }
+  .protocol-cite em { font-style: italic; }
+  .protocol-boxing { grid-column: 1 / -1; }
+  .protocol-note { margin: 20px 0 0; color: var(--muted); font-size: 0.82rem; line-height: 1.55; }
+
+  .dbplus-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: 40px; align-items: start; }
+  .dbplus-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .dbplus-shots figure { margin: 0; }
+  .dbplus-shots img { width: 100%; border-radius: 22px; border: 1px solid var(--line); background: var(--surface); display: block; }
+  .dbplus-shots figcaption { margin-top: 8px; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+  .dbplus-shots figcaption strong { display: block; color: var(--ink); font-size: 0.84rem; }
+  .attribution-table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 0.9rem; }
+  .attribution-table th, .attribution-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .attribution-table th { color: var(--muted); font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; }
+  .attribution-table td:last-child { text-align: right; font-weight: 750; white-space: nowrap; }
+  .attribution-note { margin-top: 12px; color: var(--muted); font-size: 0.8rem; line-height: 1.5; }
+
+  .garmin-band { background: linear-gradient(135deg, #0b1a2a, #102b3d); color: #fff; padding: clamp(64px, 8vw, 96px) 0; }
+  .garmin-band .kicker { color: #7fd4ff; }
+  .garmin-band h2 { color: #fff; }
+  .garmin-band p { color: rgba(255, 255, 255, 0.72); }
+  .garmin-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: 42px; align-items: center; }
+  .garmin-lockup { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+  .garmin-lockup img { width: 150px; height: auto; background: #fff; border-radius: 10px; padding: 9px 12px; }
+  .garmin-lockup span { color: #7fd4ff; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+  .garmin-links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+  .garmin-links a { display: inline-flex; align-items: center; gap: 7px; border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 999px; padding: 9px 14px; color: #fff; font-size: 12.5px; font-weight: 700; text-decoration: none; background: rgba(255, 255, 255, 0.06); }
+  .garmin-links a:hover { background: rgba(255, 255, 255, 0.14); }
+  .garmin-panel { border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 22px; background: rgba(255, 255, 255, 0.055); padding: 26px; }
+  .garmin-panel h3 { margin: 0 0 12px; font-size: 1rem; }
+  .garmin-panel ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .garmin-panel li { position: relative; padding-left: 24px; color: rgba(255, 255, 255, 0.7); font-size: 0.88rem; line-height: 1.5; }
+  .garmin-panel li::before { content: "→"; position: absolute; left: 0; color: #7fd4ff; font-weight: 800; }
+  .garmin-legal { margin: 20px 0 0; color: rgba(255, 255, 255, 0.45); font-size: 10.5px; line-height: 1.5; }
+  .garmin-backup { margin-top: 10px; color: rgba(255, 255, 255, 0.58); font-size: 0.78rem; }
+
+  @media (max-width: 980px) {
+    .watch-story, .evidence-grid, .dbplus-grid, .garmin-grid { grid-template-columns: 1fr; }
+    .evidence-stats { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 720px) {
+    .protocol-grid { grid-template-columns: 1fr; }
+    .protocol-boxing { grid-column: auto; }
+  }
+  @media (max-width: 560px) {
+    .dbplus-shots { grid-template-columns: 1fr; }
+    .evidence-stats { grid-template-columns: 1fr; }
+  }
+
 </style>
 </head>
 <body>
@@ -243,10 +337,13 @@
     <a class="brand" href="#top" aria-label="Cladiron home"><img src="assets/icon-32.png" alt="" width="30" height="30"><span>Cladiron</span></a>
     <nav aria-label="Primary">
       <a href="#features">Features</a>
+      <a href="#watch">Watch</a>
+      <a href="#cardio">Cardio</a>
+      <a href="#evidence">Evidence</a>
+      <a href="#garmin-fit">FIT</a>
       <a href="#compare">Compare</a>
       <a href="#screens">Screenshots</a>
       <a href="#privacy">Privacy</a>
-      <a href="https://github.com/johnarleyburns/parso-workout-ios-app">Source</a>
     </nav>
     <select class="lang-select" aria-label="Language">
       <option value="./" selected>English</option>
@@ -418,13 +515,210 @@
   <section class="section wrap" id="watch">
     <div class="section-head">
       <p class="kicker">On the wrist</p>
-      <h2>Same log. No phone needed.</h2>
-      <p class="section-sub">Quick Lift, rest, and Quick Cardio on Apple Watch. Speech replaces bells and vibration when spoken cues are on, so a workout never talks over itself.</p>
+      <h2>The whole gym. No phone in sight.</h2>
+      <p class="section-sub">Cladiron runs as a standalone Apple Watch app. Start a lift, log every set, follow a step-by-step how-to, run a HIIT protocol, or record cardio — all from your wrist. The Watch keeps its own log and relays completed sessions back to your iPhone when it is nearby.</p>
     </div>
-    <div class="watch-rail" aria-label="Cladiron Apple Watch screenshot">
-      <figure class="watch-shot"><img class="watch-dark" src="assets/watch/dark/watch-cardio.webp" alt="Cladiron Watch Quick Cardio with live heart rate and lap count" loading="lazy"><img class="watch-light" src="assets/watch/light/watch-cardio.webp" alt="Cladiron Watch Quick Cardio with live heart rate and lap count" loading="lazy"><figcaption>Quick Cardio · live BPM, zone and laps</figcaption></figure>
+    <div class="watch-rail" aria-label="Cladiron Apple Watch screenshots">
+      <figure class="watch-shot"><img class="watch-dark" src="assets/watch/dark/watch-home.webp" alt="Cladiron Watch Today screen" loading="lazy"><img class="watch-light" src="assets/watch/light/watch-home.webp" alt="Cladiron Watch Today screen" loading="lazy"><figcaption><strong>Today</strong><span>Start strength, cardio or intervals from the wrist.</span></figcaption></figure>
+      <figure class="watch-shot"><img class="watch-dark" src="assets/watch/dark/watch-strength.webp" alt="Cladiron Watch set logging screen" loading="lazy"><img class="watch-light" src="assets/watch/light/watch-strength.webp" alt="Cladiron Watch set logging screen" loading="lazy"><figcaption><strong>Set logging</strong><span>Weight, reps, RPE and partner rotation, set by set.</span></figcaption></figure>
+      <figure class="watch-shot"><img class="watch-dark" src="assets/watch/dark/watch-howto.webp" alt="Cladiron Watch exercise how-to screen" loading="lazy"><img class="watch-light" src="assets/watch/light/watch-howto.webp" alt="Cladiron Watch exercise how-to screen" loading="lazy"><figcaption><strong>Exercise how-tos</strong><span>Photos and step-by-step instructions, on the wrist.</span></figcaption></figure>
+      <figure class="watch-shot"><img class="watch-dark" src="assets/watch/dark/watch-intervals.webp" alt="Cladiron Watch HIIT interval screen" loading="lazy"><img class="watch-light" src="assets/watch/light/watch-intervals.webp" alt="Cladiron Watch HIIT interval screen" loading="lazy"><figcaption><strong>HIIT intervals</strong><span>Work, rest and round countdown with haptic and spoken cues.</span></figcaption></figure>
+      <figure class="watch-shot"><img class="watch-dark" src="assets/watch/dark/watch-cardio.webp" alt="Cladiron Watch cardio screen" loading="lazy"><img class="watch-light" src="assets/watch/light/watch-cardio.webp" alt="Cladiron Watch cardio screen" loading="lazy"><figcaption><strong>Cardio</strong><span>Live BPM, zone, laps, distance and pace.</span></figcaption></figure>
     </div>
-    <p class="shot-note">Apple Watch uses its dark-first workout UI. The iPhone and iPad sets above include the full light theme.</p>
+    <div class="watch-story">
+      <div class="watch-copy">
+        <h3>Standalone by design.</h3>
+        <p>The Watch app does not need the iPhone during a workout. It keeps its own SwiftData log, runs the interval engine locally, and syncs completed sessions back over WatchConnectivity when the phone is nearby. Leave the phone in the locker.</p>
+        <ul class="watch-points">
+          <li>Phone-free strength with partners, warm-up, cool-down and per-set RPE.</li>
+          <li>Seven cited HIIT protocols plus configurable boxing rounds.</li>
+          <li>Run, walk, cycle indoors or outdoors, swim with a lap counter, row, elliptical, stair climber or other cardio.</li>
+          <li>Every completed workout saves to HealthKit and returns to the iPhone log.</li>
+        </ul>
+      </div>
+      <div class="watch-copy">
+        <h3>Heart rate, your way.</h3>
+        <p>Pair a Bluetooth chest strap — tested with Garmin straps — or use the Apple Watch’s optical heart-rate sensor. Live BPM and zone sit beside the set card, the interval countdown and the cardio screen.</p>
+        <p>The iPhone and Watch apps have been field-tested through more than 1,000 workouts, from quick lunchtime lifts to full interval sessions.</p>
+        <div class="watch-proof"><strong>1,000+</strong><span>workouts field-tested on iPhone and Apple Watch</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="cardio">
+    <div class="section-head">
+      <p class="kicker">Cardio &amp; HIIT</p>
+      <h2>Every interval has a paper behind it.</h2>
+      <p class="section-sub">Seven research-based HIIT protocols plus configurable boxing rounds. The work and recovery times are implemented as interval templates from the published protocols — not invented for a marketing page.</p>
+    </div>
+    <div class="protocol-grid">
+        <article class="protocol-card">
+          <h3>Tabata <span>8 rounds</span></h3>
+          <div class="protocol-intervals"><span><b>20 s</b> all-out</span><span><b>10 s</b> rest</span><span><b>5 min</b> warm-up</span><span><b>5 min</b> cool-down</span></div>
+          <p>The classic 4-minute work block: eight 20-second all-out bouts with 10 seconds of rest. Cladiron wraps it in a 5-minute warm-up and cool-down.</p>
+          <div class="protocol-cite">Tabata et al. (1996). <em>Effects of moderate-intensity endurance and high-intensity intermittent training on anaerobic capacity and VO₂max.</em> <a href="https://doi.org/10.1097/00005768-199610000-00018">Tabata et al. (1996), <em>Med Sci Sports Exerc</em> 28(10)</a>.</div>
+        </article>
+        <article class="protocol-card">
+          <h3>Norwegian 4×4 <span>4 rounds</span></h3>
+          <div class="protocol-intervals"><span><b>4 min</b> hard</span><span><b>3 min</b> active recovery</span><span><b>10 min</b> warm-up</span><span><b>5 min</b> cool-down</span></div>
+          <p>Four 4-minute efforts at roughly 90–95% of maximum heart rate, separated by 3 minutes of active recovery. One of the best-researched protocols for raising VO₂max in healthy adults.</p>
+          <div class="protocol-cite">Helgerud et al. (2007). <em>Aerobic high-intensity intervals improve VO₂max more than moderate training.</em> <a href="https://doi.org/10.1249/mss.0b013e3180304570">Helgerud et al. (2007), <em>Med Sci Sports Exerc</em> 39(4)</a>.</div>
+        </article>
+        <article class="protocol-card">
+          <h3>Gibala <span>8 rounds</span></h3>
+          <div class="protocol-intervals"><span><b>60 s</b> hard</span><span><b>60 s</b> recovery</span><span><b>3 min</b> warm-up</span><span><b>2 min</b> cool-down</span></div>
+          <p>Eight 60-second hard efforts with a minute of recovery — about 20 minutes total. A practical low-volume template from the Gibala lab’s interval work.</p>
+          <div class="protocol-cite">Gibala et al. (2006). <em>Short-term sprint interval versus traditional endurance training.</em> <a href="https://doi.org/10.1113/jphysiol.2006.112094">Gibala et al. (2006), <em>J Physiol</em> 575(3)</a>.</div>
+        </article>
+        <article class="protocol-card">
+          <h3>SIT (Wingate) <span>4 sprints</span></h3>
+          <div class="protocol-intervals"><span><b>30 s</b> all-out</span><span><b>4 min</b> recovery</span><span><b>3 min</b> warm-up</span><span><b>3 min</b> cool-down</span></div>
+          <p>Four 30-second all-out Wingate sprints with four minutes of recovery. Potent, demanding, and reserved for experienced exercisers.</p>
+          <div class="protocol-cite">Sloth et al. (2013). <em>Effects of sprint interval training on VO₂max and aerobic performance.</em> <a href="https://doi.org/10.1111/sms.12092">Sloth et al. (2013), <em>Scand J Med Sci Sports</em> 23(6)</a> · <a href="https://doi.org/10.2165/00007256-198704060-00001">Bar-Or (1987), <em>Sports Med</em> 4(6)</a>.</div>
+        </article>
+        <article class="protocol-card">
+          <h3>REHIT <span>2 sprints</span></h3>
+          <div class="protocol-intervals"><span><b>20 s</b> all-out</span><span><b>3 min</b> recovery</span><span><b>2 min</b> warm-up</span><span><b>2 min</b> cool-down</span></div>
+          <p>Reduced-exertion HIIT: two 20-second sprints inside a short session. The lowest time commitment in the library.</p>
+          <div class="protocol-cite">Metcalfe et al. (2012). <em>Towards the minimal amount of exercise for improving metabolic health.</em> <a href="https://doi.org/10.1007/s00421-011-2254-z">Metcalfe et al. (2012), <em>Eur J Appl Physiol</em> 112(7)</a>.</div>
+        </article>
+        <article class="protocol-card">
+          <h3>Gillen <span>3 sprints</span></h3>
+          <div class="protocol-intervals"><span><b>20 s</b> all-out</span><span><b>2 min</b> recovery</span><span><b>2 min</b> warm-up</span><span><b>3 min</b> cool-down</span></div>
+          <p>A 10-minute sprint-interval session: three 20-second all-out efforts with two minutes of easy recovery.</p>
+          <div class="protocol-cite">Gillen et al. (2016). <em>Twelve weeks of sprint interval training improves indices of cardiometabolic health.</em> <a href="https://doi.org/10.1371/journal.pone.0154075">Gillen et al. (2016), <em>PLOS ONE</em> 11(4)</a>.</div>
+        </article>
+        <article class="protocol-card">
+          <h3>10-20-30 <span>3 × 5</span></h3>
+          <div class="protocol-intervals"><span><b>30 s</b> easy</span><span><b>20 s</b> moderate</span><span><b>10 s</b> sprint</span><span><b>2 min</b> between sets</span><span><b>5 min</b> warm-up</span><span><b>2 min</b> cool-down</span></div>
+          <p>Five 30/20/10 cycles per set, three sets, with two minutes between sets. The stepping pattern lets you run faster with less total volume.</p>
+          <div class="protocol-cite">Gunnarsson &amp; Bangsbo (2012). <em>The 10-20-30 training concept improves performance and health profile.</em> <a href="https://doi.org/10.1152/japplphysiol.00334.2012">Gunnarsson &amp; Bangsbo (2012), <em>J Appl Physiol</em> 113(1)</a>.</div>
+        </article>
+        <article class="protocol-card protocol-boxing">
+          <h3>Boxing <span>Configurable</span></h3>
+          <div class="protocol-intervals"><span><b>8 rounds</b> default</span><span><b>3 min</b> work</span><span><b>1 min</b> rest</span><span><b>1–20</b> rounds</span><span><b>2–3 min</b> rounds</span><span><b>30–60 s</b> rest</span></div>
+          <p>Boxing is a configurable format, not a cited HIIT protocol: set the rounds, work time and rest to match your gym or class. Cladiron still handles the cues, heart rate and summary.</p>
+          <div class="protocol-cite">No research citation — this is a training format, not a protocol from a trial.</div>
+        </article>
+    </div>
+    <p class="protocol-note">Protocol structures are interval templates. The original studies used full training programmes that varied in duration, frequency and population; Cladiron implements the work/recovery pattern and does not claim the study’s clinical outcomes. All-out protocols are opt-in and not medical advice.</p>
+  </section>
+
+  <section class="evidence-band" id="evidence">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Scientific evidence</p>
+        <h2>73 papers. One citation at every call.</h2>
+        <p class="section-sub">Cladiron’s coach is a deterministic, on-device expert system. Every recommendation it makes carries the claim category, the rationale, and the published paper behind it. No cloud model writes the prescription.</p>
+      </div>
+      <div class="evidence-stats">
+        <div class="evidence-stat"><strong>73</strong><span>cited papers</span></div>
+        <div class="evidence-stat"><strong>17</strong><span>claim categories</span></div>
+        <div class="evidence-stat"><strong>938</strong><span>annotated exercises</span></div>
+        <div class="evidence-stat"><strong>1,000+</strong><span>field-tested workouts</span></div>
+      </div>
+      <div class="evidence-grid">
+        <div>
+          <h3>What “cited” means here.</h3>
+          <p>Each coaching output is tagged with a claim category — strength volume, VO₂ training, recovery, field-test validity, and so on. A citation pooled for one category can never be reused for an unrelated claim. The rule engine is deterministic; the same logs produce the same call, with the same receipt.</p>
+          <ul class="evidence-list">
+          <li>Recommendation, rationale and citation on one screen.</li>
+          <li>Claim categories keep strength papers out of cardio claims.</li>
+          <li>Sources link to PubMed, DOIs or open-access full text.</li>
+          <li>The full reference list is public in docs/CITATIONS.md.</li>
+          <li>Corrections arrive by pull request, not by marketing edit.</li>
+          </ul>
+        <div class="source-links">
+          <a href="https://github.com/johnarleyburns/parso-workout-ios-app/blob/main/docs/CITATIONS.md">Read all 73 citations →</a>
+          <a href="https://github.com/johnarleyburns/parso-workout-ios-app/blob/main/CadenceCore/Sources/CadenceCore/Citation.swift">Citation registry →</a>
+          <a href="https://github.com/johnarleyburns/parso-workout-ios-app#the-coach">How the coach works →</a>
+        </div>
+        </div>
+        <aside class="evidence-panel">
+          <p class="kicker">Example citation</p>
+          <h3>Schoenfeld et al. (2021)</h3>
+          <p><em>Loading Recommendations for Muscle Strength, Hypertrophy, and Local Endurance: A Re-Examination of the Repetition Continuum.</em></p>
+          <p>Sports 9(2):32 · PMC7927075</p>
+          <p class="evidence-use">Used by: the intensity × goal rule and the per-goal rep ranges / target RIR.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="exercise-db">
+    <div class="section-head">
+      <p class="kicker">Free Exercise DB++</p>
+      <h2>Muscle attribution you can inspect.</h2>
+      <p class="section-sub">Cladiron’s exercise catalog is built on Free Exercise DB++ v1.20.0 — an open, evidence-audited annotation layer over Free Exercise DB. It preserves every upstream record and adds movement classification, muscle roles, volume eligibility, confidence and embedded evidence provenance.</p>
+    </div>
+    <div class="dbplus-grid">
+      <div>
+        <h3>938 exercises. 78 embedded references.</h3>
+        <p>Every exercise carries direct, indirect and stabilizer muscle roles. The same roles drive weekly volume, so a bench press counts fully for the chest and partially for the triceps — and a stabilizer never inflates a muscle’s set count.</p>
+        <table class="attribution-table">
+          <thead><tr><th scope="col">Role</th><th scope="col">Set credit</th><th scope="col">What it means</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Direct</th><td>1.0</td><td>Principal target or prime contributor</td></tr>
+            <tr><th scope="row">Indirect</th><td>0.5</td><td>Material contribution, not a full direct set</td></tr>
+            <tr><th scope="row">Stabilizer</th><td>0.0</td><td>Meaningful stabilization, no volume credit</td></tr>
+          </tbody>
+        </table>
+        <p class="attribution-note">DB++ is an analytics model, not a medical diagnostic. It does not estimate individual muscle activation or injury risk.</p>
+        <ul class="evidence-list">
+          <li>Complete upstream record preserved under source.</li>
+          <li>Canonical movement patterns and training type.</li>
+          <li>Direct / indirect / stabilizer roles with confidence.</li>
+          <li>Volume eligibility and required setup.</li>
+          <li>Multilingual names and instructions, with review status.</li>
+        </ul>
+        <div class="source-links">
+          <a href="https://github.com/johnarleyburns/free-exercise-db-plusplus">Free Exercise DB++ on GitHub →</a>
+          <a href="https://github.com/johnarleyburns/free-exercise-db-plusplus/blob/main/docs/METHODOLOGY.md">Methodology →</a>
+          <a href="https://github.com/johnarleyburns/free-exercise-db-plusplus/releases/tag/v1.20.0">v1.20.0 release →</a>
+          <a href="https://github.com/johnarleyburns/free-exercise-db-plusplus/raw/main/free-exercise-db-plusplus.json">Download JSON →</a>
+        </div>
+      </div>
+      <div class="dbplus-shots">
+          <figure>
+            <img class="shot-dark" src="assets/dark/09-howto.webp" alt="Instructions (dark)" loading="lazy">
+            <img class="shot-light" src="assets/light/09-howto.webp" alt="Instructions (light)" loading="lazy">
+            <figcaption><strong>Instructions</strong>Step-by-step how-tos are part of the same exercise record.</figcaption>
+          </figure>
+          <figure>
+            <img class="shot-dark" src="assets/dark/10-muscles.webp" alt="Muscle roles (dark)" loading="lazy">
+            <img class="shot-light" src="assets/light/10-muscles.webp" alt="Muscle roles (light)" loading="lazy">
+            <figcaption><strong>Muscle roles</strong>Direct muscles get a full bar; indirect muscles get a half bar.</figcaption>
+          </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="garmin-band" id="garmin-fit">
+    <div class="wrap garmin-grid">
+      <div>
+        <div class="garmin-lockup"><img src="assets/garmin-logo.svg" alt="Garmin" width="150" height="22"><span>Garmin FIT</span></div>
+        <p class="kicker">Garmin FIT export</p>
+        <h2>Your log, in Garmin’s own format.</h2>
+        <p>Finished workouts export as a Garmin-valid <code>.fit</code> activity with standard File Id, Session, Lap and Event messages. A DB++ developer-field sidecar carries the exact Cladiron workout, so the file can come back losslessly. Everything runs on-device; no Garmin account, network or telemetry.</p>
+        <div class="garmin-links">
+          <a href="https://www.garmin.com/">Garmin ↗</a>
+          <a href="https://developer.garmin.com/fit/overview/">Garmin FIT ↗</a>
+          <a href="https://github.com/johnarleyburns/parso-workout-ios-app/blob/main/README.md#garmin-fit-importexport">Export details →</a>
+        </div>
+        <p class="garmin-backup">FIT is an activity-interchange format. JSON remains the complete, lossless backup for strength sets, assessments and preferences.</p>
+        <p class="garmin-legal">Garmin and the Garmin logo are trademarks of Garmin Ltd. or its subsidiaries. Cladiron is not affiliated with, endorsed by, or sponsored by Garmin.</p>
+      </div>
+      <aside class="garmin-panel">
+        <h3>What the file contains</h3>
+        <ul>
+          <li>Standard Garmin activity, session, lap and event messages.</li>
+          <li>Timing, distance, calories and heart-rate samples where recorded.</li>
+          <li>GPS route samples for outdoor cardio.</li>
+          <li>A DB++ sidecar with the exact workout for Cladiron re-import.</li>
+          <li>Strict import: a generic FIT file without the sidecar is never guessed into sets and reps.</li>
+        </ul>
+      </aside>
+    </div>
   </section>
 
   <section class="privacy-wrap" id="privacy">
@@ -449,7 +743,7 @@
 <footer class="footer">
   <div class="wrap footer-inner">
     <div class="footer-brand"><img src="assets/icon-180.png" alt="" width="42" height="42"><div><strong>Cladiron</strong><span>Private strength coach.</span><a class="footer-maker" href="https://parso.guru/">Made by Parso</a></div></div>
-    <nav aria-label="Footer"><a href="#features">Features</a><a href="#screens">Screenshots</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/johnarleyburns/parso-workout-ios-app">Source</a><a href="https://github.com/johnarleyburns/parso-workout-ios-app/issues">Support</a><a href="./" hreflang="en">English</a><a href="de/" hreflang="de" lang="de">Deutsch</a><a href="zh-hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a><a href="mailto:info@parso.guru">Contact</a></nav>
+    <nav aria-label="Footer"><a href="features">Features</a><a href="watch">Watch</a><a href="cardio">Cardio</a><a href="evidence">Evidence</a><a href="exercise-db">Exercise DB</a><a href="garmin-fit">Garmin FIT</a><a href="screens">Screenshots</a><a href="compare">Compare</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/johnarleyburns/parso-workout-ios-app">Source</a><a href="https://github.com/johnarleyburns/parso-workout-ios-app/issues">Support</a><a href="./" hreflang="en">English</a><a href="de/" hreflang="de" lang="de">Deutsch</a><a href="zh-hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a><a href="mailto:info@parso.guru">Contact</a></nav>
   </div>
   <div class="wrap footer-bottom"><span>© 2026 <a href="https://parso.guru/">Parso Consulting</a>. Cladiron is open source under GPLv3 with an App Store exception.</span><span>General training guidance, not medical advice.</span></div>
 </footer>

@@ -40,7 +40,26 @@ extension HomeView {
                 case .customExercises: CustomExerciseListView()
                 case .equipmentRestrictions: EquipmentRestrictionsView()
                 case .runAssessment(let kind): AssessmentDetailView(kind: kind)
+                case .exerciseDetail(let id): ExerciseDetailScreenshotDestination(exerciseID: id)
                 }
             }
+    }
+}
+
+
+/// Resolves the screenshot-only exercise route inside its own SwiftData query,
+/// so the navigation path never stores a model row.
+struct ExerciseDetailScreenshotDestination: View {
+    let exerciseID: UUID
+    @Query private var exercises: [Exercise]
+
+    var body: some View {
+        if let exercise = exercises.first(where: { $0.id == exerciseID }) {
+            ExerciseDetailView(
+                exercise: exercise,
+                screenshotSection: ScreenshotSupport.exerciseDetailSection)
+        } else {
+            ProgressView("Loading exercise…")
+        }
     }
 }

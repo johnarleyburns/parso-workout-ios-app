@@ -27,6 +27,7 @@ struct WatchRootView: View {
     @State private var confirmDiscardResume = false
     @State private var startingQuickLift = false
     @State var screenshotStrength = false
+    @State var screenshotHowTo = false
     @State private var launcherPage = 0
     @State private var homeSelection = WatchHomeWorkoutSelection.persisted()
     /// Bumped on every `returnToHome()` call so nested views with their own
@@ -170,6 +171,9 @@ struct WatchRootView: View {
             .navigationDestination(item: $resumingSession) { session in WatchStrengthView(resuming: session) }
             .navigationDestination(isPresented: $startingQuickLift) { WatchStrengthView(title: "Strength") }
             .navigationDestination(isPresented: $screenshotStrength) { screenshotStrengthDestination }
+            .navigationDestination(isPresented: $screenshotHowTo) {
+                WatchSuggestedExerciseInfoView(name: "Bench Press")
+            }
             .alert("Discard this workout?", isPresented: $confirmDiscardResume) {
                 Button("Discard", role: .destructive) {
                     if let resume = resumableStrengthSession { discardResumable(resume) }

@@ -4,11 +4,18 @@ import CadenceCore
 import CadenceExerciseImages
 
 struct ExerciseDetailView: View {
+    enum ScreenshotSection: String {
+        case muscles
+        case instructions
+    }
+
     let exercise: Exercise
     var actionTitle: String = "Add"
     var onPick: ((Exercise) -> Void)?
     /// Modal pickers pop after picking; Find's planning draft stays put.
     var dismissesAfterPick = true
+    /// Debug-only anchor used by the marketing screenshot route.
+    var screenshotSection: ScreenshotSection? = nil
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -21,6 +28,7 @@ struct ExerciseDetailView: View {
     private var imageURLs: [URL] { ExerciseLibrary.imageURLs(forImageName: exercise.imageName) }
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if !imageURLs.isEmpty {
@@ -53,18 +61,28 @@ struct ExerciseDetailView: View {
                 }
 
                 if !exercise.directMuscles.isEmpty || !exercise.indirectMuscles.isEmpty || !exercise.stabilizerMuscles.isEmpty {
-                    muscles
+                    muscles.id(ScreenshotSection.muscles.rawValue)
                 }
 
                 evidence
 
                 if !exercise.localizedInstructions.isEmpty {
-                    instructions
+                    instructions.id(ScreenshotSection.instructions.rawValue)
                 }
 
                 attribution
             }
             .padding()
+        }
+        .task {
+            #if DEBUG
+            guard let screenshotSection else { return }
+            try? await Task.sleep(for: .seconds(1.2))
+            withAnimation(nil) {
+                proxy.scrollTo(screenshotSection.rawValue, anchor: .top)
+            }
+            #endif
+        }
         }
         .navigationTitle(exercise.name.localizedExerciseName)
         .navigationBarTitleDisplayMode(.inline)

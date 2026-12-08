@@ -17,7 +17,7 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
         return try String(contentsOf: root.appendingPathComponent(relativePath), encoding: .utf8)
     }
 
-    @Test func quickLiftAndQuickCardioStartImmediatelyWithoutPlanWarmupOrCountdown() throws {
+    @Test func quickLiftStartsImmediatelyAndQuickCardioShowsItsPickerFirst() throws {
         let launch = try source("Cadence/Cadence/Features/Home/HomeView+Launch.swift")
         let liftStart = try #require(launch.range(of: "func startQuickLift()"))
         let liftEnd = try #require(launch.range(of: "func startQuickCardio()"))
@@ -30,7 +30,8 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
         let cardioStart = try #require(launch.range(of: "func startQuickCardio()"))
         let cardioEnd = try #require(launch.range(of: "func startQuickStartStrength()"))
         let quickCardio = String(launch[cardioStart.lowerBound..<cardioEnd.lowerBound])
-        #expect(quickCardio.contains("launch(.timer(.other), startCue: .single)"))
+        #expect(quickCardio.contains("cardioPickerPresented = true"))
+        #expect(!quickCardio.contains("launch(.timer(.other)"))
         #expect(!quickCardio.contains("hrGateKind"))
         #expect(!quickCardio.contains("preWorkoutCountdown"))
         #expect(!quickCardio.contains("startOutdoorWithGoal"))

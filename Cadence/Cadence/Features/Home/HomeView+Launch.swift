@@ -19,23 +19,6 @@ extension HomeView {
         workoutEditorPlan = request.plan
     }
 
-    func start(_ type: WorkoutType) {
-        // Only "Other Cardio" carries a custom title; clear any stale one first.
-        otherCardioTitle = nil
-        if type.isStrength {
-            // Strength uses the empty-session launch path.
-            launchFromPicker(.strength)
-        } else if type == .swim {
-            guard acquireCardio(.swim(id: UUID())) else { return }
-            swimPresented = true
-        } else if type.usesGPS, let c = type.cardioType {
-            startOutdoorWithGoal(c)
-        } else if type == .hiit || type == .boxing {
-            intervalType = type
-        } else if let c = type.cardioType {
-            begin(.timer(c))
-        }
-    }
     /// Quick Lift bypasses the workout-plan review, the heart-rate gate, the
     /// warm-up, and the pre-workout countdown. It creates an empty session and
     /// presents it immediately so the user can start logging.
@@ -49,17 +32,19 @@ extension HomeView {
         launch(.strength, startCue: .single)
     }
 
-    /// Quick Cardio bypasses setup, warm-up, and the countdown. It starts the
-    /// generic indoor recorder immediately; the recorder's own elapsed clock
-    /// is the workout clock.
+    /// Quick Cardio is picker-first: choose a modality, then the normal HR gate
+    /// asks whether to connect a monitor or estimate intensity. The recording
+    /// screen itself no longer opens immediately from the Home tile.
     func startQuickCardio() {
         guard active.liveWorkout.active == nil else {
             showWorkoutConflict = true
             return
         }
-        otherCardioTitle = String(localized: "Quick Cardio")
+        quickCardioFlow = true
+        pendingCardioEstimate = nil
+        otherCardioTitle = nil
         cardioTracksGPS = nil
-        launch(.timer(.other), startCue: .single)
+        cardioPickerPresented = true
     }
 
     func startQuickStartStrength() {
@@ -135,6 +120,19 @@ extension HomeView {
             presentWarmup()
             return
         }
+        // Quick Cardio asks for HR first, then shows the optional distance or
+        // interval setup. Its completion launches directly, not through the gate.
+        if case .cardioSetup(let type) = kind {
+            cardioSetupAfterHR = true
+            if type.usesGPS, let c = type.cardioType {
+                cardioRecommendation = nil
+                outdoorGoalMeters = nil
+                cardioGoalFor = c
+            } else if type == .hiit || type == .boxing {
+                intervalType = type
+            }
+            return
+        }
         if case .interval = kind {
             launch(kind)
             return
@@ -166,6 +164,18 @@ extension HomeView {
         case .timer(let c):
             guard acquireCardio(.timerCardio(id: UUID(), type: c)) else { return }
             cardioType = c
+        case .swim:
+            guard acquireCardio(.swim(id: UUID())) else { return }
+            swimPresented = true
+        case .cardioSetup(let type):
+            // Defensive: the HR gate handles this before launch. If a countdown
+            // slipped through, present the setup rather than starting silently.
+            cardioSetupAfterHR = true
+            if type.usesGPS, let c = type.cardioType {
+                cardioGoalFor = c
+            } else {
+                intervalType = type
+            }
         }
     }
 
@@ -259,6 +269,9 @@ extension HomeView {
         guard !model.parkedCardio.isParked else { return }
         guard active.strengthSession == nil else { return } // Every cardio dismiss here stops the watch session (2026-08-20 #5).
         cardioTracksGPS = nil
+        quickCardioFlow = false
+        pendingCardioEstimate = nil
+        cardioSetupAfterHR = false
         model.stopWatchWorkout(); if let lease = active.liveWorkout.lease { _ = active.liveWorkout.release(lease) }
     }
 
@@ -327,16 +340,6 @@ extension HomeView {
         Task { @MainActor in
             await Task.yield()
             launchDecision(session)
-        }
-    }
-
-    /// "Something else?" from the alternatives sheet → the full cardio picker,
-    /// after the sheet finishes dismissing (same one-runloop deferral).
-    func openFullCardioPicker() {
-        showAlternatives = false
-        Task { @MainActor in
-            await Task.yield()
-            cardioPickerPresented = true
         }
     }
 

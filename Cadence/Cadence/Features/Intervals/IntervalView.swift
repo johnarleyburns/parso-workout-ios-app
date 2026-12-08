@@ -14,6 +14,8 @@ struct IntervalView: View {
     let plan: IntervalPlan
     let saveType: CardioType
     var captureHR = false
+    var estimatedIntensity: EstimatedCardioIntensity? = nil
+    var showsCoachSays = true
     /// Notifies the presenter (Home) the instant a workout is persisted, so its
     /// history-derived surfaces refresh without waiting for app re-entry.
     var onSaved: (CardioWorkout) -> Void = { _ in }
@@ -40,10 +42,14 @@ struct IntervalView: View {
     private let tick = Timer.publish(every: 0.5, on: .main, in: .common).autoconnect()
 
     init(plan: IntervalPlan, saveType: CardioType, captureHR: Bool = false,
+         estimatedIntensity: EstimatedCardioIntensity? = nil,
+         showsCoachSays: Bool = true,
          onSaved: @escaping (CardioWorkout) -> Void = { _ in }) {
         self.plan = plan
         self.saveType = saveType
         self.captureHR = captureHR
+        self.estimatedIntensity = estimatedIntensity
+        self.showsCoachSays = showsCoachSays
         self.onSaved = onSaved
         _runner = State(initialValue: IntervalRunner(plan: plan))
     }
@@ -181,8 +187,10 @@ struct IntervalView: View {
                 planNamePill
                     .padding(.top, 8)
                     .accessibilityIdentifier("interval.planName")
-                CoachSaysView(context: liveCoachSays, tint: .white)
-                    .padding(.horizontal)
+                if showsCoachSays {
+                    CoachSaysView(context: liveCoachSays, tint: .white)
+                        .padding(.horizontal)
+                }
                 Spacer()
                 Image(systemName: icon).scaledSystemFont(64, relativeTo: .largeTitle, weight: .bold)
                 Text(label.uppercased())
@@ -368,6 +376,7 @@ struct IntervalView: View {
         summary.intensityProfile = profile
         summary.intensitySummary = CardioMinuteAccumulator.summarize(
             duration: end.timeIntervalSince(start), samples: hr, profile: profile)
+        summary.applyEstimatedIntensity(estimatedIntensity)
         summary.metEstimate = METEstimator.cardio(type: saveType, duration: end.timeIntervalSince(start))
         let saved = try? WorkoutRepository.saveRecordedCardio(summary, source: .iphone,
                                                               healthKitWorkoutUUID: nil, in: context)

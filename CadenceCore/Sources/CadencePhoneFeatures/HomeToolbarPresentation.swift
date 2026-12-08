@@ -1,18 +1,16 @@
 import Foundation
 
-/// One entry in the Home top-bar overflow menu. Strength and Cardio are no
-/// longer tab-bar items; they open as their own surfaces from here.
+/// One entry in the Home top bar. Strength/Cardio week are reached from the
+/// This Week panel's "More…" links, not from a hidden overflow menu.
 public enum HomeMenuDestination: String, CaseIterable, Equatable, Sendable, Identifiable {
     case history
-    case strengthWeek
-    case cardioWeek
     case settings
 
     public var id: String { rawValue }
-    public var accessibilityIdentifier: String { "home.menu.\(rawValue)" }
+    public var accessibilityIdentifier: String { "home.\(rawValue)" }
 }
 
-/// The tab bar after Strength and Cardio moved into the Home menu.
+/// The tab bar after Strength and Cardio moved out of the tab bar.
 public enum RootTabItem: String, CaseIterable, Equatable, Sendable, Identifiable {
     case workout
     case progress
@@ -22,8 +20,8 @@ public enum RootTabItem: String, CaseIterable, Equatable, Sendable, Identifiable
 }
 
 public enum HomeToolbarPresentation {
-    /// Trailing overflow, in shipping order.
-    public static let menu: [HomeMenuDestination] = [.history, .strengthWeek, .cardioWeek, .settings]
+    /// Grouped trailing glass actions, in shipping order.
+    public static let menu: [HomeMenuDestination] = [.history, .settings]
     /// Visible tab-bar items, in shipping order.
     public static let tabs: [RootTabItem] = [.workout, .progress, .find]
 }

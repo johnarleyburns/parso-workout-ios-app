@@ -18,6 +18,11 @@ struct HomeMuscleMapView: View {
     var lockedPanel: MuscleMapPanel? = nil
     /// Compact surfaces (Progress) can render the same map at a smaller height.
     var displayHeight: CGFloat = 440
+    /// The user's credited-sets target per muscle group. Labels and list bars
+    /// scale with this; the heat palette keeps its fixed scientific bands.
+    var setsPerMuscleGoal: Int = 12
+    /// A caller drawing a shared legend can suppress the per-map one.
+    var showsLegend = true
 
     init(dashboard: HomeDashboardState,
          volumeRows: [HomeDashboardState.VolumeRow]? = nil,
@@ -25,13 +30,17 @@ struct HomeMuscleMapView: View {
          selectedPanel: Binding<MuscleMapPanel>,
          onSelect: @escaping (MuscleGroup) -> Void,
          lockedPanel: MuscleMapPanel? = nil,
-         displayHeight: CGFloat = 440) {
+         displayHeight: CGFloat = 440,
+         setsPerMuscleGoal: Int = 12,
+         showsLegend: Bool = true) {
         self.rows = HomeDashboardPresenter.sortedVolumeRows(volumeRows ?? dashboard.volume)
         self.isLoading = isLoading
         self._selectedPanel = selectedPanel
         self.onSelect = onSelect
         self.lockedPanel = lockedPanel
         self.displayHeight = displayHeight
+        self.setsPerMuscleGoal = setsPerMuscleGoal
+        self.showsLegend = showsLegend
     }
 
     init(rows: [HomeDashboardState.VolumeRow],
@@ -39,13 +48,17 @@ struct HomeMuscleMapView: View {
          selectedPanel: Binding<MuscleMapPanel>,
          onSelect: @escaping (MuscleGroup) -> Void,
          lockedPanel: MuscleMapPanel? = nil,
-         displayHeight: CGFloat = 440) {
+         displayHeight: CGFloat = 440,
+         setsPerMuscleGoal: Int = 12,
+         showsLegend: Bool = true) {
         self.rows = HomeDashboardPresenter.sortedVolumeRows(rows)
         self.isLoading = isLoading
         self._selectedPanel = selectedPanel
         self.onSelect = onSelect
         self.lockedPanel = lockedPanel
         self.displayHeight = displayHeight
+        self.setsPerMuscleGoal = setsPerMuscleGoal
+        self.showsLegend = showsLegend
     }
 
     private enum MapMetrics {
@@ -67,7 +80,9 @@ struct HomeMuscleMapView: View {
                 heatMap
             }
 
-            legend
+            if showsLegend {
+                legend
+            }
         }
         .accessibilityHint(lockedPanel == nil ? "Switch to List for all muscles" : "")
         .accessibilityIdentifier("home.week.sets.muscleMap")
@@ -172,7 +187,7 @@ struct HomeMuscleMapView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(callout.group.displayName), \(WeeklySetProgress.formattedSets(sets)) of 12 sets")
+        .accessibilityLabel("\(callout.group.displayName), \(WeeklySetProgress.formattedSets(sets)) of \(max(1, setsPerMuscleGoal)) sets")
         .accessibilityHint("Shows direct and indirect exercise history")
         .accessibilityIdentifier("home.week.muscle.\(callout.panel.rawValue).\(callout.group.rawValue)")
     }
@@ -190,10 +205,10 @@ struct HomeMuscleMapView: View {
                         HStack {
                             Text(row.displayName)
                             Spacer()
-                            Text("\(WeeklySetProgress.formattedSets(row.sets))/12")
+                            Text("\(WeeklySetProgress.formattedSets(row.sets))/\(max(1, setsPerMuscleGoal))")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
-                        ProgressView(value: row.normalized)
+                        ProgressView(value: min(1, row.sets / Double(max(1, setsPerMuscleGoal))))
                             .tint(CadenceTheme.muscleFill(for: row.sets))
                     }
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -201,7 +216,7 @@ struct HomeMuscleMapView: View {
                 }
                 .buttonStyle(.plain)
                 .padding(.vertical, 4)
-                .accessibilityLabel("\(row.displayName), \(WeeklySetProgress.formattedSets(row.sets)) of 12 sets this week")
+                .accessibilityLabel("\(row.displayName), \(WeeklySetProgress.formattedSets(row.sets)) of \(max(1, setsPerMuscleGoal)) sets this week")
                 .accessibilityIdentifier("home.week.muscleMap.list.\(row.group.rawValue)")
             }
         }
@@ -209,19 +224,30 @@ struct HomeMuscleMapView: View {
     }
 
     private var legend: some View {
+        MuscleMapLegend(showsTapHint: lockedPanel == nil)
+    }
+
+}
+
+/// Shared heat-ramp legend. Home, Progress and the full coverage list all use
+/// it so the color meanings cannot drift between screens.
+struct MuscleMapLegend: View {
+    var showsTapHint = false
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
-                legendItem("0", color: CadenceTheme.muscleZero)
-                legendItem("1–3", color: CadenceTheme.muscleBelow)
-                legendItem("4–7", color: CadenceTheme.muscleBuilding)
-                legendItem("8–12", color: CadenceTheme.muscleProductive)
-                legendItem("13+", color: CadenceTheme.muscleAbove)
+                item("0", color: CadenceTheme.muscleZero)
+                item("1–3", color: CadenceTheme.muscleBelow)
+                item("4–7", color: CadenceTheme.muscleBuilding)
+                item("8–12", color: CadenceTheme.muscleProductive)
+                item("13+", color: CadenceTheme.muscleAbove)
             }
             .font(.caption2)
             .foregroundStyle(.secondary)
             .accessibilityElement(children: .combine)
             .accessibilityLabel("Muscle coverage legend: neutral gray for zero sets, then a light-to-dark green ramp for 1 to 3, 4 to 7, 8 to 12, and 13 or more sets")
-            if lockedPanel == nil {
+            if showsTapHint {
                 Text("Tap a muscle to inspect its sets and exercises.")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
@@ -229,13 +255,12 @@ struct HomeMuscleMapView: View {
         }
     }
 
-    private func legendItem(_ title: String, color: Color) -> some View {
+    private func item(_ title: String, color: Color) -> some View {
         HStack(spacing: 3) {
             RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 12, height: 8)
             Text(title)
         }
     }
-
 }
 
 /// Replaces `Picker(.segmented)`: a native segmented control routes its title

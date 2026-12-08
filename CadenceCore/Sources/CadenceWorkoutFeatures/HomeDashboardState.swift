@@ -237,12 +237,13 @@ public struct HomeDashboardState: Sendable, Equatable {
         self.suggestions = suggestions
     }
 
-    /// The 16 major groups that carry a weekly target, counted at the productive
-    /// 8-set threshold. Computed from the same rows the map and detail use, so
-    /// the headline, the map, and the list can never disagree.
-    public var muscleCoverage: MuscleCoverage {
-        let targeted = volume.filter { $0.isTracked && $0.group.isTargetedByDefault }
-        let atTarget = targeted.filter { $0.sets >= WeeklySetProgress.productive }.count
+    /// The tracked groups that reached the user's weekly set goal. The count,
+    /// threshold and denominator all use the same goal, so the headline, the
+    /// map and the detail list can never disagree.
+    public func muscleCoverage(setsPerMuscleGoal: Int) -> MuscleCoverage {
+        let targeted = volume.filter(\.isTracked)
+        let goal = Double(max(1, setsPerMuscleGoal))
+        let atTarget = targeted.filter { $0.sets >= goal }.count
         let target = max(1, targeted.count)
         let normalized = min(max(Double(atTarget) / Double(target), 0), 1)
         let text: String = {

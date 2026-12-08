@@ -26,6 +26,12 @@ struct SettingsView: View {
                     Label("Restrict Equipment", systemImage: "checklist")
                 }
                 .accessibilityIdentifier("settings.equipmentRestrictions")
+                NavigationLink {
+                    WeeklyGoalsView()
+                } label: {
+                    Label("Weekly Goals", systemImage: "target")
+                }
+                .accessibilityIdentifier("settings.weeklyGoals")
                 Text("Choose what is available when Cladiron suggests workouts, adds exercises, and searches Find.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)

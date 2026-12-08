@@ -122,6 +122,15 @@ public struct CoachSchedulePreferences: Codable, Equatable, Sendable {
     /// The muscle groups the coach programs toward and Home always shows a row
     /// for. Defaults to the complete DB++ muscle ontology; users can customize it.
     public var trackedMuscleGroups: Set<MuscleGroup>
+    /// Credited weekly sets per targeted muscle group. The default 12 matches
+    /// the productive upper band the app has always shown.
+    public var weeklySetsPerMuscleGoal: Int
+    /// Weekly moderate-intensity cardio goal. A vigorous minute counts double,
+    /// so the default 300 moderate minutes is equivalent to 150 vigorous.
+    public var weeklyModerateCardioGoalMinutes: Int
+    /// Weekly vigorous-intensity cardio goal, shown beside (and kept equivalent
+    /// to) the moderate goal.
+    public var weeklyVigorousCardioGoalMinutes: Int
 
     // Store a migration marker so an older explicit set is upgraded once without
     // repeatedly changing a current user's intentional custom selection.
@@ -139,6 +148,8 @@ public struct CoachSchedulePreferences: Codable, Equatable, Sendable {
         case allowsTwoADays, sameDayCardioTiming, dailyStepTarget
         case excludedCoverageParts, desiredSetsPerExercise
         case trackedMuscleGroups, trackedMuscleGroupsVersion
+        case weeklySetsPerMuscleGoal
+        case weeklyModerateCardioGoalMinutes, weeklyVigorousCardioGoalMinutes
     }
 
     public static let `default` = CoachSchedulePreferences(
@@ -146,14 +157,20 @@ public struct CoachSchedulePreferences: Codable, Equatable, Sendable {
         allowsTwoADays: true,
         sameDayCardioTiming: .afterStrength,
         desiredSetsPerExercise: 3,
-        trackedMuscleGroups: MuscleGroup.defaultTracked)
+        trackedMuscleGroups: MuscleGroup.defaultTracked,
+        weeklySetsPerMuscleGoal: 12,
+        weeklyModerateCardioGoalMinutes: 300,
+        weeklyVigorousCardioGoalMinutes: 150)
 
     public init(restPreference: RestPreference = .defaultRolling,
                 allowsTwoADays: Bool = false,
                 sameDayCardioTiming: SameDayCardioTiming = .afterStrength,
                 dailyStepTarget: Int = 8_000,
                 desiredSetsPerExercise: Int = 3,
-                trackedMuscleGroups: Set<MuscleGroup> = MuscleGroup.defaultTracked) {
+                trackedMuscleGroups: Set<MuscleGroup> = MuscleGroup.defaultTracked,
+                weeklySetsPerMuscleGoal: Int = 12,
+                weeklyModerateCardioGoalMinutes: Int = 300,
+                weeklyVigorousCardioGoalMinutes: Int = 150) {
         self.restPreference = restPreference
         self.allowsTwoADays = true
         self.sameDayCardioTiming = sameDayCardioTiming
@@ -161,6 +178,11 @@ public struct CoachSchedulePreferences: Codable, Equatable, Sendable {
         self.desiredSetsPerExercise = Self.clampDesiredSets(desiredSetsPerExercise)
         self.trackedMuscleGroups = trackedMuscleGroups.isEmpty
             ? MuscleGroup.defaultTracked : trackedMuscleGroups
+        self.weeklySetsPerMuscleGoal = Self.clampMuscleSetGoal(weeklySetsPerMuscleGoal)
+        self.weeklyModerateCardioGoalMinutes = Self.clampCardioGoal(
+            weeklyModerateCardioGoalMinutes, range: 30...900)
+        self.weeklyVigorousCardioGoalMinutes = Self.clampCardioGoal(
+            weeklyVigorousCardioGoalMinutes, range: 15...450)
     }
 
     public init(from decoder: Decoder) throws {
@@ -169,6 +191,14 @@ public struct CoachSchedulePreferences: Codable, Equatable, Sendable {
         allowsTwoADays = true
         sameDayCardioTiming = try c.decodeIfPresent(SameDayCardioTiming.self, forKey: .sameDayCardioTiming) ?? .afterStrength
         dailyStepTarget = min(20_000, max(2_000, try c.decodeIfPresent(Int.self, forKey: .dailyStepTarget) ?? 8_000))
+        weeklySetsPerMuscleGoal = Self.clampMuscleSetGoal(
+            try c.decodeIfPresent(Int.self, forKey: .weeklySetsPerMuscleGoal) ?? 12)
+        weeklyModerateCardioGoalMinutes = Self.clampCardioGoal(
+            try c.decodeIfPresent(Int.self, forKey: .weeklyModerateCardioGoalMinutes) ?? 300,
+            range: 30...900)
+        weeklyVigorousCardioGoalMinutes = Self.clampCardioGoal(
+            try c.decodeIfPresent(Int.self, forKey: .weeklyVigorousCardioGoalMinutes) ?? 150,
+            range: 15...450)
         // Pre-DB++ stores keyed coverage opt-outs by the retired 8-case `BodyPart`.
         // `BodyPart` is gone, so decode those as raw strings and fold them into the
         // tracked set below — an old store must not silently start coaching a group
@@ -217,6 +247,31 @@ public struct CoachSchedulePreferences: Codable, Equatable, Sendable {
         try c.encode(desiredSetsPerExercise, forKey: .desiredSetsPerExercise)
         try c.encode(trackedMuscleGroups, forKey: .trackedMuscleGroups)
         try c.encode(Self.trackedMuscleGroupsVersion, forKey: .trackedMuscleGroupsVersion)
+        try c.encode(weeklySetsPerMuscleGoal, forKey: .weeklySetsPerMuscleGoal)
+        try c.encode(weeklyModerateCardioGoalMinutes, forKey: .weeklyModerateCardioGoalMinutes)
+        try c.encode(weeklyVigorousCardioGoalMinutes, forKey: .weeklyVigorousCardioGoalMinutes)
+    }
+
+    /// The number of muscle groups that carry a weekly target. Every tracked
+    /// group counts; an empty set still gets a one-group target so rings and
+    /// division stay meaningful.
+    public var weeklyMuscleCountTarget: Int {
+        max(1, trackedMuscleGroups.count)
+    }
+
+    /// The total credited-set target shown on Home/Watch.
+    public var weeklyStrengthTarget: Double {
+        Double(weeklyMuscleCountTarget) * Double(weeklySetsPerMuscleGoal)
+    }
+
+    /// The weekly cardio ring target in moderate-equivalent minutes.
+    public var weeklyCardioTargetMinutes: Double {
+        Double(weeklyModerateCardioGoalMinutes)
+    }
+
+    /// A muscle counts as "at target" once it reaches the user's set goal.
+    public func isAtWeeklyMuscleTarget(sets: Double) -> Bool {
+        sets >= Double(weeklySetsPerMuscleGoal)
     }
 
     private static func applyingLegacyCoverageExclusions(
@@ -284,5 +339,13 @@ public struct CoachSchedulePreferences: Codable, Equatable, Sendable {
 
     private static func clampDesiredSets(_ sets: Int) -> Int {
         min(4, max(3, sets))
+    }
+
+    private static func clampMuscleSetGoal(_ sets: Int) -> Int {
+        min(30, max(1, sets))
+    }
+
+    private static func clampCardioGoal(_ minutes: Int, range: ClosedRange<Int>) -> Int {
+        min(range.upperBound, max(range.lowerBound, minutes))
     }
 }

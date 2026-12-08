@@ -50,9 +50,12 @@ extension HomeView {
             Text("This Week")
                 .font(.headline)
                 .padding(.bottom, 8)
-            let display = WeeklyIntentPresenter.make(strength: dashboard.strength,
-                                                     cardio: dashboard.cardio,
-                                                     coverage: dashboard.muscleCoverage)
+            let display = WeeklyIntentPresenter.make(
+                strength: dashboard.strength,
+                cardio: dashboard.cardio,
+                coverage: dashboard.muscleCoverage(
+                    setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal),
+                setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal)
             HStack(alignment: .center, spacing: 0) {
                 WeeklyIntentRingsCard(display: display,
                                       tabSelection: rootTabSelection,
@@ -81,11 +84,9 @@ extension HomeView {
                                         .textCase(.uppercase)
                                 }
                                 .foregroundStyle(tint)
-                                if let caption = row.captionText {
-                                    Text(caption)
-                                        .font(.caption2)
-                                        .foregroundStyle(.secondary)
-                                }
+                                Text("More…")
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(tint)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(Rectangle())
@@ -93,6 +94,7 @@ extension HomeView {
                         .buttonStyle(.plain)
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier(row.accessibilityIdentifier)
+                        .accessibilityHint("Opens \(row.kind == .strength ? "Strength this week" : "Cardio this week")")
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -151,19 +153,22 @@ extension HomeView {
             $0.deletedAt == nil && $0.start >= weekStart && $0.start < weekEnd
         }.count
         let planned = ThisWeekWorkoutsPresenter.plannedThisWeek(cachedScheduledItems)
+        let planRemaining = WeeklyPlanRemainingPresenter.remainingSessions(in: coachPlan)
+        let plannedRemaining = max(planned.count, planRemaining)
         let todayTitle = planned.first {
             Calendar.current.isDateInToday($0.date)
         }?.title
+        let setGoal = Double(settings.coachSchedulePreferences.weeklySetsPerMuscleGoal)
         let gaps = dashboard.volume
             .filter(\.isTracked)
-            .map { ($0, max(0, 12 - $0.sets)) }
+            .map { ($0, max(0, setGoal - $0.sets)) }
             .filter { $0.1 > 0 }
             .sorted { $0.1 > $1.1 }
             .prefix(3)
-            .map { "\($0.0.displayName) \(Int($0.0.sets.rounded()))/12 sets" }
+            .map { "\($0.0.displayName) \(Int($0.0.sets.rounded()))/\(Int(setGoal)) sets" }
         return CoachSaysContexts.week(
             dashboard: dashboard,
-            plannedRemaining: planned.count,
+            plannedRemaining: plannedRemaining,
             completedWorkouts: strengthCount + cardioCount,
             plannedTitles: planned.map(\.title),
             todayPlannedTitle: todayTitle,
@@ -232,6 +237,7 @@ extension HomeView {
             weeklyVolumeKgByPerformer: cachedWeeklyVolumeKgByPerformer,
             weeklyVolumePerformers: cachedWeeklyVolumePerformers,
             totalVolumeKg: weeklyVolumeKg,
+            setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal,
             // The restored recommendation already carries last-known weekly
             // sets. Render those rows immediately and replace their values
             // when the full projection lands; never block the Sets surface on
@@ -248,7 +254,8 @@ extension HomeView {
                 workoutEditorPlan = plan
             },
             onSuggestCardio: requestSuggestedCardio,
-            onShowHistory: { path.append(HomeRoute.history) })
+            onShowHistory: { path.append(HomeRoute.history) },
+            onSetTarget: { goalsPresented = true })
     }
 
     var dashboardCardioContent: some View {
@@ -266,6 +273,7 @@ extension HomeView {
             weeklyVolumeKgByPerformer: [:],
             weeklyVolumePerformers: [],
             totalVolumeKg: 0,
+            setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal,
             unit: settings.unit,
             onOpenWorkout: { _ in },
             onOpenPlanned: { _ in },
@@ -273,7 +281,8 @@ extension HomeView {
             onStartWorkout: { _ in },
             onPlanWorkout: { _ in },
             onSuggestCardio: requestSuggestedCardio,
-            onShowHistory: { })
+            onShowHistory: { },
+            onSetTarget: { goalsPresented = true })
     }
 
     @ViewBuilder

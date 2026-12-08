@@ -49,10 +49,10 @@ struct HomeDashboardPresenterTests {
         #expect(gaps.count > 3)
         #expect(gaps.contains(.abductors))
         #expect(gaps.contains(.biceps))
-        #expect(!gaps.contains(.neck))
-        #expect(!gaps.contains(.tibialis))
-        #expect(!gaps.contains(.rotatorCuff))
-        #expect(!gaps.contains(.hipFlexors))
+        #expect(gaps.contains(.neck))
+        #expect(gaps.contains(.tibialis))
+        #expect(gaps.contains(.rotatorCuff))
+        #expect(gaps.contains(.hipFlexors))
     }
 
     @Test func gapTiersSeparateMissingBelowMinimumAndBelowRecommended() {
@@ -126,24 +126,46 @@ struct HomeDashboardPresenterTests {
         #expect(dashboard.cardio.displayText.contains("/"))
     }
 
-    @Test func weeklyStrengthTargetUsesTheSixteenMajorGroups() throws {
+    @Test func weeklyStrengthTargetUsesAllTwentyTrackedGroups() throws {
         let dashboard = try dashboard(chestSets: 3, now: Date())
-        #expect(MuscleGroup.defaultTargeted.count == 16)
-        #expect(!MuscleGroup.defaultTargeted.contains(.neck))
-        #expect(!MuscleGroup.defaultTargeted.contains(.tibialis))
-        #expect(!MuscleGroup.defaultTargeted.contains(.rotatorCuff))
-        #expect(!MuscleGroup.defaultTargeted.contains(.hipFlexors))
-        #expect(dashboard.strength.target == 192)
+        #expect(MuscleGroup.defaultTracked.count == 20)
+        #expect(MuscleGroup.defaultTracked.contains(.neck))
+        #expect(MuscleGroup.defaultTracked.contains(.tibialis))
+        #expect(MuscleGroup.defaultTracked.contains(.rotatorCuff))
+        #expect(MuscleGroup.defaultTracked.contains(.hipFlexors))
+        #expect(dashboard.strength.target == 240)
     }
 
-    @Test func muscleCoverageCountsProductiveMajorGroupsOnly() throws {
-        let below = try dashboard(chestSets: 7, now: Date()).muscleCoverage
-        let atTarget = try dashboard(chestSets: 8, now: Date()).muscleCoverage
+    @Test func muscleCoverageUsesTheWeeklySetGoalForTheThresholdAndDenominator() throws {
+        let below = try dashboard(chestSets: 11, now: Date())
+            .muscleCoverage(setsPerMuscleGoal: 12)
+        let atTarget = try dashboard(chestSets: 12, now: Date())
+            .muscleCoverage(setsPerMuscleGoal: 12)
         #expect(below.atTarget == 0)
         #expect(atTarget.atTarget == 1)
-        #expect(atTarget.target == 16)
-        #expect(atTarget.displayText == "1/16 muscles")
-        #expect(abs(atTarget.normalized - 1.0 / 16.0) <= 0.001)
+        #expect(atTarget.target == 20)
+        #expect(atTarget.displayText == "1/20 muscles")
+        #expect(abs(atTarget.normalized - 1.0 / 20.0) <= 0.001)
+    }
+
+    @Test func muscleGoalAndSelectionDriveTheWeeklyTarget() throws {
+        let rows = HomeDashboardPresenter.volumeRows(
+            setsByGroup: [:], tracked: [.chest, .lats])
+        let prefs = CoachSchedulePreferences(
+            trackedMuscleGroups: [.chest, .lats],
+            weeklySetsPerMuscleGoal: 10)
+        let snapshot = CoachSnapshotBuilder.build(
+            sessions: [], cardio: [], assessments: [], hasPainToday: false,
+            goal: .strength, experience: .intermediate, formula: .epley,
+            schedulePreferences: prefs, profile: .empty)
+        let dashboard = HomeDashboardPresenter.make(
+            snapshot: snapshot, schedule: prefs, goal: .strength,
+            experience: .intermediate, userAge: nil)
+        #expect(rows.count == 2)
+        #expect(dashboard.strength.target == 20)
+        let coverage = dashboard.muscleCoverage(setsPerMuscleGoal: 10)
+        #expect(coverage.target == 2)
+        #expect(coverage.displayText == "0/2 muscles")
     }
 
     @Test func weeklyVolumeUsesTheExplicitCurrentWeekFacts() {

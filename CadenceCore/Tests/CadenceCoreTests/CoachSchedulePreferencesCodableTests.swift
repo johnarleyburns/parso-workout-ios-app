@@ -32,6 +32,9 @@ struct CoachSchedulePreferencesCodableTests {
         #expect(prefs.dailyStepTarget == 8_000, "Missing dailyStepTarget should default to 8000")
         #expect(prefs.trackedMuscleGroups == MuscleGroup.defaultTracked, "A blob with no coverage keys at all should track the defaults")
         #expect(prefs.desiredSetsPerExercise == 3, "Missing desiredSetsPerExercise should default to 3")
+        #expect(prefs.weeklySetsPerMuscleGoal == 12)
+        #expect(prefs.weeklyModerateCardioGoalMinutes == 300)
+        #expect(prefs.weeklyVigorousCardioGoalMinutes == 150)
     }
 
     // MARK: - Legacy blob: missing only coverage opt-outs (had dailyStepTarget before the new field)
@@ -121,7 +124,10 @@ struct CoachSchedulePreferencesCodableTests {
             sameDayCardioTiming: .separateLater,
             dailyStepTarget: 10_000,
             desiredSetsPerExercise: 4,
-            trackedMuscleGroups: [.abdominals, .calves]
+            trackedMuscleGroups: [.abdominals, .calves],
+            weeklySetsPerMuscleGoal: 9,
+            weeklyModerateCardioGoalMinutes: 240,
+            weeklyVigorousCardioGoalMinutes: 120
         )
         let data = try JSONEncoder().encode(prefs)
         let decoded = try JSONDecoder().decode(CoachSchedulePreferences.self, from: data)
@@ -132,6 +138,9 @@ struct CoachSchedulePreferencesCodableTests {
         #expect(decoded.dailyStepTarget == 10_000)
         #expect(decoded.trackedMuscleGroups == [.abdominals, .calves])
         #expect(decoded.desiredSetsPerExercise == 4)
+        #expect(decoded.weeklySetsPerMuscleGoal == 9)
+        #expect(decoded.weeklyModerateCardioGoalMinutes == 240)
+        #expect(decoded.weeklyVigorousCardioGoalMinutes == 120)
     }
 
     // MARK: - Clamping still applies through decoder

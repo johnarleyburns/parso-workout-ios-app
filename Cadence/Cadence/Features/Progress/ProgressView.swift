@@ -155,7 +155,8 @@ struct ProgressAnalyticsView: View {
                         experience: settings.experienceLevel,
                         consistencySummary: consistencySummary,
                         muscleHistory: preparedMuscleHistory,
-                        unit: settings.unit)
+                        unit: settings.unit,
+                        setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal)
                 }
                 ProgressQuestionContentView(selection: questionSelection,
                                             sessions: activeSessions,

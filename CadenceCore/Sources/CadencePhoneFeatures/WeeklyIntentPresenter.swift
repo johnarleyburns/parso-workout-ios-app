@@ -39,16 +39,14 @@ public struct WeeklyIntentDisplay: Equatable, Sendable {
 public enum WeeklyIntentPresenter {
     public static func make(strength: HomeDashboardState.Progress,
                             cardio: HomeDashboardState.Progress,
-                            coverage: HomeDashboardState.MuscleCoverage? = nil) -> WeeklyIntentDisplay {
+                            coverage: HomeDashboardState.MuscleCoverage? = nil,
+                            setsPerMuscleGoal: Int = 12) -> WeeklyIntentDisplay {
         let strengthRing: WeeklyIntentRingDisplay
         if let coverage {
-            // The ring now answers "how many muscles are at target?" rather than
-            // "how many credited sets did I accumulate against 20 × 12?".
-            // Convert the coverage fraction onto the same absolute strength
-            // band the palette already uses (0…16 × 12) so the tint and fill
-            // cannot disagree.
-            let tintValue = coverage.normalized * Double(MuscleGroup.defaultTargeted.count)
-                * WeeklySetProgress.maximum
+            // The ring answers "how many muscles are at target?" rather than
+            // "how many credited sets did I accumulate?". Map the count back
+            // onto the absolute strength bands using the user's set goal.
+            let tintValue = Double(coverage.atTarget) * Double(max(1, setsPerMuscleGoal))
             strengthRing = ring(completed: Double(coverage.atTarget),
                                 target: Double(coverage.target),
                                 valueText: coverage.displayText,

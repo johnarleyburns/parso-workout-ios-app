@@ -18,6 +18,22 @@ struct WatchMuscleCoverageView: View {
         }
     }
 
+    /// The phone publishes the user's credited-set goal per tracked group, so
+    /// the Watch's denominator matches the Goals screen instead of always 12.
+    private var targets: [MuscleGroup: Double] {
+        guard let summary else { return [:] }
+        return summary.muscleTargets.reduce(into: [:]) { result, entry in
+            if let group = MuscleGroup(rawValue: entry.key) {
+                result[group] = entry.value
+            }
+        }
+    }
+
+    private func goal(_ group: MuscleGroup) -> Int? {
+        guard let target = targets[group], target > 0 else { return nil }
+        return Int(target.rounded())
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
@@ -35,7 +51,7 @@ struct WatchMuscleCoverageView: View {
                                 .lineLimit(1)
                             Spacer(minLength: 4)
                             Text(hasCoverageData
-                                 ? "\(formatted(sets[group] ?? 0))/12"
+                                 ? "\(formatted(sets[group] ?? 0))\(goal(group).map { "/\($0)" } ?? "")"
                                  : "—")
                                 .font(.caption2.monospacedDigit())
                                 .foregroundStyle(.secondary)
@@ -43,7 +59,7 @@ struct WatchMuscleCoverageView: View {
                         .frame(minHeight: 20)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(hasCoverageData
-                                            ? "\(group.displayName), \(formatted(sets[group] ?? 0)) of 12 sets this week"
+                                            ? "\(group.displayName), \(formatted(sets[group] ?? 0))\(goal(group).map { " of \($0)" } ?? "") sets this week"
                                             : "\(group.displayName), coverage not synced from iPhone")
                         if group != MuscleGroup.canonicalOrder.last {
                             Divider().opacity(0.35)

@@ -18,6 +18,27 @@ struct CoachSchedulePreferencesTests {
         #expect(prefs.allowsTwoADays, "retired setting is always on")
         #expect(prefs.sameDayCardioTiming == .afterStrength)
         #expect(prefs.desiredSetsPerExercise == 3)
+        #expect(prefs.weeklySetsPerMuscleGoal == 12)
+        #expect(prefs.weeklyModerateCardioGoalMinutes == 300)
+        #expect(prefs.weeklyVigorousCardioGoalMinutes == 150)
+        #expect(prefs.weeklyMuscleCountTarget == 20)
+        #expect(prefs.weeklyStrengthTarget == 240)
+        #expect(prefs.weeklyCardioTargetMinutes == 300)
+    }
+
+    @Test func weeklyGoalsClampAndDriveTheTargets() {
+        let prefs = CoachSchedulePreferences(
+            trackedMuscleGroups: [.chest, .lats, .shoulders],
+            weeklySetsPerMuscleGoal: 99,
+            weeklyModerateCardioGoalMinutes: 10,
+            weeklyVigorousCardioGoalMinutes: 999)
+        #expect(prefs.weeklySetsPerMuscleGoal == 30)
+        #expect(prefs.weeklyModerateCardioGoalMinutes == 30)
+        #expect(prefs.weeklyVigorousCardioGoalMinutes == 450)
+        #expect(prefs.weeklyMuscleCountTarget == 3)
+        #expect(prefs.weeklyStrengthTarget == 90)
+        #expect(!prefs.isAtWeeklyMuscleTarget(sets: 29))
+        #expect(prefs.isAtWeeklyMuscleTarget(sets: 30.5))
     }
 
     // MARK: - Constraints

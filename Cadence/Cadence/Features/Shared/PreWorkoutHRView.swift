@@ -28,7 +28,8 @@ extension HRSourceChoice {
 ///
 struct PreWorkoutHRView: View {
     let workoutType: CardioType?
-    let onContinue: (_ source: HRSourceChoice) -> Void
+    var showsIntensityEstimate = false
+    let onContinue: (_ source: HRSourceChoice, _ estimate: EstimatedCardioIntensity?) -> Void
     let onCancel: () -> Void
 
     @Environment(AppModel.self) private var model
@@ -36,6 +37,7 @@ struct PreWorkoutHRView: View {
     @State private var watchSelected = false
     @State private var freshnessTick = Date()
     @State private var settings = AppSettings()
+    @State private var estimate: EstimatedCardioIntensity = .moderate
 
     private var hrm: HeartRateMonitor { model.hrm }
     private var defaultDevice: HRMDevice? { savedDevices.first { $0.isDefault } }
@@ -166,6 +168,25 @@ struct PreWorkoutHRView: View {
             }
             .padding(.horizontal)
 
+            if showsIntensityEstimate,
+               PreWorkoutHRPresenter.continueAction(hrState) == .none {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("No heart rate? Estimate intensity")
+                        .font(.subheadline.weight(.semibold))
+                    Picker("Estimate intensity", selection: $estimate) {
+                        ForEach(EstimatedCardioIntensity.allCases) { intensity in
+                            Text(intensity.displayName).tag(intensity)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("prehr.estimateIntensity")
+                    Text("The workout's minutes will be credited at this intensity.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.horizontal)
+            }
+
             // Keep the Continue action close to the HR sources; the old
             // unbounded spacer left a large blank band above it on tall phones.
             Spacer(minLength: 12).frame(maxHeight: 40)
@@ -173,7 +194,9 @@ struct PreWorkoutHRView: View {
             VStack(spacing: 12) {
                 Button {
                     if watchBPM == nil { model.stopWatchWorkout(); model.cancelWatchPreflight() }
-                    onContinue(HRSourceChoice(PreWorkoutHRPresenter.continueAction(hrState)))
+                    let source = PreWorkoutHRPresenter.continueAction(hrState)
+                    let chosen = source == .none && showsIntensityEstimate ? estimate : nil
+                    onContinue(HRSourceChoice(source), chosen)
                 } label: {
                     Text(PreWorkoutHRPresenter.continueLabel(hrState))
                         .font(.headline)

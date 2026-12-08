@@ -1041,9 +1041,9 @@ public enum CoachPlanOptimizer {
     }
 
     /// The tracked groups that are still under MEV for the week. The candidate
-    /// universe is the user's `trackedMuscleGroups` (16 by default), never all 20:
-    /// the remaining specialised groups have no default planning target and would show as
-    /// permanent, uncloseable deficits (decision D4).
+    /// universe is the user's `trackedMuscleGroups` (all 20 by default). Every
+    /// group in the DB++ ontology has a low specialized band, so including it
+    /// does not imply a dedicated training block.
     private static func weeklyCoverageGroups(in facts: TrainingFacts,
                                              tracked: Set<MuscleGroup>) -> Set<MuscleGroup> {
         let universe = tracked.isEmpty ? MuscleGroup.defaultTracked : tracked

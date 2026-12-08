@@ -22,11 +22,10 @@ public enum HomeDashboardPresenter {
         // durably cached same-day counts avoid a "0 of N sets" flash.
         let strengthSets = restoredWeeklySetsByMuscle?.values.reduce(0, +)
             ?? snapshot.facts.weeklySetsByGroup.values.reduce(0, +)
-        // Only the 16 major groups carry a weekly target. The four specialised
-        // groups stay visible when trained, but never create a permanent
-        // 12-set deficit or inflate the goal to 240.
-        let targetedGroups = schedule.trackedMuscleGroups.intersection(MuscleGroup.defaultTargeted)
-        let strengthTarget = Double(max(1, targetedGroups.count)) * 12
+        // Every tracked group carries the same weekly set target. The user can
+        // change both the set goal and the group selection on the Goals screen;
+        // Home, Progress and the Watch all read that single source.
+        let strengthTarget = schedule.weeklyStrengthTarget
         let strength = HomeDashboardState.Progress(completed: strengthSets, target: strengthTarget,
             displayText: {
                 #if os(Linux)
@@ -37,7 +36,7 @@ public enum HomeDashboardPresenter {
             }(),
             normalized: min(1, strengthSets / strengthTarget))
         let cardioCredit = weeklyCardio?.moderateEquivalentMinutes ?? balance.moderateEquivalentMinutes
-        let cardioTarget = weeklyCardio?.guidelineTarget ?? WeeklyCardioProgress.target
+        let cardioTarget = schedule.weeklyCardioTargetMinutes
         let cardio = HomeDashboardState.Progress(completed: cardioCredit, target: cardioTarget,
             displayText: {
                 #if os(Linux)
@@ -123,9 +122,9 @@ public enum HomeDashboardPresenter {
     /// addresses every gap the muscle-group list shows.
     public static func gapGroups(from rows: [HomeDashboardState.VolumeRow]) -> [MuscleGroup] {
         rows
-            // Specialised groups never create a permanent weekly deficit; they
-            // are reported only when the user actually trains them.
-            .filter { $0.isTracked && $0.group.isTargetedByDefault
+            // Every tracked group can be a useful gap; the Goals screen decides
+            // which groups the user wants to target.
+            .filter { $0.isTracked
                 && ($0.zone == .belowMinimum || $0.zone == .building) }
             .sorted { $0.normalized == $1.normalized
                 ? MuscleGroup.canonicalIndex($0.group) < MuscleGroup.canonicalIndex($1.group)

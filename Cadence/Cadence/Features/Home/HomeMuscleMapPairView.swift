@@ -12,6 +12,7 @@ struct HomeMuscleMapPairView: View {
     var isLoading = false
     let muscleHistory: [HomeMuscleHistory]
     let unit: MeasurementUnitPreference
+    var setsPerMuscleGoal: Int = 12
 
     @State private var frontPanel: MuscleMapPanel = .front
     @State private var backPanel: MuscleMapPanel = .back
@@ -65,7 +66,8 @@ struct HomeMuscleMapPairView: View {
                 onSelect: { group in
                     selectedMuscle = SelectedMuscle(group: group)
                 },
-                lockedPanel: panel)
+                lockedPanel: panel,
+                setsPerMuscleGoal: setsPerMuscleGoal)
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .cadenceCard()

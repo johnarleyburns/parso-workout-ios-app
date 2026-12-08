@@ -60,14 +60,18 @@ struct HomeWeekDashboardSection: View {
             if scope == .strength {
                 sectionCard {
                     VStack(alignment: .leading, spacing: 12) {
-                        let totals = HomeMuscleMapView.weeklyTotals(for: displayedVolumeRows)
+                        let coverage = dashboard.muscleCoverage
+                        let coverageTint = WeeklyActivityColor.strength(
+                            Double(coverage.atTarget) / Double(max(1, coverage.target))
+                                * Double(MuscleGroup.defaultTargeted.count)
+                                * WeeklySetProgress.maximum)
                         HStack {
                             Text("Muscle coverage").font(.headline)
-                                .foregroundStyle(CadenceTheme.weeklyTint(WeeklyActivityColor.strength(dashboard.strength.completed)))
+                                .foregroundStyle(CadenceTheme.weeklyTint(coverageTint))
                             Spacer()
-                            Text("\(WeeklySetProgress.formattedSets(Double(totals.totals))) / \(totals.target) sets")
+                            Text("\(coverage.atTarget) / \(coverage.target) at target")
                                 .font(.headline)
-                                .foregroundStyle(CadenceTheme.weeklyTint(WeeklyActivityColor.strength(Double(totals.totals))))
+                                .foregroundStyle(CadenceTheme.weeklyTint(coverageTint))
                         }
                         muscleMapSummary
                     }

@@ -14,9 +14,12 @@ public struct ThisWeekLegendRow: Equatable, Sendable, Identifiable {
     public let value: String
     /// The number alone ("48/192").
     public let amountText: String
-    /// The unit alone, lowercased ("sets" / "min"). Both SETS and MIN render
-    /// fully uppercase at the same subheadline size as the row labels.
+    /// The unit alone, lowercased ("sets" / "min" / "muscles"). Both SETS and
+    /// MIN render fully uppercase at the same subheadline size as the row labels.
     public let unitText: String
+    /// Optional second line under the value. Muscle coverage uses "at target"
+    /// so "9/16 MUSCLES" reads as a count rather than a set goal.
+    public let captionText: String?
     /// The ring's own absolute band. The value text is tinted with this role,
     /// while the label stays neutral white.
     public let tintRole: WeeklySetTintRole
@@ -39,12 +42,14 @@ public enum ThisWeekCompactPresentation {
                                   value: display.strengthRing.valueText,
                                   amountText: strength.amount,
                                   unitText: strength.unit,
+                                  captionText: display.strengthRing.captionText,
                                   tintRole: display.strengthRing.tintRole,
                                   isCardio: false),
                 ThisWeekLegendRow(kind: .cardio,
                                   value: display.cardioRing.valueText,
                                   amountText: cardio.amount,
                                   unitText: cardio.unit,
+                                  captionText: nil,
                                   tintRole: display.cardioRing.tintRole,
                                   isCardio: true)]
     }

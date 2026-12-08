@@ -166,6 +166,11 @@ ABSORB = {
     ],
 }
 
+# Head, hands and feet are anatomy, not trainable volume. They are written as a
+# separate neutral overlay so the app can gray them without removing them from
+# the illustration. Same polygons as the ABSORB regions above.
+NON_TRAINING = ABSORB
+
 SPECK_AREA = 600    # enclosed specks of bone/linework smaller than this are filled
 LIGHT_OPENING = 9   # light areas wider than this are bone, tendon or skin
 BODY_CLOSING = 7    # bridges thin transparent linework inside the figure
@@ -362,9 +367,31 @@ def write_mask(panel, group, alpha, size):
     print(f"{name}: {sum(1 for value in alpha if value)} px")
 
 
+def write_non_training(panel):
+    """Writes the neutral head/hands/feet overlay for one panel."""
+    source_name = f"MuscleMap{panel.title()}"
+    image = Image.open(ASSETS / f"{source_name}.imageset/{source_name}.png").convert("RGBA")
+    width, height = image.size
+    pixels = image.load()
+    red = bytearray(1 if is_muscle(pixels[x, y]) else 0
+                    for y in range(height) for x in range(width))
+    body = body_region(image)
+    outline = bytearray(
+        1 if pixels[x, y][3] > 100 and not red[y * width + x] and not is_light(pixels[x, y]) else 0
+        for y in range(height) for x in range(width))
+    alpha = bytearray(width * height)
+    for _, polygon in NON_TRAINING[panel]:
+        inside = polygon_mask(image.size, polygon)
+        for index in range(width * height):
+            if inside[index] and (body[index] or red[index]) and not outline[index]:
+                alpha[index] = 255
+    write_mask(panel, "nonTraining", alpha, image.size)
+
+
 def main():
     for panel in SEEDS:
         segment(panel)
+        write_non_training(panel)
 
 
 if __name__ == "__main__":

@@ -46,7 +46,7 @@ struct HomeRenderPathGuardTests {
     }
 
     @Test func makeDashboardHasNoPersistenceTraversal() throws {
-        try assertClean("func makeDashboard()", file: "HomeView.swift")
+        try assertClean("func makeDashboard()", file: "HomeView+DashboardModel.swift")
     }
 
     @Test func todayHeroCardHasNoPersistenceTraversal() throws {

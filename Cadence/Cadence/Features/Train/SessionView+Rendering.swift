@@ -15,7 +15,9 @@ extension SessionView {
             }
             if hasPartners { partnerRosterStrip }
             if let plan { planBanner(plan) }
-            if isActiveSession || isManualLog {
+            // Planning belongs before the first set. Once logging starts, the
+            // same presets live in the workout options sheet.
+            if (isActiveSession || isManualLog) && session.orderedSets.isEmpty {
                 SessionRepSchemeSection(scheme: currentRepScheme, onChange: setRepScheme)
             }
             if isEmptySession {
@@ -87,6 +89,8 @@ extension SessionView {
                         // "Cool down, then finish" starts the cooldown immediately;
                         // a second confirmation dialog here was redundant.
                         onCoolDown: startCooldownAfterDialog,
+                        endTitle: String(localized: "Finish"),
+                        confirmTitle: String(localized: "Finish workout?"),
                         confirmMessage: String(localized: "This finishes and saves your workout.")
                     )
                 }
@@ -251,7 +255,9 @@ extension SessionView {
                                 isActive: active.strengthSession?.id == session.id,
                                 healthSaved: healthSaved,
                                 hasSets: session.hasSets,
-                                hasContexts: !cache.state.contexts.isEmpty) { action in
+                                hasContexts: !cache.state.contexts.isEmpty,
+                                repScheme: currentRepScheme,
+                                onRepSchemeChange: setRepScheme) { action in
                 pendingWorkoutMenuAction = action
                 workoutMenuPresented = false
             }

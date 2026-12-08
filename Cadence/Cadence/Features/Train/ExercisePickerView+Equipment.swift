@@ -69,7 +69,7 @@ extension ExercisePickerView {
                                     .foregroundStyle(.secondary)
                             }
                             Spacer()
-                            Button(isFind ? String(localized: "Add to workout draft")
+                            Button(isFind ? String(localized: "Add to workout")
                                    : ExerciseSelectionPolicy.nearMatchTitle(isBrowse: false)) { pick(match) }
                                 .accessibilityIdentifier(isFind ? "find.viewMatch" : "picker.useMatch")
                             .buttonStyle(.bordered).controlSize(.small)
@@ -77,7 +77,10 @@ extension ExercisePickerView {
                     }
                 }
 
-                if selectedTab == .recents, trimmedQuery.isEmpty, catalog.isLoaded, catalog.recent.isEmpty {
+                if isFind && trimmedQuery.isEmpty && selectedTab == .browse && catalog.isLoaded
+                    && selectedGroup == nil && selectedEquipment == nil {
+                    forYouSections
+                } else if selectedTab == .recents, trimmedQuery.isEmpty, catalog.isLoaded, catalog.recent.isEmpty {
                     Section {
                         ContentUnavailableView("No recent exercises",
                                                systemImage: "clock.arrow.circlepath",
@@ -108,6 +111,76 @@ extension ExercisePickerView {
                         }
                     }
                 }
+    }
+
+    /// Find's default screen: the user's own history first, then the curated
+    /// compounds, then the full catalog behind one tap. Alphabetical browse is
+    /// still available, just not the first thing a lifter sees.
+    @ViewBuilder
+    var forYouSections: some View {
+        if !forYouRecent.isEmpty {
+            Section("Recent") {
+                exerciseRows(forYouRecent)
+            }
+        }
+        if !forYouFrequent.isEmpty {
+            Section("Frequently trained") {
+                exerciseRows(forYouFrequent)
+            }
+        }
+        if !forYouCommon.isEmpty {
+            Section("Common lifts") {
+                exerciseRows(forYouCommon)
+            }
+        }
+        Section {
+            Button {
+                showingAllExercises = true
+            } label: {
+                Label("All exercises (\(catalog.entries.count))", systemImage: "square.grid.2x2")
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            }
+            .accessibilityIdentifier("find.allExercises")
+        }
+    }
+
+    private var forYouRecent: [ExerciseCatalogEntry] {
+        Array(catalog.recent.prefix(5))
+    }
+
+    private var forYouFrequent: [ExerciseCatalogEntry] {
+        let excluded = Set(forYouRecent.map(\.id))
+        return Array(catalog.frequentlyUsed
+            .filter { !excluded.contains($0.id) }
+            .prefix(5))
+    }
+
+    private var forYouCommon: [ExerciseCatalogEntry] {
+        let excluded = Set((forYouRecent + forYouFrequent).map(\.id))
+        return Array(catalog.popular
+            .filter { !excluded.contains($0.id) }
+            .prefix(8))
+    }
+
+    var allExercisesSheet: some View {
+        NavigationStack {
+            List {
+                ForEach(catalog.categorySections) { section in
+                    Section(section.category.localizedDisplayName) {
+                        exerciseRows(section.entries)
+                    }
+                }
+            }
+            .listStyle(.insetGrouped)
+            .navigationTitle("All exercises")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { showingAllExercises = false }
+                        .accessibilityIdentifier("find.allExercises.done")
+                }
+            }
+        }
     }
 
     @ViewBuilder

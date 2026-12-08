@@ -88,6 +88,7 @@ struct ExercisePickerView: View {
     @State var planningDraftError: String?
     @State var equipmentRestrictionsPresented = false
     @State var equipmentRestrictionToast = false
+    @State var showingAllExercises = false
     @FocusState var isSearchFocused: Bool
     let planningDrafts = PlanningDraftCoordinator.makeStore()
     let mode: ExerciseBrowserMode
@@ -198,15 +199,6 @@ struct ExercisePickerView: View {
         }
     }
 
-    func primaryFocusLabel(_ ex: ExerciseCatalogEntry) -> String? {
-        let group = searchedPrimaryGroup ?? ex.primaryMuscleGroups.first
-        guard let group else { return nil }
-        let percent = ExerciseSearch.primaryFocusPercent(primaryMuscles: ex.primaryMuscleGroups,
-                                                         group: group)
-        guard percent > 0 else { return nil }
-        return String(localized: "\(group.displayName) primary focus \(percent)%")
-    }
-
     var exactMatchExists: Bool { outcome.exactMatch }
 
     var bestLibraryMatch: ExerciseCatalogEntry? { outcome.bestMatch }
@@ -261,7 +253,9 @@ struct ExercisePickerView: View {
                 .listSectionSpacing(.compact)
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if isFind { draftSummaryBar }
+                if isFind, (draftSummary?.exerciseCount ?? 0) > 0 {
+                    draftSummaryBar
+                }
             }
             .navigationTitle(isFind ? String(localized: "Find") : action.navigationTitle)
             .navigationBarTitleDisplayMode(isFind ? .large : .inline)
@@ -307,6 +301,7 @@ struct ExercisePickerView: View {
             outcome = search.outcome(for: query)
         }
         .sheet(isPresented: $showCreationSheet) { creationSheet }
+        .sheet(isPresented: $showingAllExercises) { allExercisesSheet }
         .sheet(isPresented: $equipmentRestrictionsPresented,
                onDismiss: { equipmentRestrictionToast = true }) {
             equipmentRestrictionsSheet
@@ -321,7 +316,7 @@ struct ExercisePickerView: View {
             await Task.yield()
             if !Task.isCancelled { isSearchFocused = true }
         }
-        .alert("Couldn't update workout draft", isPresented: Binding(
+        .alert("Couldn't update workout", isPresented: Binding(
             get: { planningDraftError != nil },
             set: { if !$0 { planningDraftError = nil } })) {
             Button("OK", role: .cancel) {}

@@ -7,7 +7,7 @@ import CadenceCore
 struct ProgressStrengthSelectionTests {
     @Test func defaultsUseCanonicalPowerLiftsAndTotal() {
         #expect(ProgressStrengthSelection().selectedNames
-                       == ["Bench Press", "Barbell Squat", "Deadlift", "Total"])
+                       == ["Bench Press", "Back Squat", "Deadlift", "Total"])
     }
 
     @Test func customSelectionPersistsAndRoundTrips() {
@@ -18,13 +18,13 @@ struct ProgressStrengthSelectionTests {
         #expect(ProgressStrengthSelection.persisted(defaults: defaults) == selection)
     }
 
-    @Test func legacySquatPreferenceMigratesToBarbellSquat() {
+    @Test func legacySquatPreferenceMigratesToBackSquat() {
         let defaults = InMemoryDefaultsStore()
         defaults.set(try! JSONEncoder().encode(["Squat", "Deadlift"]),
                      forKey: ProgressStrengthSelection.persistenceKey)
 
         #expect(ProgressStrengthSelection.persisted(defaults: defaults).selectedNames
-                       == ["Barbell Squat", "Deadlift"])
+                       == ["Back Squat", "Deadlift"])
     }
 
     @Test func legacyCombinedPreferenceMigratesToTotal() {

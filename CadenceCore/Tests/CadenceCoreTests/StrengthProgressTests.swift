@@ -257,7 +257,7 @@ struct StrengthProgressTests {
 
         let data = StrengthProgress.chartData(from: [input], now: now)
 
-        #expect(data.exerciseNames == ["Bench Press", "Barbell Squat", "Deadlift", "Total"])
+        #expect(data.exerciseNames == ["Bench Press", "Back Squat", "Deadlift", "Total"])
         #expect(!data.exerciseNames.contains("Powerlifter"))
         #expect(data.allSeries.last?.exercise == "Total")
         #expect(abs((data.allSeries.last?.current ?? 0) - 370) <= 0.001)
@@ -280,7 +280,7 @@ struct StrengthProgressTests {
         let data = StrengthProgress.chartData(from: [input], now: now)
         let values = Dictionary(uniqueKeysWithValues: data.allSeries.map { ($0.exercise, $0.current) })
         let expectedTotal = (values["Bench Press"] ?? 0)
-            + (values["Barbell Squat"] ?? 0)
+            + (values["Back Squat"] ?? 0)
             + (values["Deadlift"] ?? 0)
         let total = values["Total"] ?? 0
 

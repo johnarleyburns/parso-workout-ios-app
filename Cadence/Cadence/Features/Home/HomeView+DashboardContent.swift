@@ -35,11 +35,14 @@ extension HomeView {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    @ViewBuilder
     var coachSaysPanel: some View {
-        CoachSaysView(context: weeklyCoachSaysContext,
-                      cachePolicy: .daily,
-                      isReady: coachSaysHistoryLoaded,
-                      placeholderText: String(localized: "Start a strength workout or a cardio session today. Quick Lift begins an empty workout; Quick Cardio starts logging right away."))
+        if !ScreenshotSupport.hidesCoachSays {
+            CoachSaysView(context: weeklyCoachSaysContext,
+                          cachePolicy: .daily,
+                          isReady: coachSaysHistoryLoaded,
+                          showsPlaceholderWhenEmpty: false)
+        }
     }
 
     var thisWeekPanel: some View {
@@ -47,7 +50,9 @@ extension HomeView {
             Text("This Week")
                 .font(.headline)
                 .padding(.bottom, 8)
-            let display = WeeklyIntentPresenter.make(strength: dashboard.strength, cardio: dashboard.cardio)
+            let display = WeeklyIntentPresenter.make(strength: dashboard.strength,
+                                                     cardio: dashboard.cardio,
+                                                     coverage: dashboard.muscleCoverage)
             HStack(alignment: .center, spacing: 0) {
                 WeeklyIntentRingsCard(display: display,
                                       tabSelection: rootTabSelection,
@@ -76,6 +81,11 @@ extension HomeView {
                                         .textCase(.uppercase)
                                 }
                                 .foregroundStyle(tint)
+                                if let caption = row.captionText {
+                                    Text(caption)
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(Rectangle())

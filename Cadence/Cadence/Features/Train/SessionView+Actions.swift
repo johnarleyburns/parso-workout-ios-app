@@ -26,14 +26,6 @@ extension SessionView {
             }
         }
         ToolbarItem(placement: .topBarTrailing) {
-            Button { suggestExercise() } label: {
-                Image(systemName: "wand.and.stars")
-            }
-            .transaction { $0.animation = nil }
-            .accessibilityIdentifier("session.coachExercise")
-            .accessibilityLabel("Coach's Exercise")
-        }
-        ToolbarItem(placement: .topBarTrailing) {
             Button {
                 workoutMenuPresented = true
             } label: {

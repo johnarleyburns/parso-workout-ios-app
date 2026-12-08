@@ -60,6 +60,7 @@ struct MuscleMapMaskAssetTests {
             .map { String($0.dropLast(".imageset".count)) }
         let expected = [MuscleMapPanel.front, .back].flatMap { panel in
             MuscleMapLayout.maskGroups(for: panel).map { MuscleMapLayout.maskAssetName(for: $0, panel: panel) }
+                + [MuscleMapLayout.nonTrainingMaskAssetName(for: panel)]
         }
         #expect(Set(names) == Set(expected))
     }

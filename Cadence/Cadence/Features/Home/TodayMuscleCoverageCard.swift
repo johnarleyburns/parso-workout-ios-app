@@ -1,0 +1,71 @@
+import SwiftUI
+import CadenceCore
+import CadenceFeatures
+import CadenceWorkoutFeatures
+import CadencePhoneFeatures
+
+/// Compact phone Today card. It shows the three major groups furthest from the
+/// productive 8-set band and sends the full inspectable map to Progress. The
+/// full 440 pt anatomy belongs on Progress, not in Today's start flow.
+struct TodayMuscleCoverageCard: View {
+    let rows: [HomeDashboardState.VolumeRow]
+    let coverage: HomeDashboardState.MuscleCoverage
+    let onViewAll: () -> Void
+
+    private var behind: [HomeDashboardState.VolumeRow] {
+        rows.filter { $0.isTracked && $0.group.isTargetedByDefault
+            && $0.sets < WeeklySetProgress.productive }
+            .sorted {
+                if $0.sets != $1.sets { return $0.sets < $1.sets }
+                return MuscleGroup.canonicalIndex($0.group) < MuscleGroup.canonicalIndex($1.group)
+            }
+            .prefix(3)
+            .map { $0 }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("Muscle coverage")
+                    .font(.headline)
+                Spacer()
+                Button("View all", action: onViewAll)
+                    .font(.subheadline.weight(.semibold))
+                    .frame(minHeight: 44)
+                    .accessibilityIdentifier("home.muscleCoverage.viewAll")
+            }
+
+            Text("\(coverage.atTarget) of \(coverage.target) at target")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
+            if behind.isEmpty {
+                Label("Every major muscle is at target this week.",
+                      systemImage: "checkmark.circle.fill")
+                    .font(.subheadline)
+                    .foregroundStyle(CadenceTheme.positive)
+                    .frame(minHeight: 44)
+            } else {
+                ForEach(behind) { row in
+                    HStack(spacing: 10) {
+                        Text(row.displayName)
+                            .font(.subheadline)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text("\(WeeklySetProgress.formattedSets(row.sets))/12")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                        ProgressView(value: row.normalized)
+                            .tint(CadenceTheme.muscleFill(for: row.sets))
+                            .frame(width: 72)
+                    }
+                    .frame(minHeight: 28)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("\(row.displayName), \(WeeklySetProgress.formattedSets(row.sets)) of 12 sets")
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cadenceCard()
+        .accessibilityIdentifier("home.muscleCoverage.compact")
+    }
+}

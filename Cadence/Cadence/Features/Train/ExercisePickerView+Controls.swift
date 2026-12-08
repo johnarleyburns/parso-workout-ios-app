@@ -236,15 +236,15 @@ extension ExercisePickerView {
     func addToDraftButton(_ ex: ExerciseCatalogEntry) -> some View {
         let isAdded = draftNames.contains(ex.name.lowercased())
         return Button { pick(ex) } label: {
-            Label(isAdded ? "Added to workout draft" : "Add to workout draft",
+            Label(isAdded ? "Added to workout" : "Add to workout",
                   systemImage: isAdded ? "checkmark" : "plus")
                 .labelStyle(.iconOnly)
                 .frame(minWidth: 44, minHeight: 44)
         }
         .buttonStyle(.borderless)
         .accessibilityIdentifier("find.addToDraft.\(ex.id.uuidString)")
-        .accessibilityLabel(isAdded ? "\(ex.name), added to workout draft"
-                                    : "Add \(ex.name) to workout draft")
+        .accessibilityLabel(isAdded ? "\(ex.name), added to workout"
+                                    : "Add \(ex.name) to workout")
     }
 
     func exerciseLink(_ ex: ExerciseCatalogEntry) -> some View {
@@ -264,10 +264,10 @@ extension ExercisePickerView {
                         }
                     }
                     if let muscles = muscleSubtitle(ex) {
-                        Text(muscles).font(.caption).foregroundStyle(.secondary)
-                    }
-                    if let focus = primaryFocusLabel(ex) {
-                        Text(focus).font(.caption2.weight(.medium)).foregroundStyle(.tint)
+                        Text(muscles)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -286,15 +286,6 @@ extension ExercisePickerView {
         .matchedTransitionSource(id: ex.id, in: searchTransition)
         .accessibilityIdentifier("picker.row.\(ex.name)")
         .accessibilityHint(directPick ? "Adds \(ex.localizedDisplayName) to the workout" : "")
-    }
-
-    func muscleSubtitle(_ ex: ExerciseCatalogEntry) -> String? {
-        var parts: [String] = []
-        if let eq = ex.equipmentValue { parts.append(eq.displayName) }
-        if !ex.summaryMuscleGroups.isEmpty {
-            parts.append(ex.summaryMuscleGroups.map(\.displayName).joined(separator: ", "))
-        }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     /// Rows are catalog values; the stored exercise is read only when picked.

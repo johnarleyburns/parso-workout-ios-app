@@ -45,8 +45,9 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
         let actions = try source("Cadence/Cadence/Features/Train/SessionView+Actions.swift")
         #expect(!actions.contains("session.findExercise"))
         #expect(!actions.contains("magnifyingglass"))
-        #expect(actions.contains("session.coachExercise"))
-        #expect(actions.contains("wand.and.stars"))
+        let addExercise = try source("Cadence/Cadence/Features/Train/SessionView+AddExercise.swift")
+        #expect(addExercise.contains("session.coachExercise"))
+        #expect(addExercise.contains("wand.and.stars"))
 
         let picker = try source("Cadence/Cadence/Features/Train/ExercisePickerView.swift")
         #expect(picker.contains("autoFocusSearch"))

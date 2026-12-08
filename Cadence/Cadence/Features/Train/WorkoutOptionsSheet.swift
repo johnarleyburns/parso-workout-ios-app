@@ -22,9 +22,24 @@ struct WorkoutOptionsSheet: View {
     let healthSaved: Bool
     let hasSets: Bool
     let hasContexts: Bool
+    let repScheme: [Int]
+    let onRepSchemeChange: ([Int]) -> Void
     let onSelect: (WorkoutOptionsAction) -> Void
 
     @Environment(\.dismiss) private var dismiss
+
+    private var repSchemeOptions: [RepSchemePreset] {
+        var all = RepSchemePreset.all
+        if !all.contains(where: { $0.ladder == repScheme }) {
+            all.append(RepSchemePreset(ladder: repScheme))
+        }
+        return all
+    }
+
+    private var repSchemeTitle: String {
+        repSchemeOptions.first(where: { $0.ladder == repScheme })?.title
+            ?? repScheme.map(String.init).joined(separator: "·")
+    }
 
     var body: some View {
         NavigationStack {
@@ -53,6 +68,25 @@ struct WorkoutOptionsSheet: View {
                         Label("Partners", systemImage: "person.2")
                     }
                     .accessibilityIdentifier("session.partners.menu")
+                }
+
+                Section("Planning") {
+                    Menu {
+                        ForEach(repSchemeOptions) { preset in
+                            Button {
+                                onRepSchemeChange(preset.ladder)
+                            } label: {
+                                if preset.ladder == repScheme {
+                                    Label(preset.title, systemImage: "checkmark")
+                                } else {
+                                    Text(preset.title)
+                                }
+                            }
+                        }
+                    } label: {
+                        Label("Rep scheme: \(repSchemeTitle)", systemImage: "repeat")
+                    }
+                    .accessibilityIdentifier("session.repScheme.menu")
                 }
 
                 Section("Preferences") {

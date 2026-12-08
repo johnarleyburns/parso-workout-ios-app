@@ -299,65 +299,6 @@ extension SessionView {
         }
     }
 
-    // MARK: Unplanned list footer
-
-    @ViewBuilder
-    var addExerciseSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Button {
-                pickerPresented = true
-            } label: {
-                Label("Add exercise", systemImage: "plus")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-            }
-            .buttonStyle(.bordered)
-            .accessibilityIdentifier("session.addExercise")
-            .accessibilityHint("Choose another movement for this workout.")
-
-            if !recentExerciseNames.isEmpty {
-                Text("Recent")
-                    .font(.headline)
-                    .accessibilityAddTraits(.isHeader)
-                HStack(spacing: 8) {
-                    Picker("Recent exercise", selection: Binding(
-                        get: { recentExerciseSelection ?? recentExerciseNames.first ?? "" },
-                        set: { recentExerciseSelection = $0 })) {
-                        ForEach(recentExerciseNames, id: \.self) { name in
-                            Text(name.localizedExerciseName).tag(name)
-                        }
-                    }
-                    .pickerStyle(.menu)
-                    .labelsHidden()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityIdentifier("session.recentExercise.picker")
-
-                    Button {
-                        let name = recentExerciseSelection ?? recentExerciseNames.first
-                        if let name { addRecentExercise(named: name) }
-                    } label: {
-                        Image(systemName: "plus")
-                            .font(.headline.weight(.semibold))
-                            .frame(minWidth: 44, minHeight: 44)
-                    }
-                    .buttonStyle(.bordered)
-                    .accessibilityLabel("Add selected recent exercise")
-                    .accessibilityIdentifier("session.recentExercise.add")
-                }
-            }
-        }
-        .padding(.top, 4)
-    }
-
-    func addRecentExercise(named name: String) {
-        guard let exercise = try? WorkoutRepository.findOrCreateExercise(named: name, in: context) else {
-            return
-        }
-        handleExercisePickerSelection(exercise)
-        expandedExerciseID = exercise.id
-        pendingScrollExerciseID = exercise.id
-    }
-
     // MARK: Undo
 
     func beginQuickLogUndo(setID: UUID, exerciseName: String, weightKg: Double, reps: Int) {

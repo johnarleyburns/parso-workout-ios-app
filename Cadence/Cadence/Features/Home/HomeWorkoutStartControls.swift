@@ -32,6 +32,9 @@ struct HomeWorkoutStartControls: View {
     }
 
     private var rows: [HomeStartRow] { HomeStartList.rows(recentCardio: recentCardio) }
+    private var recentChoices: [HomeWorkoutStartChoice] {
+        HomeStartList.recentChoices(recentCardio: recentCardio)
+    }
 
     /// The iPad start surface is explicitly four equal columns, matching the
     /// dashboard's first two rows. Accessibility sizes fall back to the phone
@@ -55,17 +58,7 @@ struct HomeWorkoutStartControls: View {
                     }
                 }
             } else {
-                VStack(spacing: 0) {
-                    ForEach(Array(rows.enumerated()), id: \.element.id) { index, item in
-                        if index > 0 { Divider().padding(.leading, 52) }
-                        switch item {
-                        case .choice(let option):
-                            row(option)
-                        case .more:
-                            moreRow
-                        }
-                    }
-                }
+                phoneStartLayout
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -99,6 +92,88 @@ struct HomeWorkoutStartControls: View {
             }
         }
         .accessibilityIdentifier("home.start.workoutList")
+    }
+
+    /// Phone hierarchy: two immediate starts, then one menu for recent cardio
+    /// and the full catalog. iPad keeps the four-column grid above.
+    private var phoneStartLayout: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 10) {
+                phonePrimaryButton(.strength(.quick))
+                phonePrimaryButton(.quickCardio)
+            }
+            recentCardioMenu
+        }
+    }
+
+    private func phonePrimaryButton(_ option: HomeWorkoutStartChoice) -> some View {
+        let tint = tint(for: option)
+        return Button {
+            Haptics.selection()
+            start(option)
+        } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                Image(systemName: option.symbol)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(tint)
+                    .frame(width: 36, height: 36)
+                    .background(tint.opacity(0.14), in: Circle())
+                Text(LocalizedStringKey(option.title))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+            }
+            .frame(maxWidth: .infinity, minHeight: 82, alignment: .topLeading)
+            .padding(12)
+            .background(tint.opacity(0.08),
+                        in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("home.start.\(option.id)")
+        .accessibilityHint("Starts \(option.title)")
+    }
+
+    private var recentCardioMenu: some View {
+        Menu {
+            ForEach(recentChoices) { choice in
+                Button {
+                    Haptics.selection()
+                    start(choice)
+                } label: {
+                    Label(LocalizedStringKey(choice.title), systemImage: choice.symbol)
+                }
+            }
+            Divider()
+            Button {
+                Haptics.selection()
+                showingAllCardio = true
+            } label: {
+                Label("All cardio", systemImage: "ellipsis.circle")
+            }
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "clock.arrow.circlepath")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Text("Recent: \(recentChoices.map(\.title).joined(separator: " · "))")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .frame(minHeight: 48)
+            .padding(.horizontal, 12)
+            .background(.background.secondary,
+                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .accessibilityIdentifier("home.start.recentCardio")
+        .accessibilityHint("Shows recent cardio and the full cardio catalog")
     }
 
     private func row(_ option: HomeWorkoutStartChoice) -> some View {

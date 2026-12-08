@@ -8,7 +8,7 @@ import CadenceCore
 public struct ProgressStrengthSelection: Equatable, Sendable {
     public static let persistenceKey = "progress.selectedStrengthLifts.v1"
     public static let defaultNames: Set<String> = [
-        "Bench Press", "Barbell Squat", "Deadlift", "Total"
+        "Bench Press", "Back Squat", "Deadlift", "Total"
     ]
 
     public private(set) var selectedNames: Set<String>
@@ -42,7 +42,7 @@ public struct ProgressStrengthSelection: Equatable, Sendable {
 
     private static func migratedName(_ name: String) -> String {
         switch name {
-        case "Squat": return "Barbell Squat"
+        case "Squat", "Barbell Squat": return "Back Squat"
         case "Combined": return "Total"
         default: return name
         }

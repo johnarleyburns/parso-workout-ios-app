@@ -81,6 +81,8 @@ public struct ExerciseCatalogSnapshot: Sendable {
     public let entries: [ExerciseCatalogEntry]
     /// Most recently logged exercises, newest first.
     public let recent: [ExerciseCatalogEntry]
+    /// Most frequently trained exercises in the recent window, highest first.
+    public let frequentlyUsed: [ExerciseCatalogEntry]
     /// The curated popular shortlist resolved against the stored catalog.
     public let popular: [ExerciseCatalogEntry]
     /// All exercises grouped by category (category order, name order within).
@@ -93,10 +95,12 @@ public struct ExerciseCatalogSnapshot: Sendable {
 
     public static let empty = ExerciseCatalogSnapshot(entries: [], recent: [], isLoaded: false)
 
-    public init(entries: [ExerciseCatalogEntry], recent: [ExerciseCatalogEntry], isLoaded: Bool = true) {
+    public init(entries: [ExerciseCatalogEntry], recent: [ExerciseCatalogEntry],
+                frequentlyUsed: [ExerciseCatalogEntry] = [], isLoaded: Bool = true) {
         let sorted = entries.sorted { $0.name < $1.name }
         self.entries = sorted
         self.recent = recent
+        self.frequentlyUsed = frequentlyUsed
         self.isLoaded = isLoaded
         let index = ExerciseSearchIndex(sorted)
         self.searchIndex = index
@@ -133,6 +137,7 @@ public struct ExerciseCatalogSnapshot: Sendable {
         let allowedIDs = Set(allowedEntries.map(\.id))
         return ExerciseCatalogSnapshot(entries: allowedEntries,
                                        recent: recent.filter { allowedIDs.contains($0.id) },
+                                       frequentlyUsed: frequentlyUsed.filter { allowedIDs.contains($0.id) },
                                        isLoaded: isLoaded)
     }
 
@@ -161,7 +166,9 @@ extension ExerciseCatalogSnapshot {
         let recent = recentLimit > 0
             ? try WorkoutRepository.recentlyUsedExercises(context, limit: recentLimit).compactMap { byID[$0.id] }
             : []
-        return ExerciseCatalogSnapshot(entries: entries, recent: recent)
+        let frequent = (try? WorkoutRepository.frequentlyUsedExercises(context, limit: 12)) ?? []
+        return ExerciseCatalogSnapshot(entries: entries, recent: recent,
+                                       frequentlyUsed: frequent.compactMap { byID[$0.id] })
     }
 
     /// Builds the snapshot on a background context and returns it. A failed

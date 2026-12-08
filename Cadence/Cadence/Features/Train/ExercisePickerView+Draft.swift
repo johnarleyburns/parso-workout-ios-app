@@ -41,8 +41,8 @@ extension ExercisePickerView {
                     ExerciseDetailView(
                         exercise: exercise,
                         actionTitle: draftNames.contains(exercise.name.lowercased())
-                            ? String(localized: "Added to workout draft")
-                            : String(localized: "Add to workout draft"),
+                            ? String(localized: "Added to workout")
+                            : String(localized: "Add to workout"),
                         onPick: { addToPlanningDraft($0) },
                         dismissesAfterPick: false)
                         .navigationTransition(.zoom(sourceID: id, in: searchTransition))
@@ -75,10 +75,10 @@ extension ExercisePickerView {
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("find.draftSummary")
-            Button("View draft") { path.append(.draft) }
+            Button("Review workout") { path.append(.draft) }
                 .buttonStyle(.borderedProminent)
                 .frame(minHeight: 44)
-                .accessibilityLabel("View workout draft, \(PlanningDraftSummary.countText(count))")
+                .accessibilityLabel("Review workout, \(PlanningDraftSummary.countText(count))")
                 .accessibilityIdentifier("find.viewDraft")
         }
         .padding(.horizontal, 16).padding(.vertical, 8)

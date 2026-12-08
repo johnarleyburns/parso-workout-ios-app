@@ -22,7 +22,11 @@ public enum HomeDashboardPresenter {
         // durably cached same-day counts avoid a "0 of N sets" flash.
         let strengthSets = restoredWeeklySetsByMuscle?.values.reduce(0, +)
             ?? snapshot.facts.weeklySetsByGroup.values.reduce(0, +)
-        let strengthTarget = Double(max(1, schedule.trackedMuscleGroups.count)) * 12
+        // Only the 16 major groups carry a weekly target. The four specialised
+        // groups stay visible when trained, but never create a permanent
+        // 12-set deficit or inflate the goal to 240.
+        let targetedGroups = schedule.trackedMuscleGroups.intersection(MuscleGroup.defaultTargeted)
+        let strengthTarget = Double(max(1, targetedGroups.count)) * 12
         let strength = HomeDashboardState.Progress(completed: strengthSets, target: strengthTarget,
             displayText: {
                 #if os(Linux)
@@ -119,7 +123,10 @@ public enum HomeDashboardPresenter {
     /// addresses every gap the muscle-group list shows.
     public static func gapGroups(from rows: [HomeDashboardState.VolumeRow]) -> [MuscleGroup] {
         rows
-            .filter { $0.isTracked && ($0.zone == .belowMinimum || $0.zone == .building) }
+            // Specialised groups never create a permanent weekly deficit; they
+            // are reported only when the user actually trains them.
+            .filter { $0.isTracked && $0.group.isTargetedByDefault
+                && ($0.zone == .belowMinimum || $0.zone == .building) }
             .sorted { $0.normalized == $1.normalized
                 ? MuscleGroup.canonicalIndex($0.group) < MuscleGroup.canonicalIndex($1.group)
                 : $0.normalized < $1.normalized }

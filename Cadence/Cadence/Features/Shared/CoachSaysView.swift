@@ -23,6 +23,9 @@ struct CoachSaysView: View {
     /// example, screenshots and CI runners). Live surfaces keep the honest
     /// unavailable state instead.
     private let placeholderText: String?
+    /// Today reserves this space only for real coaching. When false, the card
+    /// renders nothing until the model returns an insight.
+    private let showsPlaceholderWhenEmpty: Bool
 
     @Environment(AppSettings.self) private var settings
     @State private var text: String?
@@ -36,63 +39,72 @@ struct CoachSaysView: View {
          tint: Color? = nil,
          cachePolicy: CoachSaysCachePolicy = .none,
          isReady: Bool = true,
-         placeholderText: String? = nil) {
+         placeholderText: String? = nil,
+         showsPlaceholderWhenEmpty: Bool = true) {
         self.contextProvider = context
         self.showsTitle = showsTitle
         self.tint = tint
         self.cachePolicy = cachePolicy
         self.isReady = isReady
         self.placeholderText = placeholderText
+        self.showsPlaceholderWhenEmpty = showsPlaceholderWhenEmpty
     }
 
     var body: some View {
         if settings.coachSaysEnabled {
             let context = contextProvider()
             let key = context.cacheKey
-            Button(action: { handleTap(for: key) }) {
-                VStack(alignment: .leading, spacing: 0) {
-                    if showsTitle {
-                        Text("Coach says")
-                            .font(.headline)
-                            .foregroundStyle(tint ?? Color.primary)
-                            .padding(.bottom, 8)
-                            .accessibilityAddTraits(.isHeader)
-                    }
-                    // Verified PR/top-set line above the generated copy. The
-                    // model may omit it; this row cannot, and it still names the
-                    // exercise and the exact load/reps.
-                    if let highlight = context.highlight {
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Image(systemName: highlight.kind == .personalRecord
-                                  ? "trophy.fill" : "chart.bar.fill")
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(highlight.kind == .personalRecord
-                                                 ? CadenceTheme.achievement : (tint ?? Color.primary))
-                            Text(highlight.kind == .personalRecord
-                                 ? String(localized: "Personal record")
-                                 : String(localized: "Top set"))
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(highlight.kind == .personalRecord
-                                                 ? CadenceTheme.achievement : (tint ?? Color.primary))
-                            Text(verbatim: highlight.text)
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(tint ?? Color.primary)
-                                .lineLimit(2)
+            ZStack(alignment: .topLeading) {
+                if shouldShow(for: key) {
+                    Button(action: { handleTap(for: key) }) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            if showsTitle {
+                                Text("Coach says")
+                                    .font(.headline)
+                                    .foregroundStyle(tint ?? Color.primary)
+                                    .padding(.bottom, 8)
+                                    .accessibilityAddTraits(.isHeader)
+                            }
+                            // Verified PR/top-set line above the generated copy. The
+                            // model may omit it; this row cannot, and it still names the
+                            // exercise and the exact load/reps.
+                            if let highlight = context.highlight {
+                                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                    Image(systemName: highlight.kind == .personalRecord
+                                          ? "trophy.fill" : "chart.bar.fill")
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(highlight.kind == .personalRecord
+                                                         ? CadenceTheme.achievement : (tint ?? Color.primary))
+                                    Text(highlight.kind == .personalRecord
+                                         ? String(localized: "Personal record")
+                                         : String(localized: "Top set"))
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(highlight.kind == .personalRecord
+                                                         ? CadenceTheme.achievement : (tint ?? Color.primary))
+                                    Text(verbatim: highlight.text)
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(tint ?? Color.primary)
+                                        .lineLimit(2)
+                                }
+                                .padding(.bottom, 6)
+                                .accessibilityElement(children: .combine)
+                                .accessibilityIdentifier("coachSays.highlight")
+                            }
+                            preview(for: key)
                         }
-                        .padding(.bottom, 6)
-                        .accessibilityElement(children: .combine)
-                        .accessibilityIdentifier("coachSays.highlight")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
                     }
-                    preview(for: key)
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("coachSays")
+                    .accessibilityHint(textKey == key && unavailable
+                                       ? Text("Retries Coach says")
+                                       : Text("Shows the full Coach says message"))
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("coachSays")
-            .accessibilityHint(textKey == key && unavailable
-                               ? Text("Retries Coach says")
-                               : Text("Shows the full Coach says message"))
+            // The task lives outside the visibility check: Today suppresses the
+            // placeholder, so hiding the button must not stop the request that
+            // will eventually make it visible.
             .task(id: "\(key)|\(attempt)|\(isReady)") {
                 await load(context)
             }
@@ -105,6 +117,13 @@ struct CoachSaysView: View {
                     .presentationDragIndicator(.visible)
             }
         }
+    }
+
+    private func shouldShow(for key: String) -> Bool {
+        if textKey == key, text != nil { return true }
+        if textKey == key, unavailable { return showsPlaceholderWhenEmpty }
+        if placeholderText != nil { return showsPlaceholderWhenEmpty }
+        return showsPlaceholderWhenEmpty
     }
 
     @ViewBuilder

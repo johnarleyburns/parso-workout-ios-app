@@ -453,6 +453,33 @@ extension WorkoutRepository {
         return result
     }
 
+    /// Most frequently trained exercises in a bounded recent window. Used by
+    /// Find's "For You" ordering so the first screen is not alphabetical.
+    public static func frequentlyUsedExercises(_ context: ModelContext,
+                                               limit: Int = 8,
+                                               since: Date = Date().addingTimeInterval(-90 * 24 * 60 * 60))
+    throws -> [Exercise] {
+        var desc = FetchDescriptor<SetEntry>(
+            predicate: #Predicate { $0.completedAt >= since })
+        desc.fetchLimit = 5_000
+        let sets = try context.fetch(desc)
+        var counts: [UUID: Int] = [:]
+        var byID: [UUID: Exercise] = [:]
+        for set in sets where set.session?.deletedAt == nil {
+            guard let exercise = set.exercise else { continue }
+            counts[exercise.id, default: 0] += 1
+            byID[exercise.id] = exercise
+        }
+        return counts.sorted { lhs, rhs in
+            if lhs.value != rhs.value { return lhs.value > rhs.value }
+            let leftName = byID[lhs.key]?.name ?? ""
+            let rightName = byID[rhs.key]?.name ?? ""
+            return leftName.localizedCaseInsensitiveCompare(rightName) == .orderedAscending
+        }
+        .prefix(max(0, limit))
+        .compactMap { byID[$0.key] }
+    }
+
     /// Finds an existing exercise by case-insensitive name or creates a custom
     /// one. New customs carry any provided facets and derived search keywords
     /// (field-testing §03).

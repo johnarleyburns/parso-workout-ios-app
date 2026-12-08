@@ -30,6 +30,25 @@ public struct HomeDashboardState: Sendable, Equatable {
         public var isAtOrAboveTarget: Bool { completed >= target }
     }
 
+    /// Count of major muscle groups that reached the productive 8-set band.
+    /// This is the user-facing weekly strength headline; credited sets remain
+    /// available in the detail sheet for people who want the accounting.
+    public struct MuscleCoverage: Sendable, Equatable {
+        public let atTarget: Int
+        public let target: Int
+        public let displayText: String
+        public let normalized: Double
+
+        public init(atTarget: Int, target: Int, displayText: String, normalized: Double) {
+            self.atTarget = atTarget
+            self.target = target
+            self.displayText = displayText
+            self.normalized = normalized
+        }
+
+        public var isAtOrAboveTarget: Bool { target > 0 && atTarget >= target }
+    }
+
     /// One muscle group's progress toward the weekly set target.
     ///
     /// This is the only per-muscle list Home shows. It replaced the pair of rows
@@ -216,6 +235,25 @@ public struct HomeDashboardState: Sendable, Equatable {
         self.cardioDetail = cardioDetail
         self.activityDose = activityDose
         self.suggestions = suggestions
+    }
+
+    /// The 16 major groups that carry a weekly target, counted at the productive
+    /// 8-set threshold. Computed from the same rows the map and detail use, so
+    /// the headline, the map, and the list can never disagree.
+    public var muscleCoverage: MuscleCoverage {
+        let targeted = volume.filter { $0.isTracked && $0.group.isTargetedByDefault }
+        let atTarget = targeted.filter { $0.sets >= WeeklySetProgress.productive }.count
+        let target = max(1, targeted.count)
+        let normalized = min(max(Double(atTarget) / Double(target), 0), 1)
+        let text: String = {
+            #if os(Linux)
+            "\(atTarget)/\(target) muscles"
+            #else
+            String(localized: "\(atTarget)/\(target) muscles", bundle: FeatureLocalization.bundle)
+            #endif
+        }()
+        return MuscleCoverage(atTarget: atTarget, target: target,
+                              displayText: text, normalized: normalized)
     }
 }
 

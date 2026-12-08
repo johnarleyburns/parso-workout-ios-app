@@ -71,11 +71,12 @@ struct WorkoutControlBar: View {
 
     @ViewBuilder private var dockActions: some View {
         let pause = WorkoutDockPresenter.pauseContent(isPaused: isPaused)
-        // Icon-only dock: the pause bars and stop square are universally
-        // understood, and the labels made the two actions feel cramped.
+        // Pause is the primary control. Finish is deliberately separated and
+        // labelled so the destructive action is not an equal-weight red square
+        // sitting beside the thumb. The confirmation dialog remains the guard.
         Button(action: onPauseToggle) {
-            Image(systemName: pause.systemImage)
-                .font(.title3.weight(.bold))
+            Label(pause.title, systemImage: pause.systemImage)
+                .font(.subheadline.weight(.semibold))
                 .frame(maxWidth: .infinity, minHeight: WorkoutDockPresenter.compactTargetHeight)
         }
         .cadenceGlassButton(tint: pauseTint, compact: true)
@@ -83,12 +84,14 @@ struct WorkoutControlBar: View {
         .accessibilityLabel(pause.title)
         .accessibilityHint(isPaused ? "Resumes the workout" : "Pauses the workout")
 
+        Spacer(minLength: 20)
+
         Button(role: .destructive) {
             if confirmEnd { confirming = true } else { onEnd() }
         } label: {
-            Image(systemName: WorkoutDockPresenter.endSystemImage)
-                .font(.title3.weight(.bold))
-                .frame(maxWidth: .infinity, minHeight: WorkoutDockPresenter.compactTargetHeight)
+            Label(endTitle, systemImage: WorkoutDockPresenter.endSystemImage)
+                .font(.subheadline.weight(.semibold))
+                .frame(minWidth: 96, minHeight: WorkoutDockPresenter.compactTargetHeight)
         }
         .cadenceGlassButton(prominent: false, tint: endTint, compact: true)
         .accessibilityIdentifier("\(idPrefix).end")

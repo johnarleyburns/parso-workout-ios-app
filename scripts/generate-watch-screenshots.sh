@@ -211,7 +211,9 @@ capture_appearance() {
   capture_best "$appearance" intervals "8 12 16" -CadenceWatchScreenshotIntervals
   prewarm_route -CadenceWatchScreenshotStrength
   # Strength last: it starts a persisted workout that later launches recover.
-  capture_last "$appearance" strength 12 -CadenceWatchScreenshotStrength
+  # The workout keeps the screen awake, so the extra wait is safe on a cold
+  # light-appearance launch.
+  capture_last "$appearance" strength 20 -CadenceWatchScreenshotStrength
 }
 
 install_app

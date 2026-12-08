@@ -21,7 +21,7 @@ struct WatchRootView: View {
     @State private var cardioStartError: String?
     @State var activeCardioKind: WorkoutConfigurationSpec.CardioKind?
     @State var activeCardioSpec: WorkoutConfigurationSpec?
-    @State private var activeIntervalSession: ActiveIntervalSession? = nil
+    @State var activeIntervalSession: ActiveIntervalSession? = nil
     @State private var plannedStrengthSession: WatchSync.TodayPlan.Session?
     @State private var resumingSession: WorkoutSession?
     @State private var confirmDiscardResume = false

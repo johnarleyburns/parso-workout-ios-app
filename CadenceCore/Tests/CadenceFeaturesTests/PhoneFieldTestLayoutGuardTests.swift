@@ -133,10 +133,13 @@ struct PhoneFieldTestLayoutGuardTests {
 
     @Test func nextUpDockOpensSetEntryAndUsesASmallerRadius() throws {
         let dock = try source("Cadence/Cadence/Features/Train/SessionView+DockViews.swift")
-        #expect(dock.contains("RoundedRectangle(cornerRadius: 14, style: .continuous)"))
-        #expect(!dock.contains("cadenceGlass(in: Capsule()"))
-        #expect(dock.contains("let onOpen: () -> Void"))
-        #expect(dock.contains("Button(action: onOpen)"))
+        let start = try #require(dock.range(of: "struct NextUpDock"))
+        let end = try #require(dock.range(of: "struct UndoToast"))
+        let nextUp = String(dock[start.lowerBound..<end.lowerBound])
+        #expect(nextUp.contains("RoundedRectangle(cornerRadius: 14, style: .continuous)"))
+        #expect(!nextUp.contains("cadenceGlass(in: Capsule()"))
+        #expect(nextUp.contains("let onOpen: () -> Void"))
+        #expect(nextUp.contains("Button(action: onOpen)"))
         let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
         #expect(rendering.contains("onOpen: openNextUpEditor"))
         let nextUp = try source("Cadence/Cadence/Features/Train/SessionView+NextUp.swift")

@@ -66,7 +66,7 @@ struct CoachSaysPresentationTests {
         let contexts = try source("Cadence/Cadence/Features/Shared/CoachSaysContexts.swift")
         #expect(!contexts.contains("static func plan("))
         #expect(contexts.contains("Heaviest set"))
-        #expect(contexts.contains("Muscle groups behind the 12-set weekly target"))
+        #expect(contexts.contains("Muscle groups behind the weekly set target"))
         #expect(contexts.contains("Status: the workout is finished"))
         #expect(contexts.contains("cacheKeyUsesFacts: false"))
         #expect(!contexts.contains("fallback:"))

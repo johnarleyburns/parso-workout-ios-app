@@ -207,7 +207,7 @@ struct HomeView: View {
             cardioTarget: dashboard.cardioDetail.targetMinutes,
             weeklyMuscles: dashboard.volume.map {
                 CadenceWeeklyMuscleSnapshot(id: $0.displayName, sets: $0.sets,
-                                            target: $0.isTracked ? goal : 0)
+                                            target: $0.isTracked ? Double(goal) : 0)
             },
             updatedAt: Date()))
     }

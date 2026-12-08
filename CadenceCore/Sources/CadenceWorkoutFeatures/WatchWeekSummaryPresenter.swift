@@ -11,6 +11,7 @@ public enum WatchWeekSummaryPresenter {
     public static func make(
         dashboard: HomeDashboardState,
         setsPerMuscleGoal: Int = 12,
+        cardioTargetMinutes: Double = 300,
         updatedAt: Date = Date()
     ) -> WatchSync.WeekSummary {
         let goal = Double(max(1, setsPerMuscleGoal))
@@ -22,6 +23,7 @@ public enum WatchWeekSummaryPresenter {
             setsMinimum: setsTarget / WeeklySetProgress.maximum * WeeklySetProgress.minimum,
             setsTarget: setsTarget,
             cardioMinutes: dashboard.cardioDetail.moderateEquivalentMinutes,
+            cardioTargetMinutes: max(1, cardioTargetMinutes),
             updatedAt: updatedAt,
             muscleSets: dashboard.volume.reduce(into: [:]) {
                 $0[$1.group.rawValue] = $1.sets

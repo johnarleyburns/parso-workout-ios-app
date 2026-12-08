@@ -82,4 +82,14 @@ struct WatchWeekSummaryPresenterTests {
         #expect(restored?.muscleSets == summary.muscleSets)
         #expect(restored?.muscleTargets == summary.muscleTargets)
     }
+
+    @Test func customCardioGoalTravelsWithTheSummaryAndContext() {
+        let state = dashboard(rows: [row(10, isTracked: true)], cardioMinutes: 120)
+        let summary = WatchWeekSummaryPresenter.make(
+            dashboard: state, setsPerMuscleGoal: 10, cardioTargetMinutes: 420)
+        #expect(summary.cardioTargetMinutes == 420)
+        #expect(summary.muscleTargets["chest"] == 10)
+        let restored = WatchSync.WeekSummary.from(context: WatchSync.WeekSummary.contextDict(summary))
+        #expect(restored?.cardioTargetMinutes == 420)
+    }
 }

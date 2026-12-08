@@ -39,8 +39,16 @@ struct WatchWeekRingsTests {
         #expect(rings[1].displayValue == 200)
     }
 
-    @Test func overlayAddsToBaselineForCurrentWeekOnly() {
-        let baseline = WatchSync.WeekSummary(sets: 111, setsMinimum: 40, setsTarget: 120,
+    @Test func cardioRingUsesThePublishedGoal() {
+        let summary = WatchSync.WeekSummary(sets: 0, setsMinimum: 0, setsTarget: 0,
+                                            cardioMinutes: 200, cardioTargetMinutes: 400,
+                                            updatedAt: Date())
+        let rings = WatchWeekRings.rings(from: summary)
+        #expect(rings[1].target == 400)
+        #expect(rings[1].progress == 0.5)
+    }
+
+    @Test func overlayAddsToBaselineForCurrentWeekOnly() {        let baseline = WatchSync.WeekSummary(sets: 111, setsMinimum: 40, setsTarget: 120,
                                              cardioMinutes: 76, updatedAt: Date())
         let overlays = [
             WatchWeekLocalOverlay(id: UUID(), weekKey: "2026-11-02", kind: .strength,

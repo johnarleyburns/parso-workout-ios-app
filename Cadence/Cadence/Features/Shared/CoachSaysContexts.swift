@@ -74,7 +74,7 @@ enum CoachSaysContexts {
             facts.append("Remaining planned workouts: \(plannedTitles.prefix(4).joined(separator: ", ")).")
         }
         if !muscleGaps.isEmpty {
-            facts.append("Muscle groups behind the 12-set weekly target: \(muscleGaps.prefix(3).joined(separator: ", ")).")
+            facts.append("Muscle groups behind the weekly set target: \(muscleGaps.prefix(3).joined(separator: ", ")).")
         }
         return CoachSaysContext(surface: .week, facts: facts, highlight: highlight)
     }

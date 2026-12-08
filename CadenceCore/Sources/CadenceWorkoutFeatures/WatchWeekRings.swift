@@ -65,13 +65,15 @@ public enum WatchWeekRings {
             sets: 0, setsMinimum: 0, setsTarget: 0, cardioMinutes: 0, updatedAt: .distantPast)
         let minimum = summary.setsMinimum > 0 ? summary.setsMinimum : WeeklySetProgress.minimum
         let target = summary.setsTarget > 0 ? summary.setsTarget : WeeklySetProgress.maximum
+        let cardioTarget = summary.cardioTargetMinutes > 0
+            ? summary.cardioTargetMinutes : WeeklyCardioProgress.target
         let current = overlays.filter { $0.weekKey == currentWeekKey }
         let overlaySets = current.reduce(0.0) { $0 + $1.sets }
         let overlayCardio = current.reduce(0.0) { $0 + $1.moderateEquivalentMinutes }
         return [
             WatchWeekRing(kind: .strength, value: summary.sets + overlaySets, minimum: minimum, target: target),
             WatchWeekRing(kind: .cardio, value: summary.cardioMinutes + overlayCardio,
-                          minimum: WeeklyCardioProgress.minimum, target: WeeklyCardioProgress.target),
+                          minimum: WeeklyCardioProgress.minimum, target: cardioTarget),
         ]
     }
 }

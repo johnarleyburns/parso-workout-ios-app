@@ -335,6 +335,7 @@ struct WatchStrengthView: View {
             startFirstPlannedSet(m)
         }
         WatchScreenshotSupport.prepareRestScreenshotIfNeeded(m)
+        if WatchScreenshotSupport.wantsRestScreenshot { watchManager.currentBPM = 132 }
         CadenceWatchWidgetStore.save(CadenceWatchWidgetState(workoutTitle: title))
         WidgetCenter.shared.reloadTimelines(ofKind: "CadenceWatchSmartStackWidget")
         if !WatchScreenshotSupport.isScreenshotLaunch {

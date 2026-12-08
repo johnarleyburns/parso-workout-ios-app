@@ -194,7 +194,10 @@ prewarm_route() {
   # launch splash when the screen-on window closes.
   xcrun simctl launch "$watch_udid" "$bundle_id" -CadenceWatchScreenshotSeed \
     "${LAUNCH_LANGUAGE_ARGS[@]}" "$@" >/dev/null
-  sleep 22
+  # The first strength/rest push on a hosted Watch simulator can spend a long
+  # time behind the launch screen while SwiftData warms up. Give it enough
+  # runway that the real UI is already rendered when the timed capture starts.
+  sleep 40
   xcrun simctl terminate "$watch_udid" "$bundle_id" >/dev/null 2>&1 || true
 }
 
@@ -220,11 +223,11 @@ capture_appearance() {
   # Strength starts a persisted workout that later launches recover. The
   # workout keeps the screen awake, so the extra wait is safe on a cold
   # light-appearance launch.
-  capture_last "$appearance" strength 20 -CadenceWatchScreenshotStrength
+  capture_best "$appearance" strength "12 20 30 42" -CadenceWatchScreenshotStrength
   prewarm_route -CadenceWatchScreenshotRest
   # Rest is the website's new frame: log the first set of a Quick Lift, then
   # show the real draining-ring rest screen.
-  capture_last "$appearance" rest 18 -CadenceWatchScreenshotRest
+  capture_best "$appearance" rest "12 20 30 42" -CadenceWatchScreenshotRest
 }
 
 install_app

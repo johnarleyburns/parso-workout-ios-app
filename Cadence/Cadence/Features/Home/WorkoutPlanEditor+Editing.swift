@@ -47,6 +47,7 @@ extension WorkoutPlanEditor {
         exerciseIndex = Dictionary(allExercises.map { ($0.name.lowercased(), $0) },
                                    uniquingKeysWith: { first, _ in first })
         historyIndex = WorkoutPlanPartnerHistory.Index(context: modelContext)
+        refreshLastTimeTexts()
         seedMissingSuggestedHistory()
         seedPlanWeights()
         resolvePartnerPlans()
@@ -134,6 +135,7 @@ extension WorkoutPlanEditor {
         seedPlanWeights()
         resolvePartnerPlans()
         seedPlanWeights()
+        refreshLastTimeTexts()
     }
 
     @ViewBuilder
@@ -150,6 +152,7 @@ extension WorkoutPlanEditor {
             onInfo: { detailExercise = exerciseIndex[exercise.name.lowercased()] },
             onRemove: {
                 plan.exercises.removeAll { $0.id == exercise.id }
+                lastTimeTexts[exercise.id] = nil
                 resolvePartnerPlans()
             },
             lastTimeText: lastTimeText(for: exercise))

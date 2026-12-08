@@ -241,6 +241,15 @@ struct WatchFieldTestLayoutGuardTests {
         }
     }
 
+    @Test func watchHiddenPlanPageDoesNotRefreshEveryRow() throws {
+        let home = try watch("WatchStrengthHomeView.swift")
+        #expect(home.contains("var isVisible: Bool = true"))
+        #expect(home.contains("if isVisible"))
+        #expect(home.contains("Color.clear"))
+        let strength = try watch("WatchStrengthView.swift")
+        #expect(strength.contains("isVisible: page == .plan"))
+    }
+
     @Test func pausedAndEndedStatesUseTheRequestedColours() throws {
         let pages = try watch("WatchStrengthPages.swift")
         #expect(pages.contains("watchStrength.paused"))

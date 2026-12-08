@@ -45,6 +45,7 @@ extension WorkoutPlanEditor {
         seedPlanWeights()
         resolvePartnerPlans()
         seedPlanWeights()
+        refreshLastTimeTexts()
     }
 
     /// Excluding a movement from a saved or custom plan used to only affect
@@ -101,5 +102,6 @@ extension WorkoutPlanEditor {
         seedPlanWeights()
         resolvePartnerPlans()
         seedPlanWeights()
+        refreshLastTimeTexts()
     }
 }

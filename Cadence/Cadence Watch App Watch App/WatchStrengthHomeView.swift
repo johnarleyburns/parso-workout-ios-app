@@ -12,6 +12,9 @@ import CadenceWorkoutFeatures
 struct WatchStrengthHomeView: View {
     let model: WatchStrengthFlowModel
     let onSelect: () -> Void
+    /// The strength pager keeps this page alive, but only the visible page
+    /// should recompute every exercise row on each logged set.
+    var isVisible: Bool = true
     @State private var pendingExerciseID: UUID?
     @State private var exerciseToRemove: Exercise?
     /// Set when a long-press fires so the button's tap on finger-lift doesn't also navigate away.
@@ -23,6 +26,16 @@ struct WatchStrengthHomeView: View {
     @State private var rowPresentations: [UUID: WatchWorkoutExerciseRowPresentation] = [:]
 
     var body: some View {
+        Group {
+            if isVisible {
+                content
+            } else {
+                Color.clear
+            }
+        }
+    }
+
+    private var content: some View {
         VStack(spacing: 2) {
             WatchPageHeader(title: "Exercises")
             ScrollView {

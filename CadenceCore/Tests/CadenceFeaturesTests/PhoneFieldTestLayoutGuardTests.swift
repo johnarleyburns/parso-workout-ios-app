@@ -109,6 +109,19 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(bar.contains(".accessibilityLabel(endTitle)"))
     }
 
+    @Test func planEditorSnapshotsLastTimeInsteadOfRebuildingItPerRow() throws {
+        let editor = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor.swift")
+        #expect(editor.contains("lastTimeTexts: [UUID: String]"))
+        #expect(editor.contains("refreshLastTimeTexts()"))
+        let header = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Header.swift")
+        #expect(header.contains("lastTimeTexts[exercise.id]"))
+        #expect(header.contains("func refreshLastTimeTexts()"))
+        let headerLookup = try #require(header.range(of: "func lastTimeText(for exercise: EditableExercise)"))
+        let headerEnd = try #require(header.range(of: "func refreshLastTimeTexts()"))
+        let lookupBody = String(header[headerLookup.lowerBound..<headerEnd.lowerBound])
+        #expect(!lookupBody.contains("historyIndex.history"))
+    }
+
     @Test func repSchemeMenuIsEquatableAndNotAnimatedByParentUpdates() throws {
         let section = try source("Cadence/Cadence/Features/Train/SessionRepSchemeSection.swift")
         #expect(section.contains("struct SessionRepSchemeSection: View, Equatable"))

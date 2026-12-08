@@ -197,7 +197,7 @@ struct WatchStrengthView: View {
             }
             .tag(Page.main)
 
-            WatchStrengthHomeView(model: model, onSelect: { page = .main })
+            WatchStrengthHomeView(model: model, onSelect: { page = .main }, isVisible: page == .plan)
                 .tag(Page.plan)
 
             WatchHeartPage()

@@ -67,6 +67,10 @@ struct WorkoutPlanEditor: View {
     @State var equipmentRestrictionsPresented = false
     @State var equipmentRestrictionToast = false
     @State var historyIndex: WorkoutPlanPartnerHistory.Index?
+    /// One presentation snapshot for the row subtitles. Recomputing
+    /// `WorkoutPlanPartnerHistory` from every row body made each rep-structure
+    /// change rebuild the entire history for the whole plan.
+    @State var lastTimeTexts: [UUID: String] = [:]
     /// Movements whose generated reps/loads already came from real history.
     /// Late catalog/history arrivals only fill the names still missing here, so
     /// a manual rep-structure choice is never overwritten.
@@ -155,6 +159,7 @@ struct WorkoutPlanEditor: View {
                 historyIndex = index
                 exerciseIndex = Dictionary(allExercises.map { ($0.name.lowercased(), $0) },
                                            uniquingKeysWith: { first, _ in first })
+                refreshLastTimeTexts()
             }
             if !didResolvePartnerPlans {
                 if suggestedStrength != nil || plan.suggestedWorkoutStyle != nil {
@@ -216,6 +221,7 @@ struct WorkoutPlanEditor: View {
             Button("Cancel", role: .cancel) {}
             Button("Reset", role: .destructive) {
                 plan.removeAllExercises()
+                lastTimeTexts = [:]
                 refreshPlanVolume()
                 refreshPlanWeeklyVolume()
             }
@@ -338,6 +344,7 @@ struct WorkoutPlanEditor: View {
             }
             plan = newPlan
             resolvePartnerPlans()
+            refreshLastTimeTexts()
         }
     }
 

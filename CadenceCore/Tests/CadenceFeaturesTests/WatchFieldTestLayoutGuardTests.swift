@@ -225,6 +225,7 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(support.contains("model.logSet()"))
         let strength = try watch("WatchStrengthView.swift")
         #expect(strength.contains("prepareRestScreenshotIfNeeded(m)"))
+        #expect(strength.contains("!WatchScreenshotSupport.isScreenshotLaunch"))
         let root = try watch("WatchRootView+Screenshots.swift")
         #expect(root.contains("WatchScreenshotSupport.wantsRestScreenshot"))
         #expect(root.contains("screenshotStrength = true"))

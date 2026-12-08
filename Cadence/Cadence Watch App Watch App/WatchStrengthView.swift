@@ -51,10 +51,8 @@ struct WatchStrengthView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(WatchWorkoutManager.self) private var watchManager
     @Environment(AppSettings.self) private var watchSettings
-    /// Every completion/discard/auto-end path below uses this instead of
-    /// `@Environment(\.dismiss)` so finishing a strength workout always lands
-    /// on Home, regardless of how deep this screen was pushed (see
-    /// WatchHomeResetSignal.swift).
+    /// Every completion/discard/auto-end path lands on Home, at any push
+    /// depth; see WatchHomeResetSignal.swift.
     @Environment(\.watchReturnToHome) private var returnToHome
 
     var body: some View {
@@ -299,7 +297,8 @@ struct WatchStrengthView: View {
             defaults.removeObject(forKey: activeRestKey)
         }
         let storedRest = resumingSession != nil ? defaults.object(forKey: activeRestKey) as? Int : nil
-        let recent = (try? WorkoutRepository.recentSessions(modelContext, limit: 20)) ?? []
+        let recent: [WorkoutSession] = WatchScreenshotSupport.isScreenshotLaunch ? []
+            : ((try? WorkoutRepository.recentSessions(modelContext, limit: 20)) ?? [])
         let defaultScheme = WorkoutRepScheme.lastUsed(in: recent,
                                                       excluding: resumingSession?.id)
             ?? WorkoutRepScheme.fallback

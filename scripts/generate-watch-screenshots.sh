@@ -223,11 +223,11 @@ capture_appearance() {
   # Strength starts a persisted workout that later launches recover. The
   # workout keeps the screen awake, so the extra wait is safe on a cold
   # light-appearance launch.
-  capture_best "$appearance" strength "12 20 30 42" -CadenceWatchScreenshotStrength
+  capture_best "$appearance" strength "12 20 30 45 60" -CadenceWatchScreenshotStrength
   prewarm_route -CadenceWatchScreenshotRest
   # Rest is the website's new frame: log the first set of a Quick Lift, then
   # show the real draining-ring rest screen.
-  capture_best "$appearance" rest "12 20 30 42" -CadenceWatchScreenshotRest
+  capture_best "$appearance" rest "12 20 30 45 60" -CadenceWatchScreenshotRest
 }
 
 install_app

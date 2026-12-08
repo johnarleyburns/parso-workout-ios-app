@@ -229,6 +229,10 @@ struct WatchFieldTestLayoutGuardTests {
         let root = try watch("WatchRootView+Screenshots.swift")
         #expect(root.contains("WatchScreenshotSupport.wantsRestScreenshot"))
         #expect(root.contains("screenshotStrength = true"))
+        let rootView = try watch("WatchRootView.swift")
+        #expect(rootView.contains("} else if screenshotStrength {"))
+        #expect(rootView.contains("screenshotStrengthDestination"))
+        #expect(!rootView.contains("navigationDestination(isPresented: $screenshotStrength)"))
     }
 
     @Test func watchHomeOnlyBuildsTheVisiblePagedContent() throws {

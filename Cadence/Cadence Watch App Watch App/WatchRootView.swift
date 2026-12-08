@@ -142,9 +142,9 @@ struct WatchRootView: View {
             TabView(selection: $launcherPage) {
                 launcherList
                     .tag(0)
-                WatchWeekView(summary: watchManager.weekSummary, overlays: watchManager.weekLocalOverlays, currentWeekKey: WatchWorkoutManager.currentWeekKey())
+                WatchWeekView(summary: watchManager.weekSummary, overlays: watchManager.weekLocalOverlays, currentWeekKey: WatchWorkoutManager.currentWeekKey(), isActive: launcherPage == 1)
                     .tag(1)
-                WatchMuscleCoverageView(summary: watchManager.weekSummary)
+                WatchMuscleCoverageView(summary: watchManager.weekSummary, isActive: launcherPage == 2)
                     .tag(2)
                 WatchMyWorkoutsView(plan: watchManager.todayPlan,
                                     pendingCardioCompletions: watchManager.pendingCardioCompletions,

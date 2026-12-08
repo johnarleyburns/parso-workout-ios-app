@@ -16,12 +16,15 @@ against the watch app embedded in that build. It uploads:
   logging, Programs, Restrict Equipment, Settings/Support, Find.
 - `cadence-ipad-screenshots` — the same screens in light and dark at iPad
   regular width.
-- `cadence-watch-screenshots` — Watch Quick Cardio with live BPM, zone, and
-  laps. Watch workout UI is dark-first; the phone/iPad sets carry the light
-  theme matrix.
+- `cadence-watch-screenshots` — Today, set logging, the real rest timer,
+  exercise how-to, HIIT and cardio. Watch workout UI is dark-first; the
+  phone/iPad sets carry the light theme matrix.
 
-The workflow has a `target` input (`all`, `iphone`, `ipad`, `watch`) so the
-iPhone (including Watch), iPad, or Watch set can be recaptured independently.
+The workflow has a `target` input (`all`, `iphone`, `ipad`, `watch`) and an
+`appearance` input (`both`, `dark`, `light`) so one device and theme can be
+recaptured without touching the rest of the matrix. Watch `rest` starts a Quick
+Lift and logs its first set in Debug so the capture is the production rest
+screen, not a mock.
 
 ## Publish
 
@@ -33,8 +36,20 @@ python3 scripts/publish-screenshots.py --input /tmp/cadence-screenshots
 ```
 
 Add `--language de` or `--language zh-Hans` to write the localized set to
-`docs/assets/<slug>/...` and `docs/app-store/screenshots/<slug>/...`. The English set stays at the existing root
-paths. That writes:
+`docs/assets/<slug>/...` and `docs/app-store/screenshots/<slug>/...`. The
+English set stays at the existing root paths. Narrow a refresh with
+`--family iphone|ipad|watch`, `--appearance light|dark`, or
+`--keys home,workout` (Watch keys include `rest`). For example, the last
+narrow refresh was:
+
+```sh
+python3 scripts/publish-screenshots.py --input /tmp/cadence-screenshots \
+  --family iphone --appearance dark --language en
+python3 scripts/publish-screenshots.py --input /tmp/cadence-screenshots \
+  --family watch --appearance dark --language en --keys rest
+```
+
+That writes:
 
 - `docs/assets/{light,dark}/` at 900×1947 WebP for the website, plus
   `docs/assets/ipad/{light,dark}/` at 1200×1600.

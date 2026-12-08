@@ -109,6 +109,29 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(bar.contains(".accessibilityLabel(endTitle)"))
     }
 
+    @Test func repSchemeMenuIsEquatableAndNotAnimatedByParentUpdates() throws {
+        let section = try source("Cadence/Cadence/Features/Train/SessionRepSchemeSection.swift")
+        #expect(section.contains("struct SessionRepSchemeSection: View, Equatable"))
+        #expect(section.contains("lhs.scheme == rhs.scheme"))
+        #expect(section.contains(".transaction { $0.animation = nil }"))
+        let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
+        #expect(rendering.contains("SessionRepSchemeSection(scheme: currentRepScheme, onChange: setRepScheme)"))
+        #expect(rendering.contains(".equatable()"))
+    }
+
+    @Test func nextUpDockOpensSetEntryAndUsesASmallerRadius() throws {
+        let dock = try source("Cadence/Cadence/Features/Train/SessionView+DockViews.swift")
+        #expect(dock.contains("RoundedRectangle(cornerRadius: 14, style: .continuous)"))
+        #expect(!dock.contains("cadenceGlass(in: Capsule()"))
+        #expect(dock.contains("let onOpen: () -> Void"))
+        #expect(dock.contains("Button(action: onOpen)"))
+        let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
+        #expect(rendering.contains("onOpen: openNextUpEditor"))
+        let nextUp = try source("Cadence/Cadence/Features/Train/SessionView+NextUp.swift")
+        #expect(nextUp.contains("func openNextUpEditor()"))
+        #expect(nextUp.contains("openInlineEditor(for: exercise"))
+    }
+
     @Test func connectHeartRateKeepsContinueClose() throws {
         let hr = try source("Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift")
         #expect(hr.contains("Spacer(minLength: 12).frame(maxHeight: 40)"))

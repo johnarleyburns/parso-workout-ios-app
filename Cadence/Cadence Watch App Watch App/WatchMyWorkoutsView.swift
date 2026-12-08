@@ -27,7 +27,16 @@ struct WatchMyWorkoutsView: View {
 
     private var rows: [WatchMyWorkoutRow] { WatchMyWorkouts.rows(plan: plan, history: history, cardio: cardio) }
 
+    @ViewBuilder
     var body: some View {
+        if isActive {
+            content
+        } else {
+            Color.clear
+        }
+    }
+
+    private var content: some View {
         let rows = self.rows
         List {
             WatchSentWorkoutsSection(onStartCardio: onStartSentCardio)

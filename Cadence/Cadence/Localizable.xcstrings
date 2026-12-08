@@ -9467,6 +9467,59 @@
       },
       "comment" : "UI text shown in: Inline Set Editor (Cadence/Cadence/Features/Train/InlineSetEditorView.swift)"
     },
+    "Opens the Add Set sheet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Öffnet den Satz-Eingabebereich"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Opens the Add Set sheet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre la entrada de series"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvre la saisie de la série"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Opent het setinvoerveld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre o registro da série"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打开组记录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "開啟組記錄"
+          }
+        }
+      },
+      "comment" : "UI text shown in: Session Dock Views (Cadence/Cadence/Features/Train/SessionView+DockViews.swift)"
+    },
     "Add Set" : {
       "localizations" : {
         "de" : {
@@ -125754,16 +125807,16 @@
         "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "每週目標" } }
       }
     },
-    "Credited sets per muscle group" : {
+    "Target sets per muscle group" : {
       "localizations" : {
-        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Credited sets per muscle group" } },
-        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Angerechnete Sätze pro Muskelgruppe" } },
-        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Series acreditadas por grupo muscular" } },
-        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Séries créditées par groupe musculaire" } },
-        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Toegekende sets per spiergroep" } },
-        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Séries creditadas por grupo muscular" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "每个肌群计入的组数" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "每個肌群計入的組數" } }
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Target sets per muscle group" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Ziel-Sätze pro Muskelgruppe" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Series objetivo por grupo muscular" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Séries cibles par groupe musculaire" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Doelsets per spiergroep" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Séries-alvo por grupo muscular" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "每个肌群的目标组数" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "每個肌群的目標組數" } }
       }
     },
     "Weekly strength target" : {

@@ -37,10 +37,13 @@ extension HomeView {
 
     @ViewBuilder
     var coachSaysPanel: some View {
-        if !ScreenshotSupport.hidesCoachSays {
-            CoachSaysView(context: weeklyCoachSaysContext,
+        // Home's Coach says is deliberately one thing only: a summary of the
+        // Observations that currently apply. No weekly report, PR digest, or
+        // session/schedule facts are supplied to the model.
+        if !ScreenshotSupport.hidesCoachSays, !homeObservations.isEmpty {
+            CoachSaysView(context: CoachSaysContexts.observations(homeObservations),
                           cachePolicy: .daily,
-                          isReady: coachSaysHistoryLoaded,
+                          isReady: coachSnapshotReady,
                           showsPlaceholderWhenEmpty: false)
         }
     }
@@ -136,52 +139,11 @@ extension HomeView {
         #endif
     }
 
-    var coachSaysHistorySignature: String {
-        let strength = sessions.first.map { "\($0.id)-\($0.updatedAt.timeIntervalSince1970)" } ?? ""
-        let cardio = cardio.first.map { "\($0.id)-\($0.updatedAt.timeIntervalSince1970)" } ?? ""
-        return "\(sessions.count)|\(cardio.count)|\(strength)|\(cardio)"
-    }
-
-    var weeklyCoachSaysContext: CoachSaysContext {
-        let weekStart = WeeklyStats.weekStart()
-        let weekEnd = Calendar.current.date(byAdding: .day, value: 7, to: weekStart)
-            ?? weekStart.addingTimeInterval(7 * 86_400)
-        let strengthCount = sessions.filter {
-            $0.date >= weekStart && $0.date < weekEnd && $0.countsAsStrengthHistory
-        }.count
-        let cardioCount = cardio.filter {
-            $0.deletedAt == nil && $0.start >= weekStart && $0.start < weekEnd
-        }.count
-        let planned = ThisWeekWorkoutsPresenter.plannedThisWeek(cachedScheduledItems)
-        let planRemaining = WeeklyPlanRemainingPresenter.remainingSessions(in: coachPlan)
-        let plannedRemaining = max(planned.count, planRemaining)
-        let todayTitle = planned.first {
-            Calendar.current.isDateInToday($0.date)
-        }?.title
-        let setGoal = Double(settings.coachSchedulePreferences.weeklySetsPerMuscleGoal)
-        let gaps = dashboard.volume
-            .filter(\.isTracked)
-            .map { ($0, max(0, setGoal - $0.sets)) }
-            .filter { $0.1 > 0 }
-            .sorted { $0.1 > $1.1 }
-            .prefix(3)
-            .map { "\($0.0.displayName) \(Int($0.0.sets.rounded()))/\(Int(setGoal)) sets" }
-        return CoachSaysContexts.week(
-            dashboard: dashboard,
-            plannedRemaining: plannedRemaining,
-            completedWorkouts: strengthCount + cardioCount,
-            plannedTitles: planned.map(\.title),
-            todayPlannedTitle: todayTitle,
-            muscleGaps: gaps,
-            lastWeekPRs: coachSaysHistory.lastWeekPRs,
-            recentPRs: coachSaysHistory.recentPRs,
-            progressTrends: coachSaysHistory.progressTrends,
-            lastWeekHighlights: coachSaysHistory.lastWeekHighlights,
-            consistencyLine: coachSaysHistory.consistencyLine,
-            highlight: (coachSaysHistory.recentPRs.first
-                ?? coachSaysHistory.lastWeekPRs.first).map {
-                    CoachSaysHighlight(text: $0, kind: .personalRecord)
-                })
+    /// Currently applicable Observations, using the same dismissal store as
+    /// Progress so Home never summarises something the user cleared.
+    var homeObservations: [HomeSuggestion] {
+        let dismissed = ProgressObservationFeed.dismissedKeys(raw: dismissedObservationKeysRaw)
+        return dashboard.suggestions.filter { !dismissed.contains($0.sourceClaimKey) }
     }
 
     var workoutStartControls: some View {

@@ -30,7 +30,9 @@ struct HomeAndProgressToolbarGuardTests {
         let actions = try source("Cadence/Cadence/Features/Home/HomeTopBarActions.swift")
         #expect(actions.contains("home.history"))
         #expect(actions.contains("home.settings"))
-        #expect(actions.contains("cadenceGlass"))
+        #expect(actions.contains("cadenceToolbarGlassFallback"))
+        #expect(!actions.contains(".cadenceGlass(in: Capsule())"),
+                "the toolbar already has system glass on iOS 26")
         #expect(actions.contains("HStack(spacing: 0)"))
     }
 

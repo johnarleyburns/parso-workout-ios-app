@@ -1,6 +1,36 @@
 # Security, Accessibility, and App Store Release Audit
 
-Audit date: 2026-11-30 (DB++ 1.20 / Restrict Equipment / Coach says update)
+Audit date: 2026-12-08 (Home Observations + main-actor performance)
+
+## 2026-12-08 — Home Coach says observations, main-actor audit, and Watch rest capture
+
+- **Home Coach says:** the phone Home card now supplies only the currently
+  applicable Observations. The weekly status report, PR digest, planned-session
+  count, and training-days-left facts are removed. The model cannot state how
+  many sessions remain; a post-generation gate rejects “sessions remain /
+  sessions left / training days left” when no Observation supplied that phrase.
+  `WeeklyPlanRemainingPresenter` and the weekly session-count fact were deleted.
+- **Goals copy:** the Weekly Goals stepper now reads “Target sets per muscle
+  group” in every catalog locale. Credited-set accounting is explained in the
+  footer only.
+- **Performance:** added a main-actor audit covering all annotations in the
+  phone, Watch, and shared sources. Home no longer builds a 12-week PR digest on
+  the main actor, the Rep scheme menu is equated so unrelated live-workout
+  updates cannot rebuild its presentation, and the Watch’s This Week, Muscle
+  Groups, and My Workouts pages stay unbuilt until visible. See
+  `docs/architecture/main-actor-audit.md`.
+- **Workout UX:** Add Exercise uses Find’s recent/frequent/common landing
+  layout; the workout page button no longer draws a “+”; the next-set dock has a
+  smaller corner radius and opens the Add Set sheet when tapped outside Log Set.
+- **Home toolbar:** the custom glass was removed inside the iOS 26 toolbar item,
+  leaving the system’s single capsule instead of two concentric glass rings.
+- **Screenshots:** the Watch rest timer is captured from the real post-set rest
+  screen and published to the website. The screenshot workflow can refresh a
+  single device and appearance; this batch refreshed English iPhone-dark only,
+  plus the new Watch rest frame. No other locale or theme was recaptured.
+- **Privacy:** the Observation summary still runs only through Apple’s on-device
+  Foundation Model, with no network path, and remains off when Coach says is
+  disabled. No new permissions, identifiers, or telemetry were added.
 
 ## 2026-11-30 — Specific Coach says, Progress coaching, and workout polish
 

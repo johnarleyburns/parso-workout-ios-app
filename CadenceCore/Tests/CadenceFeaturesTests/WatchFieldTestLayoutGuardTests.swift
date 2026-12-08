@@ -218,6 +218,29 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(muscles.contains("ScrollView"))
     }
 
+    @Test func watchRestScreenshotUsesTheRealRestScreen() throws {
+        let support = try watch("WatchScreenshotSupport.swift")
+        #expect(support.contains("wantsRestScreenshot"))
+        #expect(support.contains("prepareRestScreenshotIfNeeded"))
+        #expect(support.contains("model.logSet()"))
+        let strength = try watch("WatchStrengthView.swift")
+        #expect(strength.contains("prepareRestScreenshotIfNeeded(m)"))
+        let root = try watch("WatchRootView+Screenshots.swift")
+        #expect(root.contains("WatchScreenshotSupport.wantsRestScreenshot"))
+        #expect(root.contains("screenshotStrength = true"))
+    }
+
+    @Test func watchHomeOnlyBuildsTheVisiblePagedContent() throws {
+        let root = try watch("WatchRootView.swift")
+        #expect(root.contains("isActive: launcherPage == 1"))
+        #expect(root.contains("isActive: launcherPage == 2"))
+        for name in ["WatchWeekView.swift", "WatchMuscleCoverageView.swift", "WatchMyWorkoutsView.swift"] {
+            let view = try watch(name)
+            #expect(view.contains("if isActive"), "\(name)")
+            #expect(view.contains("Color.clear"), "\(name)")
+        }
+    }
+
     @Test func pausedAndEndedStatesUseTheRequestedColours() throws {
         let pages = try watch("WatchStrengthPages.swift")
         #expect(pages.contains("watchStrength.paused"))

@@ -9,74 +9,16 @@ import CadencePhoneFeatures
 /// health samples, identifiers, or free-form history. There is deliberately no
 /// fallback copy here: if the model cannot answer, the UI says it is unavailable.
 enum CoachSaysContexts {
-    static func week(dashboard: HomeDashboardState,
-                     plannedRemaining: Int,
-                     completedWorkouts: Int,
-                     plannedTitles: [String] = [],
-                     todayPlannedTitle: String? = nil,
-                     muscleGaps: [String] = [],
-                     lastWeekPRs: [String] = [],
-                     recentPRs: [String] = [],
-                     progressTrends: [String] = [],
-                     lastWeekHighlights: [String] = [],
-                     consistencyLine: String? = nil,
-                     highlight: CoachSaysHighlight? = nil,
-                     now: Date = Date()) -> CoachSaysContext {
-        let strength = Int(dashboard.strength.completed.rounded())
-        let strengthTarget = Int(dashboard.strength.target.rounded())
-        let cardio = Int(dashboard.cardioDetail.moderateEquivalentMinutes.rounded())
-        let cardioTarget = Int(dashboard.cardioDetail.targetMinutes.rounded())
-        let weekStart = WeeklyStats.weekStart(now: now)
-        let daysLeft = max(0, 7 - (Calendar.current.dateComponents(
-            [.day], from: weekStart, to: now).day ?? 0))
-
-        var facts: [String] = []
-        // Lead with recent progress so the message is not a zero-filled status
-        // report at the start of a new week.
-        if !recentPRs.isEmpty {
-            facts.append("TOP HIGHLIGHT — New personal record already achieved this week: \(recentPRs.prefix(2).joined(separator: "; ")).")
-        } else if !lastWeekPRs.isEmpty {
-            facts.append("TOP HIGHLIGHT — New personal record from last week: \(lastWeekPRs.prefix(2).joined(separator: "; ")).")
-        }
-        if !progressTrends.isEmpty {
-            facts.append("Progress trends from the last 12 weeks: \(progressTrends.prefix(3).joined(separator: "; ")).")
-        }
-        if !lastWeekHighlights.isEmpty {
-            facts.append("Highlights from last week: \(lastWeekHighlights.prefix(3).joined(separator: "; ")).")
-        }
-        if let consistencyLine, !consistencyLine.isEmpty {
-            facts.append(consistencyLine)
-        }
-        if lastWeekPRs.isEmpty, recentPRs.isEmpty,
-           progressTrends.isEmpty, lastWeekHighlights.isEmpty {
-            facts.append("No PRs or cardio highlights are available in the last 12 weeks.")
-        }
-
-        facts.append("Training days left this week: \(daysLeft).")
-        if strength > 0 {
-            facts.append("Strength sets completed: \(strength) of \(strengthTarget) target.")
-        }
-        if cardio > 0 {
-            facts.append("Moderate-equivalent cardio minutes: \(cardio) of \(cardioTarget) target.")
-        }
-        if completedWorkouts > 0 {
-            facts.append("Workouts completed this week: \(completedWorkouts).")
-        }
-        facts.append(CoachSaysComposer.sessionsRemainingFact(
-            plannedRemaining: plannedRemaining, includesToday: true))
-        if let todayPlannedTitle {
-            facts.append("Today's planned workout: \(todayPlannedTitle).")
-            facts.append("Today is one of the remaining training days; its planned session is counted above, not subtracted from it.")
-        } else {
-            facts.append("No workout is scheduled today.")
-        }
-        if !plannedTitles.isEmpty {
-            facts.append("Remaining planned workouts: \(plannedTitles.prefix(4).joined(separator: ", ")).")
-        }
-        if !muscleGaps.isEmpty {
-            facts.append("Muscle groups behind the weekly set target: \(muscleGaps.prefix(3).joined(separator: ", ")).")
-        }
-        return CoachSaysContext(surface: .week, facts: facts, highlight: highlight)
+    /// Phone Home's only Coach says context: the Observations that currently
+    /// apply, already ranked by `HomeDashboardPresenter`. No weekly-plan,
+    /// session-count, day-count, PR, or other dashboard facts are supplied, so
+    /// the generated copy can only summarise the Observations.
+    static func observations(_ suggestions: [HomeSuggestion]) -> CoachSaysContext {
+        let current = suggestions.prefix(5)
+        let facts = current.map { "Observation — \($0.title): \($0.message)" }
+        let refreshKey = current.map(\.sourceClaimKey).joined(separator: "|")
+        return CoachSaysContext(surface: .observations, facts: facts,
+                                refreshKey: refreshKey)
     }
 
     static func cardio(title: String,

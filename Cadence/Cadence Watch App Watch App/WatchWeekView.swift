@@ -9,16 +9,29 @@ struct WatchWeekView: View {
     let summary: WatchSync.WeekSummary?
     var overlays: [WatchWeekLocalOverlay] = []
     var currentWeekKey: String
+    /// Page-style TabView builds every page eagerly. Keep the expensive ring
+    /// geometry off the Today page until this page is actually visible.
+    var isActive: Bool = true
 
     private var rings: [WatchWeekRing] {
         WatchWeekRings.rings(baseline: summary, overlays: overlays, currentWeekKey: currentWeekKey)
     }
 
+    @ViewBuilder
     var body: some View {
+        if isActive {
+            content
+        } else {
+            Color.clear
+        }
+    }
+
+    private var content: some View {
         GeometryReader { proxy in
             // Slightly smaller than the width-limited maximum so the ring keeps
             // visible breathing room above and below on every Watch size.
             let side = min(proxy.size.width * 0.92, proxy.size.height * 0.55)
+            let rings = self.rings
             VStack(spacing: 4) {
                 ZStack {
                     ring(rings[0], diameter: side, lineWidth: max(8, side * 0.11))

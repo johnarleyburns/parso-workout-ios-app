@@ -13,6 +13,11 @@ on:
         type: choice
         options: [en, de, zh-Hans]
         default: en
+      appearance:
+        description: Capture both themes or refresh only one
+        type: choice
+        options: [both, dark, light]
+        default: both
 
 permissions:
   contents: read
@@ -43,6 +48,7 @@ jobs:
           bash scripts/generate-ipad-screenshots.sh \
             --device "${{ matrix.device }}" \
             --language "${{ inputs.language }}" \
+            --appearance "${{ inputs.appearance }}" \
             --output "$RUNNER_TEMP/screenshots-${{ matrix.device }}-${{ inputs.language }}"
 
       - name: Upload ${{ matrix.device }} screenshots
@@ -75,6 +81,7 @@ jobs:
         run: |
           bash scripts/generate-watch-screenshots.sh \
             --language "${{ inputs.language }}" \
+            --appearance "${{ inputs.appearance }}" \
             --output "$RUNNER_TEMP/screenshots-watch-${{ inputs.language }}"
 
       - name: Upload Apple Watch screenshots

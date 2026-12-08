@@ -173,6 +173,16 @@ extension SessionView {
         logPendingSetV2(target.pending, for: exercise)
     }
 
+    /// Tapping the dock (outside its Log Set button) opens the same full set
+    /// editor as tapping the pending set on the exercise card.
+    func openNextUpEditor() {
+        guard let target = nextUpTarget, let exercise = exerciseForID(target.ctx.exerciseID) else { return }
+        expandedExerciseID = target.ctx.exerciseID
+        openInlineEditor(for: exercise,
+                         repsOverride: target.pending.targetReps,
+                         performerID: target.pending.performerID)
+    }
+
     func loadText(_ pending: SessionRenderModel.PendingSetDisplay, exercise: Exercise) -> String {
         guard let kg = pending.targetWeightKg else { return "—" }
         if SessionViewModel.isNonWeighted(exercise) { return "—" }

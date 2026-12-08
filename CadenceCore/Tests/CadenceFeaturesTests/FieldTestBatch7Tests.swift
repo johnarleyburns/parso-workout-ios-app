@@ -40,20 +40,18 @@ struct FieldTestBatch7Tests {
         #expect(!view.contains("Button(\"Cool down, then finish\")"))
     }
 
-    @Test func sessionsRemainingFactIncludesTodayAndZeroIsRejected() {
-        let fact = CoachSaysComposer.sessionsRemainingFact(plannedRemaining: 1,
-                                                           includesToday: true)
-        #expect(fact.lowercased().contains("today is included"))
-        #expect(fact.contains("1"))
-        let facts = ["Training days left this week: 1.", fact,
-                     "Today's planned workout: Upper Body."]
+    @Test func homeObservationsNeverInventRemainingSessions() {
+        let facts = ["Observation — Weekly volume: Bench Press is 4 sets behind target."]
 
         #expect(CoachSaysComposer.isSpecific(
-            "You have 0 sessions left this week.",
-            facts: facts, surface: .week) == false)
+            "Bench Press is 4 sets behind target.",
+            facts: facts, surface: .observations))
         #expect(CoachSaysComposer.isSpecific(
-            "You have 1 session left this week, and today is included.",
-            facts: facts, surface: .week))
+            "Bench Press is 4 sets behind target, with 7 sessions left this week.",
+            facts: facts, surface: .observations) == false)
+        #expect(CoachSaysComposer.isSpecific(
+            "You have 2 training days left this week.",
+            facts: facts, surface: .observations) == false)
     }
 
     @Test func coachSaysSurfacesPRsAndNamesTheExercise() throws {

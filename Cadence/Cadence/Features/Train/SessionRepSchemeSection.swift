@@ -6,9 +6,16 @@ import CadenceWorkoutFeatures
 /// Compact, pre-first-set planning control. The wheel used to take a quarter of
 /// the logging screen; the same presets now live in one menu chip and, after the
 /// first set, only in the workout options sheet.
-struct SessionRepSchemeSection: View {
+struct SessionRepSchemeSection: View, Equatable {
     let scheme: [Int]
     let onChange: ([Int]) -> Void
+
+    /// The live workout re-renders for unrelated timer/HR state. Equating on
+    /// the ladder keeps this `Menu`'s presentation transaction stable instead
+    /// of rebuilding the label (and briefly flashing) on every parent update.
+    static func == (lhs: SessionRepSchemeSection, rhs: SessionRepSchemeSection) -> Bool {
+        lhs.scheme == rhs.scheme
+    }
 
     private var options: [RepSchemePreset] {
         var all = RepSchemePreset.all
@@ -56,6 +63,7 @@ struct SessionRepSchemeSection: View {
             .accessibilityIdentifier("session.repScheme")
             .accessibilityLabel("Rep scheme")
             .accessibilityValue(currentTitle)
+            .transaction { $0.animation = nil }
         }
     }
 }

@@ -14,8 +14,10 @@ struct CoachSaysPresentationTests {
     }
 
     @Test func coachSaysAppearsOnEveryRequestedPhoneSurface() throws {
-        #expect(try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
-            .contains("CoachSaysView(context: weeklyCoachSaysContext"))
+        let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
+        #expect(home.contains("CoachSaysView(context: CoachSaysContexts.observations(homeObservations)"))
+        #expect(!home.contains("weeklyCoachSaysContext"))
+        #expect(!home.contains("sessionsRemaining"))
         // Field test 2026-12-05: Workout Plan and the live Workout page no
         // longer calculate or show Coach says.
         let planHeader = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Header.swift")
@@ -65,8 +67,11 @@ struct CoachSaysPresentationTests {
 
         let contexts = try source("Cadence/Cadence/Features/Shared/CoachSaysContexts.swift")
         #expect(!contexts.contains("static func plan("))
+        #expect(contexts.contains("static func observations"))
+        #expect(contexts.contains("Observation —"))
+        #expect(!contexts.contains("Sessions remaining"))
+        #expect(!contexts.contains("Training days left"))
         #expect(contexts.contains("Heaviest set"))
-        #expect(contexts.contains("Muscle groups behind the weekly set target"))
         #expect(contexts.contains("Status: the workout is finished"))
         #expect(contexts.contains("cacheKeyUsesFacts: false"))
         #expect(!contexts.contains("fallback:"))
@@ -99,11 +104,13 @@ struct CoachSaysPresentationTests {
     @Test func homeAndProgressCacheDailyAndWaitForTheirData() throws {
         let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
         #expect(home.contains("cachePolicy: .daily"))
-        #expect(home.contains("isReady: coachSaysHistoryLoaded"))
-        let history = try source("Cadence/Cadence/Features/Home/HomeCoachSaysHistory.swift")
-        #expect(history.contains("12 * 7 * 86_400"))
-        #expect(history.contains("lastWeekPRs"))
-        #expect(history.contains("PRTimeline.events"))
+        #expect(home.contains("isReady: coachSnapshotReady"))
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        #expect(!FileManager.default.fileExists(
+            atPath: root.appendingPathComponent(
+                "Cadence/Cadence/Features/Home/HomeCoachSaysHistory.swift").path))
         let progress = try source("Cadence/Cadence/Features/Progress/ProgressView.swift")
         #expect(progress.contains("CoachSaysView(context: progressCoachSaysContext"))
         #expect(progress.contains("cachePolicy: .daily"))

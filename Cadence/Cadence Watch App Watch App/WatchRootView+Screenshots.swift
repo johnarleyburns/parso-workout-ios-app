@@ -13,7 +13,8 @@ extension WatchRootView {
         guard WatchScreenshotSupport.isScreenshotLaunch else { return }
         WatchScreenshotSupport.seedIfRequested(in: context)
         let arguments = ProcessInfo.processInfo.arguments
-        if arguments.contains("-CadenceWatchScreenshotStrength") {
+        if arguments.contains("-CadenceWatchScreenshotStrength")
+            || WatchScreenshotSupport.wantsRestScreenshot {
             screenshotStrength = true
         } else if arguments.contains("-CadenceWatchScreenshotHowTo") {
             screenshotHowTo = true

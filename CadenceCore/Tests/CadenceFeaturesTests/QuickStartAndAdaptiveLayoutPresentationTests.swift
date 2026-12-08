@@ -54,6 +54,16 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
         #expect(picker.contains("autoFocusSearch"))
         #expect(picker.contains("directPick"))
         #expect(picker.contains("searchFocused"))
+        #expect(picker.contains("usesFindLayout"))
+        #expect(picker.contains("if case .picker(.add) = mode, directPick"))
+
+        let pickerContent = try source("Cadence/Cadence/Features/Train/ExercisePickerView+Equipment.swift")
+        #expect(pickerContent.contains("if usesFindLayout && trimmedQuery.isEmpty"))
+        #expect(pickerContent.contains("forYouSections"))
+
+        let addSection = try source("Cadence/Cadence/Features/Train/SessionView+AddExercise.swift")
+        #expect(!addSection.contains("Label(\"Add exercise\", systemImage: \"plus\")"))
+        #expect(addSection.contains("Text(\"Add exercise\")"))
 
         let suggest = try source("Cadence/Cadence/Features/Home/SuggestExerciseView.swift")
         #expect(suggest.contains("let title: String"))

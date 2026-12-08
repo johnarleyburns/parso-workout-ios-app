@@ -19,6 +19,7 @@ extension SessionView {
             // same presets live in the workout options sheet.
             if (isActiveSession || isManualLog) && session.orderedSets.isEmpty {
                 SessionRepSchemeSection(scheme: currentRepScheme, onChange: setRepScheme)
+                    .equatable()
             }
             if isEmptySession {
                 CadenceActionButton(title: String(localized: "Use Previous Workout"),
@@ -80,7 +81,7 @@ extension SessionView {
                                      onChange: { syncRestAlarm(to: $0) })
                     } else if let dock = nextUpDockPresentation {
                         NextUpDock(presentation: dock.presentation, tint: dock.tint,
-                                   onLog: logNextUp)
+                                   onLog: logNextUp, onOpen: openNextUpEditor)
                     }
                     WorkoutControlBar(
                         isPaused: active.isPaused,

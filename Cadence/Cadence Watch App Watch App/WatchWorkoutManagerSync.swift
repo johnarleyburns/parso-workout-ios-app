@@ -266,7 +266,8 @@ extension WatchWorkoutManager: WCSessionDelegate {
             cooldownMinutes: s.cooldownMinutes,
             workoutSounds: s.workoutSounds,
             spokenCues: s.spokenCues,
-            cardioIntensityProfile: s.syncedCardioIntensityProfile
+            cardioIntensityProfile: s.syncedCardioIntensityProfile,
+            intervalProtocolID: s.lastIntervalProtocolID
         )
         let payload = UncheckedWatchPayload(value: applicationContext)
         Task { [weak self] in
@@ -330,6 +331,7 @@ extension WatchWorkoutManager: WCSessionDelegate {
         s.workoutSounds = preferences.workoutSounds
         s.spokenCues = preferences.spokenCues
         if let profile = preferences.cardioIntensityProfile { s.syncedCardioIntensityProfile = profile }
+        if let protocolID = preferences.intervalProtocolID { s.lastIntervalProtocolID = protocolID }
         recentPartnerNames = preferences.recentPartnerNames
         todayPlan = incoming.todayPlan
         if let week = incoming.weekSummary { weekSummary = week }

@@ -6,6 +6,8 @@ import CadenceWorkoutFeatures
 struct WatchIntervalView: View {
     let plan: IntervalPlan
     let kind: String
+    let type: CardioType
+    let spec: WorkoutConfigurationSpec?
     let onDone: () -> Void
 
     @State private var runner: IntervalRunner
@@ -22,9 +24,13 @@ struct WatchIntervalView: View {
     @Environment(WatchWorkoutManager.self) private var watchManager
     @Environment(AppSettings.self) private var watchAppSettings
 
-    init(plan: IntervalPlan, kind: String, onDone: @escaping () -> Void = {}) {
+    init(plan: IntervalPlan, kind: String, type: CardioType? = nil,
+         spec: WorkoutConfigurationSpec? = nil,
+         onDone: @escaping () -> Void = {}) {
         self.plan = plan
         self.kind = kind
+        self.type = type ?? (kind.localizedCaseInsensitiveContains("boxing") ? .boxing : .hiit)
+        self.spec = spec
         self.onDone = onDone
         _runner = State(initialValue: IntervalRunner(plan: plan))
         _haptics = State(initialValue: WatchIntervalHaptics())
@@ -53,8 +59,9 @@ struct WatchIntervalView: View {
         }
         .onAppear {
             watchManager.resetSavedSummary()
-            watchManager.beginCardioWorkout(type: kind.lowercased(),
-                                            cardioType: kind == "HIIT" ? .hiit : .boxing,
+            watchManager.beginCardioWorkout(type: type.rawValue,
+                                            cardioType: type,
+                                            spec: spec ?? WorkoutConfigurationSpec(for: type.rawValue),
                                             trackInactivity: false)
             watchManager.startHeartRatePolling()
             WatchTripleCue.play(soundsEnabled: watchAppSettings.workoutSounds,
@@ -107,6 +114,11 @@ struct WatchIntervalView: View {
                     .font(.system(size: 52, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .accessibilityIdentifier("intervalCountdown")
+                if spec?.usesGPS == true {
+                    Label(Format.distance(watchManager.distanceMeters), systemImage: "location.fill")
+                        .font(.caption2.weight(.semibold))
+                        .accessibilityIdentifier("watchInterval.distance")
+                }
                 heartLine
                 if !isLuminanceReduced { zoneBar.padding(.horizontal, 14).padding(.top, 6) }
                 Spacer(minLength: 0)
@@ -214,7 +226,7 @@ struct WatchIntervalView: View {
 
             Button("Done") {
                 if let s = watchManager.savedSummary {
-                    watchManager.enqueueCardioCompletion(type: intervalCardioType, summary: s)
+                    watchManager.enqueueCardioCompletion(type: type, summary: s)
                 }
                 watchManager.finishCardioSession(save: true)
                 onDone()
@@ -319,10 +331,7 @@ struct WatchIntervalView: View {
     }
 
     private var isBoxingInterval: Bool {
-        kind.localizedCaseInsensitiveContains("boxing") || plan.name.localizedCaseInsensitiveContains("boxing")
-    }
-
-    private var intervalCardioType: CardioType {
-        kind.localizedCaseInsensitiveContains("boxing") ? .boxing : .hiit
+        type == .boxing || kind.localizedCaseInsensitiveContains("boxing")
+            || plan.name.localizedCaseInsensitiveContains("boxing")
     }
 }

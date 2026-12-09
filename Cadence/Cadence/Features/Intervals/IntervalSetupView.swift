@@ -2,6 +2,7 @@ import SwiftUI
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
+import CadencePhoneFeatures
 
 struct IntervalSetupView: View {
     let type: WorkoutType
@@ -362,4 +363,9 @@ struct IntervalLaunch: Identifiable {
     let plan: IntervalPlan
     let saveType: CardioType
     var captureHR: Bool = false
+    var usesGPS: Bool = false
+    var goalMeters: Double?
+    var customTitle: String?
+    /// Reopened minimized session: keep the authoritative GPS/HR recorder.
+    var recorder: CadencePhoneFeatures.CardioRecorder?
 }

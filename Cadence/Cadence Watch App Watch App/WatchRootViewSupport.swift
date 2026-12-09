@@ -6,6 +6,11 @@ import CadenceWorkoutFeatures
 struct ActiveIntervalSession {
     let plan: IntervalPlan
     let kind: String
+    /// The cardio modality this interval session belongs to (Run, Swim, Boxing…).
+    var type: CardioType = .hiit
+    /// Location/GPS/HR chosen on the setup screen. nil keeps the legacy HIIT
+    /// behaviour for planned or suggested interval workouts.
+    var spec: WorkoutConfigurationSpec?
 }
 
 extension WatchRootView {

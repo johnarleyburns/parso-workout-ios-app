@@ -14,7 +14,7 @@ struct HomeWorkoutStartControls: View {
     let onQuickCardio: () -> Void
     let onSuggested: () -> Void
     let onCardio: (WorkoutType) -> Void
-    let onCustomCardio: (String, Bool) -> Void
+    let onCustomCardio: (String, Bool, CardioTrainingMode, String) -> Void
     let onSuggestedCardio: () -> Void
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -85,9 +85,9 @@ struct HomeWorkoutStartControls: View {
         }
         .sheet(isPresented: $showingCustomCardio) {
             NavigationStack {
-                OtherCardioEntryView { description, gps in
+                OtherCardioEntryView { description, gps, mode, protocolID in
                     showingCustomCardio = false
-                    onCustomCardio(description, gps)
+                    onCustomCardio(description, gps, mode, protocolID)
                 }
             }
         }

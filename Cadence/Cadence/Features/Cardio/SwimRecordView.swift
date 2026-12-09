@@ -28,6 +28,9 @@ struct SwimRecordView: View {
     @State private var now = Date()
     @State private var targetLaps = 20
     @State private var laps = 0
+    @State private var mode: CardioTrainingMode = .steady
+    @State private var interval = CardioIntervalSelection(storedID: nil)
+    @State private var intervalPlan: IntervalPlan?
     @State private var finishedSummary: WorkoutSummaryData?
     /// Swim has no recorder: pause freezes the wall-clock elapsed.
     @State private var pausedAt: Date?
@@ -39,7 +42,13 @@ struct SwimRecordView: View {
 
     var body: some View {
         Group {
-            if let finishedSummary {
+            if let intervalPlan {
+                IntervalView(plan: intervalPlan, saveType: .swim,
+                             captureHR: settings.useHRMonitoring,
+                             estimatedIntensity: estimatedIntensity,
+                             showsCoachSays: showsCoachSays,
+                             onSaved: onSaved)
+            } else if let finishedSummary {
                 // The swim is already saved; show its summary (laps + duration).
                 WorkoutSummaryView(data: finishedSummary, onDone: {
                     rootTabSelection.wrappedValue = .home
@@ -62,7 +71,11 @@ struct SwimRecordView: View {
         }
         .interactiveDismissDisabled(started && !CardioPresentation.live(isPaused: pausedAt != nil).allowsInteractiveMinimize)
         .onChange(of: pausedAt != nil) { _, paused in announceCardioPaused(paused) }
-        .onAppear { model.phoneCardioHasLiveView = true; adoptParked() }
+        .onAppear {
+            model.phoneCardioHasLiveView = true
+            interval = settings.cardioIntervalSelection
+            adoptParked()
+        }
         .onDisappear { model.phoneCardioHasLiveView = false; parkIfMinimized() }
         .onChange(of: laps) { _, new in
             // Lap taps are explicit user actions (the only safe swim evidence).
@@ -125,10 +138,13 @@ struct SwimRecordView: View {
     private var setupScreen: some View {
         VStack(spacing: 24) {
             Image(systemName: "figure.pool.swim").scaledSystemFont(64, relativeTo: .largeTitle).foregroundStyle(.tint)
-            Stepper(value: $targetLaps, in: 1...200) {
-                HStack { Text("Target laps"); Spacer(); Text("\(targetLaps)").monospacedDigit() }
+            CardioModeCompactPicker(mode: $mode, interval: $interval)
+            if mode == .steady {
+                Stepper(value: $targetLaps, in: 1...200) {
+                    HStack { Text("Target laps"); Spacer(); Text("\(targetLaps)").monospacedDigit() }
+                }
+                .accessibilityIdentifier("swim.targetLaps")
             }
-            .accessibilityIdentifier("swim.targetLaps")
 
             HStack {
                 @Bindable var settings = settings
@@ -137,6 +153,11 @@ struct SwimRecordView: View {
             }
 
             Button {
+                if mode == .intervals {
+                    settings.lastIntervalProtocolID = interval.protocolID
+                    intervalPlan = interval.plan
+                    return
+                }
                 startDate = Date(); now = Date(); started = true
                 let ctx = PhoneCardioContext(recorder: nil)
                 ctx.targetLaps = targetLaps
@@ -144,7 +165,8 @@ struct SwimRecordView: View {
                     type: .swim, route: "swim", start: startDate, profile: .timerOnly,
                     autoPauseEnabled: settings.lastCardioSettings.autoPause, context: ctx)
             } label: {
-                Label("Start", systemImage: "play.fill")
+                Label(mode == .intervals ? "Start \(interval.title)" : "Start",
+                      systemImage: "play.fill")
                     .font(.title3.bold()).frame(maxWidth: .infinity, minHeight: 56)
             }
             .cadenceGlassButton(prominent: true, tint: .blue)

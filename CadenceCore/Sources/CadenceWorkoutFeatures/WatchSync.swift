@@ -55,6 +55,8 @@ public enum WatchSync {
         public static let cooldownMinutes = "settings.cooldownMinutes"
         public static let workoutSounds = "settings.workoutSounds"
         public static let spokenCues = "settings.spokenCues"
+        /// Last interval protocol chosen under any cardio type (phone → Watch).
+        public static let intervalProtocolID = "settings.lastIntervalProtocolID"
         public static let recentPartners = "partners.recent"
         public static let customExercises = "exercises.custom"
         /// JSON `Data` of the phone-resolved `CardioIntensityProfile`; absent/malformed = unavailable.
@@ -441,6 +443,7 @@ public enum WatchSync {
         public var spokenCues: Bool
         public var recentPartnerNames: [String]
         public var cardioIntensityProfile: CardioIntensityProfile?
+        public var intervalProtocolID: String?
 
         public init(unit: MeasurementUnitPreference = .kilograms,
                     distanceUnit: DistanceUnitPreference = .kilometers,
@@ -451,8 +454,10 @@ public enum WatchSync {
                     workoutSounds: Bool = true,
                     spokenCues: Bool = false,
                     recentPartnerNames: [String] = [],
-                    cardioIntensityProfile: CardioIntensityProfile? = nil) {
+                    cardioIntensityProfile: CardioIntensityProfile? = nil,
+                    intervalProtocolID: String? = nil) {
             self.cardioIntensityProfile = cardioIntensityProfile
+            self.intervalProtocolID = intervalProtocolID
             self.unit = unit
             self.distanceUnit = distanceUnit
             self.intervalColorBlind = intervalColorBlind
@@ -477,6 +482,9 @@ public enum WatchSync {
             ]
             if !prefs.recentPartnerNames.isEmpty {
                 dict[Key.recentPartners] = prefs.recentPartnerNames
+            }
+            if let protocolID = prefs.intervalProtocolID {
+                dict[Key.intervalProtocolID] = protocolID
             }
             if let profile = prefs.cardioIntensityProfile,
                let data = CardioIntensityProfileProvider.encode(profile) {
@@ -518,6 +526,11 @@ public enum WatchSync {
             }
             if let spoken = context[Key.spokenCues] as? Bool {
                 copy.spokenCues = spoken
+            }
+            if let id = context[Key.intervalProtocolID] as? String {
+                // Ignore an unknown/retired protocol rather than carrying an id
+                // the Watch picker cannot resolve.
+                copy.intervalProtocolID = IntervalProtocolCatalog.contains(id: id) ? id : nil
             }
             if let names = context[Key.recentPartners] as? [String] {
                 copy.recentPartnerNames = names

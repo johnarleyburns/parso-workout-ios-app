@@ -143,9 +143,10 @@ extension HomeView {
                 NavigationStack {
                     CardioTypePickerView(
                         onSelect: { type in cardioPickerPresented = false; start(type) },
-                        onOther: { description, gps in
+                        onOther: { description, gps, mode, protocolID in
                             cardioPickerPresented = false
-                            startOtherCardio(description: description, gps: gps)
+                            startOtherCardio(description: description, gps: gps,
+                                             mode: mode, intervalProtocolID: protocolID)
                         })
                 }
             }
@@ -274,24 +275,17 @@ extension HomeView {
             }
             // Optional distance goal before a run/walk/cycle (batch 8).
             .sheet(item: $cardioGoalFor, onDismiss: resetAbandonedQuickCardio) { type in
-                CardioGoalSheet(type: type, recommendation: cardioRecommendation) { goal, indoors in
-                    outdoorGoalMeters = goal
-                    cardioGoalFor = nil
-                    cardioTracksGPS = indoors ? false : nil
-                    let kind: PendingWorkout.Kind = indoors ? .timer(type) : .outdoor(type)
-                    if cardioSetupAfterHR {
-                        cardioSetupAfterHR = false
-                        launch(kind)
-                    } else {
-                        begin(kind)
-                    }
+                CardioGoalSheet(type: type, recommendation: cardioRecommendation) { goal, indoors, mode, protocolID in
+                    startCardioSetup(type: type, goalMeters: goal, indoors: indoors,
+                                     mode: mode, intervalProtocolID: protocolID)
                 }
             }
             .sheet(item: $intervalType, onDismiss: resetAbandonedQuickCardio) { wType in
                 IntervalSetupView(type: wType) { plan in
                     intervalType = nil
                     let useHR = settings.useHRMonitoring
-                    let interval = IntervalLaunch(plan: plan, saveType: wType.cardioType ?? .hiit,
+                    let saveType: CardioType = wType == .hiit ? .other : (wType.cardioType ?? .other)
+                    let interval = IntervalLaunch(plan: plan, saveType: saveType,
                                                   captureHR: cardioSetupAfterHR ? captureHR : useHR)
                     if cardioSetupAfterHR {
                         cardioSetupAfterHR = false
@@ -305,7 +299,17 @@ extension HomeView {
                     }
                 }
             }
-            .fullScreenCover(item: $intervalLaunch, onDismiss: releaseCardioWorkout) { IntervalView(plan: $0.plan, saveType: $0.saveType, captureHR: $0.captureHR, estimatedIntensity: pendingCardioEstimate, showsCoachSays: !quickCardioFlow, onSaved: { _ in workoutSaved(); releaseCardioWorkout() }) }
+            .fullScreenCover(item: $intervalLaunch, onDismiss: releaseCardioWorkout) { launch in
+                IntervalView(plan: launch.plan, saveType: launch.saveType,
+                             captureHR: launch.captureHR,
+                             usesGPS: launch.usesGPS,
+                             goalMeters: launch.goalMeters,
+                             customTitle: launch.customTitle,
+                             recorder: launch.recorder,
+                             estimatedIntensity: pendingCardioEstimate,
+                             showsCoachSays: !quickCardioFlow,
+                             onSaved: { _ in workoutSaved(); releaseCardioWorkout() })
+            }
             .fullScreenCover(isPresented: $swimPresented, onDismiss: releaseCardioWorkout) {
                 SwimRecordView(estimatedIntensity: pendingCardioEstimate,
                                showsCoachSays: !quickCardioFlow,

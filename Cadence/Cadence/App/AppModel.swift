@@ -541,7 +541,8 @@ final class AppModel: NSObject, @unchecked Sendable {
             cooldownMinutes: settings.cooldownMinutes,
             workoutSounds: settings.workoutSounds,
             spokenCues: settings.spokenCues,
-            recentPartnerNames: []
+            recentPartnerNames: [],
+            intervalProtocolID: settings.lastIntervalProtocolID
         )
         let container = _modelContainer
         let activeSessionID = _active?.strengthSession?.id

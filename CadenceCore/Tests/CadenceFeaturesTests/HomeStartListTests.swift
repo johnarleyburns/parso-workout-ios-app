@@ -20,6 +20,7 @@ struct HomeStartListTests {
         #expect(rows.first == .choice(.strength(.quick)))
         #expect(rows.dropFirst().first == .choice(.quickCardio))
         #expect(!rows.contains(.choice(.strength(.suggested))))
+        #expect(!rows.contains(.choice(.cardio(.hiit))))
         #expect(rows.last == .more)
     }
 

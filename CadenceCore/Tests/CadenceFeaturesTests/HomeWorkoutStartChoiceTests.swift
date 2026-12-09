@@ -16,13 +16,14 @@ struct HomeWorkoutStartChoiceTests {
     @Test func unifiedPhoneAndWatchChoicesIncludeEveryWorkoutOnce() {
         let choices = HomeWorkoutStartChoice.allChoices
         #expect(choices.map(\.title) == [
-            "Quick Lift", "Quick Cardio", "HIIT",
+            "Quick Lift", "Quick Cardio",
             "Run", "Walk", "Cycle", "Rowing", "Swim", "Elliptical", "Stairs", "Boxing", "Other",
             "Cardio for You"
         ])
         #expect(!choices.contains(.strength(.suggested)))
+        #expect(!choices.contains(.cardio(.hiit)))
         #expect(Set(choices.map(\.id)).count == choices.count)
-        for type in WorkoutType.allCases where type != .weights {
+        for type in WorkoutType.allCases where type != .weights && type != .hiit {
             #expect(choices.contains(.cardio(type)))
         }
         #expect(!choices.contains(.cardio(.weights)))

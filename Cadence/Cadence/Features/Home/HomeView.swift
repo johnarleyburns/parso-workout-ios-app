@@ -89,6 +89,9 @@ struct HomeView: View {
     @State var pending: PendingWorkout?
     @State var hrGateKind: PendingWorkout.Kind?
     @State var startWarmupAfterHRGate = false
+    /// Style chosen on the HR gate for indoor timer cardio.
+    @State var pendingCardioMode: CardioTrainingMode = .steady
+    @State var pendingCardioInterval = CardioIntervalSelection(storedID: nil)
     @State var today: DayActivity?
     @State var activityTrend: [DayActivity] = []
     @State var passiveSamples: [PassiveReadinessSample] = []

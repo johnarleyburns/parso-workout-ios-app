@@ -15,6 +15,9 @@ public struct WorkoutConfigurationSpec: Equatable {
     public let heartRateEnabled: Bool
     public let plannedDurationSeconds: Int?
     public let targetZone: Int?
+    public let trainingMode: CardioTrainingMode
+    /// The chosen interval protocol when `trainingMode == .intervals`.
+    public let intervalProtocolID: String?
 
     public var poolLengthMeters: Double? {
         guard kind == .swim, case .pool(let length) = location, length.isFinite, length > 0, length < Double(Int.max) else { return nil }
@@ -29,19 +32,27 @@ public struct WorkoutConfigurationSpec: Equatable {
     }
 
     public init(kind: CardioKind, location: Location = .indoor, heartRateEnabled: Bool = true,
-                plannedDurationSeconds: Int? = nil, targetZone: Int? = nil) {
+                plannedDurationSeconds: Int? = nil, targetZone: Int? = nil,
+                trainingMode: CardioTrainingMode = .steady,
+                intervalProtocolID: String? = nil) {
         self.kind = kind
         self.location = location
         self.heartRateEnabled = heartRateEnabled
         self.plannedDurationSeconds = plannedDurationSeconds
         self.targetZone = targetZone
+        self.trainingMode = trainingMode
+        self.intervalProtocolID = intervalProtocolID
     }
 
     public init(for rawType: String, plannedDurationSeconds: Int? = nil,
-                targetZone: Int? = nil) {
+                targetZone: Int? = nil,
+                trainingMode: CardioTrainingMode = .steady,
+                intervalProtocolID: String? = nil) {
         self.heartRateEnabled = true
         self.plannedDurationSeconds = plannedDurationSeconds
         self.targetZone = targetZone
+        self.trainingMode = trainingMode
+        self.intervalProtocolID = intervalProtocolID
         switch rawType.lowercased() {
         case "run": self.kind = .run; self.location = .outdoor
         case "walk": self.kind = .walk; self.location = .outdoor

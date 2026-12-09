@@ -6,7 +6,8 @@ import CadenceWorkoutFeatures
 struct CardioGoalSheet: View {
     let type: CardioType
     let recommendation: CoachSession?
-    let onStart: (_ goalMeters: Double?, _ indoors: Bool) -> Void
+    let onStart: (_ goalMeters: Double?, _ indoors: Bool,
+                  _ mode: CardioTrainingMode, _ intervalProtocolID: String) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(AppSettings.self) private var settings
@@ -17,6 +18,8 @@ struct CardioGoalSheet: View {
     @State private var useHR: Bool
     @State private var indoors = true
     @State private var selectedGoalMeters: Double?
+    @State private var mode: CardioTrainingMode = .steady
+    @State private var interval = CardioIntervalSelection(storedID: nil)
 
     private let presets: [(label: String, meters: Double)] = [
         ("5K", 5000), ("10K", 10000), (String(localized: "Half Marathon"), 21097), (String(localized: "Marathon"), 42195),
@@ -24,7 +27,7 @@ struct CardioGoalSheet: View {
 
     init(type: CardioType,
          recommendation: CoachSession? = nil,
-         onStart: @escaping (Double?, Bool) -> Void) {
+         onStart: @escaping (Double?, Bool, CardioTrainingMode, String) -> Void) {
         self.type = type
         self.recommendation = recommendation
         self.onStart = onStart
@@ -58,7 +61,9 @@ struct CardioGoalSheet: View {
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .accessibilityIdentifier("goal.none")
                     .listRowBackground(Color.clear)
-
+                    .accessibilityHint(mode == .steady
+                                       ? "Starts steady state \(type.displayName)"
+                                       : "Starts \(interval.title) intervals for \(type.displayName)")
 
                     Menu {
                         Button("Indoors") { indoors = true }
@@ -82,6 +87,7 @@ struct CardioGoalSheet: View {
                     .accessibilityIdentifier("goal.indoorsOutdoors")
                     .listRowBackground(Color.clear)
                 }
+                CardioModeSelectionView(mode: $mode, interval: $interval)
                 if !indoors {
                     Section("Distance goal") {
                         ForEach(presets, id: \.label) { preset in
@@ -155,6 +161,7 @@ struct CardioGoalSheet: View {
         gpsHighAccuracy = ws.gpsHighAccuracy
         autoPause = ws.autoPause
         useHR = ws.useHRMonitoring
+        interval = settings.cardioIntervalSelection
     }
 
     private func saveAndStart() {
@@ -180,6 +187,6 @@ struct CardioGoalSheet: View {
         settings.useHRMonitoring = useHR
 
         dismiss()
-        onStart(indoors ? nil : selectedGoalMeters, indoors)
+        onStart(indoors ? nil : selectedGoalMeters, indoors, mode, interval.protocolID)
     }
 }

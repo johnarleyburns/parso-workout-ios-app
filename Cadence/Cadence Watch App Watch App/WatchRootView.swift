@@ -17,8 +17,8 @@ struct WatchRootView: View {
 
     @State private var cardioLocation: WorkoutConfigurationSpec.Location = .outdoor
     @AppStorage("watch.swim.poolLength") private var cardioLapLength: Double = 25
-    @State private var plannedSwimSpec: WorkoutConfigurationSpec?
-    @State private var cardioStartError: String?
+    @State var plannedSwimSpec: WorkoutConfigurationSpec?
+    @State var cardioStartError: String?
     @State var activeCardioKind: WorkoutConfigurationSpec.CardioKind?
     @State var activeCardioSpec: WorkoutConfigurationSpec?
     @State var activeIntervalSession: ActiveIntervalSession? = nil
@@ -56,7 +56,10 @@ struct WatchRootView: View {
             } else if watchManager.isPhoneOwnedWorkoutActive {
                 WatchPhoneWorkoutView()
             } else if let activeIntervalSession {
-                WatchIntervalView(plan: activeIntervalSession.plan, kind: activeIntervalSession.kind) {
+                WatchIntervalView(plan: activeIntervalSession.plan,
+                                  kind: activeIntervalSession.kind,
+                                  type: activeIntervalSession.type,
+                                  spec: activeIntervalSession.spec) {
                     self.activeIntervalSession = nil
                     returnToHome()
                 }
@@ -102,7 +105,14 @@ struct WatchRootView: View {
                                      unit: watchAppSettings.unit,
                                      plannedDurationSeconds: planned.plannedDurationSeconds,
                                      targetZone: planned.targetZone) { spec in
-                    startConfiguredCardio(.swim, spec: spec)
+                    if spec.trainingMode == .intervals {
+                        let plan = IntervalProtocolCatalog.option(id: spec.intervalProtocolID).plan
+                        activeIntervalSession = ActiveIntervalSession(
+                            plan: plan, kind: CardioType.swim.displayName,
+                            type: .swim, spec: spec)
+                    } else {
+                        startConfiguredCardio(.swim, spec: spec)
+                    }
                     plannedSwimSpec = nil
                 }
             }
@@ -331,70 +341,4 @@ struct WatchRootView: View {
     var resumableStrengthSession: WorkoutSession? {
         resumableSessions.first(where: \.isResumable)
     }
-
-    /// Deletes an abandoned watch-only session in place and tells the phone to
-    /// drop its copy, without opening the workout.
-    private func startPlannedCardio(_ session: WatchSync.TodayPlan.Session) {
-        let ct = cardioType(from: session.cardioType)
-        if ct == .hiit || ct == .boxing {
-            let richCardio = session.planPayload?.cardio.first
-            if let data = richCardio?.intervalPlanData,
-               let plan = try? JSONDecoder().decode(IntervalPlan.self, from: data) {
-                activeIntervalSession = ActiveIntervalSession(plan: plan, kind: ct.displayName)
-            } else {
-                let model = intervalSetupModel(kind: ct.displayName)
-                activeIntervalSession = ActiveIntervalSession(plan: model.intervalPlan(), kind: ct.displayName)
-            }
-        } else {
-            let richCardio = session.planPayload?.cardio.first
-            let duration = richCardio?.durationSeconds ?? session.durationMinutes.map { $0 * 60 }
-            let zone = richCardio?.targetZone ?? session.zone
-            let spec = WorkoutConfigurationSpec(
-                for: ct.rawValue,
-                plannedDurationSeconds: duration,
-                targetZone: zone)
-            if ct == .swim {
-                plannedSwimSpec = spec
-            } else {
-                startConfiguredCardio(ct, spec: spec)
-            }
-        }
-    }
-
-    /// Explicit Start from the cardio Suggest review: builds a new workout from the phone's suggestion.
-    private func startSuggestedCardio(_ suggestion: CardioSuggestion) {
-        let ct = suggestion.type
-        if ct == .hiit || ct == .boxing {
-            let model = intervalSetupModel(kind: ct.displayName)
-            activeIntervalSession = ActiveIntervalSession(plan: model.intervalPlan(), kind: ct.displayName)
-        } else {
-            let spec = WorkoutConfigurationSpec(for: ct.rawValue, plannedDurationSeconds: suggestion.durationMinutes * 60, targetZone: nil)
-            if ct == .swim { plannedSwimSpec = spec } else { startConfiguredCardio(ct, spec: spec) }
-        }
-    }
-
-    @ViewBuilder
-    private func cardioSetupView(for ct: CardioType) -> some View {
-        let kind = ct.toCardioKind()
-        if ct == .hiit || ct == .boxing {
-            WatchIntervalSetupView(kind: ct.displayName, model: intervalSetupModel(kind: ct.displayName)) { plan in
-                activeIntervalSession = ActiveIntervalSession(plan: plan, kind: ct.displayName)
-            }
-        } else {
-            WatchCardioSetupView(kind: kind, location: $cardioLocation, lapLength: $cardioLapLength, unit: watchAppSettings.unit) { spec in
-                startConfiguredCardio(ct, spec: spec)
-            }
-        }
-    }
-
-    private func startConfiguredCardio(_ type: CardioType, spec: WorkoutConfigurationSpec) {
-        let owns = watchManager.beginCardioWorkout(type: type.rawValue, spec: spec)
-        guard type != .swim || owns else {
-            cardioStartError = String(localized: "Another workout is already using the watch. Finish it before starting a swim so automatic distance and lap tracking can start.")
-            return
-        }
-        activeCardioKind = spec.kind
-        activeCardioSpec = spec
-    }
-
 }

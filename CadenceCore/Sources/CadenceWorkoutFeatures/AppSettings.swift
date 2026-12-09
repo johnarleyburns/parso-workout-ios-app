@@ -126,6 +126,7 @@ public final class AppSettings {
         self.showSupporterBadge = defaults.object(forKey: "settings.showSupporterBadge") as? Bool ?? true
         self.coachSaysEnabled = defaults.object(forKey: "settings.coachSaysEnabled") as? Bool ?? true
         self.lastIntervalSettings = Self.readWorkoutSettings(defaults, "settings.lastIntervalSettings", fallback: .cardioDefault)
+        self.lastIntervalProtocolID = defaults.string(forKey: "settings.lastIntervalProtocolID")
         // In UI tests the countdown is off by default (so workout-start flows stay
         // fast); a test can opt in with `-preCountdown N`.
         if ProcessInfo.processInfo.arguments.contains("-uiTest") {
@@ -343,6 +344,18 @@ public final class AppSettings {
 
     public var lastIntervalSettings: WorkoutSettings {
         didSet { Self.writeWorkoutSettings(defaults, "settings.lastIntervalSettings", lastIntervalSettings) }
+    }
+
+    /// The interval protocol last chosen under any cardio type. nil means the
+    /// user has never chosen one, so the UI falls back to Tabata.
+    public var lastIntervalProtocolID: String? {
+        didSet {
+            if let lastIntervalProtocolID {
+                defaults.set(lastIntervalProtocolID, forKey: "settings.lastIntervalProtocolID")
+            } else {
+                defaults.removeObject(forKey: "settings.lastIntervalProtocolID")
+            }
+        }
     }
 
     private static func readWorkoutSettings(_ defaults: DefaultsStoring, _ key: String,

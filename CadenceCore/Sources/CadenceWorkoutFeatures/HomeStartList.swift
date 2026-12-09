@@ -22,7 +22,7 @@ public enum HomeStartList {
     /// first), padded with canonical concrete cardio types for a new install.
     public static func recentChoices(recentCardio: [WorkoutType]) -> [HomeWorkoutStartChoice] {
         var picks: [WorkoutType] = []
-        for type in recentCardio where type != .weights && type != .other && !picks.contains(type) {
+        for type in recentCardio where type != .weights && type != .other && type != .hiit && !picks.contains(type) {
             picks.append(type)
             if picks.count == recentCardioLimit { break }
         }
@@ -51,7 +51,8 @@ public enum HomeStartList {
     }
 
     /// Deterministic padding so a new install still shows three concrete rows.
+    /// HIIT is intentionally absent; interval training lives inside each type.
     public static let paddingOrder: [WorkoutType] = [
-        .hiit, .run, .cycle, .walk, .rowing, .swim, .elliptical, .stairClimber, .boxing
+        .run, .walk, .cycle, .rowing, .swim, .elliptical, .stairClimber, .boxing
     ]
 }

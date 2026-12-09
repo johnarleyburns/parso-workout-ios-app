@@ -7,11 +7,11 @@ import CadenceWorkoutFeatures
 /// Weekly review remains exclusively in the Cardio tab.
 struct CardioTypePickerView: View {
     let onSelect: (WorkoutType) -> Void
-    let onOther: (String, Bool) -> Void
+    let onOther: (String, Bool, CardioTrainingMode, String) -> Void
 
     var body: some View {
         List {
-            ForEach(WorkoutType.allCases.filter { $0 != .weights && $0 != .other }) { type in
+            ForEach(WorkoutType.selectableCardio) { type in
                 Button { onSelect(type) } label: {
                     Label(type.displayName, systemImage: type.symbol)
                         .frame(minHeight: 44)

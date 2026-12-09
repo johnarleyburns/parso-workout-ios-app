@@ -1,5 +1,6 @@
 import SwiftUI
 import Combine
+import MapKit
 import SwiftData
 import CadenceCore
 import CadenceFeatures
@@ -10,52 +11,68 @@ import CadencePhoneFeatures
 /// signal — bright green during work, yellow in the last 30 s, flashing in the
 /// last 3 s, red during rest — readable from across the room for low-vision use.
 /// Meaning is always also carried by a large label + icon (never colour alone).
+///
+/// Intervals are a mode under every cardio type: `saveType` records the chosen
+/// modality, and `usesGPS` adds the live route map plus distance/pace while the
+/// same interval runner, cues and audio run underneath.
 struct IntervalView: View {
     let plan: IntervalPlan
     let saveType: CardioType
     var captureHR = false
+    var usesGPS = false
+    var goalMeters: Double?
+    var customTitle: String?
     var estimatedIntensity: EstimatedCardioIntensity? = nil
     var showsCoachSays = true
     /// Notifies the presenter (Home) the instant a workout is persisted, so its
     /// history-derived surfaces refresh without waiting for app re-entry.
     var onSaved: (CardioWorkout) -> Void = { _ in }
 
-    @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
-    @Environment(AppModel.self) private var model
-    @Environment(AppSettings.self) private var settings
-    @Environment(\.rootTabSelection) private var rootTabSelection
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.modelContext) var context
+    @Environment(\.dismiss) var dismiss
+    @Environment(AppModel.self) var model
+    @Environment(AppSettings.self) var settings
+    @Environment(\.rootTabSelection) var rootTabSelection
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
 
-    @State private var runner: IntervalRunner
-    @State private var cues = IntervalCues()
+    @State var runner: IntervalRunner
+    @State var cues = IntervalCues()
     @State private var cueScheduler: IntervalCueScheduler?
-    @State private var flashOn = false
-    @State private var finished = false
-    @State private var finishedSummary: WorkoutSummaryData?
-    @State private var hrSamples: [HRSamplePoint] = []
+    @State var flashOn = false
+    @State var finished = false
+    @State var finishedSummary: WorkoutSummaryData?
+    @State var hrSamples: [HRSamplePoint] = []
     @State private var lastHRSecond = -1
     @State private var showSkipConfirmation = false
+    /// GPS/HR recorder for the chosen cardio modality. Started with the interval
+    /// clock so a run/walk/cycle/row interval also saves its route and distance.
+    @State var recorder: CardioRecorder?
     /// 3…1 pre-start countdown before the workout clock begins; nil once running.
     @State private var preStartSecond: Int? = 3
     @State private var preStartTask: Task<Void, Never>?
     private let tick = Timer.publish(every: 0.5, on: .main, in: .common).autoconnect()
 
     init(plan: IntervalPlan, saveType: CardioType, captureHR: Bool = false,
+         usesGPS: Bool = false, goalMeters: Double? = nil, customTitle: String? = nil,
+         recorder: CardioRecorder? = nil,
          estimatedIntensity: EstimatedCardioIntensity? = nil,
          showsCoachSays: Bool = true,
          onSaved: @escaping (CardioWorkout) -> Void = { _ in }) {
         self.plan = plan
         self.saveType = saveType
         self.captureHR = captureHR
+        self.usesGPS = usesGPS
+        self.goalMeters = goalMeters
+        self.customTitle = customTitle
         self.estimatedIntensity = estimatedIntensity
         self.showsCoachSays = showsCoachSays
         self.onSaved = onSaved
         _runner = State(initialValue: IntervalRunner(plan: plan))
+        _recorder = State(initialValue: recorder)
     }
 
-    private var state: FullScreenColorState { runner.colorState }
-    private var isImminent: Bool { state == .imminent }
+    var state: FullScreenColorState { runner.colorState }
+    var isImminent: Bool { state == .imminent }
 
     /// Live HR zone from the strap/watch BPM, using the same default HRmax the
     /// cardio recorder uses (190) so the interval readout matches the other
@@ -124,11 +141,25 @@ struct IntervalView: View {
                 if Task.isCancelled { return }
             }
             preStartSecond = nil
+            startRecorderIfNeeded()
             runner.restart()
             let scheduler = IntervalCueScheduler(runner: runner, cues: cues)
             cueScheduler = scheduler
             scheduler.start()
         }
+    }
+
+    /// Starts the modality recorder at the same moment as the interval clock.
+    /// GPS intervals therefore save the same route/distance as steady cardio.
+    private func startRecorderIfNeeded() {
+        guard recorder == nil else { return }
+        if usesGPS {
+            model.location.setHighAccuracy(settings.gpsHighAccuracy)
+            model.location.requestAuthorization()
+        }
+        let r = CardioRecorder(location: model.location, hrm: model.hrm)
+        r.start(type: saveType, usesGPS: usesGPS)
+        recorder = r
     }
 
     /// Reopening a minimized (paused) workout restores the exact runner and HR
@@ -139,6 +170,7 @@ struct IntervalView: View {
         _ = model.parkedCardio.take()
         runner = parkedRunner
         hrSamples = parked.hrSamples
+        recorder = parked.recorder
         lastHRSecond = Int(parkedRunner.elapsed)
         cues.spokenEnabled = settings.spokenCues
         cues.isBoxing = saveType == .boxing
@@ -156,7 +188,7 @@ struct IntervalView: View {
     private func parkIfMinimized() {
         guard runner.isPaused, !finished, !runner.isComplete else { return }
         model.parkedCardio.park(ParkedCardioSession(
-            route: .interval, type: saveType, captureHR: captureHR,
+            route: .interval, type: saveType, recorder: recorder, captureHR: captureHR,
             intervalRunner: runner, intervalPlan: plan, hrSamples: hrSamples))
     }
 
@@ -190,6 +222,20 @@ struct IntervalView: View {
                 if showsCoachSays {
                     CoachSaysView(context: liveCoachSays, tint: .white)
                         .padding(.horizontal)
+                }
+                if usesGPS {
+                    IntervalRoutePanel(
+                        coordinates: model.location.fixes.map {
+                            CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon)
+                        },
+                        distanceMeters: recorder?.distanceMeters ?? 0,
+                        paceSecPerKm: recorder.flatMap {
+                            CardioMath.paceSecPerKm(distanceMeters: $0.distanceMeters,
+                                                    seconds: TimeInterval($0.elapsed))
+                        })
+                        .frame(maxHeight: 170)
+                        .padding(.horizontal)
+                        .accessibilityIdentifier("interval.routePanel")
                 }
                 Spacer()
                 Image(systemName: icon).scaledSystemFont(64, relativeTo: .largeTitle, weight: .bold)
@@ -252,6 +298,7 @@ struct IntervalView: View {
         .accessibilityLabel(label)
         .accessibilityValue("\(Int(runner.phaseRemaining)) seconds left")
         .statusBarHidden()
+        .interactiveDismissDisabled(!runner.isPaused)
         .confirmationDialog("Skip this phase?", isPresented: $showSkipConfirmation, titleVisibility: .visible) {
             Button("Skip", role: .destructive, action: skipPhase)
             Button("Cancel", role: .cancel) {}
@@ -271,50 +318,17 @@ struct IntervalView: View {
         .onChange(of: runner.isPaused) { _, paused in announceCardioPaused(paused) }
         .onDisappear {
             parkIfMinimized()
+            if !finished, model.parkedCardio.session == nil { _ = recorder?.end() }
             cueScheduler?.stop()
             cues.deactivate()
         }
     }
 
-    // MARK: Colour palette (label + icon also convey meaning, NFR-2)
-
-    @ViewBuilder
-    private var planNamePill: some View {
-        let pill = Text(plan.name.uppercased())
-            .font(.title3.weight(.heavy))
-            .padding(.horizontal, 14).padding(.vertical, 6)
-        if GlassFeature.isEnabled, #available(iOS 26.0, *) {
-            pill.glassEffect(.regular, in: Capsule())
-        } else {
-            pill.background(.black.opacity(0.25), in: Capsule())
-        }
-    }
-
-    private var background: Color {
-        // Color-blind-safe palette swaps green/red for blue/purple (decision #20);
-        // meaning is also carried by the label + icon, never colour alone.
-        let cb = settings.intervalColorBlind
-        switch state {
-        case .work: return cb ? .blue : .green
-        case .warning: return .yellow
-        case .imminent: return (reduceMotion ? .yellow : (flashOn ? .yellow : .orange))
-        case .rest: return cb ? .purple : .red
-        case .neutral: return cb ? .gray : .blue
-        }
-    }
-    private var icon: String {
-        switch state {
-        case .work, .warning, .imminent: return "bolt.fill"
-        case .rest: return "pause.circle.fill"
-        case .neutral: return "figure.cooldown"
-        }
-    }
-    private var label: String { runner.phaseLabel.isEmpty ? String(localized: "Get Ready") : runner.phaseLabel }
-
     // MARK: Loop
 
     private func advance() {
         runner.now = Date()
+        recorder?.tick()
         // Sample the strap's HR once per whole elapsed second (feedback batch 5).
         if !runner.isPaused {
             let whole = Int(runner.elapsed)
@@ -334,7 +348,13 @@ struct IntervalView: View {
     }
 
     private func togglePause() {
-        runner.isPaused ? runner.resume() : runner.pause()
+        if runner.isPaused {
+            runner.resume()
+            recorder?.resume()
+        } else {
+            runner.pause()
+            recorder?.pause()
+        }
     }
 
     /// Skips the active phase and re-arms the cue trackers for the new phase. When
@@ -346,50 +366,5 @@ struct IntervalView: View {
         runner.skipPhase()
         cueScheduler?.resetForNewPhase()
         if runner.isComplete && !finished { Task { await finish(elapsedOverride: preSkipElapsed) } }
-    }
-
-    private func finish(elapsedOverride: TimeInterval? = nil) async {
-        guard !finished else { return }
-        finished = true
-        runner.end()
-        cues.completed()
-        try? await Task.sleep(nanoseconds: 1_500_000_000)
-        model.stopWatchWorkout()
-        let start = runner.clock.startedAt
-        let end = Date()
-        // Capture the protocol structure (rounds, work/rest, warm-up/cool-down, and
-        // how many work rounds were actually finished) so history shows the detail
-        // (feedback batch 4 / roadmap P5). Warm-up/cool-down reflect *actual* time
-        // consumed (feedback batch 6).
-        let interval = IntervalSummary.from(plan: plan, elapsed: elapsedOverride ?? runner.elapsed)
-        // Real HR captured from the strap during the workout (feedback batch 5).
-        let hr = HRSampling.downsample(hrSamples)
-        let bpms = hr.map(\.bpm).filter { $0 > 0 }
-        let avgHR = bpms.isEmpty ? nil : bpms.reduce(0, +) / Double(bpms.count)
-        var summary = CardioWorkoutSummary(id: UUID(), type: saveType, start: start, end: end,
-                                           distanceMeters: nil,
-                                           activeEnergyKcal: CardioMath.estimateCalories(
-                                               type: saveType, seconds: end.timeIntervalSince(start), avgHR: avgHR),
-                                           hrSamples: hr, route: [],
-                                           intervalSummary: interval)
-        let profile = await cardioIntensityProfile(model: model, settings: settings)
-        summary.intensityProfile = profile
-        summary.intensitySummary = CardioMinuteAccumulator.summarize(
-            duration: end.timeIntervalSince(start), samples: hr, profile: profile)
-        summary.applyEstimatedIntensity(estimatedIntensity)
-        summary.metEstimate = METEstimator.cardio(type: saveType, duration: end.timeIntervalSince(start))
-        let saved = try? WorkoutRepository.saveRecordedCardio(summary, source: .iphone,
-                                                              healthKitWorkoutUUID: nil, in: context)
-        if let saved {
-            let report = await model.healthBackup.enqueueAndDrain(cardio: saved)
-            if let hkID = report.savedObjectIDs[saved.id] {
-                saved.healthKitWorkoutUUID = hkID
-                try? context.save()
-            }
-            onSaved(saved)
-            finishedSummary = WorkoutSummaryData.from(cardio: saved)
-        } else {
-            dismiss()
-        }
     }
 }

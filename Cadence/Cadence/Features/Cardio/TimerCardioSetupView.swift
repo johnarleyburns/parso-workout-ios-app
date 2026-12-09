@@ -20,6 +20,9 @@ struct TimerCardioSetupView: View {
     @State private var preWorkoutCountdown: Int
     @State private var useHR: Bool
     @State private var indoors = true
+    @State private var mode: CardioTrainingMode = .steady
+    @State private var interval = CardioIntervalSelection(storedID: nil)
+    @State private var intervalPlan: IntervalPlan?
 
     init(type: CardioType, suggestedMinutes: Int? = nil,
          onSaved: @escaping (CardioWorkout) -> Void = { _ in }) {
@@ -32,7 +35,11 @@ struct TimerCardioSetupView: View {
     }
 
     var body: some View {
-        if started {
+        if let intervalPlan {
+            IntervalView(plan: intervalPlan, saveType: type,
+                         captureHR: settings.useHRMonitoring,
+                         onSaved: onSaved)
+        } else if started {
             RecordCardioView(initialType: type, tracksGPS: type.usesGPS ? !indoors : nil,
                              captureHR: settings.useHRMonitoring, onSaved: onSaved)
         } else {
@@ -52,6 +59,8 @@ struct TimerCardioSetupView: View {
                         .accessibilityIdentifier("timerCardio.suggested")
                 }
 
+                CardioModeCompactPicker(mode: $mode, interval: $interval)
+
                 HStack {
                     Stepper("Get-ready countdown: \(preWorkoutCountdown > 0 ? "\(preWorkoutCountdown)s" : "off")",
                             value: $preWorkoutCountdown, in: 0...60, step: 5)
@@ -66,7 +75,8 @@ struct TimerCardioSetupView: View {
                 Button {
                     saveAndStart()
                 } label: {
-                    Label("Start \(type.displayName)", systemImage: "play.fill")
+                    Label(mode == .intervals ? "Start \(interval.title)" : "Start \(type.displayName)",
+                          systemImage: "play.fill")
                         .font(.title3.bold()).frame(maxWidth: .infinity, minHeight: 56)
                 }
                 .cadenceGlassButton(prominent: true, tint: .green)
@@ -114,6 +124,7 @@ struct TimerCardioSetupView: View {
         let ws = settings.lastCardioSettings
         preWorkoutCountdown = ws.preWorkoutCountdown
         useHR = ws.useHRMonitoring
+        interval = settings.cardioIntervalSelection
     }
 
     private func saveAndStart() {
@@ -135,6 +146,11 @@ struct TimerCardioSetupView: View {
         settings.lastCardioSettings = ws
         settings.preWorkoutCountdown = preWorkoutCountdown
         settings.useHRMonitoring = useHR
-        started = true
+        if mode == .intervals {
+            settings.lastIntervalProtocolID = interval.protocolID
+            intervalPlan = interval.plan
+        } else {
+            started = true
+        }
     }
 }

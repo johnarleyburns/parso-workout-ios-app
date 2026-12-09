@@ -27,12 +27,10 @@ extension HomeView {
             } else {
                 startOutdoorWithGoal(c)
             }
-        } else if type == .hiit || type == .boxing {
-            if quickCardioFlow {
-                begin(.cardioSetup(type))
-            } else {
-                intervalType = type
-            }
+        } else if type == .hiit {
+            // Retired top-level type: never surfaced in the launcher, but an old
+            // deep link is treated as an interval session on Other Cardio.
+            intervalType = .other
         } else if let c = type.cardioType {
             begin(.timer(c))
         }

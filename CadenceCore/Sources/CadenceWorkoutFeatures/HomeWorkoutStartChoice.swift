@@ -50,13 +50,12 @@ public enum HomeWorkoutStartChoice: Hashable, Identifiable, Sendable {
     /// The workout list offers Quick Lift only. Coach's Lift stays available
     /// from the dashboard suggestion card, not as a generic list row.
     public static let strengthChoices: [Self] = [.strength(.quick)]
-    /// Fixed cardio types first, then the coach's recommendation last. Putting
-    /// Recommend at the bottom keeps the concrete choices predictable while
-    /// still offering the personalized option.
+    /// Fixed cardio types first, then the coach's recommendation last. HIIT is
+    /// not a top-level choice: it is now an Intervals mode inside every cardio
+    /// type. Putting Recommend at the bottom keeps the concrete choices
+    /// predictable while still offering the personalized option.
     public static let cardioChoices: [Self] = {
-        let fixedTypes = [WorkoutType.hiit] + WorkoutType.allCases.filter {
-            $0 != .weights && $0 != .hiit
-        }
+        let fixedTypes = WorkoutType.selectableCardio + [.other]
         return fixedTypes.map { HomeWorkoutStartChoice.cardio($0) }
             + [HomeWorkoutStartChoice.suggestedCardio]
     }()

@@ -40,7 +40,7 @@ struct RecordCardioView: View {
     @State private var phoneSessionID: UUID?
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
-    private let types: [CardioType] = [.run, .cycle, .rowing, .walk, .boxing, .hiit]
+    private let types: [CardioType] = [.run, .cycle, .rowing, .walk, .boxing]
 
     var body: some View {
         Group {

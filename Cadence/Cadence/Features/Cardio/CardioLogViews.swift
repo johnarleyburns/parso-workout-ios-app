@@ -1,16 +1,21 @@
 import SwiftUI
 import SwiftData
 import CadenceCore
+import CadenceWorkoutFeatures
 
 /// Small entry for **Other Cardio** before a live recording (feedback batch 6
 /// item 3): a free-text description (e.g. "Rowing") and whether to GPS-track it.
 /// Presented inside the Start Workout picker's navigation stack; `onStart` hands
 /// the choice back to Home, which routes to the GPS or timer recorder.
 struct OtherCardioEntryView: View {
-    let onStart: (_ description: String, _ gps: Bool) -> Void
+    let onStart: (_ description: String, _ gps: Bool,
+                  _ mode: CardioTrainingMode, _ intervalProtocolID: String) -> Void
 
+    @Environment(AppSettings.self) private var settings
     @State private var description = ""
     @State private var gps = false
+    @State private var mode: CardioTrainingMode = .steady
+    @State private var interval = CardioIntervalSelection(storedID: nil)
 
     var body: some View {
         Form {
@@ -20,9 +25,11 @@ struct OtherCardioEntryView: View {
                 Toggle("GPS tracked", isOn: $gps)
                     .accessibilityIdentifier("otherCardio.gps")
             }
+            CardioModeSelectionView(mode: $mode, interval: $interval)
             Section {
                 Button {
-                    onStart(description, gps)
+                    if mode == .intervals { settings.lastIntervalProtocolID = interval.protocolID }
+                    onStart(description, gps, mode, interval.protocolID)
                 } label: {
                     Label {
                         Text("Start")
@@ -41,6 +48,7 @@ struct OtherCardioEntryView: View {
         }
         .navigationTitle("Cardio")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { interval = settings.cardioIntervalSelection }
     }
 }
 
@@ -53,7 +61,7 @@ struct LogWorkoutPicker: View {
     var onSaved: () -> Void = {}
 
     @Environment(\.dismiss) private var dismiss
-    private let types: [CardioType] = [.run, .walk, .cycle, .rowing, .swim, .hiit, .boxing]
+    private let types: [CardioType] = [.run, .walk, .cycle, .rowing, .swim, .boxing]
     private let columns = [GridItem(.flexible(), spacing: 16),
                            GridItem(.flexible(), spacing: 16)]
 

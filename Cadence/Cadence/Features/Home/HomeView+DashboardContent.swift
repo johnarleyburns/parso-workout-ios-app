@@ -152,7 +152,7 @@ extension HomeView {
             onQuickCardio: startQuickCardio,
             onSuggested: { openTodaySuggestion() },
             onCardio: { start($0) },
-            onCustomCardio: { startOtherCardio(description: $0, gps: $1) },
+            onCustomCardio: { startOtherCardio(description: $0, gps: $1, mode: $2, intervalProtocolID: $3) },
             onSuggestedCardio: requestSuggestedCardio)
     }
 

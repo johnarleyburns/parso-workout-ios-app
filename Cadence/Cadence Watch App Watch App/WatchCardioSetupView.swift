@@ -13,7 +13,11 @@ struct WatchCardioSetupView: View {
     let onStart: (WorkoutConfigurationSpec) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppSettings.self) private var watchSettings
     @State private var helpPresented = false
+    @State private var mode: CardioTrainingMode = .steady
+    @State private var interval = CardioIntervalSelection(storedID: nil)
+    @State private var showingIntervalPicker = false
 
     private var gpsOn: Bool {
         switch location {
@@ -30,6 +34,11 @@ struct WatchCardioSetupView: View {
         ScrollView {
           VStack(spacing: 10) {
             Text(displayName).font(.headline)
+
+            workoutStyleButtons
+            if mode == .intervals {
+                intervalRow
+            }
 
             switch kind {
             case .swim:
@@ -48,9 +57,15 @@ struct WatchCardioSetupView: View {
             }
 
             Button(buttonTitle) {
-                let spec = WorkoutConfigurationSpec(kind: kind, location: resolvedLocation,
-                                                      plannedDurationSeconds: plannedDurationSeconds,
-                                                      targetZone: targetZone)
+                let spec = WorkoutConfigurationSpec(
+                    kind: kind, location: resolvedLocation,
+                    plannedDurationSeconds: plannedDurationSeconds,
+                    targetZone: targetZone,
+                    trainingMode: mode,
+                    intervalProtocolID: mode == .intervals ? interval.protocolID : nil)
+                if mode == .intervals {
+                    watchSettings.lastIntervalProtocolID = interval.protocolID
+                }
                 onStart(spec)
                 dismiss()
             }
@@ -58,7 +73,58 @@ struct WatchCardioSetupView: View {
             .tint(.green)
           }.padding()
         }
-        .onAppear { normalizeLocationForKind() }
+        .onAppear {
+            interval = watchSettings.cardioIntervalSelection
+            normalizeLocationForKind()
+        }
+        .sheet(isPresented: $showingIntervalPicker) {
+            NavigationStack {
+                WatchIntervalPickerView(selectedID: interval.protocolID) { id in
+                    interval.select(id)
+                    watchSettings.lastIntervalProtocolID = id
+                }
+            }
+        }
+    }
+
+    private var workoutStyleButtons: some View {
+        HStack(spacing: 4) {
+            ForEach(CardioTrainingMode.allCases) { style in
+                Button {
+                    mode = style
+                } label: {
+                    Text(style.title)
+                        .font(.caption2.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 34)
+                        .background(mode == style ? Color.green.opacity(0.28) : Color.secondary.opacity(0.12),
+                                    in: RoundedRectangle(cornerRadius: 8))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("watch.cardio.mode.\(style.rawValue)")
+                .accessibilityAddTraits(mode == style ? .isSelected : [])
+            }
+        }
+    }
+
+    private var intervalRow: some View {
+        Button {
+            showingIntervalPicker = true
+        } label: {
+            VStack(alignment: .leading, spacing: 1) {
+                HStack {
+                    Text(interval.title).font(.caption.weight(.semibold))
+                    Spacer()
+                    Text("Change").font(.caption2.weight(.semibold)).foregroundStyle(.tint)
+                }
+                Text(interval.subtitle).font(.caption2).foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 4)
+            .background(.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("watch.cardio.interval.change")
     }
 
     private var swimOptions: some View {
@@ -121,6 +187,8 @@ struct WatchCardioSetupView: View {
         case .cycle: return String(localized: "Cycle")
         case .swim: return String(localized: "Swim")
         case .rowing: return String(localized: "Rowing")
+        case .boxing: return String(localized: "Boxing")
+        case .hiit: return String(localized: "Intervals")
         case .elliptical: return String(localized: "Elliptical")
         case .stairClimber: return String(localized: "Stairs")
         case .other: return String(localized: "Custom Cardio")
@@ -135,6 +203,7 @@ struct WatchCardioSetupView: View {
         case .cycle: return String(localized: "Start cycle")
         case .swim: return String(localized: "Start swim")
         case .rowing: return String(localized: "Start row")
+        case .boxing: return String(localized: "Start boxing")
         case .elliptical, .stairClimber, .other: return String(localized: "Start")
         default: return String(localized: "Start")
         }

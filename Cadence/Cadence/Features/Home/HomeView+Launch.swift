@@ -57,15 +57,8 @@ extension HomeView {
         startWarmupAfterHRGate = settings.warmupMinutes > 0
         hrGateKind = .strength
     }
-    /// "Other Cardio" chosen (feedback batch 6 item 3): stash its description, then
-    /// route to the GPS recorder or the indoor timer per the user's GPS toggle.
-    func startOtherCardio(description: String, gps: Bool) {
-        outdoorGoalMeters = nil   // Other Cardio carries no distance goal.
-        cardioTracksGPS = nil
-        let trimmed = description.trimmingCharacters(in: .whitespacesAndNewlines)
-        otherCardioTitle = trimmed.isEmpty ? nil : trimmed
-        begin(gps ? .outdoor(.other) : .timer(.other))
-    }
+    /// "Other Cardio" chosen and the shared cardio setup helpers live in
+    /// HomeView+CardioStart.swift.
 
     /// Starts a generated cardio recommendation through the same reviewed
     /// setup/recorder surfaces used by manual cardio starts. A continuous
@@ -91,15 +84,6 @@ extension HomeView {
                                             suggestedMinutes: suggestion.durationMinutes)
     }
 
-    /// Presents the optional distance-goal chooser before a run/walk/cycle (batch 8).
-    /// A fresh start clears any prior goal; the chooser sets it (or leaves it nil).
-    func startOutdoorWithGoal(_ type: CardioType, recommendation: CoachSession? = nil) {
-        cardioRecommendation = recommendation
-        otherCardioTitle = nil
-        outdoorGoalMeters = nil
-        cardioGoalFor = type
-    }
-
     /// Launches a strength/plan workout chosen from the Start sheet without a Home
     /// flash (P1 #1/#5). Strength workouts route through the HR gate first, then
     /// the get-ready countdown.
@@ -109,6 +93,10 @@ extension HomeView {
         hrGateKind = kind
     }
     func begin(_ kind: PendingWorkout.Kind) {
+        if case .timer = kind {
+            pendingCardioMode = .steady
+            pendingCardioInterval = settings.cardioIntervalSelection
+        }
         hrGateKind = kind
     }
 
@@ -135,6 +123,16 @@ extension HomeView {
         }
         if case .interval = kind {
             launch(kind)
+            return
+        }
+        if case .timer(let type) = kind, pendingCardioMode == .intervals {
+            settings.lastIntervalProtocolID = pendingCardioInterval.protocolID
+            let interval = IntervalLaunch(
+                plan: pendingCardioInterval.plan,
+                saveType: type,
+                captureHR: captureHR,
+                usesGPS: false)
+            launch(.interval(interval))
             return
         }
         if kind.isStrength || settings.preWorkoutCountdown > 0 {
@@ -242,7 +240,12 @@ extension HomeView {
         case .swim: swimPresented = true
         case .interval:
             guard let plan = parked.intervalPlan else { return }
-            intervalLaunch = IntervalLaunch(plan: plan, saveType: parked.type, captureHR: parked.captureHR)
+            intervalLaunch = IntervalLaunch(
+                plan: plan, saveType: parked.type, captureHR: parked.captureHR,
+                usesGPS: parked.recorder?.usesGPS ?? false,
+                goalMeters: parked.goalMeters,
+                customTitle: parked.customTitle,
+                recorder: parked.recorder)
         }
     }
 
@@ -367,33 +370,5 @@ extension HomeView {
             startWarmupAfterHRGate = true
         }
         hrGateKind = .strength
-    }
-
-    func materializePlan(_ plan: EditablePlan) throws -> WorkoutSession {
-        let session = try WorkoutRepository.startSession(
-            from: plan.unifiedSession(),
-            athlete: AthleteExecutionSnapshot(),
-            exerciseNameByKey: Dictionary(plan.exercises.map {
-                (ExerciseLibrary.template(matching: $0.name)?.sourceExerciseID
-                    ?? ExerciseLibrary.lookupKey($0.name), $0.name)
-            }, uniquingKeysWith: { first, _ in first }),
-            in: context)
-        session.enginePlanId = plan.enginePlanId
-        session.engineRevisionId = plan.engineRevisionId
-        session.enginePlanJSON = plan.enginePlanJSON
-        session.activePartnerIDs = plan.partnerIDs.map(\.uuidString)
-        session.plannedPerformerPrescriptions = plan.performerPrescriptions()
-        session.cooldownSeconds = Double(plan.cooldownMinutes * 60)
-        if let scheduledID = scheduledWorkoutBeingStarted,
-           let scheduled = try? context.fetch(FetchDescriptor<ScheduledWorkout>(
-               predicate: #Predicate { $0.id == scheduledID })).first {
-            session.scheduledWorkoutID = scheduledID
-            _ = try? ScheduledWorkoutStore.markStarted(recordID: scheduled.id,
-                                                       sessionID: session.id,
-                                                       in: context)
-            scheduledWorkoutBeingStarted = nil
-        }
-        try context.save()
-        return session
     }
 }

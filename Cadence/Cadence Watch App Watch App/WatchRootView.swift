@@ -15,8 +15,8 @@ struct WatchRootView: View {
            sort: \WorkoutSession.date, order: .reverse)
     private var resumableSessions: [WorkoutSession]
 
-    @State private var cardioLocation: WorkoutConfigurationSpec.Location = .outdoor
-    @AppStorage("watch.swim.poolLength") private var cardioLapLength: Double = 25
+    @State var cardioLocation: WorkoutConfigurationSpec.Location = .outdoor
+    @AppStorage("watch.swim.poolLength") var cardioLapLength: Double = 25
     @State var plannedSwimSpec: WorkoutConfigurationSpec?
     @State var cardioStartError: String?
     @State var activeCardioKind: WorkoutConfigurationSpec.CardioKind?

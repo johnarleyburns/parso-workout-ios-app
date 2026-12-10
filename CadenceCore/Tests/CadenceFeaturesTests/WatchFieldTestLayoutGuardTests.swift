@@ -198,10 +198,25 @@ struct WatchFieldTestLayoutGuardTests {
 
     @Test func watchFinishesReturnToTheHomeFace() throws {
         let root = try watch("WatchRootView.swift")
-        #expect(root.contains("self.activeIntervalSession = nil"))
-        #expect(root.contains("self.activeCardioKind = nil"))
+        #expect(root.contains("activeIntervalSession = nil"))
+        #expect(root.contains("activeCardioKind = nil"))
         #expect(root.contains("homeSelection.dismissStart()"))
         #expect(root.components(separatedBy: "returnToHome()").count - 1 >= 4)
+    }
+
+    @Test func watchLauncherGetsAFreshNavigationStackAfterFinishingASession() throws {
+        let root = try watch("WatchRootView.swift")
+        // The launcher can otherwise restore the cardio setup destination after
+        // Summary > Done even though the launch choice was cleared.
+        #expect(root.contains(".id(homeResetToken)"),
+                "Returning home must rebuild the launcher NavigationStack")
+        let returnToHome = root.components(separatedBy: "private func returnToHome()")
+            .last?
+            .components(separatedBy: "var body")
+            .first ?? ""
+        #expect(returnToHome.contains("activeIntervalSession = nil"))
+        #expect(returnToHome.contains("activeCardioKind = nil"))
+        #expect(returnToHome.contains("activeCardioSpec = nil"))
     }
 
     @Test func muscleCoverageSitsBetweenWeekAndHistory() throws {

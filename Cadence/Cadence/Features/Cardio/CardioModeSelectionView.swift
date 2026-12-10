@@ -25,10 +25,15 @@ struct CardioModeSelectionView: View {
                  : "Alternating work and recovery periods with audio and haptic cues.")
         }
         .sheet(isPresented: $showingPicker) {
-            IntervalPickerView(selectedID: interval.protocolID) { id in
-                interval.select(id)
-                settings.lastIntervalProtocolID = id
-            }
+            IntervalPickerView(
+                selectedID: interval.protocolID,
+                onSelect: { id in
+                    interval.select(id)
+                    settings.lastIntervalProtocolID = id
+                    showingPicker = false
+                },
+                onClose: { showingPicker = false }
+            )
         }
     }
 }
@@ -95,10 +100,15 @@ struct CardioModeCompactPicker: View {
         .padding(12)
         .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
         .sheet(isPresented: $showingPicker) {
-            IntervalPickerView(selectedID: interval.protocolID) { id in
-                interval.select(id)
-                settings.lastIntervalProtocolID = id
-            }
+            IntervalPickerView(
+                selectedID: interval.protocolID,
+                onSelect: { id in
+                    interval.select(id)
+                    settings.lastIntervalProtocolID = id
+                    showingPicker = false
+                },
+                onClose: { showingPicker = false }
+            )
         }
     }
 }
@@ -108,8 +118,8 @@ struct CardioModeCompactPicker: View {
 struct IntervalPickerView: View {
     let selectedID: String
     let onSelect: (String) -> Void
+    let onClose: () -> Void
 
-    @Environment(\.dismiss) private var dismiss
     @State private var infoOption: IntervalProtocolOption?
 
     var body: some View {
@@ -117,7 +127,6 @@ struct IntervalPickerView: View {
             List(IntervalProtocolCatalog.all) { option in
                 Button {
                     onSelect(option.id)
-                    dismiss()
                 } label: {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 3) {
@@ -148,7 +157,7 @@ struct IntervalPickerView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel") { onClose() }
                 }
             }
             .sheet(item: $infoOption) { option in

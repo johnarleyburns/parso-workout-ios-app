@@ -41,9 +41,13 @@ struct WatchRootView: View {
     /// depends on launch depth (direct from Home vs. via a setup/preview
     /// screen vs. via a previous-workout detail screen).
     private func returnToHome() {
+        activeIntervalSession = nil
+        activeCardioKind = nil
+        activeCardioSpec = nil
         resumingSession = nil
         startingQuickLift = false
         plannedStrengthSession = nil
+        plannedSwimSpec = nil
         launcherPage = 0
         homeSelection.dismissStart()
         homeResetToken += 1
@@ -60,13 +64,10 @@ struct WatchRootView: View {
                                   kind: activeIntervalSession.kind,
                                   type: activeIntervalSession.type,
                                   spec: activeIntervalSession.spec) {
-                    self.activeIntervalSession = nil
                     returnToHome()
                 }
             } else if let activeCardioKind, let activeCardioSpec {
                 WatchCardioSessionView(kind: activeCardioKind, spec: activeCardioSpec) {
-                    self.activeCardioKind = nil
-                    self.activeCardioSpec = nil
                     returnToHome()
                 }
             } else if screenshotStrength {
@@ -195,6 +196,10 @@ struct WatchRootView: View {
                 Text("The sets logged on this watch are removed.")
             }
         }
+        // A workout replaces the launcher with a root-level session view. When
+        // it finishes, SwiftUI can restore the old NavigationStack path and
+        // re-show the cardio setup screen; a new identity guarantees Home.
+        .id(homeResetToken)
         .environment(\.watchReturnToHome, returnToHome)
         .environment(\.watchHomeResetToken, homeResetToken)
     }

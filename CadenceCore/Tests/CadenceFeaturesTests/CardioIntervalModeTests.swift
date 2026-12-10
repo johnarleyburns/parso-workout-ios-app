@@ -156,6 +156,20 @@ struct CardioIntervalModeTests {
         #expect(start.contains("usesGPS"))
     }
 
+    @Test func changingTheIntervalClosesOnlyThePickerSheet() throws {
+        let picker = try source("Cadence/Cadence/Features/Cardio/CardioModeSelectionView.swift")
+        // Both selecting and cancelling must close the picker through the
+        // presenting view's own binding.
+        #expect(picker.components(separatedBy: "showingPicker = false").count - 1 >= 2,
+                "Choosing or cancelling an interval must close the picker's own sheet")
+
+        let intervalPicker = picker.components(separatedBy: "struct IntervalPickerView").last ?? ""
+        #expect(!intervalPicker.contains("@Environment(\\.dismiss)"),
+                "The nested picker must not use environment dismiss")
+        #expect(!intervalPicker.contains("dismiss()"),
+                "Selecting an interval must not dismiss the whole cardio setup sheet")
+    }
+
     @Test func everyWatchCardioSetupOffersSteadyStateOrIntervals() throws {
         let setup = try source("Cadence/Cadence Watch App Watch App/WatchCardioSetupView.swift")
         #expect(setup.contains("workoutStyleButtons"))

@@ -62,6 +62,7 @@ extension WatchWorkoutManager: WCSessionDelegate {
         guard activationState == .activated else { return }
         Task { @MainActor [weak self] in
             WatchSyncSender.flushOutbox()
+            WatchMindfulnessSync.shared.flush()
             self?.retryHeartRateOutbox(reason: "activation")
         }
         let applicationContext = UncheckedWatchPayload(value: session.receivedApplicationContext)
@@ -131,6 +132,11 @@ extension WatchWorkoutManager: WCSessionDelegate {
         if message["action"] as? String == "strength_completion_ack",
            let rawID = message["id"] as? String, let id = UUID(uuidString: rawID) {
             acknowledgeWeekOverlay(id: id)
+            return ["ack": true]
+        }
+        if message["action"] as? String == "mindfulness_completion_ack",
+           let rawID = message["id"] as? String, let id = UUID(uuidString: rawID) {
+            WatchMindfulnessSync.shared.acknowledge(id)
             return ["ack": true]
         }
         guard let rawAction = message[WatchSync.Key.command] as? String,

@@ -86,6 +86,13 @@ extension HomeView {
                 dashboardTopContent
                 if resumeSession == nil {
                     workoutStartControls
+                    NavigationLink {
+                        MindfulnessHomeView()
+                    } label: {
+                        MindfulnessHomeCard()
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("home.mindfulness")
                 }
                 if let draft = currentPlanningDraft {
                     Button {

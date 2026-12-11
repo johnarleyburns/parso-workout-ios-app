@@ -17,6 +17,8 @@ let package = Package(
         // Foundation-only planning domain; builds and tests on Linux.
         .library(name: "CadencePlanning", targets: ["CadencePlanning"]),
         .library(name: "CadenceExerciseImages", targets: ["CadenceExerciseImages"]),
+        // Bundled fydb++ 2D photo thumbnails for the phone Yoga surfaces.
+        .library(name: "CadenceYogaMedia", targets: ["CadenceYogaMedia"]),
         // Headless app logic lifted out of SwiftUI Views so `swift test` can
         // exercise it without a simulator (test-pyramid plan, 2026-07-12).
         .library(name: "CadenceFeatures", targets: ["CadenceFeatures"]),
@@ -27,7 +29,10 @@ let package = Package(
         .package(
             url: "https://github.com/johnarleyburns/free-exercise-db-plusplus.git",
             exact: "1.20.0"
-        )
+        ),
+        // Pinned fydb++ 0.1.0-preview loader, vendored at the release tag so
+        // CI does not depend on a second remote package resolution.
+        .package(path: "Vendor/FreeYogaDBPlusPlus")
     ],
     targets: [
         // Foundation ONLY — never SwiftUI, SwiftData, HealthKit, UIKit,
@@ -47,6 +52,10 @@ let package = Package(
                 .product(
                     name: "FreeExerciseDBPlusPlus",
                     package: "free-exercise-db-plusplus"
+                ),
+                .product(
+                    name: "FreeYogaDBPlusPlus",
+                    package: "FreeYogaDBPlusPlus"
                 )
             ],
             resources: [
@@ -58,6 +67,8 @@ let package = Package(
                 // UI copy produced by Core (labels, summaries, errors), looked
                 // up with `bundle: .module`.
                 .process("Resources/Localizable.xcstrings"),
+                // Pinned fydb++ 0.1.0-preview database (CC BY-SA 4.0 data).
+                .copy("Resources/free-yoga-db-plusplus.json"),
             ],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
@@ -65,6 +76,12 @@ let package = Package(
             name: "CadenceExerciseImages",
             dependencies: ["CadenceCore"],
             resources: [.copy("Resources/ExerciseImages")],
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+        // Phone-only bundled fydb++ media. Kept out of the Watch target.
+        .target(
+            name: "CadenceYogaMedia",
+            resources: [.copy("Resources/YogaMedia")],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         // Foundation + SwiftData + Observation ONLY. No SwiftUI, no HealthKit,
@@ -80,7 +97,7 @@ let package = Package(
         // Phone-only dashboards, backup/export, assessment presentation and
         // full plan editing. Never linked into the Watch target.
         .target(name: "CadencePhoneFeatures",
-                dependencies: ["CadenceCore", "CadenceFeatures", "CadenceWorkoutFeatures"],
+                dependencies: ["CadenceCore", "CadenceFeatures", "CadenceWorkoutFeatures", "CadenceYogaMedia"],
                 swiftSettings: [.swiftLanguageMode(.v6)]),
         .testTarget(name: "CadencePlatformTests", dependencies: ["CadenceFeatures"],
                     swiftSettings: [.swiftLanguageMode(.v6)]),

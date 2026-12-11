@@ -17,7 +17,7 @@ public struct ExportNativeDatabase: Codable, Equatable, Sendable {
         "PersistedPlanHeader", "PersistedPlanWeek", "PersistedPlanDay",
         "PersistedPlanSession", "PersistedPlanItem", "PersistedPlanSet",
         "PersistedClientRelationship", "ExerciseSuggestionExclusion",
-        "ScheduledWorkout", "PlanningDraft"
+        "ScheduledWorkout", "PlanningDraft", "MindfulnessSession"
     ]
 
     public var schemaVersion: Int
@@ -384,6 +384,23 @@ private struct NativePlanningDraft: Codable, Equatable, Sendable {
     var deletedAt: Date?
 }
 
+private struct NativeMindfulnessSession: Codable, Equatable, Sendable {
+    var id: UUID
+    var kindRaw: String
+    var start: Date
+    var endedAt: Date?
+    var plannedDurationSeconds: Int
+    var practiceSeconds: Double
+    var routineID: String?
+    var routineTitle: String?
+    var completedSteps: Int
+    var totalSteps: Int
+    var sourceRaw: String
+    var notes: String?
+    var isLogged: Bool
+    var updatedAt: Date
+}
+
 private enum NativeArchiveCodec {
     static let encoder = JSONEncoder()
     static let decoder = JSONDecoder()
@@ -643,6 +660,20 @@ public enum NativeDatabaseExport {
                                                createdAt: row.createdAt, updatedAt: row.updatedAt,
                                                deletedAt: row.deletedAt,
                                                originDevice: row.originDevice))
+        }
+        for row in try context.fetch(FetchDescriptor<MindfulnessSession>()) {
+            try append("MindfulnessSession", id: row.id, updatedAt: row.updatedAt,
+                        NativeMindfulnessSession(id: row.id, kindRaw: row.kindRaw,
+                                                 start: row.start, endedAt: row.endedAt,
+                                                 plannedDurationSeconds: row.plannedDurationSeconds,
+                                                 practiceSeconds: row.practiceSeconds,
+                                                 routineID: row.routineID,
+                                                 routineTitle: row.routineTitle,
+                                                 completedSteps: row.completedSteps,
+                                                 totalSteps: row.totalSteps,
+                                                 sourceRaw: row.sourceRaw, notes: row.notes,
+                                                 isLogged: row.isLogged,
+                                                 updatedAt: row.updatedAt))
         }
 
         return ExportNativeDatabase(records: records)
@@ -945,6 +976,19 @@ public enum NativeDatabaseExport {
             row.name = v.name; row.lastBattery = v.lastBattery; row.isDefault = v.isDefault
             row.lastConnectedAt = v.lastConnectedAt; row.updatedAt = v.updatedAt
             if devices[v.id] == nil { context.insert(row); devices[v.id] = row; changed += 1 }
+        }
+        var mindfulness = Dictionary(uniqueKeysWithValues: try context.fetch(FetchDescriptor<MindfulnessSession>()).map { ($0.id, $0) })
+        for record in records where record.entity == "MindfulnessSession" {
+            let v = try NativeArchiveCodec.decode(NativeMindfulnessSession.self, from: record.payload)
+            let row = mindfulness[v.id] ?? MindfulnessSession(id: v.id, kind: .yoga, source: .iphone)
+            row.kindRaw = v.kindRaw; row.start = v.start; row.endedAt = v.endedAt
+            row.plannedDurationSeconds = v.plannedDurationSeconds
+            row.practiceSeconds = v.practiceSeconds
+            row.routineID = v.routineID; row.routineTitle = v.routineTitle
+            row.completedSteps = v.completedSteps; row.totalSteps = v.totalSteps
+            row.sourceRaw = v.sourceRaw; row.notes = v.notes; row.isLogged = v.isLogged
+            row.updatedAt = v.updatedAt
+            if mindfulness[v.id] == nil { context.insert(row); mindfulness[v.id] = row; changed += 1 }
         }
         var assessments = Dictionary(uniqueKeysWithValues: try context.fetch(FetchDescriptor<Assessment>()).map { ($0.id, $0) })
         for record in records where record.entity == "Assessment" {

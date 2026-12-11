@@ -81,6 +81,7 @@ struct WatchRootView: View {
             }
         }
         .task {
+            WatchMindfulnessSync.shared.flush()
             applyScreenshotRoute(in: context)
             watchManager.applyCustomExercisesInBackground(container: context.container)
         }
@@ -226,6 +227,21 @@ struct WatchRootView: View {
             } else {
                 homeWorkoutChoiceRows(selection: $homeSelection)
             }
+            NavigationLink {
+                WatchMindfulnessHomeView()
+            } label: {
+                Label("Mindfulness", systemImage: "figure.yoga")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.purple)
+                    .frame(minHeight: 38, alignment: .leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 5)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(.purple.opacity(0.12)))
+            }
+            .buttonStyle(.plain)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))
+            .accessibilityIdentifier("watch.mindfulness.entry")
         }
         .modifier(WatchCompactHomeList())
         .modifier(WatchHomeStartNavigation(

@@ -31,7 +31,8 @@ struct StoreSchemaCoverageTests {
             PersistedClientRelationship.self,
             ExerciseSuggestionExclusion.self,
             ScheduledWorkout.self,
-            PlanningDraft.self
+            PlanningDraft.self,
+            MindfulnessSession.self
         ]
 
         // `Schema.entity(for:)` is unavailable on the package's macOS 14
@@ -103,6 +104,10 @@ struct StoreSchemaCoverageTests {
                                   "statusRaw", "timeZoneIdentifier", "title", "updatedAt"],
             "PlanningDraft": ["createdAt", "deletedAt", "id", "originDevice", "payloadData",
                                "payloadVersion", "title", "updatedAt"],
+            "MindfulnessSession": ["completedSteps", "endedAt", "id", "isLogged", "kindRaw",
+                                   "notes", "plannedDurationSeconds", "practiceSeconds",
+                                   "routineID", "routineTitle", "sourceRaw", "start",
+                                   "totalSteps", "updatedAt"],
             "Person": ["createdAt", "id", "isMe", "isArchived", "name", "originDevice", "updatedAt"],
             "ReadinessEntry": ["date", "fatigueEnergy", "hasPainOrIllnessConcern", "id",
                                 "muscleSoreness", "sleepQuality", "stressMood", "updatedAt"],

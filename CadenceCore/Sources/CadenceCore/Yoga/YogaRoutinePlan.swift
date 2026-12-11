@@ -30,6 +30,7 @@ public struct YogaRoutinePlan: Sendable, Identifiable {
     public let id: String
     public let title: String
     public let summary: String
+    public let level: String
     public let steps: [Step]
     public let plannedDurationSeconds: Int
 
@@ -37,6 +38,7 @@ public struct YogaRoutinePlan: Sendable, Identifiable {
         self.id = routine.id
         self.title = routine.title(for: locale)
         self.summary = routine.summary(for: locale)
+        self.level = routine.level
         var steps: [Step] = []
         steps.reserveCapacity(routine.steps.count)
         for (index, step) in routine.steps.enumerated() {

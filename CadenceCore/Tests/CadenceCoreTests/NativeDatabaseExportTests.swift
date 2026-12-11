@@ -83,11 +83,18 @@ struct NativeDatabaseExportTests {
         let draft = PlanningDraft(
             id: UUID(uuidString: "00000000-0000-0000-0000-000000000023")!,
             title: "Draft", payloadData: Data([9]), updatedAt: date)
+        let mindfulness = MindfulnessSession(
+            id: UUID(uuidString: "00000000-0000-0000-0000-000000000024")!,
+            kind: .yoga, start: date, endedAt: date.addingTimeInterval(600),
+            plannedDurationSeconds: 600, practiceSeconds: 600,
+            routineID: "sunrise-salute", routineTitle: "Sunrise Salute",
+            completedSteps: 4, totalSteps: 4, source: .watch, isLogged: true,
+            updatedAt: date)
 
         let rows: [any PersistentModel] = [
             person, exercise, session, set, template, templateExercise, cardio, heartRate,
             route, readiness, device, assessment, plan, header, week, day, planSession, item,
-            planSet, relationship, exclusion, scheduled, draft
+            planSet, relationship, exclusion, scheduled, draft, mindfulness
         ]
         rows.forEach { source.insert($0) }
         try source.save()

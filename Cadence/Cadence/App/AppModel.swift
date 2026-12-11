@@ -1539,6 +1539,16 @@ extension AppModel {
             replyHandler?(accepted ? ["ack": true] : ["ack": false])
             return
         }
+        if message["action"] as? String == "mindfulness_completion" {
+            guard applicationIsActive else {
+                enqueuePendingWatchImport(message)
+                replyHandler?(["ack": false])
+                return
+            }
+            let accepted = handleWatchMindfulnessCompletion(message)
+            replyHandler?(accepted ? mindfulnessCompletionAck(for: message) : ["ack": false])
+            return
+        }
         if message["action"] as? String == "cardio_completion" {
             guard applicationIsActive else {
                 enqueuePendingWatchImport(message)
@@ -1707,7 +1717,7 @@ extension AppModel {
             return
         }
         guard let action = userInfo["action"] as? String else { return }
-        guard ["cardio_completion", "log_set", "end_session", "discard_session",
+        guard ["cardio_completion", "mindfulness_completion", "log_set", "end_session", "discard_session",
                "delete_exercise", "delete_set", "delete_history",
                "set_unit", "set_distance_unit"]
                 .contains(action) else { return }
@@ -1740,6 +1750,34 @@ extension AppModel {
             // Keep the watch payload queued; a later delivery can retry it.
             return false
         }
+    }
+
+    @discardableResult
+    private func handleWatchMindfulnessCompletion(_ info: [String: Any]) -> Bool {
+        guard let data = info["payload"] as? Data,
+              let completion = try? WatchMindfulnessCompletion.decode(data),
+              let container = _modelContainer else { return false }
+        let ctx = ModelContext(container)
+        do {
+            _ = try MindfulnessSessionStore.saveIfAbsent(completion.makeSession(), in: ctx)
+            let ack: [String: Any] = ["action": "mindfulness_completion_ack",
+                                      "id": completion.id.uuidString]
+            if let session = wcSession {
+                session.transferUserInfo(ack)
+                if session.isReachable { session.sendMessage(ack, replyHandler: nil, errorHandler: nil) }
+            }
+            NotificationCenter.default.post(name: .workoutHistoryChanged, object: nil)
+            return true
+        } catch {
+            // Keep the Watch payload queued; a later delivery can retry it.
+            return false
+        }
+    }
+
+    private func mindfulnessCompletionAck(for info: [String: Any]) -> [String: Any] {
+        guard let data = info["payload"] as? Data,
+              let completion = try? WatchMindfulnessCompletion.decode(data) else { return ["ack": false] }
+        return ["ack": true, "action": "mindfulness_completion_ack", "id": completion.id.uuidString]
     }
 
     private func completionAck(for info: [String: Any]) -> [String: Any] {
@@ -1813,6 +1851,8 @@ extension AppModel {
         switch action {
         case "cardio_completion":
             return handleWatchCardioCompletion(info)
+        case "mindfulness_completion":
+            return handleWatchMindfulnessCompletion(info)
         case "log_set", "end_session", "discard_session", "delete_exercise",
              "delete_set", "delete_history":
             return handleWatchStrengthMutation(info)

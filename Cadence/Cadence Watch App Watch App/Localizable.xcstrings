@@ -24775,6 +24775,258 @@
           }
         }
       }
+    },
+    "Mindfulness" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Mindfulness" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Achtsamkeit" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Atención plena" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Pleine conscience" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Mindfulness" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Atenção plena" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "正念" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "正念" } }
+      }
+    },
+    "End session?" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "End session?" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Einheit beenden?" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "¿Finalizar sesión?" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Terminer la séance ?" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Sessie beëindigen?" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Encerrar sessão?" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "结束练习？" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "結束練習？" } }
+      }
+    },
+    "Time remaining" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Time remaining" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Verbleibende Zeit" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Tiempo restante" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Temps restant" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Resterende tijd" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Tempo restante" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "剩余时间" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "剩餘時間" } }
+      }
+    },
+    "Session complete" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Session complete" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Einheit abgeschlossen" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Sesión completada" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Séance terminée" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Sessie voltooid" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Sessão concluída" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "练习完成" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "練習完成" } }
+      }
+    },
+    "Poses" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Poses" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Haltungen" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Posturas" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Postures" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Houdingen" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Posturas" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "体式" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "體式" } }
+      }
+    },
+    "Practice" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Practice" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Praxis" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Práctica" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Pratique" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Beoefening" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Prática" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "练习" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "練習" } }
+      }
+    },
+    "Yoga" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Yoga" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Yoga" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Yoga" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Yoga" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Yoga" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Yoga" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "瑜伽" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "瑜伽" } }
+      }
+    },
+    "Start routine" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Start routine" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Ablauf starten" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Iniciar rutina" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Démarrer la routine" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Routine starten" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Iniciar rotina" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "开始练习" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "開始練習" } }
+      }
+    },
+    "No sessions yet" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "No sessions yet" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Noch keine Einheiten" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Aún no hay sesiones" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Aucune séance pour l’instant" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Nog geen sessies" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Nenhuma sessão ainda" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "尚无练习记录" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "尚無練習記錄" } }
+      }
+    },
+    "Safety" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Safety" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Sicherheit" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Seguridad" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Sécurité" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Veiligheid" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Segurança" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "安全" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "安全" } }
+      }
+    },
+    "Provenance" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Provenance" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Herkunft" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Procedencia" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Provenance" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Herkomst" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Procedência" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "来源" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "來源" } }
+      }
+    },
+    "License" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "License" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Lizenz" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Licencia" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Licence" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Licentie" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Licença" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "许可" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "授權" } }
+      }
+    },
+    "Alignment cues" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Alignment cues" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Ausrichtungs-Hinweise" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Indicaciones de alineación" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Repères d’alignement" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Uitlijningsaanwijzingen" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Dicas de alinhamento" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "对齐提示" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "對齊提示" } }
+      }
+    },
+    "Modifications" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Modifications" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Modifikationen" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Modificaciones" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Modifications" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Aanpassingen" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Modificações" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "调整" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "調整" } }
+      }
+    },
+    "Avoid if" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Avoid if" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Vermeiden bei" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Evitar si" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "À éviter si" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Vermijden bij" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Evitar se" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "如有以下情况请避免" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "如有以下情況請避免" } }
+      }
+    },
+    "Session could not be saved" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Session could not be saved" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Einheit konnte nicht gespeichert werden" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "No se pudo guardar la sesión" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Impossible d’enregistrer la séance" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Sessie kon niet worden opgeslagen" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Não foi possível salvar a sessão" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "无法保存练习" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "無法儲存練習" } }
+      }
+    },
+    "No photo available" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "No photo available" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Kein Foto verfügbar" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "No hay foto disponible" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Aucune photo disponible" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Geen foto beschikbaar" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Nenhuma foto disponível" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "暂无照片" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "暫無照片" } }
+      }
+    },
+    "Yoga routines for breath, mobility, and recovery" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Yoga routines for breath, mobility, and recovery" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Yoga-Abläufe für Atem, Mobilität und Erholung" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Rutinas de yoga para respiración, movilidad y recuperación" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Routines de yoga pour la respiration, la mobilité et la récupération" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Yogaroutines voor adem, mobiliteit en herstel" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Rotinas de yoga para respiração, mobilidade e recuperação" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "呼吸、活动度与恢复瑜伽练习" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "呼吸、活動度與恢復瑜伽練習" } }
+      }
+    },
+    "Your practice stays on this screen. Try finishing again." : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Your practice stays on this screen. Try finishing again." } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Deine Praxis bleibt auf diesem Bildschirm. Versuche, sie erneut abzuschließen." } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Tu práctica permanece en esta pantalla. Intenta terminar de nuevo." } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Votre pratique reste sur cet écran. Réessayez de terminer." } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Je beoefening blijft op dit scherm. Probeer opnieuw af te ronden." } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Sua prática permanece nesta tela. Tente concluir novamente." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "你的练习仍保留在此屏幕。请重试完成。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "你的練習仍保留在此畫面。請重試完成。" } }
+      }
+    },
+    "+30s" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "+30s" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "+30s" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "+30s" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "+30s" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "+30s" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "+30s" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "+30s" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "+30s" } }
+      }
+    },
+    "Next pose: %@" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Next pose: %@" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Nächste Haltung: %@" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Siguiente postura: %@" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Posture suivante : %@" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Volgende houding: %@" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Próxima postura: %@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "下一个体式：%@" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "下一個體式：%@" } }
+      }
     }
   },
   "version" : "1.0"

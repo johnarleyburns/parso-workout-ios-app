@@ -23,7 +23,7 @@ The in-app **About** page links to the localized website, App Store listing, sou
 - **Assessments** — strength (e1RM, rep-max, push-up, pull-up, plank, hollow hold) and cardio (VO2max field test, Wingate) battery with longitudinal tracking and retest cadence.
 - **Progress dashboard** — science-backed adaptation dashboard: e1RM trends, a PR timeline, a training-consistency heatmap, weekly volume vs landmarks, load intensity vs goal, effort/frequency, test results — every interpretation cites its source with tappable "The science >" links.
 - **Weekly dashboard** — Home's This Week card tracks strength sets, cardio as moderate-equivalent minutes (with the vigorous-counts-double weighting broken out and cited, so 80 hard minutes reading as 158 is explained rather than mysterious), and yoga practice minutes as three independent rings. Muscle-group weekly sets are graded below 4, building to 8, productive through 12, and explicitly above the 12-set maximum. Strength, Cardio, and Volume details are independently expandable, with a compact local anatomy map shown first.
-- **Exercise library and training engine** — 938 exercises from the pinned open `free-exercise-db-plusplus` package, with source imagery, evidence-audited muscle roles, a 20-muscle ontology, movement classifications, and deterministic planning primitives.
+- **Exercise library, routines, and training engine** — 938 exercises and the evidence-annotated routine library from the pinned open `free-exercise-db-plusplus` package, with source imagery, audited muscle roles, a 20-muscle ontology, movement classifications, and deterministic planning primitives.
 - **Restrict Equipment** — a global equipment checklist (all checked by default) reachable from Settings, Workout Plan, Workout, and Find. Unchecking equipment restricts workout suggestions, regeneration, Add Exercise, swaps, and Find; Reset restores every item. It persists for future workouts and is included in JSON backups.
 - **Localized exercise content** — exercise names, equipment labels, and step-by-step instructions use the pinned DB++ translations, with locale → base language → English fallback.
 - **Workout routines** — Full Body A/B, PHUL (4-day), Arnold Split, StrongLifts 5x5, Push/Pull/Legs, Upper/Lower, Calisthenics, Olympic Lifting, plus user-created templates. Every preset cites the relevant evidence.
@@ -152,7 +152,7 @@ Cladiron is built on the open free-exercise-db-plusplus project. The exercise
 database, annotations, and related tooling remain freely available for use by
 other applications under their own license.
 
-The app pins `free-exercise-db-plusplus` 1.20.0 behind one import boundary. Its FIT/Health interop dependency is resolved transitively; the app's own portability layer keeps JSON as the lossless backup contract.
+The app pins `free-exercise-db-plusplus` 1.21.0 behind one import boundary. Its FIT/Health interop dependency is resolved transitively; the app's own portability layer keeps JSON as the lossless backup contract.
 Cladiron's interface, app-specific coaching composition, persistence, HealthKit
 integration, Watch experience, and other application code are covered by the
 GPLv3-or-later terms and App Store Exception above.

@@ -189,7 +189,7 @@ struct PhoneFieldTestLayoutGuardTests {
         let rendering = try source("Cadence/Cadence/Features/Train/SessionView+RenderingSupport.swift")
         #expect(rendering.contains("active.isPaused"))
         #expect(rendering.contains(".ultraThinMaterial"))
-        #expect(rendering.contains("Text(\"PAUSED\")"))
+        #expect(rendering.contains("CadenceMetricText(text: String(localized: \"PAUSED\"))"))
         #expect(rendering.contains("session.paused.resume"))
         #expect(!rendering.contains("Text(\"Paused\").font(.caption2"))
     }

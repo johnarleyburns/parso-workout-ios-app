@@ -363,7 +363,7 @@ struct WatchFieldTestLayoutGuardTests {
         let cardio = try watch("WatchCardioView.swift")
         #expect(cardio.contains("isQuickCardio"))
         #expect(cardio.contains("quickHeartRate"))
-        #expect(cardio.contains("size: 44"))
+        #expect(cardio.contains("WatchMetricText"))
         #expect(cardio.contains("CardioMath.zoneName"))
         #expect(cardio.contains("lapCounter"))
         #expect(cardio.contains("metrics.manualLapCount"))

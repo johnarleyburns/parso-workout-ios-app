@@ -93,11 +93,16 @@ struct FieldTestBatch6Tests {
         #expect(home.contains("RepSchemePreset.all"))
     }
 
-    @Test func exerciseRowEndsWithExpandAndKeepsOverflowToItsLeft() throws {
+    @Test func exerciseRowEndsWithExpandAndKeepsInfoAndChangeToItsLeft() throws {
         let headerSource = try source("Cadence/Cadence/Features/Train/ExerciseCardView+Header.swift")
-        let ellipsis = try #require(headerSource.range(of: "Image(systemName: \"ellipsis\")"))
+        let info = try #require(headerSource.range(of: "exercise.info."))
+        let change = try #require(headerSource.range(of: "exercise.changeExercise."))
         let expand = try #require(headerSource.range(of: "isExpanded ? \"chevron.up\" : \"chevron.down\""))
-        #expect(ellipsis.lowerBound < expand.lowerBound)
+        #expect(info.lowerBound < expand.lowerBound)
+        #expect(change.lowerBound < expand.lowerBound)
+        #expect(!headerSource.contains("ellipsis"),
+                "the overflow menu is gone; info and change are direct buttons")
+        #expect(!headerSource.contains("confirmationDialog"))
         #expect(!headerSource.contains("Image(systemName: isExpanded ? \"chevron.down\" : \"chevron.right\")"))
         let card = try source("Cadence/Cadence/Features/Train/ExerciseCardView.swift")
         let header = try #require(card.range(of: "private var setColumnHeader"))

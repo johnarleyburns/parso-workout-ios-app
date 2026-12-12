@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/johnarleyburns/free-exercise-db-plusplus.git",
       "state" : {
-        "revision" : "b78149ce41d63afd74bacc299c38a6da09b55da4",
-        "version" : "1.19.0"
+        "revision" : "946519a3b295ffdedf594abc7d93d9989325457c",
+        "version" : "1.21.0"
       }
     },
     {

@@ -131,6 +131,9 @@ public struct CoachSchedulePreferences: Codable, Equatable, Sendable {
     /// Weekly vigorous-intensity cardio goal, shown beside (and kept equivalent
     /// to) the moderate goal.
     public var weeklyVigorousCardioGoalMinutes: Int
+    /// Weekly yoga minutes. Yoga is its own activity family: it never counts
+    /// toward the strength or cardio rings.
+    public var weeklyYogaGoalMinutes: Int
 
     // Store a migration marker so an older explicit set is upgraded once without
     // repeatedly changing a current user's intentional custom selection.
@@ -150,6 +153,7 @@ public struct CoachSchedulePreferences: Codable, Equatable, Sendable {
         case trackedMuscleGroups, trackedMuscleGroupsVersion
         case weeklySetsPerMuscleGoal
         case weeklyModerateCardioGoalMinutes, weeklyVigorousCardioGoalMinutes
+        case weeklyYogaGoalMinutes
     }
 
     public static let `default` = CoachSchedulePreferences(
@@ -160,7 +164,8 @@ public struct CoachSchedulePreferences: Codable, Equatable, Sendable {
         trackedMuscleGroups: MuscleGroup.defaultTracked,
         weeklySetsPerMuscleGoal: 12,
         weeklyModerateCardioGoalMinutes: 300,
-        weeklyVigorousCardioGoalMinutes: 150)
+        weeklyVigorousCardioGoalMinutes: 150,
+        weeklyYogaGoalMinutes: 150)
 
     public init(restPreference: RestPreference = .defaultRolling,
                 allowsTwoADays: Bool = false,
@@ -170,7 +175,8 @@ public struct CoachSchedulePreferences: Codable, Equatable, Sendable {
                 trackedMuscleGroups: Set<MuscleGroup> = MuscleGroup.defaultTracked,
                 weeklySetsPerMuscleGoal: Int = 12,
                 weeklyModerateCardioGoalMinutes: Int = 300,
-                weeklyVigorousCardioGoalMinutes: Int = 150) {
+                weeklyVigorousCardioGoalMinutes: Int = 150,
+                weeklyYogaGoalMinutes: Int = 150) {
         self.restPreference = restPreference
         self.allowsTwoADays = true
         self.sameDayCardioTiming = sameDayCardioTiming
@@ -183,6 +189,8 @@ public struct CoachSchedulePreferences: Codable, Equatable, Sendable {
             weeklyModerateCardioGoalMinutes, range: 30...900)
         self.weeklyVigorousCardioGoalMinutes = Self.clampCardioGoal(
             weeklyVigorousCardioGoalMinutes, range: 15...450)
+        self.weeklyYogaGoalMinutes = Self.clampCardioGoal(
+            weeklyYogaGoalMinutes, range: 30...600)
     }
 
     public init(from decoder: Decoder) throws {
@@ -199,6 +207,9 @@ public struct CoachSchedulePreferences: Codable, Equatable, Sendable {
         weeklyVigorousCardioGoalMinutes = Self.clampCardioGoal(
             try c.decodeIfPresent(Int.self, forKey: .weeklyVigorousCardioGoalMinutes) ?? 150,
             range: 15...450)
+        weeklyYogaGoalMinutes = Self.clampCardioGoal(
+            try c.decodeIfPresent(Int.self, forKey: .weeklyYogaGoalMinutes) ?? 150,
+            range: 30...600)
         // Pre-DB++ stores keyed coverage opt-outs by the retired 8-case `BodyPart`.
         // `BodyPart` is gone, so decode those as raw strings and fold them into the
         // tracked set below — an old store must not silently start coaching a group
@@ -250,6 +261,7 @@ public struct CoachSchedulePreferences: Codable, Equatable, Sendable {
         try c.encode(weeklySetsPerMuscleGoal, forKey: .weeklySetsPerMuscleGoal)
         try c.encode(weeklyModerateCardioGoalMinutes, forKey: .weeklyModerateCardioGoalMinutes)
         try c.encode(weeklyVigorousCardioGoalMinutes, forKey: .weeklyVigorousCardioGoalMinutes)
+        try c.encode(weeklyYogaGoalMinutes, forKey: .weeklyYogaGoalMinutes)
     }
 
     /// The number of muscle groups that carry a weekly target. Every tracked
@@ -267,6 +279,11 @@ public struct CoachSchedulePreferences: Codable, Equatable, Sendable {
     /// The weekly cardio ring target in moderate-equivalent minutes.
     public var weeklyCardioTargetMinutes: Double {
         Double(weeklyModerateCardioGoalMinutes)
+    }
+
+    /// The weekly yoga ring target in practice minutes.
+    public var weeklyYogaTargetMinutes: Double {
+        Double(weeklyYogaGoalMinutes)
     }
 
     /// A muscle counts as "at target" once it reaches the user's set goal.

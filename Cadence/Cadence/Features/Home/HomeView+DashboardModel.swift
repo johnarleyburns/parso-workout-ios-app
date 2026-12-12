@@ -32,6 +32,7 @@ extension HomeView {
             userAge: settings.userAge,
             liveVolumeDelta: liveVolumeDelta,
             weeklyCardio: weeklyIntent?.weeklyCardioSummary ?? cachedWeeklyCardio,
+            weeklyYogaMinutes: weeklyIntent?.yogaMinutes,
             activityDose: cachedWeeklyActivityDose,
             restoredWeeklySetsByMuscle: weeklyIntent?.setsByMuscle)
     }

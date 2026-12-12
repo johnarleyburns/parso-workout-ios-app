@@ -13,6 +13,7 @@ public enum HomeDashboardPresenter {
                             goal: TrainingGoal, experience: ExperienceLevel,
                             userAge: Int?, liveVolumeDelta: [MuscleGroup: Double] = [:],
                             weeklyCardio: WeeklyCardioSummary? = nil,
+                            weeklyYogaMinutes: Double? = nil,
                             activityDose: WeeklyActivitySummary? = nil,
                             restoredWeeklySetsByMuscle: [String: Double]? = nil) -> HomeDashboardState {
         let balance = snapshot.decision.weeklyBalance
@@ -46,6 +47,17 @@ public enum HomeDashboardPresenter {
                 #endif
             }(),
             normalized: min(1, max(0, cardioCredit / cardioTarget)))
+        let yogaMinutes = max(0, weeklyYogaMinutes ?? 0)
+        let yogaTarget = schedule.weeklyYogaTargetMinutes
+        let yoga = HomeDashboardState.Progress(completed: yogaMinutes, target: yogaTarget,
+            displayText: {
+                #if os(Linux)
+                "\(Int(yogaMinutes.rounded()))/\(Int(yogaTarget)) min"
+                #else
+                String(localized: "\(Int(yogaMinutes.rounded()))/\(Int(yogaTarget)) min", bundle: FeatureLocalization.bundle)
+                #endif
+            }(),
+            normalized: yogaTarget > 0 ? min(1, max(0, yogaMinutes / yogaTarget)) : 0)
         // Home's visible volume must use the same explicit Monday-to-now
         // boundary as the Strength and Cardio rows. DB++'s observation is still
         // used by coaching/adherence, but merging it here allowed a stale or
@@ -103,7 +115,8 @@ public enum HomeDashboardPresenter {
                      strength: strength, cardio: cardio, volumeCoverage: volumeCoverage,
                      volume: volume,
                      cardioDetail: cardioDetail, activityDose: activityDose,
-                     suggestions: suggestions(snapshot: snapshot, schedule: schedule))
+                     suggestions: suggestions(snapshot: snapshot, schedule: schedule),
+                     yoga: yoga)
     }
 
     /// Compatibility helper for callers that still provide an engine observation.

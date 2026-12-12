@@ -108,6 +108,23 @@ struct WeeklyGoalsView: View {
             }
 
             Section {
+                Stepper(value: yogaBinding, in: 30...600, step: 10) {
+                    HStack {
+                        Text("Yoga minutes")
+                        Spacer()
+                        Text("\(settingsObject.coachSchedulePreferences.weeklyYogaGoalMinutes)")
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .accessibilityIdentifier("goals.yogaMinutes")
+            } header: {
+                Text("Yoga")
+            } footer: {
+                Text("Yoga minutes are tracked separately from strength and cardio.")
+            }
+
+            Section {
                 Button("Reset to defaults", role: .destructive) {
                     settingsObject.coachSchedulePreferences = defaults
                 }
@@ -140,6 +157,16 @@ struct WeeklyGoalsView: View {
             prefs.trackedMuscleGroups.insert(group)
         }
         settingsObject.coachSchedulePreferences = prefs
+    }
+
+    private var yogaBinding: Binding<Int> {
+        Binding(
+            get: { settingsObject.coachSchedulePreferences.weeklyYogaGoalMinutes },
+            set: { newValue in
+                var prefs = settingsObject.coachSchedulePreferences
+                prefs.weeklyYogaGoalMinutes = newValue
+                settingsObject.coachSchedulePreferences = prefs
+            })
     }
 
     private var setGoalBinding: Binding<Int> {

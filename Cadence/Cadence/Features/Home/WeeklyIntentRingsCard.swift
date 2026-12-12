@@ -3,13 +3,13 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
-/// A compact, determinate weekly activity display. Strength is the outer ring;
-/// cardio is the inner ring, matching the Watch's This Week presentation.
+/// A compact, determinate weekly activity display. Strength is the outer ring,
+/// cardio the middle ring, and yoga the inner ring.
 struct WeeklyIntentRingsCard: View {
     let display: WeeklyIntentDisplay
     @Binding var tabSelection: RootTabView.Tab
-    /// Compact: just the two rings, sized for the This Week band. The labelled
-    /// rows live beside it instead of under it.
+    /// Compact: just the rings, sized for the This Week band. The labelled rows
+    /// live beside it instead of under it.
     var compact: Bool = false
     @ScaledMetric(relativeTo: .title) private var ringDiameter: CGFloat = 148
 
@@ -20,8 +20,9 @@ struct WeeklyIntentRingsCard: View {
     var body: some View {
         if compact {
             ZStack {
-                ring(display.strengthRing, cardio: false, diameter: diameter, lineWidth: max(6, diameter * 0.12))
-                ring(display.cardioRing, cardio: true, diameter: diameter * 0.62, lineWidth: max(6, diameter * 0.12))
+                ring(display.strengthRing, style: .strength, diameter: diameter, lineWidth: max(6, diameter * 0.12))
+                ring(display.cardioRing, style: .cardio, diameter: diameter * 0.66, lineWidth: max(6, diameter * 0.12))
+                ring(display.yogaRing, style: .yoga, diameter: diameter * 0.42, lineWidth: max(6, diameter * 0.12))
             }
             .frame(width: diameter, height: diameter)
             .accessibilityHidden(true)
@@ -32,29 +33,34 @@ struct WeeklyIntentRingsCard: View {
 
     private var fullBody: some View {
         // The card owns the Today page's free vertical space: the gauge is
-        // centred in the area above the legends, and the Strength/Cardio
+        // centred in the area above the legends, and the Strength/Cardio/Yoga
         // labels stay pinned to the card's bottom edge.
         VStack(spacing: 0) {
             Spacer(minLength: 0)
             ZStack {
-                ring(display.strengthRing, cardio: false, diameter: ringDiameter, lineWidth: max(8, ringDiameter * 0.11))
-                ring(display.cardioRing, cardio: true, diameter: ringDiameter * 0.62, lineWidth: max(8, ringDiameter * 0.11))
+                ring(display.strengthRing, style: .strength, diameter: ringDiameter, lineWidth: max(8, ringDiameter * 0.11))
+                ring(display.cardioRing, style: .cardio, diameter: ringDiameter * 0.66, lineWidth: max(8, ringDiameter * 0.11))
+                ring(display.yogaRing, style: .yoga, diameter: ringDiameter * 0.42, lineWidth: max(8, ringDiameter * 0.11))
             }
             .frame(width: ringDiameter, height: ringDiameter)
             .accessibilityHidden(true)
             Spacer(minLength: 0)
-            HStack(spacing: 16) {
+            HStack(spacing: 8) {
                 legend(display.strengthRing, title: String(localized: "Strength"),
-                       identifierPrefix: "strengthRing", cardio: false) { tabSelection = .strength }
+                       identifierPrefix: "strengthRing", style: .strength) { tabSelection = .strength }
                 legend(display.cardioRing, title: String(localized: "Cardio"),
-                       identifierPrefix: "cardioRing", cardio: true) { tabSelection = .cardio }
+                       identifierPrefix: "cardioRing", style: .cardio) { tabSelection = .cardio }
+                legend(display.yogaRing, title: String(localized: "Yoga"),
+                       identifierPrefix: "yogaRing", style: .yoga, onTap: nil)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func ring(_ ring: WeeklyIntentRingDisplay, cardio: Bool, diameter: CGFloat, lineWidth: CGFloat) -> some View {
-        let color = activityColor(ring.tintRole, cardio: cardio)
+    private enum RingStyle { case strength, cardio, yoga }
+
+    private func ring(_ ring: WeeklyIntentRingDisplay, style: RingStyle, diameter: CGFloat, lineWidth: CGFloat) -> some View {
+        let color = activityColor(ring.tintRole, style: style)
         return ZStack {
             Circle().stroke(color.opacity(0.25), lineWidth: lineWidth)
             Circle().trim(from: 0, to: ring.normalizedProgress)
@@ -64,29 +70,47 @@ struct WeeklyIntentRingsCard: View {
         .frame(width: diameter, height: diameter)
     }
 
-    private func activityColor(_ role: WeeklySetTintRole, cardio: Bool) -> Color {
-        WeeklyActivityTint.color(role, cardio: cardio)
+    private func activityColor(_ role: WeeklySetTintRole, style: RingStyle) -> Color {
+        switch style {
+        case .strength: WeeklyActivityTint.color(role, cardio: false)
+        case .cardio: WeeklyActivityTint.color(role, cardio: true)
+        case .yoga: WeeklyActivityTint.yoga(role)
+        }
     }
 
-    private func legend(_ ring: WeeklyIntentRingDisplay, title: String, identifierPrefix: String, cardio: Bool,
-                        onTap: @escaping () -> Void) -> some View {
-        Button(action: onTap) {
-            VStack(spacing: 4) {
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(activityColor(ring.tintRole, cardio: cardio))
-                Text(ring.valueText)
-                    .font(.headline.monospacedDigit())
-                    .foregroundStyle(activityColor(ring.tintRole, cardio: cardio))
-                    .multilineTextAlignment(.center)
+    @ViewBuilder
+    private func legend(_ ring: WeeklyIntentRingDisplay, title: String, identifierPrefix: String,
+                        style: RingStyle, onTap: (() -> Void)? = nil) -> some View {
+        if let onTap {
+            Button(action: onTap) {
+                legendLabel(ring, title: title, style: style)
             }
-            .frame(maxWidth: .infinity)
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(ring.accessibilityLabel)
+            .accessibilityValue(ring.accessibilityValue)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier("home.weeklyIntent.\(identifierPrefix)")
+        } else {
+            legendLabel(ring, title: title, style: style)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(ring.accessibilityLabel)
+                .accessibilityValue(ring.accessibilityValue)
+                .accessibilityIdentifier("home.weeklyIntent.\(identifierPrefix)")
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(ring.accessibilityLabel)
-        .accessibilityValue(ring.accessibilityValue)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityIdentifier("home.weeklyIntent.\(identifierPrefix)")
+    }
+
+    private func legendLabel(_ ring: WeeklyIntentRingDisplay, title: String,
+                             style: RingStyle) -> some View {
+        VStack(spacing: 4) {
+            Text(title)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(activityColor(ring.tintRole, style: style))
+            Text(ring.valueText)
+                .font(.subheadline.weight(.bold).monospacedDigit())
+                .foregroundStyle(activityColor(ring.tintRole, style: style))
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
     }
 }

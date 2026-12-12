@@ -35,6 +35,7 @@ struct CoachSchedulePreferencesCodableTests {
         #expect(prefs.weeklySetsPerMuscleGoal == 12)
         #expect(prefs.weeklyModerateCardioGoalMinutes == 300)
         #expect(prefs.weeklyVigorousCardioGoalMinutes == 150)
+        #expect(prefs.weeklyYogaGoalMinutes == 150, "Missing yoga goal should default to 150")
     }
 
     // MARK: - Legacy blob: missing only coverage opt-outs (had dailyStepTarget before the new field)

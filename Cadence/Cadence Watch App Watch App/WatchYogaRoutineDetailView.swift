@@ -3,15 +3,12 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// Pre-routine receipt: length, level, and evidence level before the user
-/// commits to a long hold sequence.
+/// Pre-routine receipt: length and level before the user commits to a long
+/// hold sequence.
 struct WatchYogaRoutineDetailView: View {
     let plan: YogaRoutinePlan
-    let catalog: YogaCatalog
 
     @State private var startRoutine = false
-
-    private var routine: YogaRoutine? { catalog.routine(plan.id) }
 
     var body: some View {
         ScrollView {
@@ -40,13 +37,7 @@ struct WatchYogaRoutineDetailView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("watch.mindfulness.start")
-                if let routine, !routine.evidenceNote.isEmpty {
-                    Text(routine.evidenceNote)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .padding(.top, 4)
-                }
+                .accessibilityIdentifier("watch.yoga.start")
             }
             .padding(.horizontal, 4)
         }

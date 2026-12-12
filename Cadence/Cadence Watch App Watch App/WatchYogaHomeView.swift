@@ -5,7 +5,7 @@ import CadenceWorkoutFeatures
 
 /// Watch-first list of the pinned fydb++ routines. The catalog is read-only and
 /// identical to the phone; the Watch renders text only.
-struct WatchMindfulnessHomeView: View {
+struct WatchYogaHomeView: View {
     @Environment(\.locale) private var locale
     @State private var catalog: YogaCatalog?
     @State private var isLoading = true
@@ -22,7 +22,7 @@ struct WatchMindfulnessHomeView: View {
             } else if let catalog {
                 ForEach(YogaRoutinePlanBuilder.plans(catalog: catalog, locale: locale.identifier)) { plan in
                     NavigationLink {
-                        WatchYogaRoutineDetailView(plan: plan, catalog: catalog)
+                        WatchYogaRoutineDetailView(plan: plan)
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(plan.title)
@@ -33,15 +33,15 @@ struct WatchMindfulnessHomeView: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
-                    .accessibilityIdentifier("watch.mindfulness.routine.\(plan.id)")
+                    .accessibilityIdentifier("watch.yoga.routine.\(plan.id)")
                 }
             } else {
                 Button("Try Again") { Task { await load() } }
             }
         }
-        .navigationTitle("Mindfulness")
+        .navigationTitle("Yoga")
         .task { await load() }
-        .accessibilityIdentifier("watch.mindfulness.home")
+        .accessibilityIdentifier("watch.yoga.home")
     }
 
     private func load() async {

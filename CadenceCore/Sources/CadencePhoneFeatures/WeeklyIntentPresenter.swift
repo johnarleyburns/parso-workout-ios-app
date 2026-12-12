@@ -28,10 +28,13 @@ public struct WeeklyIntentRingDisplay: Equatable, Sendable {
 public struct WeeklyIntentDisplay: Equatable, Sendable {
     public let strengthRing: WeeklyIntentRingDisplay
     public let cardioRing: WeeklyIntentRingDisplay
+    public let yogaRing: WeeklyIntentRingDisplay
 
-    public init(strengthRing: WeeklyIntentRingDisplay, cardioRing: WeeklyIntentRingDisplay) {
+    public init(strengthRing: WeeklyIntentRingDisplay, cardioRing: WeeklyIntentRingDisplay,
+                yogaRing: WeeklyIntentRingDisplay) {
         self.strengthRing = strengthRing
         self.cardioRing = cardioRing
+        self.yogaRing = yogaRing
     }
 }
 
@@ -39,6 +42,8 @@ public struct WeeklyIntentDisplay: Equatable, Sendable {
 public enum WeeklyIntentPresenter {
     public static func make(strength: HomeDashboardState.Progress,
                             cardio: HomeDashboardState.Progress,
+                            yoga: HomeDashboardState.Progress = .init(
+                                completed: 0, target: 150, displayText: "0/150 min", normalized: 0),
                             coverage: HomeDashboardState.MuscleCoverage? = nil,
                             setsPerMuscleGoal: Int = 12) -> WeeklyIntentDisplay {
         let strengthRing: WeeklyIntentRingDisplay
@@ -88,7 +93,17 @@ public enum WeeklyIntentPresenter {
                                  String(localized: "Weekly cardio minutes", bundle: FeatureLocalization.bundle)
                                  #endif
                              }(),
-                             tint: WeeklyActivityColor.cardio(cardio.completed)))
+                             tint: WeeklyActivityColor.cardio(cardio.completed)),
+            yogaRing: ring(completed: yoga.completed, target: yoga.target,
+                           valueText: yoga.displayText,
+                           label: {
+                               #if os(Linux)
+                               "Weekly yoga minutes"
+                               #else
+                               String(localized: "Weekly yoga minutes", bundle: FeatureLocalization.bundle)
+                               #endif
+                           }(),
+                           tint: WeeklyActivityColor.yoga(yoga.completed)))
     }
 
     private static func ring(completed: Double, target: Double, valueText: String,

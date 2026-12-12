@@ -6,11 +6,15 @@ import CadenceCore
 /// skip, previous, and finish semantics stay identical.
 struct YogaRoutinePlayerView: View {
     let plan: YogaRoutinePlan
+    let catalog: YogaCatalog
+    let onFinish: (() -> Void)?
 
     @Environment(\.locale) private var locale
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+
+    @AppStorage("yoga.spokenCues") private var spokenCuesEnabled = true
 
     @State private var runner: YogaRoutineRunner
     @State private var startDate = Date()
@@ -18,11 +22,16 @@ struct YogaRoutinePlayerView: View {
     @State private var activeSeconds = 0
     @State private var showingSummary = false
     @State private var confirmEnd = false
+    @State private var endDialogWasPaused = false
     @State private var didSave = false
     @State private var saveFailed = false
+    @State private var showInfo = false
+    @State private var voice = YogaVoiceCoach()
 
-    init(plan: YogaRoutinePlan) {
+    init(plan: YogaRoutinePlan, catalog: YogaCatalog, onFinish: (() -> Void)? = nil) {
         self.plan = plan
+        self.catalog = catalog
+        self.onFinish = onFinish
         _runner = State(initialValue: YogaRoutineRunner(plan: plan))
     }
 
@@ -33,30 +42,57 @@ struct YogaRoutinePlayerView: View {
                     plan: plan,
                     practiceSeconds: activeSeconds,
                     completedSteps: runner.completedSteps,
-                    onDone: { dismiss() })
+                    onDone: finishAndReturnHome)
             } else {
                 playerContent
             }
         }
-        .navigationBarBackButtonHidden(!showingSummary)
+        .navigationBarBackButtonHidden(true)
+        .toolbar(.hidden, for: .tabBar)
         .toolbar {
             if !showingSummary {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(spokenCuesEnabled ? LocalizedStringKey("Audible") : LocalizedStringKey("Silenced")) {
+                        spokenCuesEnabled.toggle()
+                        if spokenCuesEnabled {
+                            speakCurrentPose()
+                        } else {
+                            voice.stop()
+                        }
+                    }
+                    .font(.caption.weight(.semibold))
+                    .accessibilityIdentifier("yoga.spokenCues")
+                }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("End") { confirmEnd = true }
-                        .accessibilityIdentifier("mindfulness.end")
+                    Button {
+                        showInfo = true
+                    } label: {
+                        Image(systemName: "info.circle")
+                    }
+                    .accessibilityLabel(Text("Info"))
+                    .accessibilityIdentifier("yoga.poseInfo")
                 }
             }
         }
         .confirmationDialog("End session?", isPresented: $confirmEnd, titleVisibility: .visible) {
             Button("End session", role: .destructive) { finishSession() }
-            Button("Resume", role: .cancel) { resumeAfterMenu() }
+            Button("Resume", role: .cancel) { resumeAfterEndPrompt() }
         }
         .alert("Session could not be saved", isPresented: $saveFailed) {
             Button("OK", role: .cancel) {}
         } message: {
             Text("Your practice stays on this screen. Try finishing again.")
         }
+        .sheet(isPresented: $showInfo) {
+            if let step = runner.currentStep {
+                YogaPoseInfoView(step: step, plan: plan, catalog: catalog, locale: locale)
+            }
+        }
         .task { await runClock() }
+        .onAppear { speakCurrentPose() }
+        .onChange(of: runner.stepIndex) { _, _ in
+            speakCurrentPose()
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 lastTick = Date()
@@ -66,9 +102,10 @@ struct YogaRoutinePlayerView: View {
             }
         }
         .onDisappear {
+            voice.stop()
             if !didSave && !showingSummary {
-                // Leaving via the navigation stack must still end the
-                // HealthKit/audio state and keep the partial practice.
+                // Leaving via the navigation stack must still keep the partial
+                // practice and release the audio session.
                 finishSession()
             }
         }
@@ -76,35 +113,36 @@ struct YogaRoutinePlayerView: View {
 
     private var playerContent: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 18) {
                 timerCard
-                if let step = runner.currentStep {
-                    YogaPhotoView(media: step.pose.media, height: 220)
-                    poseText(step)
-                    if let next = runner.nextStep {
-                        nextPose(next)
-                    }
+                if let next = runner.nextStep {
+                    nextPose(next)
                 }
             }
-            .padding()
+            .padding(.horizontal)
+            .padding(.top, 12)
+            .padding(.bottom, 12)
         }
-        .safeAreaInset(edge: .bottom) {
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             controls
+                .padding(.horizontal, 22)
+                .padding(.bottom, 8)
         }
     }
 
     private var timerCard: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 12) {
             Text(verbatim: timeText(runner.remainingSeconds))
-                .font(.system(size: 54, weight: .bold, design: .rounded).monospacedDigit())
+                .font(.system(size: 72, weight: .bold, design: .rounded).monospacedDigit())
                 .contentTransition(.numericText())
                 .accessibilityLabel(Text("Time remaining"))
                 .accessibilityValue(Text(verbatim: timeText(runner.remainingSeconds)))
             ProgressView(value: runner.progress)
-                .tint(.accentColor)
+                .tint(.purple)
             if let step = runner.currentStep {
                 Text(step.pose.text(for: locale.identifier).name)
-                    .font(.title3.bold())
+                    .font(.title2.bold())
+                    .multilineTextAlignment(.center)
                 if !step.pose.sanskritName.isEmpty {
                     Text(step.pose.sanskritName)
                         .font(.subheadline)
@@ -118,63 +156,16 @@ struct YogaRoutinePlayerView: View {
                     if step.side != "none", !step.side.isEmpty {
                         Text(step.side.capitalized)
                     }
-                    if !step.cue.isEmpty {
-                        Text(step.cue)
-                    }
                 }
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
             }
         }
         .frame(maxWidth: .infinity)
-        .padding()
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-    }
-
-    private func poseText(_ step: YogaRoutinePlan.Step) -> some View {
-        let text = step.pose.text(for: locale.identifier)
-        return VStack(alignment: .leading, spacing: 10) {
-            if !text.instructions.isEmpty {
-                Text(text.instructions)
-                    .font(.body)
-            }
-            if !text.breathCue.isEmpty {
-                Label(text.breathCue, systemImage: "wind")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-            }
-            if !text.cues.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Alignment cues").font(.caption.weight(.bold))
-                    ForEach(text.cues, id: \.self) { cue in
-                        Text(verbatim: "• \(cue)")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-            if !text.modifications.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Modifications").font(.caption.weight(.bold))
-                    ForEach(text.modifications, id: \.self) { modification in
-                        Text(verbatim: "• \(modification)")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-            if !text.avoidIf.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Avoid if").font(.caption.weight(.bold))
-                    ForEach(text.avoidIf, id: \.self) { caution in
-                        Text(verbatim: "• \(caution)")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 18)
+        .padding(.horizontal, 12)
+        .background(.background.secondary,
+                    in: RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
     private func nextPose(_ next: YogaRoutinePlan.Step) -> some View {
@@ -208,10 +199,11 @@ struct YogaRoutinePlayerView: View {
                 lastTick = Date()
             } label: {
                 Image(systemName: runner.isPaused ? "play.fill" : "pause.fill")
-                    .font(.title3)
-                    .frame(width: 54, height: 44)
+                    .font(.title2)
+                    .frame(width: 52, height: 48)
+                    .contentShape(Rectangle())
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.plain)
             .accessibilityLabel(Text(runner.isPaused ? LocalizedStringKey("Resume") : LocalizedStringKey("Pause")))
 
             controlButton("Next", systemImage: "forward.fill") {
@@ -223,25 +215,27 @@ struct YogaRoutinePlayerView: View {
                 if runner.isFinished { finishSession() }
             }
 
-            Menu {
-                Button("Add 30 seconds") {
-                    runner.addTime(30)
+            Button {
+                endDialogWasPaused = runner.isPaused
+                if !runner.isPaused {
+                    runner.pause()
                 }
-                Button("Skip pose") {
-                    runner.advance()
-                    lastTick = Date()
-                    if runner.isFinished { finishSession() }
-                }
+                lastTick = Date()
+                confirmEnd = true
             } label: {
-                Image(systemName: "ellipsis")
-                    .font(.title3)
-                    .frame(width: 44, height: 44)
+                Text("End")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.red)
+                    .frame(minWidth: 42, minHeight: 44)
+                    .contentShape(Rectangle())
             }
-            .accessibilityLabel(Text("More"))
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("yoga.end")
         }
-        .padding(.horizontal)
+        .padding(.horizontal, 16)
         .padding(.vertical, 8)
-        .background(.bar)
+        .cadenceGlass(in: Capsule(), tint: .black.opacity(0.08))
+        .shadow(color: .black.opacity(0.14), radius: 16, y: 8)
     }
 
     private func controlButton(_ title: LocalizedStringKey,
@@ -251,7 +245,9 @@ struct YogaRoutinePlayerView: View {
             Image(systemName: systemImage)
                 .font(.title3)
                 .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
         .accessibilityLabel(Text(title))
     }
 
@@ -259,7 +255,7 @@ struct YogaRoutinePlayerView: View {
         while !Task.isCancelled {
             try? await Task.sleep(nanoseconds: 1_000_000_000)
             guard !Task.isCancelled else { return }
-            if !runner.isFinished {
+            if !runner.isFinished && !showingSummary {
                 reconcile()
             }
         }
@@ -283,6 +279,7 @@ struct YogaRoutinePlayerView: View {
     }
 
     private func finishSession() {
+        runner.pause()
         guard !didSave else {
             showingSummary = true
             return
@@ -304,6 +301,7 @@ struct YogaRoutinePlayerView: View {
             try MindfulnessSessionStore.save(session, in: context)
             didSave = true
             activeSeconds = elapsed
+            voice.stop()
             showingSummary = true
             NotificationCenter.default.post(name: .workoutHistoryChanged, object: nil)
         } catch {
@@ -311,11 +309,25 @@ struct YogaRoutinePlayerView: View {
         }
     }
 
-    private func resumeAfterMenu() {
-        if runner.isPaused {
-            runner.togglePause()
+    private func finishAndReturnHome() {
+        voice.stop()
+        if let onFinish {
+            onFinish()
+        } else {
+            dismiss()
+        }
+    }
+
+    private func resumeAfterEndPrompt() {
+        if !endDialogWasPaused {
+            runner.resume()
         }
         lastTick = Date()
+    }
+
+    private func speakCurrentPose() {
+        guard spokenCuesEnabled, !showingSummary, let step = runner.currentStep else { return }
+        voice.speak(step.pose.text(for: locale.identifier).name)
     }
 
     private func timeText(_ seconds: Int) -> String {

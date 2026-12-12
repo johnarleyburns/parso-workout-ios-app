@@ -89,6 +89,8 @@ struct ExercisePickerView: View {
     @State var equipmentRestrictionsPresented = false
     @State var equipmentRestrictionToast = false
     @State var showingAllExercises = false
+    @State var photoExpansion = RowExpansion<UUID>()
+    @State var allSheetPhotoExpansion = RowExpansion<UUID>()
     @FocusState var isSearchFocused: Bool
     let planningDrafts = PlanningDraftCoordinator.makeStore()
     let mode: ExerciseBrowserMode

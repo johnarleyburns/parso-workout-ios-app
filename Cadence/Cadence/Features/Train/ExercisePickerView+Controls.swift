@@ -213,14 +213,23 @@ extension ExercisePickerView {
     // MARK: Rows
 
     @ViewBuilder
-    func exerciseRow(_ ex: ExerciseCatalogEntry) -> some View {
-        if isFind {
-            HStack(spacing: 4) {
+    func exerciseRow(_ ex: ExerciseCatalogEntry,
+                     expansion: RowExpansion<UUID>,
+                     onToggle: @escaping (UUID) -> Void) -> some View {
+        ExercisePhotoExpansionRow(
+            imageName: ex.imageName,
+            isExpanded: expansion.isExpanded(ex.id),
+            accessibilityIdentifier: "picker.photo.toggle.\(ex.id.uuidString)",
+            onToggle: { onToggle(ex.id) }
+        ) {
+            if isFind {
+                HStack(spacing: 4) {
+                    exerciseLink(ex)
+                    addToDraftButton(ex)
+                }
+            } else {
                 exerciseLink(ex)
-                addToDraftButton(ex)
             }
-        } else {
-            exerciseLink(ex)
         }
     }
 

@@ -23,7 +23,7 @@ struct ExercisePhotoExpansionRow<Content: View>: View {
 
     private var hasPhoto: Bool {
         guard let imageName else { return false }
-        return !ExerciseLibrary.imageURLs(forImageName: imageName).isEmpty
+        return ExerciseImageCatalog.hasImages(forImageName: imageName)
     }
 
     var body: some View {

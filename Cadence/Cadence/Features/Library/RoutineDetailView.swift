@@ -159,7 +159,7 @@ struct RoutineDetailView: View {
     private var photoItemIDs: [Int] {
         plan.items.compactMap { item in
             guard let name = imageName(for: item),
-                  !ExerciseLibrary.imageURLs(forImageName: name).isEmpty else { return nil }
+                  ExerciseImageCatalog.hasImages(forImageName: name) else { return nil }
             return item.id
         }
     }

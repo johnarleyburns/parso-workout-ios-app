@@ -292,7 +292,7 @@ extension ExercisePickerView {
 
     func hasPhoto(_ entry: ExerciseCatalogEntry) -> Bool {
         guard let imageName = entry.imageName else { return false }
-        return !ExerciseLibrary.imageURLs(forImageName: imageName).isEmpty
+        return ExerciseImageCatalog.hasImages(forImageName: imageName)
     }
 
     func togglePhoto(_ id: UUID) {

@@ -27,17 +27,66 @@ struct WorkoutRoutineCatalogTests {
 
     @Test func groupsExposeTheirRoutinesInCatalogOrder() throws {
         let fiveByFive = try #require(WorkoutRoutineCatalog.all.first {
-            $0.info.groupName == RoutineInfoCatalog.fiveByFive.groupName
+            $0.info.id == "five-by-five"
         })
         #expect(fiveByFive.plans.map(\.id) == ["preset-5x5-1a", "preset-5x5-1b",
                                                "preset-5x5-2a", "preset-5x5-2b"])
     }
 
+    /// free-exercise-db++ is the single source of truth for the routine data.
+    @Test func dbppRoutineLibraryDrivesTheCatalog() throws {
+        let library = try #require(StrengthRoutineLibrary.library)
+        #expect(WorkoutRoutineCatalog.all.count == library.routines.count)
+        #expect(StrengthPresets.all.count == library.plans.count)
+        #expect(Set(WorkoutRoutineCatalog.all.flatMap { $0.plans.map(\.id) })
+                == Set(library.plans.map(\.planId)))
+        for group in WorkoutRoutineCatalog.all {
+            #expect(!group.info.summary.isEmpty)
+            #expect(group.info.evidenceBasis != nil)
+        }
+        for routine in library.routines {
+            for citation in routine.evidence.citations {
+                #expect(CitationRegistry.citation(forId: citation.citationId) != nil,
+                        "\(citation.citationId) must resolve for CoachSourcesLink")
+            }
+        }
+    }
+
+    @Test func flexiblePlansKeepTheirChooseAtStartFlag() throws {
+        let push = try #require(PlanCatalog.plan(forKey: "preset-push"))
+        let fiveByFive = try #require(PlanCatalog.plan(forKey: "preset-5x5-1a"))
+        let snatch = try #require(PlanCatalog.plan(forKey: "preset-oly-snatch"))
+        #expect(push.flexibleScheme)
+        #expect(!fiveByFive.flexibleScheme)
+        #expect(!snatch.flexibleScheme)
+    }
+
+    @Test func percentageLoadsSurviveTheAdapter() throws {
+        let squat = try #require(PlanCatalog.plan(forKey: "preset-531-squat"))
+        #expect(squat.items.first?.loadPercentage == 0.75)
+    }
+
+    @Test func everyFedbppExerciseResolvesToALocalMovement() throws {
+        let library = try #require(StrengthRoutineLibrary.library)
+        let localNames = Set(ExerciseLibrary.starter.map { $0.name.lowercased() })
+        for plan in library.plans {
+            for session in plan.sessions {
+                for exercise in session.exercises {
+                    let id = try #require(exercise.exerciseId)
+                    let name = try #require(StrengthRoutineLibrary.movementName(for: id),
+                                            "\(id) has no local movement")
+                    #expect(localNames.contains(name.lowercased()),
+                            "\(id) resolved to '\(name)', which is not in ExerciseLibrary")
+                }
+            }
+        }
+    }
+
     @Test func gvtStaysOutOfThePicker() {
-        // RoutineInfoCatalog keeps GVT as an advanced, explicitly chosen
-        // template with a caveat; it has no built-in plan and must not appear.
+        // DB++ intentionally excludes GVT: the cited trial found no advantage
+        // over 5x10. It must not reappear as a recommended routine.
         #expect(!WorkoutRoutineCatalog.all.contains {
-            $0.info.groupName == RoutineInfoCatalog.gvt.groupName
+            $0.info.groupName.localizedCaseInsensitiveContains("German Volume")
         })
     }
 

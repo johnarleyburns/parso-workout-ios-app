@@ -9,17 +9,9 @@ struct RoutineInfoSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    Text(info.summary)
+                    Text(info.displaySummary)
                         .font(CadenceType.body)
                         .fixedSize(horizontal: false, vertical: true)
-
-                    if let notes = info.notes, !notes.isEmpty {
-                        Text(notes)
-                            .font(CadenceType.caption)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityIdentifier("routineInfo.evidenceNote")
-                    }
 
                     ForEach(info.citations) { citation in
                         VStack(alignment: .leading, spacing: 8) {

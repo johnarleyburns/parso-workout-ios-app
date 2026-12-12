@@ -168,4 +168,12 @@ public struct RoutineInfo: Sendable, Identifiable {
                 url: citation.url)
         }
     }
+
+    /// The summary the Info sheet renders. DB++'s evidence caveat is appended
+    /// inside the same text block so the design ratchet's type scale does not
+    /// grow a new text role.
+    public var displaySummary: String {
+        guard let notes, !notes.isEmpty else { return summary }
+        return summary + "\n\n" + notes
+    }
 }

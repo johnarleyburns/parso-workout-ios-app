@@ -215,6 +215,8 @@ public struct HomeDashboardState: Sendable, Equatable {
     public let profileContext: ProfileContext
     public let strength: Progress
     public let cardio: Progress
+    /// Weekly yoga practice minutes. Yoga is not strength or cardio.
+    public let yoga: Progress
     /// Mean capped weekly sets across the tracked muscle groups.
     public let volumeCoverage: Progress
     /// Every tracked muscle group, plus any untracked one the user actually
@@ -226,10 +228,13 @@ public struct HomeDashboardState: Sendable, Equatable {
 
     public init(profileContext: ProfileContext, strength: Progress, cardio: Progress,
                 volumeCoverage: Progress, volume: [VolumeRow], cardioDetail: CardioDetail,
-                activityDose: WeeklyActivitySummary?, suggestions: [HomeSuggestion]) {
+                activityDose: WeeklyActivitySummary?, suggestions: [HomeSuggestion],
+                yoga: Progress = Progress(completed: 0, target: 150,
+                                          displayText: "0/150 min", normalized: 0)) {
         self.profileContext = profileContext
         self.strength = strength
         self.cardio = cardio
+        self.yoga = yoga
         self.volumeCoverage = volumeCoverage
         self.volume = volume
         self.cardioDetail = cardioDetail

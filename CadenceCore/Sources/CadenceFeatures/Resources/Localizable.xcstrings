@@ -19040,6 +19040,18 @@
         "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "列表" } },
         "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "列表" } }
       }
+    },
+    "Weekly yoga minutes" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Weekly yoga minutes" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Wöchentliche Yoga-Minuten" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Minutos de yoga semanales" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Minutes de yoga hebdomadaires" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Wekelijkse yogaminuten" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Minutos de yoga semanais" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "每周瑜伽分钟" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "每週瑜伽分鐘" } }
+      }
     }
   },
   "version" : "1.0"

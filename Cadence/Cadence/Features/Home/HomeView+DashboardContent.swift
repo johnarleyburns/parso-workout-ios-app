@@ -56,6 +56,7 @@ extension HomeView {
             let display = WeeklyIntentPresenter.make(
                 strength: dashboard.strength,
                 cardio: dashboard.cardio,
+                yoga: dashboard.yoga,
                 coverage: dashboard.muscleCoverage(
                     setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal),
                 setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal)
@@ -68,42 +69,60 @@ extension HomeView {
                     .frame(maxWidth: .infinity, alignment: .center)
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(ThisWeekCompactPresentation.rows(from: display)) { row in
-                        let tint = WeeklyActivityTint.color(row.tintRole, cardio: row.isCardio)
-                        Button {
-                            weekSurface?.open(row.kind == .strength ? .strength : .cardio)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(row.kind == .strength
-                                     ? String(localized: "Strength")
-                                     : String(localized: "Cardio"))
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(.primary)
-                                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                                    Text(row.amountText)
-                                        .font(.title3.weight(.bold).monospacedDigit())
-                                    Text(row.unitText)
-                                        .font(.subheadline)
-                                        .fontWeight(.semibold)
-                                        .textCase(.uppercase)
-                                }
-                                .foregroundStyle(tint)
-                                Text("More…")
-                                    .font(.caption2.weight(.semibold))
-                                    .foregroundStyle(tint)
+                        let tint = row.isYoga
+                            ? WeeklyActivityTint.yoga(row.tintRole)
+                            : WeeklyActivityTint.color(row.tintRole, cardio: row.isCardio)
+                        if row.kind == .yoga {
+                            YogaWeekRow {
+                                thisWeekRowLabel(row: row, tint: tint)
                             }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(Rectangle())
+                            .accessibilityElement(children: .combine)
+                            .accessibilityIdentifier(row.accessibilityIdentifier)
+                            .accessibilityHint("Opens Yoga")
+                        } else {
+                            Button {
+                                weekSurface?.open(row.kind == .strength ? .strength : .cardio)
+                            } label: {
+                                thisWeekRowLabel(row: row, tint: tint)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityElement(children: .combine)
+                            .accessibilityIdentifier(row.accessibilityIdentifier)
+                            .accessibilityHint("Opens \(row.kind == .strength ? "Strength this week" : "Cardio this week")")
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityElement(children: .combine)
-                        .accessibilityIdentifier(row.accessibilityIdentifier)
-                        .accessibilityHint("Opens \(row.kind == .strength ? "Strength this week" : "Cardio this week")")
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private func thisWeekRowLabel(row: ThisWeekLegendRow, tint: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(row.kind == .strength
+                 ? String(localized: "Strength")
+                 : row.kind == .cardio
+                    ? String(localized: "Cardio")
+                    : String(localized: "Yoga"))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.primary)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(row.amountText)
+                    .font(.title3.weight(.bold).monospacedDigit())
+                Text(row.unitText)
+                    .font(.subheadline)
+                    .fontWeight(.semibold)
+                    .textCase(.uppercase)
+            }
+            .foregroundStyle(tint)
+            Text("More…")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(tint)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
     }
 
     /// Debug-only launch hooks used by the reproducible iPad screenshot job.

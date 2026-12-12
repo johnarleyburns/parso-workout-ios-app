@@ -104,6 +104,11 @@ public enum WeeklyActivityColor {
         band(minutes, minimum: 150, upper: 300)
     }
 
+    /// 90 minutes is the starter band, 150 the default goal, 210 the stretch.
+    public static func yoga(_ minutes: Double) -> WeeklySetTintRole {
+        band(minutes, minimum: 90, upper: 210)
+    }
+
     private static func band(_ value: Double, minimum: Double, upper: Double) -> WeeklySetTintRole {
         guard value.isFinite, value > 0 else { return .red }
         if value < minimum { return .yellow }

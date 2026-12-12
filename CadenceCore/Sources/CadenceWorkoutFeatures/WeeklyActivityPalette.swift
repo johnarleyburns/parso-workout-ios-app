@@ -22,4 +22,15 @@ public enum WeeklyActivityPalette {
         case (.green, true): RGB(red: 0.04, green: 0.65, blue: 0.43)
         }
     }
+
+    /// Yoga uses a violet scale so its ring is distinct from strength's warm
+    /// reds and cardio's rose/amber/mint.
+    public static func yoga(_ role: WeeklySetTintRole) -> RGB {
+        switch role {
+        case .red: RGB(red: 0.55, green: 0.34, blue: 0.72)
+        case .yellow: RGB(red: 0.65, green: 0.43, blue: 0.90)
+        case .lightGreen: RGB(red: 0.53, green: 0.35, blue: 0.94)
+        case .green: RGB(red: 0.39, green: 0.22, blue: 0.80)
+        }
+    }
 }

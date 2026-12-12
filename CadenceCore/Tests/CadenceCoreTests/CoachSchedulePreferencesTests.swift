@@ -21,9 +21,11 @@ struct CoachSchedulePreferencesTests {
         #expect(prefs.weeklySetsPerMuscleGoal == 12)
         #expect(prefs.weeklyModerateCardioGoalMinutes == 300)
         #expect(prefs.weeklyVigorousCardioGoalMinutes == 150)
+        #expect(prefs.weeklyYogaGoalMinutes == 150)
         #expect(prefs.weeklyMuscleCountTarget == 20)
         #expect(prefs.weeklyStrengthTarget == 240)
         #expect(prefs.weeklyCardioTargetMinutes == 300)
+        #expect(prefs.weeklyYogaTargetMinutes == 150)
     }
 
     @Test func weeklyGoalsClampAndDriveTheTargets() {
@@ -31,10 +33,12 @@ struct CoachSchedulePreferencesTests {
             trackedMuscleGroups: [.chest, .lats, .shoulders],
             weeklySetsPerMuscleGoal: 99,
             weeklyModerateCardioGoalMinutes: 10,
-            weeklyVigorousCardioGoalMinutes: 999)
+            weeklyVigorousCardioGoalMinutes: 999,
+            weeklyYogaGoalMinutes: 1)
         #expect(prefs.weeklySetsPerMuscleGoal == 30)
         #expect(prefs.weeklyModerateCardioGoalMinutes == 30)
         #expect(prefs.weeklyVigorousCardioGoalMinutes == 450)
+        #expect(prefs.weeklyYogaGoalMinutes == 30)
         #expect(prefs.weeklyMuscleCountTarget == 3)
         #expect(prefs.weeklyStrengthTarget == 90)
         #expect(!prefs.isAtWeeklyMuscleTarget(sets: 29))

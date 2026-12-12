@@ -2,18 +2,22 @@ import CadenceFeatures
 import Foundation
 import CadenceCore
 
-/// Home's weekly rings (strength sets, cardio minutes), computed from a
-/// date-bounded fetch rather than the user's full history.
+/// Home's weekly rings (strength sets, cardio minutes, yoga minutes), computed
+/// from a date-bounded fetch rather than the user's full history.
 public struct HomeWeeklyIntentSnapshot: Codable, Equatable, Sendable {
     public var weekKey: String
     /// Keyed by `MuscleGroup.rawValue`.
     public var setsByMuscle: [String: Double]
     public var cardio: WeeklyCardioSummary
+    /// Optional so snapshots written before the yoga ring still decode.
+    public var yogaMinutes: Double?
 
-    public init(weekKey: String, setsByMuscle: [String: Double], cardio: WeeklyCardioSummary) {
+    public init(weekKey: String, setsByMuscle: [String: Double],
+                cardio: WeeklyCardioSummary, yogaMinutes: Double? = nil) {
         self.weekKey = weekKey
         self.setsByMuscle = setsByMuscle
         self.cardio = cardio
+        self.yogaMinutes = yogaMinutes
     }
 
     /// Alias for render paths that must not mention persistence-ish names.
@@ -29,6 +33,7 @@ public struct HomeWeeklyIntentSnapshot: Codable, Equatable, Sendable {
 /// working-set filter without its all-time scans.
 public enum HomeWeeklyIntentProjection {
     public static func make(sessions: [WorkoutSession], cardio: [CardioWorkout],
+                            mindfulness: [MindfulnessSession] = [],
                             weekStart: Date, now: Date,
                             cardioProfile: CardioIntensityProfile?) -> HomeWeeklyIntentSnapshot {
         var setsByGroup: [MuscleGroup: Double] = [:]
@@ -47,10 +52,14 @@ public enum HomeWeeklyIntentProjection {
         // two paths never publish different cardio numbers.
         let summary = WeeklyCardioAggregator.summarize(
             weekCardio, since: weekStart, profile: cardioProfile, sessions: weekSessions)
+        let yogaMinutes = mindfulness
+            .filter { $0.kind == .yoga && $0.start >= weekStart && $0.start <= now }
+            .reduce(0) { $0 + max(0, $1.practiceSeconds) / 60 }
         return HomeWeeklyIntentSnapshot(
             weekKey: HomeWeeklyIntentSnapshot.weekKey(for: weekStart),
             setsByMuscle: Dictionary(uniqueKeysWithValues: setsByGroup.map { ($0.key.rawValue, $0.value) }),
-            cardio: summary)
+            cardio: summary,
+            yogaMinutes: yogaMinutes)
     }
 }
 

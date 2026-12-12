@@ -136,6 +136,22 @@ struct HomeDashboardPresenterTests {
         #expect(dashboard.strength.target == 240)
     }
 
+    @Test func yogaProgressIsItsOwnWeeklyFamily() throws {
+        let now = Date(timeIntervalSince1970: 1_750_000_000)
+        let snapshot = CoachSnapshotBuilder.build(
+            sessions: [], cardio: [], assessments: [], hasPainToday: false,
+            goal: .strength, experience: .intermediate, formula: .epley,
+            schedulePreferences: .default, profile: .empty, now: now)
+        let dashboard = HomeDashboardPresenter.make(
+            snapshot: snapshot, schedule: .default, goal: .strength,
+            experience: .intermediate, userAge: nil, weeklyYogaMinutes: 45)
+        #expect(dashboard.yoga.completed == 45)
+        #expect(dashboard.yoga.target == 150)
+        #expect(abs(dashboard.yoga.normalized - 0.3) <= 0.001)
+        #expect(dashboard.strength.completed == 0)
+        #expect(dashboard.cardio.completed == 0)
+    }
+
     @Test func muscleCoverageUsesTheWeeklySetGoalForTheThresholdAndDenominator() throws {
         let below = try dashboard(chestSets: 11, now: Date())
             .muscleCoverage(setsPerMuscleGoal: 12)

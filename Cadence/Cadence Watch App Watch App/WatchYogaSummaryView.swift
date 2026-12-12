@@ -28,7 +28,7 @@ struct WatchYogaSummaryView: View {
                 Button("Done") { onDone() }
                     .buttonStyle(.borderedProminent)
                     .tint(.green)
-                    .accessibilityIdentifier("watch.mindfulness.summary.done")
+                    .accessibilityIdentifier("watch.yoga.summary.done")
             }
             .padding(.vertical, 6)
         }

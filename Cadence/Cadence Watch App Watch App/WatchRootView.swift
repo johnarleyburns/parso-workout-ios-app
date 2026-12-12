@@ -228,9 +228,9 @@ struct WatchRootView: View {
                 homeWorkoutChoiceRows(selection: $homeSelection)
             }
             NavigationLink {
-                WatchMindfulnessHomeView()
+                WatchYogaHomeView()
             } label: {
-                Label("Mindfulness", systemImage: "figure.yoga")
+                Label("Yoga", systemImage: "figure.yoga")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.purple)
                     .frame(minHeight: 38, alignment: .leading)
@@ -241,7 +241,7 @@ struct WatchRootView: View {
             .buttonStyle(.plain)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))
-            .accessibilityIdentifier("watch.mindfulness.entry")
+            .accessibilityIdentifier("watch.yoga.entry")
         }
         .modifier(WatchCompactHomeList())
         .modifier(WatchHomeStartNavigation(

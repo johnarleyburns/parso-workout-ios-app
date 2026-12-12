@@ -126342,6 +126342,90 @@
         "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "你的练习仍保留在此屏幕。请重试完成。" } },
         "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "你的練習仍保留在此畫面。請重試完成。" } }
       }
+    },
+    "Info" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Info" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Info" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Información" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Infos" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Info" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Informações" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "信息" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "資訊" } }
+      }
+    },
+    "Audible" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Audible" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Hörbar" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Audible" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Audible" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Hoorbaar" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Audível" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "有声" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "有聲" } }
+      }
+    },
+    "Silenced" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Silenced" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Stumm" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Silenciado" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Silencieux" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Gedempt" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Silenciado" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "静音" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "靜音" } }
+      }
+    },
+    "Breath, mobility, and recovery" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Breath, mobility, and recovery" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Atem, Mobilität und Erholung" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Respiración, movilidad y recuperación" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Respiration, mobilité et récupération" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Adem, mobiliteit en herstel" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Respiração, mobilidade e recuperação" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "呼吸、活动度与恢复" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "呼吸、活動度與恢復" } }
+      }
+    },
+    "Yoga minutes" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Yoga minutes" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Yoga-Minuten" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Minutos de yoga" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Minutes de yoga" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Yogaminuten" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Minutos de yoga" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "瑜伽分钟" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "瑜伽分鐘" } }
+      }
+    },
+    "Yoga minutes are tracked separately from strength and cardio." : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Yoga minutes are tracked separately from strength and cardio." } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Yoga-Minuten werden getrennt von Kraft und Cardio erfasst." } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Los minutos de yoga se registran por separado de la fuerza y el cardio." } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Les minutes de yoga sont suivies séparément de la musculation et du cardio." } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Yogaminuten worden apart van kracht en cardio bijgehouden." } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Os minutos de yoga são registrados separadamente de força e cardio." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "瑜伽分钟与力量和心肺训练分开统计。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "瑜伽分鐘與力量和心肺訓練分開統計。" } }
+      }
+    },
+    "Opens Yoga" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Opens Yoga" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Öffnet Yoga" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Abre Yoga" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Ouvre le yoga" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Opent yoga" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Abre o yoga" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "打开瑜伽" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "開啟瑜伽" } }
+      }
     }
   },
   "version" : "1.0"

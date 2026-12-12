@@ -36,7 +36,7 @@ struct YogaSessionSummaryView: View {
                         .padding(.vertical, 6)
                 }
                 .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("mindfulness.summary.done")
+                .accessibilityIdentifier("yoga.summary.done")
             }
             .padding()
         }

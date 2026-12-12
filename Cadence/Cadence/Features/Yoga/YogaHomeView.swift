@@ -2,9 +2,12 @@ import SwiftUI
 import SwiftData
 import CadenceCore
 
-/// Yoga + mindfulness landing surface. Routines come from the pinned fydb++
-/// JSON; completed sessions are local SwiftData rows.
-struct MindfulnessHomeView: View {
+/// Yoga landing surface. Routines come from the pinned fydb++ JSON; completed
+/// sessions are local SwiftData rows. Presented as a full-screen flow so Done
+/// can return to Home rather than the routine list.
+struct YogaHomeView: View {
+    let onFinish: () -> Void
+
     @Environment(\.locale) private var locale
     @Query(sort: \MindfulnessSession.start, order: .reverse)
     private var sessions: [MindfulnessSession]
@@ -25,7 +28,7 @@ struct MindfulnessHomeView: View {
                         Text("Loading...")
                             .foregroundStyle(.secondary)
                     }
-                    .accessibilityIdentifier("mindfulness.loading")
+                    .accessibilityIdentifier("yoga.loading")
                 }
             } else if let catalog {
                 routinesSection(catalog)
@@ -42,7 +45,13 @@ struct MindfulnessHomeView: View {
                 }
             }
         }
-        .navigationTitle("Mindfulness")
+        .navigationTitle("Yoga")
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button("Close") { onFinish() }
+                    .accessibilityIdentifier("yoga.close")
+            }
+        }
         .task { await load() }
     }
 
@@ -50,7 +59,7 @@ struct MindfulnessHomeView: View {
         Section("Routines") {
             ForEach(YogaRoutinePlanBuilder.plans(catalog: catalog, locale: locale.identifier)) { plan in
                 NavigationLink {
-                    YogaRoutineDetailView(plan: plan, catalog: catalog)
+                    YogaRoutineDetailView(plan: plan, catalog: catalog, onFinish: onFinish)
                 } label: {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(plan.title)
@@ -69,7 +78,7 @@ struct MindfulnessHomeView: View {
                     }
                     .padding(.vertical, 2)
                 }
-                .accessibilityIdentifier("mindfulness.routine.\(plan.id)")
+                .accessibilityIdentifier("yoga.routine.\(plan.id)")
             }
         }
     }

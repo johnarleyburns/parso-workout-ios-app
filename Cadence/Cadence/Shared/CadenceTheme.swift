@@ -72,6 +72,11 @@ enum WeeklyActivityTint {
         let rgb = WeeklyActivityPalette.color(role, cardio: cardio)
         return Color(red: rgb.red, green: rgb.green, blue: rgb.blue)
     }
+
+    static func yoga(_ role: WeeklySetTintRole) -> Color {
+        let rgb = WeeklyActivityPalette.yoga(role)
+        return Color(red: rgb.red, green: rgb.green, blue: rgb.blue)
+    }
 }
 
 enum CadenceCardRole {

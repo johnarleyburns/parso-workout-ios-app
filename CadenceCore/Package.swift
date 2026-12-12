@@ -28,7 +28,7 @@ let package = Package(
     dependencies: [
         .package(
             url: "https://github.com/johnarleyburns/free-exercise-db-plusplus.git",
-            exact: "1.20.0"
+            exact: "1.21.0"
         ),
         // Pinned fydb++ 0.1.0-preview loader, vendored at the release tag so
         // CI does not depend on a second remote package resolution.

@@ -10,6 +10,11 @@ public typealias DBPPPlanPhase = FreeExerciseDBPlusPlus.PlanPhase
 public typealias DBPPPlannedSet = FreeExerciseDBPlusPlus.PlannedSet
 public typealias DBPPPlanExercisePrescription = FreeExerciseDBPlusPlus.PlanExercisePrescription
 public typealias DBPPPlanSession = FreeExerciseDBPlusPlus.PlanSession
+public typealias DBPPRoutineLibrary = FreeExerciseDBPlusPlus.RoutineLibrary
+public typealias DBPPReferenceRoutine = FreeExerciseDBPlusPlus.ReferenceRoutine
+public typealias DBPPRoutineCitation = FreeExerciseDBPlusPlus.RoutineCitation
+public typealias DBPPRoutineEvidence = FreeExerciseDBPlusPlus.RoutineEvidence
+public typealias DBPPRoutinePlanReference = FreeExerciseDBPlusPlus.RoutinePlanReference
 
 /// The single boundary between Cadence domain types and the DB++ training engine.
 public enum TrainingEngineBridge {

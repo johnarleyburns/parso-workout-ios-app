@@ -5,8 +5,9 @@ import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 /// "Use a Workout Routine" picker for the empty Quick Lift state. Every routine
-/// comes from the built-in evidence-backed catalog; each family keeps a
-/// tappable "The science" link and an Info sheet with its citations.
+/// comes from free-exercise-db++'s evidence-annotated routine library; each
+/// family keeps a tappable "The science" link and an Info sheet with its
+/// citations and evidence caveat.
 struct WorkoutRoutinePicker: View {
     let onPick: (WorkoutPlan) -> Void
 

@@ -9,7 +9,7 @@ struct RoutineInfoSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    Text(info.summary)
+                    Text(info.displaySummary)
                         .font(CadenceType.body)
                         .fixedSize(horizontal: false, vertical: true)
 

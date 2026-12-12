@@ -21,7 +21,7 @@ struct WatchPageHeader<Leading: View, Trailing: View>: View {
     var body: some View {
         ZStack {
             Text(title)
-                .font(.footnote.weight(.semibold))
+                .font(WatchType.bodySemibold)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity)
                 .accessibilityAddTraits(.isHeader)
@@ -31,7 +31,7 @@ struct WatchPageHeader<Leading: View, Trailing: View>: View {
                 trailing
             }
         }
-        .frame(minHeight: 24)
+        .frame(minHeight: 44)
         .padding(.horizontal, 2)
     }
 }
@@ -59,8 +59,8 @@ struct WatchHeaderButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(.caption.weight(.semibold))
-                .frame(width: 32, height: 28)
+                .font(WatchType.captionSemibold)
+                .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

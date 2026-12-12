@@ -131,14 +131,14 @@ struct InlineSetEditorView: View {
                 if config.setTotal > 0 {
                     setProgressRing
                     Text("\(config.setNumber)/\(config.setTotal)")
-                        .font(.subheadline.weight(.bold))
+                        .font(CadenceType.bodySemibold)
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("setEditor.setGauge")
                         .accessibilityLabel("Set \(config.setNumber) of \(config.setTotal)")
                 }
                 Text(config.exerciseName.localizedExerciseName)
-                    .font(.headline)
+                    .font(CadenceType.bodySemibold)
                     .lineLimit(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityIdentifier("setEditor.exerciseName")
@@ -160,7 +160,7 @@ struct InlineSetEditorView: View {
                     .accessibilityIdentifier("setEditor.menu.effort")
                 } label: {
                     Image(systemName: "ellipsis")
-                        .font(.headline)
+                        .font(CadenceType.bodySemibold)
                         .foregroundStyle(.secondary)
                         .frame(width: 36, height: 36)
                 }
@@ -168,7 +168,7 @@ struct InlineSetEditorView: View {
                 .accessibilityLabel("Set options")
             }
             if let context = config.recordedText {
-                Text(context).font(.caption).foregroundStyle(.secondary)
+                Text(context).font(CadenceType.caption).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -216,7 +216,7 @@ struct InlineSetEditorView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 8) {
                 Text(config.bodyweight ? "Added weight" : "Weight")
-                    .font(.headline)
+                    .font(CadenceType.bodySemibold)
                     .fixedSize()
                 // Plate/increment buttons live on the Weight title row so they
                 // no longer take a whole extra row above the number.
@@ -224,18 +224,12 @@ struct InlineSetEditorView: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 6) {
                             ForEach(ExpandedSetDraftModel.increments(for: config.unit), id: \.self) { value in
-                                Button { increment = value; Haptics.selection() } label: {
-                                    Text(incrementLabel(value))
-                                        .font(.caption2.weight(.semibold))
-                                        .fixedSize(horizontal: true, vertical: false)
-                                        .frame(minHeight: 28)
-                                        .padding(.horizontal, 4)
+                                CadenceFilterPill(
+                                    title: incrementLabel(value),
+                                    isSelected: increment == value) {
+                                    increment = value
                                 }
-                                .buttonStyle(.bordered)
-                                .controlSize(.mini)
-                                .tint(increment == value ? .green : .secondary)
                                 .accessibilityIdentifier("setEditor.weight.increment.\(displayID(value))")
-                                .accessibilityAddTraits(increment == value ? .isSelected : [])
                                 .id(value)
                             }
                         }
@@ -244,9 +238,9 @@ struct InlineSetEditorView: View {
                     .contentMargins(.horizontal, 1, for: .scrollContent)
                     .onAppear { proxy.scrollTo(increment, anchor: .center) }
                 }
-                .frame(height: 34)
+                .frame(minHeight: CGFloat(LayoutMetrics.chipMinHeight))
             }
-            if config.bodyweight { Text("Bodyweight - added weight only").font(.caption).foregroundStyle(.secondary) }
+            if config.bodyweight { Text("Bodyweight - added weight only").font(CadenceType.caption).foregroundStyle(.secondary) }
             HStack(spacing: 12) {
                 weightStepButton("−", label: "Decrease weight",
                                  identifier: "setEditor.weight.minus") {
@@ -261,7 +255,7 @@ struct InlineSetEditorView: View {
                             .monospacedDigit()
                             .lineLimit(1)
                             .allowsTightening(true)
-                        Text(config.unit.abbreviation).font(.title3.weight(.semibold))
+                        Text(config.unit.abbreviation).font(CadenceType.title)
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -275,12 +269,12 @@ struct InlineSetEditorView: View {
                     Haptics.selection()
                 }
             }
-            if isPR { Label("Would be a PR", systemImage: "trophy.fill").foregroundStyle(.orange).font(.subheadline.weight(.semibold)) }
+            if isPR { Label("Would be a PR", systemImage: "trophy.fill").foregroundStyle(.orange).font(CadenceType.bodySemibold) }
         }.padding(16).background(.background, in: RoundedRectangle(cornerRadius: 16))
     }
     private var repsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Reps").font(.headline)
+            Text("Reps").font(CadenceType.bodySemibold)
             HStack(spacing: 12) {
                 weightStepButton("−", label: "Decrease reps",
                                  identifier: "setEditor.reps.minus") {
@@ -332,13 +326,13 @@ struct InlineSetEditorView: View {
         .accessibilityIdentifier(config.isEditing ? "setEditor.save" : "session.set.log")
         .padding(.horizontal, 20).padding(.vertical, 10).background(.bar)
     }
-    func adjustmentButton(_ title: String, action: @escaping () -> Void) -> some View { Button(title, action: action).font(.title3.weight(.bold)).buttonStyle(.bordered).tint(.green).frame(maxWidth: .infinity, minHeight: 56).contentShape(Rectangle()).padding(.vertical, 9) }
+    func adjustmentButton(_ title: String, action: @escaping () -> Void) -> some View { Button(title, action: action).font(CadenceType.title).buttonStyle(.bordered).tint(.green).frame(maxWidth: .infinity, minHeight: 56).contentShape(Rectangle()).padding(.vertical, 9) }
     private func weightStepButton(_ title: String, label: LocalizedStringKey,
                                   identifier: String,
                                   action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.title2.weight(.bold))
+                .font(CadenceType.title)
                 .frame(width: 52, height: 56)
         }
         .buttonStyle(.bordered)

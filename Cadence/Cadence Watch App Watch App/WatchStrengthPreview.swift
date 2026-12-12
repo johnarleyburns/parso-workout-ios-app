@@ -50,7 +50,7 @@ struct WatchStrengthPreview: View {
                     VStack(alignment: .leading) {
                         Label("Rep default", systemImage: "list.number")
                         Text(WatchStrengthPreviewDefaults.repsText(displayedReps))
-                            .font(.caption2).foregroundStyle(.secondary)
+                            .font(WatchType.caption).foregroundStyle(.secondary)
                     }
                 }
                 .accessibilityIdentifier("watchStrength.repDefaults")
@@ -61,7 +61,7 @@ struct WatchStrengthPreview: View {
                     VStack(alignment: .leading) {
                         Label("Partners", systemImage: "person.2.fill")
                         Text(WatchStrengthPreviewDefaults.partnersText(setup.normalizedPartnerNames))
-                            .font(.caption2).foregroundStyle(.secondary)
+                            .font(WatchType.caption).foregroundStyle(.secondary)
                     }
                 }
                 .accessibilityIdentifier("watchStrength.preview.partners")
@@ -72,7 +72,7 @@ struct WatchStrengthPreview: View {
                     VStack(alignment: .leading) {
                         Label("Rest", systemImage: "timer")
                         Text(WatchStrengthPreviewDefaults.restText(setup.restSeconds ?? WatchStrengthPreviewDefaults.fallbackRestSeconds))
-                            .font(.caption2).foregroundStyle(.secondary)
+                            .font(WatchType.caption).foregroundStyle(.secondary)
                     }
                 }
                 .accessibilityIdentifier("watchStrength.preview.rest")
@@ -81,12 +81,12 @@ struct WatchStrengthPreview: View {
             Section {
                 if exerciseNames.isEmpty {
                     Text("No exercises yet. Add one with Add exercise, or start and add during the workout.")
-                        .font(.footnote)
+                        .font(WatchType.body)
                 }
                 ForEach(exerciseNames, id: \.self) { name in
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(name.localizedExerciseName).font(.footnote)
+                            Text(name.localizedExerciseName).font(WatchType.body)
                             setLines(for: name)
                         }
                         Spacer()
@@ -122,7 +122,7 @@ struct WatchStrengthPreview: View {
                             exerciseNames = []
                             addedPrescriptions = [:]
                         }
-                        .font(.caption.weight(.semibold))
+                        .font(WatchType.captionSemibold)
                         .foregroundStyle(.red)
                         .accessibilityIdentifier("watchStrength.preview.clearExercises")
                     }
@@ -143,7 +143,7 @@ struct WatchStrengthPreview: View {
                 WatchCoachLineView(line: WatchCoachLine(text: "Workout sources", citationIDs: citationIDs))
             }
             if manager.isActive {
-                Text("Finish or resume your current workout first.").font(.footnote)
+                Text("Finish or resume your current workout first.").font(WatchType.body)
             }
             WatchPrimaryStartButton {
                 rememberDefaults()

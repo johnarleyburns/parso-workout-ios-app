@@ -25,7 +25,7 @@ struct HomeTopBarActions: View {
                    action: onSettings)
         }
         .padding(.horizontal, 4)
-        .frame(height: 34)
+        .frame(minHeight: 44)
         // iOS 26's toolbar already draws one Liquid Glass capsule around the
         // item. A second glassEffect here produced the double circle.
         .cadenceToolbarGlassFallback(in: Capsule())
@@ -39,8 +39,8 @@ struct HomeTopBarActions: View {
             action()
         } label: {
             Image(systemName: systemImage)
-                .font(.body.weight(.semibold))
-                .frame(width: 38, height: 34)
+                .font(CadenceType.bodySemibold)
+                .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

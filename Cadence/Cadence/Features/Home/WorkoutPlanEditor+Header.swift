@@ -22,7 +22,7 @@ extension WorkoutPlanEditor {
                             Text("(why?)").underline()
                         }
                         .buttonStyle(.plain)
-                        .foregroundStyle(CadenceTheme.link)
+                        .foregroundStyle(CadenceTheme.accentText)
                         .accessibilityIdentifier("editor.planHeaderWhy")
                     }
                 } else {
@@ -39,7 +39,7 @@ extension WorkoutPlanEditor {
                     .accessibilityIdentifier("editor.reset")
                 }
             }
-            .font(.subheadline)
+            .font(CadenceType.body)
             .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityIdentifier("editor.planHeader")

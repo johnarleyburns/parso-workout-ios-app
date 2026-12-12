@@ -12,7 +12,7 @@ struct WatchSwimHelpView: View {
                     Text("If a passcode appears, watchOS has security-locked the watch. Cladiron cannot unlock it. Check band fit, Wake on Wrist Raise, and Settings → General → Return to Clock → Cladiron → Return to App during workouts.")
                     Link("Apple Watch wrist detection help", destination: URL(string: "https://support.apple.com/en-us/111819")!)
                 }
-                .font(.caption)
+                .font(WatchType.caption)
                 .padding()
             }
             .navigationTitle("Swim help")

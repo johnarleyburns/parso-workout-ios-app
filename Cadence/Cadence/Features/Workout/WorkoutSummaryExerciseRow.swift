@@ -20,7 +20,7 @@ struct WorkoutSummaryExerciseRow: View {
             VStack(alignment: .leading, spacing: 6) {
                 headline
                 Text(summaryLine)
-                    .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                    .font(CadenceType.caption).foregroundStyle(.secondary).monospacedDigit()
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if isExpanded, !performers.isEmpty {
                     Divider()
@@ -47,26 +47,26 @@ struct WorkoutSummaryExerciseRow: View {
 
     private var headline: some View {
         HStack {
-            Text(line.name.localizedExerciseName).font(.subheadline.weight(.semibold))
+            Text(line.name.localizedExerciseName).font(CadenceType.bodySemibold)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let top = line.topSetWeightKg {
                 Text(WorkoutSummaryPresenter.topLabel(topKg: top,
                                                       bodyweight: line.usesBodyweight,
                                                       unit: unit))
-                    .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                    .font(CadenceType.caption).foregroundStyle(.secondary).monospacedDigit()
             }
             Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                .font(.caption).foregroundStyle(.tertiary)
+                .font(CadenceType.caption).foregroundStyle(.tertiary)
         }
     }
 
     private func performerRow(_ performer: WorkoutSummaryData.PerformerLine) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(performer.name)
-                .font(.caption.weight(.semibold))
+                .font(CadenceType.captionSemibold)
                 .frame(minWidth: 44, alignment: .leading)
             Text(WorkoutSummaryPresenter.performerSetsText(performer, unit: unit))
-                .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                .font(CadenceType.caption).foregroundStyle(.secondary).monospacedDigit()
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)

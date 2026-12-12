@@ -22,9 +22,9 @@ struct WatchHomeSuggestedStrengthView: View {
                 WatchStrengthPreview(launch: launch, citationIDs: citationIDs)
             } else if finished && needsSync {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Sync with iPhone").font(.headline)
+                    Text("Sync with iPhone").font(WatchType.bodyBold)
                     Text("Open Cladiron on your iPhone once to send your 12-week training history.")
-                        .font(.caption2)
+                        .font(WatchType.caption)
                         .foregroundStyle(.secondary)
                 }
                 .accessibilityIdentifier("watchStrength.personalized.needsSync")

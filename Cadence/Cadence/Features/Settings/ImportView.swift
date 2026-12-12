@@ -29,7 +29,7 @@ struct ImportView: View {
             Section {
                 TextEditor(text: $text)
                     .frame(minHeight: 160)
-                    .font(.system(.body, design: .monospaced))
+                    .font(CadenceType.body.monospaced())
                     .accessibilityIdentifier("import.text")
                 Button("Load Sample") { text = Self.sample }
                     .accessibilityIdentifier("import.sample")
@@ -51,18 +51,18 @@ struct ImportView: View {
             if let result {
                 Section("Preview") {
                     Text("Sessions: \(result.sessions.count) · Sets: \(result.totalSets)")
-                        .font(.headline)
+                        .font(CadenceType.bodySemibold)
                         .accessibilityIdentifier("import.preview")
                     ForEach(Array(result.sessions.enumerated()), id: \.offset) { _, s in
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(s.title).font(.subheadline.weight(.semibold))
+                            Text(s.title).font(CadenceType.bodySemibold)
                             Text(s.exercises.map { "\($0.name) (\($0.sets.count))" }.joined(separator: ", "))
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(CadenceType.caption).foregroundStyle(.secondary)
                         }
                     }
                     if !result.issues.isEmpty {
                         Text("\(result.issues.count) lines couldn’t be parsed and will be skipped.")
-                            .font(.caption).foregroundStyle(.orange)
+                            .font(CadenceType.caption).foregroundStyle(.orange)
                             .accessibilityIdentifier("import.issues")
                     }
                 }

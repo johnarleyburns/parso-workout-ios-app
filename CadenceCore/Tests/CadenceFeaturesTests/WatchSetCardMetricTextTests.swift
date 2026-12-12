@@ -49,8 +49,6 @@ import CadenceCore
     }
 
     @Test func compactMetricsScaleBeforeTheyCanTruncate() {
-        #expect(WatchSetCardMetricLayout.valueMinimumScaleFactor == 0.55)
-        #expect(WatchSetCardMetricLayout.unitMinimumScaleFactor == 0.70)
         #expect(WatchSetCardMetricLayout.fields(isAccessibilitySize: false) == .twoColumns)
         #expect(WatchSetCardMetricLayout.fields(isAccessibilitySize: true) == .stacked)
 

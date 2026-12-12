@@ -103,7 +103,7 @@ struct WeightKeypadSheet: View {
                             .accessibilityLabel("\(weightLabel) \(displayWeight) \(unit.abbreviation)")
                             .accessibilityValue(entry)
                         Text(altText)
-                            .font(.callout).foregroundStyle(.secondary)
+                            .font(CadenceType.body).foregroundStyle(.secondary)
                             .accessibilityIdentifier("set.weight.alt")
                     }
 
@@ -114,7 +114,7 @@ struct WeightKeypadSheet: View {
                     }
 
                     Stepper(value: $reps, in: 1...100) {
-                        HStack { Text("Reps"); Spacer(); Text("\(reps)").monospacedDigit().font(.headline) }
+                        HStack { Text("Reps"); Spacer(); Text("\(reps)").monospacedDigit().font(CadenceType.bodySemibold) }
                     }
                     .accessibilityIdentifier("set.reps")
                     .padding(.horizontal)
@@ -131,7 +131,7 @@ struct WeightKeypadSheet: View {
 
                     if wouldBePR {
                         Label("New PR", systemImage: "trophy.fill")
-                            .font(.subheadline.bold()).foregroundStyle(.orange)
+                            .font(CadenceType.bodySemibold).foregroundStyle(.orange)
                             .accessibilityIdentifier("set.prPreview")
                     }
 
@@ -185,11 +185,11 @@ struct WeightKeypadSheet: View {
     @ViewBuilder private var contextLine: some View {
         VStack(spacing: 2) {
             if let lastTimeText {
-                Text("Last: \(lastTimeText)").font(.caption).foregroundStyle(.secondary)
+                Text("Last: \(lastTimeText)").font(CadenceType.caption).foregroundStyle(.secondary)
                     .accessibilityIdentifier("exercise.lastTime")
             }
             if let prText {
-                Text("PR: \(prText)").font(.caption).foregroundStyle(.secondary)
+                Text("PR: \(prText)").font(CadenceType.caption).foregroundStyle(.secondary)
                     .accessibilityIdentifier("exercise.pr")
             }
         }
@@ -206,7 +206,7 @@ struct WeightKeypadSheet: View {
             HStack {
                 Spacer()
                 Button("Clear") { entry = "" }
-                    .font(.callout).accessibilityIdentifier("keypad.clear")
+                    .font(CadenceType.body).accessibilityIdentifier("keypad.clear")
             }
             .padding(.horizontal)
             ForEach(keys, id: \.self) { row in

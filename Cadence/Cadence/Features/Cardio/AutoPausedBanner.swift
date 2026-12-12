@@ -10,7 +10,7 @@ struct AutoPausedBanner: View {
         } icon: {
             Image(systemName: "pause.circle.fill")
         }
-        .font(.footnote)
+        .font(CadenceType.caption)
         .foregroundStyle(.secondary)
         .multilineTextAlignment(.leading)
         .accessibilityElement(children: .combine)

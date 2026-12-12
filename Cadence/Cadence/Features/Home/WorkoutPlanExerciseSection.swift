@@ -39,7 +39,7 @@ struct WorkoutPlanExerciseSection: View {
                     .accessibilityIdentifier("editor.supersetGroup.\(exercise.name)")
             } else if let group = exercise.supersetGroup?.raw {
                 Label("Superset \(group)", systemImage: "link")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(CadenceType.caption).foregroundStyle(.secondary)
             }
             if performerPlans.count > 1 { performerPicker }
             VStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.cardRowSpacing)) {
@@ -53,7 +53,7 @@ struct WorkoutPlanExerciseSection: View {
                                                          targetWeight: last?.targetWeight))
                         exercise = PartnerPlanResolver.aligned(exercise)
                     } label: {
-                        Label("Add Set", systemImage: "plus").font(.subheadline)
+                        Label("Add Set", systemImage: "plus").font(CadenceType.body)
                     }
                     .buttonStyle(.borderless)
                     .accessibilityIdentifier("editor.addSet.\(exercise.name)")
@@ -61,7 +61,7 @@ struct WorkoutPlanExerciseSection: View {
                     // Decision D12: a partner works in on the owner's sets, so the
                     // set COUNT is the owner's to change, never the partner's.
                     Text("Set count follows your plan — a partner works in on your sets.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(CadenceType.caption).foregroundStyle(.secondary)
                 }
             }
         }
@@ -72,7 +72,7 @@ struct WorkoutPlanExerciseSection: View {
 
     private var header: some View {
         HStack {
-            Text(exercise.name.localizedExerciseName).font(.headline)
+            Text(exercise.name.localizedExerciseName).font(CadenceType.bodySemibold)
             Spacer()
             Group {
                 Button { showInfo = true } label: {
@@ -232,7 +232,7 @@ private struct LoadEditor: View {
 
     var body: some View {
         Button { showingEditor = true } label: {
-            Text(label).font(.subheadline).foregroundStyle(.secondary)
+            Text(label).font(CadenceType.body).foregroundStyle(.secondary)
                 .frame(minWidth: 72, alignment: .trailing)
         }
         .buttonStyle(.plain)
@@ -282,7 +282,7 @@ private struct LoadEditorSheet: View {
                 }
             } else {
                 Text("No external load; the session will cue bodyweight.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(CadenceType.caption).foregroundStyle(.secondary)
             }
         }
         .navigationTitle("Set load")

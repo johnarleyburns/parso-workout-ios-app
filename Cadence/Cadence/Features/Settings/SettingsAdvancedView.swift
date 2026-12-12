@@ -76,7 +76,7 @@ struct SettingsAdvancedView: View {
                         Label("Last sync", systemImage: "clock.arrow.2.circlepath")
                         Spacer()
                         Text(lastSync.formatted(date: .abbreviated, time: .shortened))
-                            .font(.caption)
+                            .font(CadenceType.caption)
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -88,7 +88,7 @@ struct SettingsAdvancedView: View {
                 }
                 .accessibilityIdentifier("settings.hrm")
                 Text("HealthKit permissions are controlled by Apple. Cladiron's detailed sets stay on this device; only workout summaries are written to Apple Health when enabled.")
-                    .font(.footnote)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
             }
 
@@ -101,7 +101,7 @@ struct SettingsAdvancedView: View {
                         ProgressView()
                     }
                     Text(model.watchSyncState.settingsText(lastSyncAt: model.lastWatchSyncAt))
-                        .font(.caption)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.trailing)
                         .accessibilityIdentifier("settings.watchSync.status")
@@ -114,14 +114,14 @@ struct SettingsAdvancedView: View {
                     Label("Last confirmed by Watch", systemImage: "clock.arrow.2.circlepath")
                     Spacer()
                     Text(WatchSyncState.lastConfirmedText(model.lastWatchSyncAt))
-                        .font(.caption)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("settings.watchSync.lastSynced")
                 }
 
                 if model.watchSyncState.isFailure || model.watchSyncState.canRetry && !model.watchSyncState.isInProgress {
                     Text(model.watchSyncState.detailText)
-                        .font(.caption)
+                        .font(CadenceType.caption)
                         .foregroundStyle(model.watchSyncState.isFailure ? .red : .secondary)
                         .accessibilityIdentifier("settings.watchSync.error")
                 }
@@ -139,7 +139,7 @@ struct SettingsAdvancedView: View {
                 .accessibilityHint(Text("Sends settings again and waits for your Apple Watch to confirm"))
                 .accessibilityIdentifier("settings.watchSync.force")
                 Text("Sends units, interval defaults, workout sounds, and recent partners to the Watch app. Cladiron shows Up to date only after your Apple Watch confirms it applied them, and re-checks automatically while the app is open.")
-                    .font(.footnote)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
             }
 
@@ -160,7 +160,7 @@ struct SettingsAdvancedView: View {
                         Spacer()
                         if CoachKBBadge.hasUnseenUpdate(lastSeen: settings.lastSeenCoachKBVersion) {
                             Text("New")
-                                .font(.caption2.weight(.bold))
+                                .font(CadenceType.captionSemibold)
                                 .padding(.horizontal, 7).padding(.vertical, 2)
                                 .background(.green, in: Capsule())
                                 .foregroundStyle(.white)
@@ -205,7 +205,7 @@ struct SettingsAdvancedView: View {
                 }
                 .accessibilityIdentifier("settings.coach.about")
                 Text("The coaching engine updates quarterly with new research. Everything else in Cladiron is free forever.")
-                    .font(.footnote)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
             }
 
@@ -273,7 +273,7 @@ struct SettingsAdvancedView: View {
             content()
         } header: {
             Text(title)
-                .font(.headline)
+                .font(CadenceType.bodySemibold)
                 .accessibilityIdentifier(identifier)
         }
     }

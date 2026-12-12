@@ -20,7 +20,7 @@ struct CoachSaysStatusView: View {
             }
             Section {
                 Text("Coach says runs only on Apple's on-device Foundation Models. Workout facts stay on this iPhone; nothing is sent to a developer server.")
-                    .font(.footnote)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
             }
         }

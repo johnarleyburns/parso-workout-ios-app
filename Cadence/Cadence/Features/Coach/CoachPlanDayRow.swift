@@ -9,7 +9,7 @@ struct CoachPlanDayRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .top, spacing: 8) {
-                Text(weekdayLabel(for: day.date)).font(.caption.weight(.semibold)).lineLimit(1).frame(width: 44, alignment: .leading)
+                Text(weekdayLabel(for: day.date)).font(CadenceType.captionSemibold).lineLimit(1).frame(width: 44, alignment: .leading)
                     .padding(.horizontal, 6).padding(.vertical, 3)
                     .background {
                         if day.isToday {
@@ -29,7 +29,7 @@ struct CoachPlanDayRow: View {
                             }
                         } else {
                             Text(day.label)
-                                .font(.subheadline)
+                                .font(CadenceType.body)
                                 .foregroundStyle(.tertiary)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 3)
@@ -38,7 +38,7 @@ struct CoachPlanDayRow: View {
                     } else {
                         if day.sessions.isEmpty {
                             Text(day.label)
-                                .font(.subheadline)
+                                .font(CadenceType.body)
                                 .foregroundStyle(.secondary)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 3)
@@ -60,10 +60,10 @@ struct CoachPlanDayRow: View {
     private func completedChip(label: String) -> some View {
         HStack(spacing: 4) {
             Image(systemName: "checkmark.circle.fill")
-                .font(.caption)
+                .font(CadenceType.caption)
                 .foregroundStyle(.green)
             Text(label)
-                .font(.subheadline)
+                .font(CadenceType.body)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
@@ -79,7 +79,7 @@ struct CoachPlanDayRow: View {
                 .fill(session.isHard ? Color.green : session.kind == .recovery || session.kind == .rest ? Color.gray.opacity(0.3) : Color.teal)
                 .frame(width: 8, height: 8)
             Text(session.label)
-                .font(.subheadline)
+                .font(CadenceType.body)
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
         }

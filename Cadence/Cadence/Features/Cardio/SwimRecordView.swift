@@ -167,7 +167,7 @@ struct SwimRecordView: View {
             } label: {
                 Label(mode == .intervals ? "Start \(interval.title)" : "Start",
                       systemImage: "play.fill")
-                    .font(.title3.bold()).frame(maxWidth: .infinity, minHeight: 56)
+                    .font(CadenceType.title).frame(maxWidth: .infinity, minHeight: 56)
             }
             .cadenceGlassButton(prominent: true, tint: .blue)
             .accessibilityIdentifier("swim.start")
@@ -196,7 +196,7 @@ struct SwimRecordView: View {
                 Text("\(laps)/\(targetLaps)")
                     .scaledSystemFont(48, relativeTo: .largeTitle, weight: .bold, design: .rounded).monospacedDigit()
                     .accessibilityIdentifier("swim.laps")
-                Text("laps").font(.caption).foregroundStyle(.secondary)
+                Text("laps").font(CadenceType.caption).foregroundStyle(.secondary)
             }
 
             HStack(spacing: 32) {

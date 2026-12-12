@@ -58,7 +58,7 @@ struct ProgressMuscleCoverageView: View {
                     mode = item
                 } label: {
                     Text(item.displayName)
-                        .font(.subheadline.weight(.semibold))
+                        .font(CadenceType.bodySemibold)
                         .foregroundStyle(mode == item ? Color.primary : Color.secondary)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)

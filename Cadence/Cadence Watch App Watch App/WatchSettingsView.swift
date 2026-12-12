@@ -32,12 +32,12 @@ struct WatchSettingsView: View {
                         if watchManager.phoneSyncState.isInProgress { ProgressView().controlSize(.mini) }
                     }
                     Text(watchManager.phoneSyncState.settingsText(lastSyncAt: watchManager.lastPhoneSyncAt))
-                        .font(.caption2).foregroundStyle(.secondary)
+                        .font(WatchType.caption).foregroundStyle(.secondary)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Label("Last sync", systemImage: "clock.arrow.2.circlepath").fontWeight(.bold)
                     Text(WatchSync.Status.lastSyncText(watchManager.lastPhoneSyncAt))
-                        .font(.caption2).foregroundStyle(.secondary)
+                        .font(WatchType.caption).foregroundStyle(.secondary)
                 }
                 Button {
                     watchManager.requestSettingsSync()
@@ -87,8 +87,8 @@ struct WatchCardioPickerView: View {
                 ForEach(tiles, id: \.self) { type in
                     Button { selected = type } label: {
                         VStack(spacing: 3) {
-                            Image(systemName: type.symbol).font(.title3)
-                            Text(type.displayName).font(.caption2.weight(.semibold)).lineLimit(1)
+                            Image(systemName: type.symbol).font(WatchType.title)
+                            Text(type.displayName).font(WatchType.captionSemibold).lineLimit(1)
                         }
                         .foregroundStyle(Color.white)
                         .opacity(1)

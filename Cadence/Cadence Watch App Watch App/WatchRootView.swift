@@ -212,7 +212,7 @@ struct WatchRootView: View {
                     Task { _ = await watchManager.requestWorkoutAuthorization() }
                 } label: {
                     Label("Health access needed. Tap to enable.", systemImage: "exclamationmark.triangle.fill")
-                        .font(.caption2).foregroundStyle(WatchTone.attention)
+                        .font(WatchType.caption).foregroundStyle(WatchTone.attention)
                 }
                 .listRowBackground(Color.clear)
                 .accessibilityIdentifier("healthWarningRow")
@@ -231,9 +231,9 @@ struct WatchRootView: View {
                 WatchYogaHomeView()
             } label: {
                 Label("Yoga", systemImage: "figure.yoga")
-                    .font(.footnote.weight(.semibold))
+                    .font(WatchType.bodySemibold)
                     .foregroundStyle(.purple)
-                    .frame(minHeight: 38, alignment: .leading)
+                    .frame(minHeight: 44, alignment: .leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 5)
                     .background(RoundedRectangle(cornerRadius: 12).fill(.purple.opacity(0.12)))
@@ -279,9 +279,9 @@ struct WatchRootView: View {
         switch hero {
         case .resume(let title, let detail, let startedAt):
             heroContainer(colors: [Color(red: 0.35, green: 0.23, blue: 0.06), Color(red: 0.12, green: 0.08, blue: 0.02)]) {
-                Text("Unfinished · \(startedAt, style: .relative) ago").font(.caption2.weight(.bold)).foregroundStyle(WatchTone.gold)
-                Text(title).font(.headline)
-                Text(detail).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
+                Text("Unfinished · \(startedAt, style: .relative) ago").font(WatchType.captionBold).foregroundStyle(WatchTone.gold)
+                Text(title).font(WatchType.bodyBold)
+                Text(detail).font(WatchType.caption).foregroundStyle(.secondary).lineLimit(2)
                 HStack(spacing: 6) {
                     Button("Resume") { resumingSession = resumableStrengthSession }
                         .buttonStyle(WatchPillStyle(kind: .light, small: true))
@@ -293,10 +293,10 @@ struct WatchRootView: View {
             }
         case .planned(_, let title, let exercises, let minutes, let advice):
             heroContainer(colors: [Color(red: 0.08, green: 0.35, blue: 0.2), Color(red: 0.04, green: 0.12, blue: 0.08)]) {
-                Text("Today · \(title)").font(.caption2.weight(.bold)).foregroundStyle(WatchTone.accent)
-                Text(exercises.prefix(5).joined(separator: " · ")).font(.footnote.weight(.semibold)).lineLimit(3)
+                Text("Today · \(title)").font(WatchType.captionBold).foregroundStyle(WatchTone.accent)
+                Text(exercises.prefix(5).joined(separator: " · ")).font(WatchType.bodySemibold).lineLimit(3)
                 if let minutes {
-                    (Text("\(exercises.count) exercises") + Text(verbatim: " · ~") + Text("\(minutes) min")).font(.caption2).foregroundStyle(.secondary)
+                    (Text("\(exercises.count) exercises") + Text(verbatim: " · ~") + Text("\(minutes) min")).font(WatchType.caption).foregroundStyle(.secondary)
                 }
                 if let advice { WatchCoachLineView(line: advice) }
                 Button { plannedStrengthSession = watchManager.todayPlan?.sessions.first(where: \.isStrength) } label: { Label("Start", systemImage: "play.fill") }
@@ -306,9 +306,9 @@ struct WatchRootView: View {
             }
         case .plannedCardio(let sessionID, let title, let detail, let advice):
             heroContainer(colors: [Color(red: 0.05, green: 0.25, blue: 0.3), Color(red: 0.02, green: 0.08, blue: 0.1)]) {
-                Text("Today").font(.caption2.weight(.bold)).foregroundStyle(.teal)
-                Text(title).font(.headline)
-                if !detail.isEmpty { Text(detail).font(.caption2).foregroundStyle(.secondary) }
+                Text("Today").font(WatchType.captionBold).foregroundStyle(.teal)
+                Text(title).font(WatchType.bodyBold)
+                if !detail.isEmpty { Text(detail).font(WatchType.caption).foregroundStyle(.secondary) }
                 if let advice { WatchCoachLineView(line: advice) }
                 Button {
                     if let session = watchManager.todayPlan?.sessions.first(where: { $0.id == sessionID }) {
@@ -321,9 +321,9 @@ struct WatchRootView: View {
             }
         case .restDay(let advice):
             heroContainer(gradient: WatchTone.restGradient) {
-                Label("Rest day", systemImage: "bed.double.fill").font(.headline)
+                Label("Rest day", systemImage: "bed.double.fill").font(WatchType.bodyBold)
                 if let advice { WatchCoachLineView(line: advice) }
-                Text("Recovery supports progress.").font(.caption2).foregroundStyle(.secondary)
+                Text("Recovery supports progress.").font(WatchType.caption).foregroundStyle(.secondary)
                 Button("Start another workout") { startingQuickLift = true }
                     .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
                     .accessibilityHint(Text("Choose strength or cardio"))

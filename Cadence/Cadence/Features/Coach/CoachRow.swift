@@ -15,28 +15,28 @@ struct CoachRow: View {
         Button(action: onTap) {
             HStack(spacing: 12) {
                 Image(systemName: "leaf.fill")
-                    .font(.headline)
+                    .font(CadenceType.bodySemibold)
                     .foregroundStyle(.green)
                     .frame(width: 26)
                 VStack(alignment: .leading, spacing: 2) {
                     if let topInsight {
                         Text("Coach noticed")
-                            .font(.subheadline.weight(.semibold))
+                            .font(CadenceType.bodySemibold)
                         Text(topInsight.title)
-                            .font(.caption)
+                            .font(CadenceType.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
                     } else {
                         Text("Coach")
-                            .font(.subheadline.weight(.semibold))
+                            .font(CadenceType.bodySemibold)
                         Text("Builds and adjusts your program")
-                            .font(.caption)
+                            .font(CadenceType.caption)
                             .foregroundStyle(.secondary)
                     }
                 }
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.right")
-                    .font(.caption2.weight(.semibold))
+                    .font(CadenceType.captionSemibold)
                     .foregroundStyle(.tertiary)
             }
             .padding(.vertical, 10)

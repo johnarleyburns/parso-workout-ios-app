@@ -37,16 +37,16 @@ struct BackupRestoreCenterView: View {
             if !settings.autoSaveHealth {
                 Section {
                     Label("Apple Health backup is off", systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(CadenceTheme.attention)
+                        .foregroundStyle(CadenceTheme.attentionText)
                     Text("Your Cladiron history is still available in the app and in the full JSON archive. Turn this on if you want Cladiron-authored workouts copied into Apple Health.")
-                        .font(.footnote)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                 }
             }
 
             Section("Apple Health") {
                 Text("Apple Health stores a private summary of your workouts and supported fitness tests. Detailed partner sets, readiness entries, plan snapshots, and imported-workout notes stay in Cladiron’s full archive.")
-                    .font(.footnote)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
 
                 Button {
@@ -72,7 +72,7 @@ struct BackupRestoreCenterView: View {
 
             Section("Previous local data") {
                 Text("If workouts disappeared after an update, Cladiron can merge them from a previous on-device store. The current store is kept. This can also restore workouts that were permanently deleted before the update.")
-                    .font(.footnote)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
                 Button {
                     Task { await recoverPreviousData() }
@@ -87,7 +87,7 @@ struct BackupRestoreCenterView: View {
                 .accessibilityIdentifier("backupCenter.recoverPrevious")
                 if let recoveryMessage {
                     Text(recoveryMessage)
-                        .font(.caption)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("backupCenter.recoveryResult")
                 }
@@ -95,7 +95,7 @@ struct BackupRestoreCenterView: View {
 
             Section("Full Cladiron archive") {
                 Text("JSON is the lossless backup for a new device; export it from Progress › My Workouts. FIT is for cardio/activity exchange; it intentionally does not contain strength sets or preferences.")
-                    .font(.footnote)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
                 NavigationLink {
                     ExportView(mode: .restoreOnly)
@@ -107,7 +107,7 @@ struct BackupRestoreCenterView: View {
 
             Section {
                 Text("Your history is stored only on this device. Cladiron does not upload it to a server. Keep the JSON archive somewhere safe so you can restore it on a new device.")
-                    .font(.footnote)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("backupCenter.localOnly")
             }
@@ -146,11 +146,11 @@ struct BackupRestoreCenterView: View {
                 Label(title, systemImage: systemImage)
                 Spacer()
                 Text(value)
-                    .font(.subheadline.weight(.semibold))
+                    .font(CadenceType.bodySemibold)
                     .multilineTextAlignment(.trailing)
             }
             Text(detail)
-                .font(.caption)
+                .font(CadenceType.caption)
                 .foregroundStyle(.secondary)
         }
         .padding(.vertical, 2)

@@ -93,19 +93,19 @@ struct ObservationsSection: View {
         case .heading:
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text("Observations").font(.headline)
+                    Text("Observations").font(CadenceType.bodySemibold)
                     Spacer(minLength: 8)
                     if !suggestions.isEmpty {
                         Button("Clear all", action: onClearAll)
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(CadenceTheme.link)
+                            .font(CadenceType.captionSemibold)
+                            .foregroundStyle(CadenceTheme.accentText)
                             .accessibilityIdentifier("progress.observations.clearAll")
                     }
                 }
                 .padding(.trailing, Self.illustrationSize + Self.illustrationInset)
                 if ObservationsPresenter.isEmpty(suggestions: suggestions) {
                     Text("No new suggestions right now.")
-                        .font(.subheadline)
+                        .font(CadenceType.body)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -119,9 +119,9 @@ struct ObservationsSection: View {
                     Text(expandedNow ? "Show less" : "Show more...")
                     Spacer()
                     Image(systemName: expandedNow ? "chevron.up" : "chevron.down")
-                        .font(.caption.weight(.semibold))
+                        .font(CadenceType.captionSemibold)
                 }
-                .font(.subheadline.weight(.semibold))
+                .font(CadenceType.bodySemibold)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
             }
@@ -134,9 +134,9 @@ struct ObservationsSection: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Circle().fill(tint(suggestion)).frame(width: 8, height: 8)
-                Text(suggestion.title).font(.headline)
+                Text(suggestion.title).font(CadenceType.bodySemibold)
             }
-            Text(suggestion.message).font(.subheadline)
+            Text(suggestion.message).font(CadenceType.body)
             if let citationID = suggestion.citationID,
                let citation = CitationRegistry.citation(forId: citationID) {
                 CitationLink(citation: citation, compact: true)

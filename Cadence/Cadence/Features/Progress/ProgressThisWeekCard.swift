@@ -44,19 +44,19 @@ struct ProgressThisWeekCard: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 Text("This week")
-                    .font(.headline)
+                    .font(CadenceType.bodySemibold)
                 Spacer()
                 Text("\(atTarget) of \(targeted.count) at target")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(CadenceTheme.positive)
+                    .font(CadenceType.bodySemibold)
+                    .foregroundStyle(CadenceTheme.positiveText)
             }
 
             Button("Set target…") { goalsPresented = true }
-                .font(.caption.weight(.semibold))
+                .font(CadenceType.captionSemibold)
                 .accessibilityIdentifier("progress.thisWeek.setGoals")
 
             Text(consistencySummary)
-                .font(.caption)
+                .font(CadenceType.caption)
                 .foregroundStyle(.secondary)
 
             ProgressMuscleCoverageView(
@@ -83,7 +83,7 @@ struct ProgressThisWeekCard: View {
                 fullListPresented = true
             } label: {
                 Text("More…")
-                    .font(.subheadline.weight(.semibold))
+                    .font(CadenceType.bodySemibold)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .contentShape(Rectangle())
             }

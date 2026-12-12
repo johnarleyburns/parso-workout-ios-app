@@ -14,7 +14,7 @@ extension WorkoutSummaryView {
     /// skipping a 10:00 cool-down at 3:00 shows 3:00.
     var warmCoolSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Warm-up & Cool-down").font(.headline)
+            Text("Warm-up & Cool-down").font(CadenceType.bodySemibold)
             VStack(alignment: .leading, spacing: 6) {
                 if data.warmupSec > 0 {
                     intervalRow(String(localized: "Warm-up"), Format.duration(data.warmupSec), id: "summary.strength.warmup")
@@ -35,7 +35,7 @@ extension WorkoutSummaryView {
     /// rounds, work/rest, warm-up/cool-down, and how many rounds were completed.
     func intervalSection(_ s: IntervalSummary) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Intervals").font(.headline)
+            Text("Intervals").font(CadenceType.bodySemibold)
             VStack(alignment: .leading, spacing: 6) {
                 intervalRow(String(localized: "Protocol"), s.protocolName, id: "summary.interval.protocol")
                 intervalRow(String(localized: "Rounds"),
@@ -61,9 +61,9 @@ extension WorkoutSummaryView {
 
     func intervalRow(_ title: String, _ value: String, id: String) -> some View {
         HStack {
-            Text(title).font(.subheadline).foregroundStyle(.secondary)
+            Text(title).font(CadenceType.body).foregroundStyle(.secondary)
             Spacer()
-            Text(value).font(.subheadline.weight(.semibold)).monospacedDigit()
+            Text(value).font(CadenceType.bodySemibold).monospacedDigit()
                 .accessibilityIdentifier(id)
         }
     }
@@ -72,7 +72,7 @@ extension WorkoutSummaryView {
 
     var hrChart: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Heart Rate").font(.headline)
+            Text("Heart Rate").font(CadenceType.bodySemibold)
             HRZoneChart(samples: data.hr.map { ($0.t, $0.bpm) },
                         maxHR: CardioIntensityProfile.resolved(
                             userEnteredMaximumHR: settings.cardioMaximumHROverride,
@@ -92,7 +92,7 @@ extension WorkoutSummaryView {
 
     var routeMap: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Route").font(.headline)
+            Text("Route").font(CadenceType.bodySemibold)
             Map(initialPosition: .region(routeRegion)) {
                 MapPolyline(coordinates: data.route.map {
                     CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon)

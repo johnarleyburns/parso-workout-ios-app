@@ -38,7 +38,7 @@ struct WatchHeartRateSection: View {
             let domain = HRZoneBands.domain(bpms: hrSamples.map(\.bpm), maxHR: zoneMaxHR)
             VStack(spacing: 8) {
                 Text("Heart Rate")
-                    .font(.caption.bold())
+                    .font(WatchType.captionBold)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityIdentifier("watchSummary.hrHeading")
                 Chart {
@@ -78,7 +78,7 @@ struct WatchHeartRateSection: View {
                     row(String(localized: "Cardio attr"), CardioMinutesDisplay.zone(minutes.attributedMinutes))
                 }
                 if let note = WatchStrengthHRCoverage.unclassifiedNote(summary: summary) {
-                    Text(note).font(.caption2).foregroundStyle(.secondary)
+                    Text(note).font(WatchType.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityIdentifier("watchSummary.hrUnclassified")

@@ -10,18 +10,18 @@ extension ExerciseCardView {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(context.name.localizedExerciseName)
-                        .font(.headline)
+                        .font(CadenceType.bodySemibold)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                     if isCurrent {
                         Image(systemName: "arrow.right.circle.fill")
                             .foregroundStyle(.green)
-                            .font(.caption)
+                            .font(CadenceType.caption)
                     }
                 }
                 if !isExpanded {
                     Text(SessionRenderModel.collapsedLine(context: context, unit: unit))
-                        .font(.caption)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .accessibilityIdentifier("exercise.collapsedSummary.\(context.name)")
@@ -29,43 +29,25 @@ extension ExerciseCardView {
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
 
-            // A toolbar-style `Menu` was re-presented on every timer tick
-            // (the field report's once-a-second flash). A stable button +
-            // dialog keeps the menu state independent of the live workout.
-            Button {
-                showingOptions = true
-            } label: {
-                Image(systemName: "ellipsis").font(.headline)
-                    .foregroundStyle(.secondary)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(Rectangle())
+            // Details and swap are direct actions next to the chevron. The old
+            // overflow dialog is gone: removal lives on the card's swipe action.
+            if exercise != nil {
+                headerIconButton(systemImage: "info.circle",
+                                 label: "Exercise details",
+                                 identifier: "exercise.info.\(context.name)") {
+                    onInfo()
+                }
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("exercise.menu.\(context.name)")
-            .accessibilityLabel("Exercise options")
-            .confirmationDialog("Exercise options", isPresented: $showingOptions,
-                                titleVisibility: .visible) {
-                if exercise != nil {
-                    Button { onInfo() } label: {
-                        Label("Exercise details", systemImage: "info.circle")
-                    }
-                    .accessibilityIdentifier("exercise.info.\(context.name)")
-                }
-                Button { onChangeExercise() } label: {
-                    Label("Change exercise", systemImage: "arrow.triangle.2.circlepath")
-                }
-                .accessibilityIdentifier("exercise.changeExercise.\(context.name)")
-                Button(role: .destructive) { onRemoveExercise() } label: {
-                    Label("Remove exercise", systemImage: "trash")
-                }
-                .accessibilityIdentifier("exercise.removeExercise.\(context.name)")
-                Button("Cancel", role: .cancel) {}
+            headerIconButton(systemImage: "arrow.triangle.2.circlepath",
+                             label: "Change exercise",
+                             identifier: "exercise.changeExercise.\(context.name)") {
+                onChangeExercise()
             }
 
             // Expand/collapse is deliberately the last control on the row.
             Button(action: onToggleExpansion) {
                 Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                    .font(.caption.weight(.bold))
+                    .font(CadenceType.captionSemibold)
                     .foregroundStyle(.secondary)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
@@ -76,5 +58,23 @@ extension ExerciseCardView {
             .accessibilityLabel("\(context.name), \(compactSummary), \(isExpanded ? "expanded" : "collapsed")")
             .accessibilityAddTraits(.isButton)
         }
+    }
+
+    /// Every header action keeps the same 44 pt target, icon weight, ink, and
+    /// label plumbing so the row stays visually flat.
+    private func headerIconButton(systemImage: String,
+                                  label: LocalizedStringKey,
+                                  identifier: String,
+                                  action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(CadenceType.bodySemibold)
+                .foregroundStyle(.secondary)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(identifier)
+        .accessibilityLabel(label)
     }
 }

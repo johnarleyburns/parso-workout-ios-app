@@ -16,13 +16,13 @@ struct PassiveReadinessCard: View {
                 Image(systemName: "waveform.path.ecg")
                     .foregroundStyle(.tint)
                 Text(display.message)
-                    .font(.subheadline)
+                    .font(CadenceType.body)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             if display.promptCheckIn {
                 Text("20 seconds to tell the coach how you feel? Your check-in always wins over these signals.")
-                    .font(.caption)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

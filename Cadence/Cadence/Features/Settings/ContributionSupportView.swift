@@ -17,14 +17,14 @@ struct ContributionSupportView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Label("Thank you for your support!", systemImage: "heart.fill")
                             .foregroundStyle(.pink)
-                            .font(.headline)
+                            .font(CadenceType.bodySemibold)
                         Text("Cladiron stays independent, privacy-first, and ad-free because of people like you.")
-                            .font(.subheadline)
+                            .font(CadenceType.body)
                             .foregroundStyle(.secondary)
                     }
                 } else {
                     Text("Cladiron is open source, privacy-first, and ad-free. An optional contribution supports continued development — it's never required, and it unlocks nothing you don't already have.")
-                        .font(.subheadline)
+                        .font(CadenceType.body)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -42,7 +42,7 @@ struct ContributionSupportView: View {
 
             Section {
                 Text("The contribution is optional, one-time, and unlocks nothing. By contributing you agree to the Terms and Privacy Policy (see About).")
-                    .font(.footnote)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
             } footer: {
                 Text("Supporter status is recorded on this device after a successful contribution. Consumable contributions are not restorable through Apple’s purchase history.")
@@ -65,10 +65,10 @@ struct ContributionSupportView: View {
         } label: {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(product.displayName).font(.body).foregroundStyle(.primary)
+                    Text(product.displayName).font(CadenceType.body).foregroundStyle(.primary)
                     if !product.description.isEmpty {
                         Text(product.description)
-                            .font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                            .font(CadenceType.caption).foregroundStyle(.secondary).lineLimit(2)
                     }
                 }
                 Spacer(minLength: 12)

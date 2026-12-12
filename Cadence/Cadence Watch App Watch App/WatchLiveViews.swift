@@ -11,11 +11,10 @@ struct LiveHRView: View {
         VStack(spacing: 8) {
             Spacer(minLength: 0)
             if watchManager.isMonitoring || watchManager.isActive {
-                Text(bpmText)
-                    .font(.system(size: 56, weight: .bold, design: .monospaced))
+                WatchMetricText(text: bpmText)
                     .foregroundStyle(zoneColor)
                     .padding(.top, 0)
-                Text(zoneLabel).font(.caption.bold()).foregroundStyle(zoneColor)
+                Text(zoneLabel).font(WatchType.captionBold).foregroundStyle(zoneColor)
                 HStack(spacing: 3) {
                     ForEach(1...5, id: \.self) { z in
                         RoundedRectangle(cornerRadius: 2)
@@ -26,8 +25,7 @@ struct LiveHRView: View {
                 Button("Stop") { watchManager.stopWorkout(save: false) }
                     .buttonStyle(.bordered).padding(.top, 10)
             } else {
-                Text("--")
-                    .font(.system(size: 56, weight: .bold, design: .monospaced))
+                WatchMetricText(text: "--")
                     .foregroundStyle(.secondary)
                     .padding(.top, 0)
                 HStack(spacing: 3) {
@@ -118,11 +116,11 @@ struct HRSettingsView: View {
                 Section("Chest Strap Status") {
                     HStack {
                         Circle().fill(bleColor).frame(width: 8, height: 8)
-                        Text(bleText).font(.caption)
+                        Text(bleText).font(WatchType.caption)
                     }
                     if let b = watchManager.bleBattery {
                         Label("Battery: \(b)%", systemImage: batterySymbol(for: b))
-                            .font(.caption)
+                            .font(WatchType.caption)
                     }
                 }
             }
@@ -193,7 +191,7 @@ struct WatchLiveHeartRateBadge: View {
             ? "\(display.valueText) BPM" + (zoneCode.map { " · \($0)" } ?? "")
             : "-- BPM"
         Label(text, systemImage: "heart.fill")
-            .font(.footnote.monospacedDigit())
+            .font(WatchType.body.monospacedDigit())
             .foregroundStyle(.white)
             .accessibilityLabel(display.hasSample
                 ? Text("Heart rate \(display.valueText) beats per minute" + (zoneCode.map { ", zone \($0)" } ?? ""))

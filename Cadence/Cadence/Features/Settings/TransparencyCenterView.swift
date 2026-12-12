@@ -75,7 +75,7 @@ struct TransparencyCenterView: View {
                     set: { settings.autoSaveHealth = $0 }))
                     .accessibilityIdentifier("transparency.autoSaveHealth")
                 Text("When enabled, a completed workout may write its summary to Apple Health. The setting is off/on at your direction; detailed sets remain on this device.")
-                    .font(.footnote)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
             }
 
@@ -112,7 +112,7 @@ struct TransparencyCenterView: View {
             Label(title, systemImage: systemImage)
             Spacer()
             Text(value)
-                .font(.caption)
+                .font(CadenceType.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.trailing)
         }
@@ -120,10 +120,10 @@ struct TransparencyCenterView: View {
 
     private func explanationRow(title: String, detail: String, control: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.headline)
+            Text(title).font(CadenceType.bodySemibold)
             Text(detail)
             Text("Control: \(control)")
-                .font(.caption)
+                .font(CadenceType.caption)
                 .foregroundStyle(.secondary)
         }
         .padding(.vertical, 3)

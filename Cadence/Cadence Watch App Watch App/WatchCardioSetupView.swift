@@ -33,7 +33,7 @@ struct WatchCardioSetupView: View {
     var body: some View {
         ScrollView {
           VStack(spacing: 10) {
-            Text(displayName).font(.headline)
+            Text(displayName).font(WatchType.bodyBold)
 
             workoutStyleButtons
             if mode == .intervals {
@@ -45,7 +45,7 @@ struct WatchCardioSetupView: View {
                 swimOptions
             case .run, .walk, .cycle, .rowing:
                 HStack {
-                    Text("GPS").font(.headline.weight(.semibold))
+                    Text("GPS").font(WatchType.bodySemibold)
                     Spacer()
                     Toggle("", isOn: Binding(get: { gpsOn }, set: { setGpsOn($0) }))
                         .labelsHidden()
@@ -94,7 +94,7 @@ struct WatchCardioSetupView: View {
                     mode = style
                 } label: {
                     Text(style.title)
-                        .font(.caption2.weight(.semibold))
+                        .font(WatchType.captionSemibold)
                         .frame(maxWidth: .infinity, minHeight: 34)
                         .background(mode == style ? Color.green.opacity(0.28) : Color.secondary.opacity(0.12),
                                     in: RoundedRectangle(cornerRadius: 8))
@@ -112,11 +112,11 @@ struct WatchCardioSetupView: View {
         } label: {
             VStack(alignment: .leading, spacing: 1) {
                 HStack {
-                    Text(interval.title).font(.caption.weight(.semibold))
+                    Text(interval.title).font(WatchType.captionSemibold)
                     Spacer()
-                    Text("Change").font(.caption2.weight(.semibold)).foregroundStyle(.tint)
+                    Text("Change").font(WatchType.captionSemibold).foregroundStyle(.tint)
                 }
-                Text(interval.subtitle).font(.caption2).foregroundStyle(.secondary)
+                Text(interval.subtitle).font(WatchType.caption).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 6)
@@ -135,18 +135,18 @@ struct WatchCardioSetupView: View {
             }
             .accessibilityIdentifier("watch.swim.mode")
             if !gpsOn {
-                Text("Pool length").font(.caption)
+                Text("Pool length").font(WatchType.caption)
                 HStack(spacing: 4) {
                     poolLengthButton(25)
                     poolLengthButton(50)
                 }
                 Text("Laps and distance track automatically. One lap is one pool length; updates can arrive shortly after a turn.")
-                    .font(.caption2).foregroundStyle(.secondary)
+                    .font(WatchType.caption).foregroundStyle(.secondary)
             }
             Text("Water lock starts automatically. Hold the Digital Crown to unlock.")
-                .font(.caption2).foregroundStyle(.secondary)
+                .font(WatchType.caption).foregroundStyle(.secondary)
             Button("Water lock & screen help") { helpPresented = true }
-                .font(.caption)
+                .font(WatchType.caption)
                 .sheet(isPresented: $helpPresented) { WatchSwimHelpView() }
         }
     }
@@ -156,7 +156,7 @@ struct WatchCardioSetupView: View {
         return Button {
             location = WatchSwimSetup.configuration(mode: mode, poolLength: lapLength).location
         } label: {
-            Text(label).font(.caption2.weight(.semibold))
+            Text(label).font(WatchType.captionSemibold)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(selected ? Color.green.opacity(0.25) : Color.secondary.opacity(0.12),
                             in: RoundedRectangle(cornerRadius: 8))
@@ -170,7 +170,7 @@ struct WatchCardioSetupView: View {
             lapLength = meters
             location = .pool(lapLength: meters)
         } label: {
-            Text("\(Int(meters)) m").font(.caption.weight(.semibold))
+            Text("\(Int(meters)) m").font(WatchType.captionSemibold)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(lapLength == meters ? Color.green.opacity(0.25) : Color.secondary.opacity(0.12),
                             in: RoundedRectangle(cornerRadius: 8))

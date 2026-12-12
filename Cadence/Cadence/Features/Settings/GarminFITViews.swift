@@ -52,7 +52,7 @@ struct GarminFITExportButton: View {
             .accessibilityHint("Saves this workout as a .fit activity file on this device")
             .accessibilityIdentifier("fit.export")
             if let status {
-                Text(status).font(.caption).foregroundStyle(isError ? .red : .secondary)
+                Text(status).font(CadenceType.caption).foregroundStyle(isError ? .red : .secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier(isError ? "fit.export.error" : "fit.export.success")
             }
@@ -121,7 +121,7 @@ struct GarminFITImportSection: View {
             }
             if let preview { previewCard(preview) }
             if let result {
-                Text(result).font(.caption).foregroundStyle(isError ? .red : .secondary)
+                Text(result).font(CadenceType.caption).foregroundStyle(isError ? .red : .secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier(isError ? "fit.import.error" : "fit.import.result")
                 if !isError, receipt?.replacedSessionID == nil, receipt != nil {
@@ -140,16 +140,16 @@ struct GarminFITImportSection: View {
     @ViewBuilder
     private func previewCard(_ p: GarminFITBridge.Preview) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(p.sourceFilename).font(.headline).accessibilityIdentifier("fit.preview.filename")
+            Text(p.sourceFilename).font(CadenceType.bodySemibold).accessibilityIdentifier("fit.preview.filename")
             Text("Start: \(p.start.formatted(date: .abbreviated, time: .shortened))")
             if let end = p.end { Text("End: \(end.formatted(date: .abbreviated, time: .shortened))") }
             Text("\(p.exerciseCount) exercises · \(p.setCount) sets")
             Label("Lossless: exact Cladiron workout data found", systemImage: "checkmark.seal")
                 .accessibilityIdentifier("fit.preview.fidelity")
-            ForEach(p.warnings, id: \.self) { Text($0).font(.caption).foregroundStyle(.orange) }
+            ForEach(p.warnings, id: \.self) { Text($0).font(CadenceType.caption).foregroundStyle(.orange) }
             if duplicateExists {
                 Text("A workout with this ID is already in your history. Choose what to do.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(CadenceType.caption).foregroundStyle(.secondary)
                 Button("Keep Both (new copy, original ID noted)") { apply(.keepBoth) }
                     .accessibilityIdentifier("fit.import.keepBoth")
                 Button("Replace Existing", role: .destructive) { apply(.replace) }

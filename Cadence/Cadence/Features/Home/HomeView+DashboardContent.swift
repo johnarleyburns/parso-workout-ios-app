@@ -50,8 +50,7 @@ extension HomeView {
 
     var thisWeekPanel: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("This Week")
-                .font(.headline)
+            CadenceSectionHeader("This Week")
                 .padding(.bottom, 8)
             let display = WeeklyIntentPresenter.make(
                 strength: dashboard.strength,
@@ -69,9 +68,7 @@ extension HomeView {
                     .frame(maxWidth: .infinity, alignment: .center)
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(ThisWeekCompactPresentation.rows(from: display)) { row in
-                        let tint = row.isYoga
-                            ? WeeklyActivityTint.yoga(row.tintRole)
-                            : WeeklyActivityTint.color(row.tintRole, cardio: row.isCardio)
+                        let tint = CadenceTheme.weeklyTextTint(row.tintRole)
                         if row.kind == .yoga {
                             YogaWeekRow {
                                 thisWeekRowLabel(row: row, tint: tint)
@@ -106,22 +103,22 @@ extension HomeView {
                  : row.kind == .cardio
                     ? String(localized: "Cardio")
                     : String(localized: "Yoga"))
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.primary)
+                .font(CadenceType.bodySemibold)
+                .foregroundStyle(CadenceTheme.textPrimary)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(row.amountText)
-                    .font(.title3.weight(.bold).monospacedDigit())
+                    .font(CadenceType.title.monospacedDigit())
                 Text(row.unitText)
-                    .font(.subheadline)
+                    .font(CadenceType.body)
                     .fontWeight(.semibold)
                     .textCase(.uppercase)
             }
             .foregroundStyle(tint)
             Text("More…")
-                .font(.caption2.weight(.semibold))
+                .font(CadenceType.captionSemibold)
                 .foregroundStyle(tint)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: CGFloat(LayoutMetrics.listRowMinHeight), alignment: .leading)
         .contentShape(Rectangle())
     }
 
@@ -183,9 +180,9 @@ extension HomeView {
         Group {
             if let session = resumeSession {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("In progress").font(.subheadline).foregroundStyle(.secondary)
+                    Text("In progress").font(CadenceType.body).foregroundStyle(CadenceTheme.textSecondary)
                     Text(session.title.isEmpty ? String(localized: "Workout") : session.title)
-                        .font(.headline)
+                        .font(CadenceType.bodySemibold)
                     Button {
                         if active.strengthSession?.id != session.id {
                             active.adopt(session, heartbeat: WorkoutHeartbeatStore.read())
@@ -195,7 +192,7 @@ extension HomeView {
                         Label("Resume workout", systemImage: "play.fill")
                             .frame(maxWidth: .infinity)
                     }
-                    .font(.headline)
+                    .font(CadenceType.bodySemibold)
                     .cadenceGlassButton(prominent: true, tint: CadenceTheme.accent)
                     .accessibilityIdentifier("home.resumeStrength")
                 }

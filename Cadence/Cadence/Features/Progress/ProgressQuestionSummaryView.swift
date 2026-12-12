@@ -34,29 +34,15 @@ struct ProgressQuestionSummaryView<DetailContent: View>: View {
             HStack(spacing: 8) {
                 ForEach(ProgressQuestion.alphabetical) { question in
                     let isSelected = selection.selected == question
-                    Button {
+                    CadenceFilterPill(
+                        title: question.displayName,
+                        isSelected: isSelected,
+                        systemImage: isSelected ? "checkmark.circle.fill" : nil) {
                         withAnimation(.easeInOut(duration: 0.15)) {
                             selection.select(question)
                         }
-                    } label: {
-                        HStack(spacing: 6) {
-                            Text(question.displayName)
-                            if isSelected {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .imageScale(.small)
-                            }
-                        }
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(isSelected ? Color.accentColor : .secondary)
-                        .padding(.horizontal, 12)
-                        .frame(minHeight: 44)
-                        .background(isSelected ? Color.accentColor.opacity(0.15) : Color.secondary.opacity(0.08),
-                                    in: Capsule())
-                        .contentShape(Capsule())
                     }
-                    .buttonStyle(.plain)
                     .accessibilityIdentifier("progress.question.\(question.rawValue)")
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
                     .id(question)
                 }
             }

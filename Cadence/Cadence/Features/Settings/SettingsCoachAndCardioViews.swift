@@ -66,7 +66,7 @@ struct CardioIntensitySettingsView: View {
                 LabeledContent("Resting HR", value: restingHR.map { "\(Int($0.rounded())) bpm" } ?? "Unavailable")
                 LabeledContent("Maximum HR", value: currentMaximumText)
                 Text("Heart-rate reserve is used when both values are valid. Otherwise the workout is shown as unclassified rather than receiving made-up intensity credit.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(CadenceType.caption).foregroundStyle(.secondary)
             }
 
             Section("Maximum heart rate") {
@@ -83,7 +83,7 @@ struct CardioIntensitySettingsView: View {
                     }
                 }
                 Text("Leave blank to use Tanaka’s age estimate when your age is set. A lab or field-tested value is preferable to an estimate.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(CadenceType.caption).foregroundStyle(.secondary)
             }
 
             Section("What the numbers mean") {

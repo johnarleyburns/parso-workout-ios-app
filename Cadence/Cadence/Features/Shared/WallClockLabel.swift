@@ -20,10 +20,10 @@ struct WallClockLabel: View {
     private func label(_ text: String) -> some View {
         return HStack(spacing: 4) {
             Image(systemName: "clock")
-                .font(.caption2)
+                .font(CadenceType.caption)
                 .foregroundStyle(.secondary)
             Text(text)
-                .font(.caption.monospacedDigit())
+                .font(CadenceType.caption.monospacedDigit())
                 .foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)

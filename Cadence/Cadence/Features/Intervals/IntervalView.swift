@@ -113,7 +113,7 @@ struct IntervalView: View {
             ZStack {
                 Color.black.opacity(0.75).ignoresSafeArea()
                 VStack(spacing: 12) {
-                    Text("Get Ready").font(.title.weight(.heavy))
+                    Text("Get Ready").font(CadenceType.title)
                     Text("\(digit)")
                         .scaledSystemFont(200, relativeTo: .largeTitle, weight: .black, design: .rounded)
                         .monospacedDigit()
@@ -248,7 +248,7 @@ struct IntervalView: View {
                     .monospacedDigit().fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("interval.countdown")
                 Text("Total left \(Format.duration(runner.overallRemaining))")
-                    .font(.headline).opacity(0.85)
+                    .font(CadenceType.bodySemibold).opacity(0.85)
                 WatchAwareLiveHRBigView(bpm: model.hrm.currentBPM, zone: liveZone, avgHR: liveAvgHR,
                               idPrefix: "interval", label: String(localized: "Interval heart rate"))
                 Spacer()

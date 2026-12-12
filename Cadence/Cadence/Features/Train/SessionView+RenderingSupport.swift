@@ -248,16 +248,14 @@ extension SessionView {
                     Image(systemName: "pause.fill")
                         .font(.system(size: 40, weight: .bold))
                         .foregroundStyle(.orange)
-                    Text("PAUSED")
-                        .font(.system(size: 54, weight: .black, design: .rounded))
-                        .tracking(2)
+                    CadenceMetricText(text: String(localized: "PAUSED"), tracking: 2)
                         .foregroundStyle(.primary)
                         .accessibilityIdentifier("session.paused.label")
                     Button {
                         togglePause()
                     } label: {
                         Label("Resume", systemImage: "play.fill")
-                            .font(.headline)
+                            .font(CadenceType.bodySemibold)
                             .frame(minWidth: 180, minHeight: 50)
                     }
                     .buttonStyle(.borderedProminent)
@@ -278,7 +276,7 @@ extension SessionView {
             }
         } else if healthSaved {
             Text("Saved to Apple Health")
-                .font(.caption)
+                .font(CadenceType.caption)
                 .padding(8)
                 .cadenceGlass(in: Capsule(), fallback: .thinMaterial)
                 .accessibilityIdentifier("session.healthSaved")

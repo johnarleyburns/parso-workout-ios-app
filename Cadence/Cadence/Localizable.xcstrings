@@ -126426,6 +126426,270 @@
         "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "打开瑜伽" } },
         "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "開啟瑜伽" } }
       }
+    },
+    "Image attribution" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Image attribution" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Bildnachweis" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Atribución de imagen" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Crédit de l’image" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Afbeeldingscredit" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Atribuição da imagem" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "图片来源" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "圖片來源" } }
+      }
+    },
+    "Exercise demonstration" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Exercise demonstration" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Übungsdemonstration" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Demostración del ejercicio" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Démonstration de l’exercice" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Oefeningdemonstratie" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Demonstração do exercício" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "动作示范" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "動作示範" } }
+      }
+    },
+    "Expand all" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Expand all" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Alle ausklappen" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Expandir todo" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Tout développer" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Alles uitvouwen" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Expandir tudo" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "全部展开" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "全部展開" } }
+      }
+    },
+    "Collapse all" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Collapse all" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Alle einklappen" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Contraer todo" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Tout réduire" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Alles invouwen" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Recolher tudo" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "全部收起" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "全部收合" } }
+      }
+    },
+    "Asana details" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Asana details" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Asana-Details" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Detalles de la asana" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Détails de l’asana" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Asanadetails" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Detalhes da asana" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "体式详情" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "體式詳情" } }
+      }
+    },
+    "Shows the pose photo" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Shows the pose photo" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Zeigt das Foto der Haltung" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Muestra la foto de la postura" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Affiche la photo de la posture" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Toont de foto van de houding" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Mostra a foto da postura" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "显示体式照片" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "顯示體式照片" } }
+      }
+    },
+    "Use a Workout Routine" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Use a Workout Routine" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Trainingsroutine verwenden" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Usar una rutina de entrenamiento" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Utiliser une routine d’entraînement" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Een trainingsroutine gebruiken" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Usar uma rotina de treino" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "使用训练计划" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "使用訓練計畫" } }
+      }
+    },
+    "Workout Routines" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Workout Routines" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Trainingsroutinen" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Rutinas de entrenamiento" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Routines d’entraînement" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Trainingsroutines" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Rotinas de treino" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "训练计划" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "訓練計畫" } }
+      }
+    },
+    "Choose a routine to load its exercises as planned cards." : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Choose a routine to load its exercises as planned cards." } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Wähle eine Routine, um ihre Übungen als geplante Karten zu laden." } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Elige una rutina para cargar sus ejercicios como tarjetas planificadas." } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Choisissez une routine pour charger ses exercices sous forme de cartes planifiées." } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Kies een routine om de oefeningen als geplande kaarten te laden." } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Escolha uma rotina para carregar os exercícios como cartões planejados." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "选择一套训练计划，将其动作加载为计划卡片。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "選擇一套訓練計畫，將其動作載入為計畫卡片。" } }
+      }
+    },
+    "Loads this routine into the workout" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Loads this routine into the workout" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Lädt diese Routine in das Training" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Carga esta rutina en el entrenamiento" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Charge cette routine dans l’entraînement" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Laadt deze routine in de training" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Carrega esta rotina no treino" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "将此训练计划载入训练" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "將此訓練計畫載入訓練" } }
+      }
+    },
+    "Routine details and science" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Routine details and science" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Routinendetails und Wissenschaft" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Detalles de la rutina y ciencia" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Détails de la routine et science" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Routinedetails en wetenschap" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Detalhes da rotina e ciência" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "训练计划详情与科学依据" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "訓練計畫詳情與科學依據" } }
+      }
+    },
+    "Use a routine, a previous workout, or add exercises below." : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Use a routine, a previous workout, or add exercises below." } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Verwende eine Routine, ein früheres Training oder füge unten Übungen hinzu." } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Usa una rutina, un entrenamiento anterior o añade ejercicios abajo." } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Utilisez une routine, un entraînement précédent ou ajoutez des exercices ci-dessous." } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Gebruik een routine, een eerdere training of voeg hieronder oefeningen toe." } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Use uma rotina, um treino anterior ou adicione exercícios abaixo." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "使用训练计划、之前的训练，或在下方添加动作。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "使用訓練計畫、先前的訓練，或在下方新增動作。" } }
+      }
+    },
+    "5×5 Program" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "5×5 Program" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "5×5-Programm" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Programa 5×5" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Programme 5×5" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "5×5-programma" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Programa 5×5" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "5×5 计划" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "5×5 計畫" } }
+      }
+    },
+    "5/3/1" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "5/3/1" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "5/3/1" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "5/3/1" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "5/3/1" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "5/3/1" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "5/3/1" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "5/3/1" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "5/3/1" } }
+      }
+    },
+    "Split Templates" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Split Templates" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Split-Vorlagen" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Plantillas divididas" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Modèles fractionnés" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Split-sjablonen" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Modelos divididos" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "分化训练模板" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "分化訓練範本" } }
+      }
+    },
+    "PPL (6-Day)" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "PPL (6-Day)" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "PPL (6 Tage)" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "PPL (6 días)" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "PPL (6 jours)" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "PPL (6 dagen)" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "PPL (6 dias)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "PPL（6 天）" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "PPL（6 天）" } }
+      }
+    },
+    "Calisthenics" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Calisthenics" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Calisthenics" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Calistenia" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Calisthénie" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Calisthenics" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Calistenia" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "自重训练" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "自重訓練" } }
+      }
+    },
+    "Olympic Lifting" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Olympic Lifting" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Olympisches Gewichtheben" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Halterofilia olímpica" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Haltérophilie olympique" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Olympisch gewichtheffen" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Halterofilismo olímpico" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "奥林匹克举重" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "奧林匹克舉重" } }
+      }
+    },
+    "DUP" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "DUP" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "DUP" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "DUP" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "DUP" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "DUP" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "DUP" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "DUP" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "DUP" } }
+      }
+    },
+    "Linear Periodization" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Linear Periodization" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Lineare Periodisierung" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Periodización lineal" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Périodisation linéaire" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Lineaire periodisering" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Periodização linear" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "线性周期化" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "線性週期化" } }
+      }
+    },
+    "Cluster Set Training" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Cluster Set Training" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Clustersatz-Training" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Entrenamiento por clústeres" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Entraînement en clusters" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Clustertraining" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Treino em cluster" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "集群组训练" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "叢集組訓練" } }
+      }
+    },
+    "Exercises come from free-exercise-db++ and every routine links to the studies behind it." : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Exercises come from free-exercise-db++ and every routine links to the studies behind it." } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Die Übungen stammen aus free-exercise-db++ und jede Routine verlinkt die zugrunde liegenden Studien." } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Los ejercicios provienen de free-exercise-db++ y cada rutina enlaza los estudios que la respaldan." } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Les exercices proviennent de free-exercise-db++ et chaque routine renvoie aux études qui la soutiennent." } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "De oefeningen komen uit free-exercise-db++ en elke routine linkt naar de onderliggende studies." } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Os exercícios vêm do free-exercise-db++ e cada rotina linka os estudos que a embasam." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "动作来自 free-exercise-db++，每套训练计划都链接到其科学依据。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "動作來自 free-exercise-db++，每套訓練計畫都連結到其科學依據。" } }
+      }
     }
   },
   "version" : "1.0"

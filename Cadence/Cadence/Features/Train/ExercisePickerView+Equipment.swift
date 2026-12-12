@@ -63,9 +63,9 @@ extension ExercisePickerView {
                                 .foregroundStyle(.blue)
                             VStack(alignment: .leading) {
                                 Text("Found a good match")
-                                    .font(.subheadline.weight(.medium))
+                                    .font(CadenceType.bodyMedium)
                                 Text(match.localizedDisplayName)
-                                    .font(.caption)
+                                    .font(CadenceType.caption)
                                     .foregroundStyle(.secondary)
                             }
                             Spacer()

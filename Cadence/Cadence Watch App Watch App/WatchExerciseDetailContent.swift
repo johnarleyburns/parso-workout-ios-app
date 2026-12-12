@@ -30,12 +30,12 @@ struct WatchExerciseDetailContent: View {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(Array(exercise.localizedInstructions.prefix(4).enumerated()), id: \.offset) { index, step in
                     Text("\(index + 1). \(step)")
-                        .font(.caption2)
+                        .font(WatchType.caption)
                 }
             }
         } else {
             Text(exercise.displayFacetTags.prefix(3).joined(separator: " "))
-                .font(.caption2)
+                .font(WatchType.caption)
                 .foregroundStyle(.secondary)
         }
     }

@@ -6,7 +6,7 @@ struct CoachAboutView: View {
         List {
             Section {
                 Text("Cladiron's coach is a recovery-aware, on-device rule engine, not a cloud service or black box. It reads your workouts, cardio (including Apple Watch cardio), and optional readiness check-ins, then chooses an eligible session that fits your balanced weekly plan.")
-                    .font(.subheadline)
+                    .font(CadenceType.body)
             }
 
             Section("What it analyzes") {
@@ -53,12 +53,12 @@ struct CoachAboutView: View {
                 ForEach(CitationRegistry.all) { citation in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(citation.title)
-                            .font(.caption)
+                            .font(CadenceType.caption)
                             .fixedSize(horizontal: false, vertical: true)
                         Text("\(citation.authors), \(String(citation.year))")
-                            .font(.caption2).foregroundStyle(.secondary)
+                            .font(CadenceType.caption).foregroundStyle(.secondary)
                         Text(citation.source)
-                            .font(.caption2).foregroundStyle(.tertiary)
+                            .font(CadenceType.caption).foregroundStyle(.tertiary)
                     }
                     .padding(.vertical, 2)
                 }
@@ -72,7 +72,7 @@ struct CoachAboutView: View {
 
             Section {
                 Text("Coaching, not medical advice.")
-                    .font(.caption).foregroundStyle(.tertiary)
+                    .font(CadenceType.caption).foregroundStyle(.tertiary)
             }
         }
         .navigationTitle("About the Coach")
@@ -87,8 +87,8 @@ struct CoachAboutView: View {
                 .frame(width: 24)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.subheadline.weight(.medium))
-                Text(detail).font(.caption).foregroundStyle(.secondary)
+                Text(title).font(CadenceType.bodyMedium)
+                Text(detail).font(CadenceType.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

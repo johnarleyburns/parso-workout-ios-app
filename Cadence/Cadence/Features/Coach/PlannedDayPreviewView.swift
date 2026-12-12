@@ -28,7 +28,7 @@ struct PlannedDayPreviewView: View {
                             Circle()
                                 .fill(session.isHard ? Color.green : session.kind == .recovery || session.kind == .rest ? Color.gray.opacity(0.3) : Color.teal)
                                 .frame(width: 8, height: 8)
-                            Text(session.label).font(.headline)
+                            Text(session.label).font(CadenceType.bodySemibold)
                         }
                         if session.kind == .strength {
                             if let exercises = session.exercises, !exercises.isEmpty {
@@ -54,16 +54,16 @@ struct PlannedDayPreviewView: View {
                                 }
                             } else {
                                 Text(strengthPrescription)
-                                    .font(.subheadline).foregroundStyle(.secondary)
+                                    .font(CadenceType.body).foregroundStyle(.secondary)
                             }
                         }
                         if let cardioLine = cardioPrescription(session) {
                             Text(cardioLine)
-                                .font(.subheadline).foregroundStyle(.secondary)
+                                .font(CadenceType.body).foregroundStyle(.secondary)
                         }
                         if let advice = session.adviceNote {
                             Label(advice, systemImage: "lightbulb")
-                                .font(.caption)
+                                .font(CadenceType.caption)
                                 .foregroundStyle(.orange)
                                 .accessibilityIdentifier("plannedDay.advice.\(session.id)")
                         }
@@ -107,10 +107,10 @@ struct PlannedDayPreviewView: View {
         }
         if let rir = ex.rir { line += " · ~\(rir) RIR" }
         return HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(ex.name.localizedExerciseName).font(.subheadline)
+            Text(ex.name.localizedExerciseName).font(CadenceType.body)
             Spacer()
             Text(line)
-                .font(.caption.monospacedDigit())
+                .font(CadenceType.caption.monospacedDigit())
                 .foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)

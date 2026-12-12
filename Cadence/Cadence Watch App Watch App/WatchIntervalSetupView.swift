@@ -19,7 +19,7 @@ struct WatchIntervalSetupView: View {
             VStack(spacing: compact ? 3 : 5) {
                 if !compact {
                     Text(kind)
-                        .font(.caption.bold())
+                        .font(WatchType.captionBold)
                         .lineLimit(1)
                 }
 
@@ -36,7 +36,7 @@ struct WatchIntervalSetupView: View {
                     dismiss()
                 } label: {
                     Label("Start", systemImage: "play.fill")
-                        .font(.caption.bold())
+                        .font(WatchType.captionBold)
                         .frame(maxWidth: .infinity, minHeight: compact ? 28 : 32)
                 }
                 .buttonStyle(.borderedProminent)
@@ -54,7 +54,7 @@ struct WatchIntervalSetupView: View {
     private func hiitSetup(compact: Bool) -> some View {
         VStack(spacing: 4) {
             Text(model.hiitProtocol.subtitle)
-                .font(.caption2.weight(.semibold))
+                .font(WatchType.captionSemibold)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
@@ -77,7 +77,7 @@ struct WatchIntervalSetupView: View {
             HStack {
                 Spacer()
                 Text("Boxing")
-                    .font(.caption.bold())
+                    .font(WatchType.captionBold)
                     .foregroundStyle(.secondary)
             }
             boxingPickerRow("#Rnds", value: $model.rounds, range: 1...20, step: 1, format: { "\($0)" }, compact: compact)
@@ -90,7 +90,7 @@ struct WatchIntervalSetupView: View {
         let rowHeight: CGFloat = compact ? 24 : 28
         return HStack(spacing: 3) {
             Text(label)
-                .font(.caption2.weight(.semibold))
+                .font(WatchType.captionSemibold)
                 .foregroundStyle(.secondary)
                 .frame(width: 40, alignment: .leading)
 
@@ -99,7 +99,7 @@ struct WatchIntervalSetupView: View {
                     selection.wrappedValue = option.value
                 } label: {
                     Text(option.label)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(WatchType.bodySemibold)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 4)
                         .background(selection.wrappedValue == option.value ? Color.white.opacity(0.22) : Color.white.opacity(0.08))
@@ -118,7 +118,7 @@ struct WatchIntervalSetupView: View {
         let rowHeight: CGFloat = compact ? 24 : 28
         return HStack(spacing: 3) {
             Text(label)
-                .font(.caption2.weight(.semibold))
+                .font(WatchType.captionSemibold)
                 .foregroundStyle(.secondary)
                 .frame(width: 40, alignment: .leading)
 
@@ -128,7 +128,7 @@ struct WatchIntervalSetupView: View {
             .accessibilityLabel("Decrease \(label)")
 
             Text(format(value.wrappedValue))
-                .font(.system(size: 15, weight: .semibold, design: .monospaced))
+                .font(WatchType.bodySemibold.monospacedDigit())
                 .monospacedDigit()
                 .frame(width: 56)
 
@@ -166,7 +166,7 @@ struct WatchIntervalSetupView: View {
                           rowHeight: CGFloat) -> some View {
         HStack(spacing: 3) {
             Text(label)
-                .font(.caption2.weight(.semibold))
+                .font(WatchType.captionSemibold)
                 .foregroundStyle(.secondary)
                 .frame(width: 54, alignment: .leading)
 
@@ -176,7 +176,7 @@ struct WatchIntervalSetupView: View {
             .accessibilityLabel("Decrease \(label)")
 
             Text(format(value.wrappedValue))
-                .font(.system(size: 15, weight: .semibold, design: .monospaced))
+                .font(WatchType.bodySemibold.monospacedDigit())
                 .monospacedDigit()
                 .frame(width: 48)
 
@@ -196,8 +196,8 @@ struct WatchIntervalSetupView: View {
                             action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: 18, weight: .semibold))
-                .frame(width: 26, height: 24)
+                .font(WatchType.bodySemibold)
+                .frame(minWidth: 44, minHeight: 44)
         }
         .buttonStyle(.plain)
         .foregroundStyle(disabled ? Color.secondary.opacity(0.45) : Color.primary)

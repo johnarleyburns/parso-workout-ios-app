@@ -26,7 +26,7 @@ struct SessionRepSchemeSection: View {
     var body: some View {
         HStack(spacing: 12) {
             Text("Rep scheme")
-                .font(.subheadline)
+                .font(CadenceType.body)
                 .foregroundStyle(.secondary)
             Spacer(minLength: 8)
             Menu {
@@ -44,9 +44,9 @@ struct SessionRepSchemeSection: View {
             } label: {
                 HStack(spacing: 6) {
                     Text(currentTitle)
-                        .font(.subheadline.weight(.semibold).monospacedDigit())
+                        .font(CadenceType.bodySemibold.monospacedDigit())
                     Image(systemName: "chevron.up.chevron.down")
-                        .font(.caption2.weight(.bold))
+                        .font(CadenceType.captionSemibold)
                 }
                 .padding(.horizontal, 12)
                 .frame(minHeight: 44)

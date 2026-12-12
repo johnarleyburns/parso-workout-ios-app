@@ -8,7 +8,7 @@ import CadencePhoneFeatures
 /// so the one-second player countdown does not re-read it from disk.
 struct YogaPhotoView: View {
     let media: YogaMedia?
-    var height: CGFloat = 300
+    var height: CGFloat = CGFloat(LayoutMetrics.artworkHeroHeight)
 
     @State private var image: UIImage?
 
@@ -19,18 +19,18 @@ struct YogaPhotoView: View {
                     .resizable()
                     .scaledToFit()
                     .frame(maxWidth: .infinity, maxHeight: height)
-                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: CGFloat(LayoutMetrics.artworkCornerRadius), style: .continuous))
                     .accessibilityLabel(Text(media?.attribution ?? ""))
             } else {
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                RoundedRectangle(cornerRadius: CGFloat(LayoutMetrics.artworkCornerRadius), style: .continuous)
                     .fill(.quaternary)
                     .frame(height: height * 0.6)
                     .overlay {
                         VStack(spacing: 6) {
                             Image(systemName: "photo")
-                                .font(.title2)
+                                .font(CadenceType.title)
                             Text("No photo available")
-                                .font(.footnote)
+                                .font(CadenceType.caption)
                         }
                         .foregroundStyle(.secondary)
                     }

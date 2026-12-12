@@ -15,9 +15,9 @@ extension HomeView {
         if !routines.isEmpty || !favoriteExercises.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 Label("Favorites", systemImage: "heart.fill")
-                    .font(.headline).foregroundStyle(.pink)
+                    .font(CadenceType.bodySemibold).foregroundStyle(.pink)
                 if !routines.isEmpty {
-                    Text("Routines").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    Text("Routines").font(CadenceType.captionSemibold).foregroundStyle(.secondary)
                     ForEach(routines) { plan in
                         NavigationLink {
                             RoutineDetailView(plan: plan, onEditorStart: { plan in
@@ -26,23 +26,23 @@ extension HomeView {
                             })
                         } label: {
                             HStack {
-                                Text(plan.name).font(.subheadline)
+                                Text(plan.name).font(CadenceType.body)
                                 Spacer()
-                                Image(systemName: "chevron.right").font(.caption2).foregroundStyle(.tertiary)
+                                Image(systemName: "chevron.right").font(CadenceType.caption).foregroundStyle(.tertiary)
                             }
                         }
                         .buttonStyle(.plain)
                     }
                 }
                 if !favoriteExercises.isEmpty {
-                    Text("Exercises").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    Text("Exercises").font(CadenceType.captionSemibold).foregroundStyle(.secondary)
                         .padding(.top, routines.isEmpty ? 0 : 4)
                     ForEach(favoriteExercises) { exercise in
                         NavigationLink { ExerciseDetailView(exercise: exercise) } label: {
                             HStack {
-                                Text(exercise.name.localizedExerciseName).font(.subheadline)
+                                Text(exercise.name.localizedExerciseName).font(CadenceType.body)
                                 Spacer()
-                                Image(systemName: "chevron.right").font(.caption2).foregroundStyle(.tertiary)
+                                Image(systemName: "chevron.right").font(CadenceType.caption).foregroundStyle(.tertiary)
                             }
                         }
                         .buttonStyle(.plain)

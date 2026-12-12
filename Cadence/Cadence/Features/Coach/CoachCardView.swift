@@ -38,7 +38,7 @@ struct InsightContentView: View {
                     Spacer(minLength: 4)
                     Image(systemName: expanded ? "chevron.up" : "chevron.down")
                 }
-                .font(.subheadline.weight(.medium))
+                .font(CadenceType.bodyMedium)
                 .foregroundStyle(.secondary)
                 .contentShape(Rectangle())
             }
@@ -50,7 +50,7 @@ struct InsightContentView: View {
             if expanded {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(insight.detail)
-                        .font(.footnote)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     CitationLink(citation: insight.citation)
@@ -67,10 +67,10 @@ struct InsightContentView: View {
                         switch action {
                         case .addGapsToPlan:
                             Label("Add these gaps to my planned workouts", systemImage: "plus.circle")
-                                .font(.caption.weight(.medium))
+                                .font(CadenceType.captionMedium)
                         case .revertToSafePlan:
                             Label("Back to safe planning", systemImage: "arrow.uturn.backward")
-                                .font(.caption.weight(.medium))
+                                .font(CadenceType.captionMedium)
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -82,7 +82,7 @@ struct InsightContentView: View {
             if insight.kind == .exerciseDefinition, let onFix = onFixCustomExercises {
                 Button(action: onFix) {
                     Label("Fix in Settings", systemImage: "gearshape")
-                        .font(.caption.weight(.medium))
+                        .font(CadenceType.captionMedium)
                 }
                 .buttonStyle(.bordered)
                 .padding(.top, 4)
@@ -115,21 +115,21 @@ struct CitationLink: View {
 
     private var label: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Image(systemName: "quote.opening").font(.caption2)
+            Image(systemName: "quote.opening").font(CadenceType.caption)
             Text(citation.shortText)
-                .font(.caption)
+                .font(CadenceType.caption)
                 .fixedSize(horizontal: false, vertical: true)
-            Image(systemName: "chevron.right").font(.caption2)
+            Image(systemName: "chevron.right").font(CadenceType.caption)
         }
-        .foregroundStyle(.tint)
+        .foregroundStyle(CadenceTheme.accentText)
     }
 
     private var compactLabel: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text("The Science")
-                .font(.caption2).foregroundStyle(.tint)
+                .font(CadenceType.caption).foregroundStyle(CadenceTheme.accentText)
             Image(systemName: "chevron.forward")
-                .font(.caption2).foregroundStyle(.tint)
+                .font(CadenceType.caption).foregroundStyle(CadenceTheme.accentText)
         }
     }
 }
@@ -155,8 +155,8 @@ struct CoachSourcesLink: View {
                     Text("The science")
                     Image(systemName: "chevron.forward")
                 }
-                .font(.caption2)
-                .foregroundStyle(.tint)
+                .font(CadenceType.caption)
+                .foregroundStyle(CadenceTheme.accentText)
                 .frame(minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
             }

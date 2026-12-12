@@ -20,9 +20,9 @@ struct WatchIntervalPickerView: View {
                 } label: {
                     HStack(spacing: 6) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(option.title).font(.caption.weight(.semibold))
+                            Text(option.title).font(WatchType.captionSemibold)
                             Text(option.subtitle)
-                                .font(.caption2)
+                                .font(WatchType.caption)
                                 .foregroundStyle(.secondary)
                         }
                         Spacer(minLength: 2)
@@ -30,14 +30,14 @@ struct WatchIntervalPickerView: View {
                             infoOption = option
                         } label: {
                             Image(systemName: "info.circle")
-                                .font(.caption)
+                                .font(WatchType.caption)
                                 .foregroundStyle(.tint)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("About \(option.title)")
                         if option.id == selectedID {
                             Image(systemName: "checkmark.circle.fill")
-                                .font(.caption)
+                                .font(WatchType.caption)
                                 .foregroundStyle(.green)
                         }
                     }
@@ -66,16 +66,16 @@ struct WatchIntervalInfoView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
-                Text(option.title).font(.headline)
-                Text(option.subtitle).font(.caption).foregroundStyle(.secondary)
-                Text(option.detail).font(.caption2)
-                Text("Outline").font(.caption.weight(.bold)).padding(.top, 4)
+                Text(option.title).font(WatchType.bodyBold)
+                Text(option.subtitle).font(WatchType.caption).foregroundStyle(.secondary)
+                Text(option.detail).font(WatchType.caption)
+                Text("Outline").font(WatchType.captionBold).padding(.top, 4)
                 ForEach(option.plan.phases) { phase in
                     HStack {
-                        Text(phase.label).font(.caption2)
+                        Text(phase.label).font(WatchType.caption)
                         Spacer(minLength: 4)
                         Text(formatTime(phase.duration))
-                            .font(.caption2.monospacedDigit())
+                            .font(WatchType.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
                 }

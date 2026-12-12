@@ -52,4 +52,63 @@ public enum LayoutMetrics {
     /// workout screen is the same shape as a card on Home (field test
     /// 2026-08-19 #5).
     public static let cardCornerRadius: Double = 16
+
+    // MARK: Type scale
+
+    /// The app-wide type scale. A surface may use at most three roles; the
+    /// design ratchet counts roles per file so a new fourth size cannot slip in.
+    public static let displayPointSize: Double = 54
+    public static let titlePointSize: Double = 22
+    public static let bodyPointSize: Double = 17
+    public static let captionPointSize: Double = 12
+    public static let maxTypeRolesPerPage: Int = 3
+
+    // MARK: Artwork
+
+    /// Hero photo on a routine/collection page.
+    public static let artworkHeroHeight: Double = 260
+    /// Reference-sheet photo.
+    public static let artworkInfoHeight: Double = 240
+    /// Thumbnail used inside a list row.
+    public static let artworkThumbnailSize: Double = 56
+    /// Two-photo demonstration strip under an expanded exercise name.
+    public static let artworkInlineHeight: Double = 120
+    /// Expanded asana photo on the routine overview.
+    public static let artworkExpandedRowHeight: Double = 180
+    /// Corner radius for photographed artwork.
+    public static let artworkCornerRadius: Double = 20
+    /// Corner radius for compact artwork such as the live exercise strip.
+    public static let artworkCompactCornerRadius: Double = 14
+
+    // MARK: Lists and controls
+
+    /// Minimum height of one tappable list row.
+    public static let listRowMinHeight: Double = 52
+    /// Horizontal inset shared by list rows and page-level content.
+    public static let listRowHorizontalPadding: Double = 16
+    /// Vertical inset inside a list row.
+    public static let listRowVerticalPadding: Double = 8
+    /// Every filter/selection pill uses this height and hit target.
+    public static let chipMinHeight: Double = 44
+    /// Horizontal padding inside a pill.
+    public static let chipHorizontalPadding: Double = 12
+    /// Text fields, steppers, and inline controls.
+    public static let fieldMinHeight: Double = 44
+    /// Icon-only and compact buttons.
+    public static let buttonMinHeight: Double = 44
+
+    // MARK: Sheets
+
+    /// Large sheet corner radius used by the app's reference sheets.
+    public static let sheetCornerRadius: Double = 28
+    /// Gap between a sheet title and its subtitle.
+    public static let sheetHeaderSpacing: Double = 8
+    /// Minimum tap target for a sheet close/done control.
+    public static let sheetDismissMinSize: Double = 44
+
+    // MARK: Compact rhythm
+
+    public static let inlineSpacing: Double = 6
+    public static let compactSpacing: Double = 8
+    public static let sectionHeaderSpacing: Double = 8
 }

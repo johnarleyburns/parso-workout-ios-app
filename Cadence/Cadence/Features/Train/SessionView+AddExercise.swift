@@ -16,7 +16,7 @@ extension SessionView {
                     pickerPresented = true
                 } label: {
                     Text("Add exercise")
-                        .font(.headline)
+                        .font(CadenceType.bodySemibold)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.bordered)
@@ -27,7 +27,7 @@ extension SessionView {
                     suggestExercise()
                 } label: {
                     Label("Suggest", systemImage: "wand.and.stars")
-                        .font(.headline)
+                        .font(CadenceType.bodySemibold)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.bordered)
@@ -38,7 +38,7 @@ extension SessionView {
 
             if !recentExerciseNames.isEmpty {
                 Text("Recent")
-                    .font(.headline)
+                    .font(CadenceType.bodySemibold)
                     .accessibilityAddTraits(.isHeader)
                 Menu {
                     ForEach(recentExerciseNames, id: \.self) { name in
@@ -51,11 +51,11 @@ extension SessionView {
                         Image(systemName: "clock.arrow.circlepath")
                             .foregroundStyle(.secondary)
                         Text("Add recent: \(recentExerciseNames.first?.localizedExerciseName ?? "")")
-                            .font(.subheadline.weight(.medium))
+                            .font(CadenceType.bodyMedium)
                             .lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Image(systemName: "chevron.down")
-                            .font(.caption.weight(.semibold))
+                            .font(CadenceType.captionSemibold)
                             .foregroundStyle(.tertiary)
                     }
                     .frame(minHeight: 48)

@@ -1,5 +1,6 @@
 import SwiftUI
 import CadenceCore
+import CadencePhoneFeatures
 
 /// Post-routine receipt. Save happens in the player before this screen appears.
 struct YogaSessionSummaryView: View {
@@ -12,12 +13,12 @@ struct YogaSessionSummaryView: View {
         ScrollView {
             VStack(spacing: 18) {
                 Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 54))
+                    .font(CadenceType.display)
                     .foregroundStyle(.green)
                 Text("Session complete")
-                    .font(.title2.bold())
+                    .font(CadenceType.title)
                 Text(plan.title)
-                    .font(.headline)
+                    .font(CadenceType.bodySemibold)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                 VStack(spacing: 10) {
@@ -31,11 +32,11 @@ struct YogaSessionSummaryView: View {
                     onDone()
                 } label: {
                     Text("Done")
-                        .font(.headline)
+                        .font(CadenceType.bodySemibold)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(CadencePrimaryButtonStyle())
                 .accessibilityIdentifier("yoga.summary.done")
             }
             .padding()

@@ -63,7 +63,7 @@ struct CustomExerciseEditView: View {
 
                 Section("Primary Muscles") {
                     Text("The muscles this movement trains directly — what its sets count toward.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(CadenceType.caption).foregroundStyle(.secondary)
                     muscleGrid(selected: $selectedMuscleIDs)
                 }
 
@@ -119,15 +119,7 @@ struct CustomExerciseEditView: View {
     }
 
     private func chip(_ label: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(label)
-                .font(.caption.weight(.medium))
-                .padding(.horizontal, 10).padding(.vertical, 5)
-                .background(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(Color(.tertiarySystemFill)), in: Capsule())
-                .foregroundStyle(selected ? .white : .primary)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        CadenceFilterPill(title: label, isSelected: selected, action: action)
     }
 
     // MARK: - Load / save

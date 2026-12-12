@@ -18,11 +18,11 @@ struct WatchCardioSuggestReviewView: View {
                 List {
                     Section {
                         Text(suggestion.protocolName ?? suggestion.type.displayName)
-                            .font(.headline)
+                            .font(WatchType.bodyBold)
                         Text("\(suggestion.durationMinutes) min · \(suggestion.intensity.rawValue.capitalized)")
-                            .font(.caption)
+                            .font(WatchType.caption)
                         if let observation = suggestion.observation {
-                            Text(observation).font(.caption2).foregroundStyle(.secondary)
+                            Text(observation).font(WatchType.caption).foregroundStyle(.secondary)
                         }
                     }
                     .accessibilityElement(children: .combine)
@@ -30,7 +30,7 @@ struct WatchCardioSuggestReviewView: View {
                     Section {
                         if watchManager.isActive {
                             Text("Finish your current workout first.")
-                                .font(.caption2).foregroundStyle(.secondary)
+                                .font(WatchType.caption).foregroundStyle(.secondary)
                         }
                         Button {
                             WatchHaptics.success()
@@ -49,15 +49,15 @@ struct WatchCardioSuggestReviewView: View {
                 List {
                     Section {
                         Label("Sync with iPhone", systemImage: "exclamationmark.arrow.triangle.2.circlepath")
-                            .font(.headline)
+                            .font(WatchType.bodyBold)
                         Text("Open Cladiron on your iPhone once to send your 12-week training history.")
-                            .font(.footnote)
+                            .font(WatchType.body)
                     }
                     .accessibilityIdentifier("watchCardio.suggest.needsSync")
                 }
             } else if finished {
                 Text("No personalized cardio workout is available right now.")
-                    .font(.footnote)
+                    .font(WatchType.body)
                     .accessibilityIdentifier("watchCardio.suggest.unavailable")
             } else {
                 ProgressView("Preparing personalized cardio…")

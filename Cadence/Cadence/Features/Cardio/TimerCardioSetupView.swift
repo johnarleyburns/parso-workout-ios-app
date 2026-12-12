@@ -51,11 +51,11 @@ struct TimerCardioSetupView: View {
         NavigationStack {
             VStack(spacing: 24) {
                 Image(systemName: type.symbol).scaledSystemFont(64, relativeTo: .largeTitle).foregroundStyle(.tint)
-                Text(type.displayName).font(.title2.bold())
+                Text(type.displayName).font(CadenceType.title)
 
                 if let suggestedMinutes {
                     Label("Coach suggests \(suggestedMinutes) min", systemImage: "clock")
-                        .font(.subheadline).foregroundStyle(.secondary)
+                        .font(CadenceType.body).foregroundStyle(.secondary)
                         .accessibilityIdentifier("timerCardio.suggested")
                 }
 
@@ -77,7 +77,7 @@ struct TimerCardioSetupView: View {
                 } label: {
                     Label(mode == .intervals ? "Start \(interval.title)" : "Start \(type.displayName)",
                           systemImage: "play.fill")
-                        .font(.title3.bold()).frame(maxWidth: .infinity, minHeight: 56)
+                        .font(CadenceType.title).frame(maxWidth: .infinity, minHeight: 56)
                 }
                 .cadenceGlassButton(prominent: true, tint: .green)
                 .accessibilityIdentifier("timerCardio.start")
@@ -96,10 +96,10 @@ struct TimerCardioSetupView: View {
                             Text(indoors ? "Indoors" : "Outdoors")
                                 .foregroundStyle(.secondary)
                             Image(systemName: "chevron.up.chevron.down")
-                                .font(.caption.weight(.semibold))
+                                .font(CadenceType.captionSemibold)
                                 .foregroundStyle(.secondary)
                         }
-                        .font(.headline)
+                        .font(CadenceType.bodySemibold)
                         .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.bordered)

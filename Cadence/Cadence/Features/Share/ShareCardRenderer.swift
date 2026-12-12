@@ -26,38 +26,38 @@ struct ShareCardRenderer {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 8) {
                     Image(systemName: "trophy.fill")
-                        .font(.title3)
+                        .font(CadenceType.title)
                         .foregroundStyle(.yellow)
                     Text("NEW PR")
-                        .font(.subheadline.weight(.heavy))
+                        .font(CadenceType.bodySemibold)
                         .tracking(2)
                         .foregroundStyle(.white.opacity(0.9))
                     Spacer()
                 }
                 Text(exerciseName.localizedExerciseName)
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
+                    .scaledSystemFont(34, relativeTo: .title, weight: .bold, design: .rounded)
                     .foregroundStyle(.white)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.6)
+                    .truncationMode(.tail)
                     .padding(.top, 18)
                 Text(valueLabel)
-                    .font(.system(size: 52, weight: .heavy, design: .rounded))
+                    .scaledSystemFont(52, relativeTo: .largeTitle, weight: .heavy, design: .rounded)
                     .foregroundStyle(.white)
                     .padding(.top, 2)
                 if let detailLabel {
                     Text(detailLabel)
-                        .font(.headline)
+                        .font(CadenceType.bodySemibold)
                         .foregroundStyle(.green)
                         .padding(.top, 2)
                 }
                 Spacer(minLength: 24)
                 HStack {
                     Text(dateLabel)
-                        .font(.footnote.weight(.medium))
+                        .font(CadenceType.captionMedium)
                         .foregroundStyle(.white.opacity(0.7))
                     Spacer()
                     Text("Cladiron")
-                        .font(.footnote.weight(.bold))
+                        .font(CadenceType.captionSemibold)
                         .foregroundStyle(.white.opacity(0.85))
                 }
             }

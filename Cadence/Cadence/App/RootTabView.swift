@@ -434,7 +434,7 @@ private struct WatchSyncToastView: View {
 
     var body: some View {
         Label(toast.text, systemImage: toast.isFailure ? "exclamationmark.triangle.fill" : "applewatch")
-            .font(.caption.weight(.semibold))
+            .font(CadenceType.captionSemibold)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(.regularMaterial, in: Capsule())

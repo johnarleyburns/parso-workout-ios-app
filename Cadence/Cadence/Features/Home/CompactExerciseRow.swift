@@ -36,7 +36,7 @@ struct CompactExerciseRow: View {
             HStack(alignment: .center, spacing: 8) {
                 Button(action: toggleExpanded) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(exercise.name.localizedExerciseName).font(.headline)
+                        Text(exercise.name.localizedExerciseName).font(CadenceType.bodySemibold)
                         Spacer(minLength: 4)
                     }
                     .contentShape(Rectangle())
@@ -74,7 +74,7 @@ struct CompactExerciseRow: View {
                         }
                     } label: {
                         Image(systemName: "ellipsis.circle")
-                            .font(.headline)
+                            .font(CadenceType.bodySemibold)
                             .foregroundStyle(.secondary)
                             .frame(width: 36, height: 36)
                     }
@@ -84,7 +84,7 @@ struct CompactExerciseRow: View {
 
                 Button(action: toggleExpanded) {
                     Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                        .font(.caption.weight(.semibold))
+                        .font(CadenceType.captionSemibold)
                         .foregroundStyle(.secondary)
                         .frame(minWidth: 28, minHeight: 44)
                         .contentShape(Rectangle())
@@ -95,7 +95,7 @@ struct CompactExerciseRow: View {
                 VStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.cardRowSpacing)) {
                     if performerPlans.isEmpty {
                         Text("Plan: \(ownerLine)")
-                            .font(.subheadline.monospacedDigit())
+                            .font(CadenceType.body.monospacedDigit())
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
                     } else {
@@ -105,7 +105,7 @@ struct CompactExerciseRow: View {
                     }
                     if let lastTimeText {
                         Text("Last time: \(lastTimeText)")
-                            .font(.subheadline.monospacedDigit())
+                            .font(CadenceType.body.monospacedDigit())
                             .foregroundStyle(.secondary)
                             .lineLimit(3)
                             .accessibilityIdentifier("editor.exerciseLastTime.\(exercise.name)")
@@ -130,10 +130,10 @@ struct CompactExerciseRow: View {
     private func performerRow(_ plan: EditablePerformerPlan) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(plan.name)
-                .font(.subheadline.weight(plan.isMe ? .semibold : .regular))
+                .font(plan.isMe ? CadenceType.bodySemibold : CadenceType.body)
                 .frame(width: 64, alignment: .leading)
             Text("Plan: \(PlanFormatting.setsLine(plan.sets, isBodyweight: isBodyweight, unit: unit))")
-                .font(.subheadline.monospacedDigit())
+                .font(CadenceType.body.monospacedDigit())
                 .foregroundStyle(.secondary)
                 .lineLimit(2)
         }

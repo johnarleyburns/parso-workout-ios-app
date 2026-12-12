@@ -33,12 +33,12 @@ struct SettingsView: View {
                 }
                 .accessibilityIdentifier("settings.weeklyGoals")
                 Text("Choose what is available when Cladiron suggests workouts, adds exercises, and searches Find.")
-                    .font(.footnote)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
                 Toggle("Enable Coach says", isOn: $settings.coachSaysEnabled)
                     .accessibilityIdentifier("settings.coachSaysEnabled")
                 Text("Coach says uses only Apple’s on-device Foundation Models. Your information is never sent to an external provider.")
-                    .font(.footnote)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("settings.coachSaysPrivacy")
             }
@@ -52,7 +52,7 @@ struct SettingsView: View {
                 .accessibilityIdentifier("settings.advanced")
             } header: {
                 Text("Advanced")
-                    .font(.headline)
+                    .font(CadenceType.bodySemibold)
                     .accessibilityIdentifier("settings.section.advanced")
             } footer: {
                 Text("Units, workout defaults, health and sensors, Watch sync, coach controls, exercises, and backup.")
@@ -67,7 +67,7 @@ struct SettingsView: View {
                 }
                 .accessibilityIdentifier("settings.transparency")
                 Text("See what Cladiron is doing automatically, why it happened, and how to edit, stop, retry, undo, or restore it when supported.")
-                    .font(.footnote)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
             }
 
@@ -77,12 +77,12 @@ struct SettingsView: View {
                     Label("On this device", systemImage: "iphone")
                     Spacer()
                     Text("Local only")
-                        .font(.caption)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("settings.storage.status")
                 }
                 Text("Your training history is stored on this iPhone. Cladiron does not send it to a server. Use Backup & Restore to export a complete copy or move it to a new device.")
-                    .font(.footnote)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
             }
 
@@ -96,7 +96,7 @@ struct SettingsView: View {
                 .accessibilityIdentifier("settings.about")
 
                 Text("Cladiron is open source and ad-free. A one-time tip is an optional way to support development — never required.")
-                    .font(.footnote)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
             }
         }
@@ -115,7 +115,7 @@ struct SettingsView: View {
             content()
         } header: {
             Text(title)
-                .font(.headline)
+                .font(CadenceType.bodySemibold)
                 .accessibilityIdentifier(identifier)
         }
     }
@@ -140,8 +140,8 @@ struct SupportDevelopmentCard: View {
                 HStack(spacing: 12) {
                     Image(systemName: "heart.fill").foregroundStyle(.pink)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(p.settingsTitle).font(.headline)
-                        Text(p.settingsDetail).font(.footnote).foregroundStyle(.secondary)
+                        Text(p.settingsTitle).font(CadenceType.bodySemibold)
+                        Text(p.settingsDetail).font(CadenceType.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
                 }
@@ -160,7 +160,7 @@ struct SupportDevelopmentCard: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Show Supporter badge")
                         Text("Display the heart and Supporter label on Today.")
-                            .font(.caption)
+                            .font(CadenceType.caption)
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -168,7 +168,7 @@ struct SupportDevelopmentCard: View {
             }
             if let message = p.resultMessage {
                 Divider()
-                Text(message).font(.footnote).foregroundStyle(.secondary)
+                Text(message).font(CadenceType.caption).foregroundStyle(.secondary)
                     .accessibilityIdentifier("settings.support.result")
             }
         }

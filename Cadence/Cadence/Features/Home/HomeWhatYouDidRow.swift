@@ -56,21 +56,21 @@ struct HomeWeekWorkoutRow: View {
     var body: some View {
         let rowContent = HStack(spacing: 8) {
             Image(systemName: content.isStrength ? "dumbbell.fill" : "heart.fill")
-                .font(.caption)
+                .font(CadenceType.caption)
                 .foregroundStyle(content.isStrength ? .green : .teal)
                 .frame(width: 22, height: 22)
             VStack(alignment: .leading, spacing: 1) {
                 Text(content.title)
-                    .font(.subheadline.weight(.medium))
+                    .font(CadenceType.bodyMedium)
                 if let detail = content.detail {
                     Text(detail)
-                        .font(.caption2)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
                 if let timestamp = content.timestamp {
                     Text(timestamp)
-                        .font(.caption2)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -79,21 +79,21 @@ struct HomeWeekWorkoutRow: View {
             VStack(alignment: .trailing, spacing: 1) {
                 if let badge = content.badge {
                     Text(badge)
-                        .font(.caption2.weight(.bold))
+                        .font(CadenceType.captionSemibold)
                         .foregroundStyle(.green)
                 }
                 Text(content.value)
-                    .font(.caption.weight(.medium))
+                    .font(CadenceType.captionMedium)
                     .foregroundStyle(.secondary)
                 if content.isDeleted {
                     Text("Deleted")
-                        .font(.caption2.weight(.semibold))
+                        .font(CadenceType.captionSemibold)
                         .foregroundStyle(.red)
                         .accessibilityIdentifier("history.deletedSubtitle")
                 }
             }
             Image(systemName: "chevron.right")
-                .font(.caption2.weight(.semibold))
+                .font(CadenceType.captionSemibold)
                 .foregroundStyle(.tertiary)
         }
         .padding(.vertical, 8)

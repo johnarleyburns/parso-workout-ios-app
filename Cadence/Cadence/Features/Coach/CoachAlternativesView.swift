@@ -11,9 +11,9 @@ struct CoachAlternativesView: View {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Same prescription, different way.")
-                        .font(.title3.bold())
+                        .font(CadenceType.title)
                     Text("Coach needs \(prescriptionSummary) today. These options satisfy the target or come closest while respecting recovery.")
-                        .font(.subheadline)
+                        .font(CadenceType.body)
                         .foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, 2)
@@ -27,9 +27,9 @@ struct CoachAlternativesView: View {
                 Button { onOpenCardioPicker() } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "square.grid.2x2")
-                            .font(.caption.weight(.bold))
+                            .font(CadenceType.captionSemibold)
                         Text("Something else? Choose any cardio")
-                            .font(.subheadline.weight(.semibold))
+                            .font(CadenceType.bodySemibold)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
@@ -39,9 +39,9 @@ struct CoachAlternativesView: View {
                 .accessibilityIdentifier("coach.alternatives.fullPicker")
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("After selection").font(.subheadline.weight(.semibold))
+                    Text("After selection").font(CadenceType.bodySemibold)
                     Text("Coach records a preference for this choice when the prescription is \(prescriptionSummary) work. Next time, it can become Coach's Pick if it's eligible.")
-                        .font(.caption)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                 }
                 .padding(12)
@@ -78,9 +78,9 @@ struct CoachAlternativesView: View {
                     .frame(width: 44, height: 44)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(session.title)
-                        .font(.headline)
+                        .font(CadenceType.bodySemibold)
                     Text(altSubtitle(for: session))
-                        .font(.caption)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     pills(for: session)
@@ -90,7 +90,7 @@ struct CoachAlternativesView: View {
                         onSelect(session)
                     } label: {
                         Text("Choose \(session.title.lowercased())")
-                            .font(.subheadline.weight(.bold))
+                            .font(CadenceType.bodySemibold)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
                     }
@@ -131,7 +131,7 @@ struct CoachAlternativesView: View {
         }
         return ZStack {
             RoundedRectangle(cornerRadius: 12).fill(.teal)
-            Image(systemName: icon).font(.body.weight(.bold)).foregroundStyle(.white)
+            Image(systemName: icon).font(CadenceType.bodySemibold).foregroundStyle(.white)
         }
         .accessibilityHidden(true)
     }
@@ -159,7 +159,7 @@ struct CoachAlternativesView: View {
 
     private func matchPill(_ text: String, isFull: Bool) -> some View {
         Text(text)
-            .font(.caption2.weight(.bold))
+            .font(CadenceType.captionSemibold)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(
@@ -183,7 +183,7 @@ struct CoachAlternativesView: View {
         case .other: ("varied", .secondary)
         }
         return Text(label)
-            .font(.caption2.weight(.bold))
+            .font(CadenceType.captionSemibold)
             .padding(.horizontal, 8).padding(.vertical, 4)
             .background(RoundedRectangle(cornerRadius: 999).fill(color.opacity(0.12)))
             .foregroundStyle(color)
@@ -197,7 +197,7 @@ struct CoachAlternativesView: View {
         case nil: Double(duration)
         }
         return Text("+\(Int(modEq)) mod-eq min")
-            .font(.caption2.weight(.bold))
+            .font(CadenceType.captionSemibold)
             .padding(.horizontal, 8).padding(.vertical, 4)
             .background(RoundedRectangle(cornerRadius: 999).fill(Color.blue.opacity(0.12)))
             .foregroundStyle(.blue)

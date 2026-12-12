@@ -16,9 +16,9 @@ struct CoachResearchUpdatesView: View {
                 Section {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Coach v\(kb.version)")
-                            .font(.headline)
+                            .font(CadenceType.bodySemibold)
                         Text("The coaching engine is updated quarterly as new strength and hypertrophy research is published. Each update lists what changed and the studies behind it.")
-                            .font(.caption)
+                            .font(CadenceType.caption)
                             .foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 4)
@@ -28,14 +28,14 @@ struct CoachResearchUpdatesView: View {
                     Section {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
-                                Text(entry.title).font(.subheadline.weight(.semibold))
+                                Text(entry.title).font(CadenceType.bodySemibold)
                                 Spacer()
                                 Text("v\(entry.version)")
-                                    .font(.caption2).foregroundStyle(.secondary)
+                                    .font(CadenceType.caption).foregroundStyle(.secondary)
                             }
-                            Text(entry.date).font(.caption2).foregroundStyle(.secondary)
+                            Text(entry.date).font(CadenceType.caption).foregroundStyle(.secondary)
                             Text(entry.summary)
-                                .font(.footnote)
+                                .font(CadenceType.caption)
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                             ForEach(entry.citations) { citation in
@@ -88,9 +88,9 @@ private struct CitationJumpLink: View {
     var body: some View {
         Button(action: onTap) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Image(systemName: "quote.opening").font(.caption2)
+                Image(systemName: "quote.opening").font(CadenceType.caption)
                 Text(citation.shortText)
-                    .font(.caption)
+                    .font(CadenceType.caption)
                     .fixedSize(horizontal: false, vertical: true)
                     .multilineTextAlignment(.leading)
             }
@@ -126,15 +126,15 @@ private struct BibliographyRow: View {
         } label: {
             VStack(alignment: .leading, spacing: 4) {
                 Text(citation.shortText)
-                    .font(.subheadline.weight(.semibold))
+                    .font(CadenceType.bodySemibold)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(citation.title)
-                    .font(.caption)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let usageReason {
                     Text(usageReason)
-                        .font(.caption2)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.tertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

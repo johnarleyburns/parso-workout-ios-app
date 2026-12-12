@@ -42,7 +42,7 @@ struct WatchMyWorkoutsView: View {
             WatchSentWorkoutsSection(onStartCardio: onStartSentCardio)
             if rows.isEmpty && WatchSentWorkoutStore.shared.pending.isEmpty {
                 Text("No workouts yet. Planned and completed workouts appear here.")
-                    .font(.caption2).foregroundStyle(.secondary)
+                    .font(WatchType.caption).foregroundStyle(.secondary)
             }
             ForEach(rows) { row in
                 Button {
@@ -55,20 +55,20 @@ struct WatchMyWorkoutsView: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(row.status == .planned ? "Planned" : "Done")
-                            .font(.caption2.weight(.bold))
+                            .font(WatchType.captionBold)
                             .foregroundStyle(row.status == .planned ? WatchTone.accent : .secondary)
-                        Text(row.title).font(.footnote.weight(.semibold)).lineLimit(2)
+                        Text(row.title).font(WatchType.bodySemibold).lineLimit(2)
                         if let date = row.date {
                             subtitle(row, date: date)
-                                .font(.caption2).foregroundStyle(.secondary)
+                                .font(WatchType.caption).foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                             if let origin = row.originLabel {
-                                Text(origin).font(.caption2).foregroundStyle(.secondary)
+                                Text(origin).font(WatchType.caption).foregroundStyle(.secondary)
                                     .lineLimit(3).fixedSize(horizontal: false, vertical: true)
                             }
                         } else if !row.exerciseNames.isEmpty {
                             Text(row.exerciseNames.prefix(3).joined(separator: " · "))
-                                .font(.caption2).foregroundStyle(.secondary).lineLimit(2)
+                                .font(WatchType.caption).foregroundStyle(.secondary).lineLimit(2)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

@@ -24,10 +24,10 @@ struct WorkoutElapsedHeader: View {
             ZStack {
                 HStack(spacing: 10) {
                     Image(systemName: "stopwatch")
-                        .font(.headline)
+                        .font(CadenceType.bodySemibold)
                         .foregroundStyle(isPaused ? .secondary : .primary)
                     Text(time)
-                        .font(.headline.weight(.semibold))
+                        .font(CadenceType.bodySemibold)
                         .monospacedDigit()
                         .allowsTightening(true)
                         .foregroundStyle(isPaused ? .secondary : .primary)
@@ -69,9 +69,9 @@ struct WorkoutElapsedHeader: View {
         } label: {
             HStack(spacing: 5) {
                 Text(label)
-                    .font(.headline.weight(.semibold))
+                    .font(CadenceType.bodySemibold)
                 Text(value)
-                    .font(.headline.monospacedDigit().weight(.semibold))
+                    .font(CadenceType.bodySemibold.monospacedDigit())
             }
             .frame(minWidth: 92, alignment: .trailing)
             .padding(.vertical, 5)

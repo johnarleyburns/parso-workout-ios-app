@@ -14,9 +14,9 @@ struct CoachTwoADayStack: View {
         VStack(spacing: 8) {
             HStack {
                 Image(systemName: "list.bullet.rectangle")
-                    .font(.caption)
+                    .font(CadenceType.caption)
                 Text("Today's plan")
-                    .font(.caption.bold())
+                    .font(CadenceType.captionSemibold)
                 Spacer()
             }
             .foregroundStyle(.secondary)
@@ -32,23 +32,23 @@ struct CoachTwoADayStack: View {
             Button { onStart(session) } label: {
                 HStack(spacing: 10) {
                     Image(systemName: CoachSessionStyle.icon(session))
-                        .font(.title3)
+                        .font(CadenceType.title)
                         .foregroundStyle(CoachSessionStyle.color(session))
                         .frame(width: 28, height: 28)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(session.title)
-                            .font(.subheadline.weight(.semibold))
+                            .font(CadenceType.bodySemibold)
                             .foregroundStyle(.primary)
                         if !session.subtitle.isEmpty {
                             Text(session.subtitle)
-                                .font(.caption)
+                                .font(CadenceType.caption)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
                         }
                     }
                     Spacer()
                     Label("Start", systemImage: "play.fill")
-                        .font(.subheadline.weight(.semibold))
+                        .font(CadenceType.bodySemibold)
                         .foregroundStyle(.white)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
@@ -65,7 +65,7 @@ struct CoachTwoADayStack: View {
 
             Button { onSwap(session) } label: {
                 Image(systemName: "arrow.triangle.2.circlepath")
-                    .font(.subheadline.weight(.semibold))
+                    .font(CadenceType.bodySemibold)
                     .foregroundStyle(CoachSessionStyle.color(session))
                     .frame(width: 34, height: 34)
                     .cadenceGlassBackground(
@@ -113,18 +113,18 @@ struct CoachAddOnButton: View {
         Button(action: action) {
             HStack {
                 Image(systemName: icon(option.status))
-                    .font(.caption)
+                    .font(CadenceType.caption)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(option.session.title)
-                        .font(.subheadline.weight(.medium))
+                        .font(CadenceType.bodyMedium)
                     Text(option.message)
-                        .font(.caption2)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.caption2.weight(.bold))
+                    .font(CadenceType.captionSemibold)
                     .opacity(0.6)
             }
             .padding(.horizontal, 12)

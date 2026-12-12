@@ -19,17 +19,17 @@ struct CoachTestRecommendationCard: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Coach suggestion")
-                        .font(.caption.weight(.semibold))
+                        .font(CadenceType.captionSemibold)
                         .foregroundStyle(.secondary)
                     Text(recommendation.kind.displayName)
-                        .font(.headline)
+                        .font(CadenceType.bodySemibold)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("coach.test.title")
                 }
             }
 
             Text(recommendation.whyNow)
-                .font(.footnote)
+                .font(CadenceType.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -41,7 +41,7 @@ struct CoachTestRecommendationCard: View {
                     onStart(recommendation.kind)
                 } label: {
                     Label("Start test", systemImage: "play.fill")
-                        .font(.subheadline.weight(.semibold))
+                        .font(CadenceType.bodySemibold)
                         .frame(maxWidth: .infinity, minHeight: 40)
                 }
                 .cadenceGlassButton(prominent: true, tint: .blue)
@@ -50,11 +50,11 @@ struct CoachTestRecommendationCard: View {
 
             HStack(spacing: 16) {
                 Button("Pick a different test", action: onPickDifferent)
-                    .font(.caption.weight(.medium))
+                    .font(CadenceType.captionMedium)
                     .accessibilityIdentifier("coach.test.pickDifferent")
                 Spacer(minLength: 4)
                 Button("Not right now") { onSnooze(recommendation.kind) }
-                    .font(.caption.weight(.medium))
+                    .font(CadenceType.captionMedium)
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("coach.test.snooze")
             }

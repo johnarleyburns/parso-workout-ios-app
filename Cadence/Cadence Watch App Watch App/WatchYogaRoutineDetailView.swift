@@ -14,26 +14,26 @@ struct WatchYogaRoutineDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
                 Text(plan.title)
-                    .font(.headline)
+                    .font(WatchType.title)
                 if !plan.summary.isEmpty {
                     Text(plan.summary)
-                        .font(.caption2)
+                        .font(WatchType.caption)
                         .foregroundStyle(.secondary)
                 }
                 HStack(spacing: 8) {
                     Label("\(plan.plannedDurationSeconds / 60) min", systemImage: "clock")
                     Text("\(plan.poseCount) poses")
                 }
-                .font(.caption2)
+                .font(WatchType.caption)
                 .foregroundStyle(.secondary)
                 Text(YogaLevelLabel.localized(plan.level))
-                    .font(.caption2.weight(.semibold))
+                    .font(WatchType.captionSemibold)
                     .foregroundStyle(.secondary)
                 Button {
                     startRoutine = true
                 } label: {
                     Label("Start", systemImage: "play.fill")
-                        .font(.headline)
+                        .font(WatchType.title)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)

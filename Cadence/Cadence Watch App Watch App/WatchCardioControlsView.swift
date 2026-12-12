@@ -34,10 +34,10 @@ struct WatchCardioControlsView: View {
             controlButton("Water Lock", "drop.fill", identifier: "watchCardio.lock", action: onLock)
             if automaticallyTracksLaps {
                 Label("Auto laps", systemImage: "figure.pool.swim")
-                    .font(.caption2).foregroundStyle(.secondary)
+                    .font(WatchType.caption).foregroundStyle(.secondary)
             } else if isSwim {
                 Label("GPS distance", systemImage: "location.fill")
-                    .font(.caption2).foregroundStyle(.secondary)
+                    .font(WatchType.caption).foregroundStyle(.secondary)
             } else {
                 controlButton("Lap", "plus", identifier: "watchCardio.lap", action: onLap)
             }
@@ -53,8 +53,8 @@ struct WatchCardioControlsView: View {
             action()
         } label: {
             VStack(spacing: 4) {
-                Image(systemName: icon).font(.title3)
-                Text(label).font(.caption2.weight(.semibold))
+                Image(systemName: icon).font(WatchType.title)
+                Text(label).font(WatchType.captionSemibold)
             }
             .foregroundStyle(isDestructive ? Color.red : tint)
             .frame(maxWidth: .infinity, minHeight: 62)

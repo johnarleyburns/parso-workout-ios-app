@@ -51,7 +51,7 @@ struct ExerciseProgressView: View {
                         description: Text("Log this exercise in at least two workouts to see a trend."))
                 }
                 Text("Working sets only · \(settings.prRule.displayName)")
-                    .font(.caption)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
             }
             .padding()
@@ -77,8 +77,8 @@ struct ExerciseProgressView: View {
 
     private func metric(_ title: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
-            Text(value).font(.headline).monospacedDigit()
+            Text(title).font(CadenceType.caption).foregroundStyle(.secondary)
+            Text(value).font(CadenceType.bodySemibold).monospacedDigit()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

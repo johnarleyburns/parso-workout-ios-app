@@ -43,7 +43,7 @@ struct CardioGoalSheet: View {
             Form {
                 if let recommendation {
                     Section("Personalized cardio") {
-                        Text(recommendation.title).font(.headline)
+                        Text(recommendation.title).font(CadenceType.bodySemibold)
                         Text(recommendation.subtitle).foregroundStyle(.secondary)
                         CoachSourcesLink(citationIds: recommendation.citationIds,
                                          identifier: "goal.recommendation.science")
@@ -54,7 +54,7 @@ struct CardioGoalSheet: View {
                         saveAndStart()
                     } label: {
                         Label("Start \(type.displayName)", systemImage: "play.fill")
-                            .font(.headline)
+                            .font(CadenceType.bodySemibold)
                             .frame(maxWidth: .infinity)
                     }
                     .cadenceGlassButton(prominent: true, tint: .green)
@@ -77,10 +77,10 @@ struct CardioGoalSheet: View {
                             Text(indoors ? "Indoors" : "Outdoors")
                                 .foregroundStyle(.secondary)
                             Image(systemName: "chevron.up.chevron.down")
-                                .font(.caption.weight(.semibold))
+                                .font(CadenceType.captionSemibold)
                                 .foregroundStyle(.secondary)
                         }
-                        .font(.headline)
+                        .font(CadenceType.bodySemibold)
                         .frame(maxWidth: .infinity, minHeight: 56)
                     }
                     .buttonStyle(.bordered)

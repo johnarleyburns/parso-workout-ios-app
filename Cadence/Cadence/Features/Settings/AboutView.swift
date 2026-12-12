@@ -86,15 +86,15 @@ struct AboutView: View {
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text("Cladiron")
-                    .font(.title2.bold())
+                    .font(CadenceType.title)
                     .accessibilityIdentifier("about.title")
                 if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String,
                    let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String {
                     Text("Version \(version) · Build \(build)")
-                        .font(.subheadline).foregroundStyle(.secondary)
+                        .font(CadenceType.body).foregroundStyle(.secondary)
                 }
                 Link("© 2026 Parso Consulting", destination: siteURL)
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(CadenceType.body).foregroundStyle(.secondary)
             }
         }
     }
@@ -103,7 +103,7 @@ struct AboutView: View {
 
     private var onlineLinks: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Cladiron online").font(.title3.bold())
+            Text("Cladiron online").font(CadenceType.title)
             Link("Website", destination: cladironSiteURL)
                 .accessibilityIdentifier("about.websiteLink")
             Link("App Store", destination: appStoreURL)
@@ -113,16 +113,16 @@ struct AboutView: View {
             Link("Help & support", destination: issuesURL)
                 .accessibilityIdentifier("about.supportLink")
         }
-        .font(.body)
+        .font(CadenceType.body)
     }
 
     // MARK: Principles
 
     private var principles: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Our Principles").font(.title3.bold())
+            Text("Our Principles").font(CadenceType.title)
             Text("Cladiron is your private, science-based strength coach. It's built on a few commitments we don't compromise on:")
-                .font(.body).foregroundStyle(.secondary)
+                .font(CadenceType.body).foregroundStyle(.secondary)
             principle("lock.shield", String(localized: "Private by design"),
                       String(localized: "Everything runs on your device. There's no account, no server, and nothing about your training is ever sent to us."))
             principle("book.closed", String(localized: "Science-based & transparent"),
@@ -137,11 +137,11 @@ struct AboutView: View {
     private func principle(_ symbol: String, _ title: String, _ body: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: symbol)
-                .font(.title3).foregroundStyle(.tint).frame(width: 28)
+                .font(CadenceType.title).foregroundStyle(.tint).frame(width: 28)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.subheadline.weight(.semibold))
-                Text(body).font(.footnote).foregroundStyle(.secondary)
+                Text(title).font(CadenceType.bodySemibold)
+                Text(body).font(CadenceType.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -151,12 +151,12 @@ struct AboutView: View {
 
     private var methodology: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("How the Coach Works").font(.title3.bold())
+            Text("How the Coach Works").font(CadenceType.title)
             Text("Cladiron's coach is a deterministic, on-device expert system, not a cloud service or black box. It reads the workouts and assessments you log and reasons over a curated, citable knowledge base of strength and hypertrophy science.")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(CadenceType.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Text("From that it derives concrete next steps — weekly volume versus evidence-based landmarks, estimated-1RM trends, double-progression load and rep targets, deloads, and periodic strength assessments to track progress like a study's pre/post. The app shows its reasoning and citations so you can always see why it suggests what it does.")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(CadenceType.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -181,38 +181,38 @@ struct AboutView: View {
     private var languages: some View {
         let names = Self.shippedLanguageNames
         return VStack(alignment: .leading, spacing: 12) {
-            Text("Languages").font(.title3.bold())
+            Text("Languages").font(CadenceType.title)
             Text("Cladiron is available in \(names.count) languages. It follows your iPhone’s language, or you can choose a language just for Cladiron in Settings. Research titles in citations stay in their original English.")
-                .font(.body).foregroundStyle(.secondary)
+                .font(CadenceType.body).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Text(verbatim: names.joined(separator: " · "))
-                .font(.body)
+                .font(CadenceType.body)
                 .accessibilityIdentifier("about.languages")
             Button("Change Language") {
                 if let url = URL(string: UIApplication.openSettingsURLString) {
                     UIApplication.shared.open(url)
                 }
             }
-            .font(.body)
+            .font(CadenceType.body)
             .accessibilityIdentifier("about.changeLanguage")
         }
     }
 
     private var licensing: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Licensing").font(.title3.bold())
+            Text("Licensing").font(CadenceType.title)
             Text("Cladiron is free and open-source software, Copyright © 2026 Parso Consulting / John Arley Burns, released under the GNU GPLv3-or-later with the Cladiron App Store Exception.")
-                .font(.body).foregroundStyle(.secondary)
+                .font(CadenceType.body).foregroundStyle(.secondary)
             Text("The application source is public so anyone can inspect, modify, and redistribute it under those terms. Cladiron's name, icon, logo, screenshots, and other brand assets remain protected; see TRADEMARKS.md. Cladiron is built on the open free-exercise-db-plusplus project, whose database, annotations, and related tooling remain available under their own license.")
-                .font(.body).foregroundStyle(.secondary)
+                .font(CadenceType.body).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Link("View the GPLv3 license and App Store Exception", destination: licenseURL)
-                .font(.body).accessibilityIdentifier("about.licenseLink")
+                .font(CadenceType.body).accessibilityIdentifier("about.licenseLink")
             Link("View the open free-exercise-db-plusplus project", destination: exerciseAnnotationURL)
-                .font(.body).accessibilityIdentifier("about.dbppLink")
+                .font(CadenceType.body).accessibilityIdentifier("about.dbppLink")
             Text("Made by Parso Consulting — an independent software studio.")
-                .font(.body).foregroundStyle(.secondary).padding(.top, 6)
-            Link("parso.guru", destination: siteURL).font(.body)
+                .font(CadenceType.body).foregroundStyle(.secondary).padding(.top, 6)
+            Link("parso.guru", destination: siteURL).font(CadenceType.body)
         }
     }
 
@@ -220,35 +220,35 @@ struct AboutView: View {
 
     private var exerciseLibrary: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Exercise Library").font(.title3.bold())
+            Text("Exercise Library").font(CadenceType.title)
             Text("Exercise source data and imagery come from free-exercise-db; free-exercise-db-plusplus adds evidence-audited annotations, a 20-muscle ontology, movement classifications, and the on-device training engine. Everything is bundled on-device.")
-                .font(.body).foregroundStyle(.secondary)
+                .font(CadenceType.body).foregroundStyle(.secondary)
             Link(destination: exerciseDBURL) {
                 HStack(spacing: 6) {
                     Text("View on GitHub")
-                    Image(systemName: "arrow.up.right").font(.caption2)
+                    Image(systemName: "arrow.up.right").font(CadenceType.caption)
                 }
-                .font(.body)
+                .font(CadenceType.body)
             }
             Link(destination: exerciseAnnotationURL) {
                 HStack(spacing: 6) {
                     Text("View free-exercise-db++ annotations on GitHub")
-                    Image(systemName: "arrow.up.right").font(.caption2)
+                    Image(systemName: "arrow.up.right").font(CadenceType.caption)
                 }
-                .font(.body)
+                .font(CadenceType.body)
             }
             Text("The open free-exercise-db-plusplus package is pinned at version \(enginePackageVersion). Cladiron's interface, app-specific coaching composition, persistence, HealthKit integration, and Apple-platform experiences are covered by the GPLv3-or-later terms and App Store Exception above.")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(CadenceType.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Link(destination: enginePackageURL) {
                 HStack(spacing: 6) {
                     Text("View DB++ Swift package")
-                    Image(systemName: "arrow.up.right").font(.caption2)
+                    Image(systemName: "arrow.up.right").font(CadenceType.caption)
                 }
-                .font(.body)
+                .font(CadenceType.body)
             }
             Text("License: Unlicense (public domain)")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(CadenceType.caption).foregroundStyle(.secondary)
         }
     }
 
@@ -257,24 +257,24 @@ struct AboutView: View {
     private var privacy: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Privacy").font(.title3.bold())
+                Text("Privacy").font(CadenceType.title)
                 Spacer()
                 Link("View Online", destination: privacyURL)
-                    .font(.subheadline).accessibilityIdentifier("about.privacyLink")
+                    .font(CadenceType.body).accessibilityIdentifier("about.privacyLink")
             }
             Text("Cladiron does not send your data to a Cladiron server, advertisers, or analytics providers. Your training log is processed and stored on this device; it is not sent to a server. Apple Health, Bluetooth heart-rate, and location data are used only with your permission.")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(CadenceType.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Text("Location is used only while you're recording an outdoor run, walk, or ride. It keeps mapping your route in the background — shown by the blue status-bar indicator — and stops the moment you end the workout. Cladiron never tracks your location at any other time.")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(CadenceType.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Link(destination: privacyURL) {
                 HStack(spacing: 6) {
                     Image(systemName: "hand.raised")
                     Text("Read the full Privacy Policy")
-                    Image(systemName: "arrow.up.right").font(.caption2)
+                    Image(systemName: "arrow.up.right").font(CadenceType.caption)
                 }
-                .font(.body)
+                .font(CadenceType.body)
             }
         }
     }
@@ -285,12 +285,12 @@ struct AboutView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
                 Image(systemName: "stethoscope")
-                    .font(.title3).foregroundStyle(.orange)
+                    .font(CadenceType.title).foregroundStyle(.orange)
                     .accessibilityHidden(true)
-                Text("Coaching, Not Medical Advice").font(.title3.bold())
+                Text("Coaching, Not Medical Advice").font(CadenceType.title)
             }
             Text("Cladiron's fitness tests, scores, and training recommendations are general educational guidance, not medical advice, diagnosis, or treatment. It is not a medical device. Always consult a qualified healthcare professional before starting or changing an exercise program, and stop and seek care if you feel pain, dizziness, or other warning signs.")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(CadenceType.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
@@ -301,9 +301,9 @@ struct AboutView: View {
 
     private var disclaimer: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Image Credits").font(.title3.bold())
+            Text("Image Credits").font(CadenceType.title)
             Text("Coach illustrations: VideoPlasty, licensed under CC BY-SA 4.0. Used unchanged from Wikimedia Commons.")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(CadenceType.caption).foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 4) {
                 Link("Lifting dumbbells", destination: URL(string: "https://commons.wikimedia.org/wiki/File:Coach_Lifting_Dumbbells_Cartoon.svg")!)
                 Link("Using a stopwatch", destination: URL(string: "https://commons.wikimedia.org/wiki/File:Coach_Using_a_Stopwatch_Cartoon.svg")!)
@@ -311,12 +311,12 @@ struct AboutView: View {
                 Link("Yelling", destination: URL(string: "https://commons.wikimedia.org/wiki/File:Coach_Yelling_Cartoon.svg")!)
                 Link("CC BY-SA 4.0 license", destination: URL(string: "https://creativecommons.org/licenses/by-sa/4.0/")!)
             }
-            .font(.footnote)
+            .font(CadenceType.caption)
             Text("This Week muscle map: “Muscles front and back.svg” by Patrick J. Lynch, licensed under CC BY-SA 4.0 and included locally.")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(CadenceType.caption).foregroundStyle(.secondary)
             Link("View muscle map on Wikimedia Commons",
                  destination: URL(string: "https://commons.wikimedia.org/wiki/File:Muscles_front_and_back.svg")!)
-                .font(.footnote)
+                .font(CadenceType.caption)
         }
     }
 }

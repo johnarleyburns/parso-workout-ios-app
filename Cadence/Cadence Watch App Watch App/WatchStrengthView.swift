@@ -256,16 +256,16 @@ struct WatchStrengthView: View {
         switch moment {
         case .logged:
             Image(systemName: "checkmark.circle.fill")
-                .font(.system(.largeTitle))
+                .font(WatchType.title)
                 .foregroundStyle(WatchTone.accent)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color.black.opacity(0.6))
                 .accessibilityHidden(true)
         case .personalRecord(let exercise):
             VStack(spacing: 4) {
-                Text("New record").font(.caption.weight(.bold)).foregroundStyle(WatchTone.gold)
-                Image(systemName: "trophy.fill").font(.largeTitle).foregroundStyle(WatchTone.gold)
-                Text(exercise.localizedExerciseName).font(.headline).multilineTextAlignment(.center)
+                Text("New record").font(WatchType.captionBold).foregroundStyle(WatchTone.gold)
+                Image(systemName: "trophy.fill").font(WatchType.title).foregroundStyle(WatchTone.gold)
+                Text(exercise.localizedExerciseName).font(WatchType.bodyBold).multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(RadialGradient(colors: [WatchTone.gold.opacity(0.4), .black], center: .center, startRadius: 0, endRadius: 140))
@@ -365,7 +365,7 @@ struct WatchStrengthReviewView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
-                Text(model.session?.title ?? String(localized: "Workout")).font(.headline)
+                Text(model.session?.title ?? String(localized: "Workout")).font(WatchType.bodyBold)
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
                     stat(model.durationText, label: "time")
                     stat("\(model.setCount)", label: "sets")
@@ -389,9 +389,9 @@ struct WatchStrengthReviewView: View {
 
     private func stat(_ value: String, label: LocalizedStringKey, highlight: Bool = false) -> some View {
         VStack(spacing: 1) {
-            Text(value).font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit()
+            Text(value).font(WatchType.title).monospacedDigit()
                 .foregroundStyle(highlight ? WatchTone.gold : .primary)
-            Text(label).font(.caption2).foregroundStyle(.secondary)
+            Text(label).font(WatchType.caption).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, minHeight: 50)
         .background(RoundedRectangle(cornerRadius: 12).fill(highlight ? WatchTone.gold.opacity(0.15) : WatchTone.surface))

@@ -58,20 +58,20 @@ struct CardioModeSelectionContent: View {
             } label: {
                 HStack(spacing: 12) {
                     Image(systemName: "timer")
-                        .font(.title3)
+                        .font(CadenceType.title)
                         .foregroundStyle(.tint)
                         .frame(minWidth: 28)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(interval.title)
-                            .font(.headline)
+                            .font(CadenceType.bodySemibold)
                             .foregroundStyle(.primary)
                         Text(interval.subtitle)
-                            .font(.caption)
+                            .font(CadenceType.caption)
                             .foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 8)
                     Text("Change…")
-                        .font(.subheadline.weight(.semibold))
+                        .font(CadenceType.bodySemibold)
                         .foregroundStyle(.tint)
                 }
                 .contentShape(Rectangle())
@@ -130,9 +130,9 @@ struct IntervalPickerView: View {
                 } label: {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(option.title).font(.headline)
+                            Text(option.title).font(CadenceType.bodySemibold)
                             Text(option.subtitle)
-                                .font(.caption)
+                                .font(CadenceType.caption)
                                 .foregroundStyle(.secondary)
                         }
                         Spacer(minLength: 8)
@@ -140,7 +140,7 @@ struct IntervalPickerView: View {
                             infoOption = option
                         } label: {
                             Image(systemName: "info.circle")
-                                .font(.body)
+                                .font(CadenceType.body)
                                 .foregroundStyle(Color.accentColor)
                         }
                         .buttonStyle(.plain)

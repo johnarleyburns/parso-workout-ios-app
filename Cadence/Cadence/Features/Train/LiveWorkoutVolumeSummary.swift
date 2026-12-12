@@ -137,17 +137,17 @@ struct LiveWorkoutVolumeSummary: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Volume Summary").font(.headline)
+                Text("Volume Summary").font(CadenceType.bodySemibold)
                 Spacer()
                 if presentation == .planned {
                     Text("Planned")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(CadenceType.caption).foregroundStyle(.secondary)
                 }
                 Button {
                     withAnimation(.easeInOut(duration: 0.18)) { expanded.toggle() }
                 } label: {
                     Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                        .font(.subheadline.weight(.semibold))
+                        .font(CadenceType.bodySemibold)
                         .foregroundStyle(.secondary)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
@@ -163,28 +163,15 @@ struct LiveWorkoutVolumeSummary: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             ForEach(performers) { performer in
-                                Button {
+                                CadenceFilterPill(
+                                    title: performer.name,
+                                    isSelected: selectedPerformerKey == performer.id,
+                                    systemImage: selectedPerformerKey == performer.id
+                                        ? "largecircle.fill.circle" : "circle") {
                                     withAnimation(.easeInOut(duration: 0.15)) {
                                         selectedPerformerKey = performer.id
                                     }
-                                } label: {
-                                    HStack(spacing: 6) {
-                                        Image(systemName: selectedPerformerKey == performer.id
-                                              ? "largecircle.fill.circle" : "circle")
-                                        Text(performer.name)
-                                    }
-                                    .font(.caption.weight(.semibold))
-                                    .padding(.horizontal, 10)
-                                    .frame(minHeight: 44)
-                                    .background(selectedPerformerKey == performer.id
-                                                ? Color.accentColor.opacity(0.14)
-                                                : Color.secondary.opacity(0.08),
-                                                in: Capsule())
-                                    .contentShape(Capsule())
                                 }
-                                .buttonStyle(.plain)
-                                .foregroundStyle(selectedPerformerKey == performer.id
-                                                 ? Color.accentColor : .secondary)
                                 .accessibilityIdentifier("\(accessibilityPrefix).volume.performer.\(performer.id)")
                             }
                         }
@@ -195,7 +182,7 @@ struct LiveWorkoutVolumeSummary: View {
                     Text(presentation == .planned
                          ? "Add a volume-eligible strength exercise to see planned muscle-group volume here."
                          : "Save a working set to see muscle-group volume here.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(CadenceType.caption).foregroundStyle(.secondary)
                 } else {
                     ForEach(groupsForDisplay, id: \.self) { group in
                         row(group)
@@ -243,10 +230,10 @@ struct LiveWorkoutVolumeSummary: View {
         let scale = max(4, workout, weekly, planned)
         return VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
-                Text(group.displayName).font(.caption.weight(.medium))
+                Text(group.displayName).font(CadenceType.captionMedium)
                 Spacer()
                 Text("\(format(workout)) sets")
-                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .font(CadenceType.captionSemibold.monospacedDigit())
                     .foregroundStyle(.secondary)
             }
             GeometryReader { proxy in

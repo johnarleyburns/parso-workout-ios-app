@@ -47,20 +47,17 @@ struct WatchMetricField: View {
 
     private var metricValue: some View {
         Text(value)
-            .font(.system(.title3, design: .rounded).weight(.bold))
+            .font(WatchType.title)
             .monospacedDigit()
             .lineLimit(1)
-            .minimumScaleFactor(WatchSetCardMetricLayout.valueMinimumScaleFactor)
-            .allowsTightening(true)
             .layoutPriority(2)
     }
 
     private var metricUnit: some View {
         Text(unit)
-            .font(.caption2.weight(.semibold))
+            .font(WatchType.captionSemibold)
             .foregroundStyle(.secondary)
             .lineLimit(1)
-            .minimumScaleFactor(WatchSetCardMetricLayout.unitMinimumScaleFactor)
             .fixedSize(horizontal: true, vertical: false)
             .layoutPriority(1)
     }
@@ -74,7 +71,7 @@ struct WatchMetricField: View {
             .padding(.horizontal, 6)
             .padding(.top, 1)
             .padding(.bottom, 0)
-            .frame(maxWidth: .infinity, minHeight: 42)
+            .frame(maxWidth: .infinity, minHeight: 44)
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(isFocused ? WatchTone.accentSoft : Color.clear))
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -89,17 +86,18 @@ struct WatchMetricField: View {
     }
 }
 
-/// §3 `ActionPill`: a 46 pt (primary) or 34 pt (small) capsule button.
+/// §3 `ActionPill`: one capsule vocabulary for every Watch action. Both sizes
+/// clear the 44 pt touch target; `small` only changes the type role.
 struct WatchPillStyle: ButtonStyle {
-    enum Kind { case primary, secondary, destructive, light }
+    enum Kind { case primary, secondary, destructive, light, cardio }
     var kind: Kind = .primary
     var small = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font((small ? Font.footnote : Font.headline).weight(.bold))
+            .font(small ? WatchType.captionBold : WatchType.bodyBold)
             .foregroundStyle(foreground)
-            .frame(maxWidth: .infinity, minHeight: small ? 34 : 46)
+            .frame(maxWidth: .infinity, minHeight: 44)
             .padding(.horizontal, 6)
             .background(Capsule().fill(fill))
             .contentShape(Capsule())
@@ -114,11 +112,18 @@ struct WatchPillStyle: ButtonStyle {
         case .secondary: .primary
         case .destructive: .red
         case .light: .black
+        case .cardio: .white
         }
     }
 
     private var fill: AnyShapeStyle {
-        kind == .primary ? AnyShapeStyle(WatchTone.accentGradient) : AnyShapeStyle(background)
+        switch kind {
+        case .primary: AnyShapeStyle(WatchTone.accentGradient)
+        case .cardio: AnyShapeStyle(LinearGradient(
+            colors: [WatchTone.cardio.opacity(0.55), WatchTone.cardioDeep],
+            startPoint: .top, endPoint: .bottom))
+        default: AnyShapeStyle(background)
+        }
     }
 
     private var background: Color {
@@ -127,6 +132,7 @@ struct WatchPillStyle: ButtonStyle {
         case .secondary: WatchTone.surfaceRaised
         case .destructive: Color.red.opacity(0.18)
         case .light: .white
+        case .cardio: WatchTone.cardioDeep
         }
     }
 }
@@ -140,7 +146,7 @@ struct WatchBackButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: "chevron.left")
-                .font(.body.weight(.semibold))
+                .font(WatchType.bodySemibold)
                 .frame(minWidth: 44, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
         }
@@ -158,13 +164,13 @@ struct WatchCoachLineView: View {
     var body: some View {
         VStack(spacing: 2) {
             Text(line.text)
-                .font(.caption2)
+                .font(WatchType.caption)
                 .foregroundStyle(WatchTone.accent)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             if !citations.isEmpty {
                 Button { showingCitation = true } label: {
-                    Label("The science", systemImage: "info.circle").font(.caption2.weight(.semibold))
+                    Label("The science", systemImage: "info.circle").font(WatchType.captionSemibold)
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(WatchTone.accent)
@@ -186,12 +192,12 @@ struct WatchCitationCard: View {
 
     var body: some View {
         List {
-            Text(claim).font(.footnote).listRowBackground(Color.clear)
+            Text(claim).font(WatchType.body).listRowBackground(Color.clear)
             ForEach(citations) { citation in
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(verbatim: "\(citation.authors) · \(citation.year)").font(.caption2.weight(.semibold))
-                    Text(citation.title).font(.caption2).foregroundStyle(.secondary)
-                    Text(citation.source).font(.caption2).foregroundStyle(.secondary)
+                    Text(verbatim: "\(citation.authors) · \(citation.year)").font(WatchType.captionSemibold)
+                    Text(citation.title).font(WatchType.caption).foregroundStyle(.secondary)
+                    Text(citation.source).font(WatchType.caption).foregroundStyle(.secondary)
                 }
                 .padding(.vertical, 2)
                 .userActivity("guru.parso.cladiron.citation") { activity in
@@ -201,7 +207,7 @@ struct WatchCitationCard: View {
                 .accessibilityElement(children: .combine)
             }
             Text("Open on iPhone from the App Switcher to read the paper.")
-                .font(.caption2).foregroundStyle(.secondary)
+                .font(WatchType.caption).foregroundStyle(.secondary)
                 .listRowBackground(Color.clear)
         }
         .navigationTitle("The science")
@@ -217,10 +223,10 @@ struct WatchReceiptRow: View {
         HStack(spacing: 8) {
             icon.frame(width: 22)
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(.footnote.weight(.semibold))
+                Text(title).font(WatchType.bodySemibold)
                     .fixedSize(horizontal: false, vertical: true)
                 if let detail {
-                    Text(detail).font(.caption2).foregroundStyle(.secondary)
+                    Text(detail).font(WatchType.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -260,7 +266,7 @@ struct WatchExerciseProgressRing: View {
                     .rotationEffect(.degrees(-90))
             }
             Text("\(presentation.completedSetCount)")
-                .font(.caption.monospacedDigit().weight(.semibold))
+                .font(WatchType.captionSemibold.monospacedDigit())
                 .lineLimit(1)
                 .foregroundStyle(presentation.isPlanned ? WatchTone.accent : Color.secondary)
         }

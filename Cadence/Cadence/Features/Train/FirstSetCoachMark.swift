@@ -9,14 +9,14 @@ struct FirstSetCoachMark: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Label("Your first set", systemImage: "hand.tap.fill")
-                    .font(.headline)
+                    .font(CadenceType.bodySemibold)
                 Spacer()
                 Button("Dismiss", action: onDismiss)
-                    .font(.caption.weight(.semibold))
+                    .font(CadenceType.captionSemibold)
                     .accessibilityIdentifier("session.firstSetCoachMark.dismiss")
             }
             Text("Tap the next set to edit it, or hold Log set to talk. Your first clear voice command is reviewed before it is saved.")
-                .font(.subheadline)
+                .font(CadenceType.body)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(14)

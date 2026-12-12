@@ -113,27 +113,27 @@ struct CustomExerciseListView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(ex.localizedDisplayName).font(.body.weight(.medium))
+                    Text(ex.localizedDisplayName).font(CadenceType.bodyMedium)
                     Text("No muscles set")
-                        .font(.caption)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.orange)
                 }
                 Spacer()
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.callout)
+                    .font(CadenceType.body)
                     .foregroundStyle(.orange)
             }
 
             if let match = bestMatch(for: ex) {
                 HStack {
                     Image(systemName: "sparkle.magnifyingglass")
-                        .font(.caption)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.blue)
                     Text("Matches: ")
-                        .font(.caption)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                     Text(match.localizedDisplayName)
-                        .font(.caption.weight(.medium))
+                        .font(CadenceType.captionMedium)
                     Spacer()
                 }
                 .padding(.top, 2)
@@ -142,7 +142,7 @@ struct CustomExerciseListView: View {
             HStack(spacing: 8) {
                 Button { editExercise = ex } label: {
                     Label("Define", systemImage: "pencil")
-                        .font(.caption.weight(.medium))
+                        .font(CadenceType.captionMedium)
                 }
                 .buttonStyle(.bordered).controlSize(.small)
 
@@ -163,12 +163,12 @@ struct CustomExerciseListView: View {
         Button { editExercise = ex } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(ex.localizedDisplayName).font(.body.weight(.medium))
+                    Text(ex.localizedDisplayName).font(CadenceType.bodyMedium)
 
                     HStack(spacing: 6) {
                         if let cat = ex.categoryValue {
                             Text(cat.displayName)
-                                .font(.caption2.weight(.medium))
+                                .font(CadenceType.captionMedium)
                                 .padding(.horizontal, 6).padding(.vertical, 2)
                                 .background(categoryColor(cat).opacity(0.15), in: Capsule())
                                 .foregroundStyle(categoryColor(cat))
@@ -176,14 +176,14 @@ struct CustomExerciseListView: View {
 
                         ForEach(Array(MuscleGroup.canonicalize(ex.primaryMuscles).prefix(3)), id: \.self) { part in
                             Text(part.displayName)
-                                .font(.caption2)
+                                .font(CadenceType.caption)
                                 .foregroundStyle(.secondary)
                         }
                     }
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.caption.weight(.bold))
+                    .font(CadenceType.captionSemibold)
                     .foregroundStyle(.tertiary)
             }
             .contentShape(Rectangle())

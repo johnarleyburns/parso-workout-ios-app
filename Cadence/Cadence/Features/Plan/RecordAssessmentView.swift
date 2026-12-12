@@ -88,7 +88,7 @@ struct RecordAssessmentView: View {
             Form {
                 Section {
                     Text(kind.protocolText)
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(CadenceType.caption).foregroundStyle(.secondary)
                 }
 
                 if kind.concernsLift {

@@ -58,4 +58,33 @@ struct LayoutMetricsTests {
         #expect(abs(LayoutMetrics.pagePadding - 16) <= 0.001)
         #expect(abs(LayoutMetrics.cardPadding - 16) <= 0.001)
     }
+
+    @Test func typeScaleHasThreeContentRolesAndOneMetricRole() {
+        #expect(LayoutMetrics.maxTypeRolesPerPage == 3)
+        #expect(LayoutMetrics.titlePointSize > LayoutMetrics.bodyPointSize)
+        #expect(LayoutMetrics.bodyPointSize > LayoutMetrics.captionPointSize)
+        #expect(LayoutMetrics.displayPointSize > LayoutMetrics.titlePointSize)
+    }
+
+    @Test func controlHeightsClearTheHIGTouchTarget() {
+        for height in [LayoutMetrics.chipMinHeight,
+                       LayoutMetrics.fieldMinHeight,
+                       LayoutMetrics.buttonMinHeight,
+                       LayoutMetrics.listRowMinHeight,
+                       LayoutMetrics.sheetDismissMinSize] {
+            #expect(height >= 44)
+        }
+        #expect(LayoutMetrics.actionButtonHeight >= 44)
+    }
+
+    @Test func artworkAndSheetMetricsAreSingleSourced() {
+        #expect(LayoutMetrics.artworkHeroHeight > LayoutMetrics.artworkInfoHeight)
+        #expect(LayoutMetrics.artworkInfoHeight > LayoutMetrics.artworkExpandedRowHeight)
+        #expect(LayoutMetrics.artworkExpandedRowHeight > LayoutMetrics.artworkInlineHeight)
+        #expect(LayoutMetrics.artworkInlineHeight > LayoutMetrics.artworkThumbnailSize)
+        #expect(LayoutMetrics.artworkThumbnailSize >= 44)
+        #expect(LayoutMetrics.artworkCompactCornerRadius > 0)
+        #expect(LayoutMetrics.artworkCompactCornerRadius <= LayoutMetrics.artworkCornerRadius)
+        #expect(LayoutMetrics.sheetCornerRadius > LayoutMetrics.cardCornerRadius)
+    }
 }

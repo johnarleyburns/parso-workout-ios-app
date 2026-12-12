@@ -80,14 +80,14 @@ struct LiveHRBigView: View {
 
             if let connectionNote {
                 Label(connectionNote, systemImage: "applewatch.slash")
-                    .font(.caption.weight(.semibold))
+                    .font(CadenceType.captionSemibold)
                     .foregroundStyle(.orange)
                     .accessibilityIdentifier("\(idPrefix).connectionNote")
             }
 
             if bpm == nil {
                 Text("No heart rate yet")
-                    .font(.subheadline)
+                    .font(CadenceType.body)
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("\(idPrefix).zone")
             } else {
@@ -99,7 +99,7 @@ struct LiveHRBigView: View {
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("\(idPrefix).avgHr")
                 }
-                .font(.subheadline.weight(.semibold))
+                .font(CadenceType.bodySemibold)
                 .monospacedDigit()
                 if let bpm, let profile = intensityProfile {
                     let classification = CardioIntensityClassifier.classify(heartRate: bpm, profile: profile)

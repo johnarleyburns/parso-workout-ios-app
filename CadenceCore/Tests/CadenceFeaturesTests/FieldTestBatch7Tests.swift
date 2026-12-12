@@ -80,7 +80,7 @@ struct FieldTestBatch7Tests {
         #expect(home.contains("Text(\"Rep Scheme\")"))
         #expect(!home.contains("Picker(\"Rep Scheme\""))
         #expect(home.contains("Text(repSchemeTitle)"))
-        #expect(home.contains("minHeight: 28"))
+        #expect(home.contains("minHeight: 44"))
     }
 
     @Test func watchFindExerciseTitleIsAtTheTopAndFocusesOnOpen() throws {

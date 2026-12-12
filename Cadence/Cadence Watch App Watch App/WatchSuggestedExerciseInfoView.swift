@@ -14,7 +14,7 @@ struct WatchSuggestedExerciseInfoView: View {
                 WatchExerciseDetailContent(exercise: exercise)
             } else if loaded {
                 Text("Exercise details unavailable. Sync your library and try again.")
-                    .font(.footnote)
+                    .font(WatchType.body)
             } else {
                 ProgressView("Loading details…")
             }

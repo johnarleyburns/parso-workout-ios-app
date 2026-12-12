@@ -13,10 +13,10 @@ import CadencePhoneFeatures
 extension SessionView {
     func planBanner(_ plan: WorkoutPlan) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(plan.schemeSummary).font(.headline)
+            Text(plan.schemeSummary).font(CadenceType.bodySemibold)
                 .accessibilityIdentifier("session.planBanner")
             if let notes = plan.notes {
-                Text(notes).font(.caption).foregroundStyle(.secondary)
+                Text(notes).font(CadenceType.caption).foregroundStyle(.secondary)
             }
             supersetSummary
         }
@@ -35,7 +35,7 @@ extension SessionView {
             ForEach(groups.keys.sorted(), id: \.self) { group in
                 let names = groups[group, default: []].map(\.1).joined(separator: " + ")
                 Label("Superset \(group): \(names)", systemImage: "link")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(CadenceType.caption).foregroundStyle(.secondary)
                     .accessibilityIdentifier("session.superset.\(group)")
             }
         }
@@ -46,9 +46,9 @@ extension SessionView {
             HStack(spacing: 6) {
                 Image(systemName: "square.and.pencil")
                 Text("Logging \(session.date.formatted(date: .abbreviated, time: .shortened))")
-                    .font(.subheadline.weight(.medium))
+                    .font(CadenceType.bodyMedium)
                 Spacer()
-                Image(systemName: "calendar").font(.caption)
+                Image(systemName: "calendar").font(CadenceType.caption)
             }
             .foregroundStyle(.secondary)
             .padding(.horizontal, 12).padding(.vertical, 8)
@@ -63,17 +63,17 @@ extension SessionView {
         HStack(spacing: 16) {
             Button { datePickerPresented = true } label: {
                 HStack(spacing: 4) {
-                    Image(systemName: "calendar").font(.caption)
-                    Text(session.date.formatted(date: .abbreviated, time: .shortened)).font(.subheadline)
+                    Image(systemName: "calendar").font(CadenceType.caption)
+                    Text(session.date.formatted(date: .abbreviated, time: .shortened)).font(CadenceType.body)
                 }.foregroundStyle(.tint)
             }
             .buttonStyle(.plain).accessibilityIdentifier("session.editDate")
             if session.endedAt != nil {
                 Button { endDatePickerPresented = true } label: {
                     HStack(spacing: 4) {
-                        Image(systemName: "clock").font(.caption)
+                        Image(systemName: "clock").font(CadenceType.caption)
                         if let end = session.endedAt {
-                            Text(Format.duration(end.timeIntervalSince(session.date))).font(.subheadline)
+                            Text(Format.duration(end.timeIntervalSince(session.date))).font(CadenceType.body)
                         }
                     }.foregroundStyle(.tint)
                 }

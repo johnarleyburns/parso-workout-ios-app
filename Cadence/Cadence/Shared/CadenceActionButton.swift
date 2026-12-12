@@ -27,25 +27,22 @@ struct CadenceActionButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            Label(title, systemImage: systemImage)
-                .frame(maxWidth: .infinity)
+        Group {
+            if emphasis == .primary {
+                Button(action: action) {
+                    Label(title, systemImage: systemImage)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(CadencePrimaryButtonStyle(tint: tint))
+            } else {
+                Button(action: action) {
+                    Label(title, systemImage: systemImage)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(CadenceSecondaryButtonStyle(tint: tint))
+            }
         }
-        .tint(tint ?? (emphasis == .primary ? CadenceTheme.accent : .accentColor))
-        .controlSize(.large)
-        .modifier(CadenceSystemButtonStyle(emphasis: emphasis))
-    }
-}
-
-private struct CadenceSystemButtonStyle: ViewModifier {
-    let emphasis: CadenceActionButton.Emphasis
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if emphasis == .primary {
-            content.buttonStyle(.borderedProminent)
-        } else {
-            content.buttonStyle(.bordered)
-        }
+        .tint(tint)
     }
 }
 
@@ -53,10 +50,10 @@ extension View {
     /// Applies the canonical full-width action geometry to a label. System button
     /// styles own the visual treatment; this only keeps hit targets consistent.
     func cadenceActionLabel(alignment: Alignment = .leading) -> some View {
-        font(.headline)
+        font(CadenceType.bodySemibold)
         .frame(maxWidth: .infinity,
-                   minHeight: CGFloat(LayoutMetrics.actionButtonHeight),
-                   alignment: alignment)
+               minHeight: CGFloat(LayoutMetrics.actionButtonHeight),
+               alignment: alignment)
         .contentShape(Rectangle())
     }
 }

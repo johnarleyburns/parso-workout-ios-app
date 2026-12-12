@@ -104,10 +104,10 @@ struct WeeklyIntentRingsCard: View {
                              style: RingStyle) -> some View {
         VStack(spacing: 4) {
             Text(title)
-                .font(.caption.weight(.semibold))
+                .font(CadenceType.captionSemibold)
                 .foregroundStyle(activityColor(ring.tintRole, style: style))
             Text(ring.valueText)
-                .font(.subheadline.weight(.bold).monospacedDigit())
+                .font(CadenceType.bodySemibold.monospacedDigit())
                 .foregroundStyle(activityColor(ring.tintRole, style: style))
                 .multilineTextAlignment(.center)
         }

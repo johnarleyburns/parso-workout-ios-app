@@ -34,7 +34,7 @@ extension WorkoutPlanEditor {
             }
             if let message = hooks.message {
                 Text(message)
-                    .font(.footnote)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("suggestedStrength.message")
             }

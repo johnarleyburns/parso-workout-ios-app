@@ -141,7 +141,7 @@ struct IntervalSetupView: View {
                     saveAndStart()
                 } label: {
                     Label("START", systemImage: "play.fill")
-                        .font(.title3.weight(.bold))
+                        .font(CadenceType.title)
                         .frame(maxWidth: .infinity)
                 }
                 .cadenceGlassButton(prominent: true, tint: .green)
@@ -216,8 +216,8 @@ struct IntervalSetupView: View {
     private func rowContent(_ id: String, _ title: String, _ subtitle: String) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
-                Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                Text(title).font(CadenceType.bodySemibold)
+                Text(subtitle).font(CadenceType.caption).foregroundStyle(.secondary)
             }
             Spacer()
             if let preset = presets.first(where: { $0.id == id }) {
@@ -225,7 +225,7 @@ struct IntervalSetupView: View {
                     infoPreset = preset
                 } label: {
                     Image(systemName: "info.circle")
-                        .font(.body)
+                        .font(CadenceType.body)
                         .foregroundStyle(Color.accentColor)
                 }
                 .buttonStyle(.plain)
@@ -242,22 +242,22 @@ struct IntervalSetupView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(preset.title)
-                        .font(.largeTitle.weight(.bold))
+                        .font(CadenceType.title)
                         .frame(maxWidth: .infinity, alignment: .leading)
 
                     Text(preset.subtitle)
-                        .font(.title3)
+                        .font(CadenceType.title)
                         .foregroundStyle(.secondary)
 
                     Text(preset.description)
-                        .font(.body)
+                        .font(CadenceType.body)
 
                     intervalOutline(preset.make())
 
                     if !preset.citationIds.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("The science")
-                                .font(.headline)
+                                .font(CadenceType.bodySemibold)
                                 .padding(.top, 8)
 
                             CoachSourcesLink(citationIds: preset.citationIds,
@@ -285,9 +285,9 @@ struct IntervalSetupView: View {
     private func intervalOutline(_ plan: IntervalPlan) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Outline")
-                .font(.headline)
+                .font(CadenceType.bodySemibold)
             Text("Every phase, in order")
-                .font(.caption)
+                .font(CadenceType.caption)
                 .foregroundStyle(.secondary)
 
             VStack(spacing: 0) {
@@ -298,10 +298,10 @@ struct IntervalSetupView: View {
                             .frame(width: 22)
                             .accessibilityHidden(true)
                         Text(phase.label)
-                            .font(.subheadline)
+                            .font(CadenceType.body)
                         Spacer(minLength: 8)
                         Text(outlineDuration(phase.duration))
-                            .font(.subheadline.weight(.semibold).monospacedDigit())
+                            .font(CadenceType.bodySemibold.monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 9)
@@ -345,8 +345,8 @@ struct IntervalSetupView: View {
         Button { selectedID = id } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.headline)
-                    Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                    Text(title).font(CadenceType.bodySemibold)
+                    Text(subtitle).font(CadenceType.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Image(systemName: selectedID == id ? "checkmark.circle.fill" : "circle")

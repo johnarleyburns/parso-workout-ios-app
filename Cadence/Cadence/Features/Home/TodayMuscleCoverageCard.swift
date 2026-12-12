@@ -28,38 +28,38 @@ struct TodayMuscleCoverageCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text("Muscle coverage")
-                    .font(.headline)
+                    .font(CadenceType.bodySemibold)
                 Spacer()
                 Button("View all", action: onViewAll)
-                    .font(.subheadline.weight(.semibold))
+                    .font(CadenceType.bodySemibold)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier("home.muscleCoverage.viewAll")
             }
 
             Text("\(coverage.atTarget) of \(coverage.target) at target")
-                .font(.subheadline)
+                .font(CadenceType.body)
                 .foregroundStyle(.secondary)
 
             if behind.isEmpty {
                 Label("Every major muscle is at target this week.",
                       systemImage: "checkmark.circle.fill")
-                    .font(.subheadline)
-                    .foregroundStyle(CadenceTheme.positive)
+                    .font(CadenceType.body)
+                    .foregroundStyle(CadenceTheme.positiveText)
                     .frame(minHeight: 44)
             } else {
                 ForEach(behind) { row in
                     HStack(spacing: 10) {
                         Text(row.displayName)
-                            .font(.subheadline)
+                            .font(CadenceType.body)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Text("\(WeeklySetProgress.formattedSets(row.sets))/\(setsPerMuscleGoal)")
-                            .font(.caption.monospacedDigit())
+                            .font(CadenceType.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
                         ProgressView(value: min(1, row.sets / Double(max(1, setsPerMuscleGoal))))
                             .tint(CadenceTheme.muscleFill(for: row.sets))
                             .frame(width: 72)
                     }
-                    .frame(minHeight: 28)
+                    .frame(minHeight: CGFloat(LayoutMetrics.listRowMinHeight))
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel("\(row.displayName), \(WeeklySetProgress.formattedSets(row.sets)) of \(setsPerMuscleGoal) sets")
                 }

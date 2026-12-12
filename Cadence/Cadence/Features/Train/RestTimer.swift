@@ -30,7 +30,7 @@ struct RestTimerBar: View {
             }
             if let nextUpText {
                 Text(nextUpText)
-                    .font(.caption)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .accessibilityIdentifier("rest.nextUp")

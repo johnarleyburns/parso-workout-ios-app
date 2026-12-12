@@ -60,7 +60,7 @@ extension IntervalView {
     @ViewBuilder
     var planNamePill: some View {
         let pill = Text(plan.name.uppercased())
-            .font(.title3.weight(.heavy))
+            .font(CadenceType.title)
             .padding(.horizontal, 14).padding(.vertical, 6)
         if GlassFeature.isEnabled, #available(iOS 26.0, *) {
             pill.glassEffect(.regular, in: Capsule())

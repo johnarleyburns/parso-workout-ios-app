@@ -25,7 +25,7 @@ extension ProgressAnalyticsView {
                         HStack(spacing: 7) {
                             Image(systemName: "calendar.badge.clock").foregroundStyle(.orange)
                             Text("\(AssessmentDisplay.seriesTitle(s)) is due to re-test (\(s.daysSinceLatest() / 7) weeks).")
-                                .font(.caption).foregroundStyle(.orange)
+                                .font(CadenceType.caption).foregroundStyle(.orange)
                         }
                         .padding(9).frame(maxWidth: .infinity, alignment: .leading)
                         .background(.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
@@ -45,13 +45,13 @@ extension ProgressAnalyticsView {
         HStack(spacing: 10) {
             Image(systemName: s.kind.symbol).foregroundStyle(.tint).frame(width: 24)
             VStack(alignment: .leading, spacing: 1) {
-                Text(AssessmentDisplay.seriesTitle(s)).font(.subheadline)
+                Text(AssessmentDisplay.seriesTitle(s)).font(CadenceType.body)
                 Text(AssessmentDisplay.value(s.latest, kind: s.kind, unit: settings.unit))
-                    .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                    .font(CadenceType.caption).foregroundStyle(.secondary).monospacedDigit()
             }
             Spacer()
             testTrendPill(s.trend)
-            Image(systemName: "chevron.right").font(.caption2).foregroundStyle(.tertiary)
+            Image(systemName: "chevron.right").font(CadenceType.caption).foregroundStyle(.tertiary)
         }
         .padding(.vertical, 6).contentShape(Rectangle())
     }
@@ -65,11 +65,11 @@ extension ProgressAnalyticsView {
         case .unchanged:
             pill("no change \u{00b7} within noise", .secondary, bg: .gray.opacity(0.15))
         case .single:
-            Text("baseline").font(.caption2).foregroundStyle(.tertiary)
+            Text("baseline").font(CadenceType.caption).foregroundStyle(.tertiary)
         }
     }
     func pill(_ t: String, _ fg: Color, bg: Color) -> some View {
-        Text(t).font(.caption2).foregroundStyle(fg)
+        Text(t).font(CadenceType.caption).foregroundStyle(fg)
             .padding(.horizontal, 8).padding(.vertical, 2)
             .background(bg, in: Capsule())
     }

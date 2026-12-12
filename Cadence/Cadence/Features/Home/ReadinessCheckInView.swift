@@ -85,7 +85,7 @@ struct ReadinessCheckInView: View {
                 Spacer()
                 Text(high)
             }
-            .font(.caption)
+            .font(CadenceType.caption)
             .foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .contain)

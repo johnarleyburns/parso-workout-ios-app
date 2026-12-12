@@ -18,7 +18,7 @@ struct WatchPartnersView: View {
             Section("Partners") {
                 if model.performerOptions.isEmpty {
                     Text("No partner selected")
-                        .font(.footnote)
+                        .font(WatchType.body)
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("watchPartners.empty")
                 } else {
@@ -29,13 +29,13 @@ struct WatchPartnersView: View {
                             close()
                         } label: {
                             HStack {
-                                Text("\(option.index + 1)").font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
-                                Text(option.name).font(.body)
+                                Text("\(option.index + 1)").font(WatchType.caption.monospacedDigit()).foregroundStyle(.secondary)
+                                Text(option.name).font(WatchType.body)
                                 Spacer()
                                 if option.index == model.currentPerformerIndex {
-                                    Text("Lifting").font(.caption2).foregroundStyle(WatchTone.accent)
+                                    Text("Lifting").font(WatchType.caption).foregroundStyle(WatchTone.accent)
                                 } else if option.index == nextPerformerIndex {
-                                    Text("Next").font(.caption2).foregroundStyle(.secondary)
+                                    Text("Next").font(WatchType.caption).foregroundStyle(.secondary)
                                 }
                             }
                         }
@@ -53,7 +53,7 @@ struct WatchPartnersView: View {
             Section("From your iPhone") {
                 if phonePartnerNames.isEmpty {
                     Text("No partners on your iPhone yet.")
-                        .font(.footnote)
+                        .font(WatchType.body)
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("watchPartners.phone.empty")
                 } else {
@@ -62,11 +62,11 @@ struct WatchPartnersView: View {
                             togglePartner(name)
                         } label: {
                             HStack {
-                                Text(name).font(.body)
+                                Text(name).font(WatchType.body)
                                 Spacer()
                                 if isPartnerSelected(name) {
                                     Image(systemName: "checkmark")
-                                        .font(.caption.weight(.bold))
+                                        .font(WatchType.captionBold)
                                         .foregroundStyle(WatchTone.accent)
                                 }
                             }

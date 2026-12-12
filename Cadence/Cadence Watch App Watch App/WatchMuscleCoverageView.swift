@@ -66,13 +66,13 @@ struct WatchMuscleCoverageView: View {
                                 .fill(heatColor(groupSets, hasCoverage: hasCoverage))
                                 .frame(width: 7, height: 7)
                             Text(group.displayName)
-                                .font(.caption2)
+                                .font(WatchType.caption)
                                 .lineLimit(1)
                             Spacer(minLength: 4)
                             Text(hasCoverage
                                  ? "\(formatted(groupSets))\(groupGoal.map { "/\($0)" } ?? "")"
                                  : "—")
-                                .font(.caption2.monospacedDigit())
+                                .font(WatchType.caption.monospacedDigit())
                                 .foregroundStyle(.secondary)
                         }
                         .frame(minHeight: 20)
@@ -97,7 +97,7 @@ struct WatchMuscleCoverageView: View {
                          sets: [MuscleGroup: Double], hasCoverage: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
-                .font(.caption.bold())
+                .font(WatchType.captionBold)
                 .foregroundStyle(.secondary)
             GeometryReader { proxy in
                 let ratio = CGFloat(MuscleMapLayout.panelRatio)

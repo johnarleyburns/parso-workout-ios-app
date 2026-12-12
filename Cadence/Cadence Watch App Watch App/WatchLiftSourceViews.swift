@@ -14,7 +14,7 @@ struct WatchPreviousListView: View {
         List {
             if loaded && workouts.isEmpty {
                 Text(WatchPreviousWorkout.emptyMessage)
-                    .font(.footnote)
+                    .font(WatchType.body)
                     .accessibilityIdentifier("watchStrength.previous.empty")
             }
             ForEach(workouts) { workout in
@@ -24,9 +24,9 @@ struct WatchPreviousListView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(workout.title).fontWeight(.semibold).lineLimit(1)
                         Text(workout.completedAt.formatted(.relative(presentation: .named)))
-                            .font(.caption2).foregroundStyle(.secondary)
-                        Text(workout.summary).font(.caption2).foregroundStyle(.secondary)
-                        Text(workout.preview).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
+                            .font(WatchType.caption).foregroundStyle(.secondary)
+                        Text(workout.summary).font(WatchType.caption).foregroundStyle(.secondary)
+                        Text(workout.preview).font(WatchType.caption).foregroundStyle(.secondary).lineLimit(2)
                     }
                 }
                 .accessibilityIdentifier("watchStrength.previous.\(workout.id.uuidString)")

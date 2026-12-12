@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import CadenceCore
 @testable import CadencePhoneFeatures
@@ -38,5 +39,25 @@ struct WorkoutRoutineCatalogTests {
         #expect(!WorkoutRoutineCatalog.all.contains {
             $0.info.groupName == RoutineInfoCatalog.gvt.groupName
         })
+    }
+
+    /// HARD RULE: citations use the shared, tappable citation components.
+    @Test func routineSurfacesUseSharedCitationLinks() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let sheet = try String(contentsOf: root.appendingPathComponent(
+            "Cadence/Cadence/Features/Library/RoutineInfoSheet.swift"), encoding: .utf8)
+        #expect(sheet.contains("CitationLink(citation:"))
+        #expect(!sheet.contains("Link(destination:"))
+        let detail = try String(contentsOf: root.appendingPathComponent(
+            "Cadence/Cadence/Features/Library/RoutineDetailView.swift"), encoding: .utf8)
+        #expect(detail.contains("CoachSourcesLink(citationIds:"))
+        let picker = try String(contentsOf: root.appendingPathComponent(
+            "Cadence/Cadence/Features/Train/WorkoutRoutinePicker.swift"), encoding: .utf8)
+        #expect(picker.contains("CoachSourcesLink(citationIds:"))
+        #expect(picker.contains("RoutineInfoSheet(info:"))
     }
 }

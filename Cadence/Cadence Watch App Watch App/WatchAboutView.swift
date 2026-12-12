@@ -31,10 +31,10 @@ struct WatchAboutView: View {
                 if let error = watchManager.lastPhoneSyncError, !error.isEmpty {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Last sync error")
-                            .font(.caption2)
+                            .font(WatchType.caption)
                             .foregroundStyle(.secondary)
                         Text(error)
-                            .font(.caption)
+                            .font(WatchType.caption)
                             .foregroundStyle(.red)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -43,7 +43,7 @@ struct WatchAboutView: View {
 
             Section {
                 Text("The version and build above identify the Watch binary currently installed. Phone reachability must say Reachable before Sync now can send a live request.")
-                    .font(.caption2)
+                    .font(WatchType.caption)
                     .foregroundStyle(.secondary)
             }
         }
@@ -78,7 +78,7 @@ struct WatchAboutView: View {
             Text(title)
             Spacer(minLength: 8)
             Text(value)
-                .font(.caption2)
+                .font(WatchType.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.trailing)
         }

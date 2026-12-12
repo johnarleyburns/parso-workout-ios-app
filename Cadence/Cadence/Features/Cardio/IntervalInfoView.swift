@@ -16,18 +16,18 @@ struct IntervalInfoView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(option.title)
-                        .font(.largeTitle.weight(.bold))
+                        .font(CadenceType.title)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Text(option.subtitle)
-                        .font(.title3)
+                        .font(CadenceType.title)
                         .foregroundStyle(.secondary)
                     Text(option.detail)
-                        .font(.body)
+                        .font(CadenceType.body)
                     intervalOutline(option.plan)
                     if !option.citationIDs.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("The science")
-                                .font(.headline)
+                                .font(CadenceType.bodySemibold)
                                 .padding(.top, 8)
                             CoachSourcesLink(citationIds: option.citationIDs,
                                              identifier: "interval.science")
@@ -51,9 +51,9 @@ struct IntervalInfoView: View {
     /// expanded plan so every work and recovery phase is visible.
     private func intervalOutline(_ plan: IntervalPlan) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Outline").font(.headline)
+            Text("Outline").font(CadenceType.bodySemibold)
             Text("Every phase, in order")
-                .font(.caption)
+                .font(CadenceType.caption)
                 .foregroundStyle(.secondary)
             VStack(spacing: 0) {
                 ForEach(plan.phases) { phase in
@@ -62,10 +62,10 @@ struct IntervalInfoView: View {
                             .foregroundStyle(phaseTint(for: phase.kind))
                             .frame(minWidth: 22)
                             .accessibilityHidden(true)
-                        Text(phase.label).font(.subheadline)
+                        Text(phase.label).font(CadenceType.body)
                         Spacer(minLength: 8)
                         Text(outlineDuration(phase.duration))
-                            .font(.subheadline.weight(.semibold).monospacedDigit())
+                            .font(CadenceType.bodySemibold.monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 9)

@@ -140,7 +140,7 @@ struct GuidedPhaseOverlay: View {
                                 .frame(maxWidth: .infinity)
                         } else {
                             Image(systemName: paused ? "play.fill" : "pause.fill")
-                                .font(.title3.weight(.semibold))
+                                .font(CadenceType.title)
                                 .frame(maxWidth: .infinity)
                         }
                     }
@@ -155,7 +155,7 @@ struct GuidedPhaseOverlay: View {
                     } label: {
                         if finishTitle.isEmpty {
                             Image(systemName: finishSystemImage)
-                                .font(.title3.weight(.semibold))
+                                .font(CadenceType.title)
                                 .frame(maxWidth: .infinity)
                         } else {
                             Label(finishTitle, systemImage: finishSystemImage)
@@ -170,14 +170,14 @@ struct GuidedPhaseOverlay: View {
                         addTime(60)
                     } label: {
                         Image(systemName: "plus")
-                            .font(.title3.weight(.semibold))
+                            .font(CadenceType.title)
                             .frame(maxWidth: .infinity)
                     }
                     .cadenceGlassButton(tint: .white)
                     .accessibilityIdentifier("\(idPrefix).addMinute")
                     .accessibilityLabel("Add 1 minute")
                 }
-                .font(.subheadline.weight(.semibold))
+                .font(CadenceType.bodySemibold)
                 .lineLimit(1)
                 .glassGroup(spacing: 10)
             }

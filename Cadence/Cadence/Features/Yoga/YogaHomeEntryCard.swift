@@ -23,22 +23,24 @@ struct YogaHomeEntryCard: View {
     private var card: some View {
         HStack(spacing: 12) {
             Image(systemName: "figure.yoga")
-                .font(.body.weight(.semibold))
+                .font(CadenceType.bodySemibold)
                 .foregroundStyle(.purple)
+                .accessibilityHidden(true)
                 .frame(width: 38, height: 38)
                 .background(.purple.opacity(0.14), in: Circle())
             VStack(alignment: .leading, spacing: 2) {
                 Text("Yoga")
-                    .font(.subheadline.weight(.semibold))
+                    .font(CadenceType.bodySemibold)
                 Text("Breath, mobility, and recovery")
-                    .font(.caption)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right")
-                .font(.caption.weight(.semibold))
+                .font(CadenceType.captionSemibold)
                 .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
         }
         .frame(minHeight: 52)
         .padding(.horizontal, 12)

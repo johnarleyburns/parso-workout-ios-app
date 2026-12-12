@@ -52,7 +52,7 @@ extension ExerciseCardView {
                                 .foregroundStyle(.tertiary)
                         }
                     }
-                    .font(.body.monospacedDigit())
+                    .font(CadenceType.body.monospacedDigit())
                     .foregroundStyle(isCurrentPending ? .primary : .secondary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 3)
@@ -66,7 +66,7 @@ extension ExerciseCardView {
                                 .foregroundStyle(.tertiary)
                         }
                     }
-                    .font(.body.monospacedDigit())
+                    .font(CadenceType.body.monospacedDigit())
                     .foregroundStyle(isCurrentPending ? .primary : .secondary)
                     .frame(width: SetCol.reps)
                     .padding(.vertical, 3)
@@ -98,9 +98,9 @@ extension ExerciseCardView {
             } label: {
                 Image(systemName: checkedPendingID == pending.id
                       ? "checkmark.square.fill" : "square")
-                    .font(.title2)
+                    .font(CadenceType.title)
                     .foregroundStyle(checkedPendingID == pending.id
-                                     ? CadenceTheme.positive : Color.secondary)
+                                     ? CadenceTheme.positiveText : Color.secondary)
                     .frame(width: SetCol.check, height: SetCol.check)
             }
             .buttonStyle(.plain)
@@ -133,7 +133,7 @@ extension ExerciseCardView {
         VStack(alignment: .leading, spacing: 4) {
             quickLogPendingRow(pending, isGhost: true)
             Text("Suggested from your last set. Tap a number to change it.")
-                .font(.caption2)
+                .font(CadenceType.caption)
                 .foregroundStyle(.secondary)
                 .padding(.leading, 4)
                 .accessibilityIdentifier("set.ghost.note")
@@ -166,7 +166,7 @@ extension ExerciseCardView {
         let label = kind == .drop ? "D" : (kind == .warmup ? "W" : "\(number)")
         let color: Color = kind == .drop ? .purple : (kind == .warmup ? .orange : .secondary)
         return Text(label)
-            .font(.caption2.monospacedDigit())
+            .font(CadenceType.caption.monospacedDigit())
             .foregroundStyle(color)
             .frame(width: SetCol.setNumber)
     }

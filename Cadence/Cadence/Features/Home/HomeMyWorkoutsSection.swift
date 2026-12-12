@@ -20,9 +20,9 @@ struct HomeMyHistorySection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: LayoutMetrics.cardHeadingSpacing) {
-            Text("My History").font(.headline)
+            Text("My History").font(CadenceType.bodySemibold)
             if visibleEntries.isEmpty {
-                Text("No workouts logged this week.").font(.subheadline).foregroundStyle(.secondary)
+                Text("No workouts logged this week.").font(CadenceType.body).foregroundStyle(.secondary)
             } else {
                 ForEach(visibleEntries) { entry in
                     HomeWeekWorkoutRow(entry: entry) { onOpen(entry) }
@@ -42,7 +42,7 @@ struct HomeMyHistorySection: View {
                         Spacer()
                         Image(systemName: expanded ? "chevron.right" : "chevron.down")
                     }
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(.tint)
+                    .font(CadenceType.bodySemibold).foregroundStyle(CadenceTheme.accentText)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

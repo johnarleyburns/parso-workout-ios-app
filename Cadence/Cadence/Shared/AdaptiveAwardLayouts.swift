@@ -9,7 +9,7 @@ struct AdaptiveProgressRoot: View {
             NavigationSplitView {
                 List {
                     Label("Progress", systemImage: "chart.line.uptrend.xyaxis")
-                        .font(.headline)
+                        .font(CadenceType.bodySemibold)
                     Label("History", systemImage: "clock.arrow.circlepath")
                     Label("Personal records", systemImage: "trophy")
                 }
@@ -31,7 +31,7 @@ struct AdaptiveSettingsRoot: View {
             NavigationSplitView {
                 List {
                     Label("Settings", systemImage: "gearshape")
-                        .font(.headline)
+                        .font(CadenceType.bodySemibold)
                     Label("Workout", systemImage: "figure.strengthtraining.traditional")
                     Label("Health & Sensors", systemImage: "heart.text.square")
                     Label("Watch Sync", systemImage: "applewatch")

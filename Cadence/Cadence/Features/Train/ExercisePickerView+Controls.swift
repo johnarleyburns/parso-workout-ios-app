@@ -79,7 +79,7 @@ extension ExercisePickerView {
             }
             Button { clearAll() } label: {
                 Text("Clear all")
-                    .font(.subheadline.weight(.medium))
+                    .font(CadenceType.bodyMedium)
                     .frame(minWidth: 44, minHeight: 44)
             }
             .accessibilityIdentifier("picker.clearAll")
@@ -92,11 +92,12 @@ extension ExercisePickerView {
                 Text(label)
                 Image(systemName: "xmark.circle.fill")
             }
-            .font(.subheadline.weight(.medium))
-            .padding(.horizontal, 12)
-            .frame(minWidth: 44, minHeight: 44)
-            .background(.tint, in: Capsule())
-            .foregroundStyle(.white)
+            .font(CadenceType.bodyMedium)
+            .padding(.horizontal, CGFloat(LayoutMetrics.chipHorizontalPadding))
+            .frame(minWidth: CGFloat(LayoutMetrics.chipMinHeight),
+                   minHeight: CGFloat(LayoutMetrics.chipMinHeight))
+            .background(CadenceTheme.accent, in: Capsule())
+            .foregroundStyle(CadenceTheme.onAccent)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(ExerciseFilterAccessibility.removeChipLabel(label))
@@ -185,17 +186,7 @@ extension ExercisePickerView {
     }
 
     func chip(_ label: String, active: Bool, _ tap: @escaping () -> Void) -> some View {
-        Button { Haptics.selection(); tap() } label: {
-            Text(label)
-                .font(.subheadline.weight(.medium))
-                .padding(.horizontal, 12)
-                .frame(minWidth: 44, minHeight: 44)
-                .background(active ? AnyShapeStyle(.tint) : AnyShapeStyle(.background.secondary),
-                            in: Capsule())
-                .foregroundStyle(active ? .white : .primary)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(active ? .isSelected : [])
+        CadenceFilterPill(title: label, isSelected: active, action: tap)
     }
 
     // MARK: Empty states
@@ -260,12 +251,12 @@ extension ExercisePickerView {
                     HStack(spacing: 6) {
                         Text(ex.localizedDisplayName)
                         if ex.isCustom {
-                            Text("Custom").font(.caption2).foregroundStyle(.secondary)
+                            Text("Custom").font(CadenceType.caption).foregroundStyle(.secondary)
                         }
                     }
                     if let muscles = muscleSubtitle(ex) {
                         Text(muscles)
-                            .font(.caption)
+                            .font(CadenceType.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
                     }
@@ -359,7 +350,7 @@ extension ExercisePickerView {
                     Section("Muscle Groups (auto-filled from category)") {
                         Text(MuscleGroup.sorted(MuscleGroup.canonicalize(Array(selectedCreationMuscles)))
                             .map(\.displayName).joined(separator: ", "))
-                            .font(.caption)
+                            .font(CadenceType.caption)
                             .foregroundStyle(.secondary)
                     }
                 }

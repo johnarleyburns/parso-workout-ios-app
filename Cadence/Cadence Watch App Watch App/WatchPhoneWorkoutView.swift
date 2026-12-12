@@ -7,11 +7,11 @@ struct WatchPhoneWorkoutView: View {
     var body: some View {
         VStack(spacing: 10) {
             Label("Workout on iPhone", systemImage: "iphone.and.arrow.forward")
-                .font(.headline)
+                .font(WatchType.bodyBold)
 
             if let bpm = watchManager.currentBPM {
                 Label("\(Int(bpm.rounded())) bpm", systemImage: "heart.fill")
-                    .font(.title3.monospacedDigit())
+                    .font(WatchType.title.monospacedDigit())
                     .foregroundStyle(.red)
                     .accessibilityIdentifier("watch.phoneWorkout.bpm")
             } else {
@@ -20,7 +20,7 @@ struct WatchPhoneWorkoutView: View {
             }
 
             Text("Recording heart rate. Finish on iPhone.")
-                .font(.caption)
+                .font(WatchType.caption)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
 

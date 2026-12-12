@@ -12,10 +12,10 @@ struct WeekStripView: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     Text("This Week")
-                        .font(.headline)
+                        .font(CadenceType.bodySemibold)
                     Spacer()
                     Image(systemName: "chevron.right")
-                        .font(.caption2.weight(.semibold))
+                        .font(CadenceType.captionSemibold)
                         .foregroundStyle(.secondary)
                 }
 
@@ -26,7 +26,7 @@ struct WeekStripView: View {
                 }
 
                 progressLine
-                    .font(.caption.weight(.medium))
+                    .font(CadenceType.captionMedium)
                     .foregroundStyle(.secondary)
             }
             .padding()
@@ -43,7 +43,7 @@ struct WeekStripView: View {
         let initial = calendarShort(for: day.date)
         VStack(spacing: 4) {
             Text(initial)
-                .font(.caption2.weight(.medium))
+                .font(CadenceType.captionMedium)
                 .foregroundStyle(day.isToday ? .primary : .secondary)
                 .frame(width: 24)
             dayGlyph(day)
@@ -77,7 +77,7 @@ struct WeekStripView: View {
                 .frame(width: 22, height: 22)
                 .overlay {
                     Text(calendarDay(for: day.date))
-                        .font(.caption2.weight(.bold))
+                        .font(CadenceType.captionSemibold)
                         .foregroundStyle(.primary)
                 }
         } else if day.isFuture, hasSessions(day) {

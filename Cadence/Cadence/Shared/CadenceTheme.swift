@@ -2,6 +2,7 @@ import SwiftUI
 import UIKit
 import CadenceFeatures
 import CadenceWorkoutFeatures
+import CadencePhoneFeatures
 
 /// The small semantic palette shared by the iPhone surfaces. Keeping roles
 /// here makes it difficult for a screen to invent a one-off card or action
@@ -12,9 +13,48 @@ enum CadenceTheme {
     static let accent = Color("AccentColor")
     /// Source-compatible alias while the remaining screens migrate.
     static let link = accent
+
+    private static func semantic(_ keyPath: KeyPath<CadenceSemanticColors, CadenceRGB>) -> Color {
+        Color(uiColor: UIColor { traits in
+            let colors = traits.userInterfaceStyle == .dark
+                ? CadenceSemanticPalette.dark : CadenceSemanticPalette.light
+            let rgb = colors[keyPath: keyPath]
+            return UIColor(red: rgb.red, green: rgb.green, blue: rgb.blue, alpha: 1)
+        })
+    }
+
+    // Contrast-tested semantic text and surfaces. These replace ad-hoc
+    // `.white`/`.red`/hard-coded greys on custom controls.
+    static let textPrimary = semantic(\.primary)
+    /// Accent for text/links on a normal surface. Distinct from the brighter
+    /// asset fill so light-mode text clears 4.5:1.
+    static let accentText = semantic(\.accent)
+    static let textSecondary = semantic(\.secondary)
+    static let textTertiary = semantic(\.tertiary)
+    static let destructive = semantic(\.destructive)
+    static let warning = semantic(\.warning)
+    static let success = semantic(\.success)
+    static let yoga = semantic(\.yoga)
+    static let surface = semantic(\.surface)
+    static let groupedSurface = semantic(\.groupedSurface)
+    static let raisedSurface = semantic(\.raisedSurface)
+    static let separator = Color(.separator)
+
+    /// Ink on the accent fill. The stock accent is a medium green in light mode
+    /// and a bright green in dark mode, so black wins in both normal appearances;
+    /// Increase Contrast's darker light accent needs white.
+    static let onAccent = Color(uiColor: UIColor { traits in
+        if traits.userInterfaceStyle == .dark { return .black }
+        return traits.accessibilityContrast == .high ? .white : .black
+    })
     static let attention = Color.orange
     static let positive = Color.green
     static let achievement = Color(red: 0.95, green: 0.66, blue: 0.23)
+    /// Text-safe aliases. The bright chart/PR fills above do not clear 4.5:1
+    /// on white, so foreground copy uses these darker roles instead.
+    static let achievementText = warning
+    static let attentionText = warning
+    static let positiveText = success
     /// Muscle-coverage is a single-hue sequential ramp on a neutral zero, not a
     /// red/yellow/mint/green rainbow. Zero means "no data", not "error"; more
     /// sets means more saturated green. The top step distinguishes the
@@ -52,6 +92,17 @@ enum CadenceTheme {
     static let cardBackground = Color(.secondarySystemBackground)
     static let heroFill = accent.opacity(0.12)
     static let heroStroke = accent.opacity(0.25)
+
+    /// Text-safe weekly role. The ring keeps its bright fill, but labels and
+    /// values use this darker role so yellow never sits on white at 1.5:1.
+    static func weeklyTextTint(_ role: WeeklySetTintRole) -> Color {
+        switch role {
+        case .red: destructive
+        case .yellow: warning
+        case .lightGreen: success
+        case .green: accentText
+        }
+    }
 
     /// The shared weekly red/yellow/green scale (`WeeklySetTintRole`). System
     /// colors keep their dark-mode and Increase Contrast variants.

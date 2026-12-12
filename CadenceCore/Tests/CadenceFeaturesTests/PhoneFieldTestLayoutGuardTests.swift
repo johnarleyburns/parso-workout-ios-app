@@ -74,7 +74,7 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(!header.contains("Timer.publish"))
         // Elapsed, live HR and Work/Rest share one size.
         #expect(header.contains("private func intervalTimerButton"))
-        #expect(header.contains(".font(.headline.weight(.semibold))"))
+        #expect(header.contains(".font(CadenceType.bodySemibold)"))
         #expect(!header.contains("design: .rounded"))
         #expect(!header.contains(".subheadline.weight(.bold)"))
         #expect(header.contains("intervalTimerButton(now: now)"))
@@ -189,7 +189,7 @@ struct PhoneFieldTestLayoutGuardTests {
         let rendering = try source("Cadence/Cadence/Features/Train/SessionView+RenderingSupport.swift")
         #expect(rendering.contains("active.isPaused"))
         #expect(rendering.contains(".ultraThinMaterial"))
-        #expect(rendering.contains("Text(\"PAUSED\")"))
+        #expect(rendering.contains("CadenceMetricText(text: String(localized: \"PAUSED\""))
         #expect(rendering.contains("session.paused.resume"))
         #expect(!rendering.contains("Text(\"Paused\").font(.caption2"))
     }
@@ -347,14 +347,18 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(refresh.contains("limit: 100"))
     }
 
-    @Test func exerciseOverflowUsesAStableDialogNotALiveMenu() throws {
+    @Test func exerciseHeaderUsesInlineInfoAndChangeActions() throws {
         let card = try source("Cadence/Cadence/Features/Train/ExerciseCardView.swift")
             + (try source("Cadence/Cadence/Features/Train/ExerciseCardView+Header.swift"))
-        #expect(card.contains("showingOptions = true"))
-        #expect(card.contains("confirmationDialog(\"Exercise options\""))
-        #expect(!card.contains("if isExpanded { Menu {"))
+        // The overflow dialog re-presented on every timer tick; details and swap
+        // are now stable direct buttons, and removal is swipe-to-delete only.
+        #expect(!card.contains("confirmationDialog(\"Exercise options\""))
+        #expect(!card.contains("showingOptions = true"))
+        #expect(card.contains("exercise.info"))
         #expect(card.contains("exercise.changeExercise"))
-        #expect(card.contains("exercise.removeExercise"))
+        #expect(!card.contains("exercise.removeExercise"))
+        // Expanded cards show the two demonstration photos under the name.
+        #expect(card.contains("ExercisePhotoRow(imageName: exercise?.imageName)"))
     }
 
     @Test func suggestionsPreservePlannedAndAdHocExercises() throws {

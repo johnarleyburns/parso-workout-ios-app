@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import CadenceCore
+import CadencePhoneFeatures
 
 /// Yoga landing surface. Routines come from the pinned fydb++ JSON; completed
 /// sessions are local SwiftData rows. Presented as a full-screen flow so Done
@@ -63,9 +64,9 @@ struct YogaHomeView: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(plan.title)
-                            .font(.headline)
+                            .font(CadenceType.bodySemibold)
                         Text(plan.summary)
-                            .font(.caption)
+                            .font(CadenceType.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
                         HStack(spacing: 6) {
@@ -73,10 +74,10 @@ struct YogaHomeView: View {
                             Text(verbatim: "·")
                             Text(YogaLevelLabel.localized(plan.level))
                         }
-                        .font(.caption2.weight(.semibold))
+                        .font(CadenceType.captionSemibold)
                         .foregroundStyle(.secondary)
                     }
-                    .padding(.vertical, 2)
+                    .frame(minHeight: CGFloat(LayoutMetrics.listRowMinHeight), alignment: .leading)
                 }
                 .accessibilityIdentifier("yoga.routine.\(plan.id)")
             }
@@ -93,7 +94,7 @@ struct YogaHomeView: View {
                 ForEach(yogaSessions.prefix(5)) { session in
                     VStack(alignment: .leading, spacing: 3) {
                         Text(session.routineTitle ?? String(localized: "Yoga"))
-                            .font(.subheadline.weight(.semibold))
+                            .font(CadenceType.bodySemibold)
                         HStack(spacing: 6) {
                             Text(session.start, style: .date)
                             Text(verbatim: "·")
@@ -101,9 +102,10 @@ struct YogaHomeView: View {
                             Text(verbatim: "·")
                             Text(verbatim: "\(session.completedSteps)/\(session.totalSteps)")
                         }
-                        .font(.caption2)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                     }
+                    .frame(minHeight: CGFloat(LayoutMetrics.listRowMinHeight), alignment: .leading)
                 }
             }
         }

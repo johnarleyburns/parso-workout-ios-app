@@ -76,7 +76,7 @@ struct WorkoutControlBar: View {
         // sitting beside the thumb. The confirmation dialog remains the guard.
         Button(action: onPauseToggle) {
             Label(pause.title, systemImage: pause.systemImage)
-                .font(.subheadline.weight(.semibold))
+                .font(CadenceType.bodySemibold)
                 .frame(maxWidth: .infinity, minHeight: WorkoutDockPresenter.compactTargetHeight)
         }
         .cadenceGlassButton(tint: pauseTint, compact: true)
@@ -90,7 +90,7 @@ struct WorkoutControlBar: View {
             if confirmEnd { confirming = true } else { onEnd() }
         } label: {
             Label(endTitle, systemImage: WorkoutDockPresenter.endSystemImage)
-                .font(.subheadline.weight(.semibold))
+                .font(CadenceType.bodySemibold)
                 .frame(minWidth: 96, minHeight: WorkoutDockPresenter.compactTargetHeight)
         }
         .cadenceGlassButton(prominent: false, tint: endTint, compact: true)

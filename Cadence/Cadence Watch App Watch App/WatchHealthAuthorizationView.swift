@@ -11,19 +11,19 @@ struct WatchHealthAuthorizationView: View {
     var body: some View {
         VStack(spacing: 10) {
             Image(systemName: "heart.text.square.fill")
-                .font(.title2)
+                .font(WatchType.title)
                 .foregroundStyle(.red)
             Text("Heart Rate Access")
-                .font(.headline)
+                .font(WatchType.bodyBold)
             Text("Allow access first so Cladiron can show live heart rate and save cardio workouts.")
-                .font(.caption2)
+                .font(WatchType.caption)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
             if authorizationReturned {
                 Text(watchManager.hrAuthorized || watchManager.workoutShareAuthorized
                      ? "Access is ready. Continue when you are ready to open Cladiron."
                      : "Access was not granted. You can retry or continue without heart rate.")
-                    .font(.caption2)
+                    .font(WatchType.caption)
                     .multilineTextAlignment(.center)
                     .foregroundStyle(watchManager.hrAuthorized || watchManager.workoutShareAuthorized
                                      ? .green : .orange)
@@ -73,12 +73,12 @@ struct WatchHealthAuthorizationView: View {
             Button("Continue without heart rate") {
                 watchManager.continueWithoutHealthAuthorization()
             }
-            .font(.caption2)
+            .font(WatchType.caption)
             .accessibilityIdentifier("watch.healthAuthorization.continue")
 
             if failed && !authorizationReturned {
                 Text("Access was not granted. You can try again or continue without heart rate.")
-                    .font(.caption2)
+                    .font(WatchType.caption)
                     .foregroundStyle(.orange)
                     .multilineTextAlignment(.center)
             }

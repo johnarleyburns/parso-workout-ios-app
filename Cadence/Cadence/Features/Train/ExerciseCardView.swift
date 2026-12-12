@@ -43,14 +43,16 @@ struct ExerciseCardView: View {
 
     @State private var setToDelete: SessionRenderModel.SetDisplay?
     @State private var ghostPulse = false
-    @State var showingOptions = false
     @State var checkedPendingID: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.cardHeadingSpacing)) {
             headerRow
-            if isExpanded { contextLines }
+            if isExpanded {
+                ExercisePhotoRow(imageName: exercise?.imageName)
+                contextLines
+            }
             if isExpanded && (!context.sets.isEmpty || (isInlineActive && inlineEditingSetID == nil) || context.pendingCount > 0 || ghost != nil) {
                 setColumnHeader
             }
@@ -106,7 +108,7 @@ struct ExerciseCardView: View {
             VStack(alignment: .leading, spacing: 4) {
                 if let plannedSetsText, !plannedSetsText.isEmpty {
                     Text("Plan: \(plannedSetsText)")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(CadenceType.caption).foregroundStyle(.secondary)
                         .accessibilityIdentifier("exercise.plan")
                 }
                 ForEach(context.performerContexts, id: \.label) { pc in
@@ -120,27 +122,27 @@ struct ExerciseCardView: View {
     private func performerContextView(_ pc: SessionRenderModel.PerformerContext) -> some View {
         if context.hasPartners {
             VStack(alignment: .leading, spacing: 1) {
-                Text(pc.label).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                Text(pc.label).font(CadenceType.captionSemibold).foregroundStyle(.secondary)
                 if !pc.lastTimeSets.isEmpty {
                     Text(String(localized: "Last time: ") + pc.lastTimeSets.map { SessionRenderModel.setLineText($0, unit: unit) }.joined(separator: ", "))
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(CadenceType.caption).foregroundStyle(.secondary)
                         .accessibilityIdentifier("exercise.lastTime.\(pc.label)")
                 }
                 if let pr = pc.pr {
                     Text("PR: \(Format.weight(pr, unit: unit)) · \(pc.prRuleName)")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(CadenceType.caption).foregroundStyle(.secondary)
                         .accessibilityIdentifier("exercise.pr.\(pc.label)")
                 }
             }
         } else {
             if !pc.lastTimeSets.isEmpty {
                 Text(String(localized: "Last time: ") + pc.lastTimeSets.map { SessionRenderModel.setLineText($0, unit: unit) }.joined(separator: ", "))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(CadenceType.caption).foregroundStyle(.secondary)
                     .accessibilityIdentifier("exercise.lastTime")
             }
             if let pr = pc.pr {
                 Text("PR: \(Format.weight(pr, unit: unit)) · \(pc.prRuleName)")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(CadenceType.caption).foregroundStyle(.secondary)
                     .accessibilityIdentifier("exercise.pr")
             }
         }
@@ -160,7 +162,7 @@ struct ExerciseCardView: View {
             Color.clear
                 .frame(width: SetCol.check, height: 24)
         }
-        .font(.caption2).textCase(.uppercase).foregroundStyle(.tertiary)
+        .font(CadenceType.caption).textCase(.uppercase).foregroundStyle(.tertiary)
         .lineLimit(1)
         .padding(.horizontal, 2)
     }
@@ -175,7 +177,7 @@ struct ExerciseCardView: View {
             if hasPartners {
                 HStack(spacing: 2) {
                     Text(kindLabel)
-                        .font(.caption2.monospacedDigit())
+                        .font(CadenceType.caption.monospacedDigit())
                         .foregroundStyle(kindColor)
                         .frame(width: SetCol.setNumber)
                     performerChipView(set.performedBy)
@@ -226,7 +228,7 @@ struct ExerciseCardView: View {
                     .accessibilityIdentifier("set.prBadge")
                     .accessibilityLabel("Personal record")
             } else {
-                Image(systemName: "checkmark.circle.fill").font(.title3).foregroundStyle(.green)
+                Image(systemName: "checkmark.circle.fill").font(CadenceType.title).foregroundStyle(.green)
                     .frame(width: SetCol.check)
                     .accessibilityLabel("Set completed")
             }
@@ -250,7 +252,7 @@ struct ExerciseCardView: View {
     private func rpeBadge(_ set: SessionRenderModel.SetDisplay) -> some View {
         if let rpe = set.rpe, !set.isWarmup {
             Text("\(Int(rpe.rounded()))")
-                .font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+                .font(CadenceType.caption.monospacedDigit()).foregroundStyle(.secondary)
                 .padding(.horizontal, 3).padding(.vertical, 1)
                 .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: 3))
                 .frame(width: SetCol.rpe)
@@ -335,7 +337,7 @@ struct ExerciseCardView: View {
         let ids = roster.compactMap { $0.isMe ? nil : $0.personID }
         let color = PartnerPalette.color(for: ref?.personID, among: ids)
         Text(label)
-            .font(.caption2.weight(.semibold)).foregroundStyle(.white)
+            .font(CadenceType.captionSemibold).foregroundStyle(.white)
             .frame(width: SetCol.chip, height: SetCol.chip)
             .background(color, in: Circle())
             .accessibilityIdentifier("set.performer.\(ref?.isMe ?? true ? "Me" : (ref?.name ?? "?"))")

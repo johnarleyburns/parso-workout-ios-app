@@ -24,7 +24,7 @@ struct ExerciseSuggestionExclusionSheet: View {
             Form {
                 Section {
                     Text("This affects future automatically generated suggestions only. It will not delete the exercise, change past workouts, or remove it from manual plans.")
-                        .font(.subheadline)
+                        .font(CadenceType.body)
                         .foregroundStyle(.secondary)
                 } header: {
                     Text("Don't Suggest \(exercise.name)")
@@ -42,7 +42,7 @@ struct ExerciseSuggestionExclusionSheet: View {
 
                 if let errorMessage {
                     Text(errorMessage)
-                        .font(.caption)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.red)
                 }
             }
@@ -175,7 +175,7 @@ struct ExcludedExercisesView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(exclusion.exerciseNameSnapshot.localizedExerciseName)
                 Text(exclusion.reason.displayName)
-                    .font(.caption)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
             }
             Spacer()

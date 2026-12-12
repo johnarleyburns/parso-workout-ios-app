@@ -27,9 +27,9 @@ struct WatchSessionOwnershipCard: View {
         if case .unowned(let startedAt) = verdict {
             VStack(alignment: .leading, spacing: 4) {
                 Label("Still recording", systemImage: "waveform.path.ecg")
-                    .font(.caption2.weight(.bold)).foregroundStyle(WatchTone.attention)
+                    .font(WatchType.captionBold).foregroundStyle(WatchTone.attention)
                 Text("A workout session started \(startedAt, style: .relative) ago is still running, but no workout is open.")
-                    .font(.caption2).foregroundStyle(.secondary)
+                    .font(WatchType.caption).foregroundStyle(.secondary)
                 Button("End session") { watchManager.stopWorkout(save: false) }
                     .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
                     .accessibilityIdentifier("watch.orphanSession.end")
@@ -43,11 +43,11 @@ struct WatchSessionOwnershipCard: View {
             Button { watchManager.dismissStrengthInactivityNotice() } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Label(notice.message, systemImage: "timer")
-                        .font(.caption2.weight(.bold))
+                        .font(WatchType.captionBold)
                     Text(notice.keptSets
                          ? "Ended at \(notice.endedAt, format: .dateTime.hour().minute()). Your logged sets were saved. Change this in Settings. Tap to dismiss."
                          : "Ended at \(notice.endedAt, format: .dateTime.hour().minute()) with no sets logged, so nothing was saved. Tap to dismiss.")
-                        .font(.caption2).foregroundStyle(.secondary)
+                        .font(WatchType.caption).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -57,9 +57,9 @@ struct WatchSessionOwnershipCard: View {
             Button { watchManager.dismissCardioInactivityNotice() } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Label("Cardio ended automatically", systemImage: "timer")
-                        .font(.caption2.weight(.bold))
+                        .font(WatchType.captionBold)
                     Text("Your \(notice.type.displayName.lowercased()) was paused for inactivity and not resumed, so it ended at \(notice.endedAt, format: .dateTime.hour().minute()) and was saved without the paused time. Change this in Settings. Tap to dismiss.")
-                        .font(.caption2).foregroundStyle(.secondary)
+                        .font(WatchType.caption).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -69,9 +69,9 @@ struct WatchSessionOwnershipCard: View {
             Button { watchManager.abandonedSessionNotice = nil } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Label("Ended a forgotten session", systemImage: "checkmark.circle")
-                        .font(.caption2.weight(.bold))
+                        .font(WatchType.captionBold)
                     Text("It had been recording since \(notice, format: .dateTime.weekday().hour().minute()) with no workout open. Nothing was saved. Tap to dismiss.")
-                        .font(.caption2).foregroundStyle(.secondary)
+                        .font(WatchType.caption).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

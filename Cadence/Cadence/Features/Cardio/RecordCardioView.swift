@@ -156,10 +156,10 @@ struct RecordCardioView: View {
                         startRecorder(type)
                     } label: {
                         VStack(spacing: 8) {
-                            Image(systemName: type.symbol).font(.largeTitle)
-                            Text(type.displayName).font(.headline)
+                            Image(systemName: type.symbol).font(CadenceType.title)
+                            Text(type.displayName).font(CadenceType.bodySemibold)
                             if type.usesGPS {
-                                Text("GPS").font(.caption2).foregroundStyle(.secondary)
+                                Text("GPS").font(CadenceType.caption).foregroundStyle(.secondary)
                             }
                         }
                         .frame(maxWidth: .infinity, minHeight: 110)
@@ -177,7 +177,7 @@ struct RecordCardioView: View {
         VStack(spacing: 20) {
             HStack { WallClockLabel(); Spacer() }
             Text(recorder.type.displayName)
-                .font(.title3.weight(.semibold))
+                .font(CadenceType.title)
 
             Text(Format.duration(TimeInterval(recorder.elapsed)))
                 .scaledSystemFont(56, relativeTo: .largeTitle, weight: .bold, design: .rounded)
@@ -199,7 +199,7 @@ struct RecordCardioView: View {
 
             if recorder.strapConnected {
                 Label("Strap connected", systemImage: "checkmark.circle.fill")
-                    .foregroundStyle(.green).font(.subheadline)
+                    .foregroundStyle(.green).font(CadenceType.body)
                     .accessibilityIdentifier("record.strapConnected")
             }
 
@@ -229,8 +229,8 @@ struct RecordCardioView: View {
 
     private func metric(_ title: String, _ value: String, id: String) -> some View {
         VStack(spacing: 4) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
-            Text(value).font(.title3.weight(.semibold)).monospacedDigit()
+            Text(title).font(CadenceType.caption).foregroundStyle(.secondary)
+            Text(value).font(CadenceType.title).monospacedDigit()
                 .accessibilityIdentifier(id)
         }
         .frame(maxWidth: .infinity)

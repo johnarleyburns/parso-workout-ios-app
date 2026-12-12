@@ -18,7 +18,7 @@ extension WatchAddExercisePicker {
                 submitSearch()
             } label: {
                 Label("Search", systemImage: "magnifyingglass")
-                    .font(.caption.bold())
+                    .font(WatchType.captionBold)
                     .frame(maxWidth: .infinity, minHeight: 36)
             }
             .buttonStyle(.borderedProminent)

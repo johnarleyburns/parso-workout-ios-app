@@ -15,10 +15,10 @@ struct VolumeLandmarkBar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text(group.displayName).font(.caption)
+                Text(group.displayName).font(CadenceType.caption)
                 Spacer()
                 Text("\(setsText) sets \u{00b7} \(zone.label)")
-                    .font(.caption).foregroundStyle(zone.tint)
+                    .font(CadenceType.caption).foregroundStyle(zone.tint)
             }
             GeometryReader { geo in
                 let w = geo.size.width

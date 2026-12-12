@@ -107,8 +107,8 @@ struct LogWorkoutPicker: View {
 
     private func tile(_ symbol: String, _ name: String) -> some View {
         VStack(spacing: 8) {
-            Image(systemName: symbol).font(.largeTitle)
-            Text(name).font(.headline)
+            Image(systemName: symbol).font(CadenceType.title)
+            Text(name).font(CadenceType.bodySemibold)
         }
         .frame(maxWidth: .infinity, minHeight: 110)
         .cadenceGlassBackground(
@@ -153,7 +153,7 @@ struct LogCardioView: View {
                     TextField("30", value: $minutes, format: .number)
                         .keyboardType(.numberPad)
                         .multilineTextAlignment(.trailing)
-                        .monospacedDigit().font(.headline)
+                        .monospacedDigit().font(CadenceType.bodySemibold)
                         .frame(maxWidth: 70)
                         .accessibilityIdentifier("log.minutes")
                     Stepper("Minutes", value: $minutes, in: 1...600, step: 5)
@@ -178,7 +178,7 @@ struct LogCardioView: View {
             Section {
                 Button { save() } label: {
                     Label("Log Workout", systemImage: "square.and.pencil")
-                        .font(.headline)
+                        .font(CadenceType.bodySemibold)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 // A positive, green action button like "Start Workout" (item 1).

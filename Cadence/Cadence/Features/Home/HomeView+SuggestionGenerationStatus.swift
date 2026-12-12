@@ -9,7 +9,7 @@ extension HomeView {
                 Text(suggestedCardioCalculating
                      ? LocalizedStringKey("Building your cardio workout…")
                      : LocalizedStringKey("Building your strength workout…"))
-                    .font(.subheadline.weight(.semibold))
+                    .font(CadenceType.bodySemibold)
                     .lineLimit(2)
                 Spacer(minLength: 4)
                 Button("Cancel") {

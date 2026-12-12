@@ -106,7 +106,7 @@ struct WatchCardioSessionView: View {
             if watchManager.cardioAutoPaused {
                 VStack(spacing: 4) {
                     Text("Paused automatically because no activity was detected. It will end and save if not resumed.")
-                        .font(.caption2).multilineTextAlignment(.center)
+                        .font(WatchType.caption).multilineTextAlignment(.center)
                     Button("Resume") {
                         watchManager.resumeCardioFromBanner()
                         WatchWorkoutVoiceCoach.shared.speak(.resumed, enabled: watchSettings.spokenCues)

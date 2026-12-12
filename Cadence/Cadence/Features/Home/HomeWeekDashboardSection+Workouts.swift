@@ -7,7 +7,7 @@ extension HomeWeekDashboardSection {
     func activityDose(_ dose: WeeklyActivitySummary) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Activity Dose")
-                .font(.subheadline.weight(.semibold))
+                .font(CadenceType.bodySemibold)
                 .foregroundStyle(.purple)
             HStack {
                 Text("Actual activity")
@@ -27,7 +27,7 @@ extension HomeWeekDashboardSection {
                              compact: true)
             }
         }
-        .font(.caption)
+        .font(CadenceType.caption)
         .accessibilityIdentifier("home.week.activityDose")
     }
 
@@ -35,7 +35,7 @@ extension HomeWeekDashboardSection {
         VStack(alignment: .leading, spacing: 0) {
             if plannedItems.isEmpty && inProgressSessions.isEmpty && completedEntries.isEmpty {
                 Text("No workouts this week.")
-                    .font(.caption)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
             }
             ForEach(plannedItems) { item in
@@ -63,9 +63,9 @@ extension HomeWeekDashboardSection {
                 HStack {
                     Text("Show more…")
                     Spacer()
-                    Image(systemName: "chevron.right").font(.caption2.weight(.semibold))
+                    Image(systemName: "chevron.right").font(CadenceType.captionSemibold)
                 }
-                .font(.subheadline.weight(.semibold))
+                .font(CadenceType.bodySemibold)
                 .foregroundStyle(.tint)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
@@ -79,15 +79,15 @@ extension HomeWeekDashboardSection {
 
     func myWorkoutRow(title: String, detail: String, badge: String, badgeTint: Color) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: "calendar").font(.caption).foregroundStyle(badgeTint)
+            Image(systemName: "calendar").font(CadenceType.caption).foregroundStyle(badgeTint)
                 .frame(width: 22, height: 22)
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(.subheadline.weight(.medium))
-                Text(detail).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                Text(title).font(CadenceType.bodyMedium)
+                Text(detail).font(CadenceType.caption).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer()
-            Text(badge).font(.caption2.weight(.bold)).foregroundStyle(badgeTint)
-            Image(systemName: "chevron.right").font(.caption2.weight(.semibold)).foregroundStyle(.tertiary)
+            Text(badge).font(CadenceType.captionSemibold).foregroundStyle(badgeTint)
+            Image(systemName: "chevron.right").font(CadenceType.captionSemibold).foregroundStyle(.tertiary)
         }
         .padding(.vertical, 8)
         .frame(minHeight: 44)

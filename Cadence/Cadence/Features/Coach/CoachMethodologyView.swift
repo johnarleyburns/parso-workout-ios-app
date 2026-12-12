@@ -74,9 +74,9 @@ struct CoachMethodologyView: View {
         Section {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Every coaching recommendation is grounded in peer-reviewed exercise science. This page documents the specific rules and citations the coach follows — the same rules covered by Cladiron's automated scientific validation suite.")
-                    .font(.subheadline)
+                    .font(CadenceType.body)
                 Text("The coach is a deterministic, on-device rule engine. Identical inputs always produce identical outputs. There is no AI, no cloud service, and no black box.")
-                    .font(.caption)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
             }
         }
@@ -281,7 +281,7 @@ struct CoachMethodologyView: View {
                     CitationLink(citation: citation,
                                  context: CitationRegistry.usageReason(forId: citation.id))
                     Text(citation.source)
-                        .font(.caption2).foregroundStyle(.tertiary)
+                        .font(CadenceType.caption).foregroundStyle(.tertiary)
                 }
                 .padding(.vertical, 2)
             }
@@ -295,7 +295,7 @@ struct CoachMethodologyView: View {
     private var disclaimer: some View {
         Section {
             Text("These rules are verified by an automated scientific validation suite — \(validationTestCount) black-box tests that feed curated workout histories to the coach and assert the recommendations match published evidence. The tests ship with the CadenceCore source package and run on every build via swift test.")
-                .font(.caption).foregroundStyle(.tertiary)
+                .font(CadenceType.caption).foregroundStyle(.tertiary)
         }
     }
 
@@ -308,7 +308,7 @@ struct CoachMethodologyView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
             Text(subtitle)
-                .font(.caption)
+                .font(CadenceType.caption)
                 .fontWeight(.regular)
                 .foregroundStyle(.secondary)
                 .textCase(nil)
@@ -325,8 +325,8 @@ struct CoachMethodologyView: View {
                     .frame(width: 24)
                     .padding(.top, 2)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(title).font(.subheadline.weight(.medium))
-                    Text(description).font(.caption).foregroundStyle(.secondary)
+                    Text(title).font(CadenceType.bodyMedium)
+                    Text(description).font(CadenceType.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

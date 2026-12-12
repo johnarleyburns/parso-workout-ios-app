@@ -12,22 +12,22 @@ struct WatchLiftWhyView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
                 Text(LocalizedStringKey(presentation.title))
-                    .font(.headline)
+                    .font(WatchType.bodyBold)
                     .accessibilityAddTraits(.isHeader)
                 Text(presentation.whyWorkout)
-                    .font(.caption)
+                    .font(WatchType.caption)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("watchLift.why.workout")
                 ForEach(presentation.exercises) { exercise in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(exercise.exerciseName.localizedExerciseName)
-                            .font(.footnote.weight(.semibold))
+                            .font(WatchType.bodySemibold)
                         Text(exercise.whyExercise)
-                            .font(.caption2)
+                            .font(WatchType.caption)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                         Text(exercise.whySetRep)
-                            .font(.caption2)
+                            .font(WatchType.caption)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }

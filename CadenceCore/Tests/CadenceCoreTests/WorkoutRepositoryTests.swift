@@ -167,6 +167,47 @@ struct WorkoutRepositoryTests {
         #expect(rowPlan.sets.first?.targetReps == 8)
     }
 
+    @Test func applyingARoutineSeedsPlannedCardsAndKeepsLoggedSets() throws {
+        let ctx = try makeContext()
+        let session = try WorkoutRepository.createSession(in: ctx)
+        let bench = try WorkoutRepository.findOrCreateExercise(named: "Bench Press", in: ctx)
+        _ = try WorkoutRepository.addSet(to: session, exercise: bench, weightKg: 100, reps: 5, in: ctx)
+        let preset = try #require(PlanCatalog.plan(forKey: "preset-ppl-push-a"))
+
+        let applied = try WorkoutRepository.apply(preset, to: session, in: ctx)
+
+        #expect(applied == preset.movementNames.count)
+        #expect(session.planKey == preset.id)
+        #expect(session.title == preset.displayTitle)
+        // Logged work is never rewritten or discarded by loading a routine.
+        #expect(session.orderedSets.count == 1)
+        #expect(session.plannedExerciseNames == preset.movementNames)
+        let benchPlan = try #require(session.plannedPrescriptions.first {
+            $0.exerciseName == "Bench Press"
+        })
+        #expect(benchPlan.sets.count == 3)
+        #expect(benchPlan.sets.allSatisfy { $0.targetReps == 10 })
+    }
+
+    @Test func applyingARoutineKeepsAnAuthoredPrescription() throws {
+        let ctx = try makeContext()
+        let session = try WorkoutRepository.createSession(in: ctx)
+        session.setPlannedPrescriptionsPreservingExerciseNames([
+            PlannedExercisePrescription(
+                exerciseName: "Bench Press",
+                sets: [PlannedSetPrescription(targetReps: 5),
+                       PlannedSetPrescription(targetReps: 3)]),
+        ])
+        let preset = try #require(PlanCatalog.plan(forKey: "preset-ppl-push-a"))
+
+        _ = try WorkoutRepository.apply(preset, to: session, in: ctx)
+
+        let benchPlan = try #require(session.plannedPrescriptions.first {
+            $0.exerciseName == "Bench Press"
+        })
+        #expect(benchPlan.sets.map(\.targetReps) == [5, 3])
+    }
+
     @Test func addingAPrescriptionPreservesOtherPlannedAndAdHocExercises() throws {
         let ctx = try makeContext()
         let session = try WorkoutRepository.createSession(in: ctx)

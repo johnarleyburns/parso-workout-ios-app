@@ -41,9 +41,9 @@ struct CoachSchedulePreferencesView: View {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Text("Working sets/exercise").font(.subheadline.weight(.medium))
+                        Text("Working sets/exercise").font(CadenceType.bodyMedium)
                         Spacer()
-                        Text("\(settings.coachSchedulePreferences.desiredSetsPerExercise)").font(.subheadline.bold())
+                        Text("\(settings.coachSchedulePreferences.desiredSetsPerExercise)").font(CadenceType.bodySemibold)
                     }
                     Picker("Working sets/exercise", selection: Binding(get: {
                         settings.coachSchedulePreferences.desiredSetsPerExercise
@@ -65,7 +65,7 @@ struct CoachSchedulePreferencesView: View {
 
             Section {
                 Text("Cardio is tracked as weekly minutes, not days per week.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(CadenceType.caption).foregroundStyle(.secondary)
                 CoachSourcesLink(citationIds: ["leeWeekendWarrior2022", "ekelundActivityMortality2016"])
             } header: {
                 Text("Cardio")

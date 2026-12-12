@@ -89,7 +89,7 @@ struct CardioDetailView: View {
             } else if workout.duration > 0 {
                 Section("Intensity") {
                     Text("This workout predates intensity provenance. It remains in actual history, but its intensity credit is unclassified.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(CadenceType.caption).foregroundStyle(.secondary)
                 }
                 .accessibilityIdentifier("cardioDetail.intensityLegacy")
             }
@@ -99,7 +99,7 @@ struct CardioDetailView: View {
                     detailRow(String(localized: "Standard MET"), workout.standardMETValue.map { String(format: "%.1f", $0) } ?? "—")
                     detailRow("MET-minutes", "\(Int(met.rounded()))")
                     Text("A separate standardized activity estimate; it is not guideline credit.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(CadenceType.caption).foregroundStyle(.secondary)
                     if let citation = CitationRegistry.citation(forId: "compendium2024AdultPhysicalActivities") {
                         CitationLink(citation: citation, context: String(localized: "Adult Compendium of Physical Activities"), compact: true)
                     }
@@ -234,9 +234,9 @@ struct CardioDetailView: View {
 
     private func detailRow(_ title: String, _ value: String) -> some View {
         HStack {
-            Text(title).font(.subheadline).foregroundStyle(.secondary)
+            Text(title).font(CadenceType.body).foregroundStyle(.secondary)
             Spacer()
-            Text(value).font(.subheadline.weight(.semibold)).monospacedDigit()
+            Text(value).font(CadenceType.bodySemibold).monospacedDigit()
         }
     }
 

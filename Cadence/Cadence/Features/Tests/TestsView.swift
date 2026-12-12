@@ -33,7 +33,7 @@ struct TestsView: View {
                 baselineSection
 
                 Text("Standardized tests your coach tracks over time. Re-test on the same protocol after a training block to measure real change.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(CadenceType.caption).foregroundStyle(.secondary)
                     .accessibilityIdentifier("tests.assessments.intro")
                     .padding(.horizontal, 4)
 
@@ -41,7 +41,7 @@ struct TestsView: View {
                     let kinds = AssessmentKind.defaultBattery.filter { $0.category == category }
                     if !kinds.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(category.displayName).font(.headline).padding(.horizontal, 4)
+                            Text(category.displayName).font(CadenceType.bodySemibold).padding(.horizontal, 4)
                             ForEach(kinds) { kind in
                                 NavigationLink {
                                     AssessmentDetailView(kind: kind)
@@ -62,7 +62,7 @@ struct TestsView: View {
                     DisclosureGroup(isExpanded: $showAdvanced) {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("These tests require specialized equipment.")
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(CadenceType.caption).foregroundStyle(.secondary)
                             ForEach(advancedKinds) { kind in
                                 NavigationLink {
                                     AssessmentDetailView(kind: kind)
@@ -75,7 +75,7 @@ struct TestsView: View {
                             }
                         }
                     } label: {
-                        Text("Advanced Tests").font(.headline)
+                        Text("Advanced Tests").font(CadenceType.bodySemibold)
                     }
                     .padding(12)
                     .cadenceGlassCard(in: CadenceCardShape.rounded, tint: .blue)
@@ -94,12 +94,12 @@ struct TestsView: View {
 
     private var baselineSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-                Text("Your Fitness").font(.headline)
+                Text("Your Fitness").font(CadenceType.bodySemibold)
                     .accessibilityIdentifier("tests.baseline.header")
 
                 if summaries.isEmpty {
                     Text("Run tests below to build your baseline. Results feed the coach\u{2019}s prescriptions.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(CadenceType.caption).foregroundStyle(.secondary)
                 } else {
                     baselineContent
                 }
@@ -116,7 +116,7 @@ struct TestsView: View {
 
         if !strengthSummaries.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Strength").font(.subheadline.weight(.semibold))
+                Text("Strength").font(CadenceType.bodySemibold)
                 ForEach(strengthSummaries.prefix(4)) { s in
                     baselineRow(title: AssessmentDisplay.seriesTitle(s),
                                 value: AssessmentDisplay.value(s.latest, kind: s.kind, unit: settings.unit),
@@ -128,7 +128,7 @@ struct TestsView: View {
 
         if let vo2 = latestVO2max {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Cardio").font(.subheadline.weight(.semibold))
+                Text("Cardio").font(CadenceType.bodySemibold)
                 let category = CardioMath.fitnessCategory(vo2max: vo2, ageYears: 30, sexCode: 1)
                 baselineRow(title: "VO\u{2082}max",
                             value: String(format: "%.1f mL/kg/min (%@)", vo2, category.rawValue),
@@ -139,7 +139,7 @@ struct TestsView: View {
 
         if !enduranceSummaries.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Endurance").font(.subheadline.weight(.semibold))
+                Text("Endurance").font(CadenceType.bodySemibold)
                 ForEach(enduranceSummaries.prefix(4)) { s in
                     baselineRow(title: s.kind.displayName,
                                 value: AssessmentDisplay.value(s.latest, kind: s.kind, unit: settings.unit),
@@ -152,15 +152,15 @@ struct TestsView: View {
 
     private func baselineRow(title: String, value: String, trend: AssessmentTrend?, retestDue: Bool) -> some View {
         HStack(spacing: 6) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
+            Text(title).font(CadenceType.caption).foregroundStyle(.secondary)
             Spacer()
-            Text(value).font(.caption.weight(.medium)).monospacedDigit()
+            Text(value).font(CadenceType.captionMedium).monospacedDigit()
             if let trend {
                 TrendBadge(trend: trend)
             }
             if retestDue {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.caption2).foregroundStyle(.orange)
+                    .font(CadenceType.caption).foregroundStyle(.orange)
                     .accessibilityLabel("Re-test due")
             }
         }
@@ -177,12 +177,12 @@ struct TestsView: View {
                 .frame(width: 28)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(kind.displayName).font(.body)
+                Text(kind.displayName).font(CadenceType.body)
                 if let latest {
                     Text("Last: \(AssessmentDisplay.value(latest.latest, kind: kind, unit: settings.unit))")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(CadenceType.caption).foregroundStyle(.secondary)
                 } else {
-                    Text("Not tested yet").font(.caption).foregroundStyle(.tertiary)
+                    Text("Not tested yet").font(CadenceType.caption).foregroundStyle(.tertiary)
                 }
             }
             Spacer()

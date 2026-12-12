@@ -60,13 +60,13 @@ struct ExportView: View {
                     .accessibilityIdentifier("export.loading")
                 } else if let exportError {
                     Text(exportError)
-                        .font(.callout)
+                        .font(CadenceType.body)
                         .foregroundStyle(.red)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityIdentifier("export.error")
                 } else if isEmpty {
                     Text("No data to export.")
-                        .font(.callout)
+                        .font(CadenceType.body)
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityIdentifier("export.summary")
@@ -105,7 +105,7 @@ struct ExportView: View {
                 .disabled(isRestoring)
                 .accessibilityIdentifier("export.import")
                 if let restoreMessage {
-                    Text(restoreMessage).font(.caption).foregroundStyle(.secondary)
+                    Text(restoreMessage).font(CadenceType.caption).foregroundStyle(.secondary)
                         .accessibilityIdentifier("export.importResult")
                 }
             } header: {
@@ -144,7 +144,7 @@ struct ExportView: View {
                 summaryRow("Cardio", value: String(localized: "\(s.cardioCount) workouts"))
                 if !s.cardioByType.isEmpty {
                     Text(cardioBreakdown(s.cardioByType))
-                        .font(.caption)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -169,9 +169,9 @@ struct ExportView: View {
 
     private func summaryRow(_ label: String, value: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(label).font(.subheadline).foregroundStyle(.secondary)
+            Text(label).font(CadenceType.body).foregroundStyle(.secondary)
             Spacer()
-            Text(value).font(.subheadline).fontWeight(.medium)
+            Text(value).font(CadenceType.body).fontWeight(.medium)
                 .multilineTextAlignment(.trailing)
         }
     }

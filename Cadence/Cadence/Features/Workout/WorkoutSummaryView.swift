@@ -72,7 +72,7 @@ struct WorkoutSummaryView: View {
                             cardioIntensitySection(intensity, showsHeader: false)
                                 .padding(.top, 8)
                         } label: {
-                            Text("Intensity").font(.headline)
+                            Text("Intensity").font(CadenceType.bodySemibold)
                         }
                         .tint(CadenceTheme.link)
                         .accessibilityIdentifier("summary.intensity")
@@ -175,16 +175,16 @@ struct WorkoutSummaryView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
             Image(systemName: data.symbol)
-                .font(.largeTitle)
-                .foregroundStyle(.tint)
+                .font(CadenceType.title)
+                .foregroundStyle(CadenceTheme.accentText)
                 .accessibilityIdentifier("summary.icon")
                 .accessibilityHidden(true)
             Text(data.title)
-                .font(.title.weight(.bold))
+                .font(CadenceType.title)
                 .accessibilityIdentifier("summary.title")
             HStack(spacing: 8) {
                 Text(data.date.formatted(date: .abbreviated, time: .shortened))
-                    .font(.subheadline)
+                    .font(CadenceType.body)
                     .foregroundStyle(.secondary)
                 if data.isLogged { LoggedTag() }
             }
@@ -230,10 +230,10 @@ struct WorkoutSummaryView: View {
             #if DEBUG
             if let line = data.hrCoverage?.diagnosticsLine {
                 DisclosureGroup("Developer diagnostics") {
-                    Text(line).font(.caption.monospaced()).textSelection(.enabled)
+                    Text(line).font(CadenceType.caption.monospaced()).textSelection(.enabled)
                         .accessibilityIdentifier("summary.hrCoverage.diagnostics")
                 }
-                .font(.caption)
+                .font(CadenceType.caption)
             }
             #endif
         }
@@ -243,7 +243,7 @@ struct WorkoutSummaryView: View {
                                         showsHeader: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             if showsHeader {
-                Text("Intensity").font(.headline)
+                Text("Intensity").font(CadenceType.bodySemibold)
             }
             summaryRow(String(localized: "Actual exercise"), "\(wholeMinutes(summary.actualDuration)) min")
             summaryRow(String(localized: "Below moderate"), "\(wholeMinutes(summary.belowModerateDuration)) min · 0 credited")
@@ -257,13 +257,13 @@ struct WorkoutSummaryView: View {
                 summaryRow(String(localized: "Standard MET-minutes"), "\(Int(metMinutes.rounded()))")
             }
             if !summary.zoneDurations.isEmpty {
-                Text("Training zones").font(.caption.weight(.semibold)).padding(.top, 4)
+                Text("Training zones").font(CadenceType.captionSemibold).padding(.top, 4)
                 ForEach(summary.zoneDurations.keys.sorted(by: { $0.rawValue < $1.rawValue }), id: \.self) {
                     summaryRow($0.displayName, String(localized: "\(wholeMinutes(summary.zoneDurations[$0] ?? 0)) min"))
                 }
             }
             if data.kind == .strength {
-                Text("Resistance training also raises heart rate. Minutes at moderate or vigorous heart rate during this workout count toward your weekly cardio minutes.").font(.caption).foregroundStyle(.secondary)
+                Text("Resistance training also raises heart rate. Minutes at moderate or vigorous heart rate during this workout count toward your weekly cardio minutes.").font(CadenceType.caption).foregroundStyle(.secondary)
                 CoachSourcesLink(citationIds: CardioIntensityPolicy.strengthCardioCitationIDs,
                                  identifier: "progress.card.citation")
             } else if data.kind == .cardio {
@@ -272,7 +272,7 @@ struct WorkoutSummaryView: View {
                                  identifier: "summary.cardio.intensity.science")
             }
             Text("Heart-rate reserve classifies each sampled interval; guideline credit is separate from actual minutes.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(CadenceType.caption).foregroundStyle(.secondary)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -332,9 +332,9 @@ struct WorkoutSummaryView: View {
 
     private func summaryRow(_ title: String, _ value: String) -> some View {
         HStack {
-            Text(title).font(.subheadline).foregroundStyle(.secondary)
+            Text(title).font(CadenceType.body).foregroundStyle(.secondary)
             Spacer()
-            Text(value).font(.subheadline.weight(.semibold)).monospacedDigit()
+            Text(value).font(CadenceType.bodySemibold).monospacedDigit()
         }
     }
 
@@ -344,8 +344,8 @@ struct WorkoutSummaryView: View {
 
     private func metric(_ title: String, _ value: String, id: String) -> some View {
         VStack(spacing: 4) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
-            Text(value).font(.title3.weight(.semibold)).monospacedDigit()
+            Text(title).font(CadenceType.caption).foregroundStyle(.secondary)
+            Text(value).font(CadenceType.title).monospacedDigit()
                 .accessibilityIdentifier(id)
         }
         .frame(maxWidth: .infinity)
@@ -360,10 +360,10 @@ struct WorkoutSummaryView: View {
 struct LoggedTag: View {
     var body: some View {
         Label("Logged", systemImage: "square.and.pencil")
-            .font(.caption2.weight(.semibold))
+            .font(CadenceType.captionSemibold)
             .padding(.horizontal, 8).padding(.vertical, 3)
             .background(.tint.opacity(0.15), in: Capsule())
-            .foregroundStyle(.tint)
+            .foregroundStyle(CadenceTheme.accentText)
             .accessibilityIdentifier("workout.loggedTag")
     }
 }

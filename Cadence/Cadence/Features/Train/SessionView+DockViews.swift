@@ -18,11 +18,11 @@ struct NextUpDock: View {
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(presentation.title)
-                        .font(.headline)
+                        .font(CadenceType.bodySemibold)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(presentation.detail)
-                        .font(.subheadline)
+                        .font(CadenceType.body)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -61,9 +61,9 @@ struct UndoToast: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: "checkmark.circle.fill")
-                .foregroundStyle(CadenceTheme.positive)
+                .foregroundStyle(CadenceTheme.positiveText)
             Text(undo.label)
-                .font(.subheadline)
+                .font(CadenceType.body)
                 .lineLimit(2)
             Spacer(minLength: 8)
             Button("Undo", action: onUndo)

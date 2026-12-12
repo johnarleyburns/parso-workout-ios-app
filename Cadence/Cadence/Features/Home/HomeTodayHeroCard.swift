@@ -26,25 +26,25 @@ struct HomeTodayHeroCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Label(tag, systemImage: "sparkles")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(CadenceTheme.accent)
+                    .font(CadenceType.captionSemibold)
+                    .foregroundStyle(CadenceTheme.accentText)
                 Spacer()
                 if let estimatedMinutes {
                     Button {
                         durationInfoPresented = true
                     } label: {
                         Text("≈ \(estimatedMinutes) min")
-                            .font(.caption)
+                            .font(CadenceType.caption)
                             .foregroundStyle(.secondary)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Estimated duration, \(estimatedMinutes) minutes")
                     .sheet(isPresented: $durationInfoPresented) {
                         Text("Duration estimate")
-                            .font(.headline)
+                            .font(CadenceType.bodySemibold)
                             .padding(.top)
                         Text("Based on the planned sets and your recent pace. Actual time varies with rest and transitions.")
-                            .font(.body)
+                            .font(CadenceType.body)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                             .padding()
@@ -59,7 +59,7 @@ struct HomeTodayHeroCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     if title != tag && tag != String(localized: "Recovery day") {
                         Text(title)
-                            .font(.title3.weight(.bold))
+                            .font(CadenceType.title)
                             .lineLimit(2)
                             .truncationMode(.tail)
                     }
@@ -67,7 +67,7 @@ struct HomeTodayHeroCard: View {
                     if let reason {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(reason)
-                                .font(.caption)
+                                .font(CadenceType.caption)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(2)
                                 .truncationMode(.tail)
@@ -89,10 +89,10 @@ struct HomeTodayHeroCard: View {
                         rationalePresented = true
                     } label: {
                         Label("Why this workout", systemImage: "questionmark.circle")
-                            .font(.caption.weight(.semibold))
+                            .font(CadenceType.captionSemibold)
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(CadenceTheme.link)
+                    .foregroundStyle(CadenceTheme.accentText)
                     .accessibilityIdentifier("home.hero.whyWorkout")
                     .sheet(isPresented: $rationalePresented) {
                         RecommendationRationaleSheet(rationale: rationale, citationIDs: citationIDs)
@@ -105,8 +105,7 @@ struct HomeTodayHeroCard: View {
                         state: strengthRequestState, resultSummary: nil)
                     VStack(spacing: 8) {
                         Button(display.buttonLabel) { onRequestSuggestion() }
-                            .buttonStyle(.borderedProminent)
-                            .tint(CadenceTheme.accent)
+                            .buttonStyle(CadencePrimaryButtonStyle())
                             .disabled(!display.isTappable)
                             .accessibilityLabel(display.accessibilityLabel)
                             .accessibilityIdentifier("home.hero.request")
@@ -118,24 +117,21 @@ struct HomeTodayHeroCard: View {
                     .padding(.vertical, 8)
                 } else if tag == String(localized: "Recovery day") {
                     Button("Easy options", action: onChooseAnother)
-                        .buttonStyle(.bordered)
-                        .frame(maxWidth: .infinity)
+                        .buttonStyle(CadenceSecondaryButtonStyle())
                 } else {
                     Button(action: onStart) {
                         Label(tag == "In progress" ? "Resume" : "Start Workout",
                               systemImage: tag == String(localized: "In progress") ? "play.fill" : "play.fill")
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(CadenceTheme.accent)
-                    .controlSize(.large)
+                    .buttonStyle(CadencePrimaryButtonStyle())
                     .accessibilityIdentifier("home.hero.start")
 
                     Button("Choose another", action: onChooseAnother)
-                    .font(.subheadline.weight(.semibold))
+                    .font(CadenceType.bodySemibold)
                     .frame(maxWidth: .infinity)
                     .buttonStyle(.plain)
-                    .foregroundStyle(CadenceTheme.link)
+                    .foregroundStyle(CadenceTheme.accentText)
                 }
             }
         }
@@ -148,7 +144,7 @@ struct HomeTodayHeroCard: View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 12) {
                 Text(summary.title)
-                    .font(.title3.weight(.bold))
+                    .font(CadenceType.title)
                 HStack(spacing: 12) {
                     fact("\(summary.setCount)", "sets")
                     fact(WorkoutMath.tonnageLabel(volumeKg: summary.volumeKg, unit: unit), "volume")
@@ -158,8 +154,8 @@ struct HomeTodayHeroCard: View {
                 }
                 if let bestPR = summary.bestPR {
                     Label(bestPR, systemImage: "trophy.fill")
-                        .foregroundStyle(CadenceTheme.achievement)
-                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(CadenceTheme.achievementText)
+                        .font(CadenceType.bodySemibold)
                 }
             }
             .accessibilityElement(children: .combine)
@@ -177,7 +173,7 @@ struct HomeTodayHeroCard: View {
                 .buttonStyle(.bordered)
                 Button("Do more", action: onAddSomething)
                     .buttonStyle(.plain)
-                    .foregroundStyle(CadenceTheme.link)
+                    .foregroundStyle(CadenceTheme.accentText)
             }
         }
         .accessibilityIdentifier("home.hero.done")
@@ -186,8 +182,8 @@ struct HomeTodayHeroCard: View {
 
     private func fact(_ value: String, _ label: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(.headline.monospacedDigit())
-            Text(label).font(.caption).foregroundStyle(.secondary)
+            Text(value).font(CadenceType.bodySemibold.monospacedDigit())
+            Text(label).font(CadenceType.caption).foregroundStyle(.secondary)
         }
     }
 }

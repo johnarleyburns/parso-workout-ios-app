@@ -45,11 +45,11 @@ struct WatchSummaryMetricRow: View {
     }
 
     private var caption: some View {
-        Text(label).font(.caption).foregroundStyle(.secondary)
+        Text(label).font(WatchType.caption).foregroundStyle(.secondary)
     }
 
     private var metric: some View {
-        Text(value).font(.system(.caption, design: .monospaced).bold()).monospacedDigit()
+        Text(value).font(WatchType.captionBold.monospaced()).monospacedDigit()
     }
 }
 
@@ -73,7 +73,7 @@ struct WatchSummaryHeartRateBlock: View {
                     // Silence on success: only say something when there's a
                     // problem (partial/missing coverage) worth acting on.
                     if shown.kind != .complete {
-                        Text(shown.text).font(.caption2).foregroundStyle(.secondary)
+                        Text(shown.text).font(WatchType.caption).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityLabel(shown.accessibilityLabel)
@@ -98,35 +98,35 @@ struct WatchHistoricalWorkoutSummaryView: View {
         let p = presentation
         WatchSummaryScrollView {
             VStack(alignment: .leading, spacing: 8) {
-                Text(p.title).font(.headline)
+                Text(p.title).font(WatchType.bodyBold)
                     .fixedSize(horizontal: false, vertical: true)
                 (Text(p.start, format: .dateTime.month().day()) + Text(verbatim: " · \(Self.format(p.durationSeconds))"))
-                    .font(.caption2).foregroundStyle(.secondary)
+                    .font(WatchType.caption).foregroundStyle(.secondary)
                 if p.kind == .strength {
                     if let sets = p.workingSetCount {
                         (Text("\(sets) sets") + Text(verbatim: p.volumeText.map { " · \($0)" } ?? ""))
-                            .font(.caption2).foregroundStyle(.secondary)
+                            .font(WatchType.caption).foregroundStyle(.secondary)
                     }
                 } else {
                     if let meters = p.distanceMeters, meters > 0 {
                         let unit = watchSettings.distanceUnit
                         let value = unit == .miles ? meters / 1609.344 : meters / 1000
-                        Text(verbatim: String(format: "%.2f %@", value, unit.abbreviation)).font(.caption2)
+                        Text(verbatim: String(format: "%.2f %@", value, unit.abbreviation)).font(WatchType.caption)
                     }
-                    if let laps = p.laps { Text("Laps \(laps)").font(.caption2) }
+                    if let laps = p.laps { Text("Laps \(laps)").font(WatchType.caption) }
                 }
                 WatchSummaryHeartRateBlock(presentation: p, profile: watchSettings.resolvedCardioIntensityProfile,
                                            storedSummary: summary.minuteSummary)
                 if p.omissions.contains(.heartRate) {
                     Text("No heart rate was recorded for this workout.")
-                        .font(.caption2).foregroundStyle(.secondary)
+                        .font(WatchType.caption).foregroundStyle(.secondary)
                 }
                 if p.kind == .strength {
                     ForEach(Array(p.exercises.enumerated()), id: \.offset) { _, exercise in
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(exercise.name.localizedExerciseName).font(.footnote.weight(.semibold))
+                            Text(exercise.name.localizedExerciseName).font(WatchType.bodySemibold)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Text(exercise.setTexts.joined(separator: " · ")).font(.caption2).foregroundStyle(.secondary)
+                            Text(exercise.setTexts.joined(separator: " · ")).font(WatchType.caption).foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -224,9 +224,9 @@ struct WatchPlannedWorkoutDetailView: View {
     let row: WatchMyWorkoutRow
     var body: some View {
         List {
-            Text("Planned").font(.caption2.weight(.bold)).foregroundStyle(WatchTone.accent)
+            Text("Planned").font(WatchType.captionBold).foregroundStyle(WatchTone.accent)
             ForEach(Array(row.exerciseNames.enumerated()), id: \.offset) { _, name in
-                Text(name.localizedExerciseName).font(.footnote)
+                Text(name.localizedExerciseName).font(WatchType.body)
             }
         }
         .navigationTitle(row.title)
@@ -240,17 +240,17 @@ struct WatchBasicWorkoutFallbackView: View {
     var body: some View {
         List {
             if let date = row.date {
-                Text(date, format: .dateTime.month().day().year()).font(.caption2).foregroundStyle(.secondary)
+                Text(date, format: .dateTime.month().day().year()).font(WatchType.caption).foregroundStyle(.secondary)
             }
-            if row.showsSetCount { Text("\(row.setCount) sets").font(.footnote) }
+            if row.showsSetCount { Text("\(row.setCount) sets").font(WatchType.body) }
             if let summary = row.cardioSummary(distanceUnit: watchSettings.distanceUnit) {
-                Text(summary).font(.footnote)
+                Text(summary).font(WatchType.body)
             }
             if let origin = row.originLabel {
-                Text(origin).font(.caption2).foregroundStyle(.secondary)
+                Text(origin).font(WatchType.caption).foregroundStyle(.secondary)
             }
             Text("Heart rate and detail were not saved for this workout.")
-                .font(.caption2).foregroundStyle(.secondary)
+                .font(WatchType.caption).foregroundStyle(.secondary)
         }
         .navigationTitle(row.title)
     }

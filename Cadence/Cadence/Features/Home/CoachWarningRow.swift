@@ -11,7 +11,7 @@ struct CoachWarningRow: View {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(warnings) { warning in
                     Label(warning.message, systemImage: "exclamationmark.triangle.fill")
-                        .font(.caption)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("home.warning.\(warning.id)")
                     if !warning.citationIds.isEmpty {

@@ -26,9 +26,9 @@ struct TemplatesView: View {
             ForEach(templates) { t in
                 VStack(alignment: .leading, spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(t.name).font(.headline)
+                        Text(t.name).font(CadenceType.bodySemibold)
                         Text(t.orderedExercises.map { $0.exerciseName.localizedExerciseName }.joined(separator: ", "))
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(CadenceType.caption).foregroundStyle(.secondary)
                     }
                     Button {
                         onStart(EditablePlan.from(template: t))
@@ -82,7 +82,7 @@ struct TemplateEditorView: View {
                 Section("Exercises") {
                     ForEach($items) { $item in
                         VStack(alignment: .leading) {
-                            Text(item.name).font(.headline)
+                            Text(item.name).font(CadenceType.bodySemibold)
                             Stepper("Sets: \(item.sets)", value: $item.sets, in: 1...12)
                             Stepper("Reps: \(item.reps)", value: $item.reps, in: 1...30)
                         }

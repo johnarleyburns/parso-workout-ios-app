@@ -25,7 +25,7 @@ struct HeartRateRepairSection: View {
         if active.heartRatePendingSessionID == session.id {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Waiting for cardio measurements. They are kept on this device and have not been saved yet.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(CadenceType.caption).foregroundStyle(.secondary)
                 Button("Retry saving cardio measurements") {
                     Task {
                         let profile = await cardioIntensityProfile(model: appModel, settings: settings)
@@ -38,13 +38,13 @@ struct HeartRateRepairSection: View {
                     }
                 }
                 .accessibilityIdentifier("summary.hrRetry")
-                if let message { Text(message).font(.footnote) }
+                if let message { Text(message).font(CadenceType.caption) }
             }
         } else if session.endedAt != nil, HeartRateRepair.isRepairable(session) || session.hrBackup != nil {
             VStack(alignment: .leading, spacing: 8) {
                 if HeartRateRepair.isRepairable(session) {
                     Text("Heart-rate coverage was incomplete, so part of this workout is unclassified. That reflects missing measurements, not low intensity.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(CadenceType.caption).foregroundStyle(.secondary)
                         .accessibilityLabel(String(localized: "Heart-rate coverage was incomplete for this workout"))
                     Button { Task { await repair() } } label: {
                         Text("Reload cardio measurements from Apple Health")
@@ -64,7 +64,7 @@ struct HeartRateRepairSection: View {
                     }
                     .accessibilityHint(String(localized: "Undoes the last Apple Health reload for this workout."))
                 }
-                if let message { Text(message).font(.footnote).accessibilityIdentifier("summary.hrRepair.message") }
+                if let message { Text(message).font(CadenceType.caption).accessibilityIdentifier("summary.hrRepair.message") }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .sheet(isPresented: .init(get: { !choices.isEmpty }, set: { if !$0 { choices = [] } })) { selectionSheet }
@@ -98,7 +98,7 @@ struct HeartRateRepairSection: View {
                     VStack(alignment: .leading) {
                         Text(candidate.start.formatted(date: .abbreviated, time: .shortened))
                         Text("\(Int((candidate.duration / 60).rounded())) min · \(candidate.sourceName)")
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(CadenceType.caption).foregroundStyle(.secondary)
                     }
                 }
             }

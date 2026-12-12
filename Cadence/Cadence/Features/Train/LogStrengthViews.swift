@@ -36,7 +36,7 @@ struct LogStrengthEntryView: View {
                     TextField("—", value: $minutes, format: .number)
                         .keyboardType(.numberPad)
                         .multilineTextAlignment(.trailing)
-                        .monospacedDigit().font(.headline)
+                        .monospacedDigit().font(CadenceType.bodySemibold)
                         .frame(maxWidth: 70)
                         .accessibilityIdentifier("log.minutes")
                 }
@@ -44,7 +44,7 @@ struct LogStrengthEntryView: View {
             Section {
                 Button { start() } label: {
                     Label("Add Exercises", systemImage: "plus.circle.fill")
-                        .font(.headline)
+                        .font(CadenceType.bodySemibold)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)

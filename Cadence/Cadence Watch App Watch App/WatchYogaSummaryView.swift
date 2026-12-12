@@ -13,12 +13,12 @@ struct WatchYogaSummaryView: View {
         WatchSummaryScrollView {
             VStack(spacing: 8) {
                 Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 28))
+                    .font(WatchType.title)
                     .foregroundStyle(.green)
                 Text("Session complete")
-                    .font(.headline)
+                    .font(WatchType.title)
                 Text(plan.title)
-                    .font(.caption)
+                    .font(WatchType.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                 WatchSummaryMetricRow(label: String(localized: "Practice"),

@@ -60,7 +60,7 @@ struct CoachSaysView: View {
                         VStack(alignment: .leading, spacing: 0) {
                             if showsTitle {
                                 Text("Coach says")
-                                    .font(.headline)
+                                    .font(CadenceType.bodySemibold)
                                     .foregroundStyle(tint ?? Color.primary)
                                     .padding(.bottom, 8)
                                     .accessibilityAddTraits(.isHeader)
@@ -72,17 +72,17 @@ struct CoachSaysView: View {
                                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                                     Image(systemName: highlight.kind == .personalRecord
                                           ? "trophy.fill" : "chart.bar.fill")
-                                        .font(.caption.weight(.bold))
+                                        .font(CadenceType.captionSemibold)
                                         .foregroundStyle(highlight.kind == .personalRecord
-                                                         ? CadenceTheme.achievement : (tint ?? Color.primary))
+                                                         ? CadenceTheme.achievementText : (tint ?? Color.primary))
                                     Text(highlight.kind == .personalRecord
                                          ? String(localized: "Personal record")
                                          : String(localized: "Top set"))
-                                        .font(.caption.weight(.bold))
+                                        .font(CadenceType.captionSemibold)
                                         .foregroundStyle(highlight.kind == .personalRecord
-                                                         ? CadenceTheme.achievement : (tint ?? Color.primary))
+                                                         ? CadenceTheme.achievementText : (tint ?? Color.primary))
                                     Text(verbatim: highlight.text)
-                                        .font(.caption.weight(.semibold))
+                                        .font(CadenceType.captionSemibold)
                                         .foregroundStyle(tint ?? Color.primary)
                                         .lineLimit(2)
                                 }
@@ -133,7 +133,7 @@ struct CoachSaysView: View {
         // the placeholder, and the final message all keep one exact height.
         ZStack(alignment: .topLeading) {
             Text(verbatim: "Coach\nCoach\nCoach\nCoach")
-                .font(.subheadline)
+                .font(CadenceType.body)
                 .lineLimit(CoachSaysPreviewMetrics.lineLimit)
                 .hidden()
                 .accessibilityHidden(true)
@@ -146,7 +146,7 @@ struct CoachSaysView: View {
     private func previewContent(for key: String) -> some View {
         if textKey == key, let text {
             TypewriterText(text: text)
-                .font(.subheadline)
+                .font(CadenceType.body)
                 .foregroundStyle(tint ?? Color.primary)
                 .lineLimit(CoachSaysPreviewMetrics.lineLimit)
                 .fixedSize(horizontal: false, vertical: true)
@@ -154,21 +154,21 @@ struct CoachSaysView: View {
         } else if textKey == key, unavailable {
             if let placeholderText {
                 Text(placeholderText)
-                    .font(.subheadline)
+                    .font(CadenceType.body)
                     .foregroundStyle(tint ?? Color.primary)
                     .lineLimit(CoachSaysPreviewMetrics.lineLimit)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("coachSays.placeholder")
             } else {
                 Text("Coach currently unavailable. Try again later.")
-                    .font(.subheadline)
+                    .font(CadenceType.body)
                     .foregroundStyle(tint ?? Color.primary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("coachSays.unavailable")
             }
         } else if let placeholderText {
             Text(placeholderText)
-                .font(.subheadline)
+                .font(CadenceType.body)
                 .foregroundStyle(tint ?? Color.primary)
                 .lineLimit(CoachSaysPreviewMetrics.lineLimit)
                 .fixedSize(horizontal: false, vertical: true)
@@ -237,7 +237,7 @@ private struct CoachSaysDetailSheet: View {
         NavigationStack {
             ScrollView {
                 Text(text)
-                    .font(.subheadline)
+                    .font(CadenceType.body)
                     .foregroundStyle(.primary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding()

@@ -17,20 +17,20 @@ extension WatchRootView {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: option.symbol)
-                        .font(.footnote)
+                        .font(WatchType.body)
                         .foregroundStyle(tint)
                         .frame(width: 22, height: 22)
                         .background(tint.opacity(0.16), in: Circle())
                     Text(LocalizedStringKey(option.title))
-                        .font(.footnote.weight(.semibold))
+                        .font(WatchType.bodySemibold)
                         .lineLimit(2)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: "chevron.right")
-                        .font(.caption2.weight(.semibold))
+                        .font(WatchType.captionSemibold)
                         .foregroundStyle(.secondary)
                 }
                 // Compact rows show more choices without scrolling.
-                .frame(minHeight: 38, alignment: .leading)
+                .frame(minHeight: 44, alignment: .leading)
                 .padding(.vertical, 0)
                 .padding(.horizontal, 5)
                 .contentShape(Rectangle())
@@ -117,7 +117,7 @@ struct WatchQuickCardioStartView: View {
         VStack(spacing: 8) {
             ProgressView()
             Text("Starting cardio…")
-                .font(.caption)
+                .font(WatchType.caption)
                 .foregroundStyle(.secondary)
         }
         .onAppear {

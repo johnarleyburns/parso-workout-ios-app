@@ -12,7 +12,7 @@ struct RPEInfoView: View {
                 Section {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Rate of Perceived Exertion — how hard a set felt, from 1 (very light) to 10 (maximal effort).")
-                            .font(.subheadline)
+                            .font(CadenceType.body)
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -21,12 +21,12 @@ struct RPEInfoView: View {
                     ForEach(rpeScale, id: \.rpe) { row in
                         HStack(spacing: 12) {
                             Text("RPE \(row.rpe)")
-                                .font(.headline.monospacedDigit())
+                                .font(CadenceType.bodySemibold.monospacedDigit())
                                 .frame(width: 48, alignment: .leading)
                                 .foregroundStyle(rpeColor(row.rpe))
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(row.label).font(.subheadline)
-                                Text(row.detail).font(.caption).foregroundStyle(.secondary)
+                                Text(row.label).font(CadenceType.body)
+                                Text(row.detail).font(CadenceType.caption).foregroundStyle(.secondary)
                             }
                         }
                         .padding(.vertical, 2)
@@ -35,13 +35,13 @@ struct RPEInfoView: View {
 
                 Section {
                     HStack {
-                        Text("RIR").font(.subheadline.weight(.medium))
+                        Text("RIR").font(CadenceType.bodyMedium)
                         Spacer()
                         Text("Reps in Reserve — how many more reps you could have done")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(CadenceType.caption).foregroundStyle(.secondary)
                     }
                     Text("RIR = 10 − RPE (e.g., RPE 8 ≈ 2 RIR). Most working sets fall between RPE 7–9 (1–3 RIR).")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(CadenceType.caption).foregroundStyle(.secondary)
                 }
 
                 Section {

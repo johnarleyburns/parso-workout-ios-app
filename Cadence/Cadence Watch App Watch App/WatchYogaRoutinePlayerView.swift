@@ -60,17 +60,16 @@ struct WatchYogaRoutinePlayerView: View {
             VStack(spacing: 8) {
                 if let step = runner.currentStep {
                     Text(step.pose.text(for: locale.identifier).name)
-                        .font(.headline)
+                        .font(WatchType.title)
                         .multilineTextAlignment(.center)
                     if !step.pose.sanskritName.isEmpty {
                         Text(step.pose.sanskritName)
-                            .font(.caption2)
+                            .font(WatchType.caption)
                             .italic()
                             .foregroundStyle(.secondary)
                     }
                 }
-                Text(verbatim: timeText(runner.remainingSeconds))
-                    .font(.system(size: 38, weight: .bold, design: .rounded).monospacedDigit())
+                WatchMetricText(text: timeText(runner.remainingSeconds))
                     .contentTransition(.numericText())
                     .accessibilityLabel(Text("Time remaining"))
                 ProgressView(value: runner.progress)
@@ -84,12 +83,12 @@ struct WatchYogaRoutinePlayerView: View {
                                 .lineLimit(2)
                         }
                     }
-                    .font(.caption2)
+                    .font(WatchType.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     if let next = runner.nextStep, !runner.isFinished {
                         Text("Next pose: \(next.pose.text(for: locale.identifier).name)")
-                            .font(.caption2)
+                            .font(WatchType.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
                             .multilineTextAlignment(.center)
@@ -104,29 +103,27 @@ struct WatchYogaRoutinePlayerView: View {
                         Image(systemName: runner.isPaused ? "play.fill" : "pause.fill")
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(WatchPillStyle(kind: .primary))
                     .accessibilityLabel(Text(runner.isPaused ? LocalizedStringKey("Resume") : LocalizedStringKey("Pause")))
                     Button("End") { confirmEnd = true }
-                        .buttonStyle(.bordered)
-                        .tint(.red)
+                        .buttonStyle(WatchPillStyle(kind: .destructive))
                 }
                 HStack(spacing: 8) {
                     Button("+30s") { runner.addTime(30) }
-                        .font(.caption2)
+                        .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
                     Button("Skip") {
                         runner.advance()
                         lastTick = Date()
                         if runner.isFinished { finishSession() }
                     }
-                    .font(.caption2)
+                    .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
                     Button("Back") {
                         runner.goBack()
                         lastTick = Date()
                     }
-                    .font(.caption2)
+                    .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
                     .disabled(runner.stepIndex == 0)
                 }
-                .buttonStyle(.bordered)
             }
             .padding(.horizontal, 4)
         }

@@ -19,12 +19,12 @@ struct HRMSettingsView: View {
                 Section("My Device") {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
-                            Text(device.name).font(.headline)
+                            Text(device.name).font(CadenceType.bodySemibold)
                             if isConnected(device.id) {
-                                Text("Connected").font(.caption)
+                                Text("Connected").font(CadenceType.caption)
                                     .foregroundStyle(.green)
                             } else if isReconnecting(device.id) {
-                                Text("Reconnecting…").font(.caption)
+                                Text("Reconnecting…").font(CadenceType.caption)
                                     .foregroundStyle(.orange)
                             }
                             Spacer()
@@ -36,22 +36,22 @@ struct HRMSettingsView: View {
                         HStack {
                             if let error = hrm.connectionError {
                                 Label(error, systemImage: "exclamationmark.triangle.fill")
-                                    .font(.caption).foregroundStyle(.red)
+                                    .font(CadenceType.caption).foregroundStyle(.red)
                             } else {
                                 Label("Heart Rate Service · 0x180D", systemImage: "heart.fill")
-                                    .font(.caption).foregroundStyle(.secondary)
+                                    .font(CadenceType.caption).foregroundStyle(.secondary)
                             }
                             Spacer()
                             if let battery = hrm.battery ?? device.lastBattery {
                                 Label("\(battery)%", systemImage: battery <= 10 ? "battery.0" : "battery.75")
-                                    .font(.caption)
+                                    .font(CadenceType.caption)
                                     .foregroundStyle(battery <= 10 ? .red : .secondary)
                                     .accessibilityIdentifier("hrm.battery")
                             }
                         }
                         if hrm.criticalBattery {
                             Label("Battery critically low — charge your strap soon.", systemImage: "exclamationmark.triangle.fill")
-                                .font(.caption2).foregroundStyle(.red)
+                                .font(CadenceType.caption).foregroundStyle(.red)
                         }
                         if case .reconnectionFailed = hrm.state {
                             Button("Retry Connection") { hrm.connect(device.id) }
@@ -73,9 +73,9 @@ struct HRMSettingsView: View {
                 if hrm.discovered.isEmpty, scanTriedEmpty {
                     VStack(alignment: .leading, spacing: 8) {
                         Label("No heart rate monitors found", systemImage: "heart.slash")
-                            .font(.subheadline.weight(.medium))
+                            .font(CadenceType.bodyMedium)
                         Text("Make sure your chest strap is worn, the electrodes are damp, and the strap is within range. Some straps require you to wet the electrodes before each use.")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(CadenceType.caption).foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 4)
                 }
@@ -84,7 +84,7 @@ struct HRMSettingsView: View {
                         VStack(alignment: .leading) {
                             Text(device.name)
                             Text("Heart Rate Service · 0x180D")
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(CadenceType.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
                         Button("Connect") { connect(device) }

@@ -226,14 +226,14 @@ struct ProgressAnalyticsView: View {
             } label: {
                 HStack(spacing: 12) {
                     Image(systemName: todayReadiness == nil ? "heart.text.square" : "checkmark.circle.fill")
-                        .font(.title3)
+                        .font(CadenceType.title)
                         .foregroundStyle(todayReadiness == nil ? .orange : .green)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(todayReadiness == nil ? "How are you feeling?" : "Today's readiness")
-                            .font(.headline)
+                            .font(CadenceType.bodySemibold)
                         Text(todayReadiness.map { ReadinessCheckInPresenter.summary(for: $0) }
                              ?? "Optional context for the coach")
-                            .font(.subheadline)
+                            .font(CadenceType.body)
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -254,7 +254,7 @@ struct ProgressAnalyticsView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(title).font(compact ? .subheadline.weight(.semibold) : .headline)
             if let subtitle {
-                Text(subtitle).font(.caption).foregroundStyle(.secondary).padding(.bottom, 10)
+                Text(subtitle).font(CadenceType.caption).foregroundStyle(.secondary).padding(.bottom, 10)
             } else {
                 Color.clear.frame(height: compact ? 6 : 10)
             }
@@ -270,7 +270,7 @@ struct ProgressAnalyticsView: View {
     }
 
     func emptyNote(_ text: String) -> some View {
-        Text(text).font(.footnote).foregroundStyle(.secondary)
+        Text(text).font(CadenceType.caption).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -349,9 +349,9 @@ struct ProgressAnalyticsView: View {
                     Spacer(); Text("moderate \(pct(i.moderate))").foregroundStyle(.green)
                     Spacer(); Text("light \(pct(i.light))").foregroundStyle(.secondary)
                 }
-                .font(.caption2).padding(.top, 5)
+                .font(CadenceType.caption).padding(.top, 5)
                 Text(ProgressPresenter.intensityRead(i, goal: settings.trainingGoal))
-                    .font(.caption).foregroundStyle(.secondary).padding(.top, 8)
+                    .font(CadenceType.caption).foregroundStyle(.secondary).padding(.top, 8)
             } else {
                 emptyNote(String(localized: "Log the weight on your sets and we'll show how your work splits across heavy, moderate, and light loads \u{2014} and whether that matches your goal's rep range."))
             }
@@ -366,11 +366,11 @@ struct ProgressAnalyticsView: View {
         card(title: String(localized: "Effort"), citation: CitationRegistry.rpeAutoregulation, compact: true, tint: .orange, equalHeight: true) {
             if let rir = facts?.avgRIR {
                 HStack(spacing: 0) {
-                    Text(String(format: "%.1f", rir)).font(.title2.weight(.semibold))
-                    Text(" RIR").font(.caption).foregroundStyle(.secondary)
+                    Text(String(format: "%.1f", rir)).font(CadenceType.title)
+                    Text(" RIR").font(CadenceType.caption).foregroundStyle(.secondary)
                 }
                 Text(ProgressPresenter.effortRead(rir, goal: settings.trainingGoal))
-                    .font(.caption2).foregroundStyle(.secondary).padding(.top, 3)
+                    .font(CadenceType.caption).foregroundStyle(.secondary).padding(.top, 3)
             } else {
                 emptyNote(String(localized: "Log RPE on your sets to track how close to failure you train."))
             }

@@ -1,8 +1,10 @@
 import SwiftUI
 import CadenceCore
+import CadencePhoneFeatures
 
-/// Routine-level reference material: photo, attribution, provenance, evidence,
-/// and safety. Kept off the routine page so the practice path stays uncluttered.
+/// Routine-level reference material: provenance, evidence, safety, and the
+/// image credits. The practice surfaces keep their photos; attribution lives
+/// at the bottom of this sheet.
 struct YogaRoutineInfoView: View {
     let plan: YogaRoutinePlan
     let catalog: YogaCatalog
@@ -12,38 +14,35 @@ struct YogaRoutineInfoView: View {
     private var routine: YogaRoutine? { catalog.routine(plan.id) }
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            CadenceSheetHeader(title: "Info", subtitle: plan.title, onClose: { dismiss() })
+                .padding(.horizontal, CGFloat(LayoutMetrics.pagePadding))
+                .padding(.top, CGFloat(LayoutMetrics.pagePadding))
+                .padding(.bottom, CGFloat(LayoutMetrics.sectionHeaderSpacing))
+            Divider()
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.sectionSpacing)) {
                     if let media = plan.steps.first?.pose.media {
-                        YogaPhotoView(media: media, height: 240)
-                        Text(verbatim: media.attribution)
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                        YogaPhotoView(media: media, height: CGFloat(LayoutMetrics.artworkInfoHeight))
                     }
                     if let routine {
                         provenanceSection(routine)
                         evidenceSection(routine)
                     }
+                    YogaImageAttributionSection(
+                        media: plan.steps.compactMap(\.pose.media))
                 }
-                .padding()
-            }
-            .navigationTitle("Info")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
+                .padding(CGFloat(LayoutMetrics.pagePadding))
             }
         }
+        .background(CadenceTheme.groupedSurface)
+        .cadenceSheetChrome()
     }
 
     private func provenanceSection(_ routine: YogaRoutine) -> some View {
         let provenance = routine.provenance
         return VStack(alignment: .leading, spacing: 8) {
-            Text("Provenance")
-                .font(.headline)
+            CadenceSectionHeader("Provenance")
             if !provenance.source.isEmpty {
                 LabeledContent("Source", value: provenance.source)
             }
@@ -52,13 +51,13 @@ struct YogaRoutineInfoView: View {
             }
             if !provenance.changes.isEmpty {
                 Text(provenance.changes)
-                    .font(.caption)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
             }
             Text(provenance.isExactPublishedSequence
                  ? String(localized: "Exact published sequence")
                  : String(localized: "Adapted sequence"))
-                .font(.caption2.weight(.semibold))
+                .font(CadenceType.captionSemibold)
                 .foregroundStyle(.secondary)
         }
     }
@@ -67,8 +66,7 @@ struct YogaRoutineInfoView: View {
     private func evidenceSection(_ routine: YogaRoutine) -> some View {
         if !routine.science.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Text("The Science")
-                    .font(.headline)
+                CadenceSectionHeader("The Science")
                 ForEach(routine.science) { reference in
                     YogaEvidenceRow(reference: reference)
                 }
@@ -76,8 +74,7 @@ struct YogaRoutineInfoView: View {
         }
         if !routine.safety.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Safety")
-                    .font(.headline)
+                CadenceSectionHeader("Safety")
                 ForEach(routine.safety) { reference in
                     YogaEvidenceRow(reference: reference)
                 }
@@ -85,7 +82,7 @@ struct YogaRoutineInfoView: View {
         }
         if !routine.evidenceNote.isEmpty {
             Text(routine.evidenceNote)
-                .font(.caption)
+                .font(CadenceType.caption)
                 .foregroundStyle(.secondary)
         }
     }
@@ -105,38 +102,39 @@ struct YogaPoseInfoView: View {
     private var routine: YogaRoutine? { catalog.routine(plan.id) }
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            CadenceSheetHeader(title: "Info", subtitle: text.name, onClose: { dismiss() })
+                .padding(.horizontal, CGFloat(LayoutMetrics.pagePadding))
+                .padding(.top, CGFloat(LayoutMetrics.pagePadding))
+                .padding(.bottom, CGFloat(LayoutMetrics.sectionHeaderSpacing))
+            Divider()
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.sectionSpacing)) {
                     if let media = step.pose.media {
-                        YogaPhotoView(media: media, height: 220)
-                        Text(verbatim: media.attribution)
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                        YogaPhotoView(media: media, height: CGFloat(LayoutMetrics.artworkInfoHeight))
                     }
                     VStack(alignment: .leading, spacing: 4) {
                         Text(text.name)
-                            .font(.title2.bold())
+                            .font(CadenceType.title)
                         if !step.pose.sanskritName.isEmpty {
                             Text(step.pose.sanskritName)
-                                .font(.subheadline)
+                                .font(CadenceType.body)
                                 .italic()
                                 .foregroundStyle(.secondary)
                         }
                     }
                     if !text.instructions.isEmpty {
                         Text(text.instructions)
-                            .font(.body)
+                            .font(CadenceType.body)
                     }
                     if !step.cue.isEmpty {
                         Text(step.cue)
-                            .font(.caption)
+                            .font(CadenceType.caption)
                             .foregroundStyle(.secondary)
                     }
                     if !text.breathCue.isEmpty {
                         Label(text.breathCue, systemImage: "wind")
-                            .font(.subheadline)
+                            .font(CadenceType.body)
                             .foregroundStyle(.secondary)
                     }
                     bulletSection("Alignment cues", values: text.cues)
@@ -145,28 +143,24 @@ struct YogaPoseInfoView: View {
                     if let routine {
                         Disclosures(routine: routine)
                     }
+                    YogaImageAttributionSection(
+                        media: step.pose.media.map { [$0] } ?? [])
                 }
-                .padding()
-            }
-            .navigationTitle("Info")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
+                .padding(CGFloat(LayoutMetrics.pagePadding))
             }
         }
+        .background(CadenceTheme.groupedSurface)
+        .cadenceSheetChrome()
     }
 
     @ViewBuilder
     private func bulletSection(_ title: LocalizedStringKey, values: [String]) -> some View {
         if !values.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                Text(title)
-                    .font(.headline)
+                CadenceSectionHeader(title)
                 ForEach(values, id: \.self) { value in
                     Text(verbatim: "• \(value)")
-                        .font(.subheadline)
+                        .font(CadenceType.body)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -185,16 +179,14 @@ struct YogaPoseInfoView: View {
                     LabeledContent("License", value: routine.provenance.license)
                 }
                 if !routine.science.isEmpty {
-                    Text("The Science")
-                        .font(.headline)
+                    CadenceSectionHeader("The Science")
                         .padding(.top, 4)
                     ForEach(routine.science) { reference in
                         YogaEvidenceRow(reference: reference)
                     }
                 }
                 if !routine.safety.isEmpty {
-                    Text("Safety")
-                        .font(.headline)
+                    CadenceSectionHeader("Safety")
                         .padding(.top, 4)
                     ForEach(routine.safety) { reference in
                         YogaEvidenceRow(reference: reference)
@@ -212,16 +204,48 @@ private struct YogaEvidenceRow: View {
         VStack(alignment: .leading, spacing: 2) {
             if let url = URL(string: reference.url), !reference.url.isEmpty {
                 Link(reference.title, destination: url)
-                    .font(.caption.weight(.semibold))
+                    .font(CadenceType.captionSemibold)
             } else {
                 Text(reference.title)
-                    .font(.caption.weight(.semibold))
+                    .font(CadenceType.captionSemibold)
             }
             Text(verbatim: [reference.authors, String(reference.year), reference.journal]
                 .filter { !$0.isEmpty }
                 .joined(separator: " · "))
-                .font(.caption2)
+                .font(CadenceType.caption)
                 .foregroundStyle(.secondary)
+        }
+    }
+}
+
+
+/// Photo credits for every image shown on the parent practice surface. Public
+/// domain / CC BY-SA requires visible attribution, but it belongs at the very
+/// bottom of the reference sheet rather than under each photo.
+private struct YogaImageAttributionSection: View {
+    let media: [YogaMedia]
+
+    private var attributions: [String] {
+        var seen = Set<String>()
+        return media.compactMap { item in
+            let value = item.attribution.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !value.isEmpty, seen.insert(value).inserted else { return nil }
+            return value
+        }
+    }
+
+    var body: some View {
+        if !attributions.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                CadenceSectionHeader("Image attribution")
+                ForEach(attributions, id: \.self) { attribution in
+                    Text(verbatim: attribution)
+                        .font(CadenceType.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(.top, 12)
         }
     }
 }

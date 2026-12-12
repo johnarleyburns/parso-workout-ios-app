@@ -11,9 +11,9 @@ struct WorkoutForYouModalityView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             Text("What would you like to do?")
-                .font(.headline)
+                .font(CadenceType.bodySemibold)
             Text("Start Workout uses your history and weekly needs to prepare one session for you to review before starting.")
-                .font(.subheadline)
+                .font(CadenceType.body)
                 .foregroundStyle(.secondary)
 
             ForEach(SuggestedWorkoutModality.allCases) { modality in
@@ -23,15 +23,15 @@ struct WorkoutForYouModalityView: View {
                 } label: {
                     HStack(spacing: 14) {
                         Image(systemName: modality.symbol)
-                            .font(.title3)
+                            .font(CadenceType.title)
                             .frame(width: 30)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(modality.displayName)
-                                .font(.headline)
+                                .font(CadenceType.bodySemibold)
                             Text(modality == .strength
                                  ? "Muscle-group gaps and your exercise history"
                                  : "Recent cardio, weekly minutes, and intensity")
-                                .font(.caption)
+                                .font(CadenceType.caption)
                                 .foregroundStyle(.secondary)
                         }
                         Spacer()
@@ -73,7 +73,7 @@ struct SuggestedCardioPreviewView: View {
             VStack(alignment: .leading, spacing: 18) {
                 if let observation = suggestion.observation {
                     Label(observation, systemImage: "eye")
-                        .font(.subheadline)
+                        .font(CadenceType.body)
                         .padding(12)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
@@ -82,7 +82,7 @@ struct SuggestedCardioPreviewView: View {
                 Label(suggestion.protocolName.map { "\($0) · \(suggestion.type.displayName)" }
                       ?? suggestion.type.displayName,
                       systemImage: suggestion.type.symbol)
-                    .font(.title2.weight(.bold))
+                    .font(CadenceType.title)
                 HStack(spacing: 12) {
                     metric(String(localized: "Duration"), "\(suggestion.durationMinutes) min")
                     metric(String(localized: "Intensity"), suggestion.intensity.displayName)
@@ -92,17 +92,17 @@ struct SuggestedCardioPreviewView: View {
                           systemImage: suggestion.indoor ? "house.fill" : "location.fill")
                     Spacer()
                     Text("Change before starting")
-                        .font(.caption)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                 }
-                .font(.subheadline)
+                .font(CadenceType.body)
                 .padding(12)
                 .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
 
                 Text("Why this workout")
-                    .font(.headline)
+                    .font(CadenceType.bodySemibold)
                 Text(suggestion.rationale)
-                    .font(.subheadline)
+                    .font(CadenceType.body)
                     .foregroundStyle(.secondary)
 
                 CoachSourcesLink(citationIds: suggestion.citationIDs,
@@ -130,7 +130,7 @@ struct SuggestedCardioPreviewView: View {
                     .buttonStyle(.bordered)
                     .accessibilityIdentifier("suggestedCardio.another")
                     Text("Skips this one for now and recalculates. It may come back next time you open Cardio for You.")
-                        .font(.caption)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                 }
 
@@ -143,7 +143,7 @@ struct SuggestedCardioPreviewView: View {
                     }
                     .accessibilityIdentifier("suggestedCardio.exclude")
                     Text("You can allow it again from Pick Cardio. Picking it yourself always still works.")
-                        .font(.caption)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                 }
 
@@ -160,8 +160,8 @@ struct SuggestedCardioPreviewView: View {
 
     private func metric(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
-            Text(value).font(.headline)
+            Text(title).font(CadenceType.caption).foregroundStyle(.secondary)
+            Text(value).font(CadenceType.bodySemibold)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)

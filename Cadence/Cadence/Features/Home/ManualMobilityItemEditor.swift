@@ -129,7 +129,7 @@ struct ManualInstructionItemEditor: View {
                 }
                 Section {
                     Text("Instructions are saved in the plan and shown as a cue when the session is reviewed or handed to a compatible execution surface.")
-                        .font(.footnote)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                 }
             }

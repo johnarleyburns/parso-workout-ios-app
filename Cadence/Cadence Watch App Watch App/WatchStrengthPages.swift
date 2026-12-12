@@ -84,7 +84,7 @@ struct WatchStrengthControlsPage: View {
             } label: {
                 Image(systemName: "pause.fill")
                     .foregroundStyle(.yellow)
-                    .frame(minWidth: 44, minHeight: 36)
+                    .frame(minWidth: 44, minHeight: 44)
             }
             .accessibilityLabel(Text("Pause"))
             .accessibilityIdentifier("watchStrength.pause")
@@ -95,9 +95,9 @@ struct WatchStrengthControlsPage: View {
                 showingEndConfirmation = true
             } label: {
                 Image(systemName: WatchPhasePresentation.endSystemImage)
-                    .font(.headline.weight(.bold))
+                    .font(WatchType.bodyBold)
                     .foregroundStyle(.red)
-                    .frame(minWidth: 44, minHeight: 36)
+                    .frame(minWidth: 44, minHeight: 44)
             }
             .accessibilityLabel(Text("Finish"))
             .accessibilityIdentifier("watchStrength.finish")
@@ -108,7 +108,7 @@ struct WatchStrengthControlsPage: View {
                 showingPartners = true
             } label: {
                 Image(systemName: "person.2.fill")
-                    .frame(minWidth: 44, minHeight: 36)
+                    .frame(minWidth: 44, minHeight: 44)
             }
             .accessibilityLabel(Text("Partners"))
             .accessibilityIdentifier("watchStrength.partners")
@@ -122,7 +122,7 @@ struct WatchStrengthControlsPage: View {
             Color.black.ignoresSafeArea()
             VStack(spacing: 10) {
                 Text("PAUSED")
-                    .font(.system(.title, design: .rounded).weight(.black))
+                    .font(WatchType.title)
                     .foregroundStyle(.yellow)
                     .accessibilityIdentifier("watchStrength.paused")
                 Button {
@@ -131,7 +131,7 @@ struct WatchStrengthControlsPage: View {
                     watchManager.userToggleStrengthPause(origin: .userControl)
                 } label: {
                     Image(systemName: "play.fill")
-                        .font(.title3.weight(.bold))
+                        .font(WatchType.title)
                         .foregroundStyle(.green)
                         .frame(minWidth: 48, minHeight: 48)
                 }
@@ -147,14 +147,14 @@ struct WatchStrengthControlsPage: View {
             Color.black.opacity(0.82).ignoresSafeArea()
             VStack(spacing: 8) {
                 Text(LocalizedStringKey(WatchStrengthControlsPresentation.finishConfirmationTitle))
-                    .font(.headline)
+                    .font(WatchType.bodyBold)
                     .multilineTextAlignment(.center)
                 Button {
                     showingEndConfirmation = false
                     onFinish()
                 } label: {
                     Text(LocalizedStringKey(WatchStrengthControlsPresentation.finishCoolDownTitle))
-                        .font(.caption.bold())
+                        .font(WatchType.captionBold)
                         .frame(maxWidth: .infinity, minHeight: 34)
                 }
                 .buttonStyle(.borderedProminent)
@@ -165,7 +165,7 @@ struct WatchStrengthControlsPage: View {
                     onEndNow()
                 } label: {
                     Text(LocalizedStringKey(WatchStrengthControlsPresentation.finishEndNowTitle))
-                        .font(.caption.bold())
+                        .font(WatchType.captionBold)
                         .frame(maxWidth: .infinity, minHeight: 34)
                 }
                 .buttonStyle(.borderedProminent)
@@ -175,7 +175,7 @@ struct WatchStrengthControlsPage: View {
                     showingEndConfirmation = false
                 }
                 .buttonStyle(.plain)
-                .font(.caption2)
+                .font(WatchType.caption)
                 .foregroundStyle(.secondary)
                 .accessibilityIdentifier("watchStrength.finish.cancel")
             }
@@ -212,8 +212,8 @@ struct WatchStrengthControlsPage: View {
 
     private func legend(_ title: LocalizedStringKey, value: String, tint: Color) -> some View {
         VStack(spacing: 0) {
-            Text(title).font(.caption2.weight(.semibold)).foregroundStyle(tint)
-            Text(value).font(.system(.caption, design: .rounded).weight(.bold))
+            Text(title).font(WatchType.captionSemibold).foregroundStyle(tint)
+            Text(value).font(WatchType.captionBold)
                 .monospacedDigit()
                 .foregroundStyle(tint)
         }
@@ -232,19 +232,17 @@ struct WatchHeartPage: View {
         VStack(spacing: 2) {
             WatchPageHeader(title: "BPM")
             VStack(spacing: 4) {
-                Text(LiveHeartRateDisplay(bpm: watchManager.currentBPM).valueText)
-                    .font(.system(size: 44, weight: .bold, design: .rounded))
-                    .monospacedDigit()
+                WatchMetricText(text: LiveHeartRateDisplay(bpm: watchManager.currentBPM).valueText)
                     .foregroundStyle(WatchTone.heart)
                     .accessibilityLabel(Text("Heart rate \(LiveHeartRateDisplay(bpm: watchManager.currentBPM).valueText) beats per minute"))
-                Text("BPM").font(.caption2).foregroundStyle(.secondary)
+                Text("BPM").font(WatchType.caption).foregroundStyle(.secondary)
                 if !isLuminanceReduced {
                     TimelineView(.periodic(from: .now, by: 1)) { _ in
                         Text(Duration.seconds(watchManager.effectiveElapsed).formatted(.time(pattern: .hourMinuteSecond)))
-                            .font(.footnote.monospacedDigit())
+                            .font(WatchType.body.monospacedDigit())
                     }
                     (watchManager.hrSource == .bluetooth ? Text("Chest strap") : Text("Wrist sensor"))
-                        .font(.caption2).foregroundStyle(.secondary)
+                        .font(WatchType.caption).foregroundStyle(.secondary)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)

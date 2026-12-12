@@ -92,7 +92,7 @@ struct HomeMuscleMapView: View {
         VStack(spacing: 12) {
             ProgressView()
             Text("Loading this week's muscle coverage…")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(CadenceType.caption).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
         .frame(height: displayHeight)
@@ -206,7 +206,7 @@ struct HomeMuscleMapView: View {
                             Text(row.displayName)
                             Spacer()
                             Text("\(WeeklySetProgress.formattedSets(row.sets))/\(max(1, setsPerMuscleGoal))")
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(CadenceType.caption).foregroundStyle(.secondary)
                         }
                         ProgressView(value: min(1, row.sets / Double(max(1, setsPerMuscleGoal))))
                             .tint(CadenceTheme.muscleFill(for: row.sets))
@@ -243,13 +243,13 @@ struct MuscleMapLegend: View {
                 item("8–12", color: CadenceTheme.muscleProductive)
                 item("13+", color: CadenceTheme.muscleAbove)
             }
-            .font(.caption2)
+            .font(CadenceType.caption)
             .foregroundStyle(.secondary)
             .accessibilityElement(children: .combine)
             .accessibilityLabel("Muscle coverage legend: neutral gray for zero sets, then a light-to-dark green ramp for 1 to 3, 4 to 7, 8 to 12, and 13 or more sets")
             if showsTapHint {
                 Text("Tap a muscle to inspect its sets and exercises.")
-                    .font(.caption2)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.tertiary)
             }
         }
@@ -265,7 +265,7 @@ struct MuscleMapLegend: View {
 
 /// Replaces `Picker(.segmented)`: a native segmented control routes its title
 /// text through `UISegmentedControl` appearance plumbing, which doesn't scale
-/// with Dynamic Type the way `Text(...).font(.headline)` does, so it drifted
+/// with Dynamic Type the way `Text(...).font(CadenceType.bodySemibold)` does, so it drifted
 /// out of sync with the "Muscle coverage" title at larger text sizes. This is
 /// a real `Text` per option, so it scales identically.
 private struct MuscleMapPanelTabs: View {
@@ -287,7 +287,7 @@ private struct MuscleMapPanelTabs: View {
                     selection = panel
                 } label: {
                     Text(title(panel))
-                        .font(.headline)
+                        .font(CadenceType.bodySemibold)
                         .foregroundStyle(selection == panel ? Color.primary : Color.secondary)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)

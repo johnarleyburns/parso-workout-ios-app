@@ -52,14 +52,23 @@ struct PhoneFieldTestBatchTests {
                 "The selected-for-your-workout copy belongs inside Why this exercise?")
     }
 
-    @Test func activeWorkoutUsesSwipeDeleteAndKeepsInfoInOverflow() throws {
+    @Test func quickLiftOffersRoutinesAbovePreviousWorkouts() throws {
+        let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
+        let routine = try position(of: "session.useRoutine", in: rendering)
+        let previous = try position(of: "session.usePrevious", in: rendering)
+        #expect(routine < previous, "Use a Workout Routine belongs above Use Previous Workout")
+        #expect(rendering.contains("WorkoutRoutinePicker"))
+        #expect(rendering.contains("WorkoutRepository.apply(plan, to: session"))
+    }
+
+    @Test func activeWorkoutUsesSwipeDeleteAndKeepsInfoAdjacentToTheChevron() throws {
         let card = try source("Cadence/Cadence/Features/Train/ExerciseCardView.swift")
             + (try source("Cadence/Cadence/Features/Train/ExerciseCardView+Header.swift"))
         #expect(!card.contains("@State private var isEditing"))
         #expect(!card.contains("exercise.edit."))
         #expect(!card.contains("Text(isEditing ? \"Done\" : \"Edit\")"))
         #expect(card.contains("onInfo"))
-        #expect(card.contains("Label(\"Exercise details\""))
+        #expect(card.contains("exercise.info."))
         #expect(card.components(separatedBy: "swipeToDelete").count - 1 >= 2)
         #expect(card.contains("setToDelete = set"))
 

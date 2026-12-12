@@ -31,7 +31,7 @@ import CadencePhoneFeatures
         }
         files.append(app.appendingPathComponent("App/RootTabView.swift"))
         #expect(files.count > 7)
-        let pattern = try Regex(#"minimumScaleFactor\(\s*(0?\.\d+|0)\s*\)"#)
+        let pattern = try Regex(#"minimumScaleFactor\("#)
         for file in files {
             let text = try String(contentsOf: file, encoding: .utf8)
             #expect(text.firstMatch(of: pattern) == nil,
@@ -47,18 +47,9 @@ import CadencePhoneFeatures
         var files: [URL] = []
         while let url = enumerator?.nextObject() as? URL { if url.pathExtension == "swift" { files.append(url) } }
         #expect(files.count > 10)
-        let pattern = try Regex(#"minimumScaleFactor\(\s*(0?\.\d+|0)\s*\)"#)
+        let pattern = try Regex(#"minimumScaleFactor\("#)
         for file in files {
-            var text = try String(contentsOf: file, encoding: .utf8)
-            // Field-testing a explicitly requires the two-line non-weighted
-            // placeholder to fit inside the existing weight-number area.
-            // This exception is confined to that one label; other live text
-            // must still reflow and cannot introduce a numeric shrink factor.
-            if file.lastPathComponent == "WatchSetKeypadView.swift" {
-                let allowed = ".minimumScaleFactor(0.5)"
-                #expect(text.components(separatedBy: allowed).count <= 2)
-                text = text.replacingOccurrences(of: allowed, with: "")
-            }
+            let text = try String(contentsOf: file, encoding: .utf8)
             #expect(text.firstMatch(of: pattern) == nil,
                     "\(file.lastPathComponent) shrinks text with minimumScaleFactor < 1")
         }

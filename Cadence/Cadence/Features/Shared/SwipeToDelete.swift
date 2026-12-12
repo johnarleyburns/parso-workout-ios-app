@@ -43,7 +43,7 @@ private struct SwipeToDeleteModifier: ViewModifier {
                         close()
                     } label: {
                         Image(systemName: "trash")
-                            .font(.headline)
+                            .font(CadenceType.bodySemibold)
                             .foregroundStyle(.white)
                             .frame(width: actionWidth)
                             .frame(maxHeight: .infinity)

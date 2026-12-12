@@ -13,7 +13,7 @@ struct MuscleFocusThumbnail: View {
         ZStack {
             Circle().fill(CadenceTheme.accent.opacity(0.14))
             Text("\(count)")
-                .font(.title.weight(.semibold))
+                .font(CadenceType.title)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .padding(8)
         }

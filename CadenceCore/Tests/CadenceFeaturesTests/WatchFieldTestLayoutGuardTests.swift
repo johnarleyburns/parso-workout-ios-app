@@ -31,8 +31,8 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(rows.contains("defaultMinListRowHeight"))
         #expect(rows.contains(".listRowInsets("))
         #expect(rows.contains("bottom: 1"))
-        #expect(rows.contains("minHeight: 38"))
-        #expect(rows.contains(".font(.footnote.weight(.semibold))"))
+        #expect(rows.contains("minHeight: 44"))
+        #expect(rows.contains(".font(WatchType.bodySemibold)"))
     }
 
     @Test func liftDoesNotBlankAndReloadOnEveryBodyUpdate() throws {
@@ -77,7 +77,7 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(set.contains("WatchSetEntryPresentation.headerSpacing"))
         #expect(set.contains("WatchSetEntryPresentation.fieldTopSpacing"))
         let components = try watch("WatchKitComponents.swift")
-        #expect(components.contains(".font(.system(.title3"))
+        #expect(components.contains(".font(WatchType.title)"))
         #expect(components.contains(".padding(.top, 1)"))
         #expect(components.contains(".padding(.bottom, 0)"))
         #expect(!set.contains(".borderedProminent"))
@@ -363,7 +363,7 @@ struct WatchFieldTestLayoutGuardTests {
         let cardio = try watch("WatchCardioView.swift")
         #expect(cardio.contains("isQuickCardio"))
         #expect(cardio.contains("quickHeartRate"))
-        #expect(cardio.contains("size: 44"))
+        #expect(cardio.contains("WatchMetricText"))
         #expect(cardio.contains("CardioMath.zoneName"))
         #expect(cardio.contains("lapCounter"))
         #expect(cardio.contains("metrics.manualLapCount"))
@@ -391,9 +391,9 @@ struct WatchFieldTestLayoutGuardTests {
         let rest = try watch("WatchRestView.swift")
         #expect(rest.contains(".frame(width: 72, height: 72)"))
         // Countdown and the "Lift!" end state both fit inside the ring.
-        #expect(rest.contains(".system(.title3, design: .rounded)"))
+        #expect(rest.contains("WatchType.title"))
         #expect(rest.contains("Text(\"Lift!\")"))
-        #expect(rest.contains(".font(.system(.headline, design: .rounded).weight(.bold))"))
+        #expect(rest.contains(".font(WatchType.bodyBold)"))
         #expect(!rest.contains("Text(\"Lift!\").font(.system(.title, design: .rounded)"))
         #expect(!rest.contains(".navigationTitle(\"Rest\")"))
         #expect(rest.contains("WatchPageHeader(title: \"Workout\")"))
@@ -407,7 +407,7 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(home.contains("watchStrength.repScheme"))
         #expect(home.contains("RepSchemePreset.all"))
         #expect(!home.contains("WatchToolbarClock"))
-        #expect(home.contains(".font(.footnote.weight(.medium))"))
+        #expect(home.contains(".font(WatchType.body)"))
     }
 
     @Test func phoneWorkoutCopyFitsAboveTheStopButton() throws {

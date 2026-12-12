@@ -44,7 +44,7 @@ struct HistoryView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { withAnimation { paging?.toggleDeleted() } } label: {
                         Text(control.title)
-                            .font(.subheadline.weight(.semibold))
+                            .font(CadenceType.bodySemibold)
                     }
                         .accessibilityLabel(control.title)
                         .accessibilityIdentifier("history.toggleDeleted")
@@ -102,7 +102,7 @@ struct HistoryView: View {
     /// visually restyled to the same glass card look the plain `VStack` had.
     private var workoutTimeline: some View {
         List {
-            Text("My Workouts").font(.headline)
+            Text("My Workouts").font(CadenceType.bodySemibold)
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
@@ -110,7 +110,7 @@ struct HistoryView: View {
                 Text(showDeleted
                      ? "No deleted workouts."
                      : "No workouts yet — start one from Today.")
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(CadenceType.body).foregroundStyle(.secondary)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)

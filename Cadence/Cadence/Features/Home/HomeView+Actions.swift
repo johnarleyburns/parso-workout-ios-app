@@ -371,10 +371,10 @@ extension HomeView {
             active.present()
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: "figure.strengthtraining.traditional").font(.title2)
+                Image(systemName: "figure.strengthtraining.traditional").font(CadenceType.title)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Resume \(session.title.isEmpty ? "Workout" : session.title)").font(.headline)
-                    Text("\(session.setsCount) sets logged").font(.caption).foregroundStyle(.secondary)
+                    Text("Resume \(session.title.isEmpty ? "Workout" : session.title)").font(CadenceType.bodySemibold)
+                    Text("\(session.setsCount) sets logged").font(CadenceType.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right").foregroundStyle(.secondary)

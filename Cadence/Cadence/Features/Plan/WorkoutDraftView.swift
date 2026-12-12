@@ -64,7 +64,7 @@ struct WorkoutDraftView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Label(PlanningDraftEditorModel.statusText, systemImage: "checkmark.icloud")
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(CadenceType.body).foregroundStyle(.secondary)
                     .accessibilityIdentifier("planningDraft.status")
                 if let error = model.saveError { saveFailure(error, model) }
                 titleField(model)
@@ -109,8 +109,8 @@ struct WorkoutDraftView: View {
     private func saveFailure(_ error: String, _ model: PlanningDraftEditorModel) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Label("Couldn't save your last change", systemImage: "exclamationmark.triangle.fill")
-                .font(.subheadline.weight(.semibold))
-            Text(error).font(.caption)
+                .font(CadenceType.bodySemibold)
+            Text(error).font(CadenceType.caption)
             Button("Retry save") { model.retrySave() }
                 .buttonStyle(.borderedProminent).frame(minHeight: 44)
                 .accessibilityIdentifier("planningDraft.retrySave")
@@ -123,7 +123,7 @@ struct WorkoutDraftView: View {
 
     private func titleField(_ model: PlanningDraftEditorModel) -> some View {
         TextField("Workout title", text: $titleText)
-            .textFieldStyle(.roundedBorder).font(.title3.weight(.semibold))
+            .textFieldStyle(.roundedBorder).font(CadenceType.title)
             .frame(minHeight: 44)
             .submitLabel(.done)
             .onChange(of: titleText) { _, text in
@@ -137,10 +137,10 @@ struct WorkoutDraftView: View {
     private func partnerCard(_ model: PlanningDraftEditorModel) -> some View {
         let partners = people.filter { !$0.isMe }
         return VStack(alignment: .leading, spacing: 4) {
-            Text("Training partners").font(.headline)
+            Text("Training partners").font(CadenceType.bodySemibold)
             if partners.isEmpty {
                 Text("Solo. Add partners from the workout editor's roster.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(CadenceType.caption).foregroundStyle(.secondary)
             }
             ForEach(partners) { person in
                 Toggle(person.name, isOn: Binding(
@@ -174,7 +174,7 @@ struct WorkoutDraftView: View {
                               model: PlanningDraftEditorModel) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(exercise.name.localizedExerciseName).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
+                Text(exercise.name.localizedExerciseName).font(CadenceType.bodySemibold).frame(maxWidth: .infinity, alignment: .leading)
                 iconButton("chevron.up", "Move \(exercise.name) up", "planningDraft.moveUp.\(index)",
                            enabled: model.canMove(id: exercise.id, by: -1)) {
                     model.moveExercise(id: exercise.id, by: -1)

@@ -16,7 +16,7 @@ struct WatchYogaHomeView: View {
                 HStack(spacing: 8) {
                     ProgressView()
                     Text("Loading...")
-                        .font(.caption)
+                        .font(WatchType.caption)
                         .foregroundStyle(.secondary)
                 }
             } else if let catalog {
@@ -26,10 +26,10 @@ struct WatchYogaHomeView: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(plan.title)
-                                .font(.footnote.weight(.semibold))
+                                .font(WatchType.bodySemibold)
                                 .lineLimit(2)
                             Text("\(plan.plannedDurationSeconds / 60) min")
-                                .font(.caption2)
+                                .font(WatchType.caption)
                                 .foregroundStyle(.secondary)
                         }
                     }

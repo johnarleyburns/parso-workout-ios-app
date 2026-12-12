@@ -46,7 +46,7 @@ struct WatchSetKeypadView: View {
                     HStack(spacing: 6) {
                         WatchExerciseProgressRing(presentation: card.exerciseProgress)
                         Text(card.exerciseName.localizedExerciseName)
-                            .font(.footnote.weight(.semibold))
+                            .font(WatchType.bodySemibold)
                             .lineLimit(2)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityLabel(card.exerciseProgress.accessibilityLabel)
@@ -58,11 +58,12 @@ struct WatchSetKeypadView: View {
                             Spacer(minLength: 0)
                             Button { showingLifters = true } label: {
                                 Label(lifter, systemImage: "person.fill")
-                                    .font(.caption2.weight(.semibold))
+                                    .font(WatchType.captionSemibold)
                                     .lineLimit(1)
                                     .padding(.horizontal, 7).padding(.vertical, 1)
                                     .background(Capsule().fill(WatchTone.accentSoft))
                                     .foregroundStyle(WatchTone.accent)
+                                    .frame(minHeight: 44)
                             }
                             .buttonStyle(.plain)
                             .accessibilityIdentifier("watchStrength.lifterChip")
@@ -83,7 +84,7 @@ struct WatchSetKeypadView: View {
             .overlay(alignment: .top) {
                 if let toastLastTime {
                     Text(toastLastTime)
-                        .font(.caption2).fixedSize(horizontal: false, vertical: true)
+                        .font(WatchType.caption).fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(Capsule().fill(.regularMaterial))
                         .transition(.opacity)
@@ -116,7 +117,7 @@ struct WatchSetKeypadView: View {
                                 WatchExerciseDetailContent(exercise: exercise)
                             } else {
                                 Text("No exercise details available")
-                                    .font(.caption2)
+                                    .font(WatchType.caption)
                                     .foregroundStyle(.secondary)
                             }
                         }
@@ -139,8 +140,8 @@ struct WatchSetKeypadView: View {
         return HStack(spacing: 0) {
             Button { adjustFocusedValue(by: -amount) } label: {
                 Image(systemName: "minus")
-                    .font(.title2.weight(.bold))
-                    .frame(minWidth: 52, minHeight: 40)
+                    .font(WatchType.title)
+                    .frame(minWidth: 52, minHeight: 44)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Subtract \(stepText(amount)) \(isWeight ? card.unitText : "reps")")
@@ -152,8 +153,8 @@ struct WatchSetKeypadView: View {
             Spacer(minLength: 0)
             Button { adjustFocusedValue(by: amount) } label: {
                 Image(systemName: "plus")
-                    .font(.title2.weight(.bold))
-                    .frame(minWidth: 52, minHeight: 40)
+                    .font(WatchType.title)
+                    .frame(minWidth: 52, minHeight: 44)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Add \(stepText(amount)) \(isWeight ? card.unitText : "reps")")
@@ -179,7 +180,7 @@ struct WatchSetKeypadView: View {
         if card.isNonWeighted {
             HStack(spacing: 4) {
                 Text(card.weightText == "BW" ? "BW" : "Non-\nWeighted")
-                    .font(.caption2.weight(.semibold))
+                    .font(WatchType.captionSemibold)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .foregroundStyle(.secondary)
@@ -250,7 +251,7 @@ struct WatchSetKeypadView: View {
                     ProgressView()
                 } else {
                     Image(systemName: WatchSetEntryPresentation.logButtonSystemImage)
-                        .font(.title2.weight(.bold))
+                        .font(WatchType.title)
                         .foregroundStyle(WatchTone.accent)
                 }
             }

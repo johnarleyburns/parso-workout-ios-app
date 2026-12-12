@@ -28,13 +28,13 @@ struct CoachDecisionCardView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Image(systemName: stateIcon)
-                    .font(.caption)
+                    .font(CadenceType.caption)
                 Text("COACH · \(stateKind)")
-                    .font(.caption.bold()).tracking(1.2)
+                    .font(CadenceType.captionSemibold).tracking(1.2)
                 Spacer()
                 Button { onPreferences() } label: {
                     Image(systemName: "slider.horizontal.3")
-                        .font(.subheadline.weight(.semibold))
+                        .font(CadenceType.bodySemibold)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("coach.card.preferences")
@@ -49,17 +49,17 @@ struct CoachDecisionCardView: View {
                             .fill(stateColor)
                             .frame(width: 46, height: 46)
                         Image(systemName: isCompleteState ? "checkmark.circle.fill" : "checkmark")
-                            .font(.title2.weight(.bold))
+                            .font(CadenceType.title)
                             .foregroundStyle(.white)
                     }
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(heroTitle)
-                        .font(.title2.bold())
+                        .font(CadenceType.title)
                         .lineLimit(2)
                         .accessibilityIdentifier("coach.card.heroTitle")
                     Text(heroSubtitle)
-                        .font(.subheadline)
+                        .font(CadenceType.body)
                         .foregroundStyle(.secondary)
                         .lineLimit(3)
                         .accessibilityIdentifier("coach.card.heroSubtitle")
@@ -71,8 +71,8 @@ struct CoachDecisionCardView: View {
                     HStack(spacing: 7) {
                         ForEach(recoveryChips, id: \.0) { label, _ in
                             VStack(spacing: 2) {
-                                Text(label).font(.caption).bold()
-                                Text("recovering").font(.caption2).foregroundStyle(.secondary)
+                                Text(label).font(CadenceType.caption).bold()
+                                Text("recovering").font(CadenceType.caption).foregroundStyle(.secondary)
                             }
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 9)
@@ -87,7 +87,7 @@ struct CoachDecisionCardView: View {
                             Image(systemName: "exclamationmark.triangle.fill")
                             Text("Coach notes (\(decision.warnings.count))")
                         }
-                        .font(.caption.weight(.medium))
+                        .font(CadenceType.captionMedium)
                         .foregroundStyle(.orange)
                     }
                     .buttonStyle(.plain)
@@ -95,7 +95,7 @@ struct CoachDecisionCardView: View {
                         ForEach(decision.warnings) { w in
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(w.message)
-                                    .font(.caption2)
+                                    .font(CadenceType.caption)
                                     .foregroundStyle(.secondary)
                                     .fixedSize(horizontal: false, vertical: true)
                                 CoachSourcesLink(citationIds: w.citationIds,
@@ -111,8 +111,8 @@ struct CoachDecisionCardView: View {
                     HStack(spacing: 6) {
                         Image(systemName: "clock")
                         VStack(alignment: .leading, spacing: 1) {
-                            Text("Next hard strength").font(.caption).bold()
-                            Text(nextEligible).font(.caption).foregroundStyle(.secondary)
+                            Text("Next hard strength").font(CadenceType.caption).bold()
+                            Text(nextEligible).font(CadenceType.caption).foregroundStyle(.secondary)
                         }
                     }
                     .padding(.vertical, 4)
@@ -124,12 +124,12 @@ struct CoachDecisionCardView: View {
                         HStack(spacing: 6) {
                             Image(systemName: "square.grid.2x2")
                             Text("\(structure.title): \(structure.value)")
-                                .font(.caption.weight(.medium))
+                                .font(CadenceType.captionMedium)
                         }
                         .foregroundStyle(.secondary)
                         if let detail = structure.detail {
                             Text(detail)
-                                .font(.caption2)
+                                .font(CadenceType.caption)
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -149,7 +149,7 @@ struct CoachDecisionCardView: View {
                         Image(systemName: "checkmark.circle.fill")
                         Text("Plan followed")
                     }
-                    .font(.headline)
+                    .font(CadenceType.bodySemibold)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 11)
                     .foregroundStyle(.white)
@@ -174,7 +174,7 @@ struct CoachDecisionCardView: View {
                                 Image(systemName: addOnsExpanded ? "chevron.up" : "plus.circle")
                                 Text("Choose extra workout")
                             }
-                            .font(.subheadline.weight(.medium))
+                            .font(CadenceType.bodyMedium)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
                         }
@@ -198,7 +198,7 @@ struct CoachDecisionCardView: View {
                 VStack(spacing: 8) {
                     Button { onStart(decision.primary) } label: {
                         Label(ctaLabel, systemImage: ctaSymbol)
-                            .font(.headline)
+                            .font(CadenceType.bodySemibold)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 13)
                     }
@@ -210,10 +210,10 @@ struct CoachDecisionCardView: View {
                         Button { onPickAlternative() } label: {
                             HStack(spacing: 4) {
                                 Image(systemName: "arrow.triangle.2.circlepath")
-                                    .font(.caption2.weight(.bold))
+                                    .font(CadenceType.captionSemibold)
                                 Text("Not feeling it? Pick another")
                             }
-                            .font(.caption.weight(.medium))
+                            .font(CadenceType.captionMedium)
                             .foregroundStyle(stateColor)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
@@ -227,10 +227,10 @@ struct CoachDecisionCardView: View {
                         Button { onStrengthAnyway() } label: {
                             HStack(spacing: 4) {
                                 Image(systemName: "dumbbell")
-                                    .font(.caption2.weight(.bold))
+                                    .font(CadenceType.captionSemibold)
                                 Text("Want to lift? Build a strength session")
                             }
-                            .font(.caption.weight(.medium))
+                            .font(CadenceType.captionMedium)
                             .foregroundStyle(.green)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
@@ -247,15 +247,15 @@ struct CoachDecisionCardView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(alignment: .top, spacing: 9) {
                         Image(systemName: topInsight.kind.symbol)
-                            .font(.subheadline)
+                            .font(CadenceType.body)
                             .foregroundStyle(topInsight.severity.tint)
                             .frame(width: 22, height: 22)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(topInsight.title)
-                                .font(.subheadline.weight(.semibold))
+                                .font(CadenceType.bodySemibold)
                                 .lineLimit(2)
                             Text(topInsight.message)
-                                .font(.caption)
+                                .font(CadenceType.caption)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(2)
                         }
@@ -265,9 +265,9 @@ struct CoachDecisionCardView: View {
                         HStack(spacing: 4) {
                             Text("More insights")
                             Image(systemName: "chevron.right")
-                                .font(.caption2.weight(.bold))
+                                .font(CadenceType.captionSemibold)
                         }
-                        .font(.caption.weight(.medium))
+                        .font(CadenceType.captionMedium)
                         .foregroundStyle(stateColor)
                     }
                     .buttonStyle(.plain)
@@ -278,7 +278,7 @@ struct CoachDecisionCardView: View {
                             Label("Fix in Settings", systemImage: "gearshape")
                         }
                         .buttonStyle(.bordered)
-                        .font(.caption)
+                        .font(CadenceType.caption)
                     }
 
                     if let action = topInsight.action, let onAction = onInsightAction {
@@ -291,7 +291,7 @@ struct CoachDecisionCardView: View {
                             }
                         }
                         .buttonStyle(.bordered)
-                        .font(.caption)
+                        .font(CadenceType.caption)
                     }
                 }
             }

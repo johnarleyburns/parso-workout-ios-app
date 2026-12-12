@@ -34,7 +34,7 @@ struct WorkoutPlanPartnerSection: View {
                     }
                     addPartnerRow
                     Text("Partners are optional — leave everyone unchecked to train solo.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(CadenceType.caption).foregroundStyle(.secondary)
                 }
             }
         }
@@ -47,10 +47,10 @@ struct WorkoutPlanPartnerSection: View {
     /// roster is editable from the read-first plan itself.
     private var heading: some View {
         HStack(spacing: CGFloat(LayoutMetrics.cardRowSpacing)) {
-            Text("Training partners").font(.headline)
+            Text("Training partners").font(CadenceType.bodySemibold)
             Spacer(minLength: 0)
             if selectedPartnerPeople.isEmpty {
-                Text("Solo").font(.subheadline).foregroundStyle(.secondary)
+                Text("Solo").font(CadenceType.body).foregroundStyle(.secondary)
                     .accessibilityIdentifier("editor.partnerChip.solo")
             } else {
                 ForEach(selectedPartnerPeople) { person in
@@ -76,7 +76,7 @@ struct WorkoutPlanPartnerSection: View {
 
     private func partnerChip(_ person: Person) -> some View {
         HStack(spacing: 4) {
-            Text(person.name).font(.subheadline)
+            Text(person.name).font(CadenceType.body)
             Button {
                 Haptics.selection()
                 toggle(person)

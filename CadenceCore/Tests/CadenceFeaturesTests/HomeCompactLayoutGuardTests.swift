@@ -45,7 +45,7 @@ struct HomeCompactLayoutGuardTests {
         #expect(!content.contains("sectionCardPadding"))
         #expect(content.contains("frame(maxWidth: .infinity, alignment: .center)"))
         #expect(content.contains("frame(maxWidth: .infinity, alignment: .leading)"))
-        #expect(content.contains("WeeklyActivityTint.color"))
+        #expect(content.contains("CadenceTheme.weeklyTextTint"))
         #expect(content.contains("row.tintRole"))
         #expect(content.contains("row.amountText"))
         #expect(content.contains("row.unitText"))

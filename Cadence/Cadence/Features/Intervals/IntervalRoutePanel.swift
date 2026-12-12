@@ -29,7 +29,7 @@ struct IntervalRoutePanel: View {
                 Spacer()
                 Label(CardioMath.formatPace(secPerKm: paceSecPerKm), systemImage: "speedometer")
             }
-            .font(.caption.weight(.semibold))
+            .font(CadenceType.captionSemibold)
             .accessibilityIdentifier("interval.gpsMetrics")
         }
         .padding(8)

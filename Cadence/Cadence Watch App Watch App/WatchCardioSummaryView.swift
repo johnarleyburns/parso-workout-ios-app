@@ -16,7 +16,7 @@ struct WatchCardioSummaryView: View {
         WatchSummaryScrollView {
           VStack(spacing: 8) {
             Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 28)).foregroundStyle(.green)
+                .font(WatchType.title).foregroundStyle(.green)
 
             WatchCardioCompletionSummaryContent(
                 summary: summary,
@@ -35,10 +35,10 @@ struct WatchCardioSummaryView: View {
                 .buttonStyle(.borderedProminent).tint(.green)
                 .accessibilityIdentifier("watchSummary.done")
             if watchManager.phoneSyncState.isInProgress {
-                Text("Syncing to iPhone…").font(.caption).foregroundStyle(.secondary)
+                Text("Syncing to iPhone…").font(WatchType.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else if !watchManager.pendingCardioCompletions.isEmpty {
-                Text("Will sync when iPhone is available").font(.caption).foregroundStyle(.secondary)
+                Text("Will sync when iPhone is available").font(WatchType.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)

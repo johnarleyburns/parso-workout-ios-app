@@ -38,7 +38,7 @@ struct RecoveryOptionsView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("Light resistance")
                                 Text("\(resistancePlan.exercises.map { $0.name.localizedExerciseName }.joined(separator: ", ")) · 1 × 8 · no added weight · at least 5 reps left in reserve")
-                                    .font(.subheadline).foregroundStyle(.secondary)
+                                    .font(CadenceType.body).foregroundStyle(.secondary)
                             }
                         }
                     }
@@ -48,7 +48,7 @@ struct RecoveryOptionsView: View {
                         Button { onCardio(session) } label: {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(session.title)
-                                Text(session.subtitle).font(.subheadline).foregroundStyle(.secondary)
+                                Text(session.subtitle).font(CadenceType.body).foregroundStyle(.secondary)
                             }
                         }
                     }

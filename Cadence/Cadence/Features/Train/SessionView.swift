@@ -61,6 +61,7 @@ struct SessionView: View {
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     @Namespace var sessionRotorNamespace
     @State var usePreviousPresented = false
+    @State var routinePickerPresented = false
     @State var swapTarget: ExerciseSwap.SwapTarget?
     /// Exercise opened from a planned row's overflow menu.
     @State var detailExercise: Exercise?
@@ -206,9 +207,9 @@ struct PreviousWorkoutPicker: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(s.title.isEmpty ? String(localized: "Workout") : s.title)
                             Text(s.date.formatted(date: .abbreviated, time: .omitted))
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(CadenceType.caption).foregroundStyle(.secondary)
                             Text("\(s.distinctExerciseCount) exercises · \(s.setsCount) sets")
-                                .font(.caption2).foregroundStyle(.tertiary)
+                                .font(CadenceType.caption).foregroundStyle(.tertiary)
                         }
                     }
                     .accessibilityIdentifier("usePrevious.row")

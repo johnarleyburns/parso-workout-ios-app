@@ -15,11 +15,11 @@ extension WorkoutPlanEditor {
     var workoutRepStructureControls: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
-                Text("Workout rep structure").font(.headline)
+                Text("Workout rep structure").font(CadenceType.bodySemibold)
                 Spacer()
                 Button { showRepStructureInfo = true } label: {
                     Image(systemName: "info.circle")
-                        .font(.headline)
+                        .font(CadenceType.bodySemibold)
                         .foregroundStyle(.secondary)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())

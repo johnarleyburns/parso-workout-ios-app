@@ -103,20 +103,18 @@ struct WatchIntervalView: View {
             }
             VStack(spacing: 2) {
                 Text(titleLine)
-                    .font(.footnote.weight(.semibold))
+                    .font(WatchType.bodySemibold)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Spacer(minLength: 2)
                 Text(runner.phaseLabel)
-                    .font(.headline)
+                    .font(WatchType.bodyBold)
                     .foregroundStyle(toneInk(tone))
-                Text(formatTime(runner.phaseRemaining))
-                    .font(.system(size: 52, weight: .bold, design: .rounded))
-                    .monospacedDigit()
+                WatchMetricText(text: formatTime(runner.phaseRemaining))
                     .accessibilityIdentifier("intervalCountdown")
                 if spec?.usesGPS == true {
                     Label(Format.distance(watchManager.distanceMeters), systemImage: "location.fill")
-                        .font(.caption2.weight(.semibold))
+                        .font(WatchType.captionSemibold)
                         .accessibilityIdentifier("watchInterval.distance")
                 }
                 heartLine
@@ -140,7 +138,7 @@ struct WatchIntervalView: View {
             Text(watchManager.currentBPM.map { "\(Int($0))" } ?? "--").monospacedDigit()
             if let zone = heartZone { Text(verbatim: "· Z\(zone)") }
         }
-        .font(.footnote.weight(.semibold))
+        .font(WatchType.bodySemibold)
         .accessibilityElement(children: .combine)
     }
 
@@ -164,7 +162,7 @@ struct WatchIntervalView: View {
         ScrollView {
             VStack(spacing: 6) {
                 Text(formatTime(runner.overallRemaining))
-                    .font(.headline.monospacedDigit())
+                    .font(WatchType.bodyBold.monospacedDigit())
                     .foregroundStyle(WatchTone.accent)
                     .accessibilityLabel(Text("\(formatTime(runner.overallRemaining)) left in the workout"))
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
@@ -193,8 +191,8 @@ struct WatchIntervalView: View {
             action()
         } label: {
             VStack(spacing: 4) {
-                Image(systemName: systemImage).font(.title3)
-                Text(title).font(.caption2.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+                Image(systemName: systemImage).font(WatchType.title)
+                Text(title).font(WatchType.captionSemibold).fixedSize(horizontal: false, vertical: true)
             }
             .foregroundStyle(destructive ? Color.red : tint)
             .frame(maxWidth: .infinity, minHeight: 62)
@@ -211,10 +209,10 @@ struct WatchIntervalView: View {
         WatchSummaryScrollView {
           VStack(spacing: 8) {
             Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 28))
+                .font(WatchType.title)
                 .foregroundStyle(.green)
             Text("Complete")
-                .font(.headline)
+                .font(WatchType.bodyBold)
 
             if let s = watchManager.savedSummary {
                 WatchCardioCompletionSummaryContent(

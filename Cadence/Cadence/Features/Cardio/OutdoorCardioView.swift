@@ -111,10 +111,10 @@ struct OutdoorCardioView: View {
                    let p = CardioMath.goalProgress(distanceMeters: recorder?.distanceMeters ?? 0, goalMeters: goalMeters) {
                     VStack(spacing: 4) {
                         HStack {
-                            Text("Goal \(Format.distance(goalMeters))").font(.caption).foregroundStyle(.secondary)
+                            Text("Goal \(Format.distance(goalMeters))").font(CadenceType.caption).foregroundStyle(.secondary)
                             Spacer()
                             Text(p.fraction >= 1 ? "Goal met ✓" : "\(Format.distance(p.remainingMeters)) to go")
-                                .font(.caption.weight(.semibold))
+                                .font(CadenceType.captionSemibold)
                                 .foregroundStyle(p.fraction >= 1 ? .green : .secondary)
                         }
                         ProgressView(value: p.fraction).tint(.green)
@@ -170,9 +170,9 @@ struct OutdoorCardioView: View {
 
     private func bigMetric(_ value: String, _ title: String, id: String) -> some View {
         VStack(spacing: 4) {
-            Text(value).font(.title2.weight(.semibold)).monospacedDigit()
+            Text(value).font(CadenceType.title).monospacedDigit()
                 .accessibilityIdentifier(id)
-            Text(title).font(.caption).foregroundStyle(.secondary)
+            Text(title).font(CadenceType.caption).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)

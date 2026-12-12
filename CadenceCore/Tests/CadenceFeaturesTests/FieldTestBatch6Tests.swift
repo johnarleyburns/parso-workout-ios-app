@@ -93,11 +93,16 @@ struct FieldTestBatch6Tests {
         #expect(home.contains("RepSchemePreset.all"))
     }
 
-    @Test func exerciseRowEndsWithExpandAndKeepsOverflowToItsLeft() throws {
+    @Test func exerciseRowEndsWithExpandAndKeepsInfoAndChangeToItsLeft() throws {
         let headerSource = try source("Cadence/Cadence/Features/Train/ExerciseCardView+Header.swift")
-        let ellipsis = try #require(headerSource.range(of: "Image(systemName: \"ellipsis\")"))
+        let info = try #require(headerSource.range(of: "exercise.info."))
+        let change = try #require(headerSource.range(of: "exercise.changeExercise."))
         let expand = try #require(headerSource.range(of: "isExpanded ? \"chevron.up\" : \"chevron.down\""))
-        #expect(ellipsis.lowerBound < expand.lowerBound)
+        #expect(info.lowerBound < expand.lowerBound)
+        #expect(change.lowerBound < expand.lowerBound)
+        #expect(!headerSource.contains("ellipsis"),
+                "the overflow menu is gone; info and change are direct buttons")
+        #expect(!headerSource.contains("confirmationDialog"))
         #expect(!headerSource.contains("Image(systemName: isExpanded ? \"chevron.down\" : \"chevron.right\")"))
         let card = try source("Cadence/Cadence/Features/Train/ExerciseCardView.swift")
         let header = try #require(card.range(of: "private var setColumnHeader"))
@@ -133,7 +138,7 @@ struct FieldTestBatch6Tests {
     @Test func watchRestAndSetEntryAreCompact() throws {
         let rest = try watch("WatchRestView.swift")
         #expect(rest.contains("Text(\"Lift!\")"))
-        #expect(rest.contains(".font(.system(.headline, design: .rounded).weight(.bold))"))
+        #expect(rest.contains(".font(WatchType.bodyBold)"))
         #expect(!rest.contains(".font(.system(.title, design: .rounded)"))
         let components = try watch("WatchKitComponents.swift")
         #expect(components.contains(".padding(.top, 1)"))
@@ -154,12 +159,12 @@ struct FieldTestBatch6Tests {
 
     @Test func watchListsUseSmallerTypeAndTighterRows() throws {
         let home = try watch("WatchStrengthHomeView.swift")
-        #expect(home.contains(".font(.footnote.weight(.medium))"))
-        #expect(home.contains(".frame(minHeight: 32"))
+        #expect(home.contains(".font(WatchType.body)"))
+        #expect(home.contains(".frame(minHeight: 44"))
         #expect(home.contains(".padding(.vertical, 1)"))
         let choices = try watch("WatchHomeStartControls.swift")
-        #expect(choices.contains(".font(.footnote.weight(.semibold))"))
-        #expect(choices.contains(".frame(minHeight: 38"))
+        #expect(choices.contains(".font(WatchType.bodySemibold)"))
+        #expect(choices.contains(".frame(minHeight: 44"))
     }
 
     @Test func longExerciseNamesGetTwoLinesOnPhone() throws {

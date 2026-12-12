@@ -127,7 +127,7 @@ struct EquipmentRestrictionsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.label())
                     Text(equipmentCountText(item))
-                        .font(.caption)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -221,7 +221,7 @@ private struct EquipmentRestrictionInfoSheet: View {
             List {
                 Section {
                     Text("Exercises in the catalog using \(item.label())")
-                        .font(.subheadline)
+                        .font(CadenceType.body)
                         .foregroundStyle(.secondary)
                 }
                 if exercises.isEmpty {
@@ -263,7 +263,7 @@ struct EquipmentRestrictionsToast: View {
 
     var body: some View {
         Label(text, systemImage: "checklist")
-            .font(.subheadline)
+            .font(CadenceType.body)
             .multilineTextAlignment(.leading)
             .padding(.horizontal, 16)
             .padding(.vertical, 12)

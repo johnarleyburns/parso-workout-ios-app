@@ -10,26 +10,15 @@ struct RoutineInfoSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     Text(info.summary)
-                        .font(.body)
+                        .font(CadenceType.body)
                         .fixedSize(horizontal: false, vertical: true)
 
                     ForEach(info.citations) { citation in
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("The Science").font(.headline)
-                            Text(citation.title)
-                                .font(.subheadline.weight(.medium))
-                            Text(citation.shortText)
-                                .font(.caption).foregroundStyle(.secondary)
-                            if let url = URL(string: citation.url) {
-                                Link(destination: url) {
-                                    HStack(spacing: 4) {
-                                        Text("Read the paper")
-                                        Image(systemName: "arrow.up.right")
-                                            .font(.caption2)
-                                    }
-                                    .font(.subheadline)
-                                }
-                            }
+                            Text("The Science").font(CadenceType.bodySemibold)
+                            CitationLink(citation: citation,
+                                         context: CitationRegistry.usageReasons[citation.id],
+                                         identifier: "routineInfo.citation.\(citation.id)")
                         }
                         .padding()
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -38,7 +27,7 @@ struct RoutineInfoSheet: View {
                 }
                 .padding()
             }
-            .navigationTitle(info.groupName)
+            .navigationTitle(LocalizedStringKey(info.groupName))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

@@ -67,15 +67,15 @@ struct HomeWeekDashboardSection: View {
                         let coverageTint = WeeklyActivityColor.strength(
                             Double(coverage.atTarget) * Double(max(1, setsPerMuscleGoal)))
                         HStack {
-                            Text("Muscle coverage").font(.headline)
+                            Text("Muscle coverage").font(CadenceType.bodySemibold)
                                 .foregroundStyle(CadenceTheme.weeklyTint(coverageTint))
                             Spacer()
                             Text("\(coverage.atTarget) / \(coverage.target) at target")
-                                .font(.headline)
+                                .font(CadenceType.bodySemibold)
                                 .foregroundStyle(CadenceTheme.weeklyTint(coverageTint))
                         }
                         Button("Set target…", action: onSetTarget)
-                            .font(.caption.weight(.semibold))
+                            .font(CadenceType.captionSemibold)
                             .accessibilityIdentifier("home.week.setGoals")
                         muscleMapSummary
                     }
@@ -127,7 +127,7 @@ struct HomeWeekDashboardSection: View {
                 legendItem("Productive", color: .green)
                 legendItem("Above", color: .red)
             }
-            .font(.caption2)
+            .font(CadenceType.caption)
             .foregroundStyle(.secondary)
             .accessibilityElement(children: .combine)
             .accessibilityLabel("Muscle volume legend: below, building, productive, and above maximum")
@@ -136,28 +136,15 @@ struct HomeWeekDashboardSection: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(weeklyVolumePerformers) { performer in
-                            Button {
+                            CadenceFilterPill(
+                                title: performer.name,
+                                isSelected: selectedVolumePerformerKey == performer.id,
+                                systemImage: selectedVolumePerformerKey == performer.id
+                                    ? "largecircle.fill.circle" : "circle") {
                                 withAnimation(.easeInOut(duration: 0.15)) {
                                     selectedVolumePerformerKey = performer.id
                                 }
-                            } label: {
-                                HStack(spacing: 6) {
-                                    Image(systemName: selectedVolumePerformerKey == performer.id
-                                          ? "largecircle.fill.circle" : "circle")
-                                    Text(performer.name)
-                                }
-                                .font(.caption.weight(.semibold))
-                                .padding(.horizontal, 10)
-                                .frame(minHeight: 44)
-                                .background(selectedVolumePerformerKey == performer.id
-                                            ? Color.accentColor.opacity(0.14)
-                                            : Color.secondary.opacity(0.08),
-                                            in: Capsule())
-                                .contentShape(Capsule())
                             }
-                            .buttonStyle(.plain)
-                            .foregroundStyle(selectedVolumePerformerKey == performer.id
-                                             ? Color.accentColor : .secondary)
                             .accessibilityIdentifier("home.week.muscleGroupVolume.performer.\(performer.id)")
                         }
                     }
@@ -168,14 +155,14 @@ struct HomeWeekDashboardSection: View {
                 citationIds: CitationRegistry.strengthVolumePool.citationIds,
                 identifier: "home.week.muscleGroupVolume.science")
             HStack {
-                Text("Total Volume").font(.subheadline.weight(.semibold))
+                Text("Total Volume").font(CadenceType.bodySemibold)
                 Spacer()
                 Text(WorkoutMath.tonnageLabel(
                     volumeKg: selectedVolumePerformerKey.flatMap {
                         weeklyVolumeKgByPerformer[$0]
                     } ?? totalVolumeKg,
                     unit: unit))
-                    .font(.subheadline.weight(.semibold))
+                    .font(CadenceType.bodySemibold)
                     .foregroundStyle(.secondary)
             }
             .accessibilityElement(children: .combine)
@@ -232,11 +219,11 @@ struct HomeWeekDashboardSection: View {
             } label: {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Text(title).font(.headline).foregroundStyle(.primary)
+                        Text(title).font(CadenceType.bodySemibold).foregroundStyle(.primary)
                         Spacer()
-                        Text(value).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                        Text(value).font(CadenceType.bodySemibold).foregroundStyle(.secondary)
                         Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                            .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                            .font(CadenceType.captionSemibold).foregroundStyle(.secondary)
                     }
                     ProgressView(value: progress).tint(tint)
                 }

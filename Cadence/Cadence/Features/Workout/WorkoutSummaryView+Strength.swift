@@ -32,11 +32,11 @@ extension WorkoutSummaryView {
                         })
                 }
                 Text("Tap an exercise to see every set. Use Edit to change them.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(CadenceType.caption).foregroundStyle(.secondary)
             }
             .padding(.top, 8)
         } label: {
-            Text("Exercises").font(.headline)
+            Text("Exercises").font(CadenceType.bodySemibold)
         }
         .tint(CadenceTheme.link)
         .accessibilityIdentifier("summary.exercises")

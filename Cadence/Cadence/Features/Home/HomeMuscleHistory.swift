@@ -127,24 +127,24 @@ struct HomeMuscleDetailSheet: View {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(history.displayName).font(.title3.weight(.bold))
+                            Text(history.displayName).font(CadenceType.title)
                             Text("\(WeeklySetProgress.formattedSets(history.creditedSets)) credited sets this week")
-                                .font(.subheadline)
+                                .font(CadenceType.body)
                                 .foregroundStyle(.secondary)
                         }
                         Spacer()
                         Text(WeeklySetProgress.zone(for: history.creditedSets).displayText)
-                            .font(.caption.weight(.semibold))
+                            .font(CadenceType.captionSemibold)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.trailing)
                     }
                     Text("Direct sets count once toward weekly volume, indirect sets count half, and stabilisers count zero.")
-                        .font(.caption)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack {
                         Text("This week's exercises")
-                            .font(.headline)
+                            .font(CadenceType.bodySemibold)
                         Spacer()
                         Button {
                             do {
@@ -160,7 +160,7 @@ struct HomeMuscleDetailSheet: View {
                             }
                         } label: {
                             Label("Suggest exercise", systemImage: "wand.and.stars")
-                                .font(.caption.weight(.semibold))
+                                .font(CadenceType.captionSemibold)
                         }
                         .buttonStyle(.bordered)
                         .tint(CadenceTheme.link)
@@ -174,19 +174,19 @@ struct HomeMuscleDetailSheet: View {
                         ForEach(history.exercises) { exercise in
                             VStack(alignment: .leading, spacing: 7) {
                                 HStack {
-                                    Text(exercise.name.localizedExerciseName).font(.subheadline.weight(.semibold))
+                                    Text(exercise.name.localizedExerciseName).font(CadenceType.bodySemibold)
                                     Spacer()
                                     Text(exercise.isDirect ? "Direct" : "Indirect")
-                                        .font(.caption.weight(.semibold))
+                                        .font(CadenceType.captionSemibold)
                                         .foregroundStyle(exercise.isDirect ? .green : .secondary)
                                 }
                                 Text("\(exercise.sets.count) sets · \(repsLabel(exercise.sets)) · \(loadLabel(exercise.sets))")
-                                    .font(.caption)
+                                    .font(CadenceType.caption)
                                     .foregroundStyle(.secondary)
                                 Text(exercise.sets.map { set in
                                     "\(set.reps) reps @ \(loadLabel(set))"
                                 }.joined(separator: "  ·  "))
-                                .font(.caption2.monospacedDigit())
+                                .font(CadenceType.caption.monospacedDigit())
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                             }

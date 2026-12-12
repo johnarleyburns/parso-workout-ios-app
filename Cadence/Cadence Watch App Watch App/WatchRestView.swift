@@ -40,7 +40,7 @@ struct WatchRestView: View {
             WatchPageHeader(title: "Workout") {
                 if model.performerOptions.count > 1 {
                     Text("Next · \(model.currentPerformerName)")
-                        .font(.caption2.weight(.semibold))
+                        .font(WatchType.captionSemibold)
                         .foregroundStyle(WatchTone.accent)
                         .lineLimit(1)
                         .accessibilityIdentifier("watchRest.nextLifter")
@@ -49,7 +49,7 @@ struct WatchRestView: View {
             ring
             nextSetCard
             if model.plannedRestApplied && !isOver {
-                Text("Planned rest").font(.caption2).foregroundStyle(WatchTone.accent)
+                Text("Planned rest").font(WatchType.caption).foregroundStyle(WatchTone.accent)
                     .accessibilityIdentifier("watchRest.planned")
             }
             if !isLuminanceReduced { controls }
@@ -101,7 +101,7 @@ struct WatchRestView: View {
                 if isNonWeighted {
                     HStack(spacing: 4) {
                         Text("BW")
-                            .font(.caption.weight(.bold))
+                            .font(WatchType.captionBold)
                             .frame(maxWidth: .infinity, minHeight: 44)
                         repsField
                     }
@@ -172,19 +172,19 @@ struct WatchRestView: View {
             VStack(spacing: 2) {
                 if isOver {
                     Text("Lift!")
-                        .font(.system(.headline, design: .rounded).weight(.bold))
+                        .font(WatchType.bodyBold)
                         .lineLimit(1)
                         .foregroundStyle(WatchTone.accent)
                 } else if let ends = model.restTimer.endsAt {
                     Text(timerInterval: Date()...max(Date(), ends), countsDown: true)
-                        .font(.system(.title3, design: .rounded).weight(.bold))
+                        .font(WatchType.title)
                         .monospacedDigit()
                 } else {
-                    Text(format(remaining)).font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit()
+                    Text(format(remaining)).font(WatchType.title).monospacedDigit()
                 }
                 if !isLuminanceReduced {
                     Label(watchManager.currentBPM.map { "\(Int($0))" } ?? "--", systemImage: "heart.fill")
-                        .font(.caption2.weight(.semibold))
+                        .font(WatchType.captionSemibold)
                         .foregroundStyle(WatchTone.heart)
                         .accessibilityLabel(Text("Heart rate \(watchManager.currentBPM.map { "\(Int($0))" } ?? "unknown")"))
                 }

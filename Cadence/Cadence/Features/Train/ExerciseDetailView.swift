@@ -121,12 +121,12 @@ struct ExerciseDetailView: View {
     private var customEditBanner: some View {
         HStack {
             Image(systemName: "pencil.circle.fill")
-                .foregroundStyle(.tint)
+                .foregroundStyle(CadenceTheme.accentText)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Custom Exercise")
-                    .font(.subheadline.weight(.semibold))
+                    .font(CadenceType.bodySemibold)
                 Text("Tag muscles, equipment, and region so it counts in your stats.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(CadenceType.caption).foregroundStyle(.secondary)
             }
             Spacer()
             Button("Edit") { showEditSheet = true }
@@ -139,13 +139,13 @@ struct ExerciseDetailView: View {
     private var suggestionPreference: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Suggestion Preferences")
-                .font(.headline)
+                .font(CadenceType.bodySemibold)
             if let record = activeExclusion {
                 Label("Excluded from automatic suggestions", systemImage: "hand.raised.fill")
-                    .font(.subheadline)
+                    .font(CadenceType.body)
                     .foregroundStyle(.orange)
                 Text("Reason: \(record.reason.displayName)")
-                    .font(.caption)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
                 Button("Allow This Exercise in Suggestions") {
                     try? ExerciseSuggestionExclusionStore.allow(record, in: context)
@@ -154,7 +154,7 @@ struct ExerciseDetailView: View {
                 .buttonStyle(.bordered)
             } else {
                 Text("This affects automatic suggestions only. The exercise remains available for manual plans and logging.")
-                    .font(.caption)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
                 Button("Don't Suggest This Exercise") {
                     showExclusionSheet = true
@@ -203,9 +203,9 @@ struct ExerciseDetailView: View {
             .overlay {
                 VStack(spacing: 4) {
                     Image(systemName: "photo.slash")
-                        .font(.title3).foregroundStyle(.secondary)
+                        .font(CadenceType.title).foregroundStyle(.secondary)
                     Text("Image not available")
-                        .font(.caption2).foregroundStyle(.tertiary)
+                        .font(CadenceType.caption).foregroundStyle(.tertiary)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -222,7 +222,7 @@ struct ExerciseDetailView: View {
 
     private var muscles: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Muscle roles").font(.headline)
+            Text("Muscle roles").font(CadenceType.bodySemibold)
             roleRow(String(localized: "Trains directly"), exercise.directMuscles)
             roleRow(String(localized: "Trains indirectly"), exercise.indirectMuscles)
             if !exercise.stabilizerMuscles.isEmpty { roleRow(String(localized: "Stabilises"), exercise.stabilizerMuscles) }
@@ -236,11 +236,11 @@ struct ExerciseDetailView: View {
     /// set counts belong to a workout, not to an exercise definition.
     private var volumeSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Volume").font(.headline)
+            Text("Volume").font(CadenceType.bodySemibold)
             ForEach(volumeMuscles, id: \.group) { muscle in
                 HStack(spacing: 10) {
                     Text(muscle.group.displayName)
-                        .font(.subheadline)
+                        .font(CadenceType.body)
                         .frame(width: 116, alignment: .leading)
                     ProgressView(value: muscle.primary ? 1 : 0.5)
                         .tint(muscle.primary ? .green : .yellow)
@@ -269,7 +269,7 @@ struct ExerciseDetailView: View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "info.circle.fill").foregroundStyle(.orange)
             Text("This movement is classified as non-volume-eligible, so its sets do not add to weekly muscle-volume totals. It can still be useful for power, conditioning, or skill work.")
-                .font(.caption)
+                .font(CadenceType.caption)
                 .foregroundStyle(.secondary)
         }
         .padding(10)
@@ -281,20 +281,20 @@ struct ExerciseDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             if exercise.annotationConfidenceValue == nil {
                 Text("Muscle roles for this movement are Cladiron’s own mapping — no published movement analysis is attached.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(CadenceType.caption).foregroundStyle(.secondary)
             } else {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text("Direct sets count once toward weekly volume, indirect sets count half, and stabilisers count zero.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(CadenceType.caption).foregroundStyle(.secondary)
                     CitationLink(citation: CitationRegistry.pellandDoseResponse2026, compact: true)
                 }
                 if exercise.annotationConfidenceValue == .medium {
-                    Text("Attribution confidence: medium.").font(.caption).foregroundStyle(.secondary)
+                    Text("Attribution confidence: medium.").font(CadenceType.caption).foregroundStyle(.secondary)
                 }
                 ForEach(ExerciseEvidence.evidence(forPatternIDs: exercise.movementPatternIDs)) { item in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(item.displayName).font(.subheadline.weight(.semibold))
-                        Text(item.summary).font(.caption).foregroundStyle(.secondary)
+                        Text(item.displayName).font(CadenceType.bodySemibold)
+                        Text(item.summary).font(CadenceType.caption).foregroundStyle(.secondary)
                         CoachSourcesLink(citationIds: item.citationIDs, identifier: "exercise.evidence.\(item.id)")
                     }
                 }
@@ -305,14 +305,14 @@ struct ExerciseDetailView: View {
 
     private func roleRow(_ label: String, _ groups: [MuscleGroup]) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(label).font(.subheadline.weight(.semibold)).frame(width: 130, alignment: .leading)
+            Text(label).font(CadenceType.bodySemibold).frame(width: 130, alignment: .leading)
             Text(groups.map(\.displayName).joined(separator: ", ")).foregroundStyle(.secondary)
         }
     }
 
     private var instructions: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Instructions").font(.headline)
+            Text("Instructions").font(CadenceType.bodySemibold)
             ForEach(Array(exercise.localizedInstructions.enumerated()), id: \.offset) { i, step in
                 HStack(alignment: .top, spacing: 8) {
                     Text("\(i + 1).").foregroundStyle(.secondary).monospacedDigit()
@@ -326,12 +326,12 @@ struct ExerciseDetailView: View {
     private var attribution: some View {
         HStack(spacing: 4) {
             Text("Exercise data:")
-                .font(.caption2).foregroundStyle(.tertiary)
+                .font(CadenceType.caption).foregroundStyle(.tertiary)
             Link("free-exercise-db (source data and imagery)", destination: ExerciseLibrary.exerciseRepoURL)
-                .font(.caption2)
-            Text("/").font(.caption2).foregroundStyle(.tertiary)
+                .font(CadenceType.caption)
+            Text("/").font(CadenceType.caption).foregroundStyle(.tertiary)
             Link("free-exercise-db++ (annotations)", destination: ExerciseLibrary.exerciseAnnotationRepoURL)
-                .font(.caption2).foregroundStyle(.tertiary)
+                .font(CadenceType.caption).foregroundStyle(.tertiary)
         }
     }
 
@@ -339,9 +339,9 @@ struct ExerciseDetailView: View {
 
     private func tag(_ text: String) -> some View {
         Text(text)
-            .font(.caption.weight(.medium))
+            .font(CadenceType.captionMedium)
             .padding(.horizontal, 10).padding(.vertical, 4)
             .background(.tint.opacity(0.15), in: Capsule())
-            .foregroundStyle(.tint)
+            .foregroundStyle(CadenceTheme.accentText)
     }
 }

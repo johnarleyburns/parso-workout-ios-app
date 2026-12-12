@@ -55,8 +55,8 @@ extension HomeView {
                                 .fixedSize(horizontal: true, vertical: false)
                         }
                         .fixedSize(horizontal: true, vertical: false)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(CadenceTheme.achievement)
+                        .font(CadenceType.captionSemibold)
+                        .foregroundStyle(CadenceTheme.achievementText)
                         .padding(.horizontal, badge.horizontalPadding)
                         .padding(.vertical, badge.verticalPadding)
                         .accessibilityElement(children: .combine)
@@ -94,20 +94,20 @@ extension HomeView {
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "square.and.pencil")
-                                .font(.body.weight(.semibold))
+                                .font(CadenceType.bodySemibold)
                                 .foregroundStyle(.tint)
                                 .frame(width: 34, height: 34)
                                 .background(.tint.opacity(0.14), in: Circle())
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Continue building")
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(CadenceType.bodySemibold)
                                 Text(draft.title)
-                                    .font(.caption)
+                                    .font(CadenceType.caption)
                                     .foregroundStyle(.secondary)
                             }
                             Spacer()
                             Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
+                                .font(CadenceType.captionSemibold)
                                 .foregroundStyle(.tertiary)
                         }
                         .frame(minHeight: 48)

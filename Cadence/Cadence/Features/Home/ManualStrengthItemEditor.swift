@@ -36,7 +36,7 @@ struct ManualStrengthItemEditor: View {
                             Text(exerciseName.localizedExerciseName).foregroundStyle(.primary)
                             Spacer()
                             Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
+                                .font(CadenceType.captionSemibold)
                                 .foregroundStyle(.tertiary)
                         }
                     }
@@ -47,7 +47,7 @@ struct ManualStrengthItemEditor: View {
                     ForEach($sets) { $set in
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
-                                Text("Set \(set.index + 1)").font(.headline)
+                                Text("Set \(set.index + 1)").font(CadenceType.bodySemibold)
                                 Spacer()
                                 Button(role: .destructive) {
                                     sets.removeAll { $0.id == set.id }
@@ -94,7 +94,7 @@ struct ManualStrengthItemEditor: View {
                         .textInputAutocapitalization(.characters)
                         .accessibilityIdentifier("manualStrength.supersetGroup")
                     Text("Give exercises the same group name to perform them as a superset.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(CadenceType.caption).foregroundStyle(.secondary)
                 }
             }
             .navigationTitle("Strength item")

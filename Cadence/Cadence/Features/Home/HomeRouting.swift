@@ -175,9 +175,9 @@ struct PlannedWorkoutDetailView: View {
                     ForEach(plan.exercises) { exercise in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(exercise.name.localizedExerciseName)
-                            Text("\(exercise.sets.count) sets").font(.caption).foregroundStyle(.secondary)
+                            Text("\(exercise.sets.count) sets").font(CadenceType.caption).foregroundStyle(.secondary)
                             if !exercise.notes.isEmpty {
-                                Text(exercise.notes).font(.caption).foregroundStyle(.secondary)
+                                Text(exercise.notes).font(CadenceType.caption).foregroundStyle(.secondary)
                             }
                         }
                         .accessibilityElement(children: .combine)

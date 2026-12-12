@@ -57,23 +57,23 @@ struct WatchSuggestedExerciseView: View {
             ScrollView {
                 VStack(spacing: 8) {
                     Text(exercise.name.localizedExerciseName)
-                        .font(.headline)
+                        .font(WatchType.bodyBold)
                         .multilineTextAlignment(.center)
                         .accessibilityIdentifier("watchSuggest.name")
                     Text(WatchSuggestedExerciseCard.prescriptionText(exercise))
-                        .font(.footnote)
+                        .font(WatchType.body)
                         .accessibilityIdentifier("watchSuggest.prescription")
                     let chips = WatchSuggestedExerciseCard.muscleChips(for: exercise, entry: entry)
                     if !chips.isEmpty {
                         Text(chips.joined(separator: " · "))
-                            .font(.caption2)
+                            .font(WatchType.caption)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                             .accessibilityIdentifier("watchSuggest.why")
                     }
                     if entry == nil {
                         Text(WatchSuggestedExerciseCard.unavailableMessage)
-                            .font(.caption.bold())
+                            .font(WatchType.captionBold)
                             .foregroundStyle(.orange)
                             .accessibilityIdentifier("watchSuggest.catalogUnavailable")
                         Button {
@@ -151,7 +151,7 @@ struct WatchSuggestedExerciseView: View {
         ScrollView {
             VStack(spacing: 8) {
                 Text(text)
-                    .font(.footnote)
+                    .font(WatchType.body)
                     .accessibilityIdentifier(id)
                 if retry {
                     Button {

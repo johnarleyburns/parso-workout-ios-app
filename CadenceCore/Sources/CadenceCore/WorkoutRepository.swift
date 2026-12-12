@@ -907,6 +907,52 @@ extension WorkoutRepository {
         return names.count
     }
 
+    /// Loads a built-in routine into an existing session ("Use a Workout
+    /// Routine" in the empty Quick Lift state). Additive only: logged sets stay
+    /// put, and a prescription the user already authored for a movement is
+    /// never replaced. Missing movements gain planned cards from the plan's
+    /// own target sets × reps, so the routine shows up as ghost rows.
+    @discardableResult
+    public static func apply(_ plan: WorkoutPlan,
+                             to session: WorkoutSession,
+                             repLadder: [Int]? = nil,
+                             in context: ModelContext) throws -> Int {
+        for name in plan.movementNames {
+            _ = try findOrCreateExercise(named: name, in: context)
+        }
+        var prescriptions = session.plannedPrescriptions
+        for name in plan.movementNames {
+            let items = plan.items.filter {
+                $0.movement.caseInsensitiveCompare(name) == .orderedSame
+            }
+            let prescribedSets = items.flatMap { item in
+                Array(repeating: PlannedSetPrescription(
+                    targetReps: item.reps ?? repLadder?.first ?? 10,
+                    oneRepMaxPercent: item.loadPercentage),
+                    count: max(1, item.targetSets ?? 1))
+            }
+            if let index = prescriptions.firstIndex(where: {
+                $0.exerciseName.caseInsensitiveCompare(name) == .orderedSame
+            }) {
+                if prescriptions[index].sets.isEmpty, !prescribedSets.isEmpty {
+                    prescriptions[index].sets = prescribedSets
+                }
+            } else {
+                prescriptions.append(
+                    PlannedExercisePrescription(exerciseName: name, sets: prescribedSets))
+            }
+        }
+        session.setPlannedPrescriptionsPreservingExerciseNames(prescriptions)
+        session.planKey = plan.id
+        if let repLadder, !repLadder.isEmpty { session.plannedRepLadder = repLadder }
+        if session.title.isEmpty || session.title == "Workout" {
+            session.title = plan.displayTitle
+        }
+        session.updatedAt = Date()
+        try context.save()
+        return plan.movementNames.count
+    }
+
     /// Copies a full past workout — its owner exercises AND sets (weight/reps/
     /// RPE/warmup) — into `session`, stamped now, as a ready-to-adjust starting
     /// point ("use previous workout"). Returns the number of sets copied.

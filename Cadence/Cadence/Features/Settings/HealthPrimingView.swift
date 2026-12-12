@@ -16,7 +16,7 @@ struct HealthPrimingView: View {
                     .foregroundStyle(.pink)
                     .padding(.top, 24)
                 Text("Connect Apple Health")
-                    .font(.title2.bold())
+                    .font(CadenceType.title)
                 VStack(alignment: .leading, spacing: 16) {
                     primingRow("figure.walk", String(localized: "Read your steps and daily activity to show them on Today."))
                     primingRow("figure.run", String(localized: "Import workouts and heart rate recorded by your Apple Watch."))
@@ -24,7 +24,7 @@ struct HealthPrimingView: View {
                 }
                 .padding(.horizontal)
                 Text("Cladiron requests only what it needs, and your health data never leaves your device.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(CadenceType.caption).foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal)
                 Spacer()

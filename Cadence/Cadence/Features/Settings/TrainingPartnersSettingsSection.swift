@@ -15,7 +15,7 @@ struct TrainingPartnersSettingsSection: View {
         Section {
             if trainingPartners.isEmpty {
                 Text("No training partners yet.")
-                    .font(.footnote)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
             } else {
                 ForEach(trainingPartners) { partner in
@@ -38,7 +38,7 @@ struct TrainingPartnersSettingsSection: View {
             }
         } header: {
             Text("Training partners")
-                .font(.headline)
+                .font(CadenceType.bodySemibold)
                 .accessibilityIdentifier("settings.section.partners")
         }
         .alert("Delete training partner?", isPresented: $showDeleteConfirmation,

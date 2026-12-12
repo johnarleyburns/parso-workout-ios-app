@@ -14,7 +14,7 @@ extension RecordAssessmentView {
                     Text(exerciseName.isEmpty ? String(localized: "Choose a lift") : exerciseName.localizedExerciseName)
                         .foregroundStyle(exerciseName.isEmpty ? .secondary : .primary)
                     Spacer()
-                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+                    Image(systemName: "chevron.right").font(CadenceType.caption).foregroundStyle(.tertiary)
                 }
             }
             .accessibilityIdentifier("record.assessment.lift")
@@ -48,7 +48,7 @@ extension RecordAssessmentView {
                     Text("Estimated 1RM")
                     Spacer()
                     Text(Format.weight(estimated1RM, unit: settings.unit, decimals: 0))
-                        .font(.body.weight(.semibold)).monospacedDigit()
+                        .font(CadenceType.bodySemibold).monospacedDigit()
                         .accessibilityIdentifier("record.assessment.e1rm")
                 }
                 .foregroundStyle(.secondary)
@@ -180,7 +180,7 @@ extension RecordAssessmentView {
             Text("Estimated VO\u{2082}max")
             Spacer()
             Text(String(format: "%.1f mL/kg/min", computedVO2max))
-                .font(.body.weight(.semibold)).monospacedDigit()
+                .font(CadenceType.bodySemibold).monospacedDigit()
                 .accessibilityIdentifier("record.assessment.computedVO2max")
         }
         .foregroundStyle(.secondary)

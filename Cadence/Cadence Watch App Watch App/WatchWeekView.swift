@@ -63,11 +63,11 @@ struct WatchWeekView: View {
 
     private func legend(_ ring: WatchWeekRing, unit: String, title: String) -> some View {
         VStack(spacing: 0) {
-            Text(title).font(.caption2.weight(.semibold)).foregroundStyle(Self.color(ring.tone, cardio: ring.kind == .cardio))
-            Text("\(ring.displayValue)").font(.system(.title3, design: .rounded).weight(.bold))
+            Text(title).font(WatchType.captionSemibold).foregroundStyle(Self.color(ring.tone, cardio: ring.kind == .cardio))
+            Text("\(ring.displayValue)").font(WatchType.title)
                 .monospacedDigit()
                 .foregroundStyle(Self.color(ring.tone, cardio: ring.kind == .cardio))
-            Text(unit).font(.caption2).foregroundStyle(Self.color(ring.tone, cardio: ring.kind == .cardio))
+            Text(unit).font(WatchType.caption).foregroundStyle(Self.color(ring.tone, cardio: ring.kind == .cardio))
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)

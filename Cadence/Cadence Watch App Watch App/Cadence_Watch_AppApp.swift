@@ -30,7 +30,7 @@ struct CadenceWatchApp: App {
                     VStack(spacing: 0) {
                         if let message = bootstrap.recoveryMessage {
                             Label(message, systemImage: "externaldrive.badge.checkmark")
-                                .font(.caption2).foregroundStyle(.secondary)
+                                .font(WatchType.caption).foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center).padding(.horizontal, 8).padding(.top, 4)
                         }
                         WatchRootView()
@@ -175,10 +175,10 @@ private struct WatchStoreRecoveryView: View {
     let watchManager: WatchWorkoutManager
     var body: some View {
         VStack(spacing: 12) {
-            Image(systemName: "externaldrive.badge.exclamationmark").font(.title2)
-            Text("Watch storage needs attention").font(.headline).multilineTextAlignment(.center)
+            Image(systemName: "externaldrive.badge.exclamationmark").font(WatchType.title)
+            Text("Watch storage needs attention").font(WatchType.bodyBold).multilineTextAlignment(.center)
             Text("Your iPhone data is unaffected. The Watch is using a temporary store until it can try again.")
-                .font(.caption).multilineTextAlignment(.center)
+                .font(WatchType.caption).multilineTextAlignment(.center)
             Button("Try Again") { bootstrap.retry() }.accessibilityIdentifier("watch.storeRecovery.retry")
             Button("Sync from iPhone") {
                 watchManager.requestSettingsSync()

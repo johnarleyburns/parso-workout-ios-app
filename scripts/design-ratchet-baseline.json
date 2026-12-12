@@ -1,0 +1,1526 @@
+{
+  "Cadence/Cadence Watch App Watch App/CadenceWatchAppDelegate.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/Cadence_Watch_AppApp.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 4
+  },
+  "Cadence/Cadence Watch App Watch App/WatchAboutView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 4
+  },
+  "Cadence/Cadence Watch App Watch App/WatchActionButtonIntents.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchAddExercisePicker+Entry.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence Watch App Watch App/WatchAddExercisePicker.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 9
+  },
+  "Cadence/Cadence Watch App Watch App/WatchAddExerciseSubviews.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 5
+  },
+  "Cadence/Cadence Watch App Watch App/WatchAddExerciseView.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchCardioCompletionSummaryContent.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchCardioControlsView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 4
+  },
+  "Cadence/Cadence Watch App Watch App/WatchCardioSessionView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence Watch App Watch App/WatchCardioSetupView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 12
+  },
+  "Cadence/Cadence Watch App Watch App/WatchCardioSuggestReviewView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 7
+  },
+  "Cadence/Cadence Watch App Watch App/WatchCardioSummaryView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence Watch App Watch App/WatchCardioView.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 14
+  },
+  "Cadence/Cadence Watch App Watch App/WatchCoolDownView.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchCueAVDrivers.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchCueAudioHub.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchExerciseDetailContent.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence Watch App Watch App/WatchExerciseFilterSection.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchHaptics.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchHealthAuthorizationView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 6
+  },
+  "Cadence/Cadence Watch App Watch App/WatchHeartRateBLE.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchHeartRateSection.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence Watch App Watch App/WatchHomeChrome.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchHomeResetSignal.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchHomeStartControls.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 4
+  },
+  "Cadence/Cadence Watch App Watch App/WatchHomeSuggestedStrengthView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence Watch App Watch App/WatchIntervalCuePlayer.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchIntervalHaptics.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchIntervalPickerView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 10
+  },
+  "Cadence/Cadence Watch App Watch App/WatchIntervalSetupView.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 11
+  },
+  "Cadence/Cadence Watch App Watch App/WatchIntervalView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 9
+  },
+  "Cadence/Cadence Watch App Watch App/WatchKitComponents.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 14
+  },
+  "Cadence/Cadence Watch App Watch App/WatchLiftSourceViews.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 4
+  },
+  "Cadence/Cadence Watch App Watch App/WatchLiftWhyView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 5
+  },
+  "Cadence/Cadence Watch App Watch App/WatchLiveViews.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 4
+  },
+  "Cadence/Cadence Watch App Watch App/WatchMindfulnessSync.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchMuscleCoverageView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence Watch App Watch App/WatchMyWorkoutsView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 6
+  },
+  "Cadence/Cadence Watch App Watch App/WatchPageChrome.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence Watch App Watch App/WatchPartnersView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 8
+  },
+  "Cadence/Cadence Watch App Watch App/WatchPhaseTimerView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence Watch App Watch App/WatchPhoneWorkoutView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence Watch App Watch App/WatchRPEPickerSheet.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchRecommendationRow.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 5
+  },
+  "Cadence/Cadence Watch App Watch App/WatchRestView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 7
+  },
+  "Cadence/Cadence Watch App Watch App/WatchRootView+CardioStart.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchRootView+Screenshots.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchRootView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 13
+  },
+  "Cadence/Cadence Watch App Watch App/WatchRootViewSupport.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchScreenshotSupport.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchSentWorkoutsSection.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence Watch App Watch App/WatchSessionOwnershipViews.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 8
+  },
+  "Cadence/Cadence Watch App Watch App/WatchSetDefaultSnapshotStore.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchSetKeypadView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 8
+  },
+  "Cadence/Cadence Watch App Watch App/WatchSettingsView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 4
+  },
+  "Cadence/Cadence Watch App Watch App/WatchStrengthHomeView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 7
+  },
+  "Cadence/Cadence Watch App Watch App/WatchStrengthPages.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 12
+  },
+  "Cadence/Cadence Watch App Watch App/WatchStrengthPreview+SetLines.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence Watch App Watch App/WatchStrengthPreview.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 7
+  },
+  "Cadence/Cadence Watch App Watch App/WatchStrengthSummaryView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence Watch App Watch App/WatchStrengthView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 7
+  },
+  "Cadence/Cadence Watch App Watch App/WatchSuggestedExerciseInfoView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence Watch App Watch App/WatchSuggestedExerciseView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 5
+  },
+  "Cadence/Cadence Watch App Watch App/WatchSwimHelpView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence Watch App Watch App/WatchSyncSender.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchTodayHomeViews.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchTripleCue.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchType.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence Watch App Watch App/WatchUnitsView.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchWarmUpView.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchWeekView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence Watch App Watch App/WatchWorkoutAudioSession.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchWorkoutManager+BLE.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchWorkoutManager+Cardio.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchWorkoutManager+CardioInactivity.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchWorkoutManager+CardioSuggestion.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchWorkoutManager+CoachSuggestion.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchWorkoutManager+HealthAuthorization.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchWorkoutManager+HeartRateOutbox.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchWorkoutManager+HeartRatePolling.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchWorkoutManager+PhoneLaunch.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchWorkoutManager+StrengthInactivity.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchWorkoutManager+StrengthPause.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchWorkoutManager+WeekOverlay.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchWorkoutManager.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchWorkoutManagerCardioSync.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchWorkoutManagerDurableSync.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchWorkoutManagerHealthKit.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchWorkoutManagerRecovery.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchWorkoutManagerSwimming.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchWorkoutManagerSync.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchWorkoutSummaryViews.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 18
+  },
+  "Cadence/Cadence Watch App Watch App/WatchWorkoutVoiceCoach.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence Watch App Watch App/WatchYogaHomeView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence Watch App Watch App/WatchYogaRoutineDetailView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 5
+  },
+  "Cadence/Cadence Watch App Watch App/WatchYogaRoutinePlayerView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 4
+  },
+  "Cadence/Cadence Watch App Watch App/WatchYogaSummaryView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence/App/AppModel+PhoneCardio.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/App/AppModel.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/App/CadencePlatformIntegration.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/App/ContributionCoordinator.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/App/ContributionStore.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/App/ModelContainerKey.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/App/RootTabView.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence/App/ScreenshotSupport.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/App/WatchHeartRateAdapters.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/App/WeekSurface.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/CadenceApp.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence/Features/Cardio/AutoPausedBanner.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence/Features/Cardio/CardioDetailView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 4
+  },
+  "Cadence/Cadence/Features/Cardio/CardioGoalSheet.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 4
+  },
+  "Cadence/Cadence/Features/Cardio/CardioLogViews.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 4
+  },
+  "Cadence/Cadence/Features/Cardio/CardioModeSelectionView.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 7
+  },
+  "Cadence/Cadence/Features/Cardio/IntervalInfoView.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 8
+  },
+  "Cadence/Cadence/Features/Cardio/LiveHRBigView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence/Features/Cardio/OutdoorCardioView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 4
+  },
+  "Cadence/Cadence/Features/Cardio/RecordCardioView.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 7
+  },
+  "Cadence/Cadence/Features/Cardio/SwimRecordView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Cardio/TimerCardioSetupView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 5
+  },
+  "Cadence/Cadence/Features/Coach/CitationDetailView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 4
+  },
+  "Cadence/Cadence/Features/Coach/CoachAboutView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 7
+  },
+  "Cadence/Cadence/Features/Coach/CoachAlternativesView.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 13
+  },
+  "Cadence/Cadence/Features/Coach/CoachCardComponents.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 11
+  },
+  "Cadence/Cadence/Features/Coach/CoachCardView.swift": {
+    "distinctSizes": 5,
+    "fontCalls": 13
+  },
+  "Cadence/Cadence/Features/Coach/CoachDecisionCardView+Presentation.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Coach/CoachDecisionCardView.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 28
+  },
+  "Cadence/Cadence/Features/Coach/CoachInsightsView.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Coach/CoachMethodologyView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 7
+  },
+  "Cadence/Cadence/Features/Coach/CoachPartVolumeSection.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 6
+  },
+  "Cadence/Cadence/Features/Coach/CoachPlanDayRow.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 6
+  },
+  "Cadence/Cadence/Features/Coach/CoachResearchUpdatesView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 11
+  },
+  "Cadence/Cadence/Features/Coach/CoachRow.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 6
+  },
+  "Cadence/Cadence/Features/Coach/CoachSchedulePreferencesView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence/Features/Coach/CoachSourcesView.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Coach/CoachTestRecommendationCard.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 6
+  },
+  "Cadence/Cadence/Features/Coach/PassiveReadinessCard.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Coach/PlannedDayPreviewView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 6
+  },
+  "Cadence/Cadence/Features/Coach/WeekStripView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 6
+  },
+  "Cadence/Cadence/Features/Coach/YourWeekView.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 25
+  },
+  "Cadence/Cadence/Features/History/HistoryView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence/Features/Home/AdaptiveDashboardColumns.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/CardioTypePickerView.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/CoachOverrideConfirmationModifier.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/CoachWarningRow.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence/Features/Home/CompactExerciseRow.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 7
+  },
+  "Cadence/Cadence/Features/Home/HomeActivityCache.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/HomeCoachSnapshot.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/HomeMuscleHistory.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 10
+  },
+  "Cadence/Cadence/Features/Home/HomeMuscleMapPairView.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Home/HomeMuscleMapView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 6
+  },
+  "Cadence/Cadence/Features/Home/HomeMyWorkoutsSection.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence/Features/Home/HomeRouting.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Home/HomeTaskIdentities.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/HomeTodayCache.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/HomeTodayHeroCard.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 12
+  },
+  "Cadence/Cadence/Features/Home/HomeTodayRecommendationsCard.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 10
+  },
+  "Cadence/Cadence/Features/Home/HomeTopBarActions.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence/Features/Home/HomeView+Actions.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence/Features/Home/HomeView+CardioStart.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/HomeView+CoachExplicit.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/HomeView+Dashboard.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 7
+  },
+  "Cadence/Cadence/Features/Home/HomeView+DashboardLifecycle.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/HomeView+DashboardModel.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/HomeView+DashboardOverlays.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/HomeView+DashboardRoutes.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 5
+  },
+  "Cadence/Cadence/Features/Home/HomeView+Favorites.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 7
+  },
+  "Cadence/Cadence/Features/Home/HomeView+FillGaps.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/HomeView+Launch.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence/Features/Home/HomeView+MaterializePlan.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/HomeView+Readiness.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 9
+  },
+  "Cadence/Cadence/Features/Home/HomeView+Start.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/HomeView+SuggestedCardio.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/HomeView+SuggestedStrength.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/HomeView+SuggestedWorkout.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/HomeView+SuggestionGenerationStatus.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence/Features/Home/HomeView+TodayCardio.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 8
+  },
+  "Cadence/Cadence/Features/Home/HomeView+TodaySuggestion.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/HomeView+Warmup.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/HomeView+WeeklyIntent.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/HomeView.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/HomeWeekDashboardSection+Cardio.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 6
+  },
+  "Cadence/Cadence/Features/Home/HomeWeekDashboardSection+Volume.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence/Features/Home/HomeWeekDashboardSection+Workouts.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 10
+  },
+  "Cadence/Cadence/Features/Home/HomeWeekDashboardSection.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 9
+  },
+  "Cadence/Cadence/Features/Home/HomeWeeklyVolumeProjection.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/HomeWhatYouDidRow.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 8
+  },
+  "Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 17
+  },
+  "Cadence/Cadence/Features/Home/ManualCardioItemEditor.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/ManualMobilityItemEditor.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence/Features/Home/ManualPlanHelpers.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/ManualSessionEditorView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Home/ManualStrengthItemEditor.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence/Features/Home/MuscleFocusThumbnail.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence/Features/Home/MuscleGroupQuickStartView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Home/PlannedWorkoutsSection.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence/Features/Home/PreWorkoutCountdownView.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/PreviousWorkoutsView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Home/ReadinessCheckInView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence/Features/Home/RecommendationRationaleView.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 5
+  },
+  "Cadence/Cadence/Features/Home/RecoveryOptionsView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Home/RepSchemePicker.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/RoutineGroup.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/ScheduledWorkoutEvents.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/SuggestExerciseView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 7
+  },
+  "Cadence/Cadence/Features/Home/SuggestedExerciseInfoView.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/SuggestedExerciseRequest.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/SuggestedWorkoutView.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/ThisWeekView.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/TodayMuscleCoverageCard.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 6
+  },
+  "Cadence/Cadence/Features/Home/WarmupCover.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/WeeklyIntentRingsCard.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Home/WorkoutForYouModalityView.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 15
+  },
+  "Cadence/Cadence/Features/Home/WorkoutPlanEditor+Editing.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/WorkoutPlanEditor+Header.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence/Features/Home/WorkoutPlanEditor+Overflow.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/WorkoutPlanEditor+RepStructure.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Home/WorkoutPlanEditor+SuggestExercise.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/WorkoutPlanEditor+Volume.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence/Features/Home/WorkoutPlanEditor.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/WorkoutPlanExerciseSection.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 6
+  },
+  "Cadence/Cadence/Features/Home/WorkoutPlanPartnerHistory.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Home/WorkoutPlanPartnerSection.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 4
+  },
+  "Cadence/Cadence/Features/Home/WorkoutSettingsSheet.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Intervals/IntervalRoutePanel.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence/Features/Intervals/IntervalSetupView.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 14
+  },
+  "Cadence/Cadence/Features/Intervals/IntervalView+Session.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence/Features/Intervals/IntervalView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Library/RoutineDetailView.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 10
+  },
+  "Cadence/Cadence/Features/Library/RoutineInfoSheet.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Plan/AssessmentDetailView.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 5
+  },
+  "Cadence/Cadence/Features/Plan/AssessmentDisplay.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Plan/PlanningDraftCoordinator.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Plan/RecordAssessmentView+Inputs.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence/Features/Plan/RecordAssessmentView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence/Features/Plan/WorkoutDraftView.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 7
+  },
+  "Cadence/Cadence/Features/Progress/ConsistencyHeatmapView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 5
+  },
+  "Cadence/Cadence/Features/Progress/ExerciseProgressView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence/Features/Progress/PRTimelineView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 8
+  },
+  "Cadence/Cadence/Features/Progress/ProgressCoachSays.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Progress/ProgressMuscleCoverageView.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence/Features/Progress/ProgressObservationsView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 7
+  },
+  "Cadence/Cadence/Features/Progress/ProgressQuestionSummaryView.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Progress/ProgressSectionMenuButton.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Progress/ProgressStrengthChartView+Labels.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Progress/ProgressStrengthChartView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 17
+  },
+  "Cadence/Cadence/Features/Progress/ProgressThisWeekCard.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 5
+  },
+  "Cadence/Cadence/Features/Progress/ProgressView+Preparation.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Progress/ProgressView+TestResults.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 6
+  },
+  "Cadence/Cadence/Features/Progress/ProgressView.swift": {
+    "distinctSizes": 4,
+    "fontCalls": 11
+  },
+  "Cadence/Cadence/Features/Progress/VolumeLandmarkBar.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Settings/AboutView.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 48
+  },
+  "Cadence/Cadence/Features/Settings/BackupRestoreCenterView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 8
+  },
+  "Cadence/Cadence/Features/Settings/ContributionSupportView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 6
+  },
+  "Cadence/Cadence/Features/Settings/ContributionToast.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 5
+  },
+  "Cadence/Cadence/Features/Settings/CustomExerciseListView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 11
+  },
+  "Cadence/Cadence/Features/Settings/EquipmentRestrictionsView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence/Features/Settings/ExerciseSuggestionExclusionViews.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence/Features/Settings/ExportView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 6
+  },
+  "Cadence/Cadence/Features/Settings/GarminFITViews.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 5
+  },
+  "Cadence/Cadence/Features/Settings/HRMSettingsView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 10
+  },
+  "Cadence/Cadence/Features/Settings/HealthPrimingView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Settings/ImportView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 5
+  },
+  "Cadence/Cadence/Features/Settings/SettingsAdvancedView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 9
+  },
+  "Cadence/Cadence/Features/Settings/SettingsCoachAndCardioViews.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Settings/SettingsView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 12
+  },
+  "Cadence/Cadence/Features/Settings/TrainingPartnersSettingsSection.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Settings/TransparencyCenterView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 4
+  },
+  "Cadence/Cadence/Features/Settings/WeeklyGoalsView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence/Features/Share/ShareCardRenderer.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 5
+  },
+  "Cadence/Cadence/Features/Shared/CoachSaysContexts.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Shared/CoachSaysGenerator.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Shared/CoachSaysProgress.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Shared/CoachSaysStatusView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence/Features/Shared/CoachSaysView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 10
+  },
+  "Cadence/Cadence/Features/Shared/GuidedPhaseOverlay.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 4
+  },
+  "Cadence/Cadence/Features/Shared/LiveCoachLine.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 19
+  },
+  "Cadence/Cadence/Features/Shared/ReturnToTodayButton.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Shared/SwipeToDelete.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence/Features/Shared/TypewriterText.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Shared/WallClockLabel.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Shared/WorkoutControlBar.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Shared/WorkoutElapsedHeader.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 4
+  },
+  "Cadence/Cadence/Features/Shared/WrappingChipLayout.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Tests/TestsView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 15
+  },
+  "Cadence/Cadence/Features/Train/CustomExerciseEditView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence/Features/Train/ExerciseCardView+Defaults.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Train/ExerciseCardView+Header.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 5
+  },
+  "Cadence/Cadence/Features/Train/ExerciseCardView+QuickLog.swift": {
+    "distinctSizes": 4,
+    "fontCalls": 7
+  },
+  "Cadence/Cadence/Features/Train/ExerciseCardView+RenderingSupport.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence/Features/Train/ExerciseCardView.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 13
+  },
+  "Cadence/Cadence/Features/Train/ExerciseDetailView.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 24
+  },
+  "Cadence/Cadence/Features/Train/ExercisePhotoRow.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence/Features/Train/ExercisePickerSearch.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Train/ExercisePickerView+Controls.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 5
+  },
+  "Cadence/Cadence/Features/Train/ExercisePickerView+Draft.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Train/ExercisePickerView+Equipment.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Train/ExercisePickerView+FindScope.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Train/ExercisePickerView+MuscleSubtitle.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Train/ExercisePickerView.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Train/ExerciseSwapView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 4
+  },
+  "Cadence/Cadence/Features/Train/FindExercisesView.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Train/FirstSetCoachMark.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence/Features/Train/GuidedPhaseLiveHRView.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Train/InlineSetEditorKeypads.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 5
+  },
+  "Cadence/Cadence/Features/Train/InlineSetEditorView+Panels.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 10
+  },
+  "Cadence/Cadence/Features/Train/InlineSetEditorView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 11
+  },
+  "Cadence/Cadence/Features/Train/LiveWorkoutVolumeSummary.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 6
+  },
+  "Cadence/Cadence/Features/Train/LogStrengthViews.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Train/PartnerPalette.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Train/RPEInfoView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 7
+  },
+  "Cadence/Cadence/Features/Train/RestAlarmCoordinator.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Train/RestTimer.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence/Features/Train/SessionBanners.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 9
+  },
+  "Cadence/Cadence/Features/Train/SessionInfoSheets.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 33
+  },
+  "Cadence/Cadence/Features/Train/SessionRepSchemeSection.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence/Features/Train/SessionView+Actions.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 5
+  },
+  "Cadence/Cadence/Features/Train/SessionView+AddExercise.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 5
+  },
+  "Cadence/Cadence/Features/Train/SessionView+DockViews.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence/Features/Train/SessionView+LiveActivity.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Train/SessionView+NextUp.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Train/SessionView+PartnerStrip.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence/Features/Train/SessionView+Partners.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Train/SessionView+PlannedExercises.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Train/SessionView+RedesignUI.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 13
+  },
+  "Cadence/Cadence/Features/Train/SessionView+Refresh.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Train/SessionView+Rendering.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Train/SessionView+RenderingSupport.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence/Features/Train/SessionView+SetActions.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Train/SessionView+SetDefaults.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Train/SessionView+State.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Train/SessionView+SuggestExercise.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Train/SessionView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Train/SessionViewShared.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Train/TemplatesView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence/Features/Train/WeightKeypadSheet.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 6
+  },
+  "Cadence/Cadence/Features/Train/WorkoutOptionsSheet.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Train/WorkoutRoutinePicker.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 4
+  },
+  "Cadence/Cadence/Features/Workout/HeartRateRepairSection.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 5
+  },
+  "Cadence/Cadence/Features/Workout/WorkoutSummaryExerciseRow.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 6
+  },
+  "Cadence/Cadence/Features/Workout/WorkoutSummaryView+Sections.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 6
+  },
+  "Cadence/Cadence/Features/Workout/WorkoutSummaryView+Strength.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Workout/WorkoutSummaryView.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 15
+  },
+  "Cadence/Cadence/Features/Yoga/YogaAsanaRow.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 6
+  },
+  "Cadence/Cadence/Features/Yoga/YogaHomeEntryCard.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 4
+  },
+  "Cadence/Cadence/Features/Yoga/YogaHomeView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 5
+  },
+  "Cadence/Cadence/Features/Yoga/YogaInfoSheets.swift": {
+    "distinctSizes": 3,
+    "fontCalls": 13
+  },
+  "Cadence/Cadence/Features/Yoga/YogaPhotoView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Yoga/YogaRoutineDetailView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 4
+  },
+  "Cadence/Cadence/Features/Yoga/YogaRoutinePlayerView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 10
+  },
+  "Cadence/Cadence/Features/Yoga/YogaSessionSummaryView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 4
+  },
+  "Cadence/Cadence/Features/Yoga/YogaVoiceCoach.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/LiveActivity/WorkoutLiveActivity.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Services/HealthBackupCoordinator.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Services/HealthKitHeartRateSource.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Services/HealthKitProvider.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Services/HeartRateMonitor.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Services/LocationTracker.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Services/PhoneWorkoutMirror.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Services/WatchWorkoutLaunch.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Shared/AdaptiveAwardLayouts.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Shared/CadenceActionButton.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Shared/CadenceControls.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 8
+  },
+  "Cadence/Cadence/Shared/CadenceTabBarClearance.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Shared/CadenceTheme.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Shared/CadenceType.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 3
+  },
+  "Cadence/Cadence/Shared/GlassSupport.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Shared/Haptics.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Shared/IntervalCueScheduler.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Shared/IntervalCues.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Shared/KeepAwake.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Shared/ScaledSystemFont.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Shared/TonePlayer.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Shared/TrendBadge.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Shared/WorkoutAudioSession.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Shared/WorkoutCues.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
+  "Cadence/Cadence/Views/Shared/FlowLayout.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  }
+}

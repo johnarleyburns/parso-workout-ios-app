@@ -13,38 +13,38 @@ extension SessionView {
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 Image(systemName: "trophy.fill")
-                    .font(.title2)
-                    .foregroundStyle(CadenceTheme.achievement)
+                    .font(CadenceType.title)
+                    .foregroundStyle(CadenceTheme.achievementText)
                     .symbolEffect(.bounce, value: reduceMotion ? 0 : setLoggedRevision)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(takeover?.headline ?? moment.headline).font(.headline)
+                    Text(takeover?.headline ?? moment.headline).font(CadenceType.bodySemibold)
                     Text(takeover?.exerciseName ?? moment.context)
-                        .font(.subheadline).foregroundStyle(.secondary)
+                        .font(CadenceType.body).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 4)
             }
             if let takeover {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("New").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                        Text(takeover.newValue).font(.title2.weight(.bold).monospacedDigit())
+                        Text("New").font(CadenceType.captionSemibold).foregroundStyle(.secondary)
+                        Text(takeover.newValue).font(CadenceType.title.monospacedDigit())
                     }
                     if let previous = takeover.previousValue {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Previous").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                            Text(previous).font(.subheadline.monospacedDigit())
+                            Text("Previous").font(CadenceType.captionSemibold).foregroundStyle(.secondary)
+                            Text(previous).font(CadenceType.body.monospacedDigit())
                         }
                     }
                     Spacer(minLength: 4)
-                    Text(takeover.ruleLabel).font(.caption).foregroundStyle(.secondary)
+                    Text(takeover.ruleLabel).font(CadenceType.caption).foregroundStyle(.secondary)
                         .multilineTextAlignment(.trailing)
                 }
                 if let improvement = takeover.improvement {
-                    Text(improvement).font(.subheadline.weight(.semibold))
-                        .foregroundStyle(CadenceTheme.achievement)
+                    Text(improvement).font(CadenceType.bodySemibold)
+                        .foregroundStyle(CadenceTheme.achievementText)
                 }
             } else {
-                Text(moment.context).font(.subheadline).foregroundStyle(.secondary)
+                Text(moment.context).font(CadenceType.body).foregroundStyle(.secondary)
             }
             HStack(spacing: 10) {
                 if let event = prEvent,
@@ -81,7 +81,7 @@ extension SessionView {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .font(.caption2.weight(.bold))
+        .font(CadenceType.captionSemibold)
         .monospacedDigit()
         .frame(width: 44, height: 44, alignment: .center)
         .accessibilityHidden(true)
@@ -98,11 +98,11 @@ extension SessionView {
         return HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(session.title.isEmpty ? String(localized: "Workout") : session.title)
-                    .font(.title3.weight(.bold))
+                    .font(CadenceType.title)
                     .fixedSize(horizontal: false, vertical: true)
                     .lineLimit(2)
                 Text(partners.isEmpty ? "Strength session" : "with \(partners)")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(CadenceType.caption).foregroundStyle(.secondary)
             }
             Spacer(minLength: 4)
             ZStack {

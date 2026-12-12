@@ -15,12 +15,12 @@ extension HomeView {
         } label: {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(title).font(.headline)
-                    Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                    Text(title).font(CadenceType.bodySemibold)
+                    Text(subtitle).font(CadenceType.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Image(systemName: expanded.wrappedValue ? "chevron.up" : "chevron.down")
-                    .font(.caption.weight(.semibold))
+                    .font(CadenceType.captionSemibold)
                     .foregroundStyle(.secondary)
             }
             .padding(.horizontal, LayoutMetrics.cardPadding)
@@ -40,28 +40,28 @@ extension HomeView {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: todayReadiness == nil ? "heart.text.square" : "checkmark.circle.fill")
-                    .font(.title3)
+                    .font(CadenceType.title)
                     .foregroundStyle(todayReadiness == nil ? .orange : .green)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(todayReadiness == nil ? "How are you feeling?" : "Today's readiness")
-                        .font(.headline)
+                        .font(CadenceType.bodySemibold)
                         .foregroundStyle(.primary)
                     if let todayReadiness {
                         Text(ReadinessCheckInPresenter.summary(for: todayReadiness))
-                            .font(.subheadline)
+                            .font(CadenceType.body)
                             .foregroundStyle(.secondary)
                         Text(ReadinessCheckInPresenter.detail(for: todayReadiness))
-                            .font(.caption)
+                            .font(CadenceType.caption)
                             .foregroundStyle(.tertiary)
                     } else {
                         Text("Optional context for the coach")
-                            .font(.subheadline)
+                            .font(CadenceType.body)
                             .foregroundStyle(.secondary)
                     }
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
+                    .font(CadenceType.captionSemibold)
                     .foregroundStyle(.tertiary)
             }
             .padding()

@@ -17,7 +17,7 @@ struct WeeklyGoalsView: View {
         List {
             Section {
                 Text("Choose which muscle groups carry a weekly target and how many credited sets each one needs. The total strength target is the group count times the per-muscle goal.")
-                    .font(.footnote)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
             }
 
@@ -57,13 +57,13 @@ struct WeeklyGoalsView: View {
                                 Text(group.displayName)
                                     .foregroundStyle(.primary)
                                 Text(group.scientificName)
-                                    .font(.caption)
+                                    .font(CadenceType.caption)
                                     .foregroundStyle(.secondary)
                             }
                             Spacer()
                             Image(systemName: isTracked(group)
                                   ? "checkmark.circle.fill" : "circle")
-                                .font(.title3)
+                                .font(CadenceType.title)
                                 .foregroundStyle(isTracked(group) ? Color.accentColor : .secondary)
                         }
                         .frame(minHeight: 44)
@@ -139,6 +139,7 @@ struct WeeklyGoalsView: View {
                     .accessibilityIdentifier("goals.done")
             }
         }
+        .cadenceSheetChrome()
         .accessibilityIdentifier("goals")
     }
 

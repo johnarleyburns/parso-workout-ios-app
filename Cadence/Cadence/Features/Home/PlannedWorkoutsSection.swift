@@ -111,12 +111,12 @@ struct PlannedWorkoutsListView: View {
                         HStack {
                             Image(systemName: "calendar").foregroundStyle(.teal)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(item.title).font(.headline)
-                                Text(item.detail).font(.caption).foregroundStyle(.secondary)
+                                Text(item.title).font(CadenceType.bodySemibold)
+                                Text(item.detail).font(CadenceType.caption).foregroundStyle(.secondary)
                             }
                             Spacer()
                             Text(item.status == .started ? "IN PROGRESS" : "DRAFT")
-                                .font(.caption2.weight(.bold)).foregroundStyle(.teal)
+                                .font(CadenceType.captionSemibold).foregroundStyle(.teal)
                         }
                         HStack {
                             Button(item.status == .started ? "Resume" : "Start") {

@@ -30,8 +30,7 @@ struct WatchPhaseTimerView: View {
                 pausedOverlay
             } else {
                 VStack(spacing: 8) {
-                    Text(formatTime(remaining))
-                        .font(.system(size: 52, weight: .heavy, design: .monospaced))
+                    WatchMetricText(text: formatTime(remaining))
                         .foregroundStyle(.white)
                     WatchLiveHeartRateBadge(bpm: bpm, zoneCode: zoneCode)
                     Spacer()
@@ -67,7 +66,7 @@ struct WatchPhaseTimerView: View {
 
                         Button(action: onAddOneMinute) {
                             Text(verbatim: WatchWarmUpControlPresentation.addOneMinuteLabel)
-                                .font(.headline.weight(.bold))
+                                .font(WatchType.bodyBold)
                                 .frame(minWidth: 44, minHeight: 44)
                         }
                         .accessibilityLabel(Text("Add one minute"))
@@ -84,12 +83,12 @@ struct WatchPhaseTimerView: View {
             Color.black.ignoresSafeArea()
             VStack(spacing: 10) {
                 Text("PAUSED")
-                    .font(.system(.title, design: .rounded).weight(.black))
+                    .font(WatchType.title)
                     .foregroundStyle(.yellow)
                     .accessibilityIdentifier("\(identifierPrefix).paused")
                 Button(action: onPause) {
                     Image(systemName: "play.fill")
-                        .font(.title3.weight(.bold))
+                        .font(WatchType.title)
                         .foregroundStyle(.green)
                         .frame(minWidth: 48, minHeight: 48)
                 }

@@ -53,14 +53,14 @@ struct CoachPartVolumeSection: View {
     private var summaryHeader: some View {
         Group {
             HStack {
-                Text("Sets this week").font(.subheadline.weight(.semibold))
+                Text("Sets this week").font(CadenceType.bodySemibold)
                 Spacer()
                 Text("\(Format.sets(volumeSummary.doneSets)) sets")
-                    .font(.subheadline.bold()).monospacedDigit()
+                    .font(CadenceType.bodySemibold).monospacedDigit()
             }
             HStack(spacing: 0) {
                 Text("of ~\(Int(volumeSummary.recommendedSets.rounded())) recommended")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(CadenceType.caption).foregroundStyle(.secondary)
                 Spacer()
             }
             let maxScale = max(1, volumeRows.map { max($0.barFractionDone + $0.barFractionPlanned, $0.mevTickFraction) }.max() ?? 1)
@@ -81,18 +81,18 @@ struct CoachPartVolumeSection: View {
     private func partVolumeRow(_ row: WeekVolumePresenter.PartRow) -> some View {
         VStack(spacing: 4) {
             HStack {
-                Text(row.displayName).font(.subheadline)
+                Text(row.displayName).font(CadenceType.body)
                     .accessibilityHidden(true)
                 Spacer()
                 HStack(spacing: 4) {
                     Text("\(Format.sets(row.doneSets)) sets")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(CadenceType.caption).foregroundStyle(.secondary)
                     if warningMessage(for: row) != nil {
                         Button {
                             volumeWarningMessage = warningMessage(for: row)
                         } label: {
                             Image(systemName: "exclamationmark.triangle.fill")
-                                .font(.caption2.weight(.semibold))
+                                .font(CadenceType.captionSemibold)
                                 .foregroundStyle(.orange)
                         }
                         .buttonStyle(.plain)

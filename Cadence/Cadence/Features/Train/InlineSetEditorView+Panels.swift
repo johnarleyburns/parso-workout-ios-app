@@ -18,15 +18,15 @@ extension InlineSetEditorView {
     var historySection: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("History").font(.headline)
+                Text("History").font(CadenceType.bodySemibold)
                 Spacer()
                 Button(showHistory ? "Hide History" : "Show History") {
                     withAnimation(.snappy(duration: 0.2)) { showHistory.toggle() }
                     Haptics.selection()
                 }
-                .font(.subheadline.weight(.semibold))
+                .font(CadenceType.bodySemibold)
                 .buttonStyle(.plain)
-                .foregroundStyle(.tint)
+                .foregroundStyle(CadenceTheme.accentText)
                 .accessibilityIdentifier("setEditor.history.toggle")
             }
             if showHistory {
@@ -57,7 +57,7 @@ extension InlineSetEditorView {
     var performerTopSelector: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Who did this set?")
-                .font(.caption.weight(.semibold))
+                .font(CadenceType.captionSemibold)
                 .foregroundStyle(.secondary)
                 .accessibilityAddTraits(.isHeader)
             Menu {
@@ -72,20 +72,20 @@ extension InlineSetEditorView {
             } label: {
                 HStack(alignment: .center, spacing: 12) {
                     Image(systemName: performerID == nil ? "person.fill" : "person.2.fill")
-                        .font(.headline)
-                        .foregroundStyle(.tint)
+                        .font(CadenceType.bodySemibold)
+                        .foregroundStyle(CadenceTheme.accentText)
                         .frame(width: 32, height: 32)
                         .background(.tint.opacity(0.12), in: Circle())
                     Text(selectedPerformerName)
-                        .font(.headline)
+                        .font(CadenceType.bodySemibold)
                         .foregroundStyle(.primary)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Text("Change")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.tint)
+                        .font(CadenceType.bodySemibold)
+                        .foregroundStyle(CadenceTheme.accentText)
                     Image(systemName: "chevron.up.chevron.down")
-                        .font(.caption)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
@@ -137,8 +137,8 @@ extension InlineSetEditorView {
                     Image(systemName: performerID == nil ? "person.fill" : "person.2.fill")
                     Text(selectedPerformerName).fontWeight(.semibold)
                     Spacer()
-                    Text("Change").foregroundStyle(.tint)
-                    Image(systemName: "chevron.up.chevron.down").font(.caption)
+                    Text("Change").foregroundStyle(CadenceTheme.accentText)
+                    Image(systemName: "chevron.up.chevron.down").font(CadenceType.caption)
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
@@ -151,11 +151,11 @@ extension InlineSetEditorView {
     }
     var effortSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Effort").font(.headline)
+            Text("Effort").font(CadenceType.bodySemibold)
             HStack(spacing: 0) {
                 ForEach(WatchEffortMode.allCases) { mode in
                     Button(mode.displayName) { draft.selectMode(mode); onEffortMode(mode); Haptics.selection() }
-                        .font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 48)
+                        .font(CadenceType.bodySemibold).frame(maxWidth: .infinity, minHeight: 48)
                         .background(draft.effortMode == mode ? Color.green.opacity(0.22) : .clear)
                         .accessibilityIdentifier("setEditor.effort.\(mode.rawValue)")
                         .accessibilityAddTraits(draft.effortMode == mode ? .isSelected : [])

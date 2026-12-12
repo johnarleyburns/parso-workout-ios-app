@@ -3,6 +3,7 @@ import SwiftData
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
+import CadencePhoneFeatures
 
 struct RoutineDetailView: View {
     let plan: WorkoutPlan
@@ -53,9 +54,9 @@ struct RoutineDetailView: View {
 
                 if !muscleGroups.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Targets").font(.subheadline.weight(.semibold))
+                        Text("Targets").font(CadenceType.bodySemibold)
                         Text(muscleGroups.map(\.displayName).joined(separator: ", "))
-                            .font(.subheadline).foregroundStyle(.secondary)
+                            .font(CadenceType.body).foregroundStyle(.secondary)
                     }
                     .accessibilityIdentifier("routine.muscleGroups")
                 }
@@ -63,11 +64,11 @@ struct RoutineDetailView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(plan.items) { item in
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(item.movement).font(.headline)
+                            Text(item.movement).font(CadenceType.bodySemibold)
                             let line = Format.prescription(item, ladder: nil, unit: settings.unit,
                                                            assessedE1RM: e1RMs[item.movement])
                             if !line.isEmpty {
-                                Text(line).font(.subheadline).foregroundStyle(.secondary)
+                                Text(line).font(CadenceType.body).foregroundStyle(.secondary)
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -82,9 +83,9 @@ struct RoutineDetailView: View {
                         Image(systemName: "info.circle").foregroundStyle(.orange)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Set your 1RM")
-                                .font(.subheadline.weight(.semibold))
+                                .font(CadenceType.bodySemibold)
                             Text("Record a 1RM test for \(missingE1RMMovements.joined(separator: ", ")) to see computed loads.")
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(CadenceType.caption).foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -95,7 +96,12 @@ struct RoutineDetailView: View {
                 }
 
                 if let notes = plan.notes {
-                    Text(notes).font(.footnote).foregroundStyle(.secondary)
+                    Text(notes).font(CadenceType.caption).foregroundStyle(.secondary)
+                }
+
+                if let group = WorkoutRoutineCatalog.group(forPlanID: plan.id) {
+                    CoachSourcesLink(citationIds: group.info.citations.map(\.id),
+                                     identifier: "routine.sources")
                 }
 
                 if plan.flexibleScheme {
@@ -103,7 +109,7 @@ struct RoutineDetailView: View {
                         RepSchemePicker(plan: plan, onEditorStart: onEditorStart)
                     } label: {
                         Label("Choose Scheme & Start", systemImage: "play.fill")
-                            .font(.title3.bold())
+                            .font(CadenceType.title)
                             .frame(maxWidth: .infinity, minHeight: 56)
                     }
                     .cadenceGlassButton(prominent: true, tint: .green)
@@ -116,7 +122,7 @@ struct RoutineDetailView: View {
                             onStart: onEditorStart)
                     } label: {
                         Label("Start", systemImage: "play.fill")
-                            .font(.title3.bold())
+                            .font(CadenceType.title)
                             .frame(maxWidth: .infinity, minHeight: 56)
                     }
                     .cadenceGlassButton(prominent: true, tint: .green)
@@ -132,9 +138,9 @@ struct RoutineDetailView: View {
 
     private func tag(_ text: String) -> some View {
         Text(text)
-            .font(.caption.weight(.medium))
+            .font(CadenceType.captionMedium)
             .padding(.horizontal, 10).padding(.vertical, 4)
             .background(.tint.opacity(0.15), in: Capsule())
-            .foregroundStyle(.tint)
+            .foregroundStyle(CadenceTheme.accentText)
     }
 }

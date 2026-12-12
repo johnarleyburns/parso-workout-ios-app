@@ -1,8 +1,9 @@
 import SwiftUI
 import CadenceCore
+import CadencePhoneFeatures
 
-/// Built-in fydb++ routine. The main page stays focused on the sequence and
-/// starting; photo, provenance, license, and evidence live behind Info.
+/// Built-in fydb++ routine. The hero photo and each asana stay visual; only
+/// provenance, licensing, evidence, and image credits live behind Info.
 struct YogaRoutineDetailView: View {
     let plan: YogaRoutinePlan
     let catalog: YogaCatalog
@@ -11,10 +12,15 @@ struct YogaRoutineDetailView: View {
     @Environment(\.locale) private var locale
     @State private var startRoutine = false
     @State private var showInfo = false
+    @State private var expansion = YogaAsanaExpansion()
+    @State private var poseInfoStep: YogaRoutinePlan.Step?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
+                if let media = plan.steps.first?.pose.media {
+                    YogaPhotoView(media: media, height: CGFloat(LayoutMetrics.artworkHeroHeight))
+                }
                 header
                 startButton
                 stepsSection
@@ -37,6 +43,9 @@ struct YogaRoutineDetailView: View {
         .sheet(isPresented: $showInfo) {
             YogaRoutineInfoView(plan: plan, catalog: catalog)
         }
+        .sheet(item: $poseInfoStep) { step in
+            YogaPoseInfoView(step: step, plan: plan, catalog: catalog, locale: locale)
+        }
         .navigationDestination(isPresented: $startRoutine) {
             YogaRoutinePlayerView(plan: plan, catalog: catalog, onFinish: onFinish)
         }
@@ -45,10 +54,10 @@ struct YogaRoutineDetailView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(plan.title)
-                .font(.title2.bold())
+                .font(CadenceType.title)
             if !plan.summary.isEmpty {
                 Text(plan.summary)
-                    .font(.body)
+                    .font(CadenceType.body)
                     .foregroundStyle(.secondary)
             }
             HStack(spacing: 16) {
@@ -56,7 +65,7 @@ struct YogaRoutineDetailView: View {
                 Label("\(plan.poseCount) poses", systemImage: "figure.yoga")
                 Label(YogaLevelLabel.localized(plan.level), systemImage: "chart.bar")
             }
-            .font(.caption.weight(.semibold))
+            .font(CadenceType.captionSemibold)
             .foregroundStyle(.secondary)
         }
     }
@@ -66,43 +75,43 @@ struct YogaRoutineDetailView: View {
             startRoutine = true
         } label: {
             Label("Start routine", systemImage: "play.fill")
-                .font(.headline)
+                .font(CadenceType.bodySemibold)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 6)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(CadencePrimaryButtonStyle())
         .accessibilityIdentifier("yoga.startRoutine")
+    }
+
+    private var allExpanded: Bool {
+        expansion.isAllExpanded(plan.steps.map(\.id))
     }
 
     private var stepsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Poses")
-                .font(.headline)
+            YogaPosesSectionHeader(allExpanded: allExpanded, onToggleAll: toggleAll)
             ForEach(plan.steps) { step in
-                HStack(alignment: .top, spacing: 12) {
-                    Text(verbatim: "\(step.id + 1)")
-                        .font(.caption.monospacedDigit().weight(.bold))
-                        .foregroundStyle(.secondary)
-                        .frame(width: 24, alignment: .trailing)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(step.pose.text(for: locale.identifier).name)
-                            .font(.subheadline.weight(.semibold))
-                        HStack(spacing: 6) {
-                            if !step.pose.sanskritName.isEmpty {
-                                Text(step.pose.sanskritName)
-                                    .italic()
-                            }
-                            if step.side != "none", !step.side.isEmpty {
-                                Text(step.side.capitalized)
-                            }
-                            Text("\(step.holdSeconds) sec")
-                        }
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .padding(.vertical, 2)
+                YogaAsanaRow(step: step,
+                             text: step.pose.text(for: locale.identifier),
+                             isExpanded: expansion.isExpanded(step.id),
+                             onToggle: { toggle(step) },
+                             onInfo: { poseInfoStep = step })
+            }
+        }
+    }
+
+    private func toggle(_ step: YogaRoutinePlan.Step) {
+        withAnimation(.easeInOut(duration: 0.18)) {
+            expansion.toggle(step.id)
+        }
+    }
+
+    private func toggleAll() {
+        withAnimation(.easeInOut(duration: 0.18)) {
+            if allExpanded {
+                expansion.collapseAll()
+            } else {
+                expansion.expandAll(plan.steps.map(\.id))
             }
         }
     }

@@ -46,7 +46,7 @@ struct HomeWorkoutStartControls: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Start a Workout")
-                .font(.headline)
+                .font(CadenceType.bodySemibold)
                 .padding(.bottom, 8)
             if columnCount > 1 {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12),
@@ -114,12 +114,12 @@ struct HomeWorkoutStartControls: View {
         } label: {
             VStack(alignment: .leading, spacing: 8) {
                 Image(systemName: option.symbol)
-                    .font(.title3.weight(.semibold))
+                    .font(CadenceType.title)
                     .foregroundStyle(tint)
                     .frame(width: 36, height: 36)
                     .background(tint.opacity(0.14), in: Circle())
                 Text(LocalizedStringKey(option.title))
-                    .font(.subheadline.weight(.semibold))
+                    .font(CadenceType.bodySemibold)
                     .foregroundStyle(.primary)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
@@ -155,15 +155,15 @@ struct HomeWorkoutStartControls: View {
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: "clock.arrow.circlepath")
-                    .font(.body.weight(.semibold))
+                    .font(CadenceType.bodySemibold)
                     .foregroundStyle(.secondary)
                 Text("Recent: \(recentChoices.map(\.title).joined(separator: " · "))")
-                    .font(.subheadline.weight(.medium))
+                    .font(CadenceType.bodyMedium)
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.down")
-                    .font(.caption.weight(.semibold))
+                    .font(CadenceType.captionSemibold)
                     .foregroundStyle(.tertiary)
             }
             .frame(minHeight: 48)
@@ -184,16 +184,16 @@ struct HomeWorkoutStartControls: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: option.symbol)
-                    .font(.body.weight(.semibold))
+                    .font(CadenceType.bodySemibold)
                     .foregroundStyle(tint)
                     .frame(width: 34, height: 34)
                     .background(tint.opacity(0.14), in: Circle())
                 Text(LocalizedStringKey(option.title))
-                    .font(.body.weight(.medium))
+                    .font(CadenceType.bodyMedium)
                     .foregroundStyle(.primary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
+                    .font(CadenceType.captionSemibold)
                     .foregroundStyle(.tertiary)
             }
             .frame(minHeight: 48)
@@ -224,12 +224,12 @@ struct HomeWorkoutStartControls: View {
         } label: {
             VStack(alignment: .leading, spacing: 10) {
                 Image(systemName: option.symbol)
-                    .font(.title3.weight(.semibold))
+                    .font(CadenceType.title)
                     .foregroundStyle(tint)
                     .frame(width: 38, height: 38)
                     .background(tint.opacity(0.14), in: Circle())
                 Text(LocalizedStringKey(option.title))
-                    .font(.subheadline.weight(.semibold))
+                    .font(CadenceType.bodySemibold)
                     .foregroundStyle(.primary)
                     .multilineTextAlignment(.leading)
                     .lineLimit(2)
@@ -253,12 +253,12 @@ struct HomeWorkoutStartControls: View {
         } label: {
             VStack(alignment: .leading, spacing: 10) {
                 Image(systemName: "ellipsis.circle")
-                    .font(.title3.weight(.semibold))
+                    .font(CadenceType.title)
                     .foregroundStyle(.secondary)
                     .frame(width: 38, height: 38)
                     .background(Color.secondary.opacity(0.14), in: Circle())
                 Text("More…")
-                    .font(.subheadline.weight(.semibold))
+                    .font(CadenceType.bodySemibold)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
@@ -279,15 +279,15 @@ struct HomeWorkoutStartControls: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: "ellipsis.circle")
-                    .font(.body.weight(.semibold))
+                    .font(CadenceType.bodySemibold)
                     .foregroundStyle(.secondary)
                     .frame(width: 34, height: 34)
                     .background(Color.secondary.opacity(0.14), in: Circle())
                 Text("More…")
-                    .font(.body.weight(.medium))
+                    .font(CadenceType.bodyMedium)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
+                    .font(CadenceType.captionSemibold)
                     .foregroundStyle(.tertiary)
             }
             .frame(minHeight: 48)
@@ -349,7 +349,7 @@ struct HomePreviousStrengthWorkouts: View {
                 Button { selectedPlan = .from(session: session) } label: {
                     VStack(alignment: .leading) {
                         Text(session.title.isEmpty ? "Workout" : session.title)
-                        Text(session.date.formatted(date: .abbreviated, time: .omitted)).font(.caption)
+                        Text(session.date.formatted(date: .abbreviated, time: .omitted)).font(CadenceType.caption)
                     }
                 }
             }

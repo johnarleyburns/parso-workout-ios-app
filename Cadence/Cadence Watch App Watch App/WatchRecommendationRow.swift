@@ -22,13 +22,13 @@ struct WatchRecommendationRow: View {
         return Button(action: onStart) {
             VStack(alignment: .leading, spacing: 2) {
                 if row.isAlsoPlanned {
-                    Text("Also planned today").font(.caption2.weight(.bold)).foregroundStyle(WatchTone.gold)
+                    Text("Also planned today").font(WatchType.captionBold).foregroundStyle(WatchTone.gold)
                 } else {
-                    Text("Today").font(.caption2.weight(.bold)).foregroundStyle(isStrength ? WatchTone.accent : .teal)
+                    Text("Today").font(WatchType.captionBold).foregroundStyle(isStrength ? WatchTone.accent : .teal)
                 }
-                Label(title, systemImage: isStrength ? "dumbbell.fill" : "figure.run").font(.footnote.weight(.semibold)).lineLimit(2)
-                if !detail.isEmpty { Text(detail).font(.caption2).foregroundStyle(.secondary).lineLimit(2) }
-                if let note = session.adviceNote { Text(note).font(.caption2).foregroundStyle(.secondary).lineLimit(2) }
+                Label(title, systemImage: isStrength ? "dumbbell.fill" : "figure.run").font(WatchType.bodySemibold).lineLimit(2)
+                if !detail.isEmpty { Text(detail).font(WatchType.caption).foregroundStyle(.secondary).lineLimit(2) }
+                if let note = session.adviceNote { Text(note).font(WatchType.caption).foregroundStyle(.secondary).lineLimit(2) }
             }
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)

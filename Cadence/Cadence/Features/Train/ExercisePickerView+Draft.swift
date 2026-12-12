@@ -68,9 +68,9 @@ extension ExercisePickerView {
         let count = draftSummary?.exerciseCount ?? 0
         return HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(PlanningDraftSummary.countText(count)).font(.subheadline.weight(.semibold))
+                Text(PlanningDraftSummary.countText(count)).font(CadenceType.bodySemibold)
                 Text(PlanningDraftSummary.headline(draftSummary))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(CadenceType.caption).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)

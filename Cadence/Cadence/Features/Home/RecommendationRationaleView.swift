@@ -10,17 +10,17 @@ struct RecommendationRationaleContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(rationale.whyWorkout)
-                .font(.subheadline)
+                .font(CadenceType.body)
                 .fixedSize(horizontal: false, vertical: true)
 
             ForEach(rationale.exercises, id: \.exerciseName) { exercise in
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Why this exercise: \(exercise.exerciseName.localizedExerciseName)")
-                        .font(.subheadline.weight(.semibold))
+                        .font(CadenceType.bodySemibold)
                     Text(exercise.whyExercise)
                     Text(exercise.whySetRep)
                 }
-                .font(.caption)
+                .font(CadenceType.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             }
@@ -40,7 +40,7 @@ struct RecommendationRationaleDisclosure: View {
                 .padding(.top, 8)
         } label: {
             Label("WHY: this workout", systemImage: "questionmark.circle")
-                .font(.subheadline.weight(.semibold))
+                .font(CadenceType.bodySemibold)
         }
         .tint(CadenceTheme.link)
         .accessibilityIdentifier("recommendationRationale")
@@ -57,7 +57,7 @@ struct RecommendationRationaleSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     Text("Why this workout")
-                        .font(.title3.weight(.bold))
+                        .font(CadenceType.title)
                     RecommendationRationaleContent(rationale: rationale)
                     CoachSourcesLink(citationIds: citationIDs, identifier: "home.hero.why.science")
                 }

@@ -30,17 +30,17 @@ struct CitationDetailBody: View {
         Section {
             VStack(alignment: .leading, spacing: 8) {
                 Text(citation.title)
-                    .font(.headline)
+                    .font(CadenceType.bodySemibold)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(citation.authors)
-                    .font(.subheadline)
+                    .font(CadenceType.body)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 12) {
                     if citation.year > 0 { Label(String(citation.year), systemImage: "calendar") }
                     Label(citation.source, systemImage: "book.closed")
                 }
-                .font(.caption)
+                .font(CadenceType.caption)
                 .foregroundStyle(.tertiary)
             }
             .padding(.vertical, 4)
@@ -49,7 +49,7 @@ struct CitationDetailBody: View {
         if let context {
             Section("How this applies") {
                 Text(context)
-                    .font(.callout)
+                    .font(CadenceType.body)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

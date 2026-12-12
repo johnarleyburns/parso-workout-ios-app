@@ -42,11 +42,11 @@ struct CoachSaysPresentationTests {
         #expect(view.contains("@autoclosure"))
         #expect(view.contains("contextProvider()"))
         #expect(view.contains("lineLimit(CoachSaysPreviewMetrics.lineLimit)"))
-        #expect(view.contains(".font(.subheadline)"))
-        #expect(!view.contains(".font(.body)"))
+        #expect(view.contains(".font(CadenceType.body)"))
+        #expect(!view.contains(".font(CadenceType.title)"))
         #expect(view.contains("Text(\"Coach says\")"))
         #expect(!view.contains("quote.bubble"))
-        #expect(view.contains(".font(.headline)"))
+        #expect(view.contains(".font(CadenceType.bodySemibold)"))
         #expect(view.contains(".padding(.bottom, 8)"))
         #expect(!view.contains(".secondary"))
         #expect(view.contains("CoachSaysDetailSheet"))
@@ -172,6 +172,6 @@ struct CoachSaysPresentationTests {
         #expect(!actions.contains("ToolbarItemGroup(placement: .topBarTrailing)"))
         #expect(actions.contains(".transaction { $0.animation = nil }"))
         let homeScroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
-        #expect(homeScroll.contains(".font(.caption.weight(.semibold))"))
+        #expect(homeScroll.contains(".font(CadenceType.captionSemibold)"))
     }
 }

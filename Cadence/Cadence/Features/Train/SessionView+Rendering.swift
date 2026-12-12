@@ -21,9 +21,16 @@ extension SessionView {
                 SessionRepSchemeSection(scheme: currentRepScheme, onChange: setRepScheme)
             }
             if isEmptySession {
+                CadenceActionButton(title: String(localized: "Use a Workout Routine"),
+                                    systemImage: "list.bullet.rectangle.portrait") {
+                    routinePickerPresented = true
+                }
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("session.useRoutine")
+
                 CadenceActionButton(title: String(localized: "Use Previous Workout"),
                                     systemImage: "clock.arrow.circlepath",
-                                    tint: .accentColor) {
+                                    emphasis: .secondary) {
                     usePreviousPresented = true
                 }
                 .frame(maxWidth: .infinity)
@@ -31,7 +38,7 @@ extension SessionView {
 
                 ContentUnavailableView("Empty workout",
                                        systemImage: "dumbbell",
-                                       description: Text("Use a previous workout, or add exercises below."))
+                                       description: Text("Use a routine, a previous workout, or add exercises below."))
             }
             // Exercise rows are one continuous list: tight spacing between
             // them, with the page rhythm reserved for sections around it.
@@ -215,6 +222,12 @@ extension SessionView {
             returningSetEditorSetID = nil
             guard let exercise else { return }
             openInlineEditor(for: exercise, editingSetID: setID)
+        }
+        .sheet(isPresented: $routinePickerPresented) {
+            WorkoutRoutinePicker { plan in
+                _ = try? WorkoutRepository.apply(plan, to: session, in: context)
+                recordActivity()
+            }
         }
         .sheet(isPresented: $usePreviousPresented) {
             PreviousWorkoutPicker(excluding: session) { past in

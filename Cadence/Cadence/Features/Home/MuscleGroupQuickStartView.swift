@@ -33,7 +33,7 @@ struct MuscleGroupQuickStartView: View {
                 if allowedSuggestions.isEmpty {
                     Section {
                         Text("You've hit every muscle group this week 💪")
-                            .font(.subheadline).foregroundStyle(.secondary)
+                            .font(CadenceType.body).foregroundStyle(.secondary)
                             .accessibilityIdentifier("groupQuick.missing")
                     }
                 }
@@ -47,7 +47,7 @@ struct MuscleGroupQuickStartView: View {
                                 Text(ExerciseLibrary.muscleGroups(of: t)
                                         .filter { missing.contains($0) }
                                         .map(\.displayName).joined(separator: ", "))
-                                    .font(.caption).foregroundStyle(.secondary)
+                                    .font(CadenceType.caption).foregroundStyle(.secondary)
                             }
                         }
                         CoachSourcesLink(

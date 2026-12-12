@@ -39,7 +39,7 @@ struct AssessmentDetailView: View {
         List {
             Section("Protocol") {
                 Text(kind.protocolText)
-                    .font(.callout)
+                    .font(CadenceType.body)
                     .accessibilityIdentifier("assessment.protocol")
             }
 
@@ -91,9 +91,9 @@ struct AssessmentDetailView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(AssessmentDisplay.value(summary.latest, kind: kind, unit: settings.unit))
-                            .font(.title3.weight(.semibold)).monospacedDigit()
+                            .font(CadenceType.title).monospacedDigit()
                         Text("Latest · best \(AssessmentDisplay.value(summary.best, kind: kind, unit: settings.unit))")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(CadenceType.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
                     if summary.count >= 2 { TrendBadge(trend: summary.trend) }
@@ -110,10 +110,10 @@ struct AssessmentDetailView: View {
             ForEach(history.reversed()) { row in
                 HStack {
                     Text(row.date, format: .dateTime.month().day().year())
-                        .font(.subheadline)
+                        .font(CadenceType.body)
                     Spacer()
                     Text(AssessmentDisplay.value(row.value, kind: kind, unit: settings.unit))
-                        .font(.subheadline.weight(.medium)).monospacedDigit()
+                        .font(CadenceType.bodyMedium).monospacedDigit()
                         .foregroundStyle(.secondary)
                 }
                 .accessibilityElement(children: .combine)

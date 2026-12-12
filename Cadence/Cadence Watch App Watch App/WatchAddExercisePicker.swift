@@ -162,13 +162,13 @@ struct WatchAddExercisePicker: View {
         List {
             if let feedback {
                 Text(feedback)
-                    .font(.caption.bold())
+                    .font(WatchType.captionBold)
                     .foregroundStyle(.orange)
                     .accessibilityIdentifier("watchAddExercise.feedback")
             }
             if mode == .find {
                 Text("Matches")
-                    .font(.caption2.weight(.bold))
+                    .font(WatchType.captionBold)
                     .foregroundStyle(WatchTone.accent)
                     .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 2, trailing: 0))
                     .listRowBackground(Color.clear)
@@ -194,7 +194,7 @@ struct WatchAddExercisePicker: View {
                 ProgressView()
                     .controlSize(.small)
                 Text("Finding an exercise…")
-                    .font(.caption)
+                    .font(WatchType.caption)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -203,7 +203,7 @@ struct WatchAddExercisePicker: View {
         case .unavailable:
             VStack(alignment: .leading, spacing: 4) {
                 Text(WatchSuggestedExerciseShell.unavailableMessage)
-                    .font(.caption)
+                    .font(WatchType.caption)
                     .foregroundStyle(.secondary)
                 Button("Try again") {
                     suggestionShell.retry(activeNames: existingNames,
@@ -214,7 +214,7 @@ struct WatchAddExercisePicker: View {
         case .noEligibleResult:
             VStack(alignment: .leading, spacing: 4) {
                 Text(WatchSuggestedExerciseShell.noResultMessage)
-                    .font(.caption)
+                    .font(WatchType.caption)
                     .foregroundStyle(.secondary)
                 Button("Try again") {
                     suggestionShell.retry(activeNames: existingNames,
@@ -235,11 +235,11 @@ struct WatchAddExercisePicker: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(exercise.name.localizedExerciseName)
-                            .font(.body)
+                            .font(WatchType.body)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
                         Text(WatchSuggestedExerciseCard.prescriptionText(exercise))
-                            .font(.caption2)
+                            .font(WatchType.caption)
                             .foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -280,13 +280,13 @@ struct WatchAddExercisePicker: View {
             HStack {
                 ProgressView().controlSize(.mini)
                 Text("Searching")
-                    .font(.caption)
+                    .font(WatchType.caption)
                     .foregroundStyle(.secondary)
             }
             .accessibilityIdentifier("watchAddExercise.searching")
         case .noMatches:
             Text("No matches")
-                .font(.caption)
+                .font(WatchType.caption)
                 .foregroundStyle(.secondary)
                 .accessibilityIdentifier("watchAddExercise.noMatches")
         case .matches:

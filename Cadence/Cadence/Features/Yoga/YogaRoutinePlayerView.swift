@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import CadenceCore
+import CadencePhoneFeatures
 
 /// Wall-clock yoga player. The same runner powers iPhone and Watch, so pause,
 /// skip, previous, and finish semantics stay identical.
@@ -60,7 +61,7 @@ struct YogaRoutinePlayerView: View {
                             voice.stop()
                         }
                     }
-                    .font(.caption.weight(.semibold))
+                    .font(CadenceType.captionSemibold)
                     .accessibilityIdentifier("yoga.spokenCues")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
@@ -115,6 +116,9 @@ struct YogaRoutinePlayerView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 timerCard
+                if let step = runner.currentStep {
+                    currentAsana(step)
+                }
                 if let next = runner.nextStep {
                     nextPose(next)
                 }
@@ -132,20 +136,30 @@ struct YogaRoutinePlayerView: View {
 
     private var timerCard: some View {
         VStack(spacing: 12) {
-            Text(verbatim: timeText(runner.remainingSeconds))
-                .font(.system(size: 72, weight: .bold, design: .rounded).monospacedDigit())
+            CadenceMetricText(text: timeText(runner.remainingSeconds))
                 .contentTransition(.numericText())
                 .accessibilityLabel(Text("Time remaining"))
                 .accessibilityValue(Text(verbatim: timeText(runner.remainingSeconds)))
             ProgressView(value: runner.progress)
                 .tint(.purple)
-            if let step = runner.currentStep {
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 18)
+        .padding(.horizontal, 12)
+        .background(.background.secondary,
+                    in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+    }
+
+    private func currentAsana(_ step: YogaRoutinePlan.Step) -> some View {
+        VStack(spacing: 12) {
+            YogaPhotoView(media: step.pose.media, height: CGFloat(LayoutMetrics.artworkHeroHeight))
+            VStack(spacing: 6) {
                 Text(step.pose.text(for: locale.identifier).name)
-                    .font(.title2.bold())
+                    .font(CadenceType.bodySemibold)
                     .multilineTextAlignment(.center)
                 if !step.pose.sanskritName.isEmpty {
                     Text(step.pose.sanskritName)
-                        .font(.subheadline)
+                        .font(CadenceType.body)
                         .italic()
                         .foregroundStyle(.secondary)
                 }
@@ -157,27 +171,23 @@ struct YogaRoutinePlayerView: View {
                         Text(step.side.capitalized)
                     }
                 }
-                .font(.caption.weight(.semibold))
+                .font(CadenceType.captionSemibold)
                 .foregroundStyle(.secondary)
             }
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 18)
-        .padding(.horizontal, 12)
-        .background(.background.secondary,
-                    in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func nextPose(_ next: YogaRoutinePlan.Step) -> some View {
         HStack(spacing: 10) {
             Text("Next pose")
-                .font(.caption.weight(.semibold))
+                .font(CadenceType.captionSemibold)
                 .foregroundStyle(.secondary)
             Text(next.pose.text(for: locale.identifier).name)
-                .font(.subheadline.weight(.semibold))
+                .font(CadenceType.bodySemibold)
             Spacer(minLength: 0)
             Text("\(next.holdSeconds) sec")
-                .font(.caption.monospacedDigit())
+                .font(CadenceType.caption.monospacedDigit())
                 .foregroundStyle(.secondary)
         }
         .padding(.horizontal, 12)
@@ -199,7 +209,7 @@ struct YogaRoutinePlayerView: View {
                 lastTick = Date()
             } label: {
                 Image(systemName: runner.isPaused ? "play.fill" : "pause.fill")
-                    .font(.title2)
+                    .font(CadenceType.body)
                     .frame(width: 52, height: 48)
                     .contentShape(Rectangle())
             }
@@ -224,7 +234,7 @@ struct YogaRoutinePlayerView: View {
                 confirmEnd = true
             } label: {
                 Text("End")
-                    .font(.caption.weight(.bold))
+                    .font(CadenceType.captionSemibold)
                     .foregroundStyle(.red)
                     .frame(minWidth: 42, minHeight: 44)
                     .contentShape(Rectangle())
@@ -243,7 +253,7 @@ struct YogaRoutinePlayerView: View {
                                action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(.title3)
+                .font(CadenceType.body)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }

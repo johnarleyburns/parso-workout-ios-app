@@ -30,8 +30,8 @@ struct ExerciseSwapView: View {
             NavigationStack {
                 List {
                     Section {
-                        Text("Swap with a similar exercise").font(.headline)
-                        Text("Replacing: \(source.name)").font(.subheadline).foregroundStyle(.secondary)
+                        Text("Swap with a similar exercise").font(CadenceType.bodySemibold)
+                        Text("Replacing: \(source.name)").font(CadenceType.body).foregroundStyle(.secondary)
                     }
                     if let presenter {
                         Section {
@@ -115,10 +115,10 @@ struct ExerciseSwapView: View {
                 Text(result.candidate.name.localizedExerciseName)
                 Spacer()
                 Text("\(Int((result.score * 100).rounded()))%")
-                    .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                    .font(CadenceType.caption.monospacedDigit()).foregroundStyle(.secondary)
             }
             Text("\(result.candidate.direct.map(\.displayName).joined(separator: ", ")) · indirect: \(result.candidate.indirect.map(\.displayName).joined(separator: ", "))")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(CadenceType.caption).foregroundStyle(.secondary)
         }
         .padding(.vertical, 4)
     }

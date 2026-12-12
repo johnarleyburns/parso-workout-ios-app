@@ -23,7 +23,7 @@ struct WatchCustomExerciseForm: View {
 
                 if let feedback {
                     Text(feedback)
-                        .font(.caption.bold())
+                        .font(WatchType.captionBold)
                         .foregroundStyle(.orange)
                         .accessibilityIdentifier("watchAddExercise.feedback")
                 }
@@ -57,7 +57,7 @@ extension WatchCustomExerciseForm {
                                    idPrefix: String) -> some View {
         let roleName = role == .primary ? "primary" : "secondary"
         Text(title)
-            .font(.caption.bold())
+            .font(WatchType.captionBold)
             .foregroundStyle(.secondary)
 
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
@@ -68,7 +68,7 @@ extension WatchCustomExerciseForm {
                     attribution.toggle(group, as: role)
                 } label: {
                     Text(group.displayName)
-                        .font(.caption2.bold())
+                        .font(WatchType.captionBold)
                         .frame(maxWidth: .infinity, minHeight: 28)
                         .background(selected ? Color.green.opacity(0.35) : Color.white.opacity(0.1), in: Capsule())
                 }
@@ -95,7 +95,7 @@ struct WatchAddExercisePreview: View {
                 header
                 if let feedback {
                     Text(feedback)
-                        .font(.caption.bold())
+                        .font(WatchType.captionBold)
                         .foregroundStyle(.orange)
                         .accessibilityIdentifier("watchAddExercise.feedback")
                 }
@@ -145,7 +145,7 @@ struct WatchAddExercisePreview: View {
             .accessibilityIdentifier("watchAddExercise.previewChevron")
 
             Text(entry.name.localizedExerciseName)
-                .font(.headline)
+                .font(WatchType.bodyBold)
                 .lineLimit(WatchAddExercisePresentation.exerciseNameMaxLines)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -58,7 +58,7 @@ struct WatchStrengthHomeView: View {
                     withAnimation { self.toastAddedName = nil }
                 } label: {
                     Label("Added \(toastAddedName)", systemImage: "checkmark.circle.fill")
-                        .font(.caption.bold())
+                        .font(WatchType.captionBold)
                         .foregroundStyle(.green)
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(Capsule().fill(.regularMaterial))
@@ -102,7 +102,7 @@ struct WatchStrengthHomeView: View {
     private var repSchemeSection: some View {
         VStack(alignment: .leading, spacing: 1) {
             Text("Rep Scheme")
-                .font(.caption2.weight(.semibold))
+                .font(WatchType.captionSemibold)
                 .foregroundStyle(.secondary)
                 .accessibilityAddTraits(.isHeader)
             Button {
@@ -111,14 +111,14 @@ struct WatchStrengthHomeView: View {
             } label: {
                 HStack(spacing: 4) {
                     Text(repSchemeTitle)
-                        .font(.footnote.weight(.semibold))
+                        .font(WatchType.bodySemibold)
                         .lineLimit(1)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.up.chevron.down")
-                        .font(.caption2.weight(.semibold))
+                        .font(WatchType.captionSemibold)
                         .foregroundStyle(.secondary)
                 }
-                .frame(maxWidth: .infinity, minHeight: 28)
+                .frame(maxWidth: .infinity, minHeight: 44)
                 .padding(.horizontal, 8)
                 .background(RoundedRectangle(cornerRadius: 9, style: .continuous)
                     .fill(WatchTone.surface))
@@ -154,11 +154,11 @@ struct WatchStrengthHomeView: View {
                         showingRepScheme = false
                     } label: {
                         HStack {
-                            Text(preset.title).font(.body)
+                            Text(preset.title).font(WatchType.body)
                             Spacer(minLength: 4)
                             if preset.ladder == model.currentRepScheme {
                                 Image(systemName: "checkmark")
-                                    .font(.caption.weight(.bold))
+                                    .font(WatchType.captionBold)
                                     .foregroundStyle(WatchTone.accent)
                             }
                         }
@@ -222,7 +222,7 @@ struct WatchStrengthHomeView: View {
             onSelect()
         } label: {
             Label("Find Exercise", systemImage: "magnifyingglass")
-                .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("watchStrength.findExercise")
@@ -233,7 +233,7 @@ struct WatchStrengthHomeView: View {
             onSelect()
         } label: {
             Label("Coach's Pick", systemImage: "wand.and.stars")
-                .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("watchStrength.addExercise")
@@ -252,14 +252,14 @@ struct WatchStrengthHomeView: View {
             WatchExerciseProgressRing(presentation: presentation)
             HStack(spacing: 4) {
                 Text(exercise.name.localizedExerciseName)
-                    .font(.footnote.weight(.medium))
+                    .font(WatchType.body)
                     .lineLimit(presentation.exerciseNameMaxLines, reservesSpace: true)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if pendingExerciseID == exercise.id { ProgressView().controlSize(.mini) }
             }
         }
-        .frame(minHeight: 32, alignment: .leading)
+        .frame(minHeight: 44, alignment: .leading)
         .padding(.vertical, 1)
         .padding(.horizontal, 4)
         .contentShape(Rectangle())

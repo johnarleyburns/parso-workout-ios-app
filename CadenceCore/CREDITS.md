@@ -2,7 +2,7 @@
 
 ## free-exercise-db++
 - Source: https://github.com/johnarleyburns/free-exercise-db-plusplus
-- Swift package dependency: `FreeExerciseDBPlusPlus` **1.20.0**; schema `0.4.0`,
+- Swift package dependency: `FreeExerciseDBPlusPlus` **1.21.0**; schema `0.4.0`,
   converter `0.9.0`, 938 exercises. DB++ bundles the offline database and its
   license; CadenceCore does not duplicate that resource.
 - License: **Unlicense** (public domain) — see

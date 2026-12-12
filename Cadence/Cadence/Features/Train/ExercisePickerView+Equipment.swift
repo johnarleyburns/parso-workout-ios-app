@@ -1,5 +1,6 @@
 import SwiftUI
 import CadenceCore
+import CadenceExerciseImages
 import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
@@ -45,6 +46,19 @@ extension ExercisePickerView {
                 }
                 if showsBrowseControls {
                     browseControls
+                }
+
+                if catalog.isLoaded, !photoEntries.isEmpty {
+                    Section {
+                        HStack {
+                            Spacer(minLength: 0)
+                            ExpandAllControl(allExpanded: allPhotosExpanded,
+                                             identifier: "picker.toggleAllPhotos",
+                                             onToggle: toggleAllPhotos)
+                        }
+                        .listRowInsets(EdgeInsets(top: 1, leading: 16, bottom: 2, trailing: 16))
+                        .listRowBackground(Color.clear)
+                    }
                 }
 
                 if !trimmedQuery.isEmpty && !exactMatchExists {
@@ -120,17 +134,17 @@ extension ExercisePickerView {
     var forYouSections: some View {
         if !forYouRecent.isEmpty {
             Section("Recent") {
-                exerciseRows(forYouRecent)
+                exerciseRows(forYouRecent, expansion: photoExpansion, onToggle: togglePhoto)
             }
         }
         if !forYouFrequent.isEmpty {
             Section("Frequently trained") {
-                exerciseRows(forYouFrequent)
+                exerciseRows(forYouFrequent, expansion: photoExpansion, onToggle: togglePhoto)
             }
         }
         if !forYouCommon.isEmpty {
             Section("Common lifts") {
-                exerciseRows(forYouCommon)
+                exerciseRows(forYouCommon, expansion: photoExpansion, onToggle: togglePhoto)
             }
         }
         Section {
@@ -165,9 +179,23 @@ extension ExercisePickerView {
     var allExercisesSheet: some View {
         NavigationStack {
             List {
+                if !allSheetPhotoEntries.isEmpty {
+                    Section {
+                        HStack {
+                            Spacer(minLength: 0)
+                            ExpandAllControl(allExpanded: allSheetPhotosExpanded,
+                                             identifier: "find.allExercises.toggleAllPhotos",
+                                             onToggle: toggleAllSheetPhotos)
+                        }
+                        .listRowInsets(EdgeInsets(top: 1, leading: 16, bottom: 2, trailing: 16))
+                        .listRowBackground(Color.clear)
+                    }
+                }
                 ForEach(catalog.categorySections) { section in
                     Section(section.category.localizedDisplayName) {
-                        exerciseRows(section.entries)
+                        exerciseRows(section.entries,
+                                     expansion: allSheetPhotoExpansion,
+                                     onToggle: toggleSheetPhoto)
                     }
                 }
             }
@@ -189,7 +217,7 @@ extension ExercisePickerView {
         // and re-sorted on every redraw.
         ForEach(catalog.categorySections) { section in
             Section(section.category.localizedDisplayName) {
-                exerciseRows(section.entries)
+                exerciseRows(section.entries, expansion: photoExpansion, onToggle: togglePhoto)
             }
         }
     }
@@ -197,27 +225,29 @@ extension ExercisePickerView {
     @ViewBuilder
     var filteredResultsSection: some View {
         Section(sectionTitle) {
-            exerciseRows(filtered)
+            exerciseRows(filtered, expansion: photoExpansion, onToggle: togglePhoto)
         }
     }
 
     /// On iPad the same catalog order becomes two equal columns. The List stays
     /// intact, so search, sections, and dismiss behavior are unchanged.
     @ViewBuilder
-    func exerciseRows(_ entries: [ExerciseCatalogEntry]) -> some View {
+    func exerciseRows(_ entries: [ExerciseCatalogEntry],
+                      expansion: RowExpansion<UUID>,
+                      onToggle: @escaping (UUID) -> Void) -> some View {
         let columns = adaptiveColumnCount
         if columns > 1 {
             ForEach(Array(AdaptiveGridLayout.rows(entries, columns: columns).enumerated()),
                     id: \.offset) { _, pair in
                 HStack(alignment: .top, spacing: 16) {
                     if pair.count == 2 {
-                        exerciseRow(pair[0])
+                        exerciseRow(pair[0], expansion: expansion, onToggle: onToggle)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Divider()
-                        exerciseRow(pair[1])
+                        exerciseRow(pair[1], expansion: expansion, onToggle: onToggle)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     } else if let only = pair.first {
-                        exerciseRow(only)
+                        exerciseRow(only, expansion: expansion, onToggle: onToggle)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Color.clear
                             .frame(maxWidth: .infinity)
@@ -227,7 +257,72 @@ extension ExercisePickerView {
             }
         } else {
             ForEach(entries) { entry in
-                exerciseRow(entry)
+                exerciseRow(entry, expansion: expansion, onToggle: onToggle)
+            }
+        }
+    }
+
+    /// Entries currently visible in the main list, limited to rows that have
+    /// bundled demonstration photos. The expand-all control never promises a
+    /// photo for a custom or unknown exercise.
+    var photoEntries: [ExerciseCatalogEntry] {
+        let entries: [ExerciseCatalogEntry]
+        if usesFindLayout && trimmedQuery.isEmpty && selectedTab == .browse && catalog.isLoaded
+            && selectedGroup == nil && selectedEquipment == nil {
+            entries = forYouRecent + forYouFrequent + forYouCommon
+        } else if showsGrouped {
+            entries = catalog.entries
+        } else {
+            entries = filtered
+        }
+        return entries.filter(hasPhoto)
+    }
+
+    var allSheetPhotoEntries: [ExerciseCatalogEntry] {
+        catalog.entries.filter(hasPhoto)
+    }
+
+    var allPhotosExpanded: Bool {
+        photoExpansion.isAllExpanded(photoEntries.map(\.id))
+    }
+
+    var allSheetPhotosExpanded: Bool {
+        allSheetPhotoExpansion.isAllExpanded(allSheetPhotoEntries.map(\.id))
+    }
+
+    func hasPhoto(_ entry: ExerciseCatalogEntry) -> Bool {
+        guard let imageName = entry.imageName else { return false }
+        return !ExerciseLibrary.imageURLs(forImageName: imageName).isEmpty
+    }
+
+    func togglePhoto(_ id: UUID) {
+        withAnimation(.easeInOut(duration: 0.18)) {
+            photoExpansion.toggle(id)
+        }
+    }
+
+    func toggleAllPhotos() {
+        withAnimation(.easeInOut(duration: 0.18)) {
+            if allPhotosExpanded {
+                photoExpansion.collapseAll()
+            } else {
+                photoExpansion.expandAll(photoEntries.map(\.id))
+            }
+        }
+    }
+
+    func toggleSheetPhoto(_ id: UUID) {
+        withAnimation(.easeInOut(duration: 0.18)) {
+            allSheetPhotoExpansion.toggle(id)
+        }
+    }
+
+    func toggleAllSheetPhotos() {
+        withAnimation(.easeInOut(duration: 0.18)) {
+            if allSheetPhotosExpanded {
+                allSheetPhotoExpansion.collapseAll()
+            } else {
+                allSheetPhotoExpansion.expandAll(allSheetPhotoEntries.map(\.id))
             }
         }
     }

@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import CadenceCore
+import CadenceExerciseImages
 import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
@@ -11,6 +12,7 @@ struct RoutineDetailView: View {
 
     @Environment(AppSettings.self) private var settings
     @Query(sort: \Assessment.date, order: .reverse) private var assessments: [Assessment]
+    @State private var expansion = RowExpansion<Int>()
 
     private var e1RMs: [String: Double] {
         let summaries = AssessmentMath.summaries(from: assessments)
@@ -61,18 +63,36 @@ struct RoutineDetailView: View {
                     .accessibilityIdentifier("routine.muscleGroups")
                 }
 
-                VStack(alignment: .leading, spacing: 12) {
-                    ForEach(plan.items) { item in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(item.movement).font(CadenceType.bodySemibold)
-                            let line = Format.prescription(item, ladder: nil, unit: settings.unit,
-                                                           assessedE1RM: e1RMs[item.movement])
-                            if !line.isEmpty {
-                                Text(line).font(CadenceType.body).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .center, spacing: 8) {
+                        CadenceSectionHeader("Exercises")
+                        Spacer(minLength: 0)
+                        if !photoItemIDs.isEmpty {
+                            ExpandAllControl(allExpanded: allExpanded,
+                                             identifier: "routine.toggleAllPhotos",
+                                             onToggle: toggleAll)
+                        }
+                    }
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(plan.items) { item in
+                            ExercisePhotoExpansionRow(
+                                imageName: imageName(for: item),
+                                isExpanded: expansion.isExpanded(item.id),
+                                accessibilityIdentifier: "routine.photo.toggle.\(item.id)",
+                                onToggle: { toggle(item) }
+                            ) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(item.movement).font(CadenceType.bodySemibold)
+                                    let line = Format.prescription(item, ladder: nil, unit: settings.unit,
+                                                                   assessedE1RM: e1RMs[item.movement])
+                                    if !line.isEmpty {
+                                        Text(line).font(CadenceType.body).foregroundStyle(.secondary)
+                                    }
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.vertical, 4)
                             }
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, 4)
                     }
                 }
                 .padding()
@@ -134,6 +154,38 @@ struct RoutineDetailView: View {
         .navigationTitle(plan.name)
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("routine.detail")
+    }
+
+    private var photoItemIDs: [Int] {
+        plan.items.compactMap { item in
+            guard let name = imageName(for: item),
+                  !ExerciseLibrary.imageURLs(forImageName: name).isEmpty else { return nil }
+            return item.id
+        }
+    }
+
+    private var allExpanded: Bool {
+        expansion.isAllExpanded(photoItemIDs)
+    }
+
+    private func imageName(for item: PlanItem) -> String? {
+        ExerciseLibrary.byName[item.movement.lowercased()]?.imageName
+    }
+
+    private func toggle(_ item: PlanItem) {
+        withAnimation(.easeInOut(duration: 0.18)) {
+            expansion.toggle(item.id)
+        }
+    }
+
+    private func toggleAll() {
+        withAnimation(.easeInOut(duration: 0.18)) {
+            if allExpanded {
+                expansion.collapseAll()
+            } else {
+                expansion.expandAll(photoItemIDs)
+            }
+        }
     }
 
     private func tag(_ text: String) -> some View {

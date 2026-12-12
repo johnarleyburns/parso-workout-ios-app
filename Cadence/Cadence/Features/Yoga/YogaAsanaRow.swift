@@ -12,16 +12,9 @@ struct YogaPosesSectionHeader: View {
         HStack(alignment: .center, spacing: 8) {
             CadenceSectionHeader("Poses")
             Spacer(minLength: 0)
-            Button(action: onToggleAll) {
-                Text(allExpanded ? LocalizedStringKey("Collapse all")
-                                 : LocalizedStringKey("Expand all"))
-                    .font(CadenceType.captionSemibold)
-                    .foregroundStyle(CadenceTheme.accentText)
-                    .frame(minHeight: CGFloat(LayoutMetrics.chipMinHeight))
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("yoga.toggleAllPoses")
+            ExpandAllControl(allExpanded: allExpanded,
+                             identifier: "yoga.toggleAllPoses",
+                             onToggle: onToggleAll)
         }
     }
 }

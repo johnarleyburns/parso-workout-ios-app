@@ -1,0 +1,261 @@
+import SwiftUI
+import SwiftData
+import CadenceCore
+import CadenceFeatures
+import CadencePhoneFeatures
+
+/// The Yoga routine builder. Save persists and leaves without starting; Start
+/// routine persists first, then runs the saved plan immediately.
+struct YogaRoutineBuilderView: View {
+    enum Mode {
+        case new
+        case copy(YogaRoutinePlan)
+        case edit(routineID: UUID, payload: CustomYogaRoutinePayload)
+    }
+
+    private struct DraftStep: Identifiable {
+        let id: UUID
+        var poseID: String
+        var holdSeconds: Int
+        var side: String
+        var cue: String
+        var section: String
+
+        init(id: UUID = UUID(), poseID: String, holdSeconds: Int,
+             side: String, cue: String, section: String) {
+            self.id = id
+            self.poseID = poseID
+            self.holdSeconds = holdSeconds
+            self.side = side
+            self.cue = cue
+            self.section = section
+        }
+
+        init(step: CustomYogaRoutineStep) {
+            self.init(id: step.id, poseID: step.poseID, holdSeconds: step.holdSeconds,
+                      side: step.side, cue: step.cue, section: step.section)
+        }
+    }
+
+    let mode: Mode
+    let catalog: YogaCatalog
+    let onFinish: () -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
+    @Environment(\.locale) private var locale
+
+    @State private var title: String
+    @State private var summary: String
+    @State private var level: String
+    @State private var steps: [DraftStep]
+    @State private var pickerPresented = false
+    @State private var saveError: String?
+    @State private var startedPlan: YogaRoutinePlan?
+
+    init(mode: Mode, catalog: YogaCatalog, onFinish: @escaping () -> Void) {
+        self.mode = mode
+        self.catalog = catalog
+        self.onFinish = onFinish
+        switch mode {
+        case .new:
+            _title = State(initialValue: "")
+            _summary = State(initialValue: "")
+            _level = State(initialValue: "custom")
+            _steps = State(initialValue: [])
+        case .copy(let plan):
+            let payload = CustomYogaRoutineFactory.copy(
+                plan, title: String(localized: "Copy of \(plan.title)"))
+            _title = State(initialValue: payload.title)
+            _summary = State(initialValue: payload.summary)
+            _level = State(initialValue: payload.level)
+            _steps = State(initialValue: payload.steps.map(DraftStep.init(step:)))
+        case .edit(_, let payload):
+            _title = State(initialValue: payload.title)
+            _summary = State(initialValue: payload.summary)
+            _level = State(initialValue: payload.level)
+            _steps = State(initialValue: payload.steps.map(DraftStep.init(step:)))
+        }
+    }
+
+    private var editingID: UUID? {
+        if case .edit(let routineID, _) = mode { return routineID }
+        return nil
+    }
+
+    private var trimmedTitle: String {
+        title.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var trimmedSummary: String {
+        summary.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var canSave: Bool {
+        !trimmedTitle.isEmpty && !steps.isEmpty
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Name") {
+                    TextField("e.g. Morning Flow", text: $title)
+                        .accessibilityIdentifier("yogaBuilder.name")
+                }
+
+                Section("Description") {
+                    TextField("Optional", text: $summary, axis: .vertical)
+                        .lineLimit(2...6)
+                        .accessibilityIdentifier("yogaBuilder.description")
+                }
+
+                Section("Poses") {
+                    if steps.isEmpty {
+                        Text("No asanas yet")
+                            .foregroundStyle(.secondary)
+                    }
+                    ForEach($steps) { $step in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(poseName(step.poseID))
+                                .font(CadenceType.bodySemibold)
+                            if let sanskrit = catalog.pose(step.poseID)?.sanskritName,
+                               !sanskrit.isEmpty {
+                                Text(sanskrit)
+                                    .font(CadenceType.caption)
+                                    .italic()
+                                    .foregroundStyle(.secondary)
+                            }
+                            Stepper(value: $step.holdSeconds, in: 1...600) {
+                                Text("Hold: \(step.holdSeconds) sec")
+                                    .monospacedDigit()
+                            }
+                            .accessibilityIdentifier("yogaBuilder.hold.\(step.id.uuidString)")
+                        }
+                    }
+                    .onDelete { steps.remove(atOffsets: $0) }
+                    .onMove { steps.move(fromOffsets: $0, toOffset: $1) }
+
+                    Button {
+                        pickerPresented = true
+                    } label: {
+                        Label("Add Asana", systemImage: "plus")
+                    }
+                    .accessibilityIdentifier("yogaBuilder.addAsana")
+                }
+            }
+            .navigationTitle(editingID == nil
+                             ? LocalizedStringKey("New Routine")
+                             : LocalizedStringKey("Edit Routine"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                        .accessibilityIdentifier("yogaBuilder.cancel")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    EditButton()
+                        .accessibilityIdentifier("yogaBuilder.edit")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Save") { save() }
+                        .disabled(!canSave)
+                        .accessibilityIdentifier("yogaBuilder.save")
+                }
+            }
+            .safeAreaInset(edge: .bottom) {
+                CadenceActionButton(title: String(localized: "Start routine"),
+                                    systemImage: "play.fill") {
+                    start()
+                }
+                .disabled(!canSave)
+                .padding(.horizontal)
+                .padding(.vertical, 8)
+                .background(.bar)
+                .accessibilityIdentifier("yogaBuilder.start")
+            }
+            .sheet(isPresented: $pickerPresented) {
+                YogaPosePickerView(catalog: catalog) { pose in
+                    add(pose)
+                }
+            }
+            .alert("Couldn't save", isPresented: Binding(
+                get: { saveError != nil },
+                set: { if !$0 { saveError = nil } })) {
+                    Button("OK", role: .cancel) {}
+                } message: {
+                    Text(saveError ?? "")
+                }
+            .fullScreenCover(item: $startedPlan) { plan in
+                NavigationStack {
+                    YogaRoutinePlayerView(plan: plan, catalog: catalog) {
+                        onFinish()
+                    }
+                }
+            }
+        }
+        .accessibilityIdentifier("yogaBuilder.root")
+    }
+
+    private func poseName(_ poseID: String) -> String {
+        catalog.pose(poseID)?.text(for: locale.identifier).name
+            ?? catalog.pose(poseID)?.englishName
+            ?? poseID
+    }
+
+    private func add(_ pose: YogaPose) {
+        withAnimation {
+            steps.append(DraftStep(poseID: pose.id,
+                                   holdSeconds: max(1, pose.defaultHoldSeconds),
+                                   side: "none",
+                                   cue: "",
+                                   section: ""))
+        }
+    }
+
+    private func save() {
+        guard persist() != nil else { return }
+        Haptics.prAchieved()
+        dismiss()
+    }
+
+    private func start() {
+        guard let result = persist() else { return }
+        Haptics.prAchieved()
+        startedPlan = result.plan
+    }
+
+    private func persist() -> (id: UUID, payload: CustomYogaRoutinePayload,
+                               plan: YogaRoutinePlan)? {
+        guard canSave else { return nil }
+        let payload = CustomYogaRoutinePayload(
+            title: trimmedTitle,
+            summary: trimmedSummary,
+            level: level,
+            steps: steps.map {
+                CustomYogaRoutineStep(id: $0.id, poseID: $0.poseID,
+                                      holdSeconds: $0.holdSeconds, side: $0.side,
+                                      cue: $0.cue, section: $0.section)
+            })
+        do {
+            let rowID: UUID
+            if let editingID {
+                let rows = try context.fetch(FetchDescriptor<CustomYogaRoutine>(
+                    predicate: #Predicate { $0.id == editingID }))
+                if let row = rows.first {
+                    try CustomYogaRoutineStore.update(row, with: payload, in: context)
+                } else {
+                    try CustomYogaRoutineStore.create(payload, id: editingID, in: context)
+                }
+                rowID = editingID
+            } else {
+                rowID = try CustomYogaRoutineStore.create(payload, in: context).id
+            }
+            let plan = CustomYogaRoutineFactory.plan(id: rowID, payload: payload, catalog: catalog)
+            return (rowID, payload, plan)
+        } catch {
+            saveError = error.localizedDescription
+            return nil
+        }
+    }
+}
+

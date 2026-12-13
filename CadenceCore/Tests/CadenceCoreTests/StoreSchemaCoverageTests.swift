@@ -33,6 +33,7 @@ struct StoreSchemaCoverageTests {
             ScheduledWorkout.self,
             PlanningDraft.self,
             CustomRoutine.self,
+            CustomYogaRoutine.self,
             MindfulnessSession.self
         ]
 
@@ -107,6 +108,9 @@ struct StoreSchemaCoverageTests {
                                "payloadVersion", "title", "updatedAt"],
             "CustomRoutine": ["createdAt", "deletedAt", "exerciseCount", "id", "name",
                                "originDevice", "payloadData", "payloadVersion", "updatedAt"],
+            "CustomYogaRoutine": ["createdAt", "deletedAt", "id", "name",
+                                   "originDevice", "payloadData", "payloadVersion",
+                                   "stepCount", "updatedAt"],
             "MindfulnessSession": ["completedSteps", "endedAt", "id", "isLogged", "kindRaw",
                                    "notes", "plannedDurationSeconds", "practiceSeconds",
                                    "routineID", "routineTitle", "sourceRaw", "start",

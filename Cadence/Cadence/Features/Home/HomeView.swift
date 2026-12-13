@@ -153,8 +153,8 @@ struct HomeView: View {
     /// Other Home entry points present directly too: a value push can lose its
     /// destination while the originating sheet dismisses (generic warning page).
     @State var workoutEditorPlan: EditablePlan?
-    /// Holds a request until the start sheet that launched it has finished
-    /// dismissing, then opens the generated Personalized plan directly.
+    @State var quickLiftPresented = false  // Opens the routine page first.
+    /// Holds a start request until the launching sheet finishes dismissing.
     @State var pendingSuggestedWorkoutRequest: SuggestedWorkoutRequest?
     @State var pendingSuggestedCardioInput: CardioSuggestionInput?
     @State var weeklyDetailSelection = WeeklyDetailSelection.persisted()

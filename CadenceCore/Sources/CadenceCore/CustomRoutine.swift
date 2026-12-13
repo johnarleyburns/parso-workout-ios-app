@@ -3,11 +3,11 @@ import Foundation
 import SwiftData
 #endif
 
-/// A user-authored routine saved from Find. Existing routines are never
-/// mutated: creating from scratch and copying a routine both write a new row
-/// with a new plan ID, so a built-in or previously saved routine stays exactly
-/// as it was. The payload keeps the complete `WorkoutPlan` (movements, sets,
-/// reps, notes and percentage loads) instead of reducing it to a template.
+/// A user-authored routine saved from Find or Quick Lift. Built-in routines
+/// are never mutated: creating and copying write a new row with a new plan ID.
+/// Editing rewrites only the owner's existing custom row, in place. The payload
+/// keeps the complete `WorkoutPlan` (movements, sets, reps, notes and
+/// percentage loads) instead of reducing it to a template.
 #if canImport(SwiftData)
 @Model
 #endif
@@ -132,11 +132,13 @@ public enum CustomRoutineStore {
 
     @discardableResult
     public static func create(_ plan: WorkoutPlan,
+                              id: UUID = UUID(),
                               originDevice: String = "",
                               in context: ModelContext,
                               now: Date = Date()) throws -> CustomRoutine {
         let data = try CustomRoutineCodec.encode(plan)
-        let row = CustomRoutine(name: plan.name,
+        let row = CustomRoutine(id: id,
+                                name: plan.name,
                                 exerciseCount: plan.items.count,
                                 payloadData: data,
                                 createdAt: now,
@@ -154,6 +156,42 @@ public enum CustomRoutineStore {
 
     public static func plan(for routine: CustomRoutine) throws -> WorkoutPlan {
         try routine.decodedPlan()
+    }
+
+    /// Editing rewrites only the payload and display fields of the row the
+    /// owner opened. The row keeps its identity, creation date, and origin so
+    /// sessions and backups that point at it stay intact.
+    @discardableResult
+    public static func update(_ routine: CustomRoutine,
+                              with plan: WorkoutPlan,
+                              in context: ModelContext,
+                              now: Date = Date()) throws -> CustomRoutine {
+        let data = try CustomRoutineCodec.encode(plan)
+        routine.name = plan.name
+        routine.exerciseCount = plan.items.count
+        routine.payloadData = data
+        routine.payloadVersion = CustomRoutinePayload.currentVersion
+        routine.updatedAt = now
+        try context.save()
+        return routine
+    }
+
+    /// Swipe-to-delete is a soft delete: the row and its complete plan stay in
+    /// the store and in backups, and can be restored from the undo action.
+    public static func softDelete(_ routine: CustomRoutine,
+                                  in context: ModelContext,
+                                  now: Date = Date()) throws {
+        routine.deletedAt = now
+        routine.updatedAt = now
+        try context.save()
+    }
+
+    public static func restore(_ routine: CustomRoutine,
+                               in context: ModelContext,
+                               now: Date = Date()) throws {
+        routine.deletedAt = nil
+        routine.updatedAt = now
+        try context.save()
     }
 }
 #endif

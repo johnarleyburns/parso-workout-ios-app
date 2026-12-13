@@ -71,20 +71,14 @@ struct FieldTestBatch6Tests {
         #expect(WorkoutRepScheme.fallback == [8, 8, 8])
     }
 
-    @Test func repSchemeSectionSitsAboveTheFirstExerciseBeforeAnySets() throws {
+    @Test func liveWorkoutRemovesTheRepSchemeSetting() throws {
         let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
-        let scheme = try #require(rendering.range(of: "SessionRepSchemeSection("))
-        let firstExercise = try #require(rendering.range(of: "ForEach(cache.state.contexts"))
-        #expect(scheme.lowerBound < firstExercise.lowerBound)
-        #expect(rendering.contains("session.orderedSets.isEmpty"))
-        let section = try source("Cadence/Cadence/Features/Train/SessionRepSchemeSection.swift")
-        #expect(section.contains("Text(\"Rep scheme\")"))
-        #expect(section.contains("Menu {"))
-        #expect(!section.contains("pickerStyle(.wheel)"))
-        #expect(section.contains("session.repScheme"))
+        #expect(!rendering.contains("SessionRepSchemeSection("))
+        #expect(!rendering.contains("currentRepScheme"))
         let options = try source("Cadence/Cadence/Features/Train/WorkoutOptionsSheet.swift")
-        #expect(options.contains("session.repScheme.menu"),
-                "the same presets must remain available after the first set")
+        #expect(!options.contains("session.repScheme.menu"))
+        #expect(!options.contains("Rep scheme:"))
+        #expect(options.contains("Workout details"))
     }
 
     @Test func watchWorkoutFaceCarriesTheRepSchemePicker() throws {

@@ -122,13 +122,13 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(!lookupBody.contains("historyIndex.history"))
     }
 
-    @Test func repSchemeMenuDoesNotInheritLiveWorkoutAnimations() throws {
-        let section = try source("Cadence/Cadence/Features/Train/SessionRepSchemeSection.swift")
-        #expect(section.contains(".transaction { $0.animation = nil }"))
-        #expect(section.contains("Menu {"))
+    @Test func liveWorkoutNoLongerCarriesARepSchemeMenu() throws {
         let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
-        #expect(rendering.contains("SessionRepSchemeSection(scheme: currentRepScheme, onChange: setRepScheme)"))
-        #expect(!rendering.contains(".equatable()"))
+        #expect(!rendering.contains("SessionRepSchemeSection("))
+        #expect(!rendering.contains("session.repScheme"))
+        let options = try source("Cadence/Cadence/Features/Train/WorkoutOptionsSheet.swift")
+        #expect(!options.contains("session.repScheme.menu"))
+        #expect(!options.contains("Rep scheme:"))
     }
 
     @Test func nextUpDockOpensSetEntryAndUsesASmallerRadius() throws {

@@ -73,6 +73,8 @@ struct FindRoutineTests {
         #expect(pills.contains("WorkoutRoutineCatalog.all"))
         #expect(pills.contains("find.routine.new"))
         #expect(pills.contains("find.customRoutine."))
+        #expect(picker.contains("$0.deletedAt == nil"),
+                "a soft-deleted routine must disappear from Find until it is restored")
     }
 
     @Test func routineDetailExposesExerciseInfoAndCopyWithoutEditingTheSource() throws {

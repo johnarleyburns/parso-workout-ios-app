@@ -691,6 +691,10 @@
     "distinctSizes": 0,
     "fontCalls": 0
   },
+  "Cadence/Cadence/Features/Home/HomeView+QuickLift.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
   "Cadence/Cadence/Features/Home/HomeView+Readiness.swift": {
     "distinctSizes": 3,
     "fontCalls": 9
@@ -923,9 +927,13 @@
     "distinctSizes": 1,
     "fontCalls": 2
   },
+  "Cadence/Cadence/Features/Library/CustomRoutineDetailView.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 0
+  },
   "Cadence/Cadence/Features/Library/RoutineDetailView.swift": {
     "distinctSizes": 3,
-    "fontCalls": 10
+    "fontCalls": 12
   },
   "Cadence/Cadence/Features/Library/RoutineInfoSheet.swift": {
     "distinctSizes": 1,
@@ -1127,6 +1135,10 @@
     "distinctSizes": 0,
     "fontCalls": 0
   },
+  "Cadence/Cadence/Features/Shared/RoutineDeletedToast.swift": {
+    "distinctSizes": 0,
+    "fontCalls": 2
+  },
   "Cadence/Cadence/Features/Shared/SwipeToDelete.swift": {
     "distinctSizes": 0,
     "fontCalls": 1
@@ -1157,6 +1169,10 @@
   },
   "Cadence/Cadence/Features/Train/CustomExerciseEditView.swift": {
     "distinctSizes": 1,
+    "fontCalls": 1
+  },
+  "Cadence/Cadence/Features/Train/CustomRoutineEditorView.swift": {
+    "distinctSizes": 0,
     "fontCalls": 1
   },
   "Cadence/Cadence/Features/Train/ExerciseCardView+Defaults.swift": {
@@ -1254,6 +1270,10 @@
   "Cadence/Cadence/Features/Train/PartnerPalette.swift": {
     "distinctSizes": 0,
     "fontCalls": 0
+  },
+  "Cadence/Cadence/Features/Train/QuickLiftRoutineView.swift": {
+    "distinctSizes": 2,
+    "fontCalls": 9
   },
   "Cadence/Cadence/Features/Train/RPEInfoView.swift": {
     "distinctSizes": 2,
@@ -1387,6 +1407,10 @@
     "distinctSizes": 3,
     "fontCalls": 15
   },
+  "Cadence/Cadence/Features/Yoga/CustomYogaRoutineViews.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 4
+  },
   "Cadence/Cadence/Features/Yoga/YogaAsanaRow.swift": {
     "distinctSizes": 1,
     "fontCalls": 6
@@ -1397,7 +1421,7 @@
   },
   "Cadence/Cadence/Features/Yoga/YogaHomeView.swift": {
     "distinctSizes": 1,
-    "fontCalls": 5
+    "fontCalls": 6
   },
   "Cadence/Cadence/Features/Yoga/YogaInfoSheets.swift": {
     "distinctSizes": 3,
@@ -1405,6 +1429,14 @@
   },
   "Cadence/Cadence/Features/Yoga/YogaPhotoView.swift": {
     "distinctSizes": 2,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Yoga/YogaPosePickerView.swift": {
+    "distinctSizes": 1,
+    "fontCalls": 2
+  },
+  "Cadence/Cadence/Features/Yoga/YogaRoutineBuilderView.swift": {
+    "distinctSizes": 1,
     "fontCalls": 2
   },
   "Cadence/Cadence/Features/Yoga/YogaRoutineDetailView.swift": {

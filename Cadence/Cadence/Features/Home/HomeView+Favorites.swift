@@ -2,6 +2,7 @@ import SwiftUI
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
+import CadencePhoneFeatures
 
 extension HomeView {
     var homeFavoriteRoutines: [WorkoutPlan] {
@@ -20,8 +21,11 @@ extension HomeView {
                     Text("Routines").font(CadenceType.captionSemibold).foregroundStyle(.secondary)
                     ForEach(routines) { plan in
                         NavigationLink {
-                            RoutineDetailView(plan: plan, onEditorStart: { plan in
-                                handleEditorStart(plan)
+                            RoutineDetailView(plan: plan, onStart: { plan, ladder in
+                                handleEditorStart(EditablePlan.from(
+                                    plan: plan, ladder: ladder, unit: settings.unit,
+                                    warmupMinutes: settings.warmupMinutes,
+                                    cooldownMinutes: settings.cooldownMinutes))
                                 path = NavigationPath()
                             })
                         } label: {

@@ -4,13 +4,14 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// Creates a new saved routine. There is deliberately no editing mode: an
-/// existing routine is opened read-only, and "copy" saves a new row instead of
-/// changing the routine the user copied.
+/// Builds a saved routine. New and copy modes write a new row; edit mode
+/// updates the owner's existing row in place. Save exits without starting;
+/// Start saves the current draft first and then hands it to the start flow.
 struct CustomRoutineEditorView: View {
     enum Mode {
         case new
         case copy(WorkoutPlan)
+        case edit(routineID: UUID, plan: WorkoutPlan)
     }
 
     private struct DraftItem: Identifiable {
@@ -51,29 +52,57 @@ struct CustomRoutineEditorView: View {
     }
 
     let mode: Mode
+    let onStart: ((WorkoutPlan) -> Void)?
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @State private var name: String
+    @State private var summary: String
     @State private var items: [DraftItem]
     @State private var pickerPresented = false
     @State private var saveError: String?
 
-    init(mode: Mode) {
+    init(mode: Mode, onStart: ((WorkoutPlan) -> Void)? = nil) {
         self.mode = mode
+        self.onStart = onStart
         switch mode {
         case .new:
             _name = State(initialValue: "")
+            _summary = State(initialValue: "")
             _items = State(initialValue: [])
         case .copy(let plan):
             _name = State(initialValue: String(localized: "Copy of \(plan.name)"))
+            _summary = State(initialValue: plan.notes ?? "")
+            _items = State(initialValue: plan.items.map(DraftItem.init(item:)))
+        case .edit(_, let plan):
+            _name = State(initialValue: plan.name)
+            _summary = State(initialValue: plan.notes ?? "")
             _items = State(initialValue: plan.items.map(DraftItem.init(item:)))
         }
     }
 
     private var sourcePlan: WorkoutPlan? {
-        if case .copy(let plan) = mode { return plan }
+        switch mode {
+        case .new: return nil
+        case .copy(let plan), .edit(_, let plan): return plan
+        }
+    }
+
+    private var editingID: UUID? {
+        if case .edit(let routineID, _) = mode { return routineID }
         return nil
+    }
+
+    private var trimmedName: String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var trimmedSummary: String {
+        summary.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var canSave: Bool {
+        !trimmedName.isEmpty && !items.isEmpty
     }
 
     var body: some View {
@@ -84,7 +113,17 @@ struct CustomRoutineEditorView: View {
                         .accessibilityIdentifier("routineEditor.name")
                 }
 
+                Section("Description") {
+                    TextField("Optional", text: $summary, axis: .vertical)
+                        .lineLimit(2...6)
+                        .accessibilityIdentifier("routineEditor.description")
+                }
+
                 Section("Exercises") {
+                    if items.isEmpty {
+                        Text("No exercises yet")
+                            .foregroundStyle(.secondary)
+                    }
                     ForEach($items) { $item in
                         VStack(alignment: .leading, spacing: 4) {
                             Text(item.movement)
@@ -106,7 +145,9 @@ struct CustomRoutineEditorView: View {
                     .accessibilityIdentifier("routineEditor.addExercise")
                 }
             }
-            .navigationTitle("Routines")
+            .navigationTitle(editingID == nil
+                             ? LocalizedStringKey("New Routine")
+                             : LocalizedStringKey("Edit Routine"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -119,8 +160,21 @@ struct CustomRoutineEditorView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") { save() }
-                        .disabled(trimmedName.isEmpty || items.isEmpty)
+                        .disabled(!canSave)
                         .accessibilityIdentifier("routineEditor.save")
+                }
+            }
+            .safeAreaInset(edge: .bottom) {
+                if let onStart {
+                    CadenceActionButton(title: String(localized: "Start"),
+                                        systemImage: "play.fill") {
+                        start(onStart)
+                    }
+                    .disabled(!canSave)
+                    .padding(.horizontal)
+                    .padding(.vertical, 8)
+                    .background(.bar)
+                    .accessibilityIdentifier("routineEditor.start")
                 }
             }
             .sheet(isPresented: $pickerPresented) {
@@ -139,10 +193,6 @@ struct CustomRoutineEditorView: View {
         .accessibilityIdentifier("routineEditor.root")
     }
 
-    private var trimmedName: String {
-        name.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
     private func add(_ movement: String) {
         guard !items.contains(where: {
             $0.movement.caseInsensitiveCompare(movement) == .orderedSame
@@ -151,7 +201,21 @@ struct CustomRoutineEditorView: View {
     }
 
     private func save() {
-        guard !trimmedName.isEmpty, !items.isEmpty else { return }
+        guard persist() != nil else { return }
+        Haptics.prAchieved()
+        dismiss()
+    }
+
+    private func start(_ onStart: @escaping (WorkoutPlan) -> Void) {
+        guard let plan = persist() else { return }
+        Haptics.prAchieved()
+        onStart(plan)
+    }
+
+    /// One save path for Save and Start. A failed write leaves the sheet open
+    /// with the owner's draft untouched.
+    private func persist() -> WorkoutPlan? {
+        guard canSave else { return nil }
         let planItems = items.enumerated().map { index, item in
             PlanItem(id: index, movement: item.movement, reps: item.reps,
                      distanceM: item.distanceM, loadLb: item.loadLb,
@@ -163,13 +227,24 @@ struct CustomRoutineEditorView: View {
             items: planItems,
             scheme: sourcePlan?.scheme ?? .strength,
             flexibleScheme: sourcePlan?.flexibleScheme ?? false,
-            notes: sourcePlan?.notes)
+            notes: trimmedSummary.isEmpty ? nil : trimmedSummary,
+            id: editingID ?? UUID())
         do {
-            try CustomRoutineStore.create(plan, in: context)
-            Haptics.prAchieved()
-            dismiss()
+            if let editingID {
+                let rows = try context.fetch(FetchDescriptor<CustomRoutine>(
+                    predicate: #Predicate { $0.id == editingID }))
+                if let row = rows.first {
+                    try CustomRoutineStore.update(row, with: plan, in: context)
+                } else {
+                    try CustomRoutineStore.create(plan, id: editingID, in: context)
+                }
+            } else {
+                try CustomRoutineStore.create(plan, in: context)
+            }
+            return plan
         } catch {
             saveError = error.localizedDescription
+            return nil
         }
     }
 }

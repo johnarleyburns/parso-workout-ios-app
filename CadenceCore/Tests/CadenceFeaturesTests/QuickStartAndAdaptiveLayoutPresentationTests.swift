@@ -17,15 +17,34 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
         return try String(contentsOf: root.appendingPathComponent(relativePath), encoding: .utf8)
     }
 
-    @Test func quickLiftStartsImmediatelyAndQuickCardioShowsItsPickerFirst() throws {
+    @Test func quickLiftOpensTheRoutinePageBeforeStartingAndQuickCardioShowsItsPickerFirst() throws {
         let launch = try source("Cadence/Cadence/Features/Home/HomeView+Launch.swift")
-        let liftStart = try #require(launch.range(of: "func startQuickLift()"))
-        let liftEnd = try #require(launch.range(of: "func startQuickCardio()"))
-        let quickLift = String(launch[liftStart.lowerBound..<liftEnd.lowerBound])
-        #expect(quickLift.contains("launch(.strength, startCue: .single)"))
+        let quickLiftFile = try source("Cadence/Cadence/Features/Home/HomeView+QuickLift.swift")
+        let liftStart = try #require(quickLiftFile.range(of: "func startQuickLift()"))
+        let liftEnd = try #require(quickLiftFile.range(of: "func startQuickLift(plan: WorkoutPlan?, ladder: [Int]?)"))
+        let quickLift = String(quickLiftFile[liftStart.lowerBound..<liftEnd.lowerBound])
+        #expect(quickLift.contains("quickLiftPresented = true"))
+        #expect(!quickLift.contains("launch("))
         #expect(!quickLift.contains("hrGateKind"))
         #expect(!quickLift.contains("presentWarmup"))
         #expect(!quickLift.contains("pending ="))
+
+        let selectedStart = try #require(quickLiftFile.range(of: "func startQuickLift(plan: WorkoutPlan?, ladder: [Int]?)"))
+        let selectedLift = String(quickLiftFile[selectedStart.lowerBound...])
+        #expect(selectedLift.contains("materializePlan(editable)"))
+        #expect(selectedLift.contains("session.plannedRepLadder = ladder"))
+        #expect(selectedLift.contains("startCue: .single"))
+
+        let picker = try source("Cadence/Cadence/Features/Train/QuickLiftRoutineView.swift")
+        #expect(picker.contains("Select a routine below to begin."))
+        #expect(picker.contains("Custom Routines"))
+        #expect(picker.contains("Empty Routine"))
+        #expect(picker.contains("Create My Own Routine"))
+        #expect(picker.contains("Start from an empty routine"))
+        #expect(picker.contains("Start from a copy"))
+        #expect(picker.contains("RoutineDetailView(plan: plan, onStart:"))
+        #expect(picker.contains(".swipeActions"))
+        #expect(!picker.contains("routine.info"))
 
         let cardioStart = try #require(launch.range(of: "func startQuickCardio()"))
         let cardioEnd = try #require(launch.range(of: "func startQuickStartStrength()"))

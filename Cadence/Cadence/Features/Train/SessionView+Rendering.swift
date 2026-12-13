@@ -15,11 +15,6 @@ extension SessionView {
             }
             if hasPartners { partnerRosterStrip }
             if let plan { planBanner(plan) }
-            // Planning belongs before the first set. Once logging starts, the
-            // same presets live in the workout options sheet.
-            if (isActiveSession || isManualLog) && session.orderedSets.isEmpty {
-                SessionRepSchemeSection(scheme: currentRepScheme, onChange: setRepScheme)
-            }
             if isEmptySession {
                 CadenceActionButton(title: String(localized: "Use a Workout Routine"),
                                     systemImage: "list.bullet.rectangle.portrait") {
@@ -268,9 +263,7 @@ extension SessionView {
                                 isActive: active.strengthSession?.id == session.id,
                                 healthSaved: healthSaved,
                                 hasSets: session.hasSets,
-                                hasContexts: !cache.state.contexts.isEmpty,
-                                repScheme: currentRepScheme,
-                                onRepSchemeChange: setRepScheme) { action in
+                                hasContexts: !cache.state.contexts.isEmpty) { action in
                 pendingWorkoutMenuAction = action
                 workoutMenuPresented = false
             }

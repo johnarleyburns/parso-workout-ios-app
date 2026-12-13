@@ -263,6 +263,15 @@ extension HomeView {
                 }
                 .accessibilityIdentifier("workoutEditor.plan")
             }
+            .sheet(isPresented: $quickLiftPresented) {
+                QuickLiftRoutineView { plan, ladder in
+                    quickLiftPresented = false
+                    Task { @MainActor in
+                        await Task.yield()
+                        startQuickLift(plan: plan, ladder: ladder)
+                    }
+                }
+            }
             .alert("Couldn't open this workout", isPresented: Binding(
                 get: { routeFailure != nil },
                 set: { if !$0 { routeFailure = nil } })) {

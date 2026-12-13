@@ -58,6 +58,19 @@ public struct YogaRoutinePlan: Sendable, Identifiable {
         self.plannedDurationSeconds = steps.reduce(0) { $0 + $1.holdSeconds }
     }
 
+    /// A user-authored routine built from poses the catalog already carries.
+    /// Pose lookup and missing-pose filtering happen before this initializer,
+    /// so the runner only ever sees poses it can display.
+    public init(id: String, title: String, summary: String, level: String,
+                steps: [Step]) {
+        self.id = id
+        self.title = title
+        self.summary = summary
+        self.level = level
+        self.steps = steps
+        self.plannedDurationSeconds = steps.reduce(0) { $0 + $1.holdSeconds }
+    }
+
     public var poseCount: Int {
         Set(steps.map(\.pose.id)).count
     }

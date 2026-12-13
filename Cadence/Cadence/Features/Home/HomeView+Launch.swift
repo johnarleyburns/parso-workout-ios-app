@@ -19,19 +19,6 @@ extension HomeView {
         workoutEditorPlan = request.plan
     }
 
-    /// Quick Lift bypasses the workout-plan review, the heart-rate gate, the
-    /// warm-up, and the pre-workout countdown. It creates an empty session and
-    /// presents it immediately so the user can start logging.
-    func startQuickLift() {
-        guard active.liveWorkout.active == nil else {
-            showWorkoutConflict = true
-            return
-        }
-        pendingPlan = nil
-        startWarmupAfterHRGate = false
-        launch(.strength, startCue: .single)
-    }
-
     /// Quick Cardio is picker-first: choose a modality, then the normal HR gate
     /// asks whether to connect a monitor or estimate intensity. The recording
     /// screen itself no longer opens immediately from the Home tile.

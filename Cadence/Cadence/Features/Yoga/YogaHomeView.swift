@@ -3,18 +3,28 @@ import SwiftData
 import CadenceCore
 import CadencePhoneFeatures
 
-/// Yoga landing surface. Routines come from the pinned fydb++ JSON; completed
-/// sessions are local SwiftData rows. Presented as a full-screen flow so Done
-/// can return to Home rather than the routine list.
+/// Yoga landing surface. Custom routines come first, then the pinned fydb++
+/// catalog; completed sessions are local SwiftData rows. Presented as a
+/// full-screen flow so Done can return to Home rather than the routine list.
+/// The builder persists a saved routine before starting it, so Save and Start
+/// share one non-destructive write path.
 struct YogaHomeView: View {
     let onFinish: () -> Void
 
     @Environment(\.locale) private var locale
+    @Environment(\.modelContext) private var context
     @Query(sort: \MindfulnessSession.start, order: .reverse)
     private var sessions: [MindfulnessSession]
+    @Query(filter: #Predicate<CustomYogaRoutine> { $0.deletedAt == nil },
+           sort: \CustomYogaRoutine.name)
+    private var customRoutines: [CustomYogaRoutine]
 
     @State private var catalog: YogaCatalog?
     @State private var isLoading = true
+    @State private var activeSheet: YogaHomeSheet?
+    @State private var pendingDelete: CustomYogaRoutine?
+    @State private var undoDelete: CustomYogaRoutine?
+    @State private var deleteError: String?
 
     private var yogaSessions: [MindfulnessSession] {
         sessions.filter { $0.kind == .yoga }
@@ -32,6 +42,7 @@ struct YogaHomeView: View {
                     .accessibilityIdentifier("yoga.loading")
                 }
             } else if let catalog {
+                customRoutinesSection(catalog)
                 routinesSection(catalog)
                 recentSection
             } else {
@@ -54,6 +65,109 @@ struct YogaHomeView: View {
             }
         }
         .task { await load() }
+        .sheet(item: $activeSheet) { sheet in
+            if let catalog {
+                sheetContent(sheet, catalog: catalog)
+            }
+        }
+        .alert("Delete this routine?", isPresented: Binding(
+            get: { pendingDelete != nil },
+            set: { if !$0 { pendingDelete = nil } }), presenting: pendingDelete) { routine in
+                Button("Delete", role: .destructive) { delete(routine) }
+                Button("Cancel", role: .cancel) {}
+            } message: { routine in
+                Text("This removes “\(routine.name)” from your saved routines.")
+            }
+        .alert("Couldn't save", isPresented: Binding(
+            get: { deleteError != nil },
+            set: { if !$0 { deleteError = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(deleteError ?? "")
+            }
+        .overlay(alignment: .bottom) {
+            if let deleted = undoDelete {
+                RoutineDeletedToast(
+                    onUndo: { restore(deleted) },
+                    onDismiss: { undoDelete = nil })
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: undoDelete?.id)
+    }
+
+    private func customRoutinesSection(_ catalog: YogaCatalog) -> some View {
+        Section("Custom Routines") {
+            Button {
+                activeSheet = .createChoice
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "plus.circle.fill")
+                        .font(CadenceType.bodySemibold)
+                        .foregroundStyle(.purple)
+                        .frame(minWidth: 28)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Create My Own Routine")
+                            .font(CadenceType.bodySemibold)
+                        Text("Start from an empty routine or a copy")
+                            .font(CadenceType.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(CadenceType.captionSemibold)
+                        .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
+                }
+                .frame(minHeight: CGFloat(LayoutMetrics.listRowMinHeight))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("yoga.createRoutine")
+
+            ForEach(customRoutines) { routine in
+                if let plan = try? CustomYogaRoutineStore.plan(for: routine, catalog: catalog) {
+                    NavigationLink {
+                        CustomYogaRoutineDetailView(
+                            routineID: routine.id,
+                            catalog: catalog,
+                            onFinish: onFinish,
+                            onEdit: { payload in
+                                activeSheet = .editor(.edit(routineID: routine.id,
+                                                            payload: payload))
+                            })
+                    } label: {
+                        YogaRoutineSummaryRow(plan: plan, isCustom: true)
+                    }
+                    .accessibilityIdentifier("yoga.customRoutine.\(routine.id.uuidString)")
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button(role: .destructive) {
+                            pendingDelete = routine
+                        } label: {
+                            Label("Delete", systemImage: "trash")
+                        }
+                        .accessibilityIdentifier("yoga.delete.\(routine.id.uuidString)")
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func sheetContent(_ sheet: YogaHomeSheet, catalog: YogaCatalog) -> some View {
+        switch sheet {
+        case .createChoice:
+            YogaRoutineBuilderStartChoiceView(
+                catalog: catalog,
+                customRoutines: customRoutines) { presentation in
+                    activeSheet = .editor(presentation)
+                }
+        case .editor(let presentation):
+            YogaRoutineBuilderView(
+                mode: presentation.mode,
+                catalog: catalog,
+                onFinish: onFinish)
+        }
     }
 
     private func routinesSection(_ catalog: YogaCatalog) -> some View {
@@ -62,22 +176,7 @@ struct YogaHomeView: View {
                 NavigationLink {
                     YogaRoutineDetailView(plan: plan, catalog: catalog, onFinish: onFinish)
                 } label: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(plan.title)
-                            .font(CadenceType.bodySemibold)
-                        Text(plan.summary)
-                            .font(CadenceType.caption)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(2)
-                        HStack(spacing: 6) {
-                            Text(verbatim: "\(plan.plannedDurationSeconds / 60) min")
-                            Text(verbatim: "·")
-                            Text(YogaLevelLabel.localized(plan.level))
-                        }
-                        .font(CadenceType.captionSemibold)
-                        .foregroundStyle(.secondary)
-                    }
-                    .frame(minHeight: CGFloat(LayoutMetrics.listRowMinHeight), alignment: .leading)
+                    YogaRoutineSummaryRow(plan: plan, isCustom: false)
                 }
                 .accessibilityIdentifier("yoga.routine.\(plan.id)")
             }
@@ -119,5 +218,42 @@ struct YogaHomeView: View {
             catalog = nil
         }
         isLoading = false
+    }
+
+    private func delete(_ routine: CustomYogaRoutine) {
+        do {
+            try CustomYogaRoutineStore.softDelete(routine, in: context)
+            withAnimation { undoDelete = routine }
+            let id = routine.id
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(6))
+                if undoDelete?.id == id {
+                    withAnimation { undoDelete = nil }
+                }
+            }
+        } catch {
+            deleteError = error.localizedDescription
+        }
+    }
+
+    private func restore(_ routine: CustomYogaRoutine) {
+        do {
+            try CustomYogaRoutineStore.restore(routine, in: context)
+            withAnimation { undoDelete = nil }
+        } catch {
+            deleteError = error.localizedDescription
+        }
+    }
+}
+
+private enum YogaHomeSheet: Identifiable {
+    case createChoice
+    case editor(YogaRoutineEditorPresentation)
+
+    var id: String {
+        switch self {
+        case .createChoice: return "createChoice"
+        case .editor(let presentation): return "editor-\(presentation.id)"
+        }
     }
 }

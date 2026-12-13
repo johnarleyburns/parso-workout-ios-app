@@ -9,11 +9,13 @@ import CadencePhoneFeatures
 enum RoutineEditorPresentation: Identifiable {
     case new
     case copy(WorkoutPlan)
+    case edit(routineID: UUID, plan: WorkoutPlan)
 
     var id: String {
         switch self {
         case .new: return "new"
         case .copy(let plan): return "copy-\(plan.id)"
+        case .edit(let routineID, _): return "edit-\(routineID.uuidString)"
         }
     }
 
@@ -21,6 +23,7 @@ enum RoutineEditorPresentation: Identifiable {
         switch self {
         case .new: return .new
         case .copy(let plan): return .copy(plan)
+        case .edit(let routineID, let plan): return .edit(routineID: routineID, plan: plan)
         }
     }
 }

@@ -72,8 +72,10 @@ struct ExercisePickerView: View {
     /// re-walk them on every redraw (once a second during a live workout).
     @Query(ExerciseCatalogSnapshot.changeSignalDescriptor) var newestExercise: [Exercise]
     /// Saved routines are queried here so the Find routine list updates the
-    /// moment the editor saves a new copy.
-    @Query(sort: \CustomRoutine.name) var customRoutines: [CustomRoutine]
+    /// moment the editor saves a new copy. Soft-deleted routines stay in the
+    /// store for Undo and export, but disappear from Find.
+    @Query(filter: #Predicate<CustomRoutine> { $0.deletedAt == nil },
+           sort: \CustomRoutine.name) var customRoutines: [CustomRoutine]
     @State var query = ""
     /// The catalog and its indexes, built on a background context.
     @State var search = ExercisePickerSearch.empty
@@ -343,7 +345,13 @@ struct ExercisePickerView: View {
         }
         .sheet(isPresented: $showCreationSheet) { creationSheet }
         .sheet(item: $routineEditor) { presentation in
-            CustomRoutineEditorView(mode: presentation.mode)
+            CustomRoutineEditorView(mode: presentation.mode) { plan in
+                routineEditor = nil
+                Task { @MainActor in
+                    await Task.yield()
+                    startRoutinePlan(editablePlan(plan, ladder: nil))
+                }
+            }
         }
         .sheet(isPresented: $showingAllExercises) { allExercisesSheet }
         .sheet(isPresented: $equipmentRestrictionsPresented,

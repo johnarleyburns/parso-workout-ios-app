@@ -2,12 +2,13 @@ import SwiftUI
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
+import CadencePhoneFeatures
 
+/// The pre-workout rep-scheme step. Reps are chosen here, before the first set,
+/// so the live workout no longer carries a rep-scheme setting.
 struct RepSchemePicker: View {
     let plan: WorkoutPlan
-    let onEditorStart: (EditablePlan) -> Void
-
-    @Environment(AppSettings.self) private var settings
+    let onStart: (WorkoutPlan, [Int]) -> Void
 
     private let presets = RepSchemePreset.all
 
@@ -15,19 +16,20 @@ struct RepSchemePicker: View {
         List {
             Section {
                 ForEach(presets) { preset in
-                    NavigationLink {
-                        WorkoutPlanEditor(
-                            plan: .from(plan: plan, ladder: preset.ladder, unit: settings.unit,
-                                       warmupMinutes: settings.warmupMinutes,
-                                       cooldownMinutes: settings.cooldownMinutes),
-                            onStart: onEditorStart)
+                    Button {
+                        onStart(plan, preset.ladder)
                     } label: {
                         Label(preset.title, systemImage: "list.number")
+                            .frame(maxWidth: .infinity, minHeight: CGFloat(LayoutMetrics.listRowMinHeight),
+                                   alignment: .leading)
+                            .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                     .accessibilityIdentifier(preset.accessibilityID)
+                    .accessibilityHint("Starts the workout with this set and rep scheme")
                 }
                 NavigationLink {
-                    CustomRepEditor(plan: plan, onEditorStart: onEditorStart)
+                    CustomRepEditor(plan: plan, onStart: onStart)
                 } label: {
                     Label("Custom…", systemImage: "slider.horizontal.3")
                 }
@@ -45,9 +47,8 @@ struct RepSchemePicker: View {
 
 struct CustomRepEditor: View {
     let plan: WorkoutPlan
-    let onEditorStart: (EditablePlan) -> Void
+    let onStart: (WorkoutPlan, [Int]) -> Void
 
-    @Environment(AppSettings.self) private var settings
     @State private var reps: [Int] = [12, 10, 8]
 
     var body: some View {
@@ -79,16 +80,13 @@ struct CustomRepEditor: View {
                 .buttonStyle(.borderless)
             }
             Section {
-                NavigationLink {
-                    WorkoutPlanEditor(
-                        plan: .from(plan: plan, ladder: reps, unit: settings.unit,
-                                   warmupMinutes: settings.warmupMinutes,
-                                   cooldownMinutes: settings.cooldownMinutes),
-                        onStart: onEditorStart)
+                Button {
+                    onStart(plan, reps)
                 } label: {
-                    Label("Preview \(reps.count) sets", systemImage: "chevron.right")
+                    Label("Start", systemImage: "play.fill")
+                        .frame(maxWidth: .infinity, minHeight: CGFloat(LayoutMetrics.actionButtonHeight))
                 }
-                .accessibilityIdentifier("customRep.continue")
+                .accessibilityIdentifier("customRep.start")
             }
         }
         .navigationTitle("Custom")

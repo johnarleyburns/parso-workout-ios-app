@@ -80,15 +80,7 @@ extension ExercisePickerView {
                     description: Text("This routine is no longer available. Return and try again."))
             }
         case .customRoutine(let id):
-            if let routine = customRoutines.first(where: { $0.id == id }),
-               let plan = try? CustomRoutineStore.plan(for: routine) {
-                routineDetail(plan)
-            } else {
-                ContentUnavailableView(
-                    "Routine unavailable",
-                    systemImage: "exclamationmark.triangle",
-                    description: Text("This routine is no longer available. Return and try again."))
-            }
+            customRoutineDetail(id)
         case .draft:
             WorkoutDraftView()
         }
@@ -97,9 +89,31 @@ extension ExercisePickerView {
     func routineDetail(_ plan: WorkoutPlan) -> some View {
         RoutineDetailView(
             plan: plan,
-            onEditorStart: { startRoutinePlan($0) },
+            onStart: { plan, ladder in
+                startRoutinePlan(editablePlan(plan, ladder: ladder))
+            },
             onOpenExercise: { openRoutineExercise(named: $0) },
             onCopy: { copyRoutine(plan) })
+    }
+
+    /// Find's custom route observes the saved row so an edit made on the
+    /// detail page is reflected immediately without leaving the screen.
+    func customRoutineDetail(_ routineID: UUID) -> some View {
+        CustomRoutineDetailView(
+            routineID: routineID,
+            onStart: { plan, ladder in
+                startRoutinePlan(editablePlan(plan, ladder: ladder))
+            },
+            onOpenExercise: { openRoutineExercise(named: $0) },
+            onEdit: { plan in
+                routineEditor = .edit(routineID: routineID, plan: plan)
+            })
+    }
+
+    func editablePlan(_ plan: WorkoutPlan, ladder: [Int]?) -> EditablePlan {
+        .from(plan: plan, ladder: ladder, unit: settings.unit,
+              warmupMinutes: settings.warmupMinutes,
+              cooldownMinutes: settings.cooldownMinutes)
     }
 
     var draftSummaryBar: some View {

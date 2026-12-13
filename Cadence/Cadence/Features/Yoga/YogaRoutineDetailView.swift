@@ -8,6 +8,7 @@ struct YogaRoutineDetailView: View {
     let plan: YogaRoutinePlan
     let catalog: YogaCatalog
     let onFinish: () -> Void
+    var onEdit: (() -> Void)? = nil
 
     @Environment(\.locale) private var locale
     @State private var startRoutine = false
@@ -30,7 +31,11 @@ struct YogaRoutineDetailView: View {
         .navigationTitle(plan.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if let onEdit {
+                    Button("Edit", action: onEdit)
+                        .accessibilityIdentifier("yoga.editRoutine")
+                }
                 Button {
                     showInfo = true
                 } label: {
@@ -61,7 +66,7 @@ struct YogaRoutineDetailView: View {
                     .foregroundStyle(.secondary)
             }
             HStack(spacing: 16) {
-                Label("\(plan.plannedDurationSeconds / 60) min", systemImage: "clock")
+                Label("\(max(1, plan.plannedDurationSeconds / 60)) min", systemImage: "clock")
                 Label("\(plan.poseCount) poses", systemImage: "figure.yoga")
                 Label(YogaLevelLabel.localized(plan.level), systemImage: "chart.bar")
             }

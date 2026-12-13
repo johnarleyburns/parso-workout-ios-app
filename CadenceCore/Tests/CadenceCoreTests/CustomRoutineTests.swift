@@ -94,5 +94,31 @@ struct CustomRoutineTests {
         #expect(try CustomRoutineStore.plan(for: copiedRow) == copied)
         #expect(try CustomRoutineStore.all(in: context).count == 2)
     }
+
+    @Test @MainActor func storeUpdatesTheOwnersRoutineInPlaceAndSoftDeletesIt() throws {
+        let context = ModelContext(try CadenceStore.makeModelContainer(inMemory: true))
+        let original = CustomRoutineFactory.makePlan(name: "Original", items: items)
+        let row = try CustomRoutineStore.create(original, in: context)
+
+        let edited = CustomRoutineFactory.makePlan(
+            name: "Edited", items: [PlanItem(id: 0, movement: "Back Squat", reps: 3,
+                                             targetSets: 3)])
+        try CustomRoutineStore.update(row, with: edited, in: context)
+
+        #expect(try CustomRoutineStore.all(in: context).map(\.id) == [row.id])
+        #expect(row.name == "Edited")
+        #expect(row.exerciseCount == 1)
+        #expect(try CustomRoutineStore.plan(for: row) == edited)
+
+        try CustomRoutineStore.softDelete(row, in: context)
+        #expect(try CustomRoutineStore.all(in: context).isEmpty)
+        #expect(row.deletedAt != nil)
+        #expect(try CustomRoutineStore.plan(for: row) == edited,
+                "soft delete must preserve the full plan")
+
+        try CustomRoutineStore.restore(row, in: context)
+        #expect(try CustomRoutineStore.all(in: context).map(\.id) == [row.id])
+        #expect(row.deletedAt == nil)
+    }
     #endif
 }

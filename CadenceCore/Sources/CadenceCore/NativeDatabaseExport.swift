@@ -17,7 +17,8 @@ public struct ExportNativeDatabase: Codable, Equatable, Sendable {
         "PersistedPlanHeader", "PersistedPlanWeek", "PersistedPlanDay",
         "PersistedPlanSession", "PersistedPlanItem", "PersistedPlanSet",
         "PersistedClientRelationship", "ExerciseSuggestionExclusion",
-        "ScheduledWorkout", "PlanningDraft", "CustomRoutine", "MindfulnessSession"
+        "ScheduledWorkout", "PlanningDraft", "CustomRoutine", "CustomYogaRoutine",
+        "MindfulnessSession"
     ]
 
     public var schemaVersion: Int
@@ -396,6 +397,18 @@ private struct NativeCustomRoutine: Codable, Equatable, Sendable {
     var deletedAt: Date?
 }
 
+private struct NativeCustomYogaRoutine: Codable, Equatable, Sendable {
+    var id: UUID
+    var name: String
+    var stepCount: Int
+    var payloadData: Data
+    var payloadVersion: Int
+    var createdAt: Date
+    var updatedAt: Date
+    var originDevice: String
+    var deletedAt: Date?
+}
+
 private struct NativeMindfulnessSession: Codable, Equatable, Sendable {
     var id: UUID
     var kindRaw: String
@@ -669,6 +682,16 @@ public enum NativeDatabaseExport {
                                             createdAt: row.createdAt, updatedAt: row.updatedAt,
                                             originDevice: row.originDevice,
                                             deletedAt: row.deletedAt))
+        }
+        for row in try context.fetch(FetchDescriptor<CustomYogaRoutine>()) {
+            try append("CustomYogaRoutine", id: row.id, updatedAt: row.updatedAt,
+                        NativeCustomYogaRoutine(id: row.id, name: row.name,
+                                                stepCount: row.stepCount,
+                                                payloadData: row.payloadData,
+                                                payloadVersion: row.payloadVersion,
+                                                createdAt: row.createdAt, updatedAt: row.updatedAt,
+                                                originDevice: row.originDevice,
+                                                deletedAt: row.deletedAt))
         }
         for row in try context.fetch(FetchDescriptor<ScheduledWorkout>()) {
             try append("ScheduledWorkout", id: row.id, updatedAt: row.updatedAt,
@@ -1027,6 +1050,7 @@ public enum NativeDatabaseExport {
         try mergeScheduled(records, in: context, changed: &changed)
         try mergePlanningDrafts(records, in: context, changed: &changed)
         try mergeCustomRoutines(records, in: context, changed: &changed)
+        try mergeCustomYogaRoutines(records, in: context, changed: &changed)
         try mergePlanRows(records, in: context, changed: &changed)
         try mergeExclusions(records, in: context, changed: &changed)
     }
@@ -1072,6 +1096,20 @@ public enum NativeDatabaseExport {
             let v = try NativeArchiveCodec.decode(NativeCustomRoutine.self, from: record.payload)
             let row = rows[v.id] ?? CustomRoutine(id: v.id)
             row.name = v.name; row.exerciseCount = v.exerciseCount
+            row.payloadData = v.payloadData; row.payloadVersion = v.payloadVersion
+            row.createdAt = v.createdAt; row.updatedAt = v.updatedAt
+            row.originDevice = v.originDevice; row.deletedAt = v.deletedAt
+            if rows[v.id] == nil { context.insert(row); rows[v.id] = row; changed += 1 }
+        }
+    }
+
+    private static func mergeCustomYogaRoutines(_ records: [ExportNativeRecord], in context: ModelContext,
+                                                 changed: inout Int) throws {
+        var rows = Dictionary(uniqueKeysWithValues: try context.fetch(FetchDescriptor<CustomYogaRoutine>()).map { ($0.id, $0) })
+        for record in records where record.entity == "CustomYogaRoutine" {
+            let v = try NativeArchiveCodec.decode(NativeCustomYogaRoutine.self, from: record.payload)
+            let row = rows[v.id] ?? CustomYogaRoutine(id: v.id)
+            row.name = v.name; row.stepCount = v.stepCount
             row.payloadData = v.payloadData; row.payloadVersion = v.payloadVersion
             row.createdAt = v.createdAt; row.updatedAt = v.updatedAt
             row.originDevice = v.originDevice; row.deletedAt = v.deletedAt

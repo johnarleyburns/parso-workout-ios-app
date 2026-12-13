@@ -303,6 +303,12 @@ public enum YogaLevelLabel {
             #else
             return String(localized: "Advanced", bundle: .module)
             #endif
+        case "custom":
+            #if os(Linux)
+            return "Custom"
+            #else
+            return String(localized: "Custom", bundle: .module)
+            #endif
         default:
             return level.capitalized
         }

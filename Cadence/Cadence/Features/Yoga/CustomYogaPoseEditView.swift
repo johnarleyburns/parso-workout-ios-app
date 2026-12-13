@@ -26,6 +26,7 @@ struct CustomYogaPoseEditView: View {
     }
 
     var body: some View {
+        let hasPhoto = imageData != nil
         NavigationStack {
             Form {
                 Section("Pose") {
@@ -68,7 +69,7 @@ struct CustomYogaPoseEditView: View {
                             }
                     }
                     PhotosPicker(selection: $selectedItem, matching: .images) {
-                        Label(imageData == nil ? "Add photo" : "Replace photo",
+                        Label(hasPhoto ? "Replace photo" : "Add photo",
                               systemImage: "photo.badge.plus")
                             .frame(minHeight: 44)
                     }

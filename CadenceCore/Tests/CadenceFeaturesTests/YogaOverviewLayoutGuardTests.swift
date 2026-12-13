@@ -44,6 +44,8 @@ struct YogaOverviewLayoutGuardTests {
 
         let row = try source("Cadence/Cadence/Features/Yoga/YogaPoseBrowserRow.swift")
         #expect(row.contains("YogaPhotoView(media: pose.media"))
-        #expect(row.contains("if isExpanded && hasPhoto"))
+        #expect(row.contains("if isExpanded"))
+        #expect(row.contains("if hasPhoto"))
+        #expect(row.contains("text.instructions"))
     }
 }

@@ -158,7 +158,9 @@ struct CustomExerciseEditView: View {
 
     @ViewBuilder
     private var photoRow: some View {
-        if !photoData.isEmpty {
+        let photoCount = photoData.count
+        let hasPhotos = photoCount > 0
+        if hasPhotos {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
                     ForEach(Array(photoData.enumerated()), id: \.offset) { index, data in
@@ -187,13 +189,13 @@ struct CustomExerciseEditView: View {
             }
         }
         PhotosPicker(selection: $pickerItems,
-                     maxSelectionCount: max(1, 2 - photoData.count),
+                     maxSelectionCount: max(1, 2 - photoCount),
                      matching: .images) {
-            Label(photoData.isEmpty ? "Add photos" : "Add another photo",
+            Label(hasPhotos ? "Add another photo" : "Add photos",
                   systemImage: "photo.badge.plus")
                 .frame(minHeight: 44)
         }
-        .disabled(photoData.count >= 2)
+        .disabled(photoCount >= 2)
         .accessibilityIdentifier("customExercise.addPhotos")
     }
 

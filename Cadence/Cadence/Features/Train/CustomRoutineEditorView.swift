@@ -80,7 +80,7 @@ struct CustomRoutineEditorView: View {
         NavigationStack {
             Form {
                 Section("Name") {
-                    TextField("Name", text: $name)
+                    TextField("e.g. Push Day", text: $name)
                         .accessibilityIdentifier("routineEditor.name")
                 }
 

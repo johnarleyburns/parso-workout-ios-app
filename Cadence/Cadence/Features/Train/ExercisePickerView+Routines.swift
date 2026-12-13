@@ -79,7 +79,7 @@ extension ExercisePickerView {
             }
         } else {
             ForEach(filteredRoutineGroups) { group in
-                Section(LocalizedStringKey(group.info.groupName)) {
+                Section {
                     ForEach(group.plans) { plan in
                         NavigationLink(value: ExercisePickerView.ExerciseDetailRoute.routine(plan.id)) {
                             RoutineBrowserRow(name: plan.name,
@@ -90,6 +90,8 @@ extension ExercisePickerView {
                     }
                     CoachSourcesLink(citationIds: group.info.citations.map(\.id),
                                      identifier: "find.routine.sources.\(group.id)")
+                } header: {
+                    Text(LocalizedStringKey(group.info.groupName))
                 }
             }
         }

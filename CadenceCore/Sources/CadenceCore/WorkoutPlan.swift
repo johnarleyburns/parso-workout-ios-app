@@ -48,7 +48,7 @@ public struct PlanItem: Equatable, Hashable, Sendable, Codable, Identifiable {
 }
 
 /// A concrete, prescribed workout (a strength preset or a user's custom build).
-public struct WorkoutPlan: Equatable, Hashable, Sendable, Identifiable {
+public struct WorkoutPlan: Equatable, Hashable, Sendable, Identifiable, Codable {
     public let id: String         // stable key: "preset-5x5-1a"
     public let name: String
     public let source: PlanSource

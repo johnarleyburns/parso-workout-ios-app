@@ -32,8 +32,23 @@ extension ExercisePickerView {
         if !isFind { selectedEquipment = nil; selectedGroup = nil }
     }
 
+    /// Find's top-level switch between the exercise catalog and the routine
+    /// library. The pills sit above both, so switching modes never changes the
+    /// navigation stack or loses the saved-workout summary.
     @ViewBuilder
     var catalogListContent: some View {
+        if isFind {
+            findContentPills
+        }
+        if isFind && findContent == .routines {
+            routinesListContent
+        } else {
+            exerciseCatalogContent
+        }
+    }
+
+    @ViewBuilder
+    var exerciseCatalogContent: some View {
                 if !catalog.isLoaded {
                     Section {
                         HStack(spacing: 8) {

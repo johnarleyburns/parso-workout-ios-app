@@ -32,6 +32,7 @@ struct StoreSchemaCoverageTests {
             ExerciseSuggestionExclusion.self,
             ScheduledWorkout.self,
             PlanningDraft.self,
+            CustomRoutine.self,
             MindfulnessSession.self
         ]
 
@@ -104,6 +105,8 @@ struct StoreSchemaCoverageTests {
                                   "statusRaw", "timeZoneIdentifier", "title", "updatedAt"],
             "PlanningDraft": ["createdAt", "deletedAt", "id", "originDevice", "payloadData",
                                "payloadVersion", "title", "updatedAt"],
+            "CustomRoutine": ["createdAt", "deletedAt", "exerciseCount", "id", "name",
+                               "originDevice", "payloadData", "payloadVersion", "updatedAt"],
             "MindfulnessSession": ["completedSteps", "endedAt", "id", "isLogged", "kindRaw",
                                    "notes", "plannedDurationSeconds", "practiceSeconds",
                                    "routineID", "routineTitle", "sourceRaw", "start",

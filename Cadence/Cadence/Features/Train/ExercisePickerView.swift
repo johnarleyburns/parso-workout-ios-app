@@ -31,6 +31,11 @@ struct ExercisePickerView: View {
     /// merge cannot leave a live model embedded in the path.
     enum ExerciseDetailRoute: Hashable {
         case exercise(UUID)
+        /// Read-only exercise information opened from a routine. It must not
+        /// add the movement to the planning draft.
+        case exerciseInfo(String)
+        case routine(String)
+        case customRoutine(UUID)
         case draft
     }
 
@@ -49,6 +54,10 @@ struct ExercisePickerView: View {
 
     enum PickerTab: String, CaseIterable { case browse, recents, popular }
 
+    /// Find's top-level content pill. Exercises keep the existing catalog
+    /// browser; Routines show the evidence-annotated library and saved copies.
+    enum FindContentKind: String, CaseIterable { case exercises, routines }
+
     enum BrowseMode: String, CaseIterable { case byMuscleGroup, byEquipment }
 
     @Environment(\.modelContext) var context
@@ -57,10 +66,14 @@ struct ExercisePickerView: View {
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(AppModel.self) var appModel
     @Environment(AppSettings.self) var settings
+    @Environment(\.rootTabSelection) var rootTabSelection
     /// One row, used only to notice catalog changes. The picker used to query
     /// and index all ~900 exercises on the main thread as it opened, and
     /// re-walk them on every redraw (once a second during a live workout).
     @Query(ExerciseCatalogSnapshot.changeSignalDescriptor) var newestExercise: [Exercise]
+    /// Saved routines are queried here so the Find routine list updates the
+    /// moment the editor saves a new copy.
+    @Query(sort: \CustomRoutine.name) var customRoutines: [CustomRoutine]
     @State var query = ""
     /// The catalog and its indexes, built on a background context.
     @State var search = ExercisePickerSearch.empty
@@ -89,6 +102,8 @@ struct ExercisePickerView: View {
     @State var equipmentRestrictionsPresented = false
     @State var equipmentRestrictionToast = false
     @State var showingAllExercises = false
+    @State var findContent: FindContentKind = .exercises
+    @State var routineEditor: RoutineEditorPresentation?
     @State var photoExpansion = RowExpansion<UUID>()
     @State var allSheetPhotoExpansion = RowExpansion<UUID>()
     @FocusState var isSearchFocused: Bool
@@ -273,11 +288,26 @@ struct ExercisePickerView: View {
             .scrollDismissesKeyboard(usesFindLayout ? .interactively : .immediately)
             .searchable(text: $query,
                         placement: .navigationBarDrawer(displayMode: .always),
-                        prompt: "Search name, muscle, or equipment")
+                        prompt: Text(isFind && findContent == .routines
+                            ? "Search"
+                            : "Search name, muscle, or equipment"))
             .searchFocused($isSearchFocused)
             .navigationDestination(for: ExerciseDetailRoute.self) { routeDestination($0) }
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { filterMenu }
+                ToolbarItem(placement: .topBarTrailing) {
+                    if isFind && findContent == .routines {
+                        Button {
+                            routineEditor = .new
+                        } label: {
+                            Image(systemName: "plus")
+                                .frame(minWidth: 44, minHeight: 44)
+                        }
+                        .accessibilityLabel("New")
+                        .accessibilityIdentifier("find.newRoutine")
+                    } else {
+                        filterMenu
+                    }
+                }
                 if !isFind {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Cancel") { dismiss() }.accessibilityIdentifier("picker.cancel")
@@ -312,12 +342,20 @@ struct ExercisePickerView: View {
             outcome = search.outcome(for: query)
         }
         .sheet(isPresented: $showCreationSheet) { creationSheet }
+        .sheet(item: $routineEditor) { presentation in
+            CustomRoutineEditorView(mode: presentation.mode)
+        }
         .sheet(isPresented: $showingAllExercises) { allExercisesSheet }
         .sheet(isPresented: $equipmentRestrictionsPresented,
                onDismiss: { equipmentRestrictionToast = true }) {
             equipmentRestrictionsSheet
         }
         .equipmentRestrictionToast(isPresented: $equipmentRestrictionToast)
+        .onChange(of: findContent) { _, content in
+            if content == .routines {
+                isSearchFocused = false
+            }
+        }
         .onAppear {
             if isFind { refreshDraftState() }
             if autoFocusSearch { isSearchFocused = true }

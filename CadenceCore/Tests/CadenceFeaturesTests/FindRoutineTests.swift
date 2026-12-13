@@ -1,0 +1,102 @@
+import Foundation
+import Testing
+import CadenceCore
+import CadencePhoneFeatures
+
+@Suite("Find routines")
+struct FindRoutineTests {
+    private func source(_ relativePath: String) throws -> String {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        return try String(contentsOf: root.appendingPathComponent(relativePath), encoding: .utf8)
+    }
+
+    private func group(_ name: String, planID: String, planName: String,
+                       movement: String, citationID: String) -> WorkoutRoutineGroup {
+        let citation = Citation(id: citationID, authors: "Test", year: 2024,
+                                title: "Test citation", source: "Test", url: "https://example.com")
+        return WorkoutRoutineGroup(
+            info: RoutineInfo(id: "group-\(planID)", groupName: name,
+                              summary: "Summary", citations: [citation]),
+            plans: [WorkoutPlan(id: planID, name: planName, source: .strengthPreset,
+                                scheme: .strength,
+                                items: [PlanItem(id: 0, movement: movement, reps: 5,
+                                                 targetSets: 5)])])
+    }
+
+    @Test func filterMatchesRoutineNamesAndExerciseNames() {
+        let bench = group("Push", planID: "push", planName: "Bench Day",
+                          movement: "Bench Press", citationID: "citation.push")
+        let legs = group("Pull", planID: "legs", planName: "Squat Day",
+                         movement: "Back Squat", citationID: "citation.legs")
+
+        let byExercise = RoutineBrowserFilter.groups([bench, legs], matching: "squat")
+        #expect(byExercise.map(\.id) == ["group-legs"])
+        #expect(byExercise.first?.plans.map(\.id) == ["legs"])
+        #expect(byExercise.first?.info.citations.map(\.id) == ["citation.legs"])
+
+        let byRoutine = RoutineBrowserFilter.groups([bench, legs], matching: "bench day")
+        #expect(byRoutine.map(\.id) == ["group-push"])
+    }
+
+    @Test func filterReturnsEveryGroupForAnEmptyQuery() {
+        let bench = group("Push", planID: "push", planName: "Bench Day",
+                          movement: "Bench Press", citationID: "citation.push")
+        let legs = group("Pull", planID: "legs", planName: "Squat Day",
+                         movement: "Back Squat", citationID: "citation.legs")
+
+        #expect(RoutineBrowserFilter.groups([bench, legs], matching: "   ").count == 2)
+        #expect(RoutineBrowserFilter.names(["A", "B"], matching: "").count == 2)
+    }
+
+    @Test func customRoutineNamesFilterCaseInsensitively() {
+        let names = ["Push Day", "Leg Day", "Full Body"]
+        #expect(RoutineBrowserFilter.names(names, matching: " push ") == ["Push Day"])
+        #expect(RoutineBrowserFilter.names(names, matching: "day") == ["Push Day", "Leg Day"])
+        #expect(RoutineBrowserFilter.names(names, matching: "missing").isEmpty)
+    }
+
+    @Test func findHasExerciseAndRoutinePillsAndBothRoutineRoutes() throws {
+        let picker = try source("Cadence/Cadence/Features/Train/ExercisePickerView.swift")
+        #expect(picker.contains("FindContentKind"))
+        #expect(picker.contains("case exerciseInfo(String)"))
+        #expect(picker.contains("case routine(String)"))
+        #expect(picker.contains("case customRoutine(UUID)"))
+
+        let pills = try source("Cadence/Cadence/Features/Train/ExercisePickerView+Routines.swift")
+        #expect(pills.contains("find.content.exercises"))
+        #expect(pills.contains("find.content.routines"))
+        #expect(pills.contains("RoutineBrowserFilter.groups"))
+        #expect(pills.contains("WorkoutRoutineCatalog.all"))
+        #expect(pills.contains("find.routine.new"))
+        #expect(pills.contains("find.customRoutine."))
+    }
+
+    @Test func routineDetailExposesExerciseInfoAndCopyWithoutEditingTheSource() throws {
+        let detail = try source("Cadence/Cadence/Features/Library/RoutineDetailView.swift")
+        #expect(detail.contains("onOpenExercise"))
+        #expect(detail.contains("routine.exercise.info."))
+        #expect(detail.contains("onCopy"))
+        #expect(detail.contains("routine.copy"))
+        #expect(!detail.contains("CustomRoutineStore"))
+
+        let routes = try source("Cadence/Cadence/Features/Train/ExercisePickerView+Draft.swift")
+        #expect(routes.contains("RoutineDetailView("))
+        #expect(routes.contains("openRoutineExercise"))
+        #expect(routes.contains("copyRoutine"))
+        #expect(routes.contains("startRoutinePlan"))
+    }
+
+    @Test func editorCreatesANewRoutineThroughTheFactoryAndStore() throws {
+        let editor = try source("Cadence/Cadence/Features/Train/CustomRoutineEditorView.swift")
+        #expect(editor.contains("CustomRoutineFactory.makePlan"))
+        #expect(editor.contains("CustomRoutineStore.create"))
+        #expect(editor.contains("routineEditor.addExercise"))
+        #expect(editor.contains("case copy(WorkoutPlan)"))
+        #expect(!editor.contains("routine.update"))
+        #expect(!editor.contains("context.delete"))
+    }
+}

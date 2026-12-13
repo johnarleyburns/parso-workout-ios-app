@@ -63,6 +63,11 @@ struct CustomRoutineTests {
     }
 
     #if canImport(SwiftData)
+    @Test func customRoutineIsInTheActiveAndLegacySyncSchemas() {
+        #expect(CadenceStore.schema.entities.contains { $0.name == "CustomRoutine" })
+        #expect(CadenceStore.syncSchema.entities.contains { $0.name == "CustomRoutine" })
+    }
+
     @Test @MainActor func storePersistsFetchesAndDecodesARoutine() throws {
         let context = ModelContext(try CadenceStore.makeModelContainer(inMemory: true))
         let plan = CustomRoutineFactory.makePlan(name: "Saved Routine", items: items)

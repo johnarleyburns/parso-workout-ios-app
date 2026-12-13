@@ -18,7 +18,7 @@ public struct ExportNativeDatabase: Codable, Equatable, Sendable {
         "PersistedPlanSession", "PersistedPlanItem", "PersistedPlanSet",
         "PersistedClientRelationship", "ExerciseSuggestionExclusion",
         "ScheduledWorkout", "PlanningDraft", "CustomRoutine", "CustomYogaRoutine",
-        "MindfulnessSession"
+        "CustomYogaPose", "MindfulnessSession"
     ]
 
     public var schemaVersion: Int
@@ -124,6 +124,9 @@ private struct NativeExercise: Codable, Equatable, Sendable {
     var searchKeywords: [String]
     var instructions: [String]
     var imageName: String?
+    /// Optional so archives written before owner photos still decode.
+    var customPhotoData1: Data?
+    var customPhotoData2: Data?
     var level: String?
     var isFavorite: Bool
     var createdAt: Date
@@ -409,6 +412,19 @@ private struct NativeCustomYogaRoutine: Codable, Equatable, Sendable {
     var deletedAt: Date?
 }
 
+private struct NativeCustomYogaPose: Codable, Equatable, Sendable {
+    var id: UUID
+    var name: String
+    var sanskritName: String
+    var details: String
+    var imageData: Data?
+    var defaultHoldSeconds: Int
+    var createdAt: Date
+    var updatedAt: Date
+    var originDevice: String
+    var deletedAt: Date?
+}
+
 private struct NativeMindfulnessSession: Codable, Equatable, Sendable {
     var id: UUID
     var kindRaw: String
@@ -503,6 +519,8 @@ public enum NativeDatabaseExport {
                                        secondaryMuscles: row.secondaryMuscles,
                                        searchKeywords: row.searchKeywords,
                                        instructions: row.instructions, imageName: row.imageName,
+                                       customPhotoData1: row.customPhotoData1,
+                                       customPhotoData2: row.customPhotoData2,
                                        level: row.level, isFavorite: row.isFavorite,
                                        createdAt: row.createdAt, updatedAt: row.updatedAt,
                                        originDevice: row.originDevice,
@@ -693,6 +711,16 @@ public enum NativeDatabaseExport {
                                                 originDevice: row.originDevice,
                                                 deletedAt: row.deletedAt))
         }
+        for row in try context.fetch(FetchDescriptor<CustomYogaPose>()) {
+            try append("CustomYogaPose", id: row.id, updatedAt: row.updatedAt,
+                        NativeCustomYogaPose(id: row.id, name: row.name,
+                                             sanskritName: row.sanskritName,
+                                             details: row.details, imageData: row.imageData,
+                                             defaultHoldSeconds: row.defaultHoldSeconds,
+                                             createdAt: row.createdAt, updatedAt: row.updatedAt,
+                                             originDevice: row.originDevice,
+                                             deletedAt: row.deletedAt))
+        }
         for row in try context.fetch(FetchDescriptor<ScheduledWorkout>()) {
             try append("ScheduledWorkout", id: row.id, updatedAt: row.updatedAt,
                         NativeScheduledWorkout(id: row.id, scheduledDate: row.scheduledDate,
@@ -781,6 +809,8 @@ public enum NativeDatabaseExport {
                                     secondaryMuscles: value.secondaryMuscles,
                                     searchKeywords: value.searchKeywords,
                                     instructions: value.instructions, imageName: value.imageName,
+                                    customPhotoData1: value.customPhotoData1,
+                                    customPhotoData2: value.customPhotoData2,
                                     level: value.level, isFavorite: value.isFavorite,
                                     createdAt: value.createdAt, updatedAt: value.updatedAt,
                                     originDevice: value.originDevice,
@@ -807,7 +837,10 @@ public enum NativeDatabaseExport {
             exercise.mechanics = value.mechanics; exercise.force = value.force
             exercise.primaryMuscles = value.primaryMuscles; exercise.secondaryMuscles = value.secondaryMuscles
             exercise.searchKeywords = value.searchKeywords; exercise.instructions = value.instructions
-            exercise.imageName = value.imageName; exercise.level = value.level
+            exercise.imageName = value.imageName
+            exercise.customPhotoData1 = value.customPhotoData1
+            exercise.customPhotoData2 = value.customPhotoData2
+            exercise.level = value.level
             exercise.isFavorite = value.isFavorite; exercise.createdAt = value.createdAt
             exercise.updatedAt = value.updatedAt; exercise.originDevice = value.originDevice
             exercise.loadAccountingMode = value.loadAccountingMode
@@ -1051,6 +1084,7 @@ public enum NativeDatabaseExport {
         try mergePlanningDrafts(records, in: context, changed: &changed)
         try mergeCustomRoutines(records, in: context, changed: &changed)
         try mergeCustomYogaRoutines(records, in: context, changed: &changed)
+        try mergeCustomYogaPoses(records, in: context, changed: &changed)
         try mergePlanRows(records, in: context, changed: &changed)
         try mergeExclusions(records, in: context, changed: &changed)
     }
@@ -1111,6 +1145,21 @@ public enum NativeDatabaseExport {
             let row = rows[v.id] ?? CustomYogaRoutine(id: v.id)
             row.name = v.name; row.stepCount = v.stepCount
             row.payloadData = v.payloadData; row.payloadVersion = v.payloadVersion
+            row.createdAt = v.createdAt; row.updatedAt = v.updatedAt
+            row.originDevice = v.originDevice; row.deletedAt = v.deletedAt
+            if rows[v.id] == nil { context.insert(row); rows[v.id] = row; changed += 1 }
+        }
+    }
+
+    private static func mergeCustomYogaPoses(_ records: [ExportNativeRecord], in context: ModelContext,
+                                              changed: inout Int) throws {
+        var rows = Dictionary(uniqueKeysWithValues: try context.fetch(FetchDescriptor<CustomYogaPose>()).map { ($0.id, $0) })
+        for record in records where record.entity == "CustomYogaPose" {
+            let v = try NativeArchiveCodec.decode(NativeCustomYogaPose.self, from: record.payload)
+            let row = rows[v.id] ?? CustomYogaPose(id: v.id)
+            if rows[v.id] != nil, v.updatedAt < row.updatedAt { continue }
+            row.name = v.name; row.sanskritName = v.sanskritName; row.details = v.details
+            row.imageData = v.imageData; row.defaultHoldSeconds = v.defaultHoldSeconds
             row.createdAt = v.createdAt; row.updatedAt = v.updatedAt
             row.originDevice = v.originDevice; row.deletedAt = v.deletedAt
             if rows[v.id] == nil { context.insert(row); rows[v.id] = row; changed += 1 }

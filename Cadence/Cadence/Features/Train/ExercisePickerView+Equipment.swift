@@ -72,6 +72,19 @@ extension ExercisePickerView {
                     browseControls
                 }
 
+                if isFind && catalog.isLoaded {
+                    Section {
+                        Button {
+                            creator = .exercise(initialName: "")
+                        } label: {
+                            Label("New exercise", systemImage: "plus.circle.fill")
+                                .frame(maxWidth: .infinity, minHeight: 44,
+                                       alignment: .leading)
+                        }
+                        .accessibilityIdentifier("find.exercise.new")
+                    }
+                }
+
                 if catalog.isLoaded, !photoEntries.isEmpty {
                     Section {
                         HStack {
@@ -87,7 +100,7 @@ extension ExercisePickerView {
 
                 if !trimmedQuery.isEmpty && !exactMatchExists {
                     Section {
-                        Button { showCreationSheet = true } label: {
+                        Button { creator = .exercise(initialName: trimmedQuery) } label: {
                             Label("Create \(query)", systemImage: "plus.circle.fill")
                         }
                         .accessibilityIdentifier("picker.create")
@@ -107,9 +120,15 @@ extension ExercisePickerView {
                                     .foregroundStyle(.secondary)
                             }
                             Spacer()
-                            Button(isFind ? String(localized: "Add to workout")
-                                   : ExerciseSelectionPolicy.nearMatchTitle(isBrowse: false)) { pick(match) }
-                                .accessibilityIdentifier(isFind ? "find.viewMatch" : "picker.useMatch")
+                            Button(isFind ? String(localized: "View")
+                                   : ExerciseSelectionPolicy.nearMatchTitle(isBrowse: false)) {
+                                if isFind {
+                                    path.append(.exercise(match.id))
+                                } else {
+                                    pick(match)
+                                }
+                            }
+                            .accessibilityIdentifier(isFind ? "find.viewMatch" : "picker.useMatch")
                             .buttonStyle(.bordered).controlSize(.small)
                         }
                     }
@@ -315,6 +334,7 @@ extension ExercisePickerView {
     }
 
     func hasPhoto(_ entry: ExerciseCatalogEntry) -> Bool {
+        if entry.customPhotoCount > 0 { return true }
         guard let imageName = entry.imageName else { return false }
         return ExerciseImageCatalog.hasImages(forImageName: imageName)
     }

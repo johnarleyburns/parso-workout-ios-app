@@ -39,6 +39,8 @@ struct RoutineDetailView: View {
 
     @Environment(AppSettings.self) private var settings
     @Query(sort: \Assessment.date, order: .reverse) private var assessments: [Assessment]
+    @Query(filter: #Predicate<Exercise> { $0.isCustom == true },
+           sort: \Exercise.name) var customExercises: [Exercise]
     @State private var expansion = RowExpansion<Int>()
     @State private var descriptionExpanded = false
     @State private var exerciseInfoMovement: ExerciseInfoTarget?
@@ -103,6 +105,8 @@ struct RoutineDetailView: View {
                     }
                     .accessibilityIdentifier("routine.muscleGroups")
                 }
+
+                routineCoverageSection
 
                 exercisesSection
 
@@ -208,6 +212,9 @@ struct RoutineDetailView: View {
                 ForEach(plan.items) { item in
                     ExercisePhotoExpansionRow(
                         imageName: imageName(for: item),
+                        exerciseID: customExercise(for: item.movement)?.id,
+                        customPhotoCount: customExercise(for: item.movement)?.customPhotoData.count ?? 0,
+                        muscleRoles: muscleRoles(for: item.movement),
                         isExpanded: expansion.isExpanded(item.id),
                         accessibilityIdentifier: "routine.photo.toggle.\(item.id)",
                         onToggle: { toggle(item) }

@@ -4,28 +4,19 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
-/// Compact phone Today card. It shows the three tracked groups furthest from
-/// the user's weekly set goal and sends the full inspectable map to Progress.
-/// The full 440 pt anatomy belongs on Progress, not in Today's start flow.
+/// Compact phone Today card. The viewable part is the same front/back map used
+/// by Progress; the full inspectable anatomy opens from View all.
 struct TodayMuscleCoverageCard: View {
     let rows: [HomeDashboardState.VolumeRow]
     let coverage: HomeDashboardState.MuscleCoverage
     let setsPerMuscleGoal: Int
     let onViewAll: () -> Void
 
-    private var behind: [HomeDashboardState.VolumeRow] {
-        rows.filter { $0.isTracked
-            && $0.sets < Double(max(1, setsPerMuscleGoal)) }
-            .sorted {
-                if $0.sets != $1.sets { return $0.sets < $1.sets }
-                return MuscleGroup.canonicalIndex($0.group) < MuscleGroup.canonicalIndex($1.group)
-            }
-            .prefix(3)
-            .map { $0 }
-    }
+    @State private var frontPanel: MuscleMapPanel = .front
+    @State private var backPanel: MuscleMapPanel = .back
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("Muscle coverage")
                     .font(CadenceType.bodySemibold)
@@ -40,33 +31,33 @@ struct TodayMuscleCoverageCard: View {
                 .font(CadenceType.body)
                 .foregroundStyle(.secondary)
 
-            if behind.isEmpty {
-                Label("Every major muscle is at target this week.",
-                      systemImage: "checkmark.circle.fill")
-                    .font(CadenceType.body)
-                    .foregroundStyle(CadenceTheme.positiveText)
-                    .frame(minHeight: 44)
-            } else {
-                ForEach(behind) { row in
-                    HStack(spacing: 10) {
-                        Text(row.displayName)
-                            .font(CadenceType.body)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Text("\(WeeklySetProgress.formattedSets(row.sets))/\(setsPerMuscleGoal)")
-                            .font(CadenceType.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                        ProgressView(value: min(1, row.sets / Double(max(1, setsPerMuscleGoal))))
-                            .tint(CadenceTheme.muscleFill(for: row.sets))
-                            .frame(width: 72)
-                    }
-                    .frame(minHeight: CGFloat(LayoutMetrics.listRowMinHeight))
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel("\(row.displayName), \(WeeklySetProgress.formattedSets(row.sets)) of \(setsPerMuscleGoal) sets")
-                }
+            HStack(alignment: .top, spacing: 10) {
+                mapColumn(title: "Front", panel: .front, selection: $frontPanel)
+                mapColumn(title: "Back", panel: .back, selection: $backPanel)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .cadenceCard()
         .accessibilityIdentifier("home.muscleCoverage.compact")
+    }
+
+    private func mapColumn(title: LocalizedStringKey,
+                           panel: MuscleMapPanel,
+                           selection: Binding<MuscleMapPanel>) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+                .font(CadenceType.captionSemibold)
+                .foregroundStyle(.secondary)
+                .accessibilityAddTraits(.isHeader)
+            HomeMuscleMapView(
+                rows: rows,
+                selectedPanel: selection,
+                onSelect: { _ in onViewAll() },
+                lockedPanel: panel,
+                displayHeight: 148,
+                setsPerMuscleGoal: setsPerMuscleGoal,
+                showsLegend: false)
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 }

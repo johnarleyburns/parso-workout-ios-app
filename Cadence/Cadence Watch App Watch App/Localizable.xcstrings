@@ -25027,6 +25027,18 @@
         "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "下一个体式：%@" } },
         "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "下一個體式：%@" } }
       }
+    },
+    "All Cardio" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "All Cardio" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Ganzes Cardio" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Todo el cardio" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Tout le cardio" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Alle cardio" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Todo o cardio" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u5168\u90e8\u6709\u6c27" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u5168\u90e8\u6709\u6c27" } }
+      }
     }
   },
   "version" : "1.0"

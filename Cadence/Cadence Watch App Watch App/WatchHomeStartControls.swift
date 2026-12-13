@@ -3,64 +3,6 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-extension WatchRootView {
-    /// One scrollable-list row per phone workout choice. Tapping a row both
-    /// selects and launches it; the parent `List` owns the scrolling.
-    @ViewBuilder
-    func homeWorkoutChoiceRows(selection: Binding<WatchHomeWorkoutSelection>) -> some View {
-        ForEach(selection.wrappedValue.choices) { option in
-            let tint = tint(for: option)
-            Button {
-                WatchHaptics.tap()
-                selection.wrappedValue.selectAndStart(option)
-                selection.wrappedValue.persist()
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: option.symbol)
-                        .font(WatchType.body)
-                        .foregroundStyle(tint)
-                        .frame(width: 22, height: 22)
-                        .background(tint.opacity(0.16), in: Circle())
-                    Text(LocalizedStringKey(option.title))
-                        .font(WatchType.bodySemibold)
-                        .lineLimit(2)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "chevron.right")
-                        .font(WatchType.captionSemibold)
-                        .foregroundStyle(.secondary)
-                }
-                // Compact rows show more choices without scrolling.
-                .frame(minHeight: 44, alignment: .leading)
-                .padding(.vertical, 0)
-                .padding(.horizontal, 5)
-                .contentShape(Rectangle())
-                // Painterly row backgrounds inside the row are cheaper on the
-                // Watch than a custom `.listRowBackground` shape per row.
-                .background(RoundedRectangle(cornerRadius: 12).fill(tint.opacity(0.12)))
-            }
-            .buttonStyle(.plain)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))
-            .accessibilityIdentifier("watch.workoutChoice.\(option.id)")
-            .accessibilityHint("Starts or opens \(option.title)")
-        }
-    }
-
-    private func tint(for option: HomeWorkoutStartChoice) -> Color {
-        switch option {
-        case .strength, .cardio(.weights): return WatchTone.accent
-        case .quickCardio: return WatchTone.cardio
-        case .suggestedCardio: return WatchTone.gold
-        case .cardio(.hiit), .cardio(.boxing): return WatchTone.heart
-        case .cardio(.swim): return .teal
-        case .cardio(.rowing): return WatchTone.cardio
-        case .cardio(.cycle), .cardio(.elliptical), .cardio(.stairClimber): return .indigo
-        case .cardio(.run), .cardio(.walk): return .orange
-        case .cardio(.other): return .pink
-        }
-    }
-}
-
 /// The Watch List reserves a tall minimum row height by default. Home choices
 /// are compact cards, so their own padding defines the spacing instead of
 /// leaving a large gap between every row.

@@ -15,7 +15,7 @@ struct HomeStartListTests {
     @Test func listIsQuickLiftQuickCardioThenThreeRecentCardioThenMore() {
         let rows = HomeStartList.rows(recentCardio: [.run, .cycle, .swim, .hiit])
         #expect(rows.count == 6)
-        #expect(titles(rows) == ["Quick Lift", "Quick Cardio",
+        #expect(titles(rows) == ["Strength", "Cardio",
                                  "Run", "Cycle", "Swim", "More…"])
         #expect(rows.first == .choice(.strength(.quick)))
         #expect(rows.dropFirst().first == .choice(.quickCardio))
@@ -26,14 +26,14 @@ struct HomeStartListTests {
 
     @Test func recentCardioIsDeduplicatedKeepingTheMostRecentFirst() {
         let rows = HomeStartList.rows(recentCardio: [.run, .run, .cycle, .run, .walk])
-        #expect(titles(rows) == ["Quick Lift", "Quick Cardio",
+        #expect(titles(rows) == ["Strength", "Cardio",
                                  "Run", "Cycle", "Walk", "More…"])
     }
 
     @Test func shortHistoryPadsTheThreeSlotsSoTheListKeepsItsRows() {
         let rows = HomeStartList.rows(recentCardio: [.swim])
         #expect(rows.count == 6)
-        #expect(titles(rows).first == "Quick Lift")
+        #expect(titles(rows).first == "Strength")
         #expect(titles(rows).contains("Swim"))
         #expect(titles(rows).last == "More…")
         #expect(Set(titles(rows)).count == 6)
@@ -63,9 +63,9 @@ struct HomeStartListTests {
     }
 
     @Test func quickActionsDoNotUseTheWorkoutPlanPath() {
-        #expect(HomeWorkoutStartChoice.strength(.quick).title == "Quick Lift")
+        #expect(HomeWorkoutStartChoice.strength(.quick).title == "Strength")
         #expect(HomeWorkoutStartChoice.strength(.quick).symbol == "dumbbell.fill")
-        #expect(HomeWorkoutStartChoice.quickCardio.title == "Quick Cardio")
+        #expect(HomeWorkoutStartChoice.quickCardio.title == "Cardio")
         #expect(HomeWorkoutStartChoice.strength(.suggested).title == "Coach's Lift")
     }
 

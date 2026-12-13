@@ -29,8 +29,9 @@ struct FieldTestBatch6Tests {
         #expect(!HomeWorkoutStartChoice.strengthChoices.contains(.strength(.suggested)))
         let rows = HomeStartList.rows(recentCardio: [])
         #expect(!rows.contains(.choice(.strength(.suggested))))
-        let watchHome = try watch("WatchHomeStartControls.swift")
-        #expect(watchHome.contains("selection.wrappedValue.choices"))
+        let watchHome = try watch("WatchHomeChoiceRows.swift")
+        #expect(watchHome.contains("HomeStartList.rows(recentCardio:"))
+        #expect(!watchHome.contains("strength(.suggested)"))
     }
 
     @Test func coachSaysIsGoneFromPlanAndLiveWorkout() throws {
@@ -157,6 +158,7 @@ struct FieldTestBatch6Tests {
         #expect(home.contains(".frame(minHeight: 44"))
         #expect(home.contains(".padding(.vertical, 1)"))
         let choices = try watch("WatchHomeStartControls.swift")
+            + (try watch("WatchHomeChoiceRows.swift"))
         #expect(choices.contains(".font(WatchType.bodySemibold)"))
         #expect(choices.contains(".frame(minHeight: 44"))
     }

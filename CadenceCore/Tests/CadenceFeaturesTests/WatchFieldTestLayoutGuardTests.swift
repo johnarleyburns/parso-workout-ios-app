@@ -28,6 +28,7 @@ struct WatchFieldTestLayoutGuardTests {
         let root = try watch("WatchRootView.swift")
         #expect(root.contains("WatchCompactHomeList"))
         let rows = try watch("WatchHomeStartControls.swift")
+            + (try watch("WatchHomeChoiceRows.swift"))
         #expect(rows.contains("defaultMinListRowHeight"))
         #expect(rows.contains(".listRowInsets("))
         #expect(rows.contains("bottom: 1"))
@@ -231,6 +232,19 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(muscles.contains("MuscleMapLayout.colourLayers"))
         #expect(muscles.contains("MuscleGroup.canonicalOrder"))
         #expect(muscles.contains("ScrollView"))
+    }
+
+    @Test func watchHomeUsesRecentCardioAndKeepsYogaReachable() throws {
+        let root = try watch("WatchRootView.swift")
+        #expect(root.contains("recentCardioTypes"))
+        #expect(root.contains("WatchAllCardioPicker"))
+        #expect(root.contains("watch.yoga.entry"))
+        #expect(root.contains("showingAllCardio"))
+        let rows = try watch("WatchHomeChoiceRows.swift")
+        #expect(rows.contains("HomeStartList.rows(recentCardio:"))
+        #expect(rows.contains("HomeRecentCardioChoices.recent"))
+        #expect(rows.contains("watch.workoutChoice.moreCardio"))
+        #expect(!rows.contains("HomeWorkoutStartChoice.cardioChoices"))
     }
 
     @Test func watchRestScreenshotUsesTheRealRestScreen() throws {

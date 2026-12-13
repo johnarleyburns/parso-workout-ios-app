@@ -15,8 +15,9 @@ struct CoachSaysPresentationTests {
 
     @Test func coachSaysAppearsOnEveryRequestedPhoneSurface() throws {
         let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
-        #expect(home.contains("CoachSaysView(context: CoachSaysContexts.observations(homeObservations)"))
-        #expect(!home.contains("weeklyCoachSaysContext"))
+        #expect(home.contains("CoachSaysView(context: CoachSaysContexts.weeklyHistory(history)"))
+        #expect(!home.contains("CoachSaysContexts.observations"))
+        #expect(home.contains("placeholderText: history.fallbackText"))
         #expect(!home.contains("sessionsRemaining"))
         // Field test 2026-12-05: Workout Plan and the live Workout page no
         // longer calculate or show Coach says.
@@ -104,7 +105,7 @@ struct CoachSaysPresentationTests {
     @Test func homeAndProgressCacheDailyAndWaitForTheirData() throws {
         let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
         #expect(home.contains("cachePolicy: .daily"))
-        #expect(home.contains("isReady: coachSnapshotReady"))
+        #expect(home.contains("placeholderText: history.fallbackText"))
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
@@ -112,6 +113,7 @@ struct CoachSaysPresentationTests {
             atPath: root.appendingPathComponent(
                 "Cadence/Cadence/Features/Home/HomeCoachSaysHistory.swift").path))
         let progress = try source("Cadence/Cadence/Features/Progress/ProgressView.swift")
+            + (try source("Cadence/Cadence/Features/Progress/ProgressView+WeeklyProgress.swift"))
         #expect(progress.contains("CoachSaysView(context: progressCoachSaysContext"))
         #expect(progress.contains("cachePolicy: .daily"))
         #expect(progress.contains(".padding(.top, 20)"))

@@ -25,8 +25,12 @@ extension ExercisePickerView {
         }
     }
 
+    var activeYogaCatalog: YogaCatalog? {
+        yogaCatalog?.adding(customPoses: customYogaPoses.map(\.yogaPose))
+    }
+
     var findYogaPoses: [YogaPose] {
-        guard let yogaCatalog else { return [] }
+        guard let yogaCatalog = activeYogaCatalog else { return [] }
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         let poses = yogaCatalog.poses.values.filter { pose in
             guard !trimmed.isEmpty else { return true }
@@ -43,7 +47,7 @@ extension ExercisePickerView {
     }
 
     var findYogaRoutinePlans: [YogaRoutinePlan] {
-        guard let yogaCatalog else { return [] }
+        guard let yogaCatalog = activeYogaCatalog else { return [] }
         let plans = YogaRoutinePlanBuilder.plans(catalog: yogaCatalog, locale: locale.identifier)
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return plans }
@@ -54,7 +58,7 @@ extension ExercisePickerView {
     }
 
     var findCustomYogaPlans: [FindYogaPlanRow] {
-        guard let yogaCatalog else { return [] }
+        guard let yogaCatalog = activeYogaCatalog else { return [] }
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         return customYogaRoutines.compactMap { routine in
             guard trimmed.isEmpty || routine.name.localizedCaseInsensitiveContains(trimmed),
@@ -66,36 +70,83 @@ extension ExercisePickerView {
 
     @ViewBuilder
     var yogaPosesListContent: some View {
-        if yogaCatalog == nil {
+        if activeYogaCatalog == nil {
             yogaCatalogStatusSection
-        } else if findYogaPoses.isEmpty {
-            Section {
-                ContentUnavailableView.search(text: query)
-            }
         } else {
             Section {
-                ForEach(findYogaPoses) { pose in
-                    YogaPoseBrowserRow(
-                        pose: pose,
-                        text: pose.text(for: locale.identifier),
-                        isExpanded: yogaPoseExpansion.isExpanded(pose.id),
-                        identifierPrefix: "find.yogaPose",
-                        onSelect: nil,
-                        onToggle: {
-                            withAnimation(.easeInOut(duration: 0.18)) {
-                                yogaPoseExpansion.toggle(pose.id)
-                            }
-                        })
+                Button {
+                    creator = .pose
+                } label: {
+                    Label("New pose", systemImage: "plus.circle.fill")
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 }
-            } header: {
-                Text("Poses")
+                .accessibilityIdentifier("find.yogaPose.new")
+                if !findYogaPoses.isEmpty {
+                    HStack {
+                        Spacer(minLength: 0)
+                        ExpandAllControl(allExpanded: allYogaPosesExpanded,
+                                         identifier: "find.yogaPose.toggleAll",
+                                         onToggle: toggleAllYogaPoses)
+                    }
+                    .listRowInsets(EdgeInsets(top: 1, leading: 16,
+                                              bottom: 2, trailing: 16))
+                    .listRowBackground(Color.clear)
+                }
+            }
+
+            if findYogaPoses.isEmpty {
+                Section {
+                    ContentUnavailableView.search(text: query)
+                }
+            } else {
+                Section {
+                    ForEach(findYogaPoses) { pose in
+                        YogaPoseBrowserRow(
+                            pose: pose,
+                            text: pose.text(for: locale.identifier),
+                            isExpanded: yogaPoseExpansion.isExpanded(pose.id),
+                            identifierPrefix: "find.yogaPose",
+                            onSelect: nil,
+                            onToggle: {
+                                withAnimation(.easeInOut(duration: 0.18)) {
+                                    yogaPoseExpansion.toggle(pose.id)
+                                }
+                            })
+                    }
+                } header: {
+                    Text("Poses")
+                }
+            }
+        }
+    }
+
+    var allYogaPosesExpanded: Bool {
+        yogaPoseExpansion.isAllExpanded(findYogaPoses.map(\.id))
+    }
+
+    func toggleAllYogaPoses() {
+        withAnimation(.easeInOut(duration: 0.18)) {
+            if allYogaPosesExpanded {
+                yogaPoseExpansion.collapseAll()
+            } else {
+                yogaPoseExpansion.expandAll(findYogaPoses.map(\.id))
             }
         }
     }
 
     @ViewBuilder
     var yogaRoutinesListContent: some View {
-        if let catalog = yogaCatalog {
+        if let catalog = activeYogaCatalog {
+            Section {
+                Button {
+                    yogaEditor = .new
+                } label: {
+                    Label("New yoga routine", systemImage: "plus.circle.fill")
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                }
+                .accessibilityIdentifier("find.yogaRoutine.new")
+            }
+
             if findCustomYogaPlans.isEmpty && findYogaRoutinePlans.isEmpty {
                 Section {
                     ContentUnavailableView.search(text: query)

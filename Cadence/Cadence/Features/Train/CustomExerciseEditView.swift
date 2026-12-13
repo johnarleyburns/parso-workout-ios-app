@@ -1,26 +1,77 @@
 import SwiftUI
 import SwiftData
+import PhotosUI
 import CadenceCore
+import CadencePhoneFeatures
 
-/// Lets users tag a custom exercise with muscle group, muscles, equipment, and category
-/// (Phase 5). Opened from ExerciseDetailView when the exercise is user-created.
+/// One form for creating and editing owner-authored exercises. The same fields
+/// feed New from Find and Edit from an existing custom exercise, so a movement
+/// always keeps its name, description, muscle roles, and up to two photos.
 struct CustomExerciseEditView: View {
-    let exercise: Exercise
-    var onSave: (() -> Void)?
+    enum Mode {
+        case create(initialName: String)
+        case edit(Exercise)
+    }
+
+    let mode: Mode
+    var onSave: ((Exercise) -> Void)?
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
 
+    @State private var name = ""
+    @State private var details = ""
     @State private var selectedEquipment: Equipment?
     @State private var selectedCategory: ExerciseCategory?
     @State private var selectedMechanics: Mechanics?
     @State private var selectedForce: Force?
-    @State private var selectedMuscleIDs: Set<String> = []
-    @State private var selectedSecondaryIDs: Set<String> = []
+    @State var selectedMuscleIDs: Set<String> = []
+    @State var selectedSecondaryIDs: Set<String> = []
+    @State private var photoData: [Data] = []
+    @State private var pickerItems: [PhotosPickerItem] = []
+    @State private var saveError: String?
+
+    init(exercise: Exercise, onSave: ((Exercise) -> Void)? = nil) {
+        self.mode = .edit(exercise)
+        self.onSave = onSave
+    }
+
+    init(initialName: String = "", onSave: ((Exercise) -> Void)? = nil) {
+        self.mode = .create(initialName: initialName)
+        self.onSave = onSave
+    }
+
+    private var editingExercise: Exercise? {
+        if case .edit(let exercise) = mode { return exercise }
+        return nil
+    }
+
+    private var isEditing: Bool { editingExercise != nil }
+
+    private var canSave: Bool {
+        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
 
     var body: some View {
         NavigationStack {
             Form {
+                Section("Name") {
+                    TextField("Exercise name", text: $name)
+                        .textInputAutocapitalization(.words)
+                        .accessibilityIdentifier("customExercise.name")
+                }
+
+                Section("Description") {
+                    TextField("How to perform it, cues, or notes", text: $details,
+                              axis: .vertical)
+                        .lineLimit(3...8)
+                        .accessibilityIdentifier("customExercise.description")
+                }
+
+                Section("Photos") {
+                    photoRow
+                }
+
                 Section("Equipment") {
                     Picker("Equipment", selection: $selectedEquipment) {
                         Text("None").tag(Equipment?.none)
@@ -35,17 +86,24 @@ struct CustomExerciseEditView: View {
                     Picker("Movement Split", selection: $selectedCategory) {
                         Text("None").tag(ExerciseCategory?.none)
                         ForEach(ExerciseCategory.allCases) { cat in
-                            Text(cat.displayName).tag(Optional(cat))
+                            Text(cat.localizedDisplayName).tag(Optional(cat))
                         }
                     }
                     .pickerStyle(.menu)
+                    .onChange(of: selectedCategory) { _, cat in
+                        if selectedMuscleIDs.isEmpty, let cat {
+                            selectedMuscleIDs = Set(
+                                MuscleGroup.defaults(forCategory: cat).map(\.rawValue))
+                        }
+                    }
                 }
 
                 Section("Mechanics") {
                     Picker("Mechanics", selection: $selectedMechanics) {
                         Text("None").tag(Mechanics?.none)
-                        ForEach(Mechanics.allCases, id: \.self) { m in
-                            Text(m.rawValue.capitalized).tag(Optional(m))
+                        ForEach(Mechanics.allCases, id: \.self) { item in
+                            Text(LocalizedStringKey(item.rawValue.capitalized))
+                                .tag(Optional(item))
                         }
                     }
                     .pickerStyle(.segmented)
@@ -54,113 +112,167 @@ struct CustomExerciseEditView: View {
                 Section("Force") {
                     Picker("Force", selection: $selectedForce) {
                         Text("None").tag(Force?.none)
-                        ForEach(Force.allCases, id: \.self) { f in
-                            Text(f.rawValue.capitalized).tag(Optional(f))
+                        ForEach(Force.allCases, id: \.self) { item in
+                            Text(LocalizedStringKey(item.rawValue.capitalized))
+                                .tag(Optional(item))
                         }
                     }
                     .pickerStyle(.segmented)
                 }
 
-                Section("Primary Muscles") {
-                    Text("The muscles this movement trains directly — what its sets count toward.")
-                        .font(CadenceType.caption).foregroundStyle(.secondary)
-                    muscleGrid(selected: $selectedMuscleIDs)
-                }
+                primaryMusclesSection
 
                 Section("Secondary Muscles") {
                     muscleGrid(selected: $selectedSecondaryIDs)
                 }
             }
-            .navigationTitle("Edit \(exercise.name)")
+            .navigationTitle(isEditing
+                             ? LocalizedStringKey("Edit \(editingExercise?.name ?? "")")
+                             : LocalizedStringKey("New Exercise"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save(); dismiss() }
-                        .accessibilityIdentifier("edit.save")
+                    Button(isEditing ? LocalizedStringKey("Save")
+                                     : LocalizedStringKey("Create")) { save() }
+                        .disabled(!canSave)
+                        .accessibilityIdentifier("customExercise.save")
                 }
             }
-            .onAppear { loadExisting() }
+            .onAppear(perform: load)
+            .onChange(of: pickerItems) { _, items in
+                loadPickerItems(items)
+            }
+            .alert("Couldn't save", isPresented: Binding(
+                get: { saveError != nil },
+                set: { if !$0 { saveError = nil } })) {
+                    Button("OK", role: .cancel) {}
+                } message: {
+                    Text(saveError ?? "")
+                }
         }
         .presentationDetents([.large])
     }
 
-    // MARK: - Muscle grid
-
-    /// One chip per `MuscleGroup`, grouped by body region for scanability. The
-    /// groups are the same dimension the coach counts volume in, so what the user
-    /// tags here is exactly what their sets credit (decision D2).
-    private func muscleGrid(selected: Binding<Set<String>>) -> some View {
-        let grouped = Dictionary(grouping: MuscleGroup.canonicalOrder, by: \.region)
-        return ForEach(BodyRegion.allCases, id: \.self) { region in
-            if let groups = grouped[region], !groups.isEmpty {
-                Section(region.displayName) {
-                    muscleChips(MuscleGroup.sorted(groups), selected: selected)
-                }
-            }
-        }
-    }
-
-    private func muscleChips(_ groups: [MuscleGroup], selected: Binding<Set<String>>) -> some View {
-        FlowLayout(spacing: 6) {
-            ForEach(groups) { group in
-                let isSelected = selected.wrappedValue.contains(group.rawValue)
-                chip(group.displayName, selected: isSelected) {
-                    if isSelected {
-                        selected.wrappedValue.remove(group.rawValue)
-                    } else {
-                        selected.wrappedValue.insert(group.rawValue)
+    @ViewBuilder
+    private var photoRow: some View {
+        let photoCount = photoData.count
+        let hasPhotos = photoCount > 0
+        if hasPhotos {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(Array(photoData.enumerated()), id: \.offset) { index, data in
+                        if let image = UIImage(data: data) {
+                            Image(uiImage: image)
+                                .resizable()
+                                .scaledToFill()
+                                .frame(width: 108, height: 108)
+                                .clipShape(RoundedRectangle(cornerRadius: 10,
+                                                            style: .continuous))
+                                .overlay(alignment: .topTrailing) {
+                                    Button {
+                                        photoData.remove(at: index)
+                                    } label: {
+                                        Image(systemName: "xmark.circle.fill")
+                                            .font(CadenceType.bodySemibold)
+                                            .foregroundStyle(.white, .black.opacity(0.65))
+                                            .padding(6)
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityLabel("Remove photo")
+                                }
+                        }
                     }
                 }
             }
         }
+        PhotosPicker(selection: $pickerItems,
+                     maxSelectionCount: max(1, 2 - photoCount),
+                     matching: .images) {
+            Label(hasPhotos ? "Add another photo" : "Add photos",
+                  systemImage: "photo.badge.plus")
+                .frame(minHeight: 44)
+        }
+        .disabled(photoCount >= 2)
+        .accessibilityIdentifier("customExercise.addPhotos")
     }
 
-    private func chip(_ label: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        CadenceFilterPill(title: label, isSelected: selected, action: action)
+    private func load() {
+        switch mode {
+        case .create(let initialName):
+            name = initialName
+            if let cat = ExerciseCategory.guess(fromName: initialName) {
+                selectedCategory = cat
+                selectedMuscleIDs = Set(
+                    MuscleGroup.defaults(forCategory: cat).map(\.rawValue))
+            }
+        case .edit(let exercise):
+            name = exercise.name
+            details = exercise.instructions.joined(separator: "\n")
+            selectedEquipment = exercise.equipmentValue
+            selectedCategory = exercise.categoryValue
+            selectedMechanics = exercise.mechanicsValue
+            selectedForce = exercise.forceValue
+            selectedMuscleIDs = Set(
+                MuscleGroup.canonicalize(exercise.primaryMuscles).map(\.rawValue))
+            selectedSecondaryIDs = Set(
+                MuscleGroup.canonicalize(exercise.secondaryMuscles).map(\.rawValue))
+            photoData = exercise.customPhotoData
+        }
     }
 
-    // MARK: - Load / save
-
-    private func loadExisting() {
-        selectedEquipment = exercise.equipmentValue
-        selectedCategory = exercise.categoryValue
-        selectedMechanics = exercise.mechanicsValue
-        selectedForce = exercise.forceValue
-        // Canonicalize on load so an exercise stored with pre-DB++ muscle ids
-        // ("quads", "delts") shows its chips selected rather than looking untagged.
-        selectedMuscleIDs = Set(MuscleGroup.canonicalize(exercise.primaryMuscles).map(\.rawValue))
-        selectedSecondaryIDs = Set(MuscleGroup.canonicalize(exercise.secondaryMuscles).map(\.rawValue))
+    private func loadPickerItems(_ items: [PhotosPickerItem]) {
+        guard !items.isEmpty else { return }
+        Task { @MainActor in
+            var loaded: [Data] = []
+            for item in items {
+                guard let raw = try? await item.loadTransferable(type: Data.self),
+                      let compressed = CustomPhotoCompressor.compress(raw) else { continue }
+                loaded.append(compressed)
+            }
+            photoData = Array((photoData + loaded).prefix(2))
+            pickerItems = []
+        }
     }
 
     private func save() {
-        _ = try? WorkoutRepository.updateExercise(
-            exercise,
-            category: selectedCategory,
-            equipment: selectedEquipment,
-            mechanics: selectedMechanics,
-            force: selectedForce,
-            primaryMuscles: Array(selectedMuscleIDs),
-            secondaryMuscles: Array(selectedSecondaryIDs),
-            in: context)
-        onSave?()
-    }
-}
-
-private extension BodyRegion {
-    static var allCases: [BodyRegion] { [.chest, .back, .shoulders, .arms, .core, .legs, .glutes] }
-    var displayName: String {
-        switch self {
-        case .chest: String(localized: "Chest")
-        case .back: String(localized: "Back")
-        case .shoulders: String(localized: "Shoulders")
-        case .arms: String(localized: "Arms")
-        case .core: String(localized: "Core")
-        case .legs: String(localized: "Legs")
-        case .glutes: String(localized: "Glutes")
-        case .fullBody: String(localized: "Full Body")
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let instructions = details.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            ? [] : [details.trimmingCharacters(in: .whitespacesAndNewlines)]
+        do {
+            let saved: Exercise
+            if let exercise = editingExercise {
+                saved = try WorkoutRepository.updateExercise(
+                    exercise,
+                    category: selectedCategory,
+                    equipment: selectedEquipment,
+                    mechanics: selectedMechanics,
+                    force: selectedForce,
+                    primaryMuscles: Array(selectedMuscleIDs),
+                    secondaryMuscles: Array(selectedSecondaryIDs),
+                    name: trimmed,
+                    instructions: instructions,
+                    customPhotoData: photoData,
+                    in: context)
+            } else {
+                saved = try WorkoutRepository.createCustomExercise(
+                    named: trimmed,
+                    category: selectedCategory,
+                    equipment: selectedEquipment,
+                    mechanics: selectedMechanics,
+                    force: selectedForce,
+                    primaryMuscles: Array(selectedMuscleIDs),
+                    secondaryMuscles: Array(selectedSecondaryIDs),
+                    instructions: instructions,
+                    customPhotoData: photoData,
+                    in: context)
+            }
+            onSave?(saved)
+            dismiss()
+        } catch {
+            saveError = error.localizedDescription
         }
     }
 }

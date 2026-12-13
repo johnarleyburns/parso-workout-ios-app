@@ -6,8 +6,8 @@ import CadenceCore
 
 struct HomeWorkoutStartChoiceTests {
     @Test func quickLiftIsTheOnlyStrengthChoiceInTheWorkoutList() {
-        #expect(HomeStrengthStartChoice.allCases.map(\.title) == ["Quick Lift", "Coach's Lift"])
-        #expect(HomeWorkoutStartChoice.strengthChoices.map(\.title) == ["Quick Lift"])
+        #expect(HomeStrengthStartChoice.allCases.map(\.title) == ["Strength", "Coach's Lift"])
+        #expect(HomeWorkoutStartChoice.strengthChoices.map(\.title) == ["Strength"])
         #expect(HomeWorkoutStartChoice.defaultChoice == .strength(.quick))
         #expect(HomeRecentCardioChoices.recent(["run", "run", "walk", "cycle", "swim"]) ==
                        ["run", "walk", "cycle"])
@@ -16,7 +16,7 @@ struct HomeWorkoutStartChoiceTests {
     @Test func unifiedPhoneAndWatchChoicesIncludeEveryWorkoutOnce() {
         let choices = HomeWorkoutStartChoice.allChoices
         #expect(choices.map(\.title) == [
-            "Quick Lift", "Quick Cardio",
+            "Strength", "Cardio",
             "Run", "Walk", "Cycle", "Rowing", "Swim", "Elliptical", "Stairs", "Boxing", "Other",
             "Cardio for You"
         ])

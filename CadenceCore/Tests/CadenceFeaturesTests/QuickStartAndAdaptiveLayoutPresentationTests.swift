@@ -109,10 +109,23 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
         let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
         #expect(home.contains("isRegularWidth"))
         #expect(home.contains("coachSaysPanel"))
-        #expect(home.contains("thisWeekPanel"))
+        #expect(!home.contains("thisWeekPanel"),
+                "This Week progress belongs on Progress, not Home")
+        #expect(home.contains("homeWeeklyCoachHistory"))
 
         let scroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
         #expect(scroll.contains("HomeMuscleMapPairView"))
+
+        let compact = try source("Cadence/Cadence/Features/Home/TodayMuscleCoverageCard.swift")
+        #expect(compact.contains("HomeMuscleMapView"))
+        #expect(compact.contains("mapColumn(title: \"Front\""))
+        #expect(compact.contains("mapColumn(title: \"Back\""))
+        #expect(!compact.contains("ProgressView(value:"))
+
+        let progress = try source("Cadence/Cadence/Features/Progress/ProgressView+WeeklyProgress.swift")
+        #expect(progress.contains("ProgressWeeklyIntentCard"))
+        #expect(try source("Cadence/Cadence/Features/Progress/ProgressView.swift")
+            .contains("progressWeeklyHeader"))
 
         let maps = try source("Cadence/Cadence/Features/Home/HomeMuscleMapPairView.swift")
         #expect(maps.contains("mapColumn(title: \"Front\", panel: .front"))

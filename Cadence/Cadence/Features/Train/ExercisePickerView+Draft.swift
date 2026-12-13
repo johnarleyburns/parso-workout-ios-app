@@ -38,13 +38,7 @@ extension ExercisePickerView {
         case .exercise(let id):
             if let exercise = ExerciseCatalogSnapshot.exercise(id: id, in: context) {
                 if isFind {
-                    ExerciseDetailView(
-                        exercise: exercise,
-                        actionTitle: draftNames.contains(exercise.name.lowercased())
-                            ? String(localized: "Added to workout")
-                            : String(localized: "Add to workout"),
-                        onPick: { addToPlanningDraft($0) },
-                        dismissesAfterPick: false)
+                    ExerciseDetailView(exercise: exercise)
                         .navigationTransition(.zoom(sourceID: id, in: searchTransition))
                 } else {
                     ExerciseDetailView(exercise: exercise, actionTitle: action.detailActionTitle) { picked in

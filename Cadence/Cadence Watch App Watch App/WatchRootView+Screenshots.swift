@@ -33,7 +33,7 @@ extension WatchRootView {
     /// Rendered as the root view for screenshot launches. A launch-time
     /// NavigationStack push left the hosted Watch simulator on its splash.
     var screenshotStrengthDestination: some View {
-        WatchStrengthView(title: "Quick Lift",
+        WatchStrengthView(title: "Strength",
                           plannedExerciseNames: ["Bench Press", "Barbell Row"],
                           skipsWarmup: true)
     }

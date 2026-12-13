@@ -15,19 +15,8 @@ extension HomeView {
     @ViewBuilder
     var dashboardTopContent: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if isRegularWidth {
-                HStack(alignment: .top, spacing: CGFloat(LayoutMetrics.sectionSpacing)) {
-                    coachSaysPanel
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                        .cadenceCard()
-                    thisWeekPanel
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                        .cadenceCard()
-                }
-            } else {
-                coachSaysPanel
-                thisWeekPanel
-            }
+            coachSaysPanel
+                .frame(maxWidth: .infinity, alignment: .topLeading)
             if resumeSession != nil {
                 todayHeroCard
             }
@@ -37,89 +26,22 @@ extension HomeView {
 
     @ViewBuilder
     var coachSaysPanel: some View {
-        // Home's Coach says is deliberately one thing only: a summary of the
-        // Observations that currently apply. No weekly report, PR digest, or
-        // session/schedule facts are supplied to the model.
-        if !ScreenshotSupport.hidesCoachSays, !homeObservations.isEmpty {
-            CoachSaysView(context: CoachSaysContexts.observations(homeObservations),
+        // Home's Coach says is intentionally one thing only: this week's
+        // completed history, or last week's history plus an invitation, or a
+        // generic invitation. Observations are no longer supplied here.
+        if !ScreenshotSupport.hidesCoachSays {
+            let history = homeWeeklyCoachHistory
+            CoachSaysView(context: CoachSaysContexts.weeklyHistory(history),
                           cachePolicy: .daily,
-                          isReady: coachSnapshotReady,
-                          showsPlaceholderWhenEmpty: false)
+                          isReady: true,
+                          placeholderText: history.fallbackText,
+                          showsPlaceholderWhenEmpty: true)
         }
     }
 
-    var thisWeekPanel: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            CadenceSectionHeader("This Week")
-                .padding(.bottom, 8)
-            let display = WeeklyIntentPresenter.make(
-                strength: dashboard.strength,
-                cardio: dashboard.cardio,
-                yoga: dashboard.yoga,
-                coverage: dashboard.muscleCoverage(
-                    setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal),
-                setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal)
-            HStack(alignment: .center, spacing: 0) {
-                WeeklyIntentRingsCard(display: display,
-                                      tabSelection: rootTabSelection,
-                                      compact: true)
-                    .frame(width: CGFloat(ThisWeekCompactPresentation.ringDiameter),
-                           height: CGFloat(ThisWeekCompactPresentation.ringDiameter))
-                    .frame(maxWidth: .infinity, alignment: .center)
-                VStack(alignment: .leading, spacing: 14) {
-                    ForEach(ThisWeekCompactPresentation.rows(from: display)) { row in
-                        let tint = CadenceTheme.weeklyTextTint(row.tintRole)
-                        if row.kind == .yoga {
-                            YogaWeekRow {
-                                thisWeekRowLabel(row: row, tint: tint)
-                            }
-                            .accessibilityElement(children: .combine)
-                            .accessibilityIdentifier(row.accessibilityIdentifier)
-                            .accessibilityHint("Opens Yoga")
-                        } else {
-                            Button {
-                                weekSurface?.open(row.kind == .strength ? .strength : .cardio)
-                            } label: {
-                                thisWeekRowLabel(row: row, tint: tint)
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityElement(children: .combine)
-                            .accessibilityIdentifier(row.accessibilityIdentifier)
-                            .accessibilityHint("Opens \(row.kind == .strength ? "Strength this week" : "Cardio this week")")
-                        }
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    @ViewBuilder
-    private func thisWeekRowLabel(row: ThisWeekLegendRow, tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(row.kind == .strength
-                 ? String(localized: "Strength")
-                 : row.kind == .cardio
-                    ? String(localized: "Cardio")
-                    : String(localized: "Yoga"))
-                .font(CadenceType.bodySemibold)
-                .foregroundStyle(CadenceTheme.textPrimary)
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(row.amountText)
-                    .font(CadenceType.title.monospacedDigit())
-                Text(row.unitText)
-                    .font(CadenceType.body)
-                    .fontWeight(.semibold)
-                    .textCase(.uppercase)
-            }
-            .foregroundStyle(tint)
-            Text("More…")
-                .font(CadenceType.captionSemibold)
-                .foregroundStyle(tint)
-        }
-        .frame(maxWidth: .infinity, minHeight: CGFloat(LayoutMetrics.listRowMinHeight), alignment: .leading)
-        .contentShape(Rectangle())
+    var homeWeeklyCoachHistory: HomeWeeklyCoachHistory {
+        HomeWeeklyCoachHistory.make(sessions: sessions, cardio: cardio,
+                                    mindfulness: mindfulnessSessions)
     }
 
     /// Debug-only launch hooks used by the reproducible iPad screenshot job.
@@ -153,13 +75,6 @@ extension HomeView {
             }
         }
         #endif
-    }
-
-    /// Currently applicable Observations, using the same dismissal store as
-    /// Progress so Home never summarises something the user cleared.
-    var homeObservations: [HomeSuggestion] {
-        let dismissed = ProgressObservationFeed.dismissedKeys(raw: dismissedObservationKeysRaw)
-        return dashboard.suggestions.filter { !dismissed.contains($0.sourceClaimKey) }
     }
 
     var workoutStartControls: some View {

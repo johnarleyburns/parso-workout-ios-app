@@ -3,6 +3,20 @@ import Foundation
 import SwiftData
 #endif
 
+public enum ExerciseCreationError: LocalizedError, Equatable {
+    case emptyName
+    case nameAlreadyExists
+
+    public var errorDescription: String? {
+        switch self {
+        case .emptyName:
+            return String(localized: "Enter an exercise name.", bundle: .module)
+        case .nameAlreadyExists:
+            return String(localized: "An exercise with this name already exists.", bundle: .module)
+        }
+    }
+}
+
 /// High-level data operations over the SwiftData store. Written once here so
 /// both app targets (and tests) share identical logging/PR/import behavior.
 /// Operations are synchronous and run on the context's actor (typically main).
@@ -567,8 +581,15 @@ extension WorkoutRepository {
                                       force: Force? = nil,
                                       primaryMuscles: [String] = [],
                                       secondaryMuscles: [String] = [],
+                                      name: String? = nil,
+                                      instructions: [String]? = nil,
+                                      customPhotoData: [Data]? = nil,
                                       in context: ModelContext) throws -> Exercise {
         guard exercise.isCustom else { return exercise }
+        if let name {
+            let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmed.isEmpty { exercise.name = trimmed }
+        }
         exercise.categoryValue = category
         exercise.equipmentValue = equipment
         exercise.mechanicsValue = mechanics
@@ -576,6 +597,19 @@ extension WorkoutRepository {
         exercise.primaryMuscles = primaryMuscles
         exercise.secondaryMuscles = secondaryMuscles
         exercise.muscleGroups = primaryMuscles + secondaryMuscles
+        // Keep the direct/indirect role split in step with the edited muscles:
+        // coverage diagrams and routine totals read these fields first.
+        let primaryGroups = MuscleGroup.canonicalize(primaryMuscles)
+        exercise.directMuscles = primaryGroups
+        exercise.indirectMuscles = MuscleGroup.canonicalize(secondaryMuscles)
+            .filter { !primaryGroups.contains($0) }
+        if let instructions {
+            exercise.instructions = instructions
+        }
+        if let customPhotoData {
+            exercise.customPhotoData1 = customPhotoData.first
+            exercise.customPhotoData2 = customPhotoData.dropFirst().first
+        }
         exercise.searchKeywords = ExerciseSearch.keywords(
             name: exercise.name, equipment: equipment, isLateral: exercise.isLateral,
             force: force, mechanics: mechanics,
@@ -583,6 +617,56 @@ extension WorkoutRepository {
             trainingTypes: exercise.trainingTypes, sportContexts: exercise.sportContexts,
             category: exercise.categoryValue)
         exercise.updatedAt = Date()
+        try context.save()
+        return exercise
+    }
+
+    /// Creates an owner-authored movement. Unlike `findOrCreateExercise`, this
+    /// never resolves a name to a built-in template: the author explicitly chose
+    /// New, so their description, muscle roles, and up to two photos must stay
+    /// attached to a custom row. A duplicate name is rejected rather than
+    /// silently returning someone else's definition.
+    @discardableResult
+    public static func createCustomExercise(named name: String,
+                                            category: ExerciseCategory? = nil,
+                                            equipment: Equipment? = nil,
+                                            mechanics: Mechanics? = nil,
+                                            force: Force? = nil,
+                                            primaryMuscles: [String] = [],
+                                            secondaryMuscles: [String] = [],
+                                            instructions: [String] = [],
+                                            customPhotoData: [Data] = [],
+                                            in context: ModelContext) throws -> Exercise {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { throw ExerciseCreationError.emptyName }
+        if ExerciseLibrary.template(matching: trimmed) != nil {
+            throw ExerciseCreationError.nameAlreadyExists
+        }
+        let existing = try allExercises(context)
+        if existing.contains(where: {
+            $0.name.compare(trimmed, options: .caseInsensitive) == .orderedSame
+        }) {
+            throw ExerciseCreationError.nameAlreadyExists
+        }
+        let primary = MuscleGroup.canonicalize(primaryMuscles).map(\.rawValue)
+        let secondary = MuscleGroup.canonicalize(secondaryMuscles)
+            .filter { !MuscleGroup.canonicalize(primary).contains($0) }
+            .map(\.rawValue)
+        let keywords = ExerciseSearch.keywords(
+            name: trimmed, equipment: equipment, isLateral: false,
+            force: force, mechanics: mechanics,
+            primaryMuscles: primary, secondaryMuscles: secondary,
+            trainingTypes: [], sportContexts: [], category: category)
+        let exercise = Exercise(
+            name: trimmed, category: category, muscleGroups: primary + secondary,
+            isCustom: true, equipment: equipment, mechanics: mechanics, force: force,
+            primaryMuscles: primary, secondaryMuscles: secondary,
+            searchKeywords: keywords, instructions: instructions,
+            customPhotoData1: customPhotoData.first,
+            customPhotoData2: customPhotoData.dropFirst().first,
+            directMuscles: MuscleGroup.canonicalize(primary),
+            indirectMuscles: MuscleGroup.canonicalize(secondary))
+        context.insert(exercise)
         try context.save()
         return exercise
     }
@@ -1857,7 +1941,8 @@ extension WorkoutRepository {
                     movementPatternIDs: ex.movementPatternIDs,
                     volumeEligible: ex.volumeEligible,
                     annotationConfidence: ex.annotationConfidence,
-                    sourceExerciseID: ex.sourceExerciseID)
+                    sourceExerciseID: ex.sourceExerciseID,
+                    customPhotoData: ex.customPhotoData.isEmpty ? nil : ex.customPhotoData)
             }
         let suggestionExclusions = try context.fetch(FetchDescriptor<ExerciseSuggestionExclusion>(
             predicate: #Predicate { $0.isActive },
@@ -1933,6 +2018,8 @@ extension WorkoutRepository {
                 primaryMuscles: MuscleGroup.canonicalize(exportEx.primaryMuscles).map(\.rawValue),
                 secondaryMuscles: MuscleGroup.canonicalize(exportEx.secondaryMuscles).map(\.rawValue),
                 instructions: exportEx.instructions,
+                customPhotoData1: exportEx.customPhotoData?.first,
+                customPhotoData2: exportEx.customPhotoData?.dropFirst().first,
                 level: exportEx.level,
                 loadAccountingMode: exportEx.loadAccountingMode.flatMap(LoadAccountingMode.init(rawValue:)),
                 defaultBarWeightKg: exportEx.defaultBarWeightKg,

@@ -92,6 +92,34 @@ struct CustomYogaRoutineTests {
         #expect(ExportNativeDatabase.entityNames.contains("CustomYogaRoutine"))
     }
 
+    @Test func customYogaPoseIsInTheSchemasAndArchiveAndMergesIntoTheCatalog() {
+        #expect(CadenceStore.schema.entities.contains { $0.name == "CustomYogaPose" })
+        #expect(CadenceStore.syncSchema.entities.contains { $0.name == "CustomYogaPose" })
+        #expect(ExportNativeDatabase.entityNames.contains("CustomYogaPose"))
+
+        let row = CustomYogaPose(name: "Owner Pose", sanskritName: "Svayam",
+                                 details: "Cues", imageData: Data([1, 2, 3]),
+                                 defaultHoldSeconds: 45)
+        let merged = catalog.adding(customPoses: [row.yogaPose])
+        let saved = merged.pose(CustomYogaPose.idPrefix + row.id.uuidString.lowercased())
+        #expect(saved?.sanskritName == "Svayam")
+        #expect(saved?.text(for: "en").instructions == "Cues")
+        #expect(saved?.media?.data == Data([1, 2, 3]))
+    }
+
+    @Test @MainActor func customYogaPoseStorePreservesSoftDeletedRows() throws {
+        let context = ModelContext(try CadenceStore.makeModelContainer(inMemory: true))
+        let row = try CustomYogaPoseStore.create(name: "Owner Pose", details: "Cues",
+                                                 imageData: Data([9]), in: context)
+        #expect(try CustomYogaPoseStore.all(in: context).map(\.id) == [row.id])
+        try CustomYogaPoseStore.softDelete(row, in: context)
+        #expect(try CustomYogaPoseStore.all(in: context).isEmpty)
+        #expect(row.deletedAt != nil)
+        #expect(row.imageData == Data([9]))
+        try CustomYogaPoseStore.restore(row, in: context)
+        #expect(try CustomYogaPoseStore.all(in: context).map(\.id) == [row.id])
+    }
+
     @Test @MainActor func storeCreatesUpdatesSoftDeletesAndRestores() throws {
         let context = ModelContext(try CadenceStore.makeModelContainer(inMemory: true))
         let row = try CustomYogaRoutineStore.create(payload, in: context)

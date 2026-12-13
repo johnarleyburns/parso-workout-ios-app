@@ -30,6 +30,8 @@ struct WatchRootView: View {
     @State var screenshotHowTo = false
     @State private var launcherPage = 0
     @State private var homeSelection = WatchHomeWorkoutSelection.persisted()
+    @State var showingAllCardio = false
+    @Query(sort: \CardioWorkout.start, order: .reverse) var cardioWorkouts: [CardioWorkout]
     /// Bumped on every `returnToHome()` call so nested views with their own
     /// local navigation-gating state (e.g. `WatchSentWorkoutsSection`) can
     /// reset it too, regardless of how deep they are.
@@ -225,7 +227,8 @@ struct WatchRootView: View {
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
             } else {
-                homeWorkoutChoiceRows(selection: $homeSelection)
+                homeWorkoutChoiceRows(selection: $homeSelection,
+                                      recentCardio: recentCardioTypes)
             }
             NavigationLink {
                 WatchYogaHomeView()
@@ -246,10 +249,17 @@ struct WatchRootView: View {
         .modifier(WatchCompactHomeList())
         .modifier(WatchHomeStartNavigation(
             selection: $homeSelection,
-            quickLiftDestination: { AnyView(WatchStrengthView(title: "Quick Lift", skipsWarmup: true)) },
+            quickLiftDestination: { AnyView(WatchStrengthView(title: "Strength", skipsWarmup: true)) },
             quickCardioDestination: { AnyView(WatchQuickCardioStartView { startConfiguredCardio(.other, spec: WorkoutConfigurationSpec(for: "other")) }) },
             cardioDestination: { AnyView(cardioSetupView(for: $0)) },
             suggestedCardioDestination: { AnyView(WatchCardioSuggestReviewView(onStart: { startSuggestedCardio($0) })) }))
+        .sheet(isPresented: $showingAllCardio) {
+            WatchAllCardioPicker { option in
+                showingAllCardio = false
+                homeSelection.selectAndStart(option)
+                homeSelection.persist()
+            }
+        }
     }
 
     private func startRecommendation(_ row: WatchTodayRecommendations.Row) {

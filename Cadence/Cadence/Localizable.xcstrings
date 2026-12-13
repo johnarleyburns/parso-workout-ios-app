@@ -128411,6 +128411,342 @@
           }
         }
       }
+    },
+    "Add another photo" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Add another photo" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Weiteres Foto hinzuf\u00fcgen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "A\u00f1adir otra foto" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ajouter une autre photo" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Nog een foto toevoegen" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Adicionar outra foto" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u6dfb\u52a0\u53e6\u4e00\u5f20\u7167\u7247" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u65b0\u589e\u53e6\u4e00\u5f35\u7167\u7247" } }
+      }
+    },
+    "Add photo" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Add photo" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Foto hinzuf\u00fcgen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "A\u00f1adir foto" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ajouter une photo" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Foto toevoegen" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Adicionar foto" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u6dfb\u52a0\u7167\u7247" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u65b0\u589e\u7167\u7247" } }
+      }
+    },
+    "Add photos" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Add photos" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Fotos hinzuf\u00fcgen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "A\u00f1adir fotos" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ajouter des photos" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Foto's toevoegen" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Adicionar fotos" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u6dfb\u52a0\u7167\u7247" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u65b0\u589e\u7167\u7247" } }
+      }
+    },
+    "Create" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Create" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Erstellen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Crear" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Cr\u00e9er" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Maak" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Criar" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u521b\u5efa" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u5efa\u7acb" } }
+      }
+    },
+    "Cues, modifications, or how to practice it" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Cues, modifications, or how to practice it" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Hinweise, Anpassungen oder Ausf\u00fchrung" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Indicaciones, adaptaciones o c\u00f3mo practicarla" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Consignes, adaptations ou pratique" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Aanwijzingen, aanpassingen of uitvoering" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Dicas, adapta\u00e7\u00f5es ou como praticar" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u63d0\u793a\u3001\u8c03\u6574\u6216\u7ec3\u4e60\u65b9\u6cd5" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u63d0\u793a\u3001\u8abf\u6574\u6216\u7df4\u7fd2\u65b9\u6cd5" } }
+      }
+    },
+    "Default hold" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Default hold" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Standard-Haltedauer" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Duraci\u00f3n predeterminada" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Dur\u00e9e par d\u00e9faut" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Standaardduur" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Dura\u00e7\u00e3o padr\u00e3o" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u9ed8\u8ba4\u4fdd\u6301\u65f6\u95f4" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u9810\u8a2d\u4fdd\u6301\u6642\u9593" } }
+      }
+    },
+    "Direct: %@" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Direct: %@" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Direkt: %@" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Directo: %@" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Direct : %@" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Direct: %@" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Direto: %@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u76f4\u63a5\uff1a%@" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u76f4\u63a5\uff1a%@" } }
+      }
+    },
+    "How to perform it, cues, or notes" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "How to perform it, cues, or notes" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Ausf\u00fchrung, Hinweise oder Notizen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "C\u00f3mo realizarlo, indicaciones o notas" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ex\u00e9cution, consignes ou notes" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Uitvoering, aanwijzingen of notities" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Como executar, dicas ou notas" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u52a8\u4f5c\u8981\u9886\u3001\u63d0\u793a\u6216\u5907\u6ce8" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u52d5\u4f5c\u8981\u9818\u3001\u63d0\u793a\u6216\u5099\u8a3b" } }
+      }
+    },
+    "If you complete every set" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "If you complete every set" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Wenn du jeden Satz absolvierst" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Si completas todas las series" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Si vous effectuez toutes les s\u00e9ries" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Als je elke set voltooit" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Se completar todas as s\u00e9ries" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u5982\u679c\u5b8c\u6210\u6bcf\u4e00\u7ec4" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u5982\u679c\u5b8c\u6210\u6bcf\u4e00\u7d44" } }
+      }
+    },
+    "Indirect: %@" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Indirect: %@" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Indirekt: %@" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Indirecto: %@" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Indirect : %@" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Indirect: %@" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Indireto: %@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u95f4\u63a5\uff1a%@" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u9593\u63a5\uff1a%@" } }
+      }
+    },
+    "New Pose" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "New Pose" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Neue Haltung" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Nueva postura" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Nouvelle posture" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Nieuwe houding" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Nova postura" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u65b0\u59ff\u52bf" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u65b0\u59ff\u52e2" } }
+      }
+    },
+    "New exercise" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "New exercise" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Neue \u00dcbung" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Nuevo ejercicio" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Nouvel exercice" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Nieuwe oefening" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Novo exerc\u00edcio" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u65b0\u52a8\u4f5c" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u65b0\u52d5\u4f5c" } }
+      }
+    },
+    "New pose" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "New pose" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Neue Haltung" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Nueva postura" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Nouvelle posture" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Nieuwe houding" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Nova postura" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u65b0\u59ff\u52bf" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u65b0\u59ff\u52e2" } }
+      }
+    },
+    "New yoga routine" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "New yoga routine" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Neue Yoga-Routine" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Nueva rutina de yoga" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Nouvelle routine de yoga" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Nieuwe yogaroutine" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Nova rotina de ioga" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u65b0\u745c\u4f3d\u5e8f\u5217" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u65b0\u745c\u4f3d\u5e8f\u5217" } }
+      }
+    },
+    "No mapped muscles" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "No mapped muscles" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Keine zugeordneten Muskeln" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Sin m\u00fasculos asignados" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Aucun muscle associ\u00e9" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Geen toegewezen spieren" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Nenhum m\u00fasculo mapeado" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u672a\u6620\u5c04\u808c\u8089" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u672a\u5c0d\u61c9\u808c\u8089" } }
+      }
+    },
+    "Photo" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Photo" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Foto" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Foto" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Photo" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Foto" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Foto" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u7167\u7247" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u7167\u7247" } }
+      }
+    },
+    "Photos" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Photos" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Fotos" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Fotos" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Photos" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Foto's" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Fotos" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u7167\u7247" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u7167\u7247" } }
+      }
+    },
+    "Pose" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Pose" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Haltung" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Postura" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Posture" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Houding" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Postura" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u59ff\u52bf" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u59ff\u52e2" } }
+      }
+    },
+    "Remove photo" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Remove photo" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Foto entfernen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Eliminar foto" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Supprimer la photo" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Foto verwijderen" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Remover foto" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u79fb\u9664\u7167\u7247" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u79fb\u9664\u7167\u7247" } }
+      }
+    },
+    "Replace photo" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Replace photo" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Foto ersetzen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Reemplazar foto" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Remplacer la photo" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Foto vervangen" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Substituir foto" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u66ff\u6362\u7167\u7247" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u66ff\u63db\u7167\u7247" } }
+      }
+    },
+    "Sanskrit name" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Sanskrit name" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Sanskrit-Name" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Nombre en s\u00e1nscrito" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Nom sanskrit" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Sanskrietnaam" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Nome em s\u00e2nscrito" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u68b5\u6587\u540d\u79f0" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u68b5\u6587\u540d\u7a31" } }
+      }
+    },
+    "The muscles this movement trains directly. Its sets count toward them." : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "The muscles this movement trains directly. Its sets count toward them." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Die Muskeln, die diese Bewegung direkt trainiert. Ihre S\u00e4tze z\u00e4hlen daf\u00fcr." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Los m\u00fasculos que entrena directamente. Sus series cuentan para ellos." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Les muscles que ce mouvement entra\u00eene directement. Ses s\u00e9ries comptent pour eux." } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "De spieren die deze beweging direct traint. De sets tellen ervoor." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Os m\u00fasculos que este movimento treina diretamente. As s\u00e9ries contam para eles." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u8be5\u52a8\u4f5c\u76f4\u63a5\u8bad\u7ec3\u5230\u7684\u808c\u8089\u3002\u7ec4\u6570\u4f1a\u8ba1\u5165\u8fd9\u4e9b\u808c\u8089\u3002" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u6b64\u52d5\u4f5c\u76f4\u63a5\u8a13\u7df4\u5230\u7684\u808c\u8089\u3002\u7d44\u6578\u6703\u8a08\u5165\u9019\u4e9b\u808c\u8089\u3002" } }
+      }
+    },
+    "This routine has no mapped muscle groups." : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "This routine has no mapped muscle groups." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Diese Routine hat keine zugeordneten Muskelgruppen." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Esta rutina no tiene grupos musculares asignados." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Cette routine n'a aucun groupe musculaire associ\u00e9." } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Deze routine heeft geen toegewezen spiergroepen." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Esta rotina n\u00e3o tem grupos musculares mapeados." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u6b64\u5e8f\u5217\u672a\u6620\u5c04\u808c\u7fa4\u3002" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u6b64\u5e8f\u5217\u672a\u5c0d\u61c9\u808c\u7fa4\u3002" } }
+      }
+    },
+    "%lld direct" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "%lld direct" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "%lld direkt" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "%lld directas" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "%lld directes" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "%lld direct" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "%lld diretas" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%lld \u76f4\u63a5" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "%lld \u76f4\u63a5" } }
+      }
+    },
+    "%lld indirect" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "%lld indirect" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "%lld indirekt" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "%lld indirectas" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "%lld indirectes" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "%lld indirect" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "%lld indiretas" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%lld \u95f4\u63a5" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "%lld \u9593\u63a5" } }
+      }
+    },
+    "Push" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Push" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Dr\u00fccken" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Empuje" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Pouss\u00e9e" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Duwen" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Empurrar" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u63a8" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u63a8" } }
+      }
+    },
+    "Pull" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Pull" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Ziehen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Tir\u00f3n" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Tirage" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Trekken" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Puxar" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u62c9" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u62c9" } }
+      }
+    },
+    "Static" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Static" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Statisch" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Est\u00e1tico" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Statique" } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Statisch" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Est\u00e1tico" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u9759\u6001" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u975c\u614b" } }
+      }
     }
   },
   "version" : "1.0"

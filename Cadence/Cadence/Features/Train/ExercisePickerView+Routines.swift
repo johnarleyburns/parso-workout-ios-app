@@ -29,28 +29,60 @@ enum RoutineEditorPresentation: Identifiable {
 }
 
 extension ExercisePickerView {
-    /// The Find header: one pill for the exercise catalog, one for routines.
+    /// Find's four top-level content pills. They stay in one horizontally
+    /// scrolling row so the longer Yoga labels never wrap or crowd the list.
     @ViewBuilder
     var findContentPills: some View {
         Section {
-            HStack(spacing: 8) {
-                CadenceFilterPill(title: String(localized: "Exercises"),
-                                  isSelected: findContent == .exercises,
-                                  action: { findContent = .exercises })
-                .accessibilityIdentifier("find.content.exercises")
-
-                CadenceFilterPill(title: String(localized: "Routines"),
-                                  isSelected: findContent == .routines,
-                                  action: { findContent = .routines })
-                .accessibilityIdentifier("find.content.routines")
-
-                Spacer(minLength: 0)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(FindContentKind.allCases, id: \.self) { kind in
+                        CadenceFilterPill(title: kind.title,
+                                          isSelected: findContent == kind,
+                                          compact: true) {
+                            findContent = kind
+                        }
+                        .accessibilityIdentifier(kind.accessibilityIdentifier)
+                    }
+                }
+                .padding(.vertical, 2)
             }
-            .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 2, trailing: 16))
+            .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
             .listRowBackground(Color.clear)
         }
     }
 
+    var findSearchPrompt: String {
+        switch findContent {
+        case .exercises: return String(localized: "Search name, muscle, or equipment")
+        case .strengthRoutines: return String(localized: "Search routines")
+        case .poses: return String(localized: "Search asanas")
+        case .yogaRoutines: return String(localized: "Search yoga routines")
+        }
+    }
+}
+
+extension ExercisePickerView.FindContentKind {
+    var title: String {
+        switch self {
+        case .exercises: return String(localized: "Exercises")
+        case .strengthRoutines: return String(localized: "Strength Routines")
+        case .poses: return String(localized: "Poses")
+        case .yogaRoutines: return String(localized: "Yoga Routines")
+        }
+    }
+
+    var accessibilityIdentifier: String {
+        switch self {
+        case .exercises: return "find.content.exercises"
+        case .strengthRoutines: return "find.content.strengthRoutines"
+        case .poses: return "find.content.poses"
+        case .yogaRoutines: return "find.content.yogaRoutines"
+        }
+    }
+}
+
+extension ExercisePickerView {
     @ViewBuilder
     var routinesListContent: some View {
         Section {

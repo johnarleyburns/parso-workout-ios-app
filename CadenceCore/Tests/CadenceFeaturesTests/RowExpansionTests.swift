@@ -67,4 +67,20 @@ struct ExercisePhotoExpansionSurfaceTests {
         #expect(yoga.contains("ExpandAllControl("))
         #expect(yoga.contains("yoga.toggleAllPoses"))
     }
+
+    @Test func exercisePhotoCellsCannotWidenTheRowWhenExpanded() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let photo = try String(contentsOf: root.appendingPathComponent(
+            "Cadence/Cadence/Features/Train/ExercisePhotoRow.swift"), encoding: .utf8)
+        // The row's width must come from a flexible clear cell, with the image
+        // in an overlay. A scaledToFill image directly in the layout reports its
+        // intrinsic aspect width and can make the whole screen look zoomed.
+        #expect(photo.contains("Color.clear"))
+        #expect(photo.contains(".overlay"))
+        #expect(photo.contains(".clipped()"))
+    }
 }

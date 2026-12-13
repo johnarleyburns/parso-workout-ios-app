@@ -40,8 +40,17 @@ extension ExercisePickerView {
         if isFind {
             findContentPills
         }
-        if isFind && findContent == .routines {
-            routinesListContent
+        if isFind {
+            switch findContent {
+            case .exercises:
+                exerciseCatalogContent
+            case .strengthRoutines:
+                routinesListContent
+            case .poses:
+                yogaPosesListContent
+            case .yogaRoutines:
+                yogaRoutinesListContent
+            }
         } else {
             exerciseCatalogContent
         }

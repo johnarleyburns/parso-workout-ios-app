@@ -26,24 +26,29 @@ struct ExercisePhotoRow: View {
     }
 
     private func photo(_ url: URL) -> some View {
-        Group {
-            if let image = UIImage(contentsOfFile: url.path) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-            } else {
-                Color(.secondarySystemBackground)
-                    .overlay {
-                        Image(systemName: "photo.slash")
-                            .font(CadenceType.caption)
-                            .foregroundStyle(.secondary)
-                    }
+        // The clear layout cell owns the row width; the image is an overlay so
+        // its intrinsic aspect ratio can never widen the enclosing list/card.
+        // Without this, expanding a photo can blow out the row width and make
+        // the whole screen look zoomed/cropped.
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: CGFloat(LayoutMetrics.artworkInlineHeight))
+            .overlay {
+                if let image = UIImage(contentsOfFile: url.path) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    Color(.secondarySystemBackground)
+                        .overlay {
+                            Image(systemName: "photo.slash")
+                                .font(CadenceType.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                }
             }
-        }
-        .frame(maxWidth: .infinity)
-        .frame(height: CGFloat(LayoutMetrics.artworkInlineHeight))
-        .clipped()
-        .clipShape(RoundedRectangle(cornerRadius: CGFloat(LayoutMetrics.artworkCompactCornerRadius),
+            .clipped()
+            .clipShape(RoundedRectangle(cornerRadius: CGFloat(LayoutMetrics.artworkCompactCornerRadius),
                                      style: .continuous))
     }
 }

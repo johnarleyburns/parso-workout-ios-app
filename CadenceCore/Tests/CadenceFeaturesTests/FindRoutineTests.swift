@@ -65,16 +65,30 @@ struct FindRoutineTests {
         #expect(picker.contains("case exerciseInfo(String)"))
         #expect(picker.contains("case routine(String)"))
         #expect(picker.contains("case customRoutine(UUID)"))
+        #expect(picker.contains("strengthRoutines"))
+        #expect(picker.contains("poses"))
+        #expect(picker.contains("yogaRoutines"))
 
         let pills = try source("Cadence/Cadence/Features/Train/ExercisePickerView+Routines.swift")
         #expect(pills.contains("find.content.exercises"))
-        #expect(pills.contains("find.content.routines"))
+        #expect(pills.contains("find.content.strengthRoutines"))
+        #expect(pills.contains("find.content.poses"))
+        #expect(pills.contains("find.content.yogaRoutines"))
+        #expect(pills.contains("compact: true"))
+        #expect(pills.contains("Strength Routines"))
+        #expect(pills.contains("Yoga Routines"))
         #expect(pills.contains("RoutineBrowserFilter.groups"))
         #expect(pills.contains("WorkoutRoutineCatalog.all"))
         #expect(pills.contains("find.routine.new"))
         #expect(pills.contains("find.customRoutine."))
         #expect(picker.contains("$0.deletedAt == nil"),
                 "a soft-deleted routine must disappear from Find until it is restored")
+
+        let yoga = try source("Cadence/Cadence/Features/Train/ExercisePickerView+Yoga.swift")
+        #expect(yoga.contains("find.yogaPose"))
+        #expect(yoga.contains("find.yogaRoutine"))
+        #expect(yoga.contains("My Yoga Routines"))
+        #expect(yoga.contains("YogaPoseBrowserRow("))
     }
 
     @Test func routineDetailExposesExerciseInfoAndCopyWithoutEditingTheSource() throws {

@@ -6,6 +6,11 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
+private struct ExerciseInfoTarget: Identifiable {
+    let id = UUID()
+    let movement: String
+}
+
 /// The full routine page. Built-in routines are read-only; a custom routine
 /// supplies `onEdit` so the owner can change the plan they authored. Exercise
 /// photos and details expand in place, and Start stays pinned to the bottom.
@@ -36,6 +41,7 @@ struct RoutineDetailView: View {
     @Query(sort: \Assessment.date, order: .reverse) private var assessments: [Assessment]
     @State private var expansion = RowExpansion<Int>()
     @State private var descriptionExpanded = false
+    @State private var exerciseInfoMovement: ExerciseInfoTarget?
 
     private var e1RMs: [String: Double] {
         let summaries = AssessmentMath.summaries(from: assessments)
@@ -152,6 +158,9 @@ struct RoutineDetailView: View {
             }
         }
         .accessibilityIdentifier("routine.detail")
+        .sheet(item: $exerciseInfoMovement) { target in
+            RoutineExerciseInfoSheet(movement: target.movement)
+        }
     }
 
     @ViewBuilder
@@ -214,16 +223,14 @@ struct RoutineDetailView: View {
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                                if let onOpenExercise {
-                                    Button { onOpenExercise(item.movement) } label: {
-                                        Image(systemName: "info.circle")
-                                            .foregroundStyle(CadenceTheme.accentText)
-                                            .frame(minWidth: 44, minHeight: 44)
-                                    }
-                                    .buttonStyle(.plain)
-                                    .accessibilityIdentifier("routine.exercise.info.\(item.id)")
-                                    .accessibilityLabel("Exercise details")
+                                Button { openExerciseInfo(item.movement) } label: {
+                                    Image(systemName: "info.circle")
+                                        .foregroundStyle(CadenceTheme.accentText)
+                                        .frame(minWidth: 44, minHeight: 44)
                                 }
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("routine.exercise.info.\(item.id)")
+                                .accessibilityLabel("Exercise details")
                             }
                             if let note = item.note?.trimmingCharacters(in: .whitespacesAndNewlines),
                                !note.isEmpty {
@@ -282,6 +289,16 @@ struct RoutineDetailView: View {
 
     private func imageName(for item: PlanItem) -> String? {
         ExerciseLibrary.byName[item.movement.lowercased()]?.imageName
+    }
+
+    /// Find uses its own navigation route for exercise info; every other
+    /// routine surface presents the same read-only detail in a sheet.
+    private func openExerciseInfo(_ movement: String) {
+        if let onOpenExercise {
+            onOpenExercise(movement)
+        } else {
+            exerciseInfoMovement = ExerciseInfoTarget(movement: movement)
+        }
     }
 
     /// Sets and reps together. The prescription already carries reps, distance,

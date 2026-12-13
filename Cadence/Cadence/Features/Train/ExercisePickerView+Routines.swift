@@ -82,6 +82,7 @@ extension ExercisePickerView.FindContentKind {
     }
 }
 
+extension ExercisePickerView {
     @ViewBuilder
     var routinesListContent: some View {
         Section {

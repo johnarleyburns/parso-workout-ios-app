@@ -97,12 +97,12 @@ struct YogaRoutineBuilderStartChoiceView: View {
 struct CustomYogaRoutineDetailView: View {
     let routineID: UUID
     let catalog: YogaCatalog
-    let onFinish: () -> Void
+    var onFinish: (() -> Void)? = nil
     let onEdit: (CustomYogaRoutinePayload) -> Void
 
     @Query private var routines: [CustomYogaRoutine]
 
-    init(routineID: UUID, catalog: YogaCatalog, onFinish: @escaping () -> Void,
+    init(routineID: UUID, catalog: YogaCatalog, onFinish: (() -> Void)? = nil,
          onEdit: @escaping (CustomYogaRoutinePayload) -> Void) {
         self.routineID = routineID
         self.catalog = catalog

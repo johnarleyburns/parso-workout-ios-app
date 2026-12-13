@@ -12,6 +12,7 @@ struct YogaPosePickerView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     @State private var query = ""
+    @State private var expansion = RowExpansion<String>()
 
     private var poses: [YogaPose] {
         let all = catalog.poses.values.filter { pose in
@@ -32,33 +33,20 @@ struct YogaPosePickerView: View {
     var body: some View {
         NavigationStack {
             List(poses) { pose in
-                Button {
-                    onPick(pose)
-                    dismiss()
-                } label: {
-                    HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(pose.text(for: locale.identifier).name)
-                                .font(CadenceType.bodySemibold)
-                            HStack(spacing: 6) {
-                                if !pose.sanskritName.isEmpty {
-                                    Text(pose.sanskritName).italic()
-                                }
-                                if !pose.category.isEmpty {
-                                    Text(pose.category.capitalized)
-                                }
-                                Text("Hold: \(pose.defaultHoldSeconds) sec")
-                            }
-                            .font(CadenceType.caption)
-                            .foregroundStyle(.secondary)
+                YogaPoseBrowserRow(
+                    pose: pose,
+                    text: pose.text(for: locale.identifier),
+                    isExpanded: expansion.isExpanded(pose.id),
+                    identifierPrefix: "yoga.pose.pick",
+                    onSelect: {
+                        onPick(pose)
+                        dismiss()
+                    },
+                    onToggle: {
+                        withAnimation(.easeInOut(duration: 0.18)) {
+                            expansion.toggle(pose.id)
                         }
-                        Spacer(minLength: 0)
-                    }
-                    .frame(minHeight: CGFloat(LayoutMetrics.listRowMinHeight), alignment: .leading)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("yoga.pose.pick.\(pose.id)")
+                    })
             }
             .navigationTitle("Choose an asana")
             .navigationBarTitleDisplayMode(.inline)

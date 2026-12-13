@@ -7,7 +7,9 @@ import CadencePhoneFeatures
 struct YogaRoutineDetailView: View {
     let plan: YogaRoutinePlan
     let catalog: YogaCatalog
-    let onFinish: () -> Void
+    /// Present when finishing should return to a parent flow; nil lets the
+    /// player pop itself back to this detail page (Find).
+    var onFinish: (() -> Void)? = nil
     var onEdit: (() -> Void)? = nil
 
     @Environment(\.locale) private var locale

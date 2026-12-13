@@ -35,4 +35,15 @@ struct YogaOverviewLayoutGuardTests {
         let expandedGuard = try #require(row.range(of: "if isExpanded", options: .backwards))
         #expect(expandedGuard.lowerBound < photo.lowerBound)
     }
+
+    @Test func posePickerExpandsTheAsanaPhotoLikeExerciseFind() throws {
+        let picker = try source("Cadence/Cadence/Features/Yoga/YogaPosePickerView.swift")
+        #expect(picker.contains("YogaPoseBrowserRow("))
+        #expect(picker.contains("RowExpansion<String>"))
+        #expect(picker.contains("onToggle"))
+
+        let row = try source("Cadence/Cadence/Features/Yoga/YogaPoseBrowserRow.swift")
+        #expect(row.contains("YogaPhotoView(media: pose.media"))
+        #expect(row.contains("if isExpanded && hasPhoto"))
+    }
 }

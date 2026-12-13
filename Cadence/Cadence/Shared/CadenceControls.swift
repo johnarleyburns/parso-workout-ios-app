@@ -7,6 +7,9 @@ struct CadenceFilterPill: View {
     let title: String
     let isSelected: Bool
     var systemImage: String? = nil
+    /// A shorter visual capsule for dense top-level pickers. The 44 pt tap
+    /// target is preserved with vertical padding around the capsule.
+    var compact = false
     let action: () -> Void
 
     var body: some View {
@@ -21,12 +24,12 @@ struct CadenceFilterPill: View {
                         .accessibilityHidden(true)
                 }
                 Text(title)
-                    .font(CadenceType.bodyMedium)
+                    .font(compact ? CadenceType.captionSemibold : CadenceType.bodyMedium)
                     .lineLimit(1)
             }
             .foregroundStyle(isSelected ? CadenceTheme.onAccent : CadenceTheme.textPrimary)
-            .padding(.horizontal, CGFloat(LayoutMetrics.chipHorizontalPadding))
-            .frame(minHeight: CGFloat(LayoutMetrics.chipMinHeight))
+            .padding(.horizontal, CGFloat(compact ? 10 : LayoutMetrics.chipHorizontalPadding))
+            .frame(minHeight: CGFloat(compact ? 32 : LayoutMetrics.chipMinHeight))
             .background(
                 isSelected ? CadenceTheme.accent : CadenceTheme.raisedSurface,
                 in: Capsule())
@@ -35,7 +38,8 @@ struct CadenceFilterPill: View {
                     Capsule().strokeBorder(CadenceTheme.separator, lineWidth: 1)
                 }
             }
-            .contentShape(Capsule())
+            .padding(.vertical, compact ? 6 : 0)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

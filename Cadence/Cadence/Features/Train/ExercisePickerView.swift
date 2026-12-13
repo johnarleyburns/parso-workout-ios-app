@@ -55,8 +55,12 @@ struct ExercisePickerView: View {
     enum PickerTab: String, CaseIterable { case browse, recents, popular }
 
     /// Find's top-level content pill. Exercises keep the existing catalog
-    /// browser; Routines show the evidence-annotated library and saved copies.
-    enum FindContentKind: String, CaseIterable { case exercises, routines }
+    /// browser; Strength Routines show the evidence-annotated library and
+    /// saved copies; Poses and Yoga Routines browse the fydb++ catalog and the
+    /// owner's saved Yoga routines.
+    enum FindContentKind: String, CaseIterable, Hashable {
+        case exercises, strengthRoutines, poses, yogaRoutines
+    }
 
     enum BrowseMode: String, CaseIterable { case byMuscleGroup, byEquipment }
 
@@ -66,6 +70,7 @@ struct ExercisePickerView: View {
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(AppModel.self) var appModel
     @Environment(AppSettings.self) var settings
+    @Environment(\.locale) var locale
     @Environment(\.rootTabSelection) var rootTabSelection
     /// One row, used only to notice catalog changes. The picker used to query
     /// and index all ~900 exercises on the main thread as it opened, and
@@ -76,6 +81,10 @@ struct ExercisePickerView: View {
     /// store for Undo and export, but disappear from Find.
     @Query(filter: #Predicate<CustomRoutine> { $0.deletedAt == nil },
            sort: \CustomRoutine.name) var customRoutines: [CustomRoutine]
+    /// Saved Yoga routines for Find's Yoga Routines pill. Soft-deleted rows
+    /// stay hidden until Undo restores them.
+    @Query(filter: #Predicate<CustomYogaRoutine> { $0.deletedAt == nil },
+           sort: \CustomYogaRoutine.name) var customYogaRoutines: [CustomYogaRoutine]
     @State var query = ""
     /// The catalog and its indexes, built on a background context.
     @State var search = ExercisePickerSearch.empty
@@ -105,6 +114,10 @@ struct ExercisePickerView: View {
     @State var equipmentRestrictionToast = false
     @State var showingAllExercises = false
     @State var findContent: FindContentKind = .exercises
+    @State var yogaCatalog: YogaCatalog?
+    @State var yogaCatalogFailed = false
+    @State var yogaEditor: YogaRoutineEditorPresentation?
+    @State var yogaPoseExpansion = RowExpansion<String>()
     @State var routineEditor: RoutineEditorPresentation?
     @State var photoExpansion = RowExpansion<UUID>()
     @State var allSheetPhotoExpansion = RowExpansion<UUID>()
@@ -290,32 +303,11 @@ struct ExercisePickerView: View {
             .scrollDismissesKeyboard(usesFindLayout ? .interactively : .immediately)
             .searchable(text: $query,
                         placement: .navigationBarDrawer(displayMode: .always),
-                        prompt: Text(isFind && findContent == .routines
-                            ? "Search"
-                            : "Search name, muscle, or equipment"))
+                        prompt: Text(isFind ? findSearchPrompt
+                                            : String(localized: "Search name, muscle, or equipment")))
             .searchFocused($isSearchFocused)
             .navigationDestination(for: ExerciseDetailRoute.self) { routeDestination($0) }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    if isFind && findContent == .routines {
-                        Button {
-                            routineEditor = .new
-                        } label: {
-                            Image(systemName: "plus")
-                                .frame(minWidth: 44, minHeight: 44)
-                        }
-                        .accessibilityLabel("New")
-                        .accessibilityIdentifier("find.newRoutine")
-                    } else {
-                        filterMenu
-                    }
-                }
-                if !isFind {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dismiss() }.accessibilityIdentifier("picker.cancel")
-                    }
-                }
-            }
+            .toolbar { findToolbar }
         }
         .accessibilityIdentifier(isFind ? "find.root" : "picker.search")
         .task(id: searchLoadKey) {
@@ -353,6 +345,13 @@ struct ExercisePickerView: View {
                 }
             }
         }
+        .sheet(item: $yogaEditor) { presentation in
+            if let yogaCatalog {
+                YogaRoutineBuilderView(mode: presentation.mode, catalog: yogaCatalog) {
+                    yogaEditor = nil
+                }
+            }
+        }
         .sheet(isPresented: $showingAllExercises) { allExercisesSheet }
         .sheet(isPresented: $equipmentRestrictionsPresented,
                onDismiss: { equipmentRestrictionToast = true }) {
@@ -360,9 +359,12 @@ struct ExercisePickerView: View {
         }
         .equipmentRestrictionToast(isPresented: $equipmentRestrictionToast)
         .onChange(of: findContent) { _, content in
-            if content == .routines {
+            if content != .exercises {
                 isSearchFocused = false
             }
+        }
+        .task(id: findContent) {
+            await loadYogaCatalogIfNeeded()
         }
         .onAppear {
             if isFind { refreshDraftState() }

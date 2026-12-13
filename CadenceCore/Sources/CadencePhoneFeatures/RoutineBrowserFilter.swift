@@ -1,4 +1,5 @@
 import Foundation
+import CadenceCore
 
 /// Pure search rules for Find's routine library. The view supplies the loaded
 /// groups and saved names; the filtering stays headlessly testable.

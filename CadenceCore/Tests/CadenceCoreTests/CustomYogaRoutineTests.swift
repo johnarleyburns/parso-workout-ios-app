@@ -30,8 +30,12 @@ struct CustomYogaRoutineTests {
             summary: "A short flow",
             level: "custom",
             steps: [
-                CustomYogaRoutineStep(poseID: pose.id, holdSeconds: 45),
-                CustomYogaRoutineStep(poseID: "removed-pose", holdSeconds: 20)
+                CustomYogaRoutineStep(
+                    id: UUID(uuidString: "00000000-0000-0000-0000-0000000000B1")!,
+                    poseID: pose.id, holdSeconds: 45),
+                CustomYogaRoutineStep(
+                    id: UUID(uuidString: "00000000-0000-0000-0000-0000000000B2")!,
+                    poseID: "removed-pose", holdSeconds: 20)
             ])
     }
 

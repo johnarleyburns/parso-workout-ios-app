@@ -1,0 +1,160 @@
+import SwiftUI
+import CadenceCore
+import CadenceFeatures
+import CadenceWorkoutFeatures
+import CadencePhoneFeatures
+
+/// The sheet payload for the routine editor. A copy carries the source plan by
+/// value, so the editor cannot mutate the routine it was opened from.
+enum RoutineEditorPresentation: Identifiable {
+    case new
+    case copy(WorkoutPlan)
+
+    var id: String {
+        switch self {
+        case .new: return "new"
+        case .copy(let plan): return "copy-\(plan.id)"
+        }
+    }
+
+    var mode: CustomRoutineEditorView.Mode {
+        switch self {
+        case .new: return .new
+        case .copy(let plan): return .copy(plan)
+        }
+    }
+}
+
+extension ExercisePickerView {
+    /// The Find header: one pill for the exercise catalog, one for routines.
+    @ViewBuilder
+    var findContentPills: some View {
+        Section {
+            HStack(spacing: 8) {
+                CadenceFilterPill(title: String(localized: "Exercises"),
+                                  isSelected: findContent == .exercises,
+                                  action: { findContent = .exercises })
+                .accessibilityIdentifier("find.content.exercises")
+
+                CadenceFilterPill(title: String(localized: "Routines"),
+                                  isSelected: findContent == .routines,
+                                  action: { findContent = .routines })
+                .accessibilityIdentifier("find.content.routines")
+
+                Spacer(minLength: 0)
+            }
+            .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 2, trailing: 16))
+            .listRowBackground(Color.clear)
+        }
+    }
+
+    @ViewBuilder
+    var routinesListContent: some View {
+        Section {
+            Button {
+                routineEditor = .new
+            } label: {
+                Label("New", systemImage: "plus.circle.fill")
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            }
+            .accessibilityIdentifier("find.routine.new")
+        }
+
+        if !filteredCustomRoutines.isEmpty {
+            Section("My Routines") {
+                ForEach(filteredCustomRoutines) { routine in
+                    NavigationLink(value: ExercisePickerView.ExerciseDetailRoute.customRoutine(routine.id)) {
+                        RoutineBrowserRow(name: routine.name,
+                                          exerciseCount: routine.exerciseCount,
+                                          isCustom: true)
+                    }
+                    .accessibilityIdentifier("find.customRoutine.\(routine.id.uuidString)")
+                }
+            }
+        }
+
+        if filteredRoutineGroups.isEmpty {
+            Section {
+                ContentUnavailableView.search(text: query)
+            }
+        } else {
+            ForEach(filteredRoutineGroups) { group in
+                Section {
+                    ForEach(group.plans) { plan in
+                        NavigationLink(value: ExercisePickerView.ExerciseDetailRoute.routine(plan.id)) {
+                            RoutineBrowserRow(name: plan.name,
+                                              exerciseCount: plan.items.count,
+                                              isCustom: false)
+                        }
+                        .accessibilityIdentifier("find.routine.\(plan.id)")
+                    }
+                    CoachSourcesLink(citationIds: group.info.citations.map(\.id),
+                                     identifier: "find.routine.sources.\(group.id)")
+                } header: {
+                    Text(LocalizedStringKey(group.info.groupName))
+                }
+            }
+        }
+    }
+
+    /// Built-in routines filtered by routine name or an exercise name. The
+    /// group keeps its evidence citations when only some of its plans match.
+    var filteredRoutineGroups: [WorkoutRoutineGroup] {
+        RoutineBrowserFilter.groups(WorkoutRoutineCatalog.all, matching: query)
+    }
+
+    var filteredCustomRoutines: [CustomRoutine] {
+        let ids = Set(RoutineBrowserFilter.names(customRoutines.map(\.name),
+                                                matching: query))
+        return customRoutines.filter { ids.contains($0.name) }
+    }
+
+    /// Opens an exercise from a routine as read-only information. The Find
+    /// exercise route is intentionally not reused here: a routine's exercise
+    /// detail must not add the movement to the planning draft by accident.
+    func openRoutineExercise(named movement: String) {
+        path.append(ExercisePickerView.ExerciseDetailRoute.exerciseInfo(movement))
+    }
+
+    /// Hands the finished plan to Today's start flow, matching the Workout
+    /// Draft's single start boundary.
+    func startRoutinePlan(_ plan: EditablePlan) {
+        rootTabSelection.wrappedValue = .home
+        path.removeAll()
+        Task { @MainActor in
+            await Task.yield()
+            NotificationCenter.default.post(name: .cadenceStartPlanningDraft, object: plan)
+        }
+    }
+
+    /// Copy always opens the editor; nothing is written until the user saves.
+    func copyRoutine(_ plan: WorkoutPlan) {
+        routineEditor = .copy(plan)
+    }
+}
+
+/// One routine row in Find. NavigationLink supplies the disclosure chevron.
+struct RoutineBrowserRow: View {
+    let name: String
+    let exerciseCount: Int
+    let isCustom: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
+                Text(name)
+                    .font(CadenceType.bodySemibold)
+                if isCustom {
+                    Text("Custom")
+                        .font(CadenceType.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Text("\(exerciseCount) exercises")
+                .font(CadenceType.caption)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(minHeight: CGFloat(LayoutMetrics.listRowMinHeight))
+    }
+}

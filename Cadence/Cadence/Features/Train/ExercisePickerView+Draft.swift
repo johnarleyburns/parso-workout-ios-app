@@ -59,9 +59,47 @@ extension ExercisePickerView {
                     systemImage: "exclamationmark.triangle",
                     description: Text("This exercise is no longer available in the local catalog. Return and try again."))
             }
+        case .exerciseInfo(let movement):
+            if let entry = catalog.entries.first(where: {
+                $0.name.caseInsensitiveCompare(movement) == .orderedSame
+            }), let exercise = ExerciseCatalogSnapshot.exercise(id: entry.id, in: context) {
+                ExerciseDetailView(exercise: exercise)
+            } else {
+                ContentUnavailableView(
+                    "Exercise unavailable",
+                    systemImage: "exclamationmark.triangle",
+                    description: Text("This exercise is no longer available in the local catalog. Return and try again."))
+            }
+        case .routine(let planID):
+            if let plan = StrengthRoutineLibrary.plan(for: planID) {
+                routineDetail(plan)
+            } else {
+                ContentUnavailableView(
+                    "Routine unavailable",
+                    systemImage: "exclamationmark.triangle",
+                    description: Text("This routine is no longer available. Return and try again."))
+            }
+        case .customRoutine(let id):
+            if let routine = customRoutines.first(where: { $0.id == id }),
+               let plan = try? CustomRoutineStore.plan(for: routine) {
+                routineDetail(plan)
+            } else {
+                ContentUnavailableView(
+                    "Routine unavailable",
+                    systemImage: "exclamationmark.triangle",
+                    description: Text("This routine is no longer available. Return and try again."))
+            }
         case .draft:
             WorkoutDraftView()
         }
+    }
+
+    func routineDetail(_ plan: WorkoutPlan) -> some View {
+        RoutineDetailView(
+            plan: plan,
+            onEditorStart: { startRoutinePlan($0) },
+            onOpenExercise: { openRoutineExercise(named: $0) },
+            onCopy: { copyRoutine(plan) })
     }
 
     var draftSummaryBar: some View {

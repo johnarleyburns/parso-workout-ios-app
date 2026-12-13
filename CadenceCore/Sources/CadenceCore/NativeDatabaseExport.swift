@@ -17,7 +17,7 @@ public struct ExportNativeDatabase: Codable, Equatable, Sendable {
         "PersistedPlanHeader", "PersistedPlanWeek", "PersistedPlanDay",
         "PersistedPlanSession", "PersistedPlanItem", "PersistedPlanSet",
         "PersistedClientRelationship", "ExerciseSuggestionExclusion",
-        "ScheduledWorkout", "PlanningDraft", "MindfulnessSession"
+        "ScheduledWorkout", "PlanningDraft", "CustomRoutine", "MindfulnessSession"
     ]
 
     public var schemaVersion: Int
@@ -384,6 +384,18 @@ private struct NativePlanningDraft: Codable, Equatable, Sendable {
     var deletedAt: Date?
 }
 
+private struct NativeCustomRoutine: Codable, Equatable, Sendable {
+    var id: UUID
+    var name: String
+    var exerciseCount: Int
+    var payloadData: Data
+    var payloadVersion: Int
+    var createdAt: Date
+    var updatedAt: Date
+    var originDevice: String
+    var deletedAt: Date?
+}
+
 private struct NativeMindfulnessSession: Codable, Equatable, Sendable {
     var id: UUID
     var kindRaw: String
@@ -646,6 +658,16 @@ public enum NativeDatabaseExport {
                         NativePlanningDraft(id: row.id, title: row.title, payloadData: row.payloadData,
                                             payloadVersion: row.payloadVersion, createdAt: row.createdAt,
                                             updatedAt: row.updatedAt, originDevice: row.originDevice,
+                                            deletedAt: row.deletedAt))
+        }
+        for row in try context.fetch(FetchDescriptor<CustomRoutine>()) {
+            try append("CustomRoutine", id: row.id, updatedAt: row.updatedAt,
+                        NativeCustomRoutine(id: row.id, name: row.name,
+                                            exerciseCount: row.exerciseCount,
+                                            payloadData: row.payloadData,
+                                            payloadVersion: row.payloadVersion,
+                                            createdAt: row.createdAt, updatedAt: row.updatedAt,
+                                            originDevice: row.originDevice,
                                             deletedAt: row.deletedAt))
         }
         for row in try context.fetch(FetchDescriptor<ScheduledWorkout>()) {
@@ -1004,6 +1026,7 @@ public enum NativeDatabaseExport {
         try mergeTemplates(records, in: context, changed: &changed)
         try mergeScheduled(records, in: context, changed: &changed)
         try mergePlanningDrafts(records, in: context, changed: &changed)
+        try mergeCustomRoutines(records, in: context, changed: &changed)
         try mergePlanRows(records, in: context, changed: &changed)
         try mergeExclusions(records, in: context, changed: &changed)
     }
@@ -1038,6 +1061,20 @@ public enum NativeDatabaseExport {
             row.title = v.title; row.payloadData = v.payloadData; row.payloadVersion = v.payloadVersion
             row.createdAt = v.createdAt; row.updatedAt = v.updatedAt; row.deletedAt = v.deletedAt
             row.originDevice = v.originDevice
+            if rows[v.id] == nil { context.insert(row); rows[v.id] = row; changed += 1 }
+        }
+    }
+
+    private static func mergeCustomRoutines(_ records: [ExportNativeRecord], in context: ModelContext,
+                                             changed: inout Int) throws {
+        var rows = Dictionary(uniqueKeysWithValues: try context.fetch(FetchDescriptor<CustomRoutine>()).map { ($0.id, $0) })
+        for record in records where record.entity == "CustomRoutine" {
+            let v = try NativeArchiveCodec.decode(NativeCustomRoutine.self, from: record.payload)
+            let row = rows[v.id] ?? CustomRoutine(id: v.id)
+            row.name = v.name; row.exerciseCount = v.exerciseCount
+            row.payloadData = v.payloadData; row.payloadVersion = v.payloadVersion
+            row.createdAt = v.createdAt; row.updatedAt = v.updatedAt
+            row.originDevice = v.originDevice; row.deletedAt = v.deletedAt
             if rows[v.id] == nil { context.insert(row); rows[v.id] = row; changed += 1 }
         }
     }

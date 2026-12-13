@@ -9,6 +9,21 @@ import CadencePhoneFeatures
 struct RoutineDetailView: View {
     let plan: WorkoutPlan
     let onEditorStart: (EditablePlan) -> Void
+    /// Present when the detail is opened from Find. The routine's exercise
+    /// rows then expose read-only exercise information.
+    let onOpenExercise: ((String) -> Void)?
+    /// Present when this routine can be copied into a new custom routine.
+    let onCopy: (() -> Void)?
+
+    init(plan: WorkoutPlan,
+         onEditorStart: @escaping (EditablePlan) -> Void,
+         onOpenExercise: ((String) -> Void)? = nil,
+         onCopy: (() -> Void)? = nil) {
+        self.plan = plan
+        self.onEditorStart = onEditorStart
+        self.onOpenExercise = onOpenExercise
+        self.onCopy = onCopy
+    }
 
     @Environment(AppSettings.self) private var settings
     @Query(sort: \Assessment.date, order: .reverse) private var assessments: [Assessment]
@@ -81,15 +96,28 @@ struct RoutineDetailView: View {
                                 accessibilityIdentifier: "routine.photo.toggle.\(item.id)",
                                 onToggle: { toggle(item) }
                             ) {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(item.movement).font(CadenceType.bodySemibold)
-                                    let line = Format.prescription(item, ladder: nil, unit: settings.unit,
-                                                                   assessedE1RM: e1RMs[item.movement])
-                                    if !line.isEmpty {
-                                        Text(line).font(CadenceType.body).foregroundStyle(.secondary)
+                                HStack(alignment: .top, spacing: 4) {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(item.movement).font(CadenceType.bodySemibold)
+                                        let line = Format.prescription(item, ladder: nil, unit: settings.unit,
+                                                                       assessedE1RM: e1RMs[item.movement])
+                                        if !line.isEmpty {
+                                            Text(line).font(CadenceType.body).foregroundStyle(.secondary)
+                                        }
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                                    if let onOpenExercise {
+                                        Button { onOpenExercise(item.movement) } label: {
+                                            Image(systemName: "info.circle")
+                                                .foregroundStyle(CadenceTheme.accentText)
+                                                .frame(minWidth: 44, minHeight: 44)
+                                        }
+                                        .buttonStyle(.plain)
+                                        .accessibilityIdentifier("routine.exercise.info.\(item.id)")
+                                        .accessibilityLabel("Exercise details")
                                     }
                                 }
-                                .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.vertical, 4)
                             }
                         }
@@ -122,6 +150,15 @@ struct RoutineDetailView: View {
                 if let group = WorkoutRoutineCatalog.group(forPlanID: plan.id) {
                     CoachSourcesLink(citationIds: group.info.citations.map(\.id),
                                      identifier: "routine.sources")
+                }
+
+                if let onCopy {
+                    Button(action: onCopy) {
+                        Label("Copy", systemImage: "doc.on.doc")
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityIdentifier("routine.copy")
                 }
 
                 if plan.flexibleScheme {

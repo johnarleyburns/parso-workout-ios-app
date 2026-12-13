@@ -19,6 +19,7 @@ public enum CadenceStore {
 
     private static let sharedModelTypes: [any PersistentModel.Type] = [
         PlanningDraft.self,
+        CustomRoutine.self,
         WorkoutSession.self,
         Exercise.self,
         SetEntry.self,
@@ -65,6 +66,7 @@ public enum CadenceStore {
 
     public static let syncSchema = Schema([
         PlanningDraft.self,
+        CustomRoutine.self,
         Exercise.self,
         SessionTemplate.self,
         TemplateExercise.self,

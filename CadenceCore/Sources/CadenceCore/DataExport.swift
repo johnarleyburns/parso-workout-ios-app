@@ -74,7 +74,9 @@ public struct CadenceExport: Codable, Equatable, Sendable {
     /// v7 adds personal automatic-suggestion exclusions. v8 adds an additive
     /// native-store archive so every model and scalar survives a new-device
     /// restore, including partner roster, plans, schedules and readiness.
-    public static let currentVersion = 8
+    /// v9 carries owner-authored exercise photos and custom Yoga poses in that
+    /// archive; all new fields are optional for older files.
+    public static let currentVersion = 9
 }
 
 public struct ExportSuggestionExclusion: Codable, Equatable, Sendable {
@@ -115,6 +117,8 @@ public struct ExportExercise: Codable, Equatable, Sendable {
     public var volumeEligible: Bool?
     public var annotationConfidence: String?
     public var sourceExerciseID: String?
+    /// v9 owner photos. Optional so every older export still decodes unchanged.
+    public var customPhotoData: [Data]?
 
     public init(id: UUID, name: String, category: String? = nil,
                 primaryMuscles: [String] = [], secondaryMuscles: [String] = [],
@@ -126,7 +130,8 @@ public struct ExportExercise: Codable, Equatable, Sendable {
                 stabilizerMuscles: [String]? = nil, trainingTypes: [String]? = nil,
                 modalities: [String]? = nil, sportContexts: [String]? = nil,
                 movementPatternIDs: [String]? = nil, volumeEligible: Bool? = nil,
-                annotationConfidence: String? = nil, sourceExerciseID: String? = nil) {
+                annotationConfidence: String? = nil, sourceExerciseID: String? = nil,
+                customPhotoData: [Data]? = nil) {
         self.id = id; self.name = name; self.category = category
         self.primaryMuscles = primaryMuscles; self.secondaryMuscles = secondaryMuscles
         self.equipment = equipment; self.isLateral = isLateral
@@ -139,6 +144,7 @@ public struct ExportExercise: Codable, Equatable, Sendable {
         self.movementPatternIDs = movementPatternIDs; self.volumeEligible = volumeEligible
         self.annotationConfidence = annotationConfidence
         self.sourceExerciseID = sourceExerciseID
+        self.customPhotoData = customPhotoData
     }
 }
 

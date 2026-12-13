@@ -43994,7 +43994,43 @@
         "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "瑜伽" } }
       }
     }
-
+,
+    "Enter an exercise name." : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Enter an exercise name." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Gib einen \u00dcbungsnamen ein." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Introduce un nombre de ejercicio." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Saisissez un nom d'exercice." } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Voer een oefeningnaam in." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Digite um nome de exerc\u00edcio." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u8bf7\u8f93\u5165\u52a8\u4f5c\u540d\u79f0\u3002" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u8acb\u8f38\u5165\u52d5\u4f5c\u540d\u7a31\u3002" } }
+      }
+    },
+    "An exercise with this name already exists." : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "An exercise with this name already exists." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Eine \u00dcbung mit diesem Namen existiert bereits." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ya existe un ejercicio con este nombre." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Un exercice portant ce nom existe d\u00e9j\u00e0." } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Er bestaat al een oefening met deze naam." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "J\u00e1 existe um exerc\u00edcio com esse nome." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u5df2\u5b58\u5728\u540c\u540d\u52a8\u4f5c\u3002" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u5df2\u5b58\u5728\u540c\u540d\u52d5\u4f5c\u3002" } }
+      }
+    },
+    "Enter a pose name." : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Enter a pose name." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Gib einen Haltungsnamen ein." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Introduce un nombre de postura." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Saisissez un nom de posture." } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Voer een houdingnaam in." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Digite um nome de postura." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u8bf7\u8f93\u5165\u59ff\u52bf\u540d\u79f0\u3002" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u8acb\u8f38\u5165\u59ff\u52e2\u540d\u7a31\u3002" } }
+      }
+    }
   },
   "version" : "1.0"
 }

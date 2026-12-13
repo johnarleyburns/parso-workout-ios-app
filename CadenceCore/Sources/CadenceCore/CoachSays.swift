@@ -5,6 +5,7 @@ import Foundation
 /// There is no canned or preloaded coaching copy.
 public enum CoachSaysSurface: String, Codable, Sendable {
     case week
+    case homeHistory
     case observations
     case plan
     case strength
@@ -189,6 +190,15 @@ public enum CoachSaysComposer {
             Never state how many sessions remain or how many training days are left: the app does not plan sessions per week.
             If there is no meaningful progress highlight, identify the most useful target.
             Do not list every metric, lead with a zero, or frame a normal early-week shortfall as failure.
+            """
+        case .homeHistory:
+            return """
+            This is the phone Home screen. Summarize ONLY the workout history facts supplied below.
+            If the facts are for THIS WEEK, summarize this week's strength, cardio, and yoga history.
+            If the facts are for LAST WEEK and say this week has no workouts yet, summarize last week and encourage one session this week.
+            If there is no history for either week, invite the user to start a strength, cardio, or yoga session.
+            Never mention Observations, readiness, plans, schedules, sessions remaining, or metrics that are not in these facts.
+            Do not add generic praise or a second topic.
             """
         case .observations:
             return """

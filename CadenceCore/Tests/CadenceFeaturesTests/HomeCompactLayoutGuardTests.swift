@@ -2,8 +2,8 @@ import Foundation
 import Testing
 import CadencePhoneFeatures
 
-/// Structural guards for the compact This Week band and the five-row Start a
-/// Workout list.
+/// Structural guards for the compact weekly band on Progress and the start
+/// workout list.
 struct HomeCompactLayoutGuardTests {
     private func source(_ relativePath: String) throws -> String {
         let root = URL(fileURLWithPath: #filePath)
@@ -15,9 +15,13 @@ struct HomeCompactLayoutGuardTests {
     }
 
     @Test func thisWeekIsCompactWithTheLegendOnTheRight() throws {
-        let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
+        let content = try source("Cadence/Cadence/Features/Progress/ProgressWeeklyIntentCard.swift")
         #expect(content.contains("ThisWeekCompactPresentation.rows"))
         #expect(content.contains("compact: true"))
+        #expect(content.contains("ThisWeekCompactPresentation.ringDiameter"))
+        let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
+        #expect(!home.contains("ThisWeekCompactPresentation.rows"),
+                "Home no longer owns the weekly rings")
         let card = try source("Cadence/Cadence/Features/Home/WeeklyIntentRingsCard.swift")
         #expect(card.contains("compact"))
         #expect(card.contains("ThisWeekCompactPresentation.ringDiameter"))
@@ -37,13 +41,12 @@ struct HomeCompactLayoutGuardTests {
         #expect(LayoutMetrics.sectionCardPadding == 16)
     }
 
-    /// The title sits at the card's top-left; the two halves are equal-width;
-    /// the ring is centered in the left half and the legend is leading in the
-    /// right half. Values are larger and tinted by their own ring.
-    @Test func thisWeekUsesEqualHalvesAndRingTintedValues() throws {
-        let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
+    /// The compact weekly card moved to Progress. Its ring is on the left and
+    /// the row values are tinted by their own ring, with one uppercase unit
+    /// size for SETS, MIN and MUSCLES.
+    @Test func thisWeekUsesRingTintedValuesAndTheSameUppercaseUnit() throws {
+        let content = try source("Cadence/Cadence/Features/Progress/ProgressWeeklyIntentCard.swift")
         #expect(!content.contains("sectionCardPadding"))
-        #expect(content.contains("frame(maxWidth: .infinity, alignment: .center)"))
         #expect(content.contains("frame(maxWidth: .infinity, alignment: .leading)"))
         #expect(content.contains("CadenceTheme.weeklyTextTint"))
         #expect(content.contains("row.tintRole"))
@@ -51,27 +54,24 @@ struct HomeCompactLayoutGuardTests {
         #expect(content.contains("row.unitText"))
         #expect(!content.contains("smallCaps"),
                 "SETS and MIN must use the same uppercase size")
-        #expect(content.contains(".padding(.bottom, 8)"))
+        #expect(content.contains(".textCase(.uppercase)"))
         #expect(!content.contains("thisWeekTitleLeading"))
         #expect(!content.contains("Spacer(minLength: 0)"))
-
-        let home = try source("Cadence/Cadence/Features/Home/HomeView.swift")
-        #expect(!home.contains("thisWeekTitleLeading"),
-                "The rejected midpoint offset state must not come back")
     }
 
     @Test func setEditorFooterGapIsTheSectionRhythm() {
         #expect(LayoutMetrics.setEditorFooterGap == 8)
     }
 
-    /// Phone This Week and Start a Workout stay frameless and share the page
-    /// gutter. The regular-width Home pairs the same panels in cards without
-    /// reintroducing the old phone section padding.
-    @Test func thisWeekAndStartWorkoutStayFramelessAndLeftAligned() throws {
+    /// Home now carries only the history-based Coach says panel; This Week
+    /// moved to Progress. Start a Workout stays frameless and shares the page
+    /// gutter without reintroducing the old phone section padding.
+    @Test func homeCarriesHistoryCoachSaysAndStartWorkoutStaysFrameless() throws {
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
         let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
         #expect(!controls.contains("cadenceCard"))
-        #expect(content.contains("if isRegularWidth"))
+        #expect(content.contains("coachSaysPanel"))
+        #expect(!content.contains("thisWeekPanel"))
         #expect(!content.contains("sectionCardPadding"))
         #expect(controls.contains(".padding(.bottom, 8)"))
         #expect(!controls.contains(".padding(CGFloat(LayoutMetrics.cardPadding))"))

@@ -104,6 +104,11 @@ struct ProgressAnalyticsView: View {
     @Environment(ActiveWorkoutModel.self) private var active
     @Environment(AppSettings.self) var settings
     @Query(sort: \WorkoutSession.date, order: .reverse) private var sessions: [WorkoutSession]
+    // Read by the weekly header extension in ProgressView+WeeklyProgress.swift,
+    // which lives in another file and therefore cannot see `private` members.
+    @Query(sort: \CardioWorkout.start, order: .reverse) var cardio: [CardioWorkout]
+    @Query(sort: \MindfulnessSession.start, order: .reverse)
+    var mindfulnessSessions: [MindfulnessSession]
     @Query(sort: \Assessment.date, order: .forward) var allAssessments: [Assessment]
     @Query(sort: \ReadinessEntry.date, order: .reverse) private var readinessEntries: [ReadinessEntry]
     @Binding var path: NavigationPath
@@ -141,12 +146,7 @@ struct ProgressAnalyticsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                if !ScreenshotSupport.hidesCoachSays {
-                    CoachSaysView(context: progressCoachSaysContext,
-                                  cachePolicy: .daily,
-                                  isReady: progressCoachSaysReady)
-                        .padding(.top, 20)
-                }
+                progressWeeklyHeader
                 if let facts = preparedFacts {
                     ProgressThisWeekCard(
                         rows: HomeDashboardPresenter.volumeRows(

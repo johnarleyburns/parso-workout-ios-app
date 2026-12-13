@@ -133,6 +133,11 @@ public struct WorkoutSummaryData: Equatable, Sendable {
     /// Fractional muscle-group volume credited by the owner's working sets.
     /// The summary view uses this for the same volume card shown during a workout.
     public let volume: [MuscleGroup: Double]
+    /// Owner working sets that trained each muscle directly or indirectly.
+    /// Unlike `volume`, these retain the role split so the summary diagram can
+    /// use the same green/amber language as exercise and routine coverage.
+    public let directSetsByMuscle: [MuscleGroup: Int]
+    public let indirectSetsByMuscle: [MuscleGroup: Int]
     /// The same volume, partitioned by performer name. `Me` is the owner key;
     /// partner names are stable for the lifetime of a historical summary.
     public let volumeByPerformer: [String: [MuscleGroup: Double]]
@@ -172,6 +177,8 @@ public struct WorkoutSummaryData: Equatable, Sendable {
                 personalRecords: [PersonalRecordLine] = [],
                 partners: [PartnerSummary] = [],
                 volume: [MuscleGroup: Double] = [:],
+                directSetsByMuscle: [MuscleGroup: Int] = [:],
+                indirectSetsByMuscle: [MuscleGroup: Int] = [:],
                 volumeByPerformer: [String: [MuscleGroup: Double]] = [:],
                 hr: [(t: TimeInterval, bpm: Double)] = [],
                 route: [(lat: Double, lon: Double)] = [],
@@ -206,6 +213,8 @@ public struct WorkoutSummaryData: Equatable, Sendable {
         self.personalRecords = personalRecords
         self.partners = partners
         self.volume = volume
+        self.directSetsByMuscle = directSetsByMuscle
+        self.indirectSetsByMuscle = indirectSetsByMuscle
         self.volumeByPerformer = volumeByPerformer
         self.hr = hr
         self.route = route
@@ -254,6 +263,8 @@ public struct WorkoutSummaryData: Equatable, Sendable {
             && lhs.personalRecords == rhs.personalRecords
             && lhs.partners == rhs.partners
             && lhs.volume == rhs.volume
+            && lhs.directSetsByMuscle == rhs.directSetsByMuscle
+            && lhs.indirectSetsByMuscle == rhs.indirectSetsByMuscle
             && lhs.volumeByPerformer == rhs.volumeByPerformer
             && lhs.hr.count == rhs.hr.count
             && zip(lhs.hr, rhs.hr).allSatisfy { $0 == $1 }
@@ -292,6 +303,19 @@ public struct WorkoutSummaryData: Equatable, Sendable {
             for (group, credit) in exercise.volumeCredits where credit > 0 {
                 result[group, default: 0] += credit
             }
+        }
+        var directSetsByMuscle: [MuscleGroup: Int] = [:]
+        var indirectSetsByMuscle: [MuscleGroup: Int] = [:]
+        for set in session.orderedSets {
+            guard !set.isWarmup, set.isOwnerSet, let exercise = set.exercise else { continue }
+            let direct = exercise.directMuscles.isEmpty
+                ? MuscleGroup.canonicalize(exercise.primaryMuscles)
+                : exercise.directMuscles
+            let indirect = exercise.indirectMuscles.isEmpty
+                ? MuscleGroup.canonicalize(exercise.secondaryMuscles).filter { !direct.contains($0) }
+                : exercise.indirectMuscles
+            for group in direct { directSetsByMuscle[group, default: 0] += 1 }
+            for group in indirect { indirectSetsByMuscle[group, default: 0] += 1 }
         }
         let volumeByPerformer = session.orderedSets.reduce(into: [String: [MuscleGroup: Double]]()) { result, set in
             guard !set.isWarmup, set.reps > 0, let exercise = set.exercise else { return }
@@ -342,6 +366,8 @@ public struct WorkoutSummaryData: Equatable, Sendable {
             personalRecords: personalRecords,
             partners: partners,
             volume: volume,
+            directSetsByMuscle: directSetsByMuscle,
+            indirectSetsByMuscle: indirectSetsByMuscle,
             volumeByPerformer: volumeByPerformer,
             hr: sortedHR.map { (t: $0.t, bpm: $0.bpm) },
             cardioIntensity: session.intensitySummary,

@@ -34,6 +34,7 @@ struct StoreSchemaCoverageTests {
             PlanningDraft.self,
             CustomRoutine.self,
             CustomYogaRoutine.self,
+            CustomYogaPose.self,
             MindfulnessSession.self
         ]
 
@@ -72,7 +73,8 @@ struct StoreSchemaCoverageTests {
                                "trainingZonePolicyRaw", "intensitySummaryData", "intensityProfileData",
                                "standardMETMinutes", "standardMETValue", "metBasisRaw", "metMethodRaw",
                                "recordOriginRaw", "healthKitProvenanceData"],
-            "Exercise": ["annotationConfidence", "category", "createdAt", "defaultBarWeightKg",
+            "Exercise": ["annotationConfidence", "category", "createdAt", "customPhotoData1",
+                         "customPhotoData2", "defaultBarWeightKg",
                          "directMusclesData", "equipment", "force", "id",
                          "imageName", "indirectMusclesData", "instructionsData", "isCustom",
                          "isFavorite", "isLateral", "level", "loadAccountingMode",
@@ -111,6 +113,9 @@ struct StoreSchemaCoverageTests {
             "CustomYogaRoutine": ["createdAt", "deletedAt", "id", "name",
                                    "originDevice", "payloadData", "payloadVersion",
                                    "stepCount", "updatedAt"],
+            "CustomYogaPose": ["createdAt", "defaultHoldSeconds", "deletedAt", "details",
+                                "id", "imageData", "name", "originDevice", "sanskritName",
+                                "updatedAt"],
             "MindfulnessSession": ["completedSteps", "endedAt", "id", "isLogged", "kindRaw",
                                    "notes", "plannedDurationSeconds", "practiceSeconds",
                                    "routineID", "routineTitle", "sourceRaw", "start",

@@ -36,8 +36,12 @@ struct YogaPhotoView: View {
                     }
             }
         }
-        .task(id: media?.file) {
+        .task(id: media?.mediaID) {
             image = nil
+            if let data = media?.data, let decoded = UIImage(data: data) {
+                image = decoded
+                return
+            }
             guard let file = media?.file,
                   let url = YogaMediaAccess.url(forMediaFile: file) else { return }
             image = UIImage(contentsOfFile: url.path)

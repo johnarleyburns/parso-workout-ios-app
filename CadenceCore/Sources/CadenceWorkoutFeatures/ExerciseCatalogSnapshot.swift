@@ -31,12 +31,25 @@ public struct ExerciseCatalogEntry: Sendable, Hashable, Identifiable, ExerciseSe
     /// Up to three groups for a row subtitle: the primary muscles, or the
     /// legacy muscle tags when a row has no primary muscles.
     public let summaryMuscleGroups: [MuscleGroup]
+    /// The exercise's direct and indirect role split for the expanded coverage
+    /// diagram. Kept as values so list rows never touch a live SwiftData model.
+    public let directMuscleGroups: [MuscleGroup]
+    public let indirectMuscleGroups: [MuscleGroup]
+    /// Number of owner-supplied photos (0...2). The photo data itself is loaded
+    /// only for an expanded row, so the catalog snapshot stays lightweight.
+    public let customPhotoCount: Int
 
     public init(id: UUID, name: String, searchKeywords: [String] = [], isCustom: Bool = false,
                 primaryMuscleGroups: [MuscleGroup] = [], trainedMuscleGroups: Set<MuscleGroup> = [],
                 equipmentValue: Equipment? = nil, category: ExerciseCategory = .other,
                 summaryMuscleGroups: [MuscleGroup] = [], mechanicsValue: Mechanics? = nil,
-                requiredSetup: [String] = [], imageName: String? = nil) {
+                requiredSetup: [String] = [], imageName: String? = nil,
+                directMuscleGroups: [MuscleGroup] = [],
+                indirectMuscleGroups: [MuscleGroup] = [],
+                customPhotoCount: Int = 0) {
+        self.directMuscleGroups = directMuscleGroups
+        self.indirectMuscleGroups = indirectMuscleGroups
+        self.customPhotoCount = customPhotoCount
         self.mechanicsValue = mechanicsValue
         self.id = id
         self.name = name
@@ -67,7 +80,15 @@ public struct ExerciseCatalogEntry: Sendable, Hashable, Identifiable, ExerciseSe
                       primary.isEmpty ? exercise.muscleGroups : primary).prefix(3)),
                   mechanicsValue: exercise.mechanicsValue,
                   requiredSetup: exercise.requiredSetup,
-                  imageName: exercise.imageName)
+                  imageName: exercise.imageName,
+                  directMuscleGroups: exercise.directMuscles.isEmpty
+                      ? MuscleGroup.canonicalize(primary)
+                      : exercise.directMuscles,
+                  indirectMuscleGroups: exercise.indirectMuscles.isEmpty
+                      ? MuscleGroup.canonicalize(exercise.secondaryMuscles)
+                          .filter { !MuscleGroup.canonicalize(primary).contains($0) }
+                      : exercise.indirectMuscles,
+                  customPhotoCount: exercise.customPhotoData.count)
     }
 }
 

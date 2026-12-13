@@ -89,15 +89,46 @@ struct FindRoutineTests {
         #expect(yoga.contains("find.yogaRoutine"))
         #expect(yoga.contains("My Yoga Routines"))
         #expect(yoga.contains("YogaPoseBrowserRow("))
+        #expect(yoga.contains("find.yogaPose.new"))
+        #expect(yoga.contains("find.yogaPose.toggleAll"))
+        #expect(yoga.contains("find.yogaRoutine.new"))
+        #expect(yoga.contains("activeYogaCatalog"))
+
+        let controls = try source("Cadence/Cadence/Features/Train/ExercisePickerView+Controls.swift")
+        #expect(!controls.contains("addToDraftButton"),
+                "Find exercises are informational; planning goes through routines")
+        let catalog = try source("Cadence/Cadence/Features/Train/ExercisePickerView+Equipment.swift")
+        #expect(catalog.contains("find.exercise.new"))
+        #expect(catalog.contains("creator = .exercise"))
+        #expect(controls.contains("muscleRoles:"))
+        #expect(controls.contains("customPhotoCount:"))
     }
 
     @Test func routineDetailExposesExerciseInfoAndCopyWithoutEditingTheSource() throws {
         let detail = try source("Cadence/Cadence/Features/Library/RoutineDetailView.swift")
         #expect(detail.contains("onOpenExercise"))
         #expect(detail.contains("routine.exercise.info."))
+        #expect(detail.contains("routineCoverageSection"))
+        #expect(detail.contains("muscleRoles:"))
         #expect(detail.contains("onCopy"))
         #expect(detail.contains("routine.copy"))
         #expect(!detail.contains("CustomRoutineStore"))
+        let coverage = try source("Cadence/Cadence/Features/Library/RoutineDetailView+Coverage.swift")
+        #expect(coverage.contains("RoutineMuscleCoverageView"))
+        #expect(coverage.contains("muscleRoles"))
+
+        let summary = try source("Cadence/Cadence/Features/Workout/WorkoutSummaryView.swift")
+        #expect(summary.contains("summaryMuscleCoverage"))
+        let summaryCoverage = try source(
+            "Cadence/Cadence/Features/Workout/WorkoutSummaryView+MuscleCoverage.swift")
+        #expect(summaryCoverage.contains("MuscleCoverageDiagram"))
+        #expect(summaryCoverage.contains("directSetsByMuscle"))
+        #expect(summaryCoverage.contains("summary.muscleCoverage"))
+        let active = try source("Cadence/Cadence/Features/Train/ExerciseCardView.swift")
+        #expect(active.contains("ExerciseMuscleCoverageMiniView"))
+        let expansion = try source("Cadence/Cadence/Features/Shared/ExercisePhotoExpansionRow.swift")
+        #expect(expansion.contains("ExerciseMuscleCoverageMiniView"))
+        #expect(expansion.contains("muscleRoles"))
 
         let routes = try source("Cadence/Cadence/Features/Train/ExercisePickerView+Draft.swift")
         #expect(routes.contains("RoutineDetailView("))

@@ -36,11 +36,12 @@ struct HomeAndProgressToolbarGuardTests {
         #expect(actions.contains("HStack(spacing: 0)"))
     }
 
-    @Test func strengthAndCardioWeekLiveBehindThisWeekMoreLinks() throws {
+    @Test func thisWeekProgressMovedToTheDefaultProgressPage() throws {
+        let header = try source("Cadence/Cadence/Features/Progress/ProgressView+WeeklyProgress.swift")
+        #expect(header.contains("ProgressWeeklyIntentCard"))
         let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
-        #expect(content.contains("Text(\"More…\")"))
-        #expect(content.contains("weekSurface?.open(row.kind == .strength ? .strength : .cardio)"))
-        #expect(!content.contains("if let caption = row.captionText"))
+        #expect(!content.contains("Text(\"More…\")"))
+        #expect(!content.contains("weekSurface?.open(row.kind == .strength ? .strength : .cardio)"))
     }
 
     @Test func progressThisWeekIsMapOrListWithAFullListLink() throws {

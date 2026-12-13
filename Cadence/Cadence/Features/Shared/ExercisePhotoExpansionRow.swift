@@ -1,20 +1,29 @@
 import SwiftUI
 import CadenceCore
 import CadenceExerciseImages
+import CadencePhoneFeatures
 
 /// One list row whose demonstration photos expand below the row. The content
 /// supplies the existing label/action; the chevron is a separate 44 pt target
 /// so opening the photo never changes what tapping the row already does.
 struct ExercisePhotoExpansionRow<Content: View>: View {
     let imageName: String?
+    let exerciseID: UUID?
+    let customPhotoCount: Int
+    let muscleRoles: MovementMuscleRoles?
     let isExpanded: Bool
     let accessibilityIdentifier: String
     let onToggle: () -> Void
     let content: Content
 
-    init(imageName: String?, isExpanded: Bool, accessibilityIdentifier: String,
+    init(imageName: String?, exerciseID: UUID? = nil, customPhotoCount: Int = 0,
+         muscleRoles: MovementMuscleRoles? = nil,
+         isExpanded: Bool, accessibilityIdentifier: String,
          onToggle: @escaping () -> Void, @ViewBuilder content: () -> Content) {
         self.imageName = imageName
+        self.exerciseID = exerciseID
+        self.customPhotoCount = customPhotoCount
+        self.muscleRoles = muscleRoles
         self.isExpanded = isExpanded
         self.accessibilityIdentifier = accessibilityIdentifier
         self.onToggle = onToggle
@@ -22,15 +31,18 @@ struct ExercisePhotoExpansionRow<Content: View>: View {
     }
 
     private var hasPhoto: Bool {
+        if customPhotoCount > 0 { return true }
         guard let imageName else { return false }
         return ExerciseImageCatalog.hasImages(forImageName: imageName)
     }
+
+    private var hasDetail: Bool { hasPhoto || muscleRoles != nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top, spacing: 4) {
                 content
-                if hasPhoto {
+                if hasDetail {
                     Button(action: onToggle) {
                         Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
                             .font(CadenceType.captionSemibold)
@@ -40,12 +52,18 @@ struct ExercisePhotoExpansionRow<Content: View>: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier(accessibilityIdentifier)
-                    .accessibilityLabel(Text("Exercise demonstration"))
+                    .accessibilityLabel(Text("Exercise details"))
                     .accessibilityValue(isExpanded ? Text("Expanded") : Text("Collapsed"))
                 }
             }
-            if isExpanded && hasPhoto {
-                ExercisePhotoRow(imageName: imageName)
+            if isExpanded {
+                if hasPhoto {
+                    ExercisePhotoRow(imageName: imageName, exerciseID: exerciseID)
+                }
+                if let muscleRoles {
+                    ExerciseMuscleCoverageMiniView(direct: muscleRoles.direct,
+                                                   indirect: muscleRoles.indirect)
+                }
             }
         }
     }

@@ -178,6 +178,10 @@ public final class Exercise {
     private var instructionsData: String = ""
     /// Bundled demonstration-image asset id (the source exercise id), if any.
     public var imageName: String?
+    /// Owner-supplied demonstration photos for a custom exercise. Stored in the
+    /// SwiftData row so the JPEG data is carried by the native backup archive.
+    public var customPhotoData1: Data?
+    public var customPhotoData2: Data?
     /// Difficulty: beginner / intermediate / expert.
     public var level: String?
     public var isFavorite: Bool = false
@@ -238,6 +242,8 @@ public final class Exercise {
                 searchKeywords: [String] = [],
                 instructions: [String] = [],
                 imageName: String? = nil,
+                customPhotoData1: Data? = nil,
+                customPhotoData2: Data? = nil,
                 level: String? = nil,
                 isFavorite: Bool = false,
                 createdAt: Date = Date(),
@@ -271,6 +277,8 @@ public final class Exercise {
         self.searchKeywordsData = StringArray.encode(searchKeywords)
         self.instructionsData = StringArray.encode(instructions)
         self.imageName = imageName
+        self.customPhotoData1 = customPhotoData1
+        self.customPhotoData2 = customPhotoData2
         self.level = level
         self.isFavorite = isFavorite
         self.createdAt = createdAt
@@ -366,6 +374,11 @@ public final class Exercise {
     public var instructions: [String] {
         get { StringArray.decode(instructionsData) }
         set { instructionsData = StringArray.encode(newValue) }
+    }
+    /// The owner's custom demonstration photos in display order. Empty for
+    /// catalog exercises, which continue to use bundled `imageName` artwork.
+    public var customPhotoData: [Data] {
+        [customPhotoData1, customPhotoData2].compactMap { $0 }
     }
     public var requiredSetup: [String] {
         get {

@@ -18,6 +18,9 @@ struct YogaHomeView: View {
     @Query(filter: #Predicate<CustomYogaRoutine> { $0.deletedAt == nil },
            sort: \CustomYogaRoutine.name)
     private var customRoutines: [CustomYogaRoutine]
+    @Query(filter: #Predicate<CustomYogaPose> { $0.deletedAt == nil },
+           sort: \CustomYogaPose.name)
+    private var customPoses: [CustomYogaPose]
 
     @State private var catalog: YogaCatalog?
     @State private var isLoading = true
@@ -28,6 +31,10 @@ struct YogaHomeView: View {
 
     private var yogaSessions: [MindfulnessSession] {
         sessions.filter { $0.kind == .yoga }
+    }
+
+    private var activeCatalog: YogaCatalog? {
+        catalog?.adding(customPoses: customPoses.map(\.yogaPose))
     }
 
     var body: some View {
@@ -41,7 +48,7 @@ struct YogaHomeView: View {
                     }
                     .accessibilityIdentifier("yoga.loading")
                 }
-            } else if let catalog {
+            } else if let catalog = activeCatalog {
                 customRoutinesSection(catalog)
                 routinesSection(catalog)
                 recentSection
@@ -66,7 +73,7 @@ struct YogaHomeView: View {
         }
         .task { await load() }
         .sheet(item: $activeSheet) { sheet in
-            if let catalog {
+            if let catalog = activeCatalog {
                 sheetContent(sheet, catalog: catalog)
             }
         }

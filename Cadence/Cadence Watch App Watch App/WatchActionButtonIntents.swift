@@ -9,7 +9,7 @@ enum CladironWorkoutStyle: String, AppEnum {
     static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Workout")
     static let caseDisplayRepresentations: [CladironWorkoutStyle: DisplayRepresentation] = [
         .todaysPlan: DisplayRepresentation(title: "Today's Plan", image: .init(systemName: "calendar")),
-        .quickLift: DisplayRepresentation(title: "Quick Lift", image: .init(systemName: "dumbbell.fill"))
+        .quickLift: DisplayRepresentation(title: "Strength", image: .init(systemName: "dumbbell.fill"))
     ]
 }
 

@@ -16,6 +16,7 @@ struct YogaPoseBrowserRow: View {
     let onToggle: () -> Void
 
     private var hasPhoto: Bool { pose.media != nil }
+    private var hasDetail: Bool { hasPhoto || !text.instructions.isEmpty }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -53,7 +54,7 @@ struct YogaPoseBrowserRow: View {
                                    ? Text("Shows the pose photo")
                                    : Text("Adds this asana to the routine"))
 
-                if hasPhoto {
+                if hasDetail {
                     Button(action: onToggle) {
                         Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
                             .font(CadenceType.captionSemibold)
@@ -69,9 +70,18 @@ struct YogaPoseBrowserRow: View {
             }
             .frame(minHeight: CGFloat(LayoutMetrics.listRowMinHeight), alignment: .top)
 
-            if isExpanded && hasPhoto {
-                YogaPhotoView(media: pose.media,
-                              height: CGFloat(LayoutMetrics.artworkExpandedRowHeight))
+            if isExpanded {
+                if hasPhoto {
+                    YogaPhotoView(media: pose.media,
+                                  height: CGFloat(LayoutMetrics.artworkExpandedRowHeight))
+                }
+                if !text.instructions.isEmpty {
+                    Text(text.instructions)
+                        .font(CadenceType.body)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("\(identifierPrefix).instructions.\(pose.id)")
+                }
             }
         }
     }

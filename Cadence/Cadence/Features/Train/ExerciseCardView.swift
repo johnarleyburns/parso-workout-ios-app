@@ -50,7 +50,12 @@ struct ExerciseCardView: View {
         VStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.cardHeadingSpacing)) {
             headerRow
             if isExpanded {
-                ExercisePhotoRow(imageName: exercise?.imageName)
+                ExercisePhotoRow(imageName: exercise?.imageName, exerciseID: exercise?.id)
+                if let exercise {
+                    ExerciseMuscleCoverageMiniView(
+                        direct: Set(exercise.routineMuscleRoles.direct),
+                        indirect: Set(exercise.routineMuscleRoles.indirect))
+                }
                 contextLines
             }
             if isExpanded && (!context.sets.isEmpty || (isInlineActive && inlineEditingSetID == nil) || context.pendingCount > 0 || ghost != nil) {

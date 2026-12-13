@@ -11,7 +11,7 @@ public enum HomeStrengthStartChoice: String, CaseIterable, Identifiable, Sendabl
     public var id: String { rawValue }
     public var title: String {
         switch self {
-        case .quick: "Quick Lift"
+        case .quick: "Strength"
         case .suggested: "Coach's Lift"
         }
     }
@@ -77,7 +77,7 @@ public enum HomeWorkoutStartChoice: Hashable, Identifiable, Sendable {
         case .strength(let source): source.title
         case .cardio(.other): "Other"
         case .cardio(let type): type.displayName
-        case .quickCardio: "Quick Cardio"
+        case .quickCardio: "Cardio"
         case .suggestedCardio: "Cardio for You"
         }
     }

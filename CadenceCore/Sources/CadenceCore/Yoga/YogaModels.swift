@@ -9,6 +9,9 @@ public struct YogaMedia: Sendable, Hashable {
     public let licenseURL: String
     public let filePageURL: String
     public let attribution: String
+    /// Owner-supplied JPEG for a custom pose. Bundled catalog media leave this
+    /// nil and resolve `file` through the app's photo bundle.
+    public let data: Data?
 
     public init(
         mediaID: String,
@@ -17,7 +20,8 @@ public struct YogaMedia: Sendable, Hashable {
         license: String,
         licenseURL: String,
         filePageURL: String,
-        attribution: String
+        attribution: String,
+        data: Data? = nil
     ) {
         self.mediaID = mediaID
         self.file = file
@@ -26,6 +30,7 @@ public struct YogaMedia: Sendable, Hashable {
         self.licenseURL = licenseURL
         self.filePageURL = filePageURL
         self.attribution = attribution
+        self.data = data
     }
 }
 
@@ -263,6 +268,19 @@ public struct YogaCatalog: Sendable {
 
     public func routine(_ id: String) -> YogaRoutine? {
         routines.first { $0.id == id }
+    }
+
+    /// Adds owner-authored poses without changing the bundled routines. This is
+    /// a value-level merge so the cached fydb++ catalog is never mutated.
+    public func adding(customPoses: [YogaPose]) -> YogaCatalog {
+        guard !customPoses.isEmpty else { return self }
+        var merged = poses
+        for pose in customPoses where merged[pose.id] == nil {
+            merged[pose.id] = pose
+        }
+        return YogaCatalog(poses: merged, routines: routines, locales: locales,
+                           defaultLocale: defaultLocale, schemaVersion: schemaVersion,
+                           releaseStatus: releaseStatus)
     }
 }
 

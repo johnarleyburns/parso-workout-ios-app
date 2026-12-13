@@ -9,10 +9,16 @@ import CadencePhoneFeatures
 /// health samples, identifiers, or free-form history. There is deliberately no
 /// fallback copy here: if the model cannot answer, the UI says it is unavailable.
 enum CoachSaysContexts {
-    /// Phone Home's only Coach says context: the Observations that currently
-    /// apply, already ranked by `HomeDashboardPresenter`. No weekly-plan,
-    /// session-count, day-count, PR, or other dashboard facts are supplied, so
-    /// the generated copy can only summarise the Observations.
+    /// Phone Home's Coach says context. It contains only the current or prior
+    /// week's completed workout counts; Observations and plan facts are not
+    /// supplied.
+    static func weeklyHistory(_ history: HomeWeeklyCoachHistory) -> CoachSaysContext {
+        CoachSaysContext(surface: .homeHistory,
+                         facts: history.coachFacts,
+                         refreshKey: history.refreshKey)
+    }
+
+    /// Progress and observation-oriented surfaces can still use Observations.
     static func observations(_ suggestions: [HomeSuggestion]) -> CoachSaysContext {
         let current = suggestions.prefix(5)
         let facts = current.map { "Observation — \($0.title): \($0.message)" }

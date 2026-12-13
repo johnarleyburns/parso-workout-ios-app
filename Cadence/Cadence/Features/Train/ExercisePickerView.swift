@@ -101,10 +101,9 @@ struct ExercisePickerView: View {
     /// Search results narrowed by the active facets; recomputed only when the
     /// outcome or a facet changes, never in `body`.
     @State var searchResults: [ExerciseCatalogEntry] = []
-    @State var showCreationSheet = false
-    @State var selectedCreationCategory: ExerciseCategory = .other
-    @State var selectedCreationMuscles: Set<String> = []
-    @State var selectedCreationSecondary: Set<String> = []
+    @State var creator: FindCreator?
+    @Query(filter: #Predicate<CustomYogaPose> { $0.deletedAt == nil },
+           sort: \CustomYogaPose.name) var customYogaPoses: [CustomYogaPose]
     @Namespace var searchTransition
     @State var path: [ExerciseDetailRoute] = []
     @State var draftNames: Set<String> = []
@@ -335,7 +334,7 @@ struct ExercisePickerView: View {
             guard !Task.isCancelled, catalog.isLoaded else { return }
             outcome = search.outcome(for: query)
         }
-        .sheet(isPresented: $showCreationSheet) { creationSheet }
+        .sheet(item: $creator) { findCreatorSheet($0) }
         .sheet(item: $routineEditor) { presentation in
             CustomRoutineEditorView(mode: presentation.mode) { plan in
                 routineEditor = nil
@@ -346,8 +345,8 @@ struct ExercisePickerView: View {
             }
         }
         .sheet(item: $yogaEditor) { presentation in
-            if let yogaCatalog {
-                YogaRoutineBuilderView(mode: presentation.mode, catalog: yogaCatalog) {
+            if let activeYogaCatalog {
+                YogaRoutineBuilderView(mode: presentation.mode, catalog: activeYogaCatalog) {
                     yogaEditor = nil
                 }
             }

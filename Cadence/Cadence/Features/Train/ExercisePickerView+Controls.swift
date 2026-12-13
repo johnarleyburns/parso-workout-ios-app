@@ -218,33 +218,18 @@ extension ExercisePickerView {
                      onToggle: @escaping (UUID) -> Void) -> some View {
         ExercisePhotoExpansionRow(
             imageName: ex.imageName,
+            exerciseID: ex.id,
+            customPhotoCount: ex.customPhotoCount,
+            muscleRoles: ex.directMuscleGroups.isEmpty && ex.indirectMuscleGroups.isEmpty
+                ? nil
+                : MovementMuscleRoles(direct: ex.directMuscleGroups,
+                                      indirect: ex.indirectMuscleGroups),
             isExpanded: expansion.isExpanded(ex.id),
             accessibilityIdentifier: "picker.photo.toggle.\(ex.id.uuidString)",
             onToggle: { onToggle(ex.id) }
         ) {
-            if isFind {
-                HStack(spacing: 4) {
-                    exerciseLink(ex)
-                    addToDraftButton(ex)
-                }
-            } else {
-                exerciseLink(ex)
-            }
+            exerciseLink(ex)
         }
-    }
-
-    func addToDraftButton(_ ex: ExerciseCatalogEntry) -> some View {
-        let isAdded = draftNames.contains(ex.name.lowercased())
-        return Button { pick(ex) } label: {
-            Label(isAdded ? "Added to workout" : "Add to workout",
-                  systemImage: isAdded ? "checkmark" : "plus")
-                .labelStyle(.iconOnly)
-                .frame(minWidth: 44, minHeight: 44)
-        }
-        .buttonStyle(.borderless)
-        .accessibilityIdentifier("find.addToDraft.\(ex.id.uuidString)")
-        .accessibilityLabel(isAdded ? "\(ex.name), added to workout"
-                                    : "Add \(ex.name) to workout")
     }
 
     func exerciseLink(_ ex: ExerciseCatalogEntry) -> some View {
@@ -307,85 +292,6 @@ extension ExercisePickerView {
         }
     }
 
-    func create() {
-        let name = trimmedQuery
-        guard !name.isEmpty else { return }
-        if let ex = try? WorkoutRepository.findOrCreateExercise(named: name, in: context) {
-            appModel.pushSettingsContext()
-            finish(with: ex)
-        }
-    }
-
-    func createConfirmed() {
-        let name = trimmedQuery
-        guard !name.isEmpty else { return }
-        if let ex = try? WorkoutRepository.findOrCreateExercise(
-            named: name,
-            category: selectedCreationCategory,
-            primaryMuscles: Array(selectedCreationMuscles),
-            secondaryMuscles: Array(selectedCreationSecondary),
-            in: context) {
-            appModel.pushSettingsContext()
-            showCreationSheet = false
-            finish(with: ex)
-        }
-    }
-
-    var creationSheet: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    HStack {
-                        Text("Name").foregroundStyle(.secondary)
-                        Spacer()
-                        Text(trimmedQuery).bold()
-                    }
-                }
-
-                Section("Category") {
-                    Picker("Category", selection: $selectedCreationCategory) {
-                        ForEach(ExerciseCategory.allCases.filter { $0 != .cardio && $0 != .plyometrics }) { cat in
-                            Text(cat.localizedDisplayName).tag(cat)
-                        }
-                    }
-                    .pickerStyle(.menu)
-                    .onChange(of: selectedCreationCategory) { _, cat in
-                        selectedCreationMuscles = Set(
-                            MuscleGroup.defaults(forCategory: cat).map(\.rawValue))
-                    }
-                }
-
-                if !selectedCreationMuscles.isEmpty {
-                    Section("Muscle Groups (auto-filled from category)") {
-                        Text(MuscleGroup.sorted(MuscleGroup.canonicalize(Array(selectedCreationMuscles)))
-                            .map(\.displayName).joined(separator: ", "))
-                            .font(CadenceType.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-            .navigationTitle("New Exercise")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { showCreationSheet = false }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Create & Add") { createConfirmed() }
-                }
-            }
-            .onAppear {
-                if let cat = ExerciseCategory.guess(fromName: trimmedQuery) {
-                    selectedCreationCategory = cat
-                    selectedCreationMuscles = Set(
-                        MuscleGroup.defaults(forCategory: cat).map(\.rawValue))
-                } else {
-                    selectedCreationCategory = .other
-                    selectedCreationMuscles = []
-                }
-            }
-        }
-    }
 }
 
 private extension Double { var cgFloat: CGFloat { CGFloat(self) } }

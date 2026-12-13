@@ -26,12 +26,15 @@ struct ExerciseDetailView: View {
     @Query private var exclusions: [ExerciseSuggestionExclusion]
 
     private var imageURLs: [URL] { ExerciseLibrary.imageURLs(forImageName: exercise.imageName) }
+    private var customImages: [UIImage] {
+        exercise.customPhotoData.compactMap(UIImage.init(data:))
+    }
 
     var body: some View {
         ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                if !imageURLs.isEmpty {
+                if !imageURLs.isEmpty || !customImages.isEmpty {
                     imageRow
                 }
 
@@ -180,8 +183,24 @@ struct ExerciseDetailView: View {
             ForEach(imageURLs, id: \.self) { url in
                 exerciseImage(url: url)
             }
+            ForEach(Array(customImages.enumerated()), id: \.offset) { _, image in
+                customExerciseImage(image)
+            }
         }
         .accessibilityLabel("\(exercise.name) demonstration")
+    }
+
+    private func customExerciseImage(_ image: UIImage) -> some View {
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(minHeight: 160)
+            .overlay {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+            }
+            .clipped()
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     @ViewBuilder

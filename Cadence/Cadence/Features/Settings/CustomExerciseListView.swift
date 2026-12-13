@@ -60,7 +60,7 @@ struct CustomExerciseListView: View {
         }
         .navigationTitle("Custom Exercises")
         .sheet(item: $editExercise) { exercise in
-            CustomExerciseEditView(exercise: exercise) { editExercise = nil }
+            CustomExerciseEditView(exercise: exercise) { _ in editExercise = nil }
         }
         // Reassign is a two-step flow (issue 4): first confirm the auto-match, then
         // — only if the user wants a different target — open the full rich picker

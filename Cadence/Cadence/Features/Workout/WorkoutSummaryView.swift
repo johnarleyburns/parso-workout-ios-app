@@ -65,6 +65,7 @@ struct WorkoutSummaryView: View {
                         performers: summaryVolumePerformers,
                         performerStates: summaryVolumeStates)
                 }
+                summaryMuscleCoverage
                 if data.kind == .strength, !data.hr.isEmpty { hrChart }
                 if let intensity = data.cardioIntensity {
                     if data.kind == .strength {

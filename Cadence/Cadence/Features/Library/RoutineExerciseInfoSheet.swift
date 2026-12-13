@@ -13,7 +13,18 @@ struct RoutineExerciseInfoSheet: View {
     @Query(sort: \Exercise.name) private var exercises: [Exercise]
 
     private var exercise: Exercise? {
-        exercises.first { $0.name.caseInsensitiveCompare(movement) == .orderedSame }
+        if let template = ExerciseLibrary.template(matching: movement) {
+            if let sourceID = template.sourceExerciseID,
+               let match = exercises.first(where: { $0.sourceExerciseID == sourceID }) {
+                return match
+            }
+            if let match = exercises.first(where: {
+                $0.name.caseInsensitiveCompare(template.name) == .orderedSame
+            }) {
+                return match
+            }
+        }
+        return exercises.first { $0.name.caseInsensitiveCompare(movement) == .orderedSame }
     }
 
     var body: some View {

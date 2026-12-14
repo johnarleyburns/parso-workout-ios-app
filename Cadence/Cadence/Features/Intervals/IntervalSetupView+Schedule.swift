@@ -1,3 +1,4 @@
+import Foundation
 import CadenceCore
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures

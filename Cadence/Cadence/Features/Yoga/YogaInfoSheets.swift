@@ -22,7 +22,7 @@ struct YogaRoutineInfoView: View {
             Divider()
             ScrollView {
                 VStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.sectionSpacing)) {
-                    if let media = plan.steps.first?.pose.media {
+                    if let media = plan.media ?? plan.steps.first?.pose.media {
                         YogaPhotoView(media: media, height: CGFloat(LayoutMetrics.artworkInfoHeight))
                     }
                     if let routine {
@@ -30,7 +30,8 @@ struct YogaRoutineInfoView: View {
                         evidenceSection(routine)
                     }
                     YogaImageAttributionSection(
-                        media: plan.steps.compactMap(\.pose.media))
+                        media: (plan.media.map { [$0] } ?? [])
+                            + plan.steps.compactMap(\.pose.media))
                 }
                 .padding(CGFloat(LayoutMetrics.pagePadding))
             }
@@ -88,18 +89,33 @@ struct YogaRoutineInfoView: View {
     }
 }
 
-/// Pose-level reference material for the active routine. The main practice
-/// screen stays focused on the timer and asana name.
+/// Pose-level reference material for a routine or a standalone Find pose.
+/// Practice surfaces stay focused on the timer and asana name; descriptive
+/// text lives here behind the info button.
 struct YogaPoseInfoView: View {
-    let step: YogaRoutinePlan.Step
-    let plan: YogaRoutinePlan
-    let catalog: YogaCatalog
+    let pose: YogaPose
+    let cue: String
+    let routine: YogaRoutine?
     let locale: Locale
 
     @Environment(\.dismiss) private var dismiss
 
-    private var text: YogaPoseText { step.pose.text(for: locale.identifier) }
-    private var routine: YogaRoutine? { catalog.routine(plan.id) }
+    init(step: YogaRoutinePlan.Step, plan: YogaRoutinePlan,
+         catalog: YogaCatalog, locale: Locale) {
+        self.pose = step.pose
+        self.cue = step.cue
+        self.routine = catalog.routine(plan.id)
+        self.locale = locale
+    }
+
+    init(pose: YogaPose, locale: Locale) {
+        self.pose = pose
+        self.cue = ""
+        self.routine = nil
+        self.locale = locale
+    }
+
+    private var text: YogaPoseText { pose.text(for: locale.identifier) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -110,14 +126,14 @@ struct YogaPoseInfoView: View {
             Divider()
             ScrollView {
                 VStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.sectionSpacing)) {
-                    if let media = step.pose.media {
+                    if let media = pose.media {
                         YogaPhotoView(media: media, height: CGFloat(LayoutMetrics.artworkInfoHeight))
                     }
                     VStack(alignment: .leading, spacing: 4) {
                         Text(text.name)
                             .font(CadenceType.title)
-                        if !step.pose.sanskritName.isEmpty {
-                            Text(step.pose.sanskritName)
+                        if !pose.sanskritName.isEmpty {
+                            Text(pose.sanskritName)
                                 .font(CadenceType.body)
                                 .italic()
                                 .foregroundStyle(.secondary)
@@ -127,8 +143,8 @@ struct YogaPoseInfoView: View {
                         Text(text.instructions)
                             .font(CadenceType.body)
                     }
-                    if !step.cue.isEmpty {
-                        Text(step.cue)
+                    if !cue.isEmpty {
+                        Text(cue)
                             .font(CadenceType.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -144,7 +160,7 @@ struct YogaPoseInfoView: View {
                         Disclosures(routine: routine)
                     }
                     YogaImageAttributionSection(
-                        media: step.pose.media.map { [$0] } ?? [])
+                        media: pose.media.map { [$0] } ?? [])
                 }
                 .padding(CGFloat(LayoutMetrics.pagePadding))
             }

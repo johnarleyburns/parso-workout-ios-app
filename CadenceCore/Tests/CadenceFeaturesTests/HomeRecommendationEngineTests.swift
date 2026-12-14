@@ -69,7 +69,7 @@ struct HomeRecommendationEngineTests {
         return sets
     }
 
-    @Test func largestWeeklyMuscleDeficitSelectsAStrengthExerciseForThatMuscle() {
+    @Test func largestWeeklyMuscleDeficitSelectsAFullStrengthRoutine() {
         let input = HomeRecommendationInput(
             weeklySetsByMuscle: balancedSets(except: [.chest: 1, .lats: 6]),
             trackedMuscles: MuscleGroup.defaultTracked,
@@ -81,13 +81,17 @@ struct HomeRecommendationEngineTests {
             calendar: calendar)
         var rng = SeededGenerator(seed: 1)
         let recommendation = HomeRecommendationEngine.recommend(input: input, using: &rng)
-        guard case .strength(let exercise, let group) = recommendation.choice else {
+        guard case .strength(let routine) = recommendation.choice else {
             Issue.record("Expected a strength recommendation, got \(recommendation.choice)")
             return
         }
-        #expect(group == .chest)
-        #expect(!exercise.isEmpty)
-        #expect(recommendation.title == exercise)
+        #expect(routine.exerciseCount >= 4)
+        #expect(routine.exerciseCount <= suggestedWorkoutMaximumExercises)
+        #expect(!routine.exerciseSummary.isEmpty)
+        #expect(routine.plan.source == .coachSuggested)
+        #expect(routine.plan.items.allSatisfy { $0.targetSets != nil })
+        #expect(recommendation.title == routine.title)
+        #expect(recommendation.sets == routine.plannedSetTotal)
         #expect(recommendation.reason.localizedCaseInsensitiveContains("chest"))
     }
 
@@ -255,10 +259,15 @@ struct HomeRecommendationEngineTests {
         var high = ConstantGenerator(value: UInt64.max)
         let first = HomeRecommendationEngine.recommend(input: input, using: &low)
         let last = HomeRecommendationEngine.recommend(input: input, using: &high)
-        #expect(first.choice == .strength(exerciseName: "Bench Press", muscleGroup: .chest)
-                || first.modality == .strength)
+        guard case .strength(let firstRoutine) = first.choice,
+              case .strength(let lastRoutine) = last.choice else {
+            Issue.record("Expected full strength routines, got \(first.choice) and \(last.choice)")
+            return
+        }
+        #expect(firstRoutine.exerciseCount <= suggestedWorkoutMaximumExercises)
+        #expect(lastRoutine.exerciseCount <= suggestedWorkoutMaximumExercises)
         #expect(first.id != last.id,
-                "Injected RNG should vary selection among equally scored chest exercises")
+                "Injected RNG should vary selection among equally scored strength routines")
     }
 
     @Test func surpriseRollCanPromoteAFreshSecondTierCandidate() {
@@ -277,6 +286,11 @@ struct HomeRecommendationEngineTests {
         let surprise = HomeRecommendationEngine.recommend(input: input, using: &high)
         #expect(topBand.id != surprise.id)
         #expect(surprise.modality == .strength)
+        if case .strength(let routine) = surprise.choice {
+            #expect(routine.exerciseCount <= suggestedWorkoutMaximumExercises)
+        } else {
+            Issue.record("Expected a strength routine")
+        }
     }
 
     @Test func weatherSnapshotDescribesOutdoorSafetyAndCoolCrispConditions() {
@@ -341,9 +355,16 @@ struct HomeRecommendationEngineTests {
         #expect(facts.localizedCaseInsensitiveContains("cool crisp"))
         #expect(facts.localizedCaseInsensitiveContains("Morning Run"))
         #expect(facts.localizedCaseInsensitiveContains("5"))
-        #expect(history.fallbackText.localizedCaseInsensitiveContains("cool crisp morning"))
+        let fallback = moment.fallbackSentence
+        #expect(history.fallbackText.localizedCaseInsensitiveContains("cool crisp")
+                || history.fallbackText.localizedCaseInsensitiveContains("cool and crisp"))
         #expect(history.refreshKey.localizedCaseInsensitiveContains("morning"))
-        #expect(moment.fallbackSentence?.localizedCaseInsensitiveContains("cool crisp morning") == true)
+        #expect(fallback?.localizedCaseInsensitiveContains("cool") == true)
+        #expect(fallback?.localizedCaseInsensitiveContains("crisp") == true)
+        let morningOccurrences = fallback?.lowercased()
+            .components(separatedBy: "morning").count ?? 0
+        #expect(morningOccurrences - 1 == 1,
+                "Fallback should not repeat the time word: \(fallback ?? "")")
 
         let context = CoachSaysContext(surface: .homeHistory, facts: history.coachFacts,
                                        refreshKey: history.refreshKey)
@@ -351,7 +372,11 @@ struct HomeRecommendationEngineTests {
         #expect(prompt.contains("cool crisp"))
         #expect(prompt.contains("time of day"))
         #expect(CoachSaysComposer.isSpecific(
-            "A cool crisp morning jog is a great fit — Morning Run is your next workout.",
+            "A cool crisp morning jog fits well — your next workout is Morning Run.",
+            facts: history.coachFacts,
+            surface: .homeHistory))
+        #expect(!CoachSaysComposer.isSpecific(
+            "Morning is cool and crisp; a morning run fits your morning routine.",
             facts: history.coachFacts,
             surface: .homeHistory))
     }

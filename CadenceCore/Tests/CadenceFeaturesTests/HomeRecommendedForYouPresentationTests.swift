@@ -54,8 +54,12 @@ struct HomeRecommendedForYouPresentationTests {
         #expect(cardView.contains("home.recommendedForYou"))
         #expect(cardView.contains("home.recommendedForYou.start"))
         #expect(cardView.contains("home.recommendedForYou.another"))
+        #expect(cardView.contains("home.recommendedForYou.exercises"))
+        #expect(cardView.contains("routine.exerciseSummary"))
         let actions = try source("Cadence/Cadence/Features/Home/HomeView+Recommendation.swift")
-        #expect(actions.contains("requestSuggestedStrength()"))
+        #expect(actions.contains("case .strength(let routine)"))
+        #expect(actions.contains("EditablePlan.from("))
+        #expect(actions.contains("plan: routine.plan"))
         #expect(actions.contains("launchSuggestedCardio(suggestion)"))
         #expect(actions.contains("startOutdoorWithGoal(type)"))
         #expect(actions.contains("HomeRecommendationHistoryStore"))
@@ -108,5 +112,7 @@ struct HomeRecommendedForYouPresentationTests {
         let prompt = try source("CadenceCore/Sources/CadenceCore/CoachSays.swift")
         #expect(prompt.contains("local weather"))
         #expect(prompt.contains("cool crisp morning jog"))
+        #expect(prompt.contains("Avoid repeating"))
+        #expect(prompt.contains("varied wording"))
     }
 }

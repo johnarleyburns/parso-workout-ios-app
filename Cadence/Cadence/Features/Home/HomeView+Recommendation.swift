@@ -1,5 +1,6 @@
 import SwiftUI
 import CadenceCore
+import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 /// Value state for Home's recommendation card. Kept in one @State property so
@@ -31,6 +32,8 @@ struct HomeRecommendationRefreshKey: Equatable {
     let trackedMuscles: Set<MuscleGroup>
     let excludedCardioTypes: Set<CardioType>
     let preferredSetsPerExercise: Int
+    let trainingGoal: TrainingGoal
+    let preferredWorkoutStyle: SuggestedWorkoutStyle
     let weather: WorkoutWeatherSnapshot?
 }
 
@@ -59,6 +62,8 @@ extension HomeView {
             trackedMuscles: settings.coachSchedulePreferences.trackedMuscleGroups,
             excludedCardioTypes: settings.excludedCardioTypes,
             preferredSetsPerExercise: settings.coachSchedulePreferences.desiredSetsPerExercise,
+            trainingGoal: settings.trainingGoal,
+            preferredWorkoutStyle: settings.preferredWorkoutStyle,
             weather: recommendationState.weather)
     }
 
@@ -75,6 +80,8 @@ extension HomeView {
             "\(Int((sets * 10).rounded()))",
             "\(Int((cardioDetail.moderateEquivalentMinutes * 10).rounded()))",
             "\(Int((cardioDetail.targetMinutes * 10).rounded()))",
+            settings.trainingGoal.rawValue,
+            settings.preferredWorkoutStyle.rawValue,
         ].joined(separator: ":")
     }
 
@@ -127,7 +134,9 @@ extension HomeView {
             recentRecommendationIDs: recent,
             weather: weather,
             now: now,
-            preferredSetsPerExercise: settings.coachSchedulePreferences.desiredSetsPerExercise)
+            preferredSetsPerExercise: settings.coachSchedulePreferences.desiredSetsPerExercise,
+            trainingGoal: settings.trainingGoal,
+            preferredWorkoutStyle: settings.preferredWorkoutStyle)
         let recommendation = HomeRecommendationEngine.recommend(input: input)
         recommendationState.recommendation = recommendation
         HomeRecommendationHistoryStore.record(id: recommendation.id, now: now)
@@ -143,8 +152,14 @@ extension HomeView {
     func startHomeRecommendation(_ recommendation: HomeRecommendation) {
         Haptics.selection()
         switch recommendation.choice {
-        case .strength:
-            requestSuggestedStrength()
+        case .strength(let routine):
+            let plan = EditablePlan.from(
+                plan: routine.plan,
+                ladder: nil,
+                unit: settings.unit,
+                warmupMinutes: settings.warmupMinutes,
+                cooldownMinutes: settings.cooldownMinutes)
+            workoutEditorPlan = plan
         case .cardio(let type, let indoor):
             let duration = recommendation.durationMinutes ?? 20
             if !indoor, type.usesGPS {

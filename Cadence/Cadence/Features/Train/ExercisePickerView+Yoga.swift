@@ -81,7 +81,7 @@ extension ExercisePickerView {
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 }
                 .accessibilityIdentifier("find.yogaPose.new")
-                if !findYogaPoses.isEmpty {
+                if !findYogaPhotoPoses.isEmpty {
                     HStack {
                         Spacer(minLength: 0)
                         ExpandAllControl(allExpanded: allYogaPosesExpanded,
@@ -111,7 +111,8 @@ extension ExercisePickerView {
                                 withAnimation(.easeInOut(duration: 0.18)) {
                                     yogaPoseExpansion.toggle(pose.id)
                                 }
-                            })
+                            },
+                            onInfo: { yogaPoseInfo = pose })
                     }
                 } header: {
                     Text("Poses")
@@ -120,8 +121,14 @@ extension ExercisePickerView {
         }
     }
 
+    /// Expand all reveals only photographs, matching Find's exercise photo
+    /// strip. Rows without a photo have no chevron and stay unchanged.
+    var findYogaPhotoPoses: [YogaPose] {
+        findYogaPoses.filter { $0.media != nil }
+    }
+
     var allYogaPosesExpanded: Bool {
-        yogaPoseExpansion.isAllExpanded(findYogaPoses.map(\.id))
+        yogaPoseExpansion.isAllExpanded(findYogaPhotoPoses.map(\.id))
     }
 
     func toggleAllYogaPoses() {
@@ -129,7 +136,7 @@ extension ExercisePickerView {
             if allYogaPosesExpanded {
                 yogaPoseExpansion.collapseAll()
             } else {
-                yogaPoseExpansion.expandAll(findYogaPoses.map(\.id))
+                yogaPoseExpansion.expandAll(findYogaPhotoPoses.map(\.id))
             }
         }
     }

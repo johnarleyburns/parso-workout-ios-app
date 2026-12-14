@@ -97,10 +97,21 @@ struct YogaCatalogTests {
           ],
           "localizedRoutines": {
             "es": {"title": "Rutina", "summary": "Resumen"}
-          }
+          },
+          "media": {"primaryMediaId": "media-routine-test"}
         }
       },
       "media": {
+        "media-routine-test": {
+          "mediaId": "media-routine-test",
+          "routineId": "test-routine",
+          "file": "thumbs/test-routine.jpg",
+          "author": "Routine Tester",
+          "license": "CC-BY-4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "filePageUrl": "https://commons.wikimedia.org/wiki/File:TestRoutine.jpg",
+          "attributionText": "Test routine image"
+        },
         "media-test": {
           "mediaId": "media-test",
           "poseId": "test-pose",
@@ -146,6 +157,8 @@ struct YogaCatalogTests {
         #expect(routine.safety.map(\.id) == ["testSafety"])
         #expect(routine.science.isEmpty)
         #expect(!routine.provenance.isExactPublishedSequence)
+        #expect(routine.media?.mediaID == "media-routine-test")
+        #expect(routine.media?.attribution == "Test routine image")
     }
 
     @Test func planAndRunnerCountDownAndFinish() throws {
@@ -154,6 +167,8 @@ struct YogaCatalogTests {
         let plan = YogaRoutinePlan(routine: routine, catalog: catalog, locale: "en")
         #expect(plan.steps.count == 2)
         #expect(plan.plannedDurationSeconds == 60)
+        #expect(plan.media?.mediaID == "media-routine-test")
+        #expect(plan.coverMedia?.mediaID == "media-routine-test")
 
         var runner = YogaRoutineRunner(plan: plan)
         #expect(runner.currentStep?.pose.id == "test-pose")
@@ -219,5 +234,19 @@ struct YogaCatalogTests {
         #expect(YogaLocale.resolve("pt_BR", available: available) == "pt-BR")
         #expect(YogaLocale.resolve("en_US", available: available) == "en")
         #expect(YogaLocale.resolve("ja", available: available) == "en")
+    }
+
+    @Test func everyBundledRoutineCarriesItsOwnPractitionerMedia() throws {
+        let catalog = try YogaCatalogLoader.loadBundled()
+        #expect(catalog.routines.count == 8)
+        for routine in catalog.routines {
+            let media = try #require(routine.media, "\(routine.id) is missing routine media")
+            #expect(!media.file.isEmpty, "\(routine.id)")
+            #expect(!media.attribution.isEmpty, "\(routine.id)")
+            #expect(!media.author.isEmpty, "\(routine.id)")
+            #expect(!media.license.isEmpty, "\(routine.id)")
+            let plan = YogaRoutinePlan(routine: routine, catalog: catalog, locale: "en")
+            #expect(plan.coverMedia?.mediaID == media.mediaID, "\(routine.id)")
+        }
     }
 }

@@ -1,4 +1,5 @@
 import Foundation
+import CadencePlanning
 
 public let suggestedWorkoutCitationIDs = [
     "acsmResistanceTraining2002",
@@ -233,6 +234,9 @@ public enum SuggestedWorkoutStyle: String, CaseIterable, Codable, Equatable, Sen
 
 /// Weekly sets per tracked muscle group every style aims at.
 public let suggestedWorkoutTargetSetsPerGroup = 4
+/// Coach-created strength routines never contain more than this many
+/// exercises. Mirrors `CoachSessionLimits.maximumExercisesPerWorkout`.
+public let suggestedWorkoutMaximumExercises = CoachSessionLimits.maximumExercisesPerWorkout
 /// Working sets per exercise when no completed strength exercise exists.
 public let suggestedWorkoutDefaultSetsPerExercise = 3
 
@@ -256,6 +260,8 @@ public enum SuggestedCoverageGapReason: String, Equatable, Sendable {
     case noEligibleExercise
     /// Eligible exercises exist, but none is allowed by the chosen style.
     case styleConstraint
+    /// The workout reached the 8-exercise coach cap before this group was covered.
+    case exerciseLimit
 }
 
 /// A group the plan could not cover, with the exact constraint, so it is never
@@ -895,6 +901,7 @@ public enum SuggestedWorkoutGenerator {
             style: .fitness)?.option,
            let fitnessIndex = styles.firstIndex(of: .fitness),
            engineOption.isLaunchable,
+           engineOption.exercises.count <= suggestedWorkoutMaximumExercises,
            // Zero history uses the explicit first-prescription defaults; the
            // individualized engine only takes over once real history exists,
            // and only when it still covers every group the local solver can.
@@ -1028,7 +1035,8 @@ public enum SuggestedWorkoutGenerator {
                               index: SuggestedWorkoutVectorIndex,
                               counters: inout Counters) -> SuggestedWorkoutOption {
         let target = Double(suggestedWorkoutTargetSetsPerGroup)
-        let maxVolumeExercises = 8
+        let maxVolumeExercises = suggestedWorkoutMaximumExercises
+        var capTrimmingOccurred = false
         // A personalized recommendation is a workout, not a single gap alert.
         // Keep a normal session length when enough history movements exist.
         let minPersonalizedExercises = 4
@@ -1051,8 +1059,11 @@ public enum SuggestedWorkoutGenerator {
 
         /// Coverage objective: choose the minimum number of exercises that
         /// touch every still-required group at least once (exact search), with
-        /// deterministic rank-order tie-breaks. Nothing is trimmed afterwards.
+        /// deterministic rank-order tie-breaks. Selections beyond the
+        /// 8-exercise workout cap are trimmed by largest remaining need and
+        /// disclosed through `capTrimmingOccurred` / `unsupportedCoverage`.
         func fill(restrictedToStyle: Bool, membership: [Bool], outputMembership: [Bool]) {
+            guard choices.count < maxVolumeExercises else { return }
             var required = UInt32(0)
             for dimension in deficits.indices where deficits[dimension] > epsilon {
                 required |= UInt32(1) << UInt32(dimension)
@@ -1097,7 +1108,11 @@ public enum SuggestedWorkoutGenerator {
                 if l.1 != r.1 { return l.1 < r.1 }
                 return lhs < rhs
             }
-            for pick in ordered {
+            let availableSlots = max(0, maxVolumeExercises - choices.count)
+            let accepted = Array(ordered.prefix(availableSlots))
+            if accepted.count < picks.count { capTrimmingOccurred = true }
+            guard !accepted.isEmpty else { return }
+            for pick in accepted {
                 let best = pool[pick]
                 selected[best.candidateIndex] = true
                 let exercise = index.exercises[best.candidateIndex]
@@ -1106,7 +1121,7 @@ public enum SuggestedWorkoutGenerator {
                                               isInStyle: outputMembership[best.candidateIndex],
                                               muscleSpace: index.muscleSpace))
             }
-            for pick in picks {
+            for pick in accepted {
                 for element in index.exercises[pool[pick].candidateIndex].elements {
                     deficits[element.dimension] = 0
                 }
@@ -1221,7 +1236,7 @@ public enum SuggestedWorkoutGenerator {
             initialDeficits: index.muscleSpace.dictionary(initial),
             remainingDeficits: index.muscleSpace.dictionary(remaining),
             plannedSetTotal: choices.count * preferredSets,
-            capTrimmingOccurred: false,
+            capTrimmingOccurred: capTrimmingOccurred,
             citationIDs: suggestedWorkoutCitationIDs
         )
     }
@@ -1248,6 +1263,17 @@ public enum SuggestedWorkoutGenerator {
                         "\(name): no eligible exercise trains it with your current equipment, exclusions, and injury or recovery limits."
                         #else
                         String(localized: "\(name): no eligible exercise trains it with your current equipment, exclusions, and injury or recovery limits.", bundle: .module)
+                        #endif
+                    }())
+            }
+            if option.capTrimmingOccurred {
+                return SuggestedCoverageGap(
+                    muscleID: id, reason: .exerciseLimit,
+                    explanation: {
+                        #if os(Linux)
+                        "\(name): the workout reached the \(suggestedWorkoutMaximumExercises)-exercise limit before this group was covered."
+                        #else
+                        String(localized: "\(name): the workout reached the \(suggestedWorkoutMaximumExercises)-exercise limit before this group was covered.", bundle: .module)
                         #endif
                     }())
             }

@@ -21,7 +21,7 @@ struct YogaRoutineDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                if let media = plan.steps.first?.pose.media {
+                if let media = plan.media ?? plan.steps.first?.pose.media {
                     YogaPhotoView(media: media, height: CGFloat(LayoutMetrics.artworkHeroHeight))
                 }
                 header

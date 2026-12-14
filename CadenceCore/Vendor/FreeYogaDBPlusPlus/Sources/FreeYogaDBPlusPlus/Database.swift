@@ -601,8 +601,14 @@ public struct Database {
                 continue
             }
             if entry.string("mediaId") != mediaId { errors.append("\(prefix): mediaId/key mismatch") }
-            if poses[entry.string("poseId")] == nil {
-                errors.append("\(prefix): unknown poseId \(entry.string("poseId"))")
+            let poseId = entry.string("poseId")
+            let routineId = entry.string("routineId")
+            if poseId.isEmpty && routineId.isEmpty {
+                errors.append("\(prefix): missing poseId or routineId")
+            } else if !poseId.isEmpty, poses[poseId] == nil {
+                errors.append("\(prefix): unknown poseId \(poseId)")
+            } else if !routineId.isEmpty, routines[routineId] == nil {
+                errors.append("\(prefix): unknown routineId \(routineId)")
             }
             for field in [
                 "type", "source", "filePageUrl", "sourceUrl", "author", "license",

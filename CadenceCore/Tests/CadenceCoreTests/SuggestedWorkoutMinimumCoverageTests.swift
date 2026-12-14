@@ -90,17 +90,19 @@ struct SuggestedWorkoutMinimumCoverageTests {
         #expect(first.rationale?.whyWorkout.contains("Not covered: ") == true)
     }
 
-    @Test func goalDefaultsAndHistorySetsApplyAfterSelectionWithoutCap() {
+    @Test func goalDefaultsAndHistorySetsApplyAfterSelectionWithEightExerciseCap() {
         let groups = MuscleGroup.allCases
         let candidates = groups.enumerated().map { c("g\($0.offset)", "Ex \($0.offset)", [$0.element.rawValue]) }
         for (goal, reps) in [(TrainingGoal.strength, 3), (.hypertrophy, 8), (.endurance, 20)] {
             let option = generate(candidates, goal: goal).option(.fitness)
+            #expect(option.exercises.count == 8)
             #expect(option.exercises.allSatisfy { $0.repRange == reps...reps && $0.plannedSets == 3 })
             #expect(option.plannedSetTotal == option.exercises.count * 3)
-            #expect(option.plannedSetTotal > 20)
-            #expect(!option.capTrimmingOccurred)
+            #expect(option.capTrimmingOccurred)
+            #expect(option.unsupportedCoverage.allSatisfy { $0.reason == .exerciseLimit })
         }
         let withHistory = generate(candidates, sets: 5, historyWorkoutCount: 4).option(.fitness)
+        #expect(withHistory.exercises.count == 8)
         #expect(withHistory.exercises.allSatisfy { $0.plannedSets == 5 })
         #expect(withHistory.plan.items.count == withHistory.exercises.count)
         #expect(withHistory.plan.items.map(\.targetSets) == withHistory.exercises.map(\.plannedSets))

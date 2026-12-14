@@ -33,6 +33,14 @@ struct HomeRecommendedForYouCard: View {
                             .font(CadenceType.caption)
                             .foregroundStyle(CadenceTheme.accentText)
                     }
+                    if case .strength(let routine) = recommendation.choice,
+                       !routine.exerciseSummary.isEmpty {
+                        Text(routine.exerciseSummary)
+                            .font(CadenceType.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("home.recommendedForYou.exercises")
+                    }
                     Text(recommendation.reason)
                         .font(CadenceType.body)
                         .foregroundStyle(.secondary)
@@ -72,8 +80,8 @@ struct HomeRecommendedForYouCard: View {
 
     private var detailText: String? {
         switch recommendation.choice {
-        case .strength:
-            return recommendation.sets.map { "\($0) sets" }
+        case .strength(let routine):
+            return "\(routine.exerciseCount) exercises · \(routine.plannedSetTotal) sets"
         case .cardio:
             return recommendation.durationMinutes.map { "\($0) min" }
         }

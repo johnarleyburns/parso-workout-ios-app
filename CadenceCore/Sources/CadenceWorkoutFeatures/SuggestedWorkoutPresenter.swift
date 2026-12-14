@@ -52,9 +52,9 @@ public enum SuggestedWorkoutPresenter {
     }()
     public static let choosingAPlan = {
         #if os(Linux)
-        "Every style aims at the same \(suggestedWorkoutTargetSetsPerGroup) weekly sets for each muscle group you track. Each plan includes at least one movement for every group below its weekly dose, with no set cap; total sets are an editable estimate, and any group that cannot be covered is listed with the reason. What changes between them is the movements. A style that cannot reach a muscle borrows a general strength movement rather than leaving the gap open, and the chooser says how many movements came from the style itself."
+        "Every style aims at the same \(suggestedWorkoutTargetSetsPerGroup) weekly sets for each muscle group you track. Each plan aims to cover every group below its weekly dose and is capped at 8 exercises (with no set cap); total sets are an editable estimate, and any group the cap or catalog leaves uncovered is listed with the reason. What changes between them is the movements. A style that cannot reach a muscle borrows a general strength movement rather than leaving the gap open, and the chooser says how many movements came from the style itself."
         #else
-        String(localized: "Every style aims at the same \(suggestedWorkoutTargetSetsPerGroup) weekly sets for each muscle group you track. Each plan includes at least one movement for every group below its weekly dose, with no set cap; total sets are an editable estimate, and any group that cannot be covered is listed with the reason. What changes between them is the movements. A style that cannot reach a muscle borrows a general strength movement rather than leaving the gap open, and the chooser says how many movements came from the style itself.", bundle: FeatureLocalization.bundle)
+        String(localized: "Every style aims at the same \(suggestedWorkoutTargetSetsPerGroup) weekly sets for each muscle group you track. Each plan aims to cover every group below its weekly dose and is capped at 8 exercises (with no set cap); total sets are an editable estimate, and any group the cap or catalog leaves uncovered is listed with the reason. What changes between them is the movements. A style that cannot reach a muscle borrows a general strength movement rather than leaving the gap open, and the chooser says how many movements came from the style itself.", bundle: FeatureLocalization.bundle)
         #endif
     }()
 
@@ -250,9 +250,9 @@ public enum SuggestedWorkoutPresenter {
         }(),
         {
             #if os(Linux)
-            "Adds each winning movement once it covers a group that has no planned work yet, using your most recent exercise's working-set count (3 with no history) and, with no history, flat reps by goal (strength 3, hypertrophy 8, endurance 20). Nothing is trimmed; groups that no eligible movement can reach are listed with the reason."
+            "Adds each winning movement once it covers a group that has no planned work yet, using your most recent exercise's working-set count (3 with no history) and, with no history, flat reps by goal (strength 3, hypertrophy 8, endurance 20). Coach-created workouts are capped at 8 exercises; groups trimmed by that cap or unreachable by any eligible movement are listed with the reason."
             #else
-            String(localized: "Adds each winning movement once it covers a group that has no planned work yet, using your most recent exercise's working-set count (3 with no history) and, with no history, flat reps by goal (strength 3, hypertrophy 8, endurance 20). Nothing is trimmed; groups that no eligible movement can reach are listed with the reason.", bundle: FeatureLocalization.bundle)
+            String(localized: "Adds each winning movement once it covers a group that has no planned work yet, using your most recent exercise's working-set count (3 with no history) and, with no history, flat reps by goal (strength 3, hypertrophy 8, endurance 20). Coach-created workouts are capped at 8 exercises; groups trimmed by that cap or unreachable by any eligible movement are listed with the reason.", bundle: FeatureLocalization.bundle)
             #endif
         }(),
         {
@@ -270,7 +270,7 @@ public enum SuggestedWorkoutPresenter {
         "score each unused movement = sum(min(remaining gap, planned sets × direct/indirect credit))",
         "on equal score for that muscle: in-style > out-of-style; compound > isolation; then more muscles involved",
         "pass 1 considers only movements of the chosen style; pass 2 considers every movement for non-Bodyweight styles, while Bodyweight remains bodyweight-only",
-        "recompute remaining weekly dose; list any group no eligible movement covers (no set cap, nothing removed)"
+        "recompute remaining weekly dose; cap at 8 exercises and list any uncovered group with the reason (no set cap)"
     ]
 
     public static var citationIDs: [String] { suggestedWorkoutCitationIDs }

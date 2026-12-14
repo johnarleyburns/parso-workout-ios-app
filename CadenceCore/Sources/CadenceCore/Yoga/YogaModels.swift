@@ -196,6 +196,10 @@ public struct YogaRoutine: Sendable, Identifiable, Hashable {
     public let safety: [YogaEvidenceReference]
     public let titles: [String: String]
     public let summaries: [String: String]
+    /// Routine-specific practitioner photograph. Built-in catalog routines
+    /// carry a photo of the style being practiced rather than borrowing one
+    /// arbitrary pose's photo.
+    public let media: YogaMedia?
 
     public init(
         id: String,
@@ -209,7 +213,8 @@ public struct YogaRoutine: Sendable, Identifiable, Hashable {
         science: [YogaEvidenceReference],
         safety: [YogaEvidenceReference],
         titles: [String: String],
-        summaries: [String: String]
+        summaries: [String: String],
+        media: YogaMedia? = nil
     ) {
         self.id = id
         self.minutes = minutes
@@ -223,6 +228,7 @@ public struct YogaRoutine: Sendable, Identifiable, Hashable {
         self.safety = safety
         self.titles = titles
         self.summaries = summaries
+        self.media = media
     }
 
     public func title(for locale: String?) -> String {

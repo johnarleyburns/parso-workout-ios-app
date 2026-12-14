@@ -13,6 +13,7 @@ struct YogaPosePickerView: View {
     @Environment(\.locale) private var locale
     @State private var query = ""
     @State private var expansion = RowExpansion<String>()
+    @State private var infoPose: YogaPose?
 
     private var poses: [YogaPose] {
         let all = catalog.poses.values.filter { pose in
@@ -46,7 +47,8 @@ struct YogaPosePickerView: View {
                         withAnimation(.easeInOut(duration: 0.18)) {
                             expansion.toggle(pose.id)
                         }
-                    })
+                    },
+                    onInfo: { infoPose = pose })
             }
             .navigationTitle("Choose an asana")
             .navigationBarTitleDisplayMode(.inline)
@@ -57,6 +59,9 @@ struct YogaPosePickerView: View {
                         .accessibilityIdentifier("yoga.posePicker.cancel")
                 }
             }
+        }
+        .sheet(item: $infoPose) { pose in
+            YogaPoseInfoView(pose: pose, locale: locale)
         }
         .accessibilityIdentifier("yoga.posePicker")
     }

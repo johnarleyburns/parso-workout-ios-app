@@ -11,9 +11,6 @@ struct ObservationsSection: View {
     @Binding var expanded: Bool
     let onClearAll: () -> Void
 
-    private static let illustrationSize = MuscleFocusThumbnail.size
-    private static let illustrationInset: CGFloat = 12
-
     var body: some View {
         VStack(alignment: .leading, spacing: LayoutMetrics.cardHeadingSpacing) {
             ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
@@ -23,11 +20,6 @@ struct ObservationsSection: View {
         .padding(LayoutMetrics.cardPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cadenceGlassCard(in: CadenceCardShape.rounded, tint: .purple)
-        .overlay(alignment: .topTrailing) {
-            MuscleFocusThumbnail(count: suggestions.count)
-                .padding(Self.illustrationInset)
-                .allowsHitTesting(false)
-        }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("observations.card")
     }
@@ -51,7 +43,6 @@ struct ObservationsSection: View {
                             .accessibilityIdentifier("observations.clearAll")
                     }
                 }
-                .padding(.trailing, Self.illustrationSize + Self.illustrationInset)
                 if ObservationsPresenter.isEmpty(suggestions: suggestions) {
                     Text("No new suggestions right now.")
                         .font(CadenceType.body)

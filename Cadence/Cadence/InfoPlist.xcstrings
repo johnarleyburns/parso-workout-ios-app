@@ -308,55 +308,55 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cladiron uses your location to map and measure outdoor runs and rides recorded on your iPhone."
+            "value" : "Cladiron uses your location to check local weather for workout suggestions and to map and measure outdoor runs and rides recorded on your iPhone."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cladiron nutzt deinen Standort, um Läufe und Radfahrten im Freien, die du mit dem iPhone aufzeichnest, zu kartieren und zu messen."
+            "value" : "Cladiron nutzt deinen Standort, um lokales Wetter für Trainingsvorschläge abzurufen sowie Läufe und Radfahrten im Freien, die du mit dem iPhone aufzeichnest, zu kartieren und zu messen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cladiron usa tu ubicación para trazar y medir las carreras y rutas en bici al aire libre que registras con el iPhone."
+            "value" : "Cladiron usa tu ubicación para consultar el clima local y sugerir entrenamientos, y para trazar y medir las carreras y rutas en bici al aire libre que registras con el iPhone."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cladiron utilise votre position pour cartographier et mesurer les courses et sorties à vélo en extérieur enregistrées sur votre iPhone."
+            "value" : "Cladiron utilise votre position pour consulter la météo locale et suggérer des entraînements, ainsi que pour cartographier et mesurer les courses et sorties à vélo en extérieur enregistrées sur votre iPhone."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cladiron gebruikt je locatie om hardloop- en fietstochten buiten die je met je iPhone vastlegt in kaart te brengen en te meten."
+            "value" : "Cladiron gebruikt je locatie om lokaal weer voor trainingssuggesties op te halen en om hardloop- en fietstochten buiten die je met je iPhone vastlegt in kaart te brengen en te meten."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O Cladiron usa sua localização para mapear e medir corridas e pedais ao ar livre registrados no seu iPhone."
+            "value" : "O Cladiron usa sua localização para consultar o clima local e sugerir treinos, e para mapear e medir corridas e pedais ao ar livre registrados no seu iPhone."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cladiron 会使用你的位置来绘制和测量在 iPhone 上记录的户外跑步与骑行。"
+            "value" : "Cladiron 会使用你的位置来查看本地天气以提供训练建议，并绘制和测量在 iPhone 上记录的户外跑步与骑行。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cladiron 會使用你的位置來繪製和測量在 iPhone 上記錄的戶外跑步與騎車。"
+            "value" : "Cladiron 會使用你的位置來查看本地天氣以提供訓練建議，並繪製和測量在 iPhone 上記錄的戶外跑步與騎車。"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cladiron uses your location to map and measure outdoor runs and rides recorded on your iPhone."
+            "value" : "Cladiron uses your location to check local weather for workout suggestions and to map and measure outdoor runs and rides recorded on your iPhone."
           }
         }
       }

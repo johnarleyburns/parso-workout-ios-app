@@ -41,7 +41,9 @@ extension HomeView {
 
     var homeWeeklyCoachHistory: HomeWeeklyCoachHistory {
         HomeWeeklyCoachHistory.make(sessions: sessions, cardio: cardio,
-                                    mindfulness: mindfulnessSessions)
+                                    mindfulness: mindfulnessSessions,
+                                    weather: recommendationState.weather,
+                                    recommendation: recommendationState.recommendation)
     }
 
     /// Debug-only launch hooks used by the reproducible iPad screenshot job.

@@ -265,7 +265,7 @@ struct AboutView: View {
             Text("Cladiron does not send your data to a Cladiron server, advertisers, or analytics providers. Your training log is processed and stored on this device; it is not sent to a server. Apple Health, Bluetooth heart-rate, and location data are used only with your permission.")
                 .font(CadenceType.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Location is used only while you're recording an outdoor run, walk, or ride. It keeps mapping your route in the background — shown by the blue status-bar indicator — and stops the moment you end the workout. Cladiron never tracks your location at any other time.")
+            Text("Location is used once while the app is open to check local weather for workout suggestions, and while you're recording an outdoor run, walk, or ride to map your route in the background — shown by the blue status-bar indicator — stopping when the workout ends. Cladiron never tracks your location at any other time.")
                 .font(CadenceType.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Link(destination: privacyURL) {

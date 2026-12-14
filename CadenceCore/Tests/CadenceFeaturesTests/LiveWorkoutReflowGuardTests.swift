@@ -25,7 +25,7 @@ import CadencePhoneFeatures
         }
         let app = features.deletingLastPathComponent()
         for rel in ["Coach/CoachDecisionCardView.swift", "Coach/CoachRow.swift",
-                    "Home/HomeTodayHeroCard.swift", "Home/MuscleFocusThumbnail.swift",
+                    "Home/HomeTodayHeroCard.swift",
                     "Progress/ProgressStrengthChartView.swift"] {
             files.append(features.appendingPathComponent(rel))
         }

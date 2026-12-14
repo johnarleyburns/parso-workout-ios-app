@@ -128783,6 +128783,168 @@
         "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "按动作" } },
         "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "按動作" } }
       }
+    },
+    "Another" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Another"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Andere"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otra"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Autre"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Andere"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Outra"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "换一个"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "換一個"
+          }
+        }
+      },
+      "comment" : "Button that shows another recommendation."
+    },
+    "Location is used once while the app is open to check local weather for workout suggestions, and while you're recording an outdoor run, walk, or ride to map your route in the background — shown by the blue status-bar indicator — stopping when the workout ends. Cladiron never tracks your location at any other time." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Location is used once while the app is open to check local weather for workout suggestions, and while you're recording an outdoor run, walk, or ride to map your route in the background — shown by the blue status-bar indicator — stopping when the workout ends. Cladiron never tracks your location at any other time."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Der Standort wird einmalig bei geöffneter App genutzt, um lokales Wetter für Trainingsvorschläge abzurufen, sowie während du eine Outdoor-Lauf-, Geh- oder Radrunde aufzeichnest, um deine Route im Hintergrund abzubilden – angezeigt durch den blauen Statusleisten-Indikator – und die Aufzeichnung endet mit dem Training. Cladiron verfolgt deinen Standort zu keinem anderen Zeitpunkt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La ubicación se usa una vez con la app abierta para consultar el clima local y sugerir entrenamientos, y mientras registras una carrera, caminata o salida en bici al aire libre para trazar tu ruta en segundo plano —mostrado por el indicador azul de la barra de estado— y detenerse al terminar el entrenamiento. Cladiron nunca rastrea tu ubicación en ningún otro momento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La position est utilisée une fois lorsque l’app est ouverte pour consulter la météo locale et suggérer des entraînements, et pendant l’enregistrement d’une course, marche ou sortie à vélo en extérieur pour cartographier votre parcours en arrière-plan — indiqué par l’indicateur bleu de la barre d’état — et s’arrête à la fin de l’entraînement. Cladiron ne suit jamais votre position à aucun autre moment."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Je locatie wordt één keer gebruikt terwijl de app open is om lokaal weer voor trainingssuggesties op te halen, en terwijl je een buitenrun, wandeling of fietstocht opneemt om je route op de achtergrond in kaart te brengen — zichtbaar via de blauwe indicator in de statusbalk — en stopt wanneer de training eindigt. Cladiron volgt je locatie op geen enkel ander moment."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A localização é usada uma vez com o app aberto para consultar o clima local e sugerir treinos, e durante a gravação de uma corrida, caminhada ou pedal ao ar livre para mapear sua rota em segundo plano — indicado pelo indicador azul da barra de status — parando ao final do treino. O Cladiron nunca rastreia sua localização em nenhum outro momento."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "应用打开时会使用一次你的位置来查看本地天气以提供训练建议；在记录户外跑步、步行或骑行时，会在后台绘制路线——状态栏会显示蓝色指示器——并在训练结束时停止。Cladiron 绝不会在其他时间跟踪你的位置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "App 開啟時會使用一次你的位置來查看本地天氣以提供訓練建議；在記錄戶外跑步、步行或騎車時，會在背景繪製路線——狀態列會顯示藍色指示器——並在訓練結束時停止。Cladiron 絕不會在其他時間追蹤你的位置。"
+          }
+        }
+      },
+      "comment" : "About privacy copy describing local weather lookup and outdoor workout location."
+    },
+    "Recommended for You" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recommended for You"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Für dich empfohlen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recomendado para ti"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recommandé pour vous"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aanbevolen voor jou"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recomendado para você"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "为你推荐"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "為你推薦"
+          }
+        }
+      },
+      "comment" : "Home card heading between Coach says and Start a Workout."
     }
   },
   "version" : "1.0"

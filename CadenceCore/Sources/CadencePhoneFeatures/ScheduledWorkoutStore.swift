@@ -76,11 +76,18 @@ public struct ScheduledWorkoutPayload: Codable, Equatable, Sendable {
     /// Set for a scheduled cardio start. Strength schedules continue to use
     /// `exercises`; keeping this additive preserves existing payloads.
     public var cardioTypeRaw: String?
+    /// Optional yoga snapshot. Pose IDs and holds are stored so scheduled yoga
+    /// routines survive catalog/localization updates and old payloads still
+    /// decode because both fields are optional.
+    public var yogaRoutineID: String?
+    public var yogaRoutinePayload: CustomYogaRoutinePayload?
 
     public init(title: String, warmupMinutes: Int, cooldownMinutes: Int,
                 exercises: [Exercise], partnerIDs: [UUID], source: Source,
                 suggestedWorkoutStyleRaw: String? = nil,
-                cardioTypeRaw: String? = nil) {
+                cardioTypeRaw: String? = nil,
+                yogaRoutineID: String? = nil,
+                yogaRoutinePayload: CustomYogaRoutinePayload? = nil) {
         self.title = title
         self.warmupMinutes = warmupMinutes
         self.cooldownMinutes = cooldownMinutes
@@ -89,6 +96,8 @@ public struct ScheduledWorkoutPayload: Codable, Equatable, Sendable {
         self.source = source
         self.suggestedWorkoutStyleRaw = suggestedWorkoutStyleRaw
         self.cardioTypeRaw = cardioTypeRaw
+        self.yogaRoutineID = yogaRoutineID
+        self.yogaRoutinePayload = yogaRoutinePayload
     }
 
     public init(plan: EditablePlan) {
@@ -142,6 +151,19 @@ public struct ScheduledWorkoutPayload: Codable, Equatable, Sendable {
                   cardioTypeRaw: cardioType.rawValue)
     }
 
+    public init(yogaPlan: YogaRoutinePlan) {
+        self.init(title: yogaPlan.title,
+                  warmupMinutes: 0,
+                  cooldownMinutes: 0,
+                  exercises: [],
+                  partnerIDs: [],
+                  source: .routine,
+                  yogaRoutineID: yogaPlan.id,
+                  yogaRoutinePayload: CustomYogaRoutineFactory.copy(yogaPlan))
+    }
+
+    public var isYoga: Bool { yogaRoutinePayload != nil }
+
     public func editablePlan() -> EditablePlan {
         EditablePlan(
             title: title,
@@ -179,6 +201,32 @@ public struct ScheduledWorkoutPayload: Codable, Equatable, Sendable {
     }
 }
 
+/// Complete value snapshot used by Calendar create/update. Keeping this as a
+/// plain value makes the store APIs testable without exposing mutable rows.
+public struct ScheduledWorkoutDraft: Equatable, Sendable {
+    public var title: String
+    public var payloadData: Data
+    public var payloadVersion: Int
+    public var scheduledDate: Date
+    public var durationMinutes: Int
+    public var repeatWeekdays: Set<Int>
+    public var timeZoneIdentifier: String
+
+    public init(title: String, payloadData: Data,
+                payloadVersion: Int = ScheduledWorkoutPayload.currentVersion,
+                scheduledDate: Date, durationMinutes: Int = 30,
+                repeatWeekdays: Set<Int> = [],
+                timeZoneIdentifier: String = "") {
+        self.title = title
+        self.payloadData = payloadData
+        self.payloadVersion = payloadVersion
+        self.scheduledDate = scheduledDate
+        self.durationMinutes = max(1, durationMinutes)
+        self.repeatWeekdays = repeatWeekdays.filter { (1...7).contains($0) }
+        self.timeZoneIdentifier = timeZoneIdentifier
+    }
+}
+
 public enum ScheduledWorkoutStore {
     public static let currentPayloadVersion = ScheduledWorkoutPayload.currentVersion
 
@@ -190,6 +238,10 @@ public enum ScheduledWorkoutStore {
         try JSONEncoder().encode(ScheduledWorkoutPayload(cardioType: cardioType, title: title))
     }
 
+    public static func encode(yogaPlan: YogaRoutinePlan) throws -> Data {
+        try JSONEncoder().encode(ScheduledWorkoutPayload(yogaPlan: yogaPlan))
+    }
+
     public static func decode(_ data: Data, version: Int) throws -> EditablePlan {
         guard version == currentPayloadVersion else {
             throw ScheduledWorkoutStoreError.unsupportedPayloadVersion(version)
@@ -198,6 +250,9 @@ public enum ScheduledWorkoutStore {
         guard payload.cardioType() == nil else {
             throw ScheduledWorkoutStoreError.notACardioPayload
         }
+        guard !payload.isYoga else {
+            throw ScheduledWorkoutStoreError.notAStrengthPayload
+        }
         return payload.editablePlan()
     }
 
@@ -205,15 +260,107 @@ public enum ScheduledWorkoutStore {
         guard version == currentPayloadVersion else {
             throw ScheduledWorkoutStoreError.unsupportedPayloadVersion(version)
         }
-        guard let type = try JSONDecoder().decode(ScheduledWorkoutPayload.self, from: data).cardioType() else {
+        let payload = try JSONDecoder().decode(ScheduledWorkoutPayload.self, from: data)
+        guard !payload.isYoga else {
+            throw ScheduledWorkoutStoreError.notACardioPayload
+        }
+        guard let type = payload.cardioType() else {
             throw ScheduledWorkoutStoreError.notACardioPayload
         }
         return type
+    }
+
+    public static func decodeYogaPlan(_ data: Data, version: Int,
+                                      catalog: YogaCatalog) throws -> YogaRoutinePlan {
+        guard version == currentPayloadVersion else {
+            throw ScheduledWorkoutStoreError.unsupportedPayloadVersion(version)
+        }
+        let payload = try JSONDecoder().decode(ScheduledWorkoutPayload.self, from: data)
+        guard let yoga = payload.yogaRoutinePayload else {
+            throw ScheduledWorkoutStoreError.notAYogaPayload
+        }
+        let id = payload.yogaRoutineID.flatMap(UUID.init(uuidString:)) ?? UUID()
+        return CustomYogaRoutineFactory.plan(id: id, payload: yoga, catalog: catalog)
+    }
+
+    public static func isYogaPayload(_ data: Data, version: Int) -> Bool {
+        guard version == currentPayloadVersion,
+              let payload = try? JSONDecoder().decode(ScheduledWorkoutPayload.self, from: data) else {
+            return false
+        }
+        return payload.isYoga
     }
 }
 
 #if canImport(SwiftData)
 extension ScheduledWorkoutStore {
+    /// Creates a real scheduled workout row. Existing rows are never touched.
+    @discardableResult
+    public static func create(_ draft: ScheduledWorkoutDraft,
+                              in context: ModelContext,
+                              now: Date = Date(),
+                              originDevice: String = "",
+                              calendar: Calendar = .current) throws -> ScheduledWorkout {
+        let timeZone = draft.timeZoneIdentifier.isEmpty
+            ? calendar.timeZone.identifier : draft.timeZoneIdentifier
+        let title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let row = ScheduledWorkout(
+            scheduledDate: draft.scheduledDate,
+            scheduledDayKey: dayKey(for: draft.scheduledDate,
+                                    timeZoneIdentifier: timeZone,
+                                    calendar: calendar),
+            timeZoneIdentifier: timeZone,
+            title: title.isEmpty
+                ? String(localized: "Workout", bundle: FeatureLocalization.bundle) : title,
+            payloadData: draft.payloadData,
+            payloadVersion: draft.payloadVersion,
+            createdAt: now,
+            updatedAt: now,
+            originDevice: originDevice,
+            durationMinutes: max(1, draft.durationMinutes),
+            repeatWeekdaysRaw: ScheduleWeekday.encode(draft.repeatWeekdays))
+        context.insert(row)
+        do {
+            try context.save()
+        } catch {
+            context.delete(row)
+            throw error
+        }
+        return row
+    }
+
+    /// Updates schedule metadata and snapshot in place, preserving the row ID,
+    /// creation date, and any legacy fields. Cancelled/missing rows are left
+    /// untouched and return false.
+    @discardableResult
+    public static func update(recordID: UUID,
+                              with draft: ScheduledWorkoutDraft,
+                              in context: ModelContext,
+                              now: Date = Date(),
+                              calendar: Calendar = .current) throws -> Bool {
+        guard let row = try record(recordID, in: context),
+              row.deletedAt == nil,
+              row.status != .cancelled else { return false }
+        let timeZone = draft.timeZoneIdentifier.isEmpty
+            ? (row.timeZoneIdentifier.isEmpty ? calendar.timeZone.identifier : row.timeZoneIdentifier)
+            : draft.timeZoneIdentifier
+        let title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        row.scheduledDate = draft.scheduledDate
+        row.scheduledDayKey = dayKey(for: draft.scheduledDate,
+                                     timeZoneIdentifier: timeZone,
+                                     calendar: calendar)
+        row.timeZoneIdentifier = timeZone
+        row.title = title.isEmpty
+            ? String(localized: "Workout", bundle: FeatureLocalization.bundle) : title
+        row.payloadData = draft.payloadData
+        row.payloadVersion = draft.payloadVersion
+        row.durationMinutes = max(1, draft.durationMinutes)
+        row.repeatWeekdaysRaw = ScheduleWeekday.encode(draft.repeatWeekdays)
+        row.updatedAt = now
+        try context.save()
+        return true
+    }
+
     /// Read-only access to legacy saved drafts; creation by date is retired.
     public static func active(in context: ModelContext) throws -> [ScheduledWorkout] {
         try context.fetch(FetchDescriptor<ScheduledWorkout>(
@@ -271,12 +418,25 @@ extension ScheduledWorkoutStore {
         try context.fetch(FetchDescriptor<ScheduledWorkout>(
             predicate: #Predicate { $0.id == id })).first
     }
+
+    private static func dayKey(for date: Date, timeZoneIdentifier: String,
+                               calendar: Calendar) -> String {
+        var working = calendar
+        if let zone = TimeZone(identifier: timeZoneIdentifier) {
+            working.timeZone = zone
+        }
+        let parts = working.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d",
+                      parts.year ?? 1, parts.month ?? 1, parts.day ?? 1)
+    }
 }
 #endif
 
 public enum ScheduledWorkoutStoreError: Error, Equatable, Sendable {
     case unsupportedPayloadVersion(Int)
     case notACardioPayload
+    case notAStrengthPayload
+    case notAYogaPayload
 }
 
 extension ScheduledWorkoutStoreError: LocalizedError {
@@ -286,6 +446,10 @@ extension ScheduledWorkoutStoreError: LocalizedError {
             return "This workout was saved by an unsupported version (payload \(version))."
         case .notACardioPayload:
             return "This saved draft is not a cardio workout."
+        case .notAStrengthPayload:
+            return "This saved draft is not a strength workout."
+        case .notAYogaPayload:
+            return "This saved draft is not a yoga routine."
         }
     }
 }

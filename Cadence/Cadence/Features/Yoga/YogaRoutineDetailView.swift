@@ -11,6 +11,9 @@ struct YogaRoutineDetailView: View {
     /// player pop itself back to this detail page (Find).
     var onFinish: (() -> Void)? = nil
     var onEdit: (() -> Void)? = nil
+    var scheduleOnly: Bool = false
+    var initialScheduleDate: Date = Date()
+    var onScheduled: (() -> Void)? = nil
 
     @Environment(\.locale) private var locale
     @State private var startRoutine = false
@@ -25,7 +28,10 @@ struct YogaRoutineDetailView: View {
                     YogaPhotoView(media: media, height: CGFloat(LayoutMetrics.artworkHeroHeight))
                 }
                 header
-                startButton
+                if !scheduleOnly {
+                    startButton
+                }
+                scheduleSection
                 stepsSection
             }
             .padding()
@@ -74,6 +80,25 @@ struct YogaRoutineDetailView: View {
             }
             .font(CadenceType.captionSemibold)
             .foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder
+    private var scheduleSection: some View {
+        if let data = try? ScheduledWorkoutStore.encode(yogaPlan: plan) {
+            ScheduleWorkoutSection(
+                title: plan.title,
+                payloadData: data,
+                payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
+                defaultDurationMinutes: ScheduledWorkoutDefaults.yogaMinutes(
+                    plannedDurationSeconds: plan.plannedDurationSeconds),
+                initialDate: scheduleOnly ? initialScheduleDate : nil,
+                forcedOn: scheduleOnly,
+                onSaved: scheduleOnly ? { onScheduled?() } : nil)
+                .padding()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(.background.secondary,
+                            in: RoundedRectangle(cornerRadius: 16))
         }
     }
 

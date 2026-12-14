@@ -39,6 +39,9 @@ struct YogaRoutineBuilderView: View {
 
     let mode: Mode
     let catalog: YogaCatalog
+    let scheduleOnly: Bool
+    let initialScheduleDate: Date
+    let onScheduled: (() -> Void)?
     let onFinish: () -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -53,9 +56,16 @@ struct YogaRoutineBuilderView: View {
     @State private var saveError: String?
     @State private var startedPlan: YogaRoutinePlan?
 
-    init(mode: Mode, catalog: YogaCatalog, onFinish: @escaping () -> Void) {
+    init(mode: Mode, catalog: YogaCatalog,
+         scheduleOnly: Bool = false,
+         initialScheduleDate: Date = Date(),
+         onScheduled: (() -> Void)? = nil,
+         onFinish: @escaping () -> Void) {
         self.mode = mode
         self.catalog = catalog
+        self.scheduleOnly = scheduleOnly
+        self.initialScheduleDate = initialScheduleDate
+        self.onScheduled = onScheduled
         self.onFinish = onFinish
         switch mode {
         case .new:
@@ -142,6 +152,20 @@ struct YogaRoutineBuilderView: View {
                     }
                     .accessibilityIdentifier("yogaBuilder.addAsana")
                 }
+
+                Section {
+                    ScheduleWorkoutSection(
+                        title: trimmedTitle.isEmpty
+                            ? String(localized: "Yoga") : trimmedTitle,
+                        payloadData: schedulePayloadData ?? Data(),
+                        payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
+                        defaultDurationMinutes: scheduleDefaultMinutes,
+                        initialDate: scheduleOnly ? initialScheduleDate : nil,
+                        forcedOn: scheduleOnly,
+                        isSaveDisabled: !canSave,
+                        beforeSave: { persist() != nil },
+                        onSaved: scheduleOnly ? { onScheduled?() } : nil)
+                }
             }
             .navigationTitle(editingID == nil
                              ? LocalizedStringKey("New Routine")
@@ -155,21 +179,25 @@ struct YogaRoutineBuilderView: View {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     CadenceToolbarEditButton()
                         .accessibilityIdentifier("yogaBuilder.edit")
-                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Save") { save() }
-                        .disabled(!canSave)
-                        .accessibilityIdentifier("yogaBuilder.save")
+                    if !scheduleOnly {
+                        CadenceToolbarIconButton(systemImage: "checkmark", label: "Save") { save() }
+                            .disabled(!canSave)
+                            .accessibilityIdentifier("yogaBuilder.save")
+                    }
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                CadenceActionButton(title: String(localized: "Start routine"),
-                                    systemImage: "play.fill") {
-                    start()
+                if !scheduleOnly {
+                    CadenceActionButton(title: String(localized: "Start routine"),
+                                        systemImage: "play.fill") {
+                        start()
+                    }
+                    .disabled(!canSave)
+                    .padding(.horizontal)
+                    .padding(.vertical, 8)
+                    .background(.bar)
+                    .accessibilityIdentifier("yogaBuilder.start")
                 }
-                .disabled(!canSave)
-                .padding(.horizontal)
-                .padding(.vertical, 8)
-                .background(.bar)
-                .accessibilityIdentifier("yogaBuilder.start")
             }
             .sheet(isPresented: $pickerPresented) {
                 YogaPosePickerView(catalog: catalog) { pose in
@@ -220,6 +248,33 @@ struct YogaRoutineBuilderView: View {
         guard let result = persist() else { return }
         Haptics.prAchieved()
         startedPlan = result.plan
+    }
+
+    private var draftYogaSchedulePlan: YogaRoutinePlan? {
+        guard !trimmedTitle.isEmpty else { return nil }
+        let resolved: [YogaRoutinePlan.Step] = steps.enumerated().compactMap { index, step in
+            guard let pose = catalog.pose(step.poseID) else { return nil }
+            return YogaRoutinePlan.Step(
+                id: index, pose: pose, holdSeconds: max(1, step.holdSeconds),
+                side: step.side, cue: step.cue, section: step.section)
+        }
+        guard !resolved.isEmpty else { return nil }
+        return YogaRoutinePlan(
+            id: "scheduled-yoga-draft",
+            title: trimmedTitle,
+            summary: trimmedSummary,
+            level: level.isEmpty ? "custom" : level,
+            steps: resolved)
+    }
+
+    private var schedulePayloadData: Data? {
+        guard let plan = draftYogaSchedulePlan else { return nil }
+        return try? ScheduledWorkoutStore.encode(yogaPlan: plan)
+    }
+
+    private var scheduleDefaultMinutes: Int {
+        ScheduledWorkoutDefaults.yogaMinutes(
+            plannedDurationSeconds: draftYogaSchedulePlan?.plannedDurationSeconds ?? 0)
     }
 
     private func persist() -> (id: UUID, payload: CustomYogaRoutinePayload,

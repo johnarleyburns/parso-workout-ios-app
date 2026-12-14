@@ -24,17 +24,27 @@ struct RoutineDetailView: View {
     let onEdit: (() -> Void)?
     /// Present when this routine can be copied into a new custom routine.
     let onCopy: (() -> Void)?
+    /// Calendar schedule flow: forced Schedule checkbox, no Start bar.
+    let scheduleOnly: Bool
+    let initialScheduleDate: Date
+    let onScheduled: (() -> Void)?
 
     init(plan: WorkoutPlan,
          onStart: ((WorkoutPlan, [Int]?) -> Void)? = nil,
          onOpenExercise: ((String) -> Void)? = nil,
          onEdit: (() -> Void)? = nil,
-         onCopy: (() -> Void)? = nil) {
+         onCopy: (() -> Void)? = nil,
+         scheduleOnly: Bool = false,
+         initialScheduleDate: Date = Date(),
+         onScheduled: (() -> Void)? = nil) {
         self.plan = plan
         self.onStart = onStart
         self.onOpenExercise = onOpenExercise
         self.onEdit = onEdit
         self.onCopy = onCopy
+        self.scheduleOnly = scheduleOnly
+        self.initialScheduleDate = initialScheduleDate
+        self.onScheduled = onScheduled
     }
 
     @Environment(AppSettings.self) private var settings
@@ -144,6 +154,8 @@ struct RoutineDetailView: View {
                     .buttonStyle(.bordered)
                     .accessibilityIdentifier("routine.copy")
                 }
+
+                scheduleSection
             }
             .padding()
         }
@@ -158,7 +170,7 @@ struct RoutineDetailView: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            if let onStart {
+            if !scheduleOnly, let onStart {
                 startBar(onStart)
                     .padding(.horizontal)
                     .padding(.vertical, 8)
@@ -168,6 +180,36 @@ struct RoutineDetailView: View {
         .accessibilityIdentifier("routine.detail")
         .sheet(item: $exerciseInfoMovement) { target in
             RoutineExerciseInfoSheet(movement: target.movement)
+        }
+    }
+
+    private var editableSchedulePlan: EditablePlan {
+        EditablePlan.from(plan: plan, ladder: plan.repLadder, unit: settings.unit,
+                          warmupMinutes: settings.warmupMinutes,
+                          cooldownMinutes: settings.cooldownMinutes)
+    }
+
+    private var scheduleDefaultMinutes: Int {
+        let estimate = WorkoutDurationEstimator.estimate(
+            plan: editableSchedulePlan, workSecondsSamples: [])?.minutes
+        return ScheduledWorkoutDefaults.minutes(estimate: estimate)
+    }
+
+    @ViewBuilder
+    private var scheduleSection: some View {
+        if let data = try? ScheduledWorkoutStore.encode(editableSchedulePlan) {
+            ScheduleWorkoutSection(
+                title: plan.name,
+                payloadData: data,
+                payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
+                defaultDurationMinutes: scheduleDefaultMinutes,
+                initialDate: scheduleOnly ? initialScheduleDate : nil,
+                forcedOn: scheduleOnly,
+                onSaved: scheduleOnly ? { onScheduled?() } : nil)
+                .padding()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(.background.secondary,
+                            in: RoundedRectangle(cornerRadius: 16))
         }
     }
 

@@ -322,7 +322,7 @@ public struct HomeCoachMoment: Equatable, Sendable {
                 // Avoid restating the time word: the first fact already supplied it.
                 output.append("Workout habit: \(typicalWorkoutCount) recent workouts at this same time of day.")
             } else {
-                output.append("Typical workout time from history: \(typicalTimeOfDay.displayName) (\(typicalWorkoutCount) recent workouts at this time).")
+                output.append("Typical workout time from history: \(typicalTimeOfDay.displayName) (\(typicalWorkoutCount) recent workouts happened during the \(typicalTimeOfDay.displayName), not the current \(currentTimeOfDay.displayName)).")
             }
         }
         if let weather {

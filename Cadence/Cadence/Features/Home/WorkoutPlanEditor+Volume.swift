@@ -46,6 +46,21 @@ extension WorkoutPlanEditor {
         }
     }
 
+    @ViewBuilder var planScheduleSection: some View {
+        let data = (try? ScheduledWorkoutStore.encode(plan)) ?? Data()
+        let estimate = WorkoutDurationEstimator.estimate(
+            plan: plan, workSecondsSamples: [])?.minutes
+        ScheduleWorkoutSection(
+            title: plan.title.isEmpty ? String(localized: "Workout") : plan.title,
+            payloadData: data,
+            payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
+            defaultDurationMinutes: ScheduledWorkoutDefaults.minutes(estimate: estimate))
+            .padding()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.background.secondary,
+                        in: RoundedRectangle(cornerRadius: 16))
+    }
+
     var sendToWatchButton: some View {
         CadenceActionButton(title: String(localized: "Send Workout to Watch"),
                             systemImage: "applewatch",

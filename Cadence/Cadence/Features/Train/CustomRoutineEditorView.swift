@@ -16,25 +16,35 @@ struct CustomRoutineEditorView: View {
 
     let mode: Mode
     let onStart: ((WorkoutPlan) -> Void)?
+    let scheduleOnly: Bool
+    let initialScheduleDate: Date
+    let onScheduled: (() -> Void)?
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
-    @Environment(AppSettings.self) private var settings
+    @Environment(AppSettings.self) var settings
     @Query(sort: \WorkoutSession.date, order: .reverse) private var sessions: [WorkoutSession]
     @State private var name: String
     @State private var summary: String
-    @State private var items: [CustomRoutineDraftItem]
+    @State var items: [CustomRoutineDraftItem]
     @State private var pickerPresented = false
-    @State private var repLadder: [Int]?
+    @State var repLadder: [Int]?
     @State private var repLadderWasSeeded = false
     @State private var repSchemePresented = false
     @State private var suggestExerciseRequest: SuggestedExerciseRequest?
     @State private var suggestExerciseFailed = false
     @State private var saveError: String?
 
-    init(mode: Mode, onStart: ((WorkoutPlan) -> Void)? = nil) {
+    init(mode: Mode,
+         onStart: ((WorkoutPlan) -> Void)? = nil,
+         scheduleOnly: Bool = false,
+         initialScheduleDate: Date = Date(),
+         onScheduled: (() -> Void)? = nil) {
         self.mode = mode
         self.onStart = onStart
+        self.scheduleOnly = scheduleOnly
+        self.initialScheduleDate = initialScheduleDate
+        self.onScheduled = onScheduled
         switch mode {
         case .new:
             _name = State(initialValue: "")
@@ -72,27 +82,27 @@ struct CustomRoutineEditorView: View {
         return Array(repeating: first.reps, count: first.sets)
     }
 
-    private var sourcePlan: WorkoutPlan? {
+    var sourcePlan: WorkoutPlan? {
         switch mode {
         case .new: return nil
         case .copy(let plan), .edit(_, let plan): return plan
         }
     }
 
-    private var editingID: UUID? {
+    var editingID: UUID? {
         if case .edit(let routineID, _) = mode { return routineID }
         return nil
     }
 
-    private var trimmedName: String {
+    var trimmedName: String {
         name.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private var trimmedSummary: String {
+    var trimmedSummary: String {
         summary.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private var canSave: Bool {
+    var canSave: Bool {
         !trimmedName.isEmpty && !items.isEmpty
     }
 
@@ -178,6 +188,8 @@ struct CustomRoutineEditorView: View {
                     }
                     .accessibilityIdentifier("routineEditor.suggestExercise")
                 }
+
+                routineScheduleSection
             }
             .navigationTitle(editingID == nil
                              ? LocalizedStringKey("New Routine")
@@ -192,15 +204,17 @@ struct CustomRoutineEditorView: View {
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     CadenceToolbarEditButton(accessibilityIdentifier: "routineEditor.edit")
-                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Save",
-                                             isEnabled: canSave,
-                                             accessibilityIdentifier: "routineEditor.save") {
-                        save()
+                    if !scheduleOnly {
+                        CadenceToolbarIconButton(systemImage: "checkmark", label: "Save",
+                                                 isEnabled: canSave,
+                                                 accessibilityIdentifier: "routineEditor.save") {
+                            save()
+                        }
                     }
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                if let onStart {
+                if !scheduleOnly, let onStart {
                     CadenceActionButton(title: String(localized: "Start"),
                                         systemImage: "play.fill") {
                         start(onStart)
@@ -257,14 +271,12 @@ struct CustomRoutineEditorView: View {
         }
         .accessibilityIdentifier("routineEditor.root")
     }
-
     private var repSchemeSummary: String {
         guard let reps = repLadder, !reps.isEmpty else {
             return String(localized: "Per exercise")
         }
         return String(localized: "\(reps.count) sets · \(reps.map(String.init).joined(separator: "-")) reps")
     }
-
     private func applyScheme(_ reps: [Int]) {
         guard WorkoutRepScheme.isValid(reps) else { return }
         repLadder = reps
@@ -274,7 +286,6 @@ struct CustomRoutineEditorView: View {
             items[index].reps = fallbackReps
         }
     }
-
     private func add(_ movement: String) {
         guard !items.contains(where: {
             $0.movement.caseInsensitiveCompare(movement) == .orderedSame
@@ -283,7 +294,6 @@ struct CustomRoutineEditorView: View {
         let reps = repLadder?.last ?? 8
         items.append(CustomRoutineDraftItem(movement: movement, sets: sets, reps: reps))
     }
-
     private func addSuggestion(_ suggestion: SuggestedWorkoutExercise) {
         // Suggestions arrive with their own coach prescription. Keep those
         // values on the row: a chosen routine scheme still governs the saved
@@ -342,9 +352,7 @@ struct CustomRoutineEditorView: View {
         onStart(plan)
     }
 
-    /// One save path for Save and Start. A failed write leaves the sheet open
-    /// with the owner's draft untouched.
-    private func persist() -> WorkoutPlan? {
+    func normalizedPlan() -> WorkoutPlan? {
         guard canSave else { return nil }
         let activeLadder = repLadder
         let planItems = items.enumerated().map { index, item in
@@ -355,7 +363,7 @@ struct CustomRoutineEditorView: View {
                      targetSets: activeLadder?.count ?? item.sets,
                      note: item.note, loadPercentage: item.loadPercentage)
         }
-        let plan = CustomRoutineFactory.makePlan(
+        return CustomRoutineFactory.makePlan(
             name: trimmedName,
             items: planItems,
             scheme: sourcePlan?.scheme ?? .strength,
@@ -364,6 +372,12 @@ struct CustomRoutineEditorView: View {
             notes: trimmedSummary.isEmpty ? nil : trimmedSummary,
             repLadder: activeLadder,
             id: editingID ?? UUID())
+    }
+
+    /// One save path for Save and Start. A failed write leaves the sheet open
+    /// with the owner's draft untouched.
+    func persist() -> WorkoutPlan? {
+        guard let plan = normalizedPlan() else { return nil }
         do {
             if let editingID {
                 let rows = try context.fetch(FetchDescriptor<CustomRoutine>(

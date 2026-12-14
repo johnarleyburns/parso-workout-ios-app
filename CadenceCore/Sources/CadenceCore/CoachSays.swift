@@ -133,6 +133,7 @@ public enum CoachSaysComposer {
                 return false
             }
             if repeatsVocabulary(lowered) { return false }
+            if contradictsTimeOfDay(lowered, facts: facts) { return false }
         }
 
         if surface == .summary {
@@ -152,6 +153,54 @@ public enum CoachSaysComposer {
                        "days left this week"] where lowered.contains(phrase)
             && !factText.contains(phrase) {
             return true
+        }
+        return false
+    }
+
+    /// Home supplies both the current time of day and the user's typical
+    /// workout time from history. When those buckets differ, a sentence must
+    /// not lump them together (for example "This afternoon, 34 recent sessions
+    /// occurred in the evening").
+    static func contradictsTimeOfDay(_ lowered: String, facts: [String]) -> Bool {
+        let buckets = ["morning", "afternoon", "evening", "night"]
+        var current: String?
+        var typical: String?
+        for fact in facts {
+            let line = fact.lowercased()
+            if let range = line.range(of: "current time of day:") {
+                let value = line[range.upperBound...]
+                current = buckets.first { value.contains($0) }
+            }
+            if let range = line.range(of: "typical workout time from history:") {
+                let value = line[range.upperBound...]
+                // The fact may explain what the typical time is NOT (for
+                // example "not the current afternoon"), so only inspect the
+                // leading bucket before any parenthetical clarification.
+                let leading = value.split(separator: "(", maxSplits: 1,
+                                          omittingEmptySubsequences: false).first
+                    .map(String.init) ?? String(value)
+                typical = buckets.first { leading.contains($0) }
+            }
+        }
+        guard let current, let typical, current != typical else { return false }
+        let sentences = lowered.split(whereSeparator: { ".!?\n".contains($0) })
+        for raw in sentences {
+            let sentence = String(raw)
+            let mentionsCurrent = sentence.contains(current)
+            let mentionsTypical = sentence.contains(typical)
+            if mentionsCurrent && mentionsTypical { return true }
+            if mentionsCurrent
+                && (sentence.contains("recent sessions")
+                    || sentence.contains("recent workouts")
+                    || sentence.contains("recent activity")) {
+                return true
+            }
+            if mentionsTypical
+                && (sentence.contains("right now")
+                    || sentence.contains("currently")
+                    || sentence.contains("this \(typical)")) {
+                return true
+            }
         }
         return false
     }
@@ -231,6 +280,7 @@ public enum CoachSaysComposer {
             If the facts are for LAST WEEK and say this week has no workouts yet, summarize last week and encourage one session this week.
             If there is no history for either week, invite the user to start a strength, cardio, or yoga session.
             When the facts include current time of day, typical workout time from history, local weather, or a recommended next workout, weave in only the supplied context naturally. For example, call it a cool crisp morning jog only when morning, cool or crisp, and running/outdoor facts are supplied; do not repeat the time word later.
+            Current time of day and typical workout time from history may differ. Never merge them into one claim: never say recent workouts or sessions happened at the current time of day, and never place the current time and typical time in the same sentence as if they described the same workout timing. Mention the history count only with the typical workout time.
             Use varied wording and synonyms rather than repeating the same time-of-day, weather, or activity word; say "morning" at most once and do not echo it in every clause.
             Never invent or estimate temperature, weather, time of day, workout timing, or a workout not in these facts.
             Never mention Observations, readiness, plans, schedules, sessions remaining, or metrics that are not in these facts.

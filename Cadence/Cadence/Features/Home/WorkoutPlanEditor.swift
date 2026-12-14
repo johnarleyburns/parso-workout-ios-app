@@ -148,6 +148,7 @@ struct WorkoutPlanEditor: View {
                     if allowsStart { sendToWatchButton }
                     if allowsStart { startButton }
                 }
+                if allowsStart { planScheduleSection }
             }
             .padding(CGFloat(LayoutMetrics.pagePadding))
         }

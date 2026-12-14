@@ -99,15 +99,24 @@ struct CustomYogaRoutineDetailView: View {
     let catalog: YogaCatalog
     var onFinish: (() -> Void)? = nil
     let onEdit: (CustomYogaRoutinePayload) -> Void
+    let scheduleOnly: Bool
+    let initialScheduleDate: Date
+    let onScheduled: (() -> Void)?
 
     @Query private var routines: [CustomYogaRoutine]
 
     init(routineID: UUID, catalog: YogaCatalog, onFinish: (() -> Void)? = nil,
-         onEdit: @escaping (CustomYogaRoutinePayload) -> Void) {
+         onEdit: @escaping (CustomYogaRoutinePayload) -> Void,
+         scheduleOnly: Bool = false,
+         initialScheduleDate: Date = Date(),
+         onScheduled: (() -> Void)? = nil) {
         self.routineID = routineID
         self.catalog = catalog
         self.onFinish = onFinish
         self.onEdit = onEdit
+        self.scheduleOnly = scheduleOnly
+        self.initialScheduleDate = initialScheduleDate
+        self.onScheduled = onScheduled
         _routines = Query(filter: #Predicate<CustomYogaRoutine> { $0.id == routineID })
     }
 
@@ -121,7 +130,10 @@ struct CustomYogaRoutineDetailView: View {
                 plan: plan,
                 catalog: catalog,
                 onFinish: onFinish,
-                onEdit: { onEdit(payload) })
+                onEdit: { onEdit(payload) },
+                scheduleOnly: scheduleOnly,
+                initialScheduleDate: initialScheduleDate,
+                onScheduled: onScheduled)
         } else {
             ContentUnavailableView(
                 "Routine unavailable",

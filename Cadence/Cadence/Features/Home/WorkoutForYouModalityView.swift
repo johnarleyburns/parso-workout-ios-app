@@ -109,6 +109,18 @@ struct SuggestedCardioPreviewView: View {
                                  contexts: Dictionary(suggestion.citationIDs.map { ($0, String(localized: "How this personalized cardio workout is selected")) },
                                                       uniquingKeysWith: { first, _ in first }))
 
+                ScheduleWorkoutSection(
+                    title: scheduleTitle,
+                    payloadData: schedulePayloadData,
+                    payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
+                    defaultDurationMinutes: ScheduledWorkoutDefaults.minutes(
+                        estimate: suggestion.durationMinutes),
+                    onSaved: { dismiss() })
+                    .padding()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(.background.secondary,
+                                in: RoundedRectangle(cornerRadius: 16))
+
                 Button {
                     onStart(suggestion)
                     dismiss()
@@ -156,6 +168,16 @@ struct SuggestedCardioPreviewView: View {
         .navigationTitle("Cardio for You")
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("suggestedCardio.preview")
+    }
+
+    private var scheduleTitle: String {
+        suggestion.protocolName.map { "\($0) · \(suggestion.type.displayName)" }
+            ?? suggestion.type.displayName
+    }
+
+    private var schedulePayloadData: Data {
+        (try? ScheduledWorkoutStore.encode(cardioType: suggestion.type,
+                                           title: scheduleTitle)) ?? Data()
     }
 
     private func metric(_ title: String, _ value: String) -> some View {

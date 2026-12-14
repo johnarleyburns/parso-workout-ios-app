@@ -375,6 +375,9 @@ private struct NativeScheduledWorkout: Codable, Equatable, Sendable {
     var updatedAt: Date
     var deletedAt: Date?
     var originDevice: String
+    /// Additive fields. Optional so archives written before Calendar still decode.
+    var durationMinutes: Int?
+    var repeatWeekdaysRaw: String?
 }
 
 private struct NativePlanningDraft: Codable, Equatable, Sendable {
@@ -732,7 +735,9 @@ public enum NativeDatabaseExport {
                                                startedSessionID: row.startedSessionID,
                                                createdAt: row.createdAt, updatedAt: row.updatedAt,
                                                deletedAt: row.deletedAt,
-                                               originDevice: row.originDevice))
+                                               originDevice: row.originDevice,
+                                               durationMinutes: row.durationMinutes,
+                                               repeatWeekdaysRaw: row.repeatWeekdaysRaw))
         }
         for row in try context.fetch(FetchDescriptor<MindfulnessSession>()) {
             try append("MindfulnessSession", id: row.id, updatedAt: row.updatedAt,
@@ -1175,6 +1180,8 @@ public enum NativeDatabaseExport {
             row.scheduledDate = v.scheduledDate; row.scheduledDayKey = v.scheduledDayKey
             row.timeZoneIdentifier = v.timeZoneIdentifier; row.title = v.title; row.payloadData = v.payloadData
             row.payloadVersion = v.payloadVersion; row.statusRaw = v.statusRaw; row.startedSessionID = v.startedSessionID
+            if let durationMinutes = v.durationMinutes { row.durationMinutes = max(1, durationMinutes) }
+            if let repeatWeekdaysRaw = v.repeatWeekdaysRaw { row.repeatWeekdaysRaw = repeatWeekdaysRaw }
             row.createdAt = v.createdAt; row.updatedAt = v.updatedAt; row.deletedAt = v.deletedAt; row.originDevice = v.originDevice
             if rows[v.id] == nil { context.insert(row); rows[v.id] = row; changed += 1 }
         }

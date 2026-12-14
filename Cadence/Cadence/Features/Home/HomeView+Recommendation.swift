@@ -45,6 +45,8 @@ extension HomeView {
                 recommendation: recommendation,
                 onStart: { startHomeRecommendation(recommendation) },
                 onShowAnother: { showAnotherHomeRecommendation() })
+        } else {
+            HomeRecommendedForYouLoadingCard()
         }
     }
 
@@ -87,9 +89,18 @@ extension HomeView {
 
     func refreshHomeRecommendation() async {
         guard surface == .today else { return }
+        // Stay on the fixed-height spinner until the activity projection has
+        // settled. Generating on every intermediate startup key was what made
+        // the card flash several different workouts.
+        guard HomeRecommendationLoadingPolicy.canGenerate(
+            activitySettled: dashboardActivityReady) else { return }
         let now = Date()
         let contextKey = homeRecommendationContextKey(now: now)
-        if recommendationState.recommendation == nil || recommendationState.contextKey != contextKey {
+        if HomeRecommendationLoadingPolicy.shouldGenerate(
+            current: recommendationState.recommendation,
+            contextKey: recommendationState.contextKey,
+            newContextKey: contextKey,
+            activitySettled: dashboardActivityReady) {
             generateHomeRecommendation(weather: recommendationState.weather, now: now,
                                        excludingCurrent: false)
             recommendationState.contextKey = contextKey

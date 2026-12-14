@@ -6,107 +6,7 @@ import CadencePhoneFeatures
 
 extension HomeView {
     var body: some View {
-        dashboardContent
-            .onAppear { applyThisWeekSectionIfNeeded() }
-            .onChange(of: scenePhase) { _, newPhase in
-                guard newPhase == .active else { return }
-                let today = Self.dayString()
-                if settings.lastCoachComputeDay != today {
-                    settings.lastCoachComputeDay = today
-                    historyRefreshToken = UUID()
-                }
-                if contributionPromptAllowed { contributions.evaluate() }
-                if CadencePlatformRequestStore.consumeStartWorkout() {
-                    NotificationCenter.default.post(name: .cadenceStartTodaysWorkout, object: nil)
-                }
-                if let request = CadencePlatformRequestStore.consumeLogSet() {
-                    NotificationCenter.default.post(name: .cadenceLogSetRequested, object: request)
-                }
-                applyThisWeekSectionIfNeeded()
-            }
-            .onChange(of: weeklyDetailSelection) { _, next in
-                // This is page UI state, not workout data. Persist only the
-                // user's disclosure tap so returning to This Week restores the
-                // exact set of sections they left open.
-                next.persist()
-            }
-            .onChange(of: settings.coachSchedulePreferences) { _, _ in
-                // Goals change the tracked-group denominator, the per-muscle
-                // set goal and the cardio target. Rebuild the cached dashboard
-                // so Home's rings, coverage and Watch snapshot update as soon
-                // as the Goals sheet closes.
-                publishCachedDashboard()
-            }
-            .onReceive(NotificationCenter.default.publisher(for: .workoutHistoryChanged)) { _ in
-                // A past workout's date was edited (SessionView). The coach signature
-                // keys on counts + token, not per-session dates, so bump the token to
-                // recompute the snapshot / "This Week" strip without an app relaunch.
-                markWorkoutHistoryChanged()
-            }
-            .onReceive(NotificationCenter.default.publisher(for: .workoutVolumeChanged)) { note in
-                let now = Date()
-                guard let change = note.object as? WorkoutVolumeChange,
-                      change.date >= WeeklyStats.weekStart(now: now),
-                      change.date <= now
-                else { return }
-                for (group, delta) in change.delta {
-                    liveVolumeDelta[group, default: 0] += delta
-                }
-        let dashboard = makeDashboard()
-        cachedDashboard = dashboard
-        savePlatformSnapshot(for: dashboard)
-            }
-            .onReceive(NotificationCenter.default.publisher(for: .readinessCheckInChanged)) { _ in
-                markWorkoutHistoryChanged()
-            }
-            .onReceive(NotificationCenter.default.publisher(for: .scheduledWorkoutCreated)) { _ in
-                // A schedule can be created from a nested Workout Plan inside
-                // the start sheet. Clear every Home-owned presentation layer
-                // so the user always lands back on Home after saving.
-                path = NavigationPath()
-                workoutControlsPresented = false
-                strengthDraftPresented = false
-                scheduledWorkoutBeingStarted = nil
-            }
-            .onReceive(NotificationCenter.default.publisher(for: .scheduledWorkoutStartRequested)) { note in
-                guard let request = note.object as? ScheduledWorkoutStartRequest else { return }
-                path = NavigationPath()
-                workoutControlsPresented = false
-                strengthDraftPresented = false
-                consumeScheduledWorkoutStart(request)
-            }
-            .onReceive(NotificationCenter.default.publisher(for: .scheduledCardioStartRequested)) { note in
-                guard let request = note.object as? ScheduledCardioStartRequest else { return }
-                guard active.liveWorkout.active == nil else {
-                    showWorkoutConflict = true
-                    return
-                }
-                path = NavigationPath()
-                workoutControlsPresented = false
-                strengthDraftPresented = false
-                start(WorkoutType(rawValue: request.type.rawValue) ?? .other)
-            }
-            .onReceive(NotificationCenter.default.publisher(for: .cadenceStartTodaysWorkout)) { _ in
-                _ = CadencePlatformRequestStore.consumeStartWorkout()
-                guard active.liveWorkout.active == nil else { return }
-                workoutControlsPresented = false
-                openTodaySuggestion()
-            }
-            .modifier(RoutineStartReceiver { plan in
-                guard active.liveWorkout.active == nil else {
-                    showWorkoutConflict = true
-                    return
-                }
-                handleEditorStart(plan)
-            })
-            .onReceive(NotificationCenter.default.publisher(for: .cadenceShowTodaysPlan)) { _ in
-                path.append(HomeRoute.plannedWorkouts)
-            }
-            .onReceive(NotificationCenter.default.publisher(for: .cadenceLogSetRequested)) { note in
-                guard let request = note.object as? CadencePlatformRequestStore.LogSetRequest else { return }
-                _ = CadencePlatformRequestStore.consumeLogSet()
-                logPlatformSet(request)
-            }
+        dashboardWithStartHandlers
             .onChange(of: active.finishedSummary != nil) { _, shown in
                 if shown {
                     ContributionCoordinator.recordWorkoutCompleted()
@@ -173,6 +73,127 @@ extension HomeView {
                 pending: $pendingAddGapsDeficits,
                 guardrails: { CoachOverrideGuardrails.describe(from: coachSnapshot.optimizedPlan.diagnostics) },
                 onConfirm: { confirmAddGaps() })
+    }
+
+    /// Keeps the notification/start modifiers in their own expression so the
+    /// SwiftUI type checker does not have to solve the entire body at once.
+    private var dashboardWithStartHandlers: some View {
+        dashboardContent
+            .onAppear { applyThisWeekSectionIfNeeded() }
+            .onChange(of: scenePhase) { _, newPhase in
+                guard newPhase == .active else { return }
+                let today = Self.dayString()
+                if settings.lastCoachComputeDay != today {
+                    settings.lastCoachComputeDay = today
+                    historyRefreshToken = UUID()
+                }
+                if contributionPromptAllowed { contributions.evaluate() }
+                if CadencePlatformRequestStore.consumeStartWorkout() {
+                    NotificationCenter.default.post(name: .cadenceStartTodaysWorkout, object: nil)
+                }
+                if let request = CadencePlatformRequestStore.consumeLogSet() {
+                    NotificationCenter.default.post(name: .cadenceLogSetRequested, object: request)
+                }
+                applyThisWeekSectionIfNeeded()
+            }
+            .onChange(of: weeklyDetailSelection) { _, next in
+                // This is page UI state, not workout data. Persist only the
+                // user's disclosure tap so returning to This Week restores the
+                // exact set of sections they left open.
+                next.persist()
+            }
+            .onChange(of: settings.coachSchedulePreferences) { _, _ in
+                // Goals change the tracked-group denominator, the per-muscle
+                // set goal and the cardio target. Rebuild the cached dashboard
+                // so Home's rings, coverage and Watch snapshot update as soon
+                // as the Goals sheet closes.
+                publishCachedDashboard()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .workoutHistoryChanged)) { _ in
+                // A past workout's date was edited (SessionView). The coach signature
+                // keys on counts + token, not per-session dates, so bump the token to
+                // recompute the snapshot / "This Week" strip without an app relaunch.
+                markWorkoutHistoryChanged()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .workoutVolumeChanged)) { note in
+                let now = Date()
+                guard let change = note.object as? WorkoutVolumeChange,
+                      change.date >= WeeklyStats.weekStart(now: now),
+                      change.date <= now
+                else { return }
+                for (group, delta) in change.delta {
+                    liveVolumeDelta[group, default: 0] += delta
+                }
+        let dashboard = makeDashboard()
+        cachedDashboard = dashboard
+        savePlatformSnapshot(for: dashboard)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .readinessCheckInChanged)) { _ in
+                markWorkoutHistoryChanged()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .scheduledWorkoutCreated)) { _ in
+                // A schedule can be created from a nested routine, plan, or
+                // cardio setup on Home. Clear every Home-owned presentation
+                // layer so the user lands back on Home after saving. When the
+                // user is in the Calendar tab, leave Home's stack intact.
+                guard rootTabSelection.wrappedValue == .home else { return }
+                path = NavigationPath()
+                workoutControlsPresented = false
+                strengthDraftPresented = false
+                scheduledWorkoutBeingStarted = nil
+                workoutEditorPlan = nil
+                suggestedWorkoutPlan = nil
+                quickLiftPresented = false
+                cardioGoalFor = nil
+                intervalType = nil
+                timerCardioSetup = nil
+                suggestedCardio = nil
+                todayCardioReviewPresented = false
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .scheduledWorkoutChanged)) { _ in
+                // SwiftData queries refresh the lists; clear any stale start
+                // target so an edited schedule cannot resume an old snapshot.
+                scheduledWorkoutBeingStarted = nil
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .scheduledWorkoutStartRequested)) { note in
+                guard let request = note.object as? ScheduledWorkoutStartRequest else { return }
+                path = NavigationPath()
+                workoutControlsPresented = false
+                strengthDraftPresented = false
+                consumeScheduledWorkoutStart(request)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .scheduledCardioStartRequested)) { note in
+                guard let request = note.object as? ScheduledCardioStartRequest else { return }
+                guard active.liveWorkout.active == nil else {
+                    showWorkoutConflict = true
+                    return
+                }
+                path = NavigationPath()
+                workoutControlsPresented = false
+                strengthDraftPresented = false
+                start(WorkoutType(rawValue: request.type.rawValue) ?? .other)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .cadenceStartTodaysWorkout)) { _ in
+                _ = CadencePlatformRequestStore.consumeStartWorkout()
+                guard active.liveWorkout.active == nil else { return }
+                workoutControlsPresented = false
+                openTodaySuggestion()
+            }
+            .modifier(RoutineStartReceiver { plan in
+                guard active.liveWorkout.active == nil else {
+                    showWorkoutConflict = true
+                    return
+                }
+                handleEditorStart(plan)
+            })
+            .onReceive(NotificationCenter.default.publisher(for: .cadenceShowTodaysPlan)) { _ in
+                path.append(HomeRoute.plannedWorkouts)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .cadenceLogSetRequested)) { note in
+                guard let request = note.object as? CadencePlatformRequestStore.LogSetRequest else { return }
+                _ = CadencePlatformRequestStore.consumeLogSet()
+                logPlatformSet(request)
+            }
     }
 
     /// True once history-derived work may start: Today waits for its finite

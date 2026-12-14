@@ -163,6 +163,34 @@ struct CoachSaysTests {
             surface: .homeHistory))
     }
 
+    @Test func homeHistoryRejectsContradictoryCurrentAndTypicalTime() {
+        let facts = [
+            "Current time of day: afternoon.",
+            "Typical workout time from history: evening (34 recent workouts at this time).",
+            "Recommended next workout: Evening Walk.",
+        ]
+        #expect(!CoachSaysComposer.isSpecific(
+            "This afternoon, 34 recent sessions occurred in the evening.",
+            facts: facts,
+            surface: .homeHistory))
+        #expect(!CoachSaysComposer.isSpecific(
+            "This afternoon is when your 34 recent workouts took place in the evening.",
+            facts: facts,
+            surface: .homeHistory))
+        #expect(CoachSaysComposer.isSpecific(
+            "Your usual workout time is evening, and 34 recent workouts fit that habit.",
+            facts: facts,
+            surface: .homeHistory))
+        let disambiguated = [
+            "Current time of day: afternoon.",
+            "Typical workout time from history: evening (34 recent workouts happened during the evening, not the current afternoon).",
+        ]
+        #expect(!CoachSaysComposer.isSpecific(
+            "This afternoon, 34 recent sessions occurred in the evening.",
+            facts: disambiguated,
+            surface: .homeHistory))
+    }
+
     @Test func equipmentInfoCountsAreCatalogDerived() {
         #expect(EquipmentCatalog.exerciseCount(for: "dumbbell") > 0)
         #expect(EquipmentCatalog.exerciseCount(for: "bench") > 0)

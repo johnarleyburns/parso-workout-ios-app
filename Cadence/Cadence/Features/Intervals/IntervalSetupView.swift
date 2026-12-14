@@ -6,6 +6,9 @@ import CadencePhoneFeatures
 
 struct IntervalSetupView: View {
     let type: WorkoutType
+    let scheduleOnly: Bool
+    let initialScheduleDate: Date
+    let onScheduled: (() -> Void)?
     let onSelect: (IntervalPlan) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -27,8 +30,14 @@ struct IntervalSetupView: View {
     @State private var useHR: Bool
 
     init(type: WorkoutType,
+         scheduleOnly: Bool = false,
+         initialScheduleDate: Date = Date(),
+         onScheduled: (() -> Void)? = nil,
          onSelect: @escaping (IntervalPlan) -> Void) {
         self.type = type
+        self.scheduleOnly = scheduleOnly
+        self.initialScheduleDate = initialScheduleDate
+        self.onScheduled = onScheduled
         self.onSelect = onSelect
         if type == .boxing {
             _rounds = State(initialValue: 8)
@@ -85,7 +94,7 @@ struct IntervalSetupView: View {
         let minutes = max(1, Int((customPlan().totalDuration / 60).rounded()))
         return "~ \(minutes) min"
     }
-    private func selectedPlan() -> IntervalPlan {
+    func selectedPlan() -> IntervalPlan {
         if type == .boxing { return customPlan() }
         if selectedID == "custom" { return customPlan() }
         return (presets.first { $0.id == selectedID } ?? presets[0]).make()
@@ -135,19 +144,31 @@ struct IntervalSetupView: View {
                     } footer: {
                         Text("Connect a Bluetooth chest strap before the workout starts.")
                     }
+
+                    Section {
+                        ScheduleWorkoutSection(
+                            title: scheduleTitle,
+                            payloadData: schedulePayloadData,
+                            payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
+                            defaultDurationMinutes: scheduleDefaultMinutes,
+                            initialDate: scheduleOnly ? initialScheduleDate : nil,
+                            forcedOn: scheduleOnly,
+                            onSaved: scheduleOnly ? { onScheduled?() } : nil)
+                    }
                 }
 
-                Button {
-                    saveAndStart()
-                } label: {
-                    Label("START", systemImage: "play.fill")
-                        .font(CadenceType.title)
-                        .frame(maxWidth: .infinity)
+                if !scheduleOnly {
+                    Button {
+                        saveAndStart()
+                    } label: {
+                        Label("START", systemImage: "play.fill")
+                            .font(CadenceType.title)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .cadenceGlassButton(prominent: true, tint: .green)
+                    .padding()
+                    .accessibilityIdentifier("interval.start")
                 }
-                .cadenceGlassButton(prominent: true, tint: .green)
-                .padding()
-                .accessibilityIdentifier("interval.start")
-
             }
             .navigationTitle(type.displayName)
             .navigationBarTitleDisplayMode(.inline)

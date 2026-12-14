@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 import CadenceCore
 import CadenceWorkoutFeatures
+import CadencePhoneFeatures
 
 /// Small entry for **Other Cardio** before a live recording (feedback batch 6
 /// item 3): a free-text description (e.g. "Rowing") and whether to GPS-track it.
@@ -10,6 +11,9 @@ import CadenceWorkoutFeatures
 struct OtherCardioEntryView: View {
     let onStart: (_ description: String, _ gps: Bool,
                   _ mode: CardioTrainingMode, _ intervalProtocolID: String) -> Void
+    var scheduleOnly: Bool = false
+    var initialScheduleDate: Date = Date()
+    var onScheduled: (() -> Void)? = nil
 
     @Environment(AppSettings.self) private var settings
     @State private var description = ""
@@ -27,28 +31,58 @@ struct OtherCardioEntryView: View {
             }
             CardioModeSelectionView(mode: $mode, interval: $interval)
             Section {
-                Button {
-                    if mode == .intervals { settings.lastIntervalProtocolID = interval.protocolID }
-                    onStart(description, gps, mode, interval.protocolID)
-                } label: {
-                    Label {
-                        Text("Start")
-                    } icon: {
-                        Image(systemName: "play.fill")
-                            .symbolRenderingMode(.monochrome)
+                ScheduleWorkoutSection(
+                    title: scheduleTitle,
+                    payloadData: schedulePayloadData,
+                    payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
+                    defaultDurationMinutes: scheduleDefaultMinutes,
+                    initialDate: scheduleOnly ? initialScheduleDate : nil,
+                    forcedOn: scheduleOnly,
+                    onSaved: scheduleOnly ? { onScheduled?() } : nil)
+            }
+            if !scheduleOnly {
+                Section {
+                    Button {
+                        if mode == .intervals { settings.lastIntervalProtocolID = interval.protocolID }
+                        onStart(description, gps, mode, interval.protocolID)
+                    } label: {
+                        Label {
+                            Text("Start")
+                        } icon: {
+                            Image(systemName: "play.fill")
+                                .symbolRenderingMode(.monochrome)
+                        }
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
                     }
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
+                    .cadenceGlassButton(prominent: true, tint: .green)
+                    .accessibilityIdentifier("otherCardio.start")
+                } footer: {
+                    Text("Records like any cardio workout; its description shows in history.")
                 }
-                .cadenceGlassButton(prominent: true, tint: .green)
-                .accessibilityIdentifier("otherCardio.start")
-            } footer: {
-                Text("Records like any cardio workout; its description shows in history.")
             }
         }
         .navigationTitle("Cardio")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { interval = settings.cardioIntervalSelection }
+    }
+
+    private var scheduleTitle: String {
+        let trimmed = description.trimmingCharacters(in: .whitespacesAndNewlines)
+        let base = trimmed.isEmpty ? String(localized: "Other") : trimmed
+        return mode == .intervals ? "\(base) · \(interval.title)" : base
+    }
+
+    private var schedulePayloadData: Data {
+        (try? ScheduledWorkoutStore.encode(cardioType: .other,
+                                           title: scheduleTitle)) ?? Data()
+    }
+
+    private var scheduleDefaultMinutes: Int {
+        if mode == .intervals {
+            return ScheduledWorkoutDefaults.cardioMinutes(intervalPlan: interval.plan)
+        }
+        return ScheduledWorkoutDefaults.fallbackMinutes
     }
 }
 

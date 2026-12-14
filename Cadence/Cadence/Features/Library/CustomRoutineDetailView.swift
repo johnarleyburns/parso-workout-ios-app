@@ -10,17 +10,26 @@ struct CustomRoutineDetailView: View {
     let onStart: (WorkoutPlan, [Int]?) -> Void
     let onOpenExercise: ((String) -> Void)?
     let onEdit: ((WorkoutPlan) -> Void)?
+    let scheduleOnly: Bool
+    let initialScheduleDate: Date
+    let onScheduled: (() -> Void)?
 
     @Query private var routines: [CustomRoutine]
 
     init(routineID: UUID,
          onStart: @escaping (WorkoutPlan, [Int]?) -> Void,
          onOpenExercise: ((String) -> Void)? = nil,
-         onEdit: ((WorkoutPlan) -> Void)? = nil) {
+         onEdit: ((WorkoutPlan) -> Void)? = nil,
+         scheduleOnly: Bool = false,
+         initialScheduleDate: Date = Date(),
+         onScheduled: (() -> Void)? = nil) {
         self.routineID = routineID
         self.onStart = onStart
         self.onOpenExercise = onOpenExercise
         self.onEdit = onEdit
+        self.scheduleOnly = scheduleOnly
+        self.initialScheduleDate = initialScheduleDate
+        self.onScheduled = onScheduled
         _routines = Query(filter: #Predicate<CustomRoutine> { $0.id == routineID })
     }
 
@@ -32,7 +41,10 @@ struct CustomRoutineDetailView: View {
                 plan: plan,
                 onStart: onStart,
                 onOpenExercise: onOpenExercise,
-                onEdit: editHandler(for: plan))
+                onEdit: editHandler(for: plan),
+                scheduleOnly: scheduleOnly,
+                initialScheduleDate: initialScheduleDate,
+                onScheduled: onScheduled)
         } else {
             ContentUnavailableView(
                 "Routine unavailable",

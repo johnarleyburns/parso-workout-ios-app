@@ -2,10 +2,14 @@ import SwiftUI
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
+import CadencePhoneFeatures
 
 struct CardioGoalSheet: View {
     let type: CardioType
     let recommendation: CoachSession?
+    let scheduleOnly: Bool
+    let initialScheduleDate: Date
+    let onScheduled: (() -> Void)?
     let onStart: (_ goalMeters: Double?, _ indoors: Bool,
                   _ mode: CardioTrainingMode, _ intervalProtocolID: String) -> Void
 
@@ -27,9 +31,15 @@ struct CardioGoalSheet: View {
 
     init(type: CardioType,
          recommendation: CoachSession? = nil,
+         scheduleOnly: Bool = false,
+         initialScheduleDate: Date = Date(),
+         onScheduled: (() -> Void)? = nil,
          onStart: @escaping (Double?, Bool, CardioTrainingMode, String) -> Void) {
         self.type = type
         self.recommendation = recommendation
+        self.scheduleOnly = scheduleOnly
+        self.initialScheduleDate = initialScheduleDate
+        self.onScheduled = onScheduled
         self.onStart = onStart
         let ws = WorkoutSettings.default
         self._preWorkoutCountdown = State(initialValue: ws.preWorkoutCountdown)
@@ -50,20 +60,22 @@ struct CardioGoalSheet: View {
                     }
                 }
                 Section {
-                    Button {
-                        saveAndStart()
-                    } label: {
-                        Label("Start \(type.displayName)", systemImage: "play.fill")
-                            .font(CadenceType.bodySemibold)
-                            .frame(maxWidth: .infinity)
+                    if !scheduleOnly {
+                        Button {
+                            saveAndStart()
+                        } label: {
+                            Label("Start \(type.displayName)", systemImage: "play.fill")
+                                .font(CadenceType.bodySemibold)
+                                .frame(maxWidth: .infinity)
+                        }
+                        .cadenceGlassButton(prominent: true, tint: .green)
+                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .accessibilityIdentifier("goal.none")
+                        .listRowBackground(Color.clear)
+                        .accessibilityHint(mode == .steady
+                                           ? "Starts steady state \(type.displayName)"
+                                           : "Starts \(interval.title) intervals for \(type.displayName)")
                     }
-                    .cadenceGlassButton(prominent: true, tint: .green)
-                    .frame(maxWidth: .infinity, minHeight: 56)
-                    .accessibilityIdentifier("goal.none")
-                    .listRowBackground(Color.clear)
-                    .accessibilityHint(mode == .steady
-                                       ? "Starts steady state \(type.displayName)"
-                                       : "Starts \(interval.title) intervals for \(type.displayName)")
 
                     Menu {
                         Button("Indoors") { indoors = true }
@@ -88,6 +100,16 @@ struct CardioGoalSheet: View {
                     .listRowBackground(Color.clear)
                 }
                 CardioModeSelectionView(mode: $mode, interval: $interval)
+                Section {
+                    ScheduleWorkoutSection(
+                        title: scheduleTitle,
+                        payloadData: schedulePayloadData,
+                        payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
+                        defaultDurationMinutes: scheduleDefaultMinutes,
+                        initialDate: scheduleOnly ? initialScheduleDate : nil,
+                        forcedOn: scheduleOnly,
+                        onSaved: scheduleOnly ? { onScheduled?() } : nil)
+                }
                 if !indoors {
                     Section("Distance goal") {
                         ForEach(presets, id: \.label) { preset in
@@ -153,6 +175,24 @@ struct CardioGoalSheet: View {
             }
             .onAppear { loadSettings() }
         }
+    }
+
+    private var scheduleTitle: String {
+        if mode == .intervals {
+            return "\(type.displayName) · \(interval.title)"
+        }
+        return type.displayName
+    }
+
+    private var schedulePayloadData: Data {
+        (try? ScheduledWorkoutStore.encode(cardioType: type, title: scheduleTitle)) ?? Data()
+    }
+
+    private var scheduleDefaultMinutes: Int {
+        if mode == .intervals {
+            return ScheduledWorkoutDefaults.cardioMinutes(intervalPlan: interval.plan)
+        }
+        return ScheduledWorkoutDefaults.minutes(estimate: recommendation?.durationMinutes)
     }
 
     private func loadSettings() {

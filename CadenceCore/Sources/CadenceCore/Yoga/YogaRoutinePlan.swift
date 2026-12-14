@@ -33,12 +33,15 @@ public struct YogaRoutinePlan: Sendable, Identifiable {
     public let level: String
     public let steps: [Step]
     public let plannedDurationSeconds: Int
+    /// Routine-specific cover photo when the catalog provides one.
+    public let media: YogaMedia?
 
     public init(routine: YogaRoutine, catalog: YogaCatalog, locale: String?) {
         self.id = routine.id
         self.title = routine.title(for: locale)
         self.summary = routine.summary(for: locale)
         self.level = routine.level
+        self.media = routine.media
         var steps: [Step] = []
         steps.reserveCapacity(routine.steps.count)
         for (index, step) in routine.steps.enumerated() {
@@ -62,17 +65,24 @@ public struct YogaRoutinePlan: Sendable, Identifiable {
     /// Pose lookup and missing-pose filtering happen before this initializer,
     /// so the runner only ever sees poses it can display.
     public init(id: String, title: String, summary: String, level: String,
-                steps: [Step]) {
+                steps: [Step], media: YogaMedia? = nil) {
         self.id = id
         self.title = title
         self.summary = summary
         self.level = level
         self.steps = steps
         self.plannedDurationSeconds = steps.reduce(0) { $0 + $1.holdSeconds }
+        self.media = media
     }
 
     public var poseCount: Int {
         Set(steps.map(\.pose.id)).count
+    }
+
+    /// Cover for a routine. Built-in routines use their own practitioner
+    /// photo; custom routines fall back to their first pose photo.
+    public var coverMedia: YogaMedia? {
+        media ?? steps.first?.pose.media
     }
 }
 

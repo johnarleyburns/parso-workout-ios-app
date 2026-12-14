@@ -318,7 +318,12 @@ public struct HomeCoachMoment: Equatable, Sendable {
     public var facts: [String] {
         var output = ["Current time of day: \(currentTimeOfDay.displayName)."]
         if let typicalTimeOfDay, typicalWorkoutCount > 0 {
-            output.append("Typical workout time from history: \(typicalTimeOfDay.displayName) (\(typicalWorkoutCount) recent workouts at this time).")
+            if typicalTimeOfDay == currentTimeOfDay {
+                // Avoid restating the time word: the first fact already supplied it.
+                output.append("Workout habit: \(typicalWorkoutCount) recent workouts at this same time of day.")
+            } else {
+                output.append("Typical workout time from history: \(typicalTimeOfDay.displayName) (\(typicalWorkoutCount) recent workouts at this time).")
+            }
         }
         if let weather {
             output.append(weather.coachFact)
@@ -334,16 +339,29 @@ public struct HomeCoachMoment: Equatable, Sendable {
     }
 
     /// Short deterministic Home fallback sentence when Foundation Models is unavailable.
+    /// Repeated vocabulary is avoided: if the recommendation title already carries
+    /// the time-of-day word (for example "Morning Run"), the weather and habit
+    /// clauses use different wording so that word appears only once.
     public var fallbackSentence: String? {
+        let timeWord = currentTimeOfDay.displayName
+        let titleContainsTime = recommendation?.title
+            .localizedCaseInsensitiveContains(timeWord) == true
         var pieces: [String] = []
         if let weather {
-            let timeWord = currentTimeOfDay.displayName
             if let feel = weather.temperatureFeel,
                weather.condition == .clear || weather.condition == .partlyCloudy {
-                pieces.append("It's a \(feel) \(timeWord)")
+                if titleContainsTime {
+                    pieces.append("It's \(Self.weatherFeelPhrase(feel)) outside")
+                } else {
+                    pieces.append("It's a \(feel) \(timeWord)")
+                }
             } else if weather.isOutdoorUnsafe {
-                pieces.append("It's \(weather.condition.displayName) this \(timeWord)")
-            } else {
+                if titleContainsTime {
+                    pieces.append("It's \(weather.condition.displayName) outside")
+                } else {
+                    pieces.append("It's \(weather.condition.displayName) this \(timeWord)")
+                }
+            } else if !titleContainsTime {
                 pieces.append("It's \(timeWord)")
             }
         }
@@ -355,14 +373,24 @@ public struct HomeCoachMoment: Equatable, Sendable {
             }
         }
         if typicalWorkoutCount > 0, typicalTimeOfDay == currentTimeOfDay {
-            pieces.append("this matches your usual \(currentTimeOfDay.displayName) routine")
+            pieces.append("it matches your usual routine")
         }
         guard !pieces.isEmpty else { return nil }
-        var sentence = pieces.joined(separator: ", ")
+        var sentence: String
+        if pieces.count > 1, pieces[pieces.count - 1] == "it matches your usual routine" {
+            let head = pieces.dropLast().joined(separator: ", ")
+            sentence = "\(head), and \(pieces[pieces.count - 1])"
+        } else {
+            sentence = pieces.joined(separator: ", ")
+        }
         if let first = sentence.first {
             sentence = String(first).uppercased() + String(sentence.dropFirst())
         }
         if !sentence.hasSuffix(".") { sentence += "." }
         return sentence
+    }
+
+    private static func weatherFeelPhrase(_ feel: String) -> String {
+        feel == "cool crisp" ? "cool and crisp" : feel
     }
 }

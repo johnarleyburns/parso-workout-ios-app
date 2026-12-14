@@ -135,32 +135,45 @@ struct YogaRoutineSummaryRow: View {
     let plan: YogaRoutinePlan
     let isCustom: Bool
 
+    private var coverMedia: YogaMedia? {
+        plan.media ?? plan.steps.first?.pose.media
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 6) {
-                Text(plan.title)
-                    .font(CadenceType.bodySemibold)
-                if isCustom {
-                    Text("Custom")
+        HStack(alignment: .top, spacing: 12) {
+            YogaPhotoView(
+                media: coverMedia,
+                height: CGFloat(LayoutMetrics.artworkThumbnailSize))
+                .frame(width: CGFloat(LayoutMetrics.artworkThumbnailSize),
+                       height: CGFloat(LayoutMetrics.artworkThumbnailSize))
+                .clipped()
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Text(plan.title)
+                        .font(CadenceType.bodySemibold)
+                    if isCustom {
+                        Text("Custom")
+                            .font(CadenceType.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                if !plan.summary.isEmpty {
+                    Text(plan.summary)
                         .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
+                        .lineLimit(2)
                 }
+                HStack(spacing: 6) {
+                    Text(verbatim: "\(max(1, plan.plannedDurationSeconds / 60)) min")
+                    Text(verbatim: "·")
+                    Text(verbatim: "\(plan.poseCount) poses")
+                    Text(verbatim: "·")
+                    Text(YogaLevelLabel.localized(plan.level))
+                }
+                .font(CadenceType.captionSemibold)
+                .foregroundStyle(.secondary)
             }
-            if !plan.summary.isEmpty {
-                Text(plan.summary)
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-            }
-            HStack(spacing: 6) {
-                Text(verbatim: "\(max(1, plan.plannedDurationSeconds / 60)) min")
-                Text(verbatim: "·")
-                Text(verbatim: "\(plan.poseCount) poses")
-                Text(verbatim: "·")
-                Text(YogaLevelLabel.localized(plan.level))
-            }
-            .font(CadenceType.captionSemibold)
-            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxWidth: .infinity, minHeight: CGFloat(LayoutMetrics.listRowMinHeight),
                alignment: .leading)

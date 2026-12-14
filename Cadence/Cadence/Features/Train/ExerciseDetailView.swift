@@ -39,6 +39,14 @@ struct ExerciseDetailView: View {
                     imageRow
                 }
 
+                if !exercise.directMuscles.isEmpty || !exercise.indirectMuscles.isEmpty {
+                    MuscleCoverageDiagram(
+                        direct: Set(exercise.directMuscles),
+                        indirect: Set(exercise.indirectMuscles),
+                        height: 190)
+                        .accessibilityIdentifier("exercise.muscleDiagram")
+                }
+
                 if exercise.isCustom {
                     customEditBanner
                 }

@@ -95,7 +95,12 @@ struct HomeWeeklyCoachHistoryTests {
         #expect(history.moment?.typicalWorkoutCount == 1)
         #expect(history.coachFacts.contains { $0.localizedCaseInsensitiveContains("cool crisp") })
         #expect(history.coachFacts.contains { $0.contains("Morning Run") })
-        #expect(history.fallbackText.localizedCaseInsensitiveContains("cool crisp morning"))
+        #expect(history.fallbackText.localizedCaseInsensitiveContains("cool crisp")
+                || history.fallbackText.localizedCaseInsensitiveContains("cool and crisp"))
+        let morningOccurrences = history.fallbackText.lowercased()
+            .components(separatedBy: "morning").count - 1
+        #expect(morningOccurrences == 1,
+                "Fallback should not repeat the time word: \(history.fallbackText)")
     }
 
     @Test func deletedRowsAndIncompleteStrengthSessionsDoNotCount() throws {

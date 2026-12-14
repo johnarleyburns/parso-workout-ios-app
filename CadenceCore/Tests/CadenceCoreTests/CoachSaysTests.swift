@@ -141,6 +141,28 @@ struct CoachSaysTests {
         #expect(first.cacheKey != nextBucket.cacheKey)
     }
 
+    @Test func homeHistoryRejectsCopyThatRepeatsTheSameVocabulary() {
+        let facts = [
+            "Current time of day: morning.",
+            "Current local weather: 8\u{00B0}C, clear, cold. Outdoor workouts are suitable.",
+            "Recommended next workout: Morning Walk.",
+            "Why: Cardio is 60 minutes short of this week's target."
+        ]
+        let prompt = CoachSaysComposer.prompt(for: CoachSaysContext(
+            surface: .homeHistory, facts: facts))
+        #expect(prompt.contains("Avoid repeating"))
+        #expect(prompt.contains("varied wording"))
+
+        #expect(!CoachSaysComposer.isSpecific(
+            "Morning at 8\u{00B0}C, clear, cold supports a morning walk this morning.",
+            facts: facts,
+            surface: .homeHistory))
+        #expect(CoachSaysComposer.isSpecific(
+            "It's 8\u{00B0}C, clear, and cold, so a brisk walk fits your usual routine this morning.",
+            facts: facts,
+            surface: .homeHistory))
+    }
+
     @Test func equipmentInfoCountsAreCatalogDerived() {
         #expect(EquipmentCatalog.exerciseCount(for: "dumbbell") > 0)
         #expect(EquipmentCatalog.exerciseCount(for: "bench") > 0)

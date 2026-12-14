@@ -119,6 +119,7 @@ struct ExercisePickerView: View {
     @State var yogaCatalog: YogaCatalog?
     @State var yogaCatalogFailed = false
     @State var yogaEditor: YogaRoutineEditorPresentation?
+    @State var yogaPoseInfo: YogaPose?
     @State var yogaPoseExpansion = RowExpansion<String>()
     @State var routineEditor: RoutineEditorPresentation?
     @State var photoExpansion = RowExpansion<UUID>()
@@ -347,6 +348,9 @@ struct ExercisePickerView: View {
                     yogaEditor = nil
                 }
             }
+        }
+        .sheet(item: $yogaPoseInfo) { pose in
+            YogaPoseInfoView(pose: pose, locale: locale)
         }
         .sheet(isPresented: $showingAllExercises) { allExercisesSheet }
         .sheet(isPresented: $equipmentRestrictionsPresented,

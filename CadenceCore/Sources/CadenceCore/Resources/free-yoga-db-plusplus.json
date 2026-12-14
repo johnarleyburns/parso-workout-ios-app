@@ -15,7 +15,7 @@
       "poses": 340,
       "routines": 8,
       "flows": 3,
-      "media": 340,
+      "media": 348,
       "evidenceReferences": 23
     },
     "licenses": {
@@ -56,7 +56,7 @@
       "OYP pose descriptions and cues remain CC BY-SA 4.0.",
       "OYP movement classification is keyword-derived; authored classifications are reviewed.",
       "Muscle annotations are low-confidence mappings of OYP free-text labels, not EMG evidence.",
-      "340 approved media record(s) embedded.",
+      "348 approved media record(s) embedded (340 pose + 8 routine).",
       "Translation catalogs cover all supported locales and are owner-reviewed; localized safety text remains English fallback."
     ]
   },
@@ -183913,6 +183913,9 @@
           "reviewStatus": "reviewed",
           "reviewedBy": "owner-attested 2026-12-10"
         }
+      },
+      "media": {
+        "primaryMediaId": "routine-ashtanga-primary"
       }
     },
     "chair-yoga": {
@@ -184258,6 +184261,9 @@
           "reviewStatus": "reviewed",
           "reviewedBy": "owner-attested 2026-12-10"
         }
+      },
+      "media": {
+        "primaryMediaId": "routine-chair-yoga"
       }
     },
     "evening-yin": {
@@ -184471,6 +184477,9 @@
           "reviewStatus": "reviewed",
           "reviewedBy": "owner-attested 2026-12-10"
         }
+      },
+      "media": {
+        "primaryMediaId": "routine-evening-yin"
       }
     },
     "hot-26": {
@@ -185141,6 +185150,9 @@
           "reviewStatus": "reviewed",
           "reviewedBy": "owner-attested 2026-12-10"
         }
+      },
+      "media": {
+        "primaryMediaId": "routine-hot-26"
       }
     },
     "power-vinyasa": {
@@ -185741,6 +185753,9 @@
           "reviewStatus": "reviewed",
           "reviewedBy": "owner-attested 2026-12-10"
         }
+      },
+      "media": {
+        "primaryMediaId": "routine-power-vinyasa"
       }
     },
     "restorative-sleep": {
@@ -186099,6 +186114,9 @@
           "reviewStatus": "reviewed",
           "reviewedBy": "owner-attested 2026-12-10"
         }
+      },
+      "media": {
+        "primaryMediaId": "routine-restorative-sleep"
       }
     },
     "spine-breath-reset": {
@@ -186326,6 +186344,9 @@
           "reviewStatus": "reviewed",
           "reviewedBy": "owner-attested 2026-12-10"
         }
+      },
+      "media": {
+        "primaryMediaId": "routine-spine-breath-reset"
       }
     },
     "sunrise-salute": {
@@ -186504,6 +186525,9 @@
           "reviewStatus": "reviewed",
           "reviewedBy": "owner-attested 2026-12-10"
         }
+      },
+      "media": {
+        "primaryMediaId": "routine-sunrise-salute"
       }
     }
   },
@@ -194761,6 +194785,198 @@
       "status": "approved",
       "reviewedBy": "owner-attested 2026-12-10",
       "notes": "Wikimedia Commons photo selected for exact pose match and image quality. No separate model release; not cleared for marketing use. Selection: manual visual review of Commons alternates."
+    },
+    "routine-hot-26": {
+      "mediaId": "routine-hot-26",
+      "routineId": "hot-26",
+      "type": "photo",
+      "source": "wikimedia-commons",
+      "filePageUrl": "https://commons.wikimedia.org/wiki/File:Dandayamana-Janushirasana.jpg",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/6/68/Dandayamana-Janushirasana.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/6/68/Dandayamana-Janushirasana.jpg",
+      "author": "Drchirag patel",
+      "license": "CC-BY-SA-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attributionText": "\"File:Dandayamana-Janushirasana.jpg\" by Drchirag patel, CC-BY-SA-3.0, via Wikimedia Commons. Source: https://commons.wikimedia.org/wiki/File:Dandayamana-Janushirasana.jpg. Changes: re-encoded for bundle.",
+      "sha256": "a7cfdb8a65af9119366e116246d9416792ec819c446355e75bd91e6b2173db70",
+      "file": "thumbs/routine-hot-26.jpg",
+      "width": 354,
+      "height": 480,
+      "mimeType": "image/jpeg",
+      "altText": "Practitioner in Dandayamana-Janushirasana (Standing Head to Knee), a Hot 26 posture.",
+      "modelReleaseStatus": "unknown",
+      "reviewStatus": "approved",
+      "status": "approved",
+      "reviewedBy": "source-verified 2026-12-14",
+      "notes": "Wikimedia Commons photo selected for routine match after visual inspection and license check. No separate model release; not cleared for marketing use."
+    },
+    "routine-chair-yoga": {
+      "mediaId": "routine-chair-yoga",
+      "routineId": "chair-yoga",
+      "type": "photo",
+      "source": "wikimedia-commons",
+      "filePageUrl": "https://commons.wikimedia.org/wiki/File:1.Ausstrecken.png",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/b/ba/1.Ausstrecken.png",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/ba/1.Ausstrecken.png",
+      "author": "Nobody60",
+      "license": "CC-BY-SA-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attributionText": "\"File:1.Ausstrecken.png\" by Nobody60, CC-BY-SA-3.0, via Wikimedia Commons. Source: https://commons.wikimedia.org/wiki/File:1.Ausstrecken.png. Changes: converted to JPEG.",
+      "sha256": "b38aee99cb3d5e6d9e87ed38ae332d58e12404d48f859bb523e18050a3aa649e",
+      "file": "thumbs/routine-chair-yoga.jpg",
+      "width": 458,
+      "height": 344,
+      "mimeType": "image/jpeg",
+      "altText": "Practitioner seated in a chair extending both arms overhead in a chair yoga stretch.",
+      "modelReleaseStatus": "unknown",
+      "reviewStatus": "approved",
+      "status": "approved",
+      "reviewedBy": "source-verified 2026-12-14",
+      "notes": "Wikimedia Commons photo selected for routine match after visual inspection and license check. No separate model release; not cleared for marketing use."
+    },
+    "routine-evening-yin": {
+      "mediaId": "routine-evening-yin",
+      "routineId": "evening-yin",
+      "type": "photo",
+      "source": "wikimedia-commons",
+      "filePageUrl": "https://commons.wikimedia.org/wiki/File:IMG_0222_2-_Caterpillar.jpg",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fb/IMG_0222_2-_Caterpillar.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fb/IMG_0222_2-_Caterpillar.jpg",
+      "author": "Christy Collins, photographer",
+      "license": "CC-BY-SA-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attributionText": "\"File:IMG 0222 2- Caterpillar.jpg\" by Christy Collins, photographer, CC-BY-SA-3.0, via Wikimedia Commons. Source: https://commons.wikimedia.org/wiki/File:IMG_0222_2-_Caterpillar.jpg. Changes: re-encoded for bundle.",
+      "sha256": "4ba2f58510fba9b60f3d0248eb83a7597ed89d5254dbe8a140ea18c4084c2eb0",
+      "file": "thumbs/routine-evening-yin.jpg",
+      "width": 640,
+      "height": 426,
+      "mimeType": "image/jpeg",
+      "altText": "Practitioner holding the Yin Yoga Caterpillar pose.",
+      "modelReleaseStatus": "unknown",
+      "reviewStatus": "approved",
+      "status": "approved",
+      "reviewedBy": "source-verified 2026-12-14",
+      "notes": "Wikimedia Commons photo selected for routine match after visual inspection and license check. No separate model release; not cleared for marketing use."
+    },
+    "routine-restorative-sleep": {
+      "mediaId": "routine-restorative-sleep",
+      "routineId": "restorative-sleep",
+      "type": "photo",
+      "source": "wikimedia-commons",
+      "filePageUrl": "https://commons.wikimedia.org/wiki/File:Vishal_savasana.jpg",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Vishal_savasana.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Vishal_savasana.jpg",
+      "author": "Lyu vishal020",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "attributionText": "\"File:Vishal savasana.jpg\" by Lyu vishal020, CC-BY-4.0, via Wikimedia Commons. Source: https://commons.wikimedia.org/wiki/File:Vishal_savasana.jpg. Changes: resized to 800 px.",
+      "sha256": "8dc5626cb302de60a98f566eab1f468a806962ec976312654be5bbfc15e82bea",
+      "file": "thumbs/routine-restorative-sleep.jpg",
+      "width": 800,
+      "height": 563,
+      "mimeType": "image/jpeg",
+      "altText": "Practitioner resting in Savasana on a mat.",
+      "modelReleaseStatus": "unknown",
+      "reviewStatus": "approved",
+      "status": "approved",
+      "reviewedBy": "source-verified 2026-12-14",
+      "notes": "Wikimedia Commons photo selected for routine match after visual inspection and license check. No separate model release; not cleared for marketing use."
+    },
+    "routine-power-vinyasa": {
+      "mediaId": "routine-power-vinyasa",
+      "routineId": "power-vinyasa",
+      "type": "photo",
+      "source": "flickr",
+      "filePageUrl": "https://www.flickr.com/photos/155357152@N06/45661209314",
+      "sourceUrl": "https://live.staticflickr.com/4818/45661209314_b11917342b_b.jpg",
+      "originalUrl": "https://live.staticflickr.com/4818/45661209314_b11917342b_b.jpg",
+      "author": "LibertyLakeAnne",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionText": "\"Hot Power Yoga at The Mat in Liberty Lake, WA.\" by LibertyLakeAnne, CC0-1.0, via Flickr. Source: https://www.flickr.com/photos/155357152@N06/45661209314. Changes: resized to 800 px.",
+      "sha256": "2204e3a3828134db2e3e7e1d64544d4c670410829fe914e32fb7f0da29e3aa72",
+      "file": "thumbs/routine-power-vinyasa.jpg",
+      "width": 800,
+      "height": 450,
+      "mimeType": "image/jpeg",
+      "altText": "Power yoga class practising a standing balance with arms raised overhead.",
+      "modelReleaseStatus": "unknown",
+      "reviewStatus": "approved",
+      "status": "approved",
+      "reviewedBy": "source-verified 2026-12-14",
+      "notes": "CC0 Flickr photo of a power yoga class selected after visual inspection and license check. No separate model release; not cleared for marketing use."
+    },
+    "routine-ashtanga-primary": {
+      "mediaId": "routine-ashtanga-primary",
+      "routineId": "ashtanga-primary",
+      "type": "photo",
+      "source": "wikimedia-commons",
+      "filePageUrl": "https://commons.wikimedia.org/wiki/File:A_posture_in_ashtanga_yoga_(6).jpg",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/a/aa/A_posture_in_ashtanga_yoga_%286%29.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/a/aa/A_posture_in_ashtanga_yoga_%286%29.jpg",
+      "author": "Barry Silver from Tokyo",
+      "license": "CC-BY-2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "attributionText": "\"File:A posture in ashtanga yoga (6).jpg\" by Barry Silver from Tokyo, CC-BY-2.0, via Wikimedia Commons. Source: https://commons.wikimedia.org/wiki/File:A_posture_in_ashtanga_yoga_(6).jpg. Changes: re-encoded for bundle.",
+      "sha256": "ef38828b8c1344decdad8c6cccbd2df35da2a878922cfeb9b0173e9b59c2ecab",
+      "file": "thumbs/routine-ashtanga-primary.jpg",
+      "width": 581,
+      "height": 800,
+      "mimeType": "image/jpeg",
+      "altText": "Practitioner in a twisting standing posture from the Ashtanga Primary Series.",
+      "modelReleaseStatus": "unknown",
+      "reviewStatus": "approved",
+      "status": "approved",
+      "reviewedBy": "source-verified 2026-12-14",
+      "notes": "Wikimedia Commons photo selected for routine match after visual inspection and license check. No separate model release; not cleared for marketing use."
+    },
+    "routine-sunrise-salute": {
+      "mediaId": "routine-sunrise-salute",
+      "routineId": "sunrise-salute",
+      "type": "photo",
+      "source": "wikimedia-commons",
+      "filePageUrl": "https://commons.wikimedia.org/wiki/File:A_view_of_Surya_namaskar_position_4.JPG",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/9/95/A_view_of_Surya_namaskar_position_4.JPG",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/9/95/A_view_of_Surya_namaskar_position_4.JPG",
+      "author": "Thamizhpparithi Maari",
+      "license": "CC-BY-SA-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attributionText": "\"File:A view of Surya namaskar position 4.JPG\" by Thamizhpparithi Maari, CC-BY-SA-3.0, via Wikimedia Commons. Source: https://commons.wikimedia.org/wiki/File:A_view_of_Surya_namaskar_position_4.JPG. Changes: resized to 800 px.",
+      "sha256": "86b704c74069dd7241ae121c2d7b2e40af98956563dbb18af60a6ac938138fde",
+      "file": "thumbs/routine-sunrise-salute.jpg",
+      "width": 800,
+      "height": 600,
+      "mimeType": "image/jpeg",
+      "altText": "Practitioner in a Surya Namaskar plank position.",
+      "modelReleaseStatus": "unknown",
+      "reviewStatus": "approved",
+      "status": "approved",
+      "reviewedBy": "source-verified 2026-12-14",
+      "notes": "Wikimedia Commons photo selected for routine match after visual inspection and license check. No separate model release; not cleared for marketing use."
+    },
+    "routine-spine-breath-reset": {
+      "mediaId": "routine-spine-breath-reset",
+      "type": "photo",
+      "source": "wikimedia-commons",
+      "filePageUrl": "https://commons.wikimedia.org/wiki/File%3AYoga_instructor_practising_Pranayama.jpg",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Yoga_instructor_practising_Pranayama.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Yoga_instructor_practising_Pranayama.jpg",
+      "author": "Pinkpanther0",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attributionText": "\"File:Yoga instructor practising Pranayama.jpg\" by Pinkpanther0, CC-BY-4.0, via Wikimedia Commons. Source: https://commons.wikimedia.org/wiki/File%3AYoga_instructor_practising_Pranayama.jpg. Changes: resized to 800 px.",
+      "sha256": "cab4f66d781078c12ee5ed515703820cdfe5098a57a7b11620315baedc6584a5",
+      "file": "thumbs/routine-spine-breath-reset.jpg",
+      "width": 503,
+      "height": 800,
+      "mimeType": "image/jpeg",
+      "altText": "Practitioner practising pranayama breath control, the breath reset focus of Spine & Breath Reset.",
+      "modelReleaseStatus": "unknown",
+      "reviewStatus": "approved",
+      "status": "approved",
+      "reviewedBy": "source-verified 2026-12-14",
+      "notes": "Reuses the previously bundled, licensed pranayama practitioner photo as routine media. No separate model release; not cleared for marketing use.",
+      "routineId": "spine-breath-reset"
     }
   },
   "translations": {

@@ -18,7 +18,9 @@ public extension HomeRecommendationInput {
                      weather: WorkoutWeatherSnapshot? = nil,
                      now: Date = Date(),
                      calendar: Calendar = .current,
-                     preferredSetsPerExercise: Int = 3) -> HomeRecommendationInput {
+                     preferredSetsPerExercise: Int = 3,
+                     trainingGoal: TrainingGoal = .hypertrophy,
+                     preferredWorkoutStyle: SuggestedWorkoutStyle = .fitness) -> HomeRecommendationInput {
         let cutoff = calendar.date(byAdding: .day, value: -56, to: now) ?? now
         var history: [HomeActivityHistoryEntry] = []
         for session in sessions
@@ -56,7 +58,9 @@ public extension HomeRecommendationInput {
             now: now,
             calendar: calendar,
             recentRecommendationIDs: recentRecommendationIDs,
-            preferredSetsPerExercise: preferredSetsPerExercise)
+            preferredSetsPerExercise: preferredSetsPerExercise,
+            trainingGoal: trainingGoal,
+            preferredWorkoutStyle: preferredWorkoutStyle)
     }
 }
 #endif

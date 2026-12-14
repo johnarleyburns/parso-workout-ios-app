@@ -162,6 +162,8 @@ public enum YogaCatalogLoader {
         }
         let provenanceRecord = routine.data.object("provenance")
         let evidenceRecord = routine.data.object("evidence")
+        let routineMediaID = routine.data.object("media").string("primaryMediaId")
+        let routineMediaRecord = database.media[routineMediaID] as? [String: Any]
         let scienceIDs = evidenceRecord.strings("scienceCitationIDs")
         let safetyIDs = evidenceRecord.strings("safetyCitationIDs")
 
@@ -194,7 +196,8 @@ public enum YogaCatalogLoader {
                 makeEvidence(id: $0, database: database)
             },
             titles: titles,
-            summaries: summaries
+            summaries: summaries,
+            media: routineMediaRecord.map { makeMedia(mediaID: routineMediaID, record: $0) }
         )
     }
 

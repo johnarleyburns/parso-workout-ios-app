@@ -4,8 +4,8 @@ import CadencePhoneFeatures
 
 /// One asana row shared by Find's pose browser and the Yoga builder's picker.
 /// The name area performs the caller's selection (or expands when there is no
-/// selection action); the chevron always reveals the pose photo so the user can
-/// see what the asana looks like before choosing it.
+/// selection action); the chevron reveals only the pose photo, while the info
+/// button opens the pose reference page with instructions and cues.
 struct YogaPoseBrowserRow: View {
     let pose: YogaPose
     let text: YogaPoseText
@@ -14,9 +14,9 @@ struct YogaPoseBrowserRow: View {
     /// `nil` means the row has no selection action and the name area expands.
     let onSelect: (() -> Void)?
     let onToggle: () -> Void
+    var onInfo: (() -> Void)? = nil
 
     private var hasPhoto: Bool { pose.media != nil }
-    private var hasDetail: Bool { hasPhoto || !text.instructions.isEmpty }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -54,7 +54,20 @@ struct YogaPoseBrowserRow: View {
                                    ? Text("Shows the pose photo")
                                    : Text("Adds this asana to the routine"))
 
-                if hasDetail {
+                if let onInfo {
+                    Button(action: onInfo) {
+                        Image(systemName: "info.circle")
+                            .font(CadenceType.bodySemibold)
+                            .foregroundStyle(.secondary)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("\(identifierPrefix).info.\(pose.id)")
+                    .accessibilityLabel(Text("Asana details"))
+                }
+
+                if hasPhoto {
                     Button(action: onToggle) {
                         Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
                             .font(CadenceType.captionSemibold)
@@ -70,18 +83,9 @@ struct YogaPoseBrowserRow: View {
             }
             .frame(minHeight: CGFloat(LayoutMetrics.listRowMinHeight), alignment: .top)
 
-            if isExpanded {
-                if hasPhoto {
-                    YogaPhotoView(media: pose.media,
-                                  height: CGFloat(LayoutMetrics.artworkExpandedRowHeight))
-                }
-                if !text.instructions.isEmpty {
-                    Text(text.instructions)
-                        .font(CadenceType.body)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("\(identifierPrefix).instructions.\(pose.id)")
-                }
+            if isExpanded, hasPhoto {
+                YogaPhotoView(media: pose.media,
+                              height: CGFloat(LayoutMetrics.artworkExpandedRowHeight))
             }
         }
     }

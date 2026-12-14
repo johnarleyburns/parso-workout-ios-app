@@ -88,6 +88,7 @@ public enum CoachSaysComposer {
             "Use only facts explicitly supplied below. Never invent, estimate, infer, or extrapolate numbers, exercise names, performance, trends, causes, or goals.",
             "Every number in your response must appear in the supplied facts. Preserve the exact value and unit.",
             "Do not repeat the screen title or merely paraphrase a status count.",
+            "Avoid repeating the same key word or phrase; vary wording with natural synonyms so no time-of-day, weather, or activity word appears more than once.",
             "Do not add generic praise, motivational slogans, filler, or advice unrelated to the user's current screen.",
             "Give a next action only when the facts support a clear action. Never invent a target to make the response sound actionable.",
             "Do not include a heading, label, markdown, bullets, emoji, or the words 'Coach says'.",
@@ -131,6 +132,7 @@ public enum CoachSaysComposer {
             for word in weatherWords where lowered.contains(word) && !factText.contains(word) {
                 return false
             }
+            if repeatsVocabulary(lowered) { return false }
         }
 
         if surface == .summary {
@@ -150,6 +152,26 @@ public enum CoachSaysComposer {
                        "days left this week"] where lowered.contains(phrase)
             && !factText.contains(phrase) {
             return true
+        }
+        return false
+    }
+
+    /// Rejects copy that leans on the same content word three or more times
+    /// (for example "morning" in all three clauses of a Home sentence).
+    static func repeatsVocabulary(_ lowered: String, limit: Int = 2) -> Bool {
+        let ignored: Set<String> = [
+            "about", "after", "again", "also", "and", "are", "before", "been",
+            "being", "between", "both", "could", "each", "from", "have", "into",
+            "just", "more", "most", "next", "only", "onto", "over", "same",
+            "some", "than", "that", "the", "their", "then", "there", "these",
+            "this", "those", "through", "with", "your"
+        ]
+        var counts: [String: Int] = [:]
+        for word in lowered.split(whereSeparator: { !$0.isLetter && !$0.isNumber })
+            .map(String.init)
+            .filter({ $0.count >= 4 && !ignored.contains($0) }) {
+            counts[word, default: 0] += 1
+            if counts[word, default: 0] > limit { return true }
         }
         return false
     }
@@ -208,7 +230,8 @@ public enum CoachSaysComposer {
             If the facts are for THIS WEEK, summarize this week's strength, cardio, and yoga history.
             If the facts are for LAST WEEK and say this week has no workouts yet, summarize last week and encourage one session this week.
             If there is no history for either week, invite the user to start a strength, cardio, or yoga session.
-            When the facts include current time of day, typical workout time from history, local weather, or a recommended next workout, weave in only the supplied context naturally. For example, a cool crisp morning run may be called a cool crisp morning jog only when morning, cool or crisp, and running/outdoor facts are supplied.
+            When the facts include current time of day, typical workout time from history, local weather, or a recommended next workout, weave in only the supplied context naturally. For example, call it a cool crisp morning jog only when morning, cool or crisp, and running/outdoor facts are supplied; do not repeat the time word later.
+            Use varied wording and synonyms rather than repeating the same time-of-day, weather, or activity word; say "morning" at most once and do not echo it in every clause.
             Never invent or estimate temperature, weather, time of day, workout timing, or a workout not in these facts.
             Never mention Observations, readiness, plans, schedules, sessions remaining, or metrics that are not in these facts.
             Do not add generic praise or a second topic.

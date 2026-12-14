@@ -492,7 +492,7 @@ struct SuggestedWorkoutGeneratorTests {
 
     // MARK: - Cap, determinism, plans
 
-    @Test func zeroHistoryCoversEveryTrackedGroupWithoutTrimmingPastTwentySets() {
+    @Test func coachCreatedPlansAreCappedAtEightExercisesAndDiscloseTrimmedGroups() {
         let candidates = MuscleGroup.allCases.enumerated().map {
             candidate("id-\($0.offset)", "Exercise \(String(format: "%02d", $0.offset))",
                       primary: [$0.element.rawValue])
@@ -500,19 +500,39 @@ struct SuggestedWorkoutGeneratorTests {
         let bundle = generate(completed: [:], candidates: candidates)
 
         for option in bundle.options where option.style != .personalized {
-            #expect(!option.capTrimmingOccurred)
+            #expect(option.exercises.count <= suggestedWorkoutMaximumExercises)
+            #expect(option.exercises.count == suggestedWorkoutMaximumExercises)
+            #expect(option.capTrimmingOccurred)
             #expect(option.plannedSetTotal == option.exercises.count * 3)
             let covered = Set(option.exercises.flatMap { $0.contributions.filter { $0.plannedSetContribution > 0 }.map(\.muscleID) })
             let covers = MuscleGroup.defaultTracked.allSatisfy { covered.contains($0.rawValue) }
             #expect(covers == option.unsupportedCoverage.isEmpty)
+            #expect(option.unsupportedCoverage.allSatisfy { $0.reason == .exerciseLimit })
         }
         let fitness = bundle.option(.fitness)
-        #expect(fitness.plannedSetTotal > 20)
-        #expect(fitness.unsupportedCoverage.isEmpty)
+        #expect(fitness.plannedSetTotal == 24)
+        #expect(fitness.capTrimmingOccurred)
+        #expect(fitness.unsupportedCoverage.count == MuscleGroup.defaultTracked.count - 8)
         for group in MuscleGroup.defaultTracked {
-            #expect(fitness.exercises.contains { $0.contributions.contains { $0.muscleID == group.rawValue } },
-                          "\(group.rawValue) lost coverage")
+            let covered = fitness.exercises.contains {
+                $0.contributions.contains { $0.muscleID == group.rawValue }
+            }
+            #expect(covered == !fitness.unsupportedCoverage.contains { $0.muscleID == group.rawValue })
         }
+    }
+
+    @Test func personalizedFullRoutineStaysWithinEightExerciseCap() {
+        let input = SuggestedWorkoutInput(
+            completedSetsByMuscle: [:],
+            candidates: starterCandidates(),
+            trackedGroups: MuscleGroup.defaultTracked,
+            preferredSetsPerExercise: 3,
+            trainingGoal: .hypertrophy)
+        let option = SuggestedWorkoutGenerator.generatePersonalized(input: input)
+        #expect(option.isLaunchable)
+        #expect(option.exercises.count >= 4)
+        #expect(option.exercises.count <= suggestedWorkoutMaximumExercises)
+        #expect(option.plan.items.count == option.exercises.count)
     }
 
     @Test func unsupportedGroupsAreListedWithReasonAndPlanIsKept() {

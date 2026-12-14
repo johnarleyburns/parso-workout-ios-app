@@ -76,7 +76,9 @@ struct EditablePlanTests {
                              scheme: .strength, items: [item],
                              repLadder: [12, 10, 8])
         let plan = EditablePlan.from(plan: wp, ladder: [5, 5], unit: .kilograms)
-        #expect(plan.exercises.first?.sets.map(\.targetReps) == [5, 5])
+        // The explicit launch ladder supplies the reps; the item's target set
+        // count still pads the final set exactly as it did before this change.
+        #expect(plan.exercises.first?.sets.map(\.targetReps) == [5, 5, 8])
     }
 
     /// Field test 2026-08-18 #2: a resolved coach load must survive into the

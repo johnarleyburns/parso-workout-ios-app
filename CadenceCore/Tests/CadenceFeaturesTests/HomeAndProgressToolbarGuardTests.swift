@@ -118,7 +118,7 @@ struct HomeAndProgressToolbarGuardTests {
         let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
         #expect(home.contains("weekSurface.done"),
                 "the embedded week surface needs its own Done button now that the outer stack is gone")
-        #expect(home.contains("Button(\"Done\") { dismiss() }"))
+        #expect(home.contains("CadenceToolbarIconButton(systemImage: \"checkmark\", label: \"Done\")"))
     }
 
     /// Regression: the week-surface sheet is a separate presentation root.

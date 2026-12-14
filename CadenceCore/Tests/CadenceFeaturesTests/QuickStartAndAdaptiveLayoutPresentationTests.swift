@@ -32,7 +32,8 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
         let selectedStart = try #require(quickLiftFile.range(of: "func startQuickLift(plan: WorkoutPlan?, ladder: [Int]?)"))
         let selectedLift = String(quickLiftFile[selectedStart.lowerBound...])
         #expect(selectedLift.contains("materializePlan(editable)"))
-        #expect(selectedLift.contains("session.plannedRepLadder = ladder"))
+        #expect(selectedLift.contains("let effectiveLadder = ladder ?? plan?.repLadder"))
+        #expect(selectedLift.contains("session.plannedRepLadder = effectiveLadder"))
         #expect(selectedLift.contains("startCue: .single"))
 
         let picker = try source("Cadence/Cadence/Features/Train/QuickLiftRoutineView.swift")

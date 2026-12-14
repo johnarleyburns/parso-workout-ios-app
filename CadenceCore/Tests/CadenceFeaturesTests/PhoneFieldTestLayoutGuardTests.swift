@@ -173,7 +173,8 @@ struct PhoneFieldTestLayoutGuardTests {
         let history = try source("Cadence/Cadence/Features/History/HistoryView.swift")
         #expect(history.contains("deleteImmediately"))
         #expect(history.contains("Button(role: .destructive) { deleteImmediately(entry) }"))
-        #expect(history.contains("Text(control.title)"))
+        #expect(history.contains("label: LocalizedStringKey(control.title)"))
+        #expect(history.contains("control.nextVisibility == .deleted"))
         #expect(history.contains("NotificationCenter.default.post(name: .workoutHistoryChanged"))
         // Show Deleted keeps the normal timeline and only adds the red subtitle.
         #expect(!history.contains("legacyDeletedList"))

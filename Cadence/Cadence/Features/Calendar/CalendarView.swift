@@ -213,7 +213,8 @@ struct CalendarView: View {
             } label: {
                 Text("\(day)")
                     .font(CadenceType.captionSemibold)
-                    .foregroundStyle(isToday ? CadenceTheme.accentText : (inMonth ? .primary : .tertiary))
+                    .foregroundStyle(isToday ? CadenceTheme.accentText
+                        : (inMonth ? Color.primary : Color.secondary.opacity(0.55)))
                     .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
                     .contentShape(Rectangle())
             }

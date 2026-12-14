@@ -787,10 +787,6 @@
     "distinctSizes": 1,
     "fontCalls": 3
   },
-  "Cadence/Cadence/Features/Home/MuscleFocusThumbnail.swift": {
-    "distinctSizes": 1,
-    "fontCalls": 1
-  },
   "Cadence/Cadence/Features/Home/MuscleGroupQuickStartView.swift": {
     "distinctSizes": 2,
     "fontCalls": 2

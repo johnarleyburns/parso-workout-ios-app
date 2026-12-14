@@ -122,6 +122,17 @@ public enum CoachSaysComposer {
             return false
         }
 
+        if surface == .homeHistory {
+            let factText = facts.joined(separator: " ").lowercased()
+            let weatherWords = ["rain", "rainy", "storm", "storms", "thunderstorms",
+                                "snow", "snowy", "sleet", "freezing", "cold", "hot",
+                                "warm", "mild", "cool", "crisp", "windy", "sunny",
+                                "clear", "cloudy", "foggy", "humid"]
+            for word in weatherWords where lowered.contains(word) && !factText.contains(word) {
+                return false
+            }
+        }
+
         if surface == .summary {
             let wrongTense = ["next phase", "next set", "next exercise", "keep going",
                               "continue the workout", "complete the next"]
@@ -193,10 +204,12 @@ public enum CoachSaysComposer {
             """
         case .homeHistory:
             return """
-            This is the phone Home screen. Summarize ONLY the workout history facts supplied below.
+            This is the phone Home screen. Use ONLY the workout history, time-of-day, local weather, and recommendation facts supplied below.
             If the facts are for THIS WEEK, summarize this week's strength, cardio, and yoga history.
             If the facts are for LAST WEEK and say this week has no workouts yet, summarize last week and encourage one session this week.
             If there is no history for either week, invite the user to start a strength, cardio, or yoga session.
+            When the facts include current time of day, typical workout time from history, local weather, or a recommended next workout, weave in only the supplied context naturally. For example, a cool crisp morning run may be called a cool crisp morning jog only when morning, cool or crisp, and running/outdoor facts are supplied.
+            Never invent or estimate temperature, weather, time of day, workout timing, or a workout not in these facts.
             Never mention Observations, readiness, plans, schedules, sessions remaining, or metrics that are not in these facts.
             Do not add generic praise or a second topic.
             """

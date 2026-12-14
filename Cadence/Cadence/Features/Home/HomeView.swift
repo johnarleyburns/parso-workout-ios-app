@@ -188,6 +188,7 @@ struct HomeView: View {
     @State var cachedWeeklyActivityDose: WeeklyActivitySummary?
     @State var weeklyIntent: HomeWeeklyIntentSnapshot?
     @State var dashboardActivityReady = false
+    @State var recommendationState = HomeRecommendationViewState()
 
     func savePlatformSnapshot(for dashboard: HomeDashboardState) {
         let todayScheduled = scheduledWorkouts.first {

@@ -26,7 +26,7 @@
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Cladiron connects to a Bluetooth chest strap to record accurate heart rate during workouts.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Cladiron uses your location to map and measure outdoor runs and rides recorded on your iPhone.</string>
+	<string>Cladiron uses your location to check local weather for workout suggestions and to map and measure outdoor runs and rides recorded on your iPhone.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Cladiron keeps recording your outdoor route while your iPhone is locked or in your pocket during a workout. It stops when the workout ends and never tracks you at other times.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

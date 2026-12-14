@@ -70,6 +70,34 @@ struct HomeWeeklyCoachHistoryTests {
         #expect(history.coachFacts.contains { $0.contains("Invite the user") })
     }
 
+    @Test func makeCapturesTypicalTimeWeatherAndRecommendationForCoachSays() throws {
+        let ctx = try context()
+        let calendar = Calendar.current
+        let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 14, hour: 8))!
+        let morning = calendar.date(from: DateComponents(year: 2026, month: 12, day: 13, hour: 7))!
+        let session = WorkoutSession(title: "Morning", date: morning,
+                                     endedAt: morning.addingTimeInterval(3600))
+        ctx.insert(session)
+        try ctx.save()
+        let weather = WorkoutWeatherSnapshot(condition: .clear, temperatureCelsius: 12,
+                                             feelsLikeCelsius: 11, precipitationChance: 0.05)
+        let recommendation = HomeRecommendation(
+            id: "cardio.run.outdoor", choice: .cardio(type: .run, indoor: false),
+            title: "Morning Run", reason: "Cardio is 60 minutes short of this week's target.",
+            contextNote: "Matches your usual morning routine.", symbol: "figure.run",
+            durationMinutes: 30, isOutdoor: true, timeOfDay: .morning,
+            weather: weather, createdAt: now)
+        let history = HomeWeeklyCoachHistory.make(
+            sessions: [session], cardio: [], mindfulness: [], now: now,
+            weather: weather, recommendation: recommendation)
+        #expect(history.moment?.currentTimeOfDay == .morning)
+        #expect(history.moment?.typicalTimeOfDay == .morning)
+        #expect(history.moment?.typicalWorkoutCount == 1)
+        #expect(history.coachFacts.contains { $0.localizedCaseInsensitiveContains("cool crisp") })
+        #expect(history.coachFacts.contains { $0.contains("Morning Run") })
+        #expect(history.fallbackText.localizedCaseInsensitiveContains("cool crisp morning"))
+    }
+
     @Test func deletedRowsAndIncompleteStrengthSessionsDoNotCount() throws {
         let ctx = try context()
         let now = Date(timeIntervalSince1970: 1_797_000_000)

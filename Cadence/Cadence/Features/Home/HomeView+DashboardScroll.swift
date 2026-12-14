@@ -85,6 +85,7 @@ extension HomeView {
             VStack(alignment: .leading, spacing: 20) {
                 dashboardTopContent
                 if resumeSession == nil {
+                    homeRecommendedForYouCard
                     workoutStartControls
                     YogaHomeEntryCard()
                     HomeObservationsBar(suggestions: homeObservationSuggestions,
@@ -112,6 +113,9 @@ extension HomeView {
             .padding(.top, 20)
             .padding(.bottom)
             .frame(maxWidth: .infinity, alignment: .top)
+            .task(id: homeRecommendationRefreshKey) {
+                await refreshHomeRecommendation()
+            }
         }
     }
 

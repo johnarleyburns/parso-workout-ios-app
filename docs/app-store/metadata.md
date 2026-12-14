@@ -157,7 +157,7 @@ and recovery, plans deloads, and cites the research behind every call.
 
 PRIVACY BY DESIGN
 - No account, no ads, no telemetry, no developer-operated server; all training data stays on your device
-- Health, Bluetooth, and Location data stay on your device
+- Health, Bluetooth, and Location data stay on your device; local weather checks use Apple WeatherKit
 - Open-source and privacy-first, with no developer-operated server or tracking
 
 APPLE WATCH INCLUDED
@@ -239,7 +239,7 @@ works without purchase.
 
 HealthKit is used to read steps, heart rate, and workouts recorded by Apple Watch or other apps, and to save summary workouts back to Apple Health. Detailed set/reps/weight history is stored only on the device because HealthKit has no structured schema for it; it is never mirrored to iCloud.
 
-Bluetooth is used only for standard heart-rate monitors that expose the Bluetooth Heart Rate Service. Location is used only for iPhone-recorded outdoor workouts and continues in the background only while that workout is active. The audio background mode is used only for short spoken/tone workout cues and timers during an active workout; the app does not play continuous audio.
+Bluetooth is used only for standard heart-rate monitors that expose the Bluetooth Heart Rate Service. Location is used once while the app is open to check local weather through Apple WeatherKit for workout suggestions, and for iPhone-recorded outdoor workouts where it continues in the background only while that workout is active. The audio background mode is used only for short spoken/tone workout cues and timers during an active workout; the app does not play continuous audio.
 
 This version includes a companion Apple Watch app for phone-free workouts (strength, HIIT/boxing, and cardio including swim). The watch app runs an HKWorkoutSession for live heart rate, saves workouts to Apple Health, and relays completed sessions to the iPhone over WatchConnectivity. Like the phone app, it has no accounts and no developer server.
 
@@ -263,7 +263,7 @@ Rationale:
 - No account or profile is created on a developer server.
 - No analytics, telemetry, advertising SDK, crash reporter, or third-party SDK is
   present.
-- Health, Bluetooth, and Location data stay on device.
+- Health, Bluetooth, and Location data stay on device; only the WeatherKit forecast lookup shares the current location with Apple.
 - Training data stays on the user's device; the developer operates no server
   and cannot access it. Export/import is user-initiated.
 - In-app purchases are processed by Apple; the app only stores local supporter

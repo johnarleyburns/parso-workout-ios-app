@@ -35,17 +35,24 @@ public struct HomeWeeklyCoachHistory: Equatable, Sendable {
     public let thisWeek: Week
     public let lastWeek: Week
     public let weekKey: String
+    /// Optional time/weather/recommendation context for Home's Coach says.
+    /// Older callers and cached fixtures may omit it.
+    public let moment: HomeCoachMoment?
 
-    public init(thisWeek: Week, lastWeek: Week, weekKey: String) {
+    public init(thisWeek: Week, lastWeek: Week, weekKey: String,
+                moment: HomeCoachMoment? = nil) {
         self.thisWeek = thisWeek
         self.lastWeek = lastWeek
         self.weekKey = weekKey
+        self.moment = moment
     }
 
     public static func make(sessions: [WorkoutSession],
                             cardio: [CardioWorkout],
                             mindfulness: [MindfulnessSession],
-                            now: Date = Date()) -> HomeWeeklyCoachHistory {
+                            now: Date = Date(),
+                            weather: WorkoutWeatherSnapshot? = nil,
+                            recommendation: HomeRecommendation? = nil) -> HomeWeeklyCoachHistory {
         let calendar = MondayFirstCalendar.make()
         let thisStart = calendar.dateInterval(of: .weekOfYear, for: now)?.start
             ?? WeeklyStats.weekStart(now: now)
@@ -57,9 +64,52 @@ public struct HomeWeeklyCoachHistory: Equatable, Sendable {
         let last = week(start: lastStart, end: thisStart,
                         sessions: sessions, cardio: cardio, mindfulness: mindfulness,
                         now: now, calendar: calendar)
+        let history = activityHistory(sessions: sessions, cardio: cardio,
+                                      mindfulness: mindfulness, now: now,
+                                      calendar: calendar)
+        let habit = WorkoutTimeHabit.make(from: history, now: now, calendar: calendar)
+        let moment = HomeCoachMoment(
+            currentTimeOfDay: WorkoutTimeOfDay(date: now, calendar: calendar),
+            typicalTimeOfDay: habit.typicalTimeOfDay,
+            typicalWorkoutCount: habit.typicalTimeOfDay.map { habit.count(for: $0) } ?? 0,
+            weather: weather,
+            recommendation: recommendation)
         return HomeWeeklyCoachHistory(
             thisWeek: this, lastWeek: last,
-            weekKey: HomeWeeklyIntentSnapshot.weekKey(for: thisStart, calendar: calendar))
+            weekKey: HomeWeeklyIntentSnapshot.weekKey(for: thisStart, calendar: calendar),
+            moment: moment)
+    }
+
+    private static func activityHistory(sessions: [WorkoutSession],
+                                        cardio: [CardioWorkout],
+                                        mindfulness: [MindfulnessSession],
+                                        now: Date,
+                                        calendar: Calendar) -> [HomeActivityHistoryEntry] {
+        let cutoff = calendar.date(byAdding: .day, value: -56, to: now) ?? now
+        var entries: [HomeActivityHistoryEntry] = []
+        for session in sessions
+        where session.deletedAt == nil && session.countsAsStrengthHistory
+            && session.date <= now && session.date >= cutoff {
+            entries.append(HomeActivityHistoryEntry(
+                modality: .strength, date: session.date,
+                durationMinutes: session.duration / 60))
+        }
+        for workout in cardio
+        where workout.deletedAt == nil && workout.end != nil
+            && workout.start <= now && workout.start >= cutoff {
+            entries.append(HomeActivityHistoryEntry(
+                modality: .cardio, date: workout.start,
+                durationMinutes: workout.duration / 60,
+                cardioType: workout.typeValue))
+        }
+        for session in mindfulness
+        where session.kind == .yoga && session.endedAt != nil
+            && session.start <= now && session.start >= cutoff {
+            entries.append(HomeActivityHistoryEntry(
+                modality: .yoga, date: session.start,
+                durationMinutes: max(0, session.practiceSeconds) / 60))
+        }
+        return entries
     }
 
     private static func week(start: Date, end: Date,
@@ -94,40 +144,55 @@ public struct HomeWeeklyCoachHistory: Equatable, Sendable {
     }
 
     public var fallbackText: String {
+        let base: String
         if !thisWeek.isEmpty {
-            return String(
+            base = String(
                 localized: "This week: \(thisWeek.strengthSessions) strength, \(thisWeek.cardioSessions) cardio, and \(thisWeek.yogaSessions) yoga across \(thisWeek.trainingDays) training days.",
                 bundle: FeatureLocalization.bundle)
-        }
-        if !lastWeek.isEmpty {
-            return String(
+        } else if !lastWeek.isEmpty {
+            base = String(
                 localized: "Last week: \(lastWeek.strengthSessions) strength, \(lastWeek.cardioSessions) cardio, and \(lastWeek.yogaSessions) yoga across \(lastWeek.trainingDays) training days. No workouts yet this week — start with one session to build on last week.",
                 bundle: FeatureLocalization.bundle)
+        } else {
+            base = String(
+                localized: "No workouts logged this week or last week. Start a strength, cardio, or yoga session to get moving.",
+                bundle: FeatureLocalization.bundle)
         }
-        return String(
-            localized: "No workouts logged this week or last week. Start a strength, cardio, or yoga session to get moving.",
-            bundle: FeatureLocalization.bundle)
+        guard let sentence = moment?.fallbackSentence, !sentence.isEmpty else { return base }
+        return "\(base) \(sentence)"
     }
 
     public var coachFacts: [String] {
+        let historyFacts: [String]
         if !thisWeek.isEmpty {
-            return facts(for: thisWeek, label: "THIS WEEK")
-        }
-        if !lastWeek.isEmpty {
-            return facts(for: lastWeek, label: "LAST WEEK") + [
+            historyFacts = facts(for: thisWeek, label: "THIS WEEK")
+        } else if !lastWeek.isEmpty {
+            historyFacts = facts(for: lastWeek, label: "LAST WEEK") + [
                 "This week has no workouts yet. Encourage one strength, cardio, or yoga session this week."
             ]
+        } else {
+            historyFacts = [
+                "No workouts were logged this week or last week.",
+                "Invite the user to start a strength, cardio, or yoga session."
+            ]
         }
-        return [
-            "No workouts were logged this week or last week.",
-            "Invite the user to start a strength, cardio, or yoga session."
-        ]
+        guard let moment else { return historyFacts }
+        return historyFacts + moment.facts
     }
 
     public var refreshKey: String {
-        [weekKey,
+        var parts = [weekKey,
          "\(thisWeek.workoutCount)", "\(thisWeek.trainingDays)",
-         "\(lastWeek.workoutCount)", "\(lastWeek.trainingDays)"].joined(separator: "|")
+         "\(lastWeek.workoutCount)", "\(lastWeek.trainingDays)"]
+        if let moment {
+            parts.append((["moment", moment.currentTimeOfDay.rawValue,
+                           moment.typicalTimeOfDay?.rawValue ?? "-",
+                           "\(moment.typicalWorkoutCount)",
+                           moment.weather?.condition.rawValue ?? "-",
+                           moment.weather.map { String(Int(($0.temperatureCelsius ?? 0).rounded())) } ?? "-",
+                           moment.recommendation?.id ?? "-"]).joined(separator: ":"))
+        }
+        return parts.joined(separator: "|")
     }
 
     private func facts(for week: Week, label: String) -> [String] {

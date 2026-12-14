@@ -86,8 +86,10 @@ struct HomeRecommendedForYouPresentationTests {
 
     @Test func homeLifecycleComputesWeatherAwareRecommendationAndFeedsCoachSays() throws {
         let lifecycle = try source("Cadence/Cadence/Features/Home/HomeView+DashboardLifecycle.swift")
-        #expect(lifecycle.contains("homeRecommendationRefreshKey"))
-        #expect(lifecycle.contains("refreshHomeRecommendation()"))
+        let scroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
+        #expect(scroll.contains("homeRecommendationRefreshKey"))
+        #expect(scroll.contains("refreshHomeRecommendation()"))
+        #expect(!lifecycle.contains("homeRecommendationRefreshKey"))
         let recommendation = try source("Cadence/Cadence/Features/Home/HomeView+Recommendation.swift")
         #expect(recommendation.contains("HomeWeatherProvider.shared.currentWeather()"))
         #expect(recommendation.contains("current.isOutdoor"))

@@ -123,10 +123,6 @@ extension HomeView {
                 await restoreTodayDisplayCacheImmediately()
                 todayDisplayRestoreState = .finished
             }
-            .task(id: homeRecommendationRefreshKey) {
-                guard surface == .today else { return }
-                await refreshHomeRecommendation()
-            }
             .task(id: HomeActivityTaskIdentity(
                 historyRefreshToken: historyRefreshToken,
                 sessionCount: sessions.count,

@@ -7,14 +7,14 @@ import CadencePhoneFeatures
 
 /// Muscle-coverage suggestion (Home "muscle groups" tile): offers a fresh session
 /// built from catalog suggestions that fill this week's gaps and hands it back as a
-/// transient `EditablePlan`. It never reads or writes `PlanningDraft`.
+/// transient `EditablePlan`.
 struct MuscleGroupQuickStartView: View {
     let tiers: HomeDashboardPresenter.GapTiers
     private var missing: [MuscleGroup] { tiers.all }
     /// Hands a ready-to-start session back to Home to launch (live) + dismiss.
     let onStart: (WorkoutSession) -> Void
-    /// Hands a draft plan back to Home so "Start with these" opens the Workout
-    /// Plan editor instead of launching the session immediately.
+    /// Hands a transient editor plan back to Home so "Start with these" opens
+    /// the Workout Plan editor instead of launching the session immediately.
     let onPlan: (EditablePlan) -> Void
 
     @Environment(\.modelContext) private var context

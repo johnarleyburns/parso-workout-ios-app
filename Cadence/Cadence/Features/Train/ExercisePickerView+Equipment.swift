@@ -247,7 +247,7 @@ extension ExercisePickerView {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { showingAllExercises = false }
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { showingAllExercises = false }
                         .accessibilityIdentifier("find.allExercises.done")
                 }
             }

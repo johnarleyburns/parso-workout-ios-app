@@ -218,7 +218,7 @@ struct PreviousWorkoutPicker: View {
             .navigationTitle("Use Previous Workout").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }.accessibilityIdentifier("usePrevious.cancel")
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }.accessibilityIdentifier("usePrevious.cancel")
                 }
             }
         }

@@ -53,16 +53,18 @@ struct YogaRoutinePlayerView: View {
         .toolbar {
             if !showingSummary {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button(spokenCuesEnabled ? LocalizedStringKey("Audible") : LocalizedStringKey("Silenced")) {
-                        spokenCuesEnabled.toggle()
-                        if spokenCuesEnabled {
-                            speakCurrentPose()
-                        } else {
-                            voice.stop()
+                    CadenceToolbarIconButton(
+                        systemImage: spokenCuesEnabled ? "speaker.wave.2" : "speaker.slash",
+                        label: spokenCuesEnabled
+                            ? LocalizedStringKey("Audible") : LocalizedStringKey("Silenced"),
+                        accessibilityIdentifier: "yoga.spokenCues") {
+                            spokenCuesEnabled.toggle()
+                            if spokenCuesEnabled {
+                                speakCurrentPose()
+                            } else {
+                                voice.stop()
+                            }
                         }
-                    }
-                    .font(CadenceType.captionSemibold)
-                    .accessibilityIdentifier("yoga.spokenCues")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {

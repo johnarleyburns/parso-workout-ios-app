@@ -86,10 +86,10 @@ struct ManualSessionEditorView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") {
                         onSave(session)
                     }
                     .fontWeight(.semibold)

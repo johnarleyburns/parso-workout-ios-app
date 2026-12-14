@@ -48,10 +48,10 @@ struct CoachPlanOptimizerTests {
         #expect(lowVolumeInsight(.shoulders, in: insights) == nil)
         #expect(lowVolumeInsight(.triceps, in: insights) == nil)
 
-        // Genuinely unresolved deficits surface via the aggregate triage only
-        // (partial when planned work closed some parts, unresolved when none).
+        // The old aggregate volume nag was removed at owner request.
         if !optimized.unresolvedDeficits.isEmpty {
-            #expect(aggregatePlanningShortfall(in: insights) != nil)
+            #expect(aggregatePlanningShortfall(in: insights) == nil,
+                    "The removed 'Some volume still needs attention' insight must never return")
         }
     }
 
@@ -180,7 +180,7 @@ struct CoachPlanOptimizerTests {
         #expect(exercise.loadKg ?? 0 > 0)
     }
 
-    @Test func impossibleCaseEmitsOneUnresolvedPlanningInsight() {
+    @Test func impossibleCaseNeverEmitsTheRemovedVolumeNag() {
         let now = fixedWednesday()
         let facts = trainingFacts([
             .quadriceps: 1,
@@ -216,7 +216,8 @@ struct CoachPlanOptimizerTests {
 
         #expect(insights.filter {
             $0.id == "planning.partialResolved" || $0.id == "planning.unresolvedVolume"
-        }.count == 1)
+        }.isEmpty, "The removed volume nag must not be produced even when deficits remain")
+        #expect(!insights.contains { $0.title == "Some volume still needs attention" })
         let individualLowVolume = insights.filter {
             $0.kind == .volume
                 && $0.severity == .attention
@@ -323,9 +324,10 @@ struct CoachPlanOptimizerTests {
         }
         #expect(untrainedPartsWithAlerts.isEmpty, "Should not show individual low-volume alerts for untrained parts (0 completed sets), but got: \(untrainedPartsWithAlerts.map { $0.group?.rawValue ?? "nil" })")
 
-        // For any genuine unresolved deficits, the aggregate triage insight exists.
+        // The removed aggregate volume nag never returns when deficits exist.
         if !optimized.unresolvedDeficits.isEmpty {
-            #expect(aggregatePlanningShortfall(in: insights) != nil, "Expected an aggregate planning insight when deficits exist")
+            #expect(aggregatePlanningShortfall(in: insights) == nil,
+                    "The removed aggregate volume nag must stay gone")
         }
     }
 
@@ -528,10 +530,10 @@ struct CoachPlanOptimizerTests {
         #expect(hasAbWork, "Planned sessions should include an ab movement so coach covers whole body")
         #expect(hasCalfWork, "Planned sessions should include a calf movement so coach covers whole body")
 
-        // If capacity truly can't reach MEV, we should see the aggregate shortfall
-        // triage (partial or unresolved), never per-part "low" nags.
+        // The removed aggregate shortfall nag must not appear; per-part
+        // "low" nags for parts the coach never programmed stay suppressed too.
+        #expect(aggregatePlanningShortfall(in: insights) == nil)
         if !optimized.unresolvedDeficits.isEmpty {
-            #expect(aggregatePlanningShortfall(in: insights) != nil, "Expected the aggregate planning shortfall insight when deficits remain")
             let untrainedPartsWithAlerts = insights.filter {
                 $0.kind == .volume && $0.severity == .attention
                     && $0.title.localizedCaseInsensitiveContains("low")
@@ -684,11 +686,8 @@ struct CoachPlanOptimizerTests {
         #expect(CoachPlanOptimizer.sessionStructureFact(for: rest, now: now) == nil)
     }
 
-    /// The aggregate "weekly volume shortfall" triage insight. Phase 3 split the old
-    /// single `planning.unresolvedVolume` into `planning.partialResolved` (some gaps
-    /// closed by planned work, some still short) and `planning.unresolvedVolume`
-    /// (nothing could be closed). Both are the `.attention`-level aggregate the coach
-    /// surfaces in place of per-part nags, so tests assert on the family.
+    /// The removed aggregate "weekly volume shortfall" insight. The owner
+    /// deleted it permanently on 2026-12-13; all callers now assert absence.
     private func aggregatePlanningShortfall(in insights: [Insight]) -> Insight? {
         insights.first { $0.id == "planning.partialResolved" || $0.id == "planning.unresolvedVolume" }
     }

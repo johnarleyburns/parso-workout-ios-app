@@ -169,7 +169,7 @@ extension SessionView {
             }
             .padding()
             .navigationTitle("Weight Help").navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showWeightInfo = false } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { showWeightInfo = false } } }
         }
         .presentationDetents([.medium])
     }
@@ -182,7 +182,7 @@ extension SessionView {
             }
             .padding()
             .navigationTitle("Kettlebell Help").navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Got it") { showKettlebellInfo = false } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { CadenceToolbarIconButton(systemImage: "checkmark", label: "Got it") { showKettlebellInfo = false } } }
         }
         .presentationDetents([.medium, .large])
     }
@@ -195,7 +195,7 @@ extension SessionView {
             }
             .padding()
             .navigationTitle("Dumbbell Help").navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Got it") { showDumbbellInfo = false } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { CadenceToolbarIconButton(systemImage: "checkmark", label: "Got it") { showDumbbellInfo = false } } }
         }
         .presentationDetents([.medium, .large])
     }

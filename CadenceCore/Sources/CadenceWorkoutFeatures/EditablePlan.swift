@@ -226,7 +226,10 @@ public struct EditablePlan: Hashable, Identifiable, Sendable {
 
     public static func from(plan: WorkoutPlan, ladder: [Int]?, unit: MeasurementUnitPreference,
                             warmupMinutes: Int = 0, cooldownMinutes: Int = 0) -> EditablePlan {
-        let reps = ladder ?? []
+        // An explicit launch ladder wins. Otherwise a saved custom routine can
+        // carry its own workout-wide ladder; older plans fall back to per-item
+        // sets/reps exactly as before.
+        let reps = (ladder ?? plan.repLadder) ?? []
         let exercises = plan.items.map { item -> EditableExercise in
             let setsCount = max(item.targetSets ?? reps.count, reps.isEmpty ? 3 : reps.count)
             let sets = (0..<setsCount).map { i -> EditableSet in

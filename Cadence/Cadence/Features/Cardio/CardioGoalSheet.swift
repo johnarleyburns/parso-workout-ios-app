@@ -148,7 +148,7 @@ struct CardioGoalSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }.accessibilityIdentifier("goal.cancel")
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }.accessibilityIdentifier("goal.cancel")
                 }
             }
             .onAppear { loadSettings() }

@@ -64,7 +64,7 @@ extension SessionView {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { addPartnerPresented = false }
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { addPartnerPresented = false }
                         .accessibilityIdentifier("partner.quick.done")
                 }
             }
@@ -146,7 +146,7 @@ extension SessionView {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { managePartnersPresented = false }
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { managePartnersPresented = false }
                         .accessibilityIdentifier("partner.manage.done")
                 }
             }

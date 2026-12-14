@@ -11,26 +11,22 @@ extension ExercisePickerView {
         if isFind {
             if findContent == .strengthRoutines {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        routineEditor = .new
-                    } label: {
-                        Image(systemName: "plus")
-                            .frame(minWidth: 44, minHeight: 44)
-                    }
-                    .accessibilityLabel("New")
-                    .accessibilityIdentifier("find.newRoutine")
+                    CadenceToolbarIconButton(
+                        systemImage: "plus",
+                        label: "New Strength Routine",
+                        accessibilityIdentifier: "find.newRoutine") {
+                            routineEditor = .new
+                        }
                 }
             } else if findContent == .yogaRoutines {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        yogaEditor = .new
-                    } label: {
-                        Image(systemName: "plus")
-                            .frame(minWidth: 44, minHeight: 44)
-                    }
-                    .disabled(yogaCatalog == nil)
-                    .accessibilityLabel("New")
-                    .accessibilityIdentifier("find.newYogaRoutine")
+                    CadenceToolbarIconButton(
+                        systemImage: "plus",
+                        label: "New Yoga Routine",
+                        isEnabled: yogaCatalog != nil,
+                        accessibilityIdentifier: "find.newYogaRoutine") {
+                            yogaEditor = .new
+                        }
                 }
             } else if findContent == .exercises {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -42,8 +38,12 @@ extension ExercisePickerView {
                 filterMenu
             }
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { dismiss() }
-                    .accessibilityIdentifier("picker.cancel")
+                CadenceToolbarIconButton(
+                    systemImage: "xmark",
+                    label: "Cancel",
+                    accessibilityIdentifier: "picker.cancel") {
+                        dismiss()
+                    }
             }
         }
     }

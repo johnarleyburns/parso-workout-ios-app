@@ -14,52 +14,22 @@ struct CustomRoutineEditorView: View {
         case edit(routineID: UUID, plan: WorkoutPlan)
     }
 
-    private struct DraftItem: Identifiable {
-        let id = UUID()
-        var movement: String
-        var sets: Int
-        var reps: Int
-        var note: String?
-        var loadPercentage: Double?
-        var distanceM: Double?
-        var loadLb: Double?
-        var loadLbFemale: Double?
-
-        init(movement: String, sets: Int = 3, reps: Int = 8,
-             note: String? = nil, loadPercentage: Double? = nil,
-             distanceM: Double? = nil, loadLb: Double? = nil,
-             loadLbFemale: Double? = nil) {
-            self.movement = movement
-            self.sets = sets
-            self.reps = reps
-            self.note = note
-            self.loadPercentage = loadPercentage
-            self.distanceM = distanceM
-            self.loadLb = loadLb
-            self.loadLbFemale = loadLbFemale
-        }
-
-        init(item: PlanItem) {
-            self.init(movement: item.movement,
-                      sets: max(1, item.targetSets ?? 3),
-                      reps: max(1, item.reps ?? 8),
-                      note: item.note,
-                      loadPercentage: item.loadPercentage,
-                      distanceM: item.distanceM,
-                      loadLb: item.loadLb,
-                      loadLbFemale: item.loadLbFemale)
-        }
-    }
-
     let mode: Mode
     let onStart: ((WorkoutPlan) -> Void)?
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
+    @Environment(AppSettings.self) private var settings
+    @Query(sort: \WorkoutSession.date, order: .reverse) private var sessions: [WorkoutSession]
     @State private var name: String
     @State private var summary: String
-    @State private var items: [DraftItem]
+    @State private var items: [CustomRoutineDraftItem]
     @State private var pickerPresented = false
+    @State private var repLadder: [Int]?
+    @State private var repLadderWasSeeded = false
+    @State private var repSchemePresented = false
+    @State private var suggestExerciseRequest: SuggestedExerciseRequest?
+    @State private var suggestExerciseFailed = false
     @State private var saveError: String?
 
     init(mode: Mode, onStart: ((WorkoutPlan) -> Void)? = nil) {
@@ -70,15 +40,36 @@ struct CustomRoutineEditorView: View {
             _name = State(initialValue: "")
             _summary = State(initialValue: "")
             _items = State(initialValue: [])
+            _repLadder = State(initialValue: nil)
         case .copy(let plan):
             _name = State(initialValue: String(localized: "Copy of \(plan.name)"))
             _summary = State(initialValue: plan.notes ?? "")
-            _items = State(initialValue: plan.items.map(DraftItem.init(item:)))
+            _items = State(initialValue: plan.items.map(CustomRoutineDraftItem.init(item:)))
+            _repLadder = State(initialValue: plan.repLadder
+                ?? Self.inferredLadder(for: plan))
         case .edit(_, let plan):
             _name = State(initialValue: plan.name)
             _summary = State(initialValue: plan.notes ?? "")
-            _items = State(initialValue: plan.items.map(DraftItem.init(item:)))
+            _items = State(initialValue: plan.items.map(CustomRoutineDraftItem.init(item:)))
+            _repLadder = State(initialValue: plan.repLadder
+                ?? Self.inferredLadder(for: plan))
         }
+    }
+
+    /// Older custom routines stored only sets/reps. When every item agrees,
+    /// surface that as the routine's scheme so editing starts from the same
+    /// prescription the athlete sees. Flexible templates keep their chooser.
+    private static func inferredLadder(for plan: WorkoutPlan) -> [Int]? {
+        guard !plan.flexibleScheme, !plan.items.isEmpty else { return nil }
+        let pairs = plan.items.compactMap { item -> (sets: Int, reps: Int)? in
+            guard let sets = item.targetSets, let reps = item.reps,
+                  sets > 0, (1...100).contains(reps) else { return nil }
+            return (sets, reps)
+        }
+        guard pairs.count == plan.items.count, let first = pairs.first,
+              pairs.allSatisfy({ $0.sets == first.sets && $0.reps == first.reps })
+        else { return nil }
+        return Array(repeating: first.reps, count: first.sets)
     }
 
     private var sourcePlan: WorkoutPlan? {
@@ -108,6 +99,40 @@ struct CustomRoutineEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section("Rep Scheme") {
+                    Menu {
+                        ForEach(RepSchemePreset.all) { preset in
+                            Button {
+                                applyScheme(preset.ladder)
+                            } label: {
+                                if repLadder == preset.ladder {
+                                    Label(preset.title, systemImage: "checkmark")
+                                } else {
+                                    Text(preset.title)
+                                }
+                            }
+                        }
+                        Divider()
+                        Button("Custom…") { repSchemePresented = true }
+                        Button("Per exercise") { repLadder = nil }
+                    } label: {
+                        HStack(spacing: 8) {
+                            Label("Rep Scheme", systemImage: "list.number")
+                                .foregroundStyle(CadenceTheme.textPrimary)
+                            Spacer(minLength: 8)
+                            Text(repSchemeSummary)
+                                .foregroundStyle(.secondary)
+                            Image(systemName: "chevron.up.chevron.down")
+                                .foregroundStyle(.tertiary)
+                        }
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .accessibilityIdentifier("routineEditor.repScheme")
+                    .accessibilityLabel("Rep Scheme")
+                    .accessibilityValue(repSchemeSummary)
+                }
+
                 Section("Name") {
                     TextField("e.g. Push Day", text: $name)
                         .accessibilityIdentifier("routineEditor.name")
@@ -128,10 +153,12 @@ struct CustomRoutineEditorView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(item.movement)
                                 .font(CadenceType.bodySemibold)
-                            Stepper("Sets: \(item.sets)", value: $item.sets, in: 1...12)
-                                .accessibilityIdentifier("routineEditor.sets.\(item.id.uuidString)")
-                            Stepper("Reps: \(item.reps)", value: $item.reps, in: 1...30)
-                                .accessibilityIdentifier("routineEditor.reps.\(item.id.uuidString)")
+                            if repLadder == nil {
+                                Stepper("Sets: \(item.sets)", value: $item.sets, in: 1...30)
+                                    .accessibilityIdentifier("routineEditor.sets.\(item.id.uuidString)")
+                                Stepper("Reps: \(item.reps)", value: $item.reps, in: 1...100)
+                                    .accessibilityIdentifier("routineEditor.reps.\(item.id.uuidString)")
+                            }
                         }
                     }
                     .onDelete { items.remove(atOffsets: $0) }
@@ -143,6 +170,13 @@ struct CustomRoutineEditorView: View {
                         Label("Add Exercise", systemImage: "plus")
                     }
                     .accessibilityIdentifier("routineEditor.addExercise")
+
+                    Button {
+                        suggestExercise()
+                    } label: {
+                        Label("Suggest Exercise", systemImage: "wand.and.stars")
+                    }
+                    .accessibilityIdentifier("routineEditor.suggestExercise")
                 }
             }
             .navigationTitle(editingID == nil
@@ -151,17 +185,18 @@ struct CustomRoutineEditorView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                        .accessibilityIdentifier("routineEditor.cancel")
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel",
+                                             accessibilityIdentifier: "routineEditor.cancel") {
+                        dismiss()
+                    }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    EditButton()
-                        .accessibilityIdentifier("routineEditor.edit")
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }
-                        .disabled(!canSave)
-                        .accessibilityIdentifier("routineEditor.save")
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    CadenceToolbarEditButton(accessibilityIdentifier: "routineEditor.edit")
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Save",
+                                             isEnabled: canSave,
+                                             accessibilityIdentifier: "routineEditor.save") {
+                        save()
+                    }
                 }
             }
             .safeAreaInset(edge: .bottom) {
@@ -182,6 +217,30 @@ struct CustomRoutineEditorView: View {
                     add(exercise.name)
                 }
             }
+            .sheet(isPresented: $repSchemePresented) {
+                RepSchemeSheet(current: repLadder ?? []) { reps in
+                    applyScheme(reps)
+                }
+            }
+            .sheet(item: $suggestExerciseRequest) { request in
+                SuggestExerciseView(
+                    request: request,
+                    exerciseForName: { name in exercise(named: name) },
+                    onAdd: { suggestion in addSuggestion(suggestion) },
+                    onFindExercise: {
+                        suggestExerciseRequest = nil
+                        Task { @MainActor in
+                            await Task.yield()
+                            pickerPresented = true
+                        }
+                    },
+                    title: String(localized: "Coach's Exercise"))
+            }
+            .alert("Couldn't suggest an exercise", isPresented: $suggestExerciseFailed) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Exercise data could not be read. Try again after the catalog finishes loading.")
+            }
             .alert("Couldn't save", isPresented: Binding(
                 get: { saveError != nil },
                 set: { if !$0 { saveError = nil } })) {
@@ -189,15 +248,86 @@ struct CustomRoutineEditorView: View {
             } message: {
                 Text(saveError ?? "")
             }
+            .onAppear {
+                guard !repLadderWasSeeded, sourcePlan == nil else { return }
+                repLadderWasSeeded = true
+                repLadder = WorkoutRepScheme.lastUsed(in: sessions)
+                    ?? WorkoutRepScheme.fallback
+            }
         }
         .accessibilityIdentifier("routineEditor.root")
+    }
+
+    private var repSchemeSummary: String {
+        guard let reps = repLadder, !reps.isEmpty else {
+            return String(localized: "Per exercise")
+        }
+        return String(localized: "\(reps.count) sets · \(reps.map(String.init).joined(separator: "-")) reps")
+    }
+
+    private func applyScheme(_ reps: [Int]) {
+        guard WorkoutRepScheme.isValid(reps) else { return }
+        repLadder = reps
+        let fallbackReps = reps.last ?? WorkoutRepScheme.fallback.last ?? 8
+        for index in items.indices {
+            items[index].sets = reps.count
+            items[index].reps = fallbackReps
+        }
     }
 
     private func add(_ movement: String) {
         guard !items.contains(where: {
             $0.movement.caseInsensitiveCompare(movement) == .orderedSame
         }) else { return }
-        items.append(DraftItem(movement: movement))
+        let sets = repLadder?.count ?? 3
+        let reps = repLadder?.last ?? 8
+        items.append(CustomRoutineDraftItem(movement: movement, sets: sets, reps: reps))
+    }
+
+    private func addSuggestion(_ suggestion: SuggestedWorkoutExercise) {
+        // Suggestions arrive with their own coach prescription. Keep those
+        // values on the row: a chosen routine scheme still governs the saved
+        // plan, but switching the routine to "Per exercise" must not discard
+        // the sets/reps the coach recommended for this movement.
+        guard !items.contains(where: {
+            $0.movement.caseInsensitiveCompare(suggestion.name) == .orderedSame
+        }) else { return }
+        items.append(CustomRoutineDraftItem(movement: suggestion.name,
+                                            sets: suggestion.plannedSets,
+                                            reps: suggestion.repRange.lowerBound))
+    }
+
+    private func suggestExercise() {
+        do {
+            let all = try WorkoutRepository.allExercises(context)
+            let credits = Dictionary(
+                all.map { ($0.name.lowercased(), $0.volumeCredits) },
+                uniquingKeysWith: { first, _ in first })
+            let prescriptions = items.map { item in
+                PlannedExercisePrescription(
+                    exerciseName: item.movement,
+                    sets: (0..<max(1, item.sets)).map { _ in
+                        PlannedSetPrescription(targetReps: item.reps)
+                    })
+            }
+            let allocated = LiveWorkoutVolumeCalculator.plannedTotals(
+                prescriptions, creditsByName: credits)
+                .reduce(into: [String: Double]()) { $0[$1.key.rawValue] = $1.value }
+            suggestExerciseRequest = try SuggestedExerciseRequestFactory.make(
+                context: context,
+                settings: settings,
+                style: .personalized,
+                existingExerciseNames: items.map(\.movement),
+                alreadyAllocatedByMuscle: allocated)
+        } catch {
+            suggestExerciseFailed = true
+        }
+    }
+
+    private func exercise(named name: String) -> Exercise? {
+        (try? WorkoutRepository.allExercises(context).first {
+            $0.name.caseInsensitiveCompare(name) == .orderedSame
+        })
     }
 
     private func save() {
@@ -216,18 +346,23 @@ struct CustomRoutineEditorView: View {
     /// with the owner's draft untouched.
     private func persist() -> WorkoutPlan? {
         guard canSave else { return nil }
+        let activeLadder = repLadder
         let planItems = items.enumerated().map { index, item in
-            PlanItem(id: index, movement: item.movement, reps: item.reps,
+            PlanItem(id: index, movement: item.movement,
+                     reps: activeLadder?.last ?? item.reps,
                      distanceM: item.distanceM, loadLb: item.loadLb,
-                     loadLbFemale: item.loadLbFemale, targetSets: item.sets,
+                     loadLbFemale: item.loadLbFemale,
+                     targetSets: activeLadder?.count ?? item.sets,
                      note: item.note, loadPercentage: item.loadPercentage)
         }
         let plan = CustomRoutineFactory.makePlan(
             name: trimmedName,
             items: planItems,
             scheme: sourcePlan?.scheme ?? .strength,
-            flexibleScheme: sourcePlan?.flexibleScheme ?? false,
+            flexibleScheme: activeLadder == nil
+                ? (sourcePlan?.flexibleScheme ?? false) : false,
             notes: trimmedSummary.isEmpty ? nil : trimmedSummary,
+            repLadder: activeLadder,
             id: editingID ?? UUID())
         do {
             if let editingID {

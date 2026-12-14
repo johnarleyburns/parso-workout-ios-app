@@ -53,7 +53,7 @@ struct YogaPosePickerView: View {
             .searchable(text: $query, prompt: "Search asanas")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }
                         .accessibilityIdentifier("yoga.posePicker.cancel")
                 }
             }

@@ -11,8 +11,9 @@ struct ExerciseDetailView: View {
 
     let exercise: Exercise
     var actionTitle: String = "Add"
+    var actionSystemImage: String = "plus"
     var onPick: ((Exercise) -> Void)?
-    /// Modal pickers pop after picking; Find's planning draft stays put.
+    /// Modal pickers pop after picking; Find's read-only detail stays put.
     var dismissesAfterPick = true
     /// Debug-only anchor used by the marketing screenshot route.
     var screenshotSection: ScreenshotSection? = nil
@@ -93,20 +94,23 @@ struct ExerciseDetailView: View {
         .navigationTitle(exercise.name.localizedExerciseName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                HStack(spacing: 12) {
-                    Button {
+            ToolbarItemGroup(placement: .primaryAction) {
+                CadenceToolbarIconButton(
+                    systemImage: exercise.isFavorite ? "heart.fill" : "heart",
+                    label: exercise.isFavorite ? "Remove from favorites" : "Add to favorites",
+                    tint: exercise.isFavorite ? .pink : CadenceTheme.textSecondary,
+                    accessibilityIdentifier: "detail.favorite") {
                         exercise.isFavorite.toggle()
                         try? context.save()
-                    } label: {
-                        Image(systemName: exercise.isFavorite ? "heart.fill" : "heart")
-                            .foregroundStyle(exercise.isFavorite ? .pink : .secondary)
                     }
-                    .accessibilityLabel(exercise.isFavorite ? "Remove from favorites" : "Add to favorites")
-                    if let onPick {
-                        Button(actionTitle) { onPick(exercise); if dismissesAfterPick { dismiss() } }
-                            .accessibilityIdentifier("detail.add")
-                    }
+                if let onPick {
+                    CadenceToolbarIconButton(
+                        systemImage: actionSystemImage,
+                        label: LocalizedStringKey(actionTitle),
+                        accessibilityIdentifier: "detail.add") {
+                            onPick(exercise)
+                            if dismissesAfterPick { dismiss() }
+                        }
                 }
             }
         }

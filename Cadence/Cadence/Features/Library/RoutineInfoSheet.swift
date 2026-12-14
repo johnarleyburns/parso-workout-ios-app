@@ -31,7 +31,7 @@ struct RoutineInfoSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { dismiss() }
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { dismiss() }
                 }
             }
         }

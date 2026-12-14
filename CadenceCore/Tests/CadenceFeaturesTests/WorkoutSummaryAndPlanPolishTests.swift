@@ -62,7 +62,8 @@ struct WorkoutSummaryAndPlanPolishTests {
 
     @Test func phonePostWorkoutDoneSavesAndReturnsHome() throws {
         let summary = try source("Cadence/Cadence/Features/Workout/WorkoutSummaryView.swift")
-        #expect(summary.contains("Button(\"Done\")"))
+        #expect(summary.contains("CadenceToolbarIconButton(systemImage: \"checkmark\", label: \"Done\")"))
+        #expect(summary.contains("summary.done"))
         #expect(!summary.contains("Discard"))
 
         let root = try source("Cadence/Cadence/App/RootTabView.swift")

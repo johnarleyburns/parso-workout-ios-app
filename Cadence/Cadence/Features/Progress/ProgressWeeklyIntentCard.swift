@@ -15,10 +15,6 @@ struct ProgressWeeklyIntentCard: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("This Week")
                     .font(CadenceType.bodySemibold)
-                Spacer()
-                Text("Progress")
-                    .font(CadenceType.captionSemibold)
-                    .foregroundStyle(.secondary)
             }
 
             HStack(alignment: .center, spacing: 10) {
@@ -31,7 +27,7 @@ struct ProgressWeeklyIntentCard: View {
                     ForEach(ThisWeekCompactPresentation.rows(from: display)) { row in
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Text(title(for: row.kind))
-                                .font(CadenceType.bodySemibold)
+                                .font(CadenceType.captionSemibold)
                                 .foregroundStyle(CadenceTheme.textPrimary)
                             Text(row.amountText)
                                 .font(CadenceType.title.monospacedDigit())

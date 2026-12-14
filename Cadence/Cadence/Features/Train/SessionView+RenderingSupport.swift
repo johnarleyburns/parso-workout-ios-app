@@ -185,7 +185,7 @@ extension SessionView {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { datePickerPresented = false }
+                        CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { datePickerPresented = false }
                     }
                 }
         }
@@ -206,7 +206,7 @@ extension SessionView {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { endDatePickerPresented = false }
+                        CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { endDatePickerPresented = false }
                     }
                 }
         }

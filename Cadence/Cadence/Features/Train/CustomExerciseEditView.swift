@@ -132,13 +132,16 @@ struct CustomExerciseEditView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(isEditing ? LocalizedStringKey("Save")
-                                     : LocalizedStringKey("Create")) { save() }
-                        .disabled(!canSave)
-                        .accessibilityIdentifier("customExercise.save")
+                    CadenceToolbarIconButton(
+                        systemImage: "checkmark",
+                        label: isEditing ? LocalizedStringKey("Save") : LocalizedStringKey("Create"),
+                        isEnabled: canSave,
+                        accessibilityIdentifier: "customExercise.save") {
+                            save()
+                        }
                 }
             }
             .onAppear(perform: load)

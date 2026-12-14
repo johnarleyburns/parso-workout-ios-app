@@ -79,7 +79,7 @@ struct EquipmentRestrictionsView: View {
         .toolbar {
             if let onDone {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { onDone() }
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { onDone() }
                         .accessibilityIdentifier("equipmentRestrictions.done")
                 }
             }
@@ -237,10 +237,12 @@ private struct EquipmentRestrictionInfoSheet: View {
             .navigationBarBackButtonHidden(true)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button { dismiss() } label: {
-                        Label("Back", systemImage: "chevron.backward")
-                    }
-                    .accessibilityIdentifier("equipmentRestrictions.infoBack")
+                    CadenceToolbarIconButton(
+                        systemImage: "chevron.backward",
+                        label: "Back",
+                        accessibilityIdentifier: "equipmentRestrictions.infoBack") {
+                            dismiss()
+                        }
                 }
             }
             .sheet(item: $detailExercise) { exercise in
@@ -248,7 +250,7 @@ private struct EquipmentRestrictionInfoSheet: View {
                     ExerciseDetailView(exercise: exercise)
                         .toolbar {
                             ToolbarItem(placement: .confirmationAction) {
-                                Button("Done") { detailExercise = nil }
+                                CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { detailExercise = nil }
                             }
                         }
                 }

@@ -59,6 +59,17 @@ struct HomeCompactLayoutGuardTests {
         #expect(!content.contains("Spacer(minLength: 0)"))
     }
 
+    @Test func thisWeekLabelsUseTheSmallFontAndNoRedundantProgressTag() throws {
+        let content = try source("Cadence/Cadence/Features/Progress/ProgressWeeklyIntentCard.swift")
+        #expect(content.contains("Text(title(for: row.kind))"))
+        // The header is the only body-semibold label left; Strength, Cardio,
+        // and Yoga all use the small caption token.
+        #expect(content.components(separatedBy: "CadenceType.bodySemibold").count - 1 == 1)
+        #expect(content.components(separatedBy: "CadenceType.captionSemibold").count - 1 >= 2)
+        #expect(!content.contains("Text(\"Progress\")"),
+                "the card is already on Progress; the header must not repeat it")
+    }
+
     @Test func setEditorFooterGapIsTheSectionRhythm() {
         #expect(LayoutMetrics.setEditorFooterGap == 8)
     }
@@ -76,5 +87,18 @@ struct HomeCompactLayoutGuardTests {
         #expect(controls.contains(".padding(.bottom, 8)"))
         #expect(!controls.contains(".padding(CGFloat(LayoutMetrics.cardPadding))"))
         #expect(!controls.contains(".padding(.horizontal, 8)"))
+    }
+
+    @Test func observationsSitUnderYogaOnHome() throws {
+        let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
+        let yoga = try #require(home.range(of: "YogaHomeEntryCard()"))
+        let observations = try #require(home.range(of: "HomeObservationsBar("))
+        #expect(yoga.lowerBound < observations.lowerBound)
+        #expect(home.contains("onClearAll: clearAllHomeObservations"))
+
+        let progress = try source("Cadence/Cadence/Features/Progress/ProgressView.swift")
+        #expect(!progress.contains("ProgressObservationsView"))
+        let menu = try source("Cadence/Cadence/Features/Progress/ProgressSectionMenuButton.swift")
+        #expect(!menu.contains("observations"))
     }
 }

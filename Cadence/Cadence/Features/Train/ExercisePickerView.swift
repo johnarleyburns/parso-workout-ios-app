@@ -24,6 +24,14 @@ struct ExercisePickerView: View {
             case .use: return String(localized: "Use Exercise")
             }
         }
+
+        var detailActionSystemImage: String {
+            switch self {
+            case .add: return "plus"
+            case .swap: return "arrow.left.arrow.right"
+            case .use: return "checkmark"
+            }
+        }
     }
 
     /// NavigationPath stores only this stable value. The SwiftData exercise is
@@ -31,25 +39,23 @@ struct ExercisePickerView: View {
     /// merge cannot leave a live model embedded in the path.
     enum ExerciseDetailRoute: Hashable {
         case exercise(UUID)
-        /// Read-only exercise information opened from a routine. It must not
-        /// add the movement to the planning draft.
+        /// Read-only exercise information opened from a routine.
         case exerciseInfo(String)
         case routine(String)
         case customRoutine(UUID)
-        case draft
     }
 
-    /// Why the picker is open: a modal pick, or Find feeding the planning draft.
+    /// Why the picker is open: a modal pick, or the Find tab.
     enum Destination: Equatable {
         case picker(action: PickAction)
-        case planningDraft
+        case find
     }
 
-    /// Add/Swap/Use call sites complete a modal picker; Find adds to the
-    /// planning draft, with no completion closure and no dismissal.
+    /// Add/Swap/Use call sites complete a modal picker; Find opens read-only
+    /// detail and has no completion closure.
     enum ExerciseBrowserMode: Equatable {
         case picker(action: PickAction)
-        case planningDraft
+        case find
     }
 
     enum PickerTab: String, CaseIterable { case browse, recents, popular }
@@ -106,9 +112,6 @@ struct ExercisePickerView: View {
            sort: \CustomYogaPose.name) var customYogaPoses: [CustomYogaPose]
     @Namespace var searchTransition
     @State var path: [ExerciseDetailRoute] = []
-    @State var draftNames: Set<String> = []
-    @State var draftSummary: PlanningDraftSummary?
-    @State var planningDraftError: String?
     @State var equipmentRestrictionsPresented = false
     @State var equipmentRestrictionToast = false
     @State var showingAllExercises = false
@@ -121,7 +124,6 @@ struct ExercisePickerView: View {
     @State var photoExpansion = RowExpansion<UUID>()
     @State var allSheetPhotoExpansion = RowExpansion<UUID>()
     @FocusState var isSearchFocused: Bool
-    let planningDrafts = PlanningDraftCoordinator.makeStore()
     let mode: ExerciseBrowserMode
     let source: Exercise?
     /// Present only in `.picker` mode; Find has no completion to invoke.
@@ -130,7 +132,7 @@ struct ExercisePickerView: View {
     let autoFocusSearch: Bool
     /// Find adds the tapped row immediately instead of opening its detail page.
     let directPick: Bool
-    var isFind: Bool { mode == .planningDraft }
+    var isFind: Bool { mode == .find }
     /// The live workout's Add Exercise sheet uses Find's landing layout
     /// (large title, recents, frequently trained, common lifts, scoped filter)
     /// while still completing a single add and dismissing. Other modal pickers
@@ -163,8 +165,8 @@ struct ExercisePickerView: View {
         case .picker(let action):
             self.mode = .picker(action: action)
             self.completion = onPick
-        case .planningDraft:
-            self.mode = .planningDraft
+        case .find:
+            self.mode = .find
             self.completion = nil
         }
         self.source = source
@@ -292,11 +294,6 @@ struct ExercisePickerView: View {
                 .listStyle(.insetGrouped)
                 .listSectionSpacing(.compact)
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                if isFind, (draftSummary?.exerciseCount ?? 0) > 0 {
-                    draftSummaryBar
-                }
-            }
             .navigationTitle(isFind ? String(localized: "Find") : action.navigationTitle)
             .navigationBarTitleDisplayMode(usesFindLayout ? .large : .inline)
             .scrollDismissesKeyboard(usesFindLayout ? .interactively : .immediately)
@@ -366,7 +363,6 @@ struct ExercisePickerView: View {
             await loadYogaCatalogIfNeeded()
         }
         .onAppear {
-            if isFind { refreshDraftState() }
             if autoFocusSearch { isSearchFocused = true }
         }
         .task {
@@ -374,10 +370,5 @@ struct ExercisePickerView: View {
             await Task.yield()
             if !Task.isCancelled { isSearchFocused = true }
         }
-        .alert("Couldn't update workout", isPresented: Binding(
-            get: { planningDraftError != nil },
-            set: { if !$0 { planningDraftError = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: { Text(planningDraftError ?? "") }
     }
 }

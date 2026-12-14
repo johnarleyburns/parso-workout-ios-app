@@ -53,7 +53,7 @@ struct ContributionSupportView: View {
         .accessibilityIdentifier("contribution.support")
         .toolbar {
             if showsDoneButton {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { dismiss() } }
             }
         }
     }

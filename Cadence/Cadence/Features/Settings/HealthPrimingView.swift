@@ -54,7 +54,7 @@ struct HealthPrimingView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Not now") { dismiss() }
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Not now") { dismiss() }
                 }
             }
         }

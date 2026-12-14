@@ -149,15 +149,13 @@ struct YogaRoutineBuilderView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }
                         .accessibilityIdentifier("yogaBuilder.cancel")
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    EditButton()
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    CadenceToolbarEditButton()
                         .accessibilityIdentifier("yogaBuilder.edit")
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Save") { save() }
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Save") { save() }
                         .disabled(!canSave)
                         .accessibilityIdentifier("yogaBuilder.save")
                 }

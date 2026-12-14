@@ -50,10 +50,10 @@ struct ExerciseSuggestionExclusionSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Exclude") { exclude() }
+                    CadenceToolbarIconButton(systemImage: "hand.raised", label: "Exclude") { exclude() }
                         .bold()
                         .accessibilityIdentifier("exclude.confirm")
                 }
@@ -163,7 +163,7 @@ struct ExcludedExercisesView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { addPresented = false }
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { addPresented = false }
                 }
             }
             .searchable(text: $searchText, prompt: "Search exercises")

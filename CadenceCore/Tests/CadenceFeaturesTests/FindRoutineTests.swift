@@ -130,11 +130,26 @@ struct FindRoutineTests {
         #expect(expansion.contains("ExerciseMuscleCoverageMiniView"))
         #expect(expansion.contains("muscleRoles"))
 
-        let routes = try source("Cadence/Cadence/Features/Train/ExercisePickerView+Draft.swift")
+        let routes = try source("Cadence/Cadence/Features/Train/ExercisePickerView+Routes.swift")
         #expect(routes.contains("RoutineDetailView("))
         #expect(routes.contains("openRoutineExercise"))
         #expect(routes.contains("copyRoutine"))
         #expect(routes.contains("startRoutinePlan"))
+    }
+
+    @Test func findHasNoDraftMiniPlayerOrDraftRoute() throws {
+        let picker = try source("Cadence/Cadence/Features/Train/ExercisePickerView.swift")
+        #expect(!picker.contains("draftSummary"))
+        #expect(!picker.contains("PlanningDraft"))
+        #expect(!picker.contains("case draft"))
+        let routes = try source("Cadence/Cadence/Features/Train/ExercisePickerView+Routes.swift")
+        #expect(!routes.contains("WorkoutDraftView"))
+        #expect(!routes.contains("case draft"))
+        let homeScroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
+        #expect(!homeScroll.contains("currentPlanningDraft"))
+        #expect(!homeScroll.contains("home.continueDraft"))
+        let homeModel = try source("Cadence/Cadence/Features/Home/HomeView+DashboardModel.swift")
+        #expect(!homeModel.contains("planningDrafts"))
     }
 
     @Test func editorCreatesANewRoutineThroughTheFactoryAndStore() throws {
@@ -142,6 +157,17 @@ struct FindRoutineTests {
         #expect(editor.contains("CustomRoutineFactory.makePlan"))
         #expect(editor.contains("CustomRoutineStore.create"))
         #expect(editor.contains("routineEditor.addExercise"))
+        #expect(editor.contains("routineEditor.suggestExercise"))
+        #expect(editor.contains("SuggestedExerciseRequestFactory.make"))
+        #expect(editor.contains("style: .personalized"))
+        #expect(editor.contains("alreadyAllocatedByMuscle: allocated"))
+        #expect(editor.contains("sets: suggestion.plannedSets"))
+        #expect(editor.contains("reps: suggestion.repRange.lowerBound"))
+        #expect(!editor.contains("repLadder?.count ?? suggestion.plannedSets"))
+        #expect(!editor.contains("repLadder?.last ?? suggestion.repRange.lowerBound"))
+        #expect(editor.contains("routineEditor.repScheme"))
+        #expect(editor.contains("WorkoutRepScheme.lastUsed(in: sessions)"))
+        #expect(editor.contains("repLadder: activeLadder"))
         #expect(editor.contains("case copy(WorkoutPlan)"))
         #expect(!editor.contains("routine.update"))
         #expect(!editor.contains("context.delete"))

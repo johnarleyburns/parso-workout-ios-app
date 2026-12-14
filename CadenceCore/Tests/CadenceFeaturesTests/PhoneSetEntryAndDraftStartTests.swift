@@ -3,7 +3,7 @@ import Testing
 import CadencePhoneFeatures
 import CadenceWorkoutFeatures
 
-/// Field-test fixes for the set-entry path and Find-tab draft starts.
+/// Field-test fixes for the set-entry path and Find-tab routine start hand-off.
 struct PhoneSetEntryAndDraftStartTests {
     private func source(_ relativePath: String) throws -> String {
         let root = URL(fileURLWithPath: #filePath)
@@ -28,10 +28,11 @@ struct PhoneSetEntryAndDraftStartTests {
                     .warmupMinutes == 3)
     }
 
-    @Test func draftStartUsesTheSharedWarmupPlan() throws {
-        let draft = try source("Cadence/Cadence/Features/Plan/WorkoutDraftView.swift")
-        #expect(draft.contains("PlanningDraftStartPresentation.planForStart"))
-        #expect(draft.contains("settings.warmupMinutes"))
+    @Test func routineStartHandsOffWithoutADraft() throws {
+        let routes = try source("Cadence/Cadence/Features/Train/ExercisePickerView+Routines.swift")
+        #expect(routes.contains("cadenceStartRoutinePlan"))
+        #expect(!routes.contains("cadenceStartPlanningDraft"))
+        #expect(!routes.contains("PlanningDraft"))
     }
 
     @Test func setEditorSheetIsShorterThanTheOldNearFullHeightDetent() {

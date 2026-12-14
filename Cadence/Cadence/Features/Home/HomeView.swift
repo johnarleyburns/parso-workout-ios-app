@@ -45,11 +45,11 @@ struct HomeView: View {
     @Query(sort: \MindfulnessSession.start, order: .reverse) var mindfulnessSessions: [MindfulnessSession]
     @Query(sort: \Assessment.date, order: .reverse) var assessments: [Assessment]
     @Query(sort: \ReadinessEntry.date, order: .reverse) var readinessEntries: [ReadinessEntry]
-    @Query(sort: \PlanningDraft.updatedAt, order: .reverse) var planningDrafts: [PlanningDraft]
     @Query(sort: [SortDescriptor(\ScheduledWorkout.scheduledDate),
                   SortDescriptor(\ScheduledWorkout.title)])
     var scheduledWorkouts: [ScheduledWorkout]
     @Query(filter: #Predicate<Exercise> { $0.isFavorite }, sort: \Exercise.name) var favoriteExercises: [Exercise]
+    @AppStorage("home.dismissedObservationKeys.v1") var dismissedObservationKeysRaw = ""
     /// First-frame durable display restore phase; gates all history-derived Today work.
     @State var todayDisplayRestoreState: TodayDisplayRestoreState = .notStarted
     @State var logPickerPresented = false

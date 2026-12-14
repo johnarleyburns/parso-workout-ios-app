@@ -77,7 +77,7 @@ struct HomeWorkoutStartControls: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Close") { showingAllCardio = false }
+                        CadenceToolbarIconButton(systemImage: "xmark", label: "Close") { showingAllCardio = false }
                     }
                 }
             }

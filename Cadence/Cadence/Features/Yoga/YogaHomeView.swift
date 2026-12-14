@@ -67,7 +67,7 @@ struct YogaHomeView: View {
         .navigationTitle("Yoga")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button("Close") { onFinish() }
+                CadenceToolbarIconButton(systemImage: "xmark", label: "Close") { onFinish() }
                     .accessibilityIdentifier("yoga.close")
             }
         }

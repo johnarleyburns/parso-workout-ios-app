@@ -8,12 +8,12 @@ public enum ExerciseSelectionPolicy {
     public enum Outcome: Equatable, Sendable {
         case completeAndDismiss
         case openDetail
-        case addToDraftAndStay
     }
 
-    /// Planning (Find) adds to the draft and stays put; modal pickers complete.
+    /// Find opens read-only detail; modal pickers complete. There is no
+    /// persistent workout draft anymore, so browsing never adds work.
     public static func outcome(isPlanning: Bool) -> Outcome {
-        isPlanning ? .addToDraftAndStay : .completeAndDismiss
+        isPlanning ? .openDetail : .completeAndDismiss
     }
 
     public static func outcome(isBrowse: Bool) -> Outcome {

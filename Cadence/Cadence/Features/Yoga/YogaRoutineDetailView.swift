@@ -35,7 +35,7 @@ struct YogaRoutineDetailView: View {
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 if let onEdit {
-                    Button("Edit", action: onEdit)
+                    CadenceToolbarIconButton(systemImage: "pencil", label: "Edit") { onEdit() }
                         .accessibilityIdentifier("yoga.editRoutine")
                 }
                 Button {

@@ -59,7 +59,7 @@ struct SuggestExerciseView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Close") { dismiss() }
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Close") { dismiss() }
                         .accessibilityIdentifier("suggestExercise.close")
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {

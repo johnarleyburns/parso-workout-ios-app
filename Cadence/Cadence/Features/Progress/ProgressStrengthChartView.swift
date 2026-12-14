@@ -283,7 +283,7 @@ struct ProgressStrengthChartView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { showInfo = false }
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { showInfo = false }
                 }
             }
         }

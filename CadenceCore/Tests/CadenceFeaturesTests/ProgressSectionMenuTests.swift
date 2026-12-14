@@ -7,6 +7,7 @@ struct ProgressSectionMenuTests {
         let items = ProgressSectionMenu.items(for: ProgressQuestionSelection(selected: .strengthOverTime))
         #expect(items.map(\.question) == ProgressQuestion.alphabetical)
         #expect(items.count == ProgressQuestion.alphabetical.count)
+        #expect(!items.contains { $0.question == .observations })
     }
 
     @Test func exactlyOneItemIsSelectedAndItIsTheCurrentQuestion() {

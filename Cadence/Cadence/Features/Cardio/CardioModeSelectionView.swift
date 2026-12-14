@@ -157,7 +157,7 @@ struct IntervalPickerView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { onClose() }
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { onClose() }
                 }
             }
             .sheet(item: $infoOption) { option in

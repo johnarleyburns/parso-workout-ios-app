@@ -83,7 +83,7 @@ struct YogaRoutineBuilderStartChoiceView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }
                         .accessibilityIdentifier("yogaBuilder.choice.cancel")
                 }
             }

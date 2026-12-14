@@ -192,10 +192,10 @@ struct ManualCardioItemEditor: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Save") { save() }
                         .fontWeight(.semibold)
                         .accessibilityIdentifier("manualCardio.save")
                 }

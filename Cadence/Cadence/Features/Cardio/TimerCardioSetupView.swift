@@ -113,7 +113,7 @@ struct TimerCardioSetupView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }.accessibilityIdentifier("timerCardio.cancel")
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }.accessibilityIdentifier("timerCardio.cancel")
                 }
             }
             .onAppear { loadSettings() }

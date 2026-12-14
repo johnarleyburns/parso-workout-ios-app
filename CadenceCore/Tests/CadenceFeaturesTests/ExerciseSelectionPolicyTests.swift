@@ -27,8 +27,8 @@ struct ExerciseSelectionPolicyTests {
 }
 
 struct PlanningSelectionPolicyTests {
-    @Test func planningAddsAndStaysWhilePickersDismiss() {
-        #expect(ExerciseSelectionPolicy.outcome(isPlanning: true) == .addToDraftAndStay)
+    @Test func findOpensDetailWhilePickersDismiss() {
+        #expect(ExerciseSelectionPolicy.outcome(isPlanning: true) == .openDetail)
         #expect(ExerciseSelectionPolicy.outcome(isPlanning: false) == .completeAndDismiss)
     }
 

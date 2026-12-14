@@ -14,7 +14,8 @@ struct CustomRoutineTests {
     ]
 
     @Test func factoryCreatesANewUserOwnedPlanAndReindexesItems() {
-        let plan = CustomRoutineFactory.makePlan(name: "  My Strength Day  ", items: items)
+        let plan = CustomRoutineFactory.makePlan(
+            name: "  My Strength Day  ", items: items, repLadder: [12, 10, 8])
 
         #expect(plan.id.hasPrefix(CustomRoutineFactory.planIDPrefix))
         #expect(plan.name == "My Strength Day")
@@ -23,13 +24,28 @@ struct CustomRoutineTests {
         #expect(plan.items.map(\.movement) == ["Back Squat", "Bench Press"])
         #expect(plan.items[1].loadPercentage == 75)
         #expect(plan.items[0].note == "Brace")
+        #expect(plan.repLadder == [12, 10, 8])
+    }
+
+    @Test func oldPlansAndBackupsWithoutARepLadderStillDecode() throws {
+        let plan = CustomRoutineFactory.makePlan(
+            name: "Legacy", items: items, repLadder: [5, 5, 5])
+        let encoded = try JSONEncoder().encode(plan)
+        var object = try #require(
+            JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        object.removeValue(forKey: "repLadder")
+        let legacy = try JSONSerialization.data(withJSONObject: object)
+
+        let decoded = try JSONDecoder().decode(WorkoutPlan.self, from: legacy)
+        #expect(decoded.repLadder == nil)
+        #expect(decoded.items == plan.items)
     }
 
     @Test func copyingARoutineNeverChangesTheSourcePlan() {
         let source = WorkoutPlan(
             id: "preset-source", name: "Source", source: .strengthPreset,
             scheme: .strength, items: items, notes: "Original notes",
-            flexibleScheme: true)
+            flexibleScheme: true, repLadder: [8, 6, 4])
 
         let copy = CustomRoutineFactory.copy(source, name: "Copy of Source")
 
@@ -40,6 +56,7 @@ struct CustomRoutineTests {
         #expect(copy.items == source.items)
         #expect(copy.notes == source.notes)
         #expect(copy.flexibleScheme == source.flexibleScheme)
+        #expect(copy.repLadder == [8, 6, 4])
         #expect(source.name == "Source")
         #expect(source.id == "preset-source")
         #expect(source.items == items)
@@ -47,13 +64,15 @@ struct CustomRoutineTests {
 
     @Test func codecRoundTripsTheCompletePrescription() throws {
         let plan = CustomRoutineFactory.makePlan(
-            name: "Percent Day", items: items, flexibleScheme: true, notes: "Ramp")
+            name: "Percent Day", items: items, flexibleScheme: true, notes: "Ramp",
+            repLadder: [8, 6, 4])
         let data = try CustomRoutineCodec.encode(plan)
 
         let decoded = try CustomRoutineCodec.decode(
             data, version: CustomRoutinePayload.currentVersion)
 
         #expect(decoded == plan)
+        #expect(decoded.repLadder == [8, 6, 4])
     }
 
     @Test func codecRejectsAnUnknownPayloadVersion() {

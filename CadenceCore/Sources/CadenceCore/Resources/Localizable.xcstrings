@@ -22554,59 +22554,6 @@
       },
       "comment" : "UI text shown in: Plan Aware Insight Engine (CadenceCore/Sources/CadenceCore/PlanAwareInsightEngine.swift)"
     },
-    "Some volume still needs attention" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Einiges Volumen braucht noch Aufmerksamkeit"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Some volume still needs attention"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Parte del volumen aún requiere atención"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Une partie du volume demande encore attention"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Een deel van het volume vraagt nog aandacht"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Parte do volume ainda precisa de atenção"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "部分训练量仍需关注"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "部分訓練量仍需關注"
-          }
-        }
-      },
-      "comment" : "UI text shown in: Plan Aware Insight Engine (CadenceCore/Sources/CadenceCore/PlanAwareInsightEngine.swift)"
-    },
     "Spend 10–20 min on stretching or mobility for tight areas. Easy to fit on a rest or recovery day." : {
       "localizations" : {
         "de" : {

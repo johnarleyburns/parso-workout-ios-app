@@ -40,18 +40,17 @@ struct HistoryView: View {
         workoutTimeline
         .modifier(HistoryChrome(embedded: embedded))
         .toolbar {
-            if let control = paging?.deletedControl {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { withAnimation { paging?.toggleDeleted() } } label: {
-                        Text(control.title)
-                            .font(CadenceType.bodySemibold)
-                    }
-                        .accessibilityLabel(control.title)
-                        .accessibilityIdentifier("history.toggleDeleted")
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if let control = paging?.deletedControl {
+                    CadenceToolbarIconButton(
+                        systemImage: control.nextVisibility == .deleted
+                            ? "trash" : "arrow.uturn.backward",
+                        label: LocalizedStringKey(control.title),
+                        accessibilityIdentifier: "history.toggleDeleted") {
+                            withAnimation { paging?.toggleDeleted() }
+                        }
                         .accessibilityHint("Switches between active and deleted workouts")
                 }
-            }
-            ToolbarItem(placement: .topBarTrailing) {
                 Button { showExport = true } label: {
                     Image(systemName: "square.and.arrow.up")
                 }
@@ -65,7 +64,7 @@ struct HistoryView: View {
                 ExportView(mode: .exportOnly)
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
-                            Button("Done") { showExport = false }
+                            CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { showExport = false }
                         }
                     }
             }

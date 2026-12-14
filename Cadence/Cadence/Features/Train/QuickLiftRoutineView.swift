@@ -66,7 +66,7 @@ struct QuickLiftRoutineView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }
                         .accessibilityIdentifier("quickLift.cancel")
                 }
             }
@@ -197,7 +197,7 @@ struct QuickLiftRoutineView: View {
                 }
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { activeSheet = nil }
+                        CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { activeSheet = nil }
                             .accessibilityIdentifier("quickLift.repScheme.cancel")
                     }
                 }
@@ -323,7 +323,7 @@ struct RoutineBuilderStartChoiceView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }
                         .accessibilityIdentifier("routineBuilder.choice.cancel")
                 }
             }

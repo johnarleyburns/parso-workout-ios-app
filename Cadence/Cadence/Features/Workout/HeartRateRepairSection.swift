@@ -103,7 +103,7 @@ struct HeartRateRepairSection: View {
                 }
             }
             .navigationTitle("Choose a workout")
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { choices = [] } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { choices = [] } } }
         }
     }
 

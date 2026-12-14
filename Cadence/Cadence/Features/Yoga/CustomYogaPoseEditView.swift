@@ -85,10 +85,10 @@ struct CustomYogaPoseEditView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Save") { save() }
                         .disabled(!canSave)
                         .accessibilityIdentifier("customPose.save")
                 }

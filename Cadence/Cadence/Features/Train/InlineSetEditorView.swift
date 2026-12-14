@@ -95,7 +95,7 @@ struct InlineSetEditorView: View {
             .background(Color(uiColor: .systemGroupedBackground))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                if onDelete != nil { ToolbarItem(placement: .topBarTrailing) { Button("Delete", role: .destructive) { deletePresented = true }.accessibilityIdentifier("setEditor.delete") } }
+                if onDelete != nil { ToolbarItem(placement: .topBarTrailing) { CadenceToolbarIconButton(systemImage: "trash", label: "Delete", tint: CadenceTheme.destructive, role: .destructive) { deletePresented = true }.accessibilityIdentifier("setEditor.delete") } }
             }
             .alert("Delete \(config.exerciseName), \(config.setNumberText)?", isPresented: $deletePresented) {
                 Button("Delete", role: .destructive) { Haptics.restComplete(); onDelete?() }
@@ -202,7 +202,7 @@ struct InlineSetEditorView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") {
                         historyPresented = false
                         partnersPresented = false
                         effortPresented = false

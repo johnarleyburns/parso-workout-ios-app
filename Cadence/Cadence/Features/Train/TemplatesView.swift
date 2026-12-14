@@ -51,11 +51,11 @@ struct TemplatesView: View {
         .navigationTitle("Saved Workouts")
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("New") { editorPresented = true }
+                CadenceToolbarIconButton(systemImage: "plus", label: "New") { editorPresented = true }
                     .accessibilityIdentifier("templates.new")
             }
             ToolbarItem(placement: .cancellationAction) {
-                Button("Done") { dismiss() }
+                CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { dismiss() }
             }
         }
         .sheet(isPresented: $editorPresented) { TemplateEditorView() }
@@ -98,10 +98,10 @@ struct TemplateEditorView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Save") { save() }
                         .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || items.isEmpty)
                         .accessibilityIdentifier("templateEditor.save")
                 }

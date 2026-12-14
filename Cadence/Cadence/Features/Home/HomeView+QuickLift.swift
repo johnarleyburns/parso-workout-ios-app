@@ -33,10 +33,11 @@ extension HomeView {
             EditablePlan.from(plan: $0, ladder: ladder, unit: settings.unit,
                               warmupMinutes: 0, cooldownMinutes: 0)
         } ?? EditablePlan.empty(warmup: 0, cooldown: 0)
+        let effectiveLadder = ladder ?? plan?.repLadder
         startStrengthAfterLease(startCue: .single) {
             guard let session = try? materializePlan(editable) else { return nil }
-            if let ladder, !ladder.isEmpty {
-                session.plannedRepLadder = ladder
+            if let effectiveLadder, !effectiveLadder.isEmpty {
+                session.plannedRepLadder = effectiveLadder
                 try? context.save()
             }
             return session

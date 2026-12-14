@@ -141,7 +141,7 @@ extension ExercisePickerView {
                 Button {
                     yogaEditor = .new
                 } label: {
-                    Label("New yoga routine", systemImage: "plus.circle.fill")
+                    Label("New Yoga Routine", systemImage: "plus.circle.fill")
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 }
                 .accessibilityIdentifier("find.yogaRoutine.new")

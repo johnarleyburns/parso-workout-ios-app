@@ -61,6 +61,24 @@ struct EditablePlanTests {
         #expect(plan.exercises.first?.sets.map(\.targetReps) == [8, 8, 8])
     }
 
+    @Test func fromCustomRoutineUsesItsSavedRepLadder() {
+        let item = PlanItem(id: 0, movement: "Back Squat", reps: 8, targetSets: 3)
+        let wp = WorkoutPlan(id: "custom", name: "My Routine", source: .user,
+                             scheme: .strength, items: [item],
+                             repLadder: [12, 10, 8])
+        let plan = EditablePlan.from(plan: wp, ladder: nil, unit: .kilograms)
+        #expect(plan.exercises.first?.sets.map(\.targetReps) == [12, 10, 8])
+    }
+
+    @Test func anExplicitLaunchLadderStillWinsOverTheStoredRoutineLadder() {
+        let item = PlanItem(id: 0, movement: "Back Squat", reps: 8, targetSets: 3)
+        let wp = WorkoutPlan(id: "custom", name: "My Routine", source: .user,
+                             scheme: .strength, items: [item],
+                             repLadder: [12, 10, 8])
+        let plan = EditablePlan.from(plan: wp, ladder: [5, 5], unit: .kilograms)
+        #expect(plan.exercises.first?.sets.map(\.targetReps) == [5, 5])
+    }
+
     /// Field test 2026-08-18 #2: a resolved coach load must survive into the
     /// editable plan, and a bodyweight movement must stay unweighted (D4).
     @Test func coachPlanCarriesResolvedWeightsIntoEditableSets() {

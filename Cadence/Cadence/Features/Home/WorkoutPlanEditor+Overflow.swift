@@ -47,7 +47,7 @@ extension WorkoutPlanEditor {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { partnersPresented = false }
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { partnersPresented = false }
                 }
             }
         }
@@ -64,7 +64,7 @@ extension WorkoutPlanEditor {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { repsPresented = false }
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { repsPresented = false }
                 }
             }
         }
@@ -84,7 +84,7 @@ extension WorkoutPlanEditor {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { whyPresented = false }
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { whyPresented = false }
                 }
             }
         }
@@ -96,7 +96,7 @@ extension WorkoutPlanEditor {
             ExerciseDetailView(exercise: exercise)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { detailExercise = nil }
+                        CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { detailExercise = nil }
                     }
                 }
         }

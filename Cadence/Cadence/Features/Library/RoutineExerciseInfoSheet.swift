@@ -41,7 +41,7 @@ struct RoutineExerciseInfoSheet: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Close") { dismiss() }
                         .accessibilityIdentifier("routine.exerciseInfo.close")
                 }
             }

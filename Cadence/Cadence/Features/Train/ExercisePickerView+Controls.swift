@@ -279,11 +279,9 @@ extension ExercisePickerView {
         finish(with: exercise)
     }
 
-    /// Picker modes complete and dismiss; Find adds to the draft and stays.
+    /// Picker modes complete and dismiss; Find opens read-only detail.
     func finish(with exercise: Exercise) {
         switch ExerciseSelectionPolicy.outcome(isPlanning: isFind) {
-        case .addToDraftAndStay:
-            addToPlanningDraft(exercise)
         case .completeAndDismiss:
             completion?(exercise)
             dismiss()

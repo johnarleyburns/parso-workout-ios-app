@@ -60,7 +60,7 @@ struct RecoveryOptionsView: View {
                 }
             }
             .navigationTitle("Easy options")
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { dismiss() } } }
         }
     }
 }

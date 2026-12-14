@@ -62,7 +62,7 @@ struct RecordCardioView: View {
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button("Cancel") { cancelled = true; if let id = phoneSessionID { model.endPhoneCardio(id) }; model.stopWatchWorkout(); dismiss() }.accessibilityIdentifier("record.cancel")
+                            CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { cancelled = true; if let id = phoneSessionID { model.endPhoneCardio(id) }; model.stopWatchWorkout(); dismiss() }.accessibilityIdentifier("record.cancel")
                         }
                     }
                 }

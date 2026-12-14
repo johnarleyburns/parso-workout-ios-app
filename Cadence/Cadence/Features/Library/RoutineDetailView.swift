@@ -94,7 +94,11 @@ struct RoutineDetailView: View {
 
                 HStack(spacing: 8) {
                     tag(plan.schemeSummary)
-                    if plan.flexibleScheme { tag(String(localized: "Flexible")) }
+                    if let reps = plan.repLadder, !reps.isEmpty {
+                        tag(reps.map(String.init).joined(separator: "-"))
+                    } else if plan.flexibleScheme {
+                        tag(String(localized: "Flexible"))
+                    }
                 }
 
                 if !muscleGroups.isEmpty {
@@ -148,7 +152,7 @@ struct RoutineDetailView: View {
         .toolbar {
             if let onEdit {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Edit", action: onEdit)
+                    CadenceToolbarIconButton(systemImage: "pencil", label: "Edit") { onEdit() }
                         .accessibilityIdentifier("routine.edit")
                 }
             }
@@ -259,7 +263,7 @@ struct RoutineDetailView: View {
 
     @ViewBuilder
     private func startBar(_ onStart: @escaping (WorkoutPlan, [Int]?) -> Void) -> some View {
-        if plan.flexibleScheme {
+        if plan.flexibleScheme, plan.repLadder == nil {
             NavigationLink {
                 RepSchemePicker(plan: plan, onStart: onStart)
             } label: {
@@ -271,7 +275,7 @@ struct RoutineDetailView: View {
             .accessibilityIdentifier("routine.chooseScheme")
         } else {
             Button {
-                onStart(plan, nil)
+                onStart(plan, plan.repLadder)
             } label: {
                 Label("Start", systemImage: "play.fill")
                     .font(CadenceType.title)

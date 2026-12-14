@@ -105,18 +105,16 @@ public enum PlanAwareInsightEngine {
             let plannedSets = accounting.plannedRemainingSetsByGroup[group] ?? 0
 
             // When other deficits exist and this group has 0 completed sets, the
-            // user cannot realistically add a new muscle group mid-week — suppress
-            // the individual nag and rely on the unresolvedPlanningInsights aggregate.
+            // user cannot realistically add a new muscle group mid-week —
+            // suppress the individual nag. The old aggregate fallback was
+            // removed at owner request, so nothing repeats the nag elsewhere.
             if !unresolvedDeficits.isEmpty && completedSets == 0 {
                 return nil
             }
 
-            // Fix the raw-insight leak: a group with no completed work AND no
-            // planned remaining work should not produce a per-group "low" nag.
-            // If the plan genuinely cannot cover it, the unresolvedPlanningInsights
-            // aggregate on line 176 already reports it honestly as a coach-side
-            // planning note. If the plan covers it (projected >= MEV), the
-            // guard below already drops it.
+            // A group with no completed work AND no planned remaining work
+            // should not produce a per-group "low" nag. If the plan covers it
+            // (projected >= MEV), the guard below already drops it.
             if completedSets == 0 && plannedSets == 0 {
                 return nil
             }
@@ -267,133 +265,14 @@ public enum PlanAwareInsightEngine {
                                                     resolvedGroups: Set<MuscleGroup> = [],
                                                     resolvedSets: [MuscleGroup: Double] = [:],
                                                     isOverrideActive: Bool = false) -> [Insight] {
-        if deficits.isEmpty && resolvedGroups.isEmpty { return [] }
-
-        // Fully resolved — no suggestion. A successful plan adjustment is not
-        // actionable feedback and should not become "volume gaps closed" noise.
-        if deficits.isEmpty && !resolvedGroups.isEmpty {
-            return []
-        }
-
-        // Partially resolved — note what was added AND what's still short
-        if !deficits.isEmpty && !resolvedGroups.isEmpty {
-            let ordered = deficits.sorted { a, b in
-                if a.value != b.value { return a.value > b.value }
-                return groupIdx(a.key) < groupIdx(b.key)
-            }
-            let short = ordered
-                .map { "\($0.key.displayName) \(Format.sets($0.value))" }
-                .joined(separator: ", ")
-            let reason = diagnosticReason(diagnostics)
-            let ranges = ordered.map { group, _ -> String in
-                let bands = VolumeLandmarks.bands(for: group, experience: experience)
-                return {
-                    #if os(Linux)
-                    "\(group.displayName) starts around \(Format.sets(bands.mev)) sets/week"
-                    #else
-                    String(localized: "\(group.displayName) starts around \(Format.sets(bands.mev)) sets/week", bundle: .module)
-                    #endif
-                }()
-            }.joined(separator: "; ")
-
-            return [Insight(
-                id: "planning.partialResolved",
-                kind: .volume,
-                title: {
-                    #if os(Linux)
-                    "Some volume still needs attention"
-                    #else
-                    String(localized: "Some volume still needs attention", bundle: .module)
-                    #endif
-                }(),
-                message: {
-                    #if os(Linux)
-                    "Sets per muscle group in deficit: \(short)."
-                    #else
-                    String(localized: "Sets per muscle group in deficit: \(short).", bundle: .module)
-                    #endif
-                }(),
-                detail: "\(reason) \(ranges). Coach added what fits safely; the remaining gap needs another eligible slot or a schedule adjustment.",
-                citation: CitationRegistry.volumeDoseResponse,
-                severity: .attention,
-                action: isOverrideActive ? .revertToSafePlan :
-                    .addGapsToPlan(deficits: deficits))]
-        }
-
-        // None resolved — keep existing nag
-        let ordered = deficits.sorted { a, b in
-            if a.value != b.value { return a.value > b.value }
-            return groupIdx(a.key) < groupIdx(b.key)
-        }
-        let summary = ordered
-            .map { "\($0.key.displayName) \(Format.sets($0.value))" }
-            .joined(separator: ", ")
-        let reason = diagnosticReason(diagnostics)
-        let ranges = ordered.map { group, _ -> String in
-            let bands = VolumeLandmarks.bands(for: group, experience: experience)
-            return {
-                #if os(Linux)
-                "\(group.displayName) starts around \(Format.sets(bands.mev)) sets/week"
-                #else
-                String(localized: "\(group.displayName) starts around \(Format.sets(bands.mev)) sets/week", bundle: .module)
-                #endif
-            }()
-        }.joined(separator: "; ")
-
-        return [Insight(
-            id: "planning.unresolvedVolume",
-            kind: .volume,
-            title: {
-                #if os(Linux)
-                "Some volume still needs attention"
-                #else
-                String(localized: "Some volume still needs attention", bundle: .module)
-                #endif
-            }(),
-            message: {
-                #if os(Linux)
-                "Sets per muscle group in deficit: \(summary)."
-                #else
-                String(localized: "Sets per muscle group in deficit: \(summary).", bundle: .module)
-                #endif
-            }(),
-            detail: "\(reason) \(ranges). Keep the planned work as the priority, then adjust the schedule or add another eligible strength slot if recovery allows.",
-            citation: CitationRegistry.volumeDoseResponse,
-            severity: .attention,
-            action: isOverrideActive ? .revertToSafePlan :
-                .addGapsToPlan(deficits: deficits))]
-    }
-
-    private static func groupIdx(_ group: MuscleGroup) -> Int {
-        MuscleGroup.canonicalIndex(group)
-    }
-
-    private static func diagnosticReason(_ diagnostics: [PlanningDiagnostic]) -> String {
-        if diagnostics.contains(where: { $0.kind == .recoveryBlocked }) {
-            return {
-                #if os(Linux)
-                "Some remaining hard work is blocked by recovery eligibility."
-                #else
-                String(localized: "Some remaining hard work is blocked by recovery eligibility.", bundle: .module)
-                #endif
-            }()
-        } else if diagnostics.contains(where: { $0.kind == .noStrengthSlots }) {
-            return {
-                #if os(Linux)
-                "There are no eligible remaining strength slots in the current week."
-                #else
-                String(localized: "There are no eligible remaining strength slots in the current week.", bundle: .module)
-                #endif
-            }()
-        } else {
-            return {
-                #if os(Linux)
-                "The remaining scheduled strength work cannot close every target without exceeding conservative session volume."
-                #else
-                String(localized: "The remaining scheduled strength work cannot close every target without exceeding conservative session volume.", bundle: .module)
-                #endif
-            }()
-        }
+        // Owner decision 2026-12-13: the aggregate "Some volume still needs
+        // attention" observation is removed permanently. It duplicated the
+        // actionable plan/gap surfaces and repeatedly nagged after the coach had
+        // already done what fit safely. Keep the function boundary (and its
+        // inputs) so callers do not need a second behavior branch, but never
+        // produce this insight again. Per-part low-volume insights are separate
+        // and remain governed by their own evidence checks.
+        []
     }
 
     private static func lateEnoughForBehindPlan(plan: WeeklyPlan, now: Date) -> Bool {

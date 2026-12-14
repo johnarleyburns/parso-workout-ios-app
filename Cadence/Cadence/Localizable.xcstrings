@@ -128747,6 +128747,42 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u9759\u6001" } },
         "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u975c\u614b" } }
       }
+    },
+    "New Strength Routine" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "New Strength Routine" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Neue Kraftroutine" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Nueva rutina de fuerza" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Nouvelle routine de musculation" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Nieuwe krachtroutine" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Nova rotina de força" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "新力量训练计划" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "新力量訓練計畫" } }
+      }
+    },
+    "New Yoga Routine" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "New Yoga Routine" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Neue Yoga-Routine" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Nueva rutina de yoga" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Nouvelle routine de yoga" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Nieuwe yogaroutine" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Nova rotina de ioga" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "新瑜伽计划" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "新瑜伽計畫" } }
+      }
+    },
+    "Per exercise" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Per exercise" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Pro Übung" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Por ejercicio" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Par exercice" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Per oefening" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Por exercício" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "按动作" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "按動作" } }
+      }
     }
   },
   "version" : "1.0"

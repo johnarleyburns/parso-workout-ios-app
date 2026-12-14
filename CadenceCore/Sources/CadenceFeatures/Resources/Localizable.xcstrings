@@ -19088,6 +19088,18 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u672c\u5468\u548c\u4e0a\u5468\u90fd\u6ca1\u6709\u8bb0\u5f55\u8bad\u7ec3\u3002\u5f00\u59cb\u4e00\u6b21\u529b\u91cf\u3001\u6709\u6c27\u6216\u745c\u4f3d\u8bad\u7ec3\u5427\u3002" } },
         "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u672c\u9031\u548c\u4e0a\u9031\u90fd\u6c92\u6709\u8a18\u9304\u8a13\u7df4\u3002\u958b\u59cb\u4e00\u6b21\u529b\u91cf\u3001\u6709\u6c27\u6216\u745c\u4f3d\u8a13\u7df4\u5427\u3002" } }
       }
+    },
+    "No new observations" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "No new observations" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Keine neuen Beobachtungen" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "No hay observaciones nuevas" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Aucune nouvelle observation" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Geen nieuwe observaties" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Nenhuma observação nova" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "暂无新观察" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "暫無新觀察" } }
+      }
     }
   },
   "version" : "1.0"

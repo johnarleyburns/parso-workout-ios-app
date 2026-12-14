@@ -165,7 +165,7 @@ extension SessionView {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { volumeSummaryPresented = false }
+                        CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { volumeSummaryPresented = false }
                     }
                 }
             }
@@ -176,7 +176,7 @@ extension SessionView {
                 ExerciseDetailView(exercise: exercise)
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
-                            Button("Done") { detailExercise = nil }
+                            CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { detailExercise = nil }
                         }
                     }
             }

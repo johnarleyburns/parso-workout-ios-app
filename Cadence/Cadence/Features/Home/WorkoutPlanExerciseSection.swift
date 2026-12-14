@@ -289,7 +289,7 @@ private struct LoadEditorSheet: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Done") { save(); dismiss() }
+                CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { save(); dismiss() }
             }
         }
         .onAppear {
@@ -360,7 +360,7 @@ struct RepSchemeSheet: View {
             }
             .navigationTitle("Rep structure")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() } } }
             .onAppear { custom = current.map(String.init).joined(separator: ", ") }
         }
     }

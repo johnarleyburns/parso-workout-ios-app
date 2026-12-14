@@ -144,7 +144,7 @@ struct OutdoorCardioView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { cancelled = true; if let id = phoneSessionID { model.endPhoneCardio(id) }; model.stopWatchWorkout(); _ = recorder?.end(); dismiss() }
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { cancelled = true; if let id = phoneSessionID { model.endPhoneCardio(id) }; model.stopWatchWorkout(); _ = recorder?.end(); dismiss() }
                         .accessibilityIdentifier("outdoor.cancel")
                 }
             }

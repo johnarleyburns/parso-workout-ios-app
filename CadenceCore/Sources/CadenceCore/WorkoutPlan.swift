@@ -60,10 +60,14 @@ public struct WorkoutPlan: Equatable, Hashable, Sendable, Identifiable, Codable 
     /// to every movement (feedback batch 3). Fixed programs (5×5, Olympic days)
     /// carry their own scheme and leave this false.
     public let flexibleScheme: Bool
+    /// A workout-wide ladder saved by the custom routine builder. Optional and
+    /// additive: older plans and JSON backups decode as `nil`, which preserves
+    /// their previous per-item prescription behavior.
+    public let repLadder: [Int]?
 
     public init(id: String, name: String, source: PlanSource,
                 scheme: WorkoutScheme, items: [PlanItem], notes: String? = nil,
-                flexibleScheme: Bool = false) {
+                flexibleScheme: Bool = false, repLadder: [Int]? = nil) {
         self.id = id
         self.name = name
         self.source = source
@@ -71,6 +75,7 @@ public struct WorkoutPlan: Equatable, Hashable, Sendable, Identifiable, Codable 
         self.items = items
         self.notes = notes
         self.flexibleScheme = flexibleScheme
+        self.repLadder = repLadder
     }
 
     /// Movement names to pre-load into the session (first appearance order,

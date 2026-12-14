@@ -156,7 +156,7 @@ struct IntervalSetupView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }.accessibilityIdentifier("interval.cancel")
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }.accessibilityIdentifier("interval.cancel")
                 }
             }
             .onAppear {
@@ -271,7 +271,7 @@ struct IntervalSetupView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { infoPreset = nil }
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { infoPreset = nil }
                 }
             }
         }

@@ -28,9 +28,10 @@ struct TrainingProgressView: View {
                 switch ProgressDataOwner.owner(for: questionSelection.selected) {
                 case .pagedHistory:
                     ProgressAnalyticsView(path: $path, questionSelection: questionSelection)
-                case .observations:
-                    ProgressObservationsView()
-                case .analytics:
+                case .observations, .analytics:
+                    // Observations moved to Home's Yoga band; the legacy owner
+                    // case remains only so old persisted selections cannot trap
+                    // Progress on an empty screen.
                     ProgressAnalyticsView(path: $path, questionSelection: questionSelection)
                 }
             }

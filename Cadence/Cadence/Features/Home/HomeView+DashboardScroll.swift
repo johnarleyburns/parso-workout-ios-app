@@ -71,7 +71,7 @@ extension HomeView {
                 }
             } else {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { dismiss() }
                         .accessibilityIdentifier("weekSurface.done")
                 }
             }
@@ -87,37 +87,8 @@ extension HomeView {
                 if resumeSession == nil {
                     workoutStartControls
                     YogaHomeEntryCard()
-                }
-                if let draft = currentPlanningDraft {
-                    Button {
-                        rootTabSelection.wrappedValue = .search
-                    } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "square.and.pencil")
-                                .font(CadenceType.bodySemibold)
-                                .foregroundStyle(.tint)
-                                .frame(width: 34, height: 34)
-                                .background(.tint.opacity(0.14), in: Circle())
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Continue building")
-                                    .font(CadenceType.bodySemibold)
-                                Text(draft.title)
-                                    .font(CadenceType.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(CadenceType.captionSemibold)
-                                .foregroundStyle(.tertiary)
-                        }
-                        .frame(minHeight: 48)
-                        .padding(.horizontal, 12)
-                        .background(.background.secondary,
-                                    in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("home.continueDraft")
+                    HomeObservationsBar(suggestions: homeObservationSuggestions,
+                                        onClearAll: clearAllHomeObservations)
                 }
                 if !isRegularWidth {
                     TodayMuscleCoverageCard(rows: dashboard.volume,

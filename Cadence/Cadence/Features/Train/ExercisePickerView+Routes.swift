@@ -6,32 +6,6 @@ import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 extension ExercisePickerView {
-    /// The single planning-mode selection path: rows, detail, best match and
-    /// custom creation all land here. Deliberately never dismisses.
-    func addToPlanningDraft(_ exercise: Exercise) {
-        do {
-            let draft = try planningDrafts.add(exercise, to: nil, in: context)
-            Haptics.selection()
-            refreshDraftState(draft)
-        } catch {
-            planningDraftError = error.localizedDescription
-        }
-    }
-
-    func refreshDraftState(_ known: PlanningDraft? = nil) {
-        do {
-            guard let draft = try known ?? planningDrafts.currentDraft(in: context) else {
-                draftNames = []; draftSummary = nil
-                return
-            }
-            let names = try planningDrafts.exerciseNames(for: draft)
-            draftNames = Set(names.map { $0.lowercased() })
-            draftSummary = PlanningDraftSummary(id: draft.id, title: draft.title, exerciseCount: names.count)
-        } catch {
-            planningDraftError = error.localizedDescription
-        }
-    }
-
     @ViewBuilder
     func routeDestination(_ route: ExerciseDetailRoute) -> some View {
         switch route {
@@ -41,7 +15,9 @@ extension ExercisePickerView {
                     ExerciseDetailView(exercise: exercise)
                         .navigationTransition(.zoom(sourceID: id, in: searchTransition))
                 } else {
-                    ExerciseDetailView(exercise: exercise, actionTitle: action.detailActionTitle) { picked in
+                    ExerciseDetailView(exercise: exercise,
+                                       actionTitle: action.detailActionTitle,
+                                       actionSystemImage: action.detailActionSystemImage) { picked in
                         completion?(picked)
                         dismiss()
                     }
@@ -75,8 +51,6 @@ extension ExercisePickerView {
             }
         case .customRoutine(let id):
             customRoutineDetail(id)
-        case .draft:
-            WorkoutDraftView()
         }
     }
 
@@ -108,26 +82,5 @@ extension ExercisePickerView {
         .from(plan: plan, ladder: ladder, unit: settings.unit,
               warmupMinutes: settings.warmupMinutes,
               cooldownMinutes: settings.cooldownMinutes)
-    }
-
-    var draftSummaryBar: some View {
-        let count = draftSummary?.exerciseCount ?? 0
-        return HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(PlanningDraftSummary.countText(count)).font(CadenceType.bodySemibold)
-                Text(PlanningDraftSummary.headline(draftSummary))
-                    .font(CadenceType.caption).foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("find.draftSummary")
-            Button("Review workout") { path.append(.draft) }
-                .buttonStyle(.borderedProminent)
-                .frame(minHeight: 44)
-                .accessibilityLabel("Review workout, \(PlanningDraftSummary.countText(count))")
-                .accessibilityIdentifier("find.viewDraft")
-        }
-        .padding(.horizontal, 16).padding(.vertical, 8)
-        .background(.bar)
     }
 }

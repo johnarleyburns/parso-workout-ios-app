@@ -92,7 +92,7 @@ extension HomeView {
                 workoutControlsPresented = false
                 openTodaySuggestion()
             }
-            .modifier(PlanningDraftStartReceiver { plan in
+            .modifier(RoutineStartReceiver { plan in
                 guard active.liveWorkout.active == nil else {
                     showWorkoutConflict = true
                     return
@@ -203,13 +203,13 @@ extension HomeView {
     }
 }
 
-/// Receives the Workout Draft's "Start now" hand-off; a separate modifier keeps
+/// Receives Find's routine "Start" hand-off; a separate modifier keeps
 /// `HomeView.body` type-checkable.
-private struct PlanningDraftStartReceiver: ViewModifier {
+private struct RoutineStartReceiver: ViewModifier {
     let onStart: (EditablePlan) -> Void
 
     func body(content: Content) -> some View {
-        content.onReceive(NotificationCenter.default.publisher(for: .cadenceStartPlanningDraft)) { note in
+        content.onReceive(NotificationCenter.default.publisher(for: .cadenceStartRoutinePlan)) { note in
             if let plan = note.object as? EditablePlan { onStart(plan) }
         }
     }

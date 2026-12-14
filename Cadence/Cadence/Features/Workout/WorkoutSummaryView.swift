@@ -97,10 +97,12 @@ struct WorkoutSummaryView: View {
         .toolbar {
             if onDone == nil {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button { dismiss() } label: {
-                        Label("Back", systemImage: "chevron.backward")
-                    }
-                    .accessibilityIdentifier("summary.back")
+                    CadenceToolbarIconButton(
+                        systemImage: "chevron.backward",
+                        label: "Back",
+                        accessibilityIdentifier: "summary.back") {
+                            dismiss()
+                        }
                 }
             }
             if let onEdit {
@@ -112,19 +114,20 @@ struct WorkoutSummaryView: View {
                                 .accessibilityIdentifier("summary.edit.cardioMinutes")
                         }
                     } label: {
-                        Text("Edit")
+                        Image(systemName: "pencil")
                     }
+                    .accessibilityLabel("Edit")
                     .accessibilityIdentifier("summary.edit")
                 }
             } else if onEditCardioMinutes != nil {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Edit", action: beginEditingCardioMinutes)
+                    CadenceToolbarIconButton(systemImage: "pencil", label: "Edit") { beginEditingCardioMinutes() }
                         .accessibilityIdentifier("summary.edit")
                 }
             }
             if let onDone {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { onDone() }.accessibilityIdentifier("summary.done")
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { onDone() }.accessibilityIdentifier("summary.done")
                 }
             }
         }
@@ -308,10 +311,10 @@ struct WorkoutSummaryView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { editingMinutes = false }
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { editingMinutes = false }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Save") {
                         do {
                             try onEditCardioMinutes?(moderateInput, vigorousInput)
                             editingMinutes = false

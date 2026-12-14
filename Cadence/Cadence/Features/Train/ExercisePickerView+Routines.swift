@@ -89,7 +89,7 @@ extension ExercisePickerView {
             Button {
                 routineEditor = .new
             } label: {
-                Label("New", systemImage: "plus.circle.fill")
+                Label("New Strength Routine", systemImage: "plus.circle.fill")
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
             .accessibilityIdentifier("find.routine.new")
@@ -145,20 +145,20 @@ extension ExercisePickerView {
     }
 
     /// Opens an exercise from a routine as read-only information. The Find
-    /// exercise route is intentionally not reused here: a routine's exercise
-    /// detail must not add the movement to the planning draft by accident.
+    /// exercise route is intentionally not reused here: routine rows are
+    /// informational and must not add work by accident.
     func openRoutineExercise(named movement: String) {
         path.append(ExercisePickerView.ExerciseDetailRoute.exerciseInfo(movement))
     }
 
-    /// Hands the finished plan to Today's start flow, matching the Workout
-    /// Draft's single start boundary.
+    /// Hands the finished plan to Today's start flow. Routines are the sole
+    /// planning route now that the persistent workout draft is gone.
     func startRoutinePlan(_ plan: EditablePlan) {
         rootTabSelection.wrappedValue = .home
         path.removeAll()
         Task { @MainActor in
             await Task.yield()
-            NotificationCenter.default.post(name: .cadenceStartPlanningDraft, object: plan)
+            NotificationCenter.default.post(name: .cadenceStartRoutinePlan, object: plan)
         }
     }
 

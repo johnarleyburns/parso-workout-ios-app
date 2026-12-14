@@ -68,12 +68,12 @@ struct AssessmentDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button {
-                    recording = true
-                } label: {
-                    Label("Record result", systemImage: "plus")
-                }
-                .accessibilityIdentifier("assessment.record")
+                CadenceToolbarIconButton(
+                    systemImage: "plus",
+                    label: "Record result",
+                    accessibilityIdentifier: "assessment.record") {
+                        recording = true
+                    }
             }
         }
         .sheet(isPresented: $recording) {

@@ -92,6 +92,7 @@ public enum CustomRoutineFactory {
                                 scheme: WorkoutScheme = .strength,
                                 flexibleScheme: Bool = false,
                                 notes: String? = nil,
+                                repLadder: [Int]? = nil,
                                 id: UUID = UUID()) -> WorkoutPlan {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let reindexed = items.enumerated().map { index, item in
@@ -104,7 +105,8 @@ public enum CustomRoutineFactory {
         return WorkoutPlan(id: planIDPrefix + id.uuidString.lowercased(),
                            name: trimmed.isEmpty ? String(localized: "Workout", bundle: .module) : trimmed,
                            source: .user, scheme: scheme, items: reindexed,
-                           notes: notes, flexibleScheme: flexibleScheme)
+                           notes: notes, flexibleScheme: flexibleScheme,
+                           repLadder: repLadder)
     }
 
     /// A copy is a deep value copy with a new plan ID. The source plan itself
@@ -114,7 +116,8 @@ public enum CustomRoutineFactory {
                  items: plan.items,
                  scheme: plan.scheme,
                  flexibleScheme: plan.flexibleScheme,
-                 notes: plan.notes)
+                 notes: plan.notes,
+                 repLadder: plan.repLadder)
     }
 }
 

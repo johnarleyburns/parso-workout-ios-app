@@ -28,8 +28,8 @@ public struct ProgressObservationFeed: Equatable, Sendable {
     }
 }
 
-/// Sections composing Today/Home's scrolling dashboard. Observations moved to
-/// Progress and must not reappear here.
+/// Sections composing Today/Home's scrolling dashboard. Observations live in
+/// the Home Yoga band and must not be duplicated inside this dashboard list.
 public enum TodayComposition {
     public enum Section: String, CaseIterable, Sendable { case dashboardTop }
     public static var sections: [Section] { Section.allCases }

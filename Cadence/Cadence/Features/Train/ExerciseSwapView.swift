@@ -78,7 +78,7 @@ struct ExerciseSwapView: View {
                 }
                 .navigationTitle("Swap Exercise")
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
+                .toolbar { ToolbarItem(placement: .cancellationAction) { CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() } } }
             }
             .task(id: selectedType) { await refreshResults() }
         }

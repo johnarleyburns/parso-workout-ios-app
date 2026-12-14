@@ -6,6 +6,78 @@ import CadencePhoneFeatures
 
 extension HomeView {
     var body: some View {
+        dashboardWithStartHandlers
+            .onChange(of: active.finishedSummary != nil) { _, shown in
+                if shown {
+                    ContributionCoordinator.recordWorkoutCompleted()
+                    // A strength workout just finished — refresh the (decoupled) coach
+                    // snapshot so Home reflects it when the user returns.
+                    markWorkoutHistoryChanged()
+                }
+            }
+            // Recompute the coach pipeline off the render/tap path, only when history
+            // or coach-relevant settings actually change.
+            .task(id: TodayDisplayRestoreID(dayKey: Self.dayString(), isToday: surface == .today)) {
+                guard surface == .today else { return }
+                todayDisplayRestoreState = .restoring
+                await restoreTodayDisplayCacheImmediately()
+                todayDisplayRestoreState = .finished
+            }
+            .task(id: HomeActivityTaskIdentity(
+                historyRefreshToken: historyRefreshToken,
+                sessionCount: sessions.count,
+                cardioCount: cardio.count,
+                passiveSamples: passiveSamples,
+                userAge: settings.userAge,
+                maximumHROverride: settings.cardioMaximumHROverride,
+                scheduledWorkouts: scheduledWorkoutTaskSignatures)) {
+                // Let the first interactive frame render before walking the
+                // historical SwiftData relationships for these compact rows.
+                await Task.yield()
+                await refreshWeeklyIntentSnapshot()
+                await refreshHomeActivitySnapshot()
+            }
+            .onChange(of: todaySuggestedPlan?.id) { _, _ in
+                // Watch Suggest mirrors the phone's generated Today plan.
+                guard coachSnapshotReady, let plan = todaySuggestedPlan else { return }
+                model.updateWatchTodayPlan(watchTodayPlan(
+                    from: coachDecision, suggestedStrength: plan))
+            }
+            .modifier(WatchCoachRefreshModifier(action: refreshWatchCoachSuggestion))
+            .modifier(WatchCardioRefreshModifier(action: refreshWatchCardioSuggestion))
+            .onChange(of: historyRefreshToken) { _, _ in
+                // The token is only a wake-up. Invalidate solely when the
+                // semantic suggestion key proves the inputs changed; the hero
+                // record is replaced atomically by the fingerprint-driven
+                // recompute, never deleted here.
+                // A stale plan stays visible until the replacement is published.
+                guard todaySuggestedPlan != nil || suggestedWorkoutTask != nil else { return }
+                Task {
+                    // Key is rebuilt on a background context; a stale or
+                    // cancelled result never invalidates or publishes.
+                    guard let snapshot = await loadTodaySuggestionLaunchSnapshot(),
+                          !Task.isCancelled,
+                          todaySuggestionRenderedKey != snapshot.earlyKey else { return }
+                    model.invalidateWatchCoachSuggestion()
+                    if surface == .today {
+                        Task { await HomeTodayCache.suggestionStore.invalidate() }
+                    }
+                    // A completion invalidates the request snapshot as well as
+                    // the rendered plan. The detached solver may still be running;
+                    // cancel it and invalidate its generation so its pre-completion
+                    // result cannot repopulate Today.
+                    cancelSuggestedWorkoutGeneration()
+                }
+            }
+            .coachOverrideConfirmation(
+                pending: $pendingAddGapsDeficits,
+                guardrails: { CoachOverrideGuardrails.describe(from: coachSnapshot.optimizedPlan.diagnostics) },
+                onConfirm: { confirmAddGaps() })
+    }
+
+    /// Keeps the notification/start modifiers in their own expression so the
+    /// SwiftUI type checker does not have to solve the entire body at once.
+    private var dashboardWithStartHandlers: some View {
         dashboardContent
             .onAppear { applyThisWeekSectionIfNeeded() }
             .onChange(of: scenePhase) { _, newPhase in
@@ -122,72 +194,6 @@ extension HomeView {
                 _ = CadencePlatformRequestStore.consumeLogSet()
                 logPlatformSet(request)
             }
-            .onChange(of: active.finishedSummary != nil) { _, shown in
-                if shown {
-                    ContributionCoordinator.recordWorkoutCompleted()
-                    // A strength workout just finished — refresh the (decoupled) coach
-                    // snapshot so Home reflects it when the user returns.
-                    markWorkoutHistoryChanged()
-                }
-            }
-            // Recompute the coach pipeline off the render/tap path, only when history
-            // or coach-relevant settings actually change.
-            .task(id: TodayDisplayRestoreID(dayKey: Self.dayString(), isToday: surface == .today)) {
-                guard surface == .today else { return }
-                todayDisplayRestoreState = .restoring
-                await restoreTodayDisplayCacheImmediately()
-                todayDisplayRestoreState = .finished
-            }
-            .task(id: HomeActivityTaskIdentity(
-                historyRefreshToken: historyRefreshToken,
-                sessionCount: sessions.count,
-                cardioCount: cardio.count,
-                passiveSamples: passiveSamples,
-                userAge: settings.userAge,
-                maximumHROverride: settings.cardioMaximumHROverride,
-                scheduledWorkouts: scheduledWorkoutTaskSignatures)) {
-                // Let the first interactive frame render before walking the
-                // historical SwiftData relationships for these compact rows.
-                await Task.yield()
-                await refreshWeeklyIntentSnapshot()
-                await refreshHomeActivitySnapshot()
-            }
-            .onChange(of: todaySuggestedPlan?.id) { _, _ in
-                // Watch Suggest mirrors the phone's generated Today plan.
-                guard coachSnapshotReady, let plan = todaySuggestedPlan else { return }
-                model.updateWatchTodayPlan(watchTodayPlan(
-                    from: coachDecision, suggestedStrength: plan))
-            }
-            .modifier(WatchCoachRefreshModifier(action: refreshWatchCoachSuggestion))
-            .modifier(WatchCardioRefreshModifier(action: refreshWatchCardioSuggestion))
-            .onChange(of: historyRefreshToken) { _, _ in
-                // The token is only a wake-up. Invalidate solely when the
-                // semantic suggestion key proves the inputs changed; the hero
-                // record is replaced atomically by the fingerprint-driven
-                // recompute, never deleted here.
-                // A stale plan stays visible until the replacement is published.
-                guard todaySuggestedPlan != nil || suggestedWorkoutTask != nil else { return }
-                Task {
-                    // Key is rebuilt on a background context; a stale or
-                    // cancelled result never invalidates or publishes.
-                    guard let snapshot = await loadTodaySuggestionLaunchSnapshot(),
-                          !Task.isCancelled,
-                          todaySuggestionRenderedKey != snapshot.earlyKey else { return }
-                    model.invalidateWatchCoachSuggestion()
-                    if surface == .today {
-                        Task { await HomeTodayCache.suggestionStore.invalidate() }
-                    }
-                    // A completion invalidates the request snapshot as well as
-                    // the rendered plan. The detached solver may still be running;
-                    // cancel it and invalidate its generation so its pre-completion
-                    // result cannot repopulate Today.
-                    cancelSuggestedWorkoutGeneration()
-                }
-            }
-            .coachOverrideConfirmation(
-                pending: $pendingAddGapsDeficits,
-                guardrails: { CoachOverrideGuardrails.describe(from: coachSnapshot.optimizedPlan.diagnostics) },
-                onConfirm: { confirmAddGaps() })
     }
 
     /// True once history-derived work may start: Today waits for its finite

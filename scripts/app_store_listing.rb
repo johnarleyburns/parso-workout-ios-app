@@ -947,8 +947,8 @@ def upload_in_app_purchase_review_screenshot(api, iap_id, path)
   existing = code == 200 ? response["data"] : nil
   if existing
     state = existing.dig("attributes", "assetDeliveryState", "state")
-    puts "Contribution review screenshot already present (state=#{state})"
-    return
+    api.delete("/v1/inAppPurchaseAppStoreReviewScreenshots/#{existing.fetch('id')}")
+    puts "Removed previous contribution review screenshot (state=#{state})"
   end
 
   bytes = File.binread(path)

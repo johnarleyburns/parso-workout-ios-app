@@ -470,7 +470,7 @@ extension ScheduledWorkoutStore {
                                        in context: ModelContext,
                                        now: Date = Date()) throws -> [UUID] {
         let rows = try context.fetch(FetchDescriptor<ScheduledWorkout>(
-            sortBy: [SortDescriptor(\(ScheduledWorkout.scheduledDate))]))
+            sortBy: [SortDescriptor(\.scheduledDate)]))
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         var updated: [UUID] = []
         for row in rows where row.isVisible {

@@ -34,7 +34,7 @@ struct CustomRoutineEditorView: View {
     @State private var saveError: String?
     /// Stable UUID shared by the CustomRoutine row and every schedule payload
     /// made from this editor draft (prevents Find/Calendar identity drift).
-    @State private var draftRoutineID: UUID
+    @State var draftRoutineID: UUID
 
     init(mode: Mode,
          onStart: ((WorkoutPlan) -> Void)? = nil,

@@ -108,6 +108,7 @@ struct HomeView: View {
     @State var showAlternatives = false
     @State var showSupport = false
     @State var goalsPresented = false
+    @State var rescheduleTarget: CalendarEditTarget?; @State var scheduledYogaLaunch: ScheduledYogaLaunch?
     @State var pendingAddGapsDeficits: [MuscleGroup: Double]?
     // Kept while Home's legacy readiness helpers remain available to routes
     // outside the Today dashboard; the check-in surface lives in Progress.

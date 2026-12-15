@@ -9,6 +9,15 @@ import SwiftData
 
 /// Pure schedule/edit-model regressions for the release field bugfix batch.
 struct ReleaseScheduleEditingTests {
+    private func source(_ relativePath: String) throws -> String {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        return try String(contentsOf: root.appendingPathComponent(relativePath), encoding: .utf8)
+    }
+
     private var calendar: Calendar {
         var c = Calendar(identifier: .gregorian)
         c.timeZone = TimeZone(secondsFromGMT: 0)!
@@ -114,7 +123,57 @@ struct ReleaseScheduleEditingTests {
         #expect(rawYoga.yogaRoutinePayload?.steps.first?.holdSeconds == 45)
     }
 
+    @Test func customRoutineEditorSharesStableRoutineIdentityWithSchedules() throws {
+        let editor = try source("Cadence/Cadence/Features/Train/CustomRoutineEditorView.swift")
+        #expect(editor.contains("draftRoutineID"))
+        #expect(editor.contains("CustomRoutineStore.create(plan, id: draftRoutineID"))
+        let schedule = try source("Cadence/Cadence/Features/Train/CustomRoutineEditorView+Schedule.swift")
+        #expect(schedule.contains("customRoutineID: draftRoutineID"))
+        #expect(schedule.contains("additionalRoutineIDs"))
+        let yoga = try source("Cadence/Cadence/Features/Yoga/YogaRoutineBuilderView.swift")
+        #expect(yoga.contains("draftRoutineID"))
+        #expect(yoga.contains("CustomYogaRoutineStore.create(\n                    payload, id: draftRoutineID"))
+    }
+
     #if canImport(SwiftData)
+    @MainActor
+    @Test func legacyPlanDerivedRoutineIdentityStillUpdatesScheduleOnRename() throws {
+        let context = ModelContext(try CadenceStore.makeModelContainer(inMemory: true))
+        let rowID = UUID()
+        let legacyPlanID = UUID()
+        let start = date(2026, 12, 14, 18, 0)
+        let plan = EditablePlan(
+            title: "Old Routine", warmupMinutes: 0, cooldownMinutes: 0,
+            exercises: [EditableExercise(name: "Squat",
+                                         sets: [EditableSet(targetReps: 5, targetWeight: 80)],
+                                         notes: "")])
+        // Schedules created from Find before the routine row ID fix carry the
+        // plan-derived UUID even though the CustomRoutine row has another ID.
+        let oldData = try ScheduledWorkoutStore.encode(plan, customRoutineID: legacyPlanID)
+        let created = try ScheduledWorkoutStore.create(
+            ScheduledWorkoutDraft(title: "Old Routine", payloadData: oldData,
+                                  payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
+                                  scheduledDate: start, durationMinutes: 45,
+                                  timeZoneIdentifier: "UTC"),
+            in: context, calendar: calendar)
+        var edited = plan
+        edited.title = "Renamed Routine"
+        let newData = try ScheduledWorkoutStore.encode(edited, customRoutineID: rowID)
+        let updated = try ScheduledWorkoutStore.updateSchedules(
+            matchingRoutineID: rowID,
+            additionalRoutineIDs: [legacyPlanID],
+            legacyTitle: "Old Routine",
+            title: "Renamed Routine",
+            payloadData: newData,
+            payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
+            in: context)
+        #expect(updated == [created.id])
+        #expect(created.title == "Renamed Routine")
+        #expect(try ScheduledWorkoutStore.decodePayload(created.payloadData,
+                                                        version: created.payloadVersion)
+            .customRoutineID == rowID)
+    }
+
     @MainActor
     @Test func editingRoutineScheduleUpdatesExistingRowInPlaceWithoutDeleting() throws {
         let container = try CadenceStore.makeModelContainer(inMemory: true)

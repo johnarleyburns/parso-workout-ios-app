@@ -103,6 +103,20 @@ struct HomeWeeklyCoachHistoryTests {
                 "Fallback should not repeat the time word: \(history.fallbackText)")
     }
 
+    @Test func scheduledTodayAppearsInCoachFactsFallbackAndRefreshKey() {
+        let now = Date(timeIntervalSince1970: 1_797_000_000)
+        let scheduled = [HomeScheduledCoachItem(title: "Push Day", timeText: "6:00 PM",
+                                               durationMinutes: 45)]
+        let history = HomeWeeklyCoachHistory.make(
+            sessions: [], cardio: [], mindfulness: [], now: now,
+            scheduledToday: scheduled)
+        #expect(history.coachFacts.contains { $0.contains("Scheduled today: Push Day at 6:00 PM (45 min).") })
+        #expect(history.fallbackText.contains("Push Day"))
+        #expect(history.fallbackText.contains("6:00 PM"))
+        #expect(history.refreshKey.contains("Push Day"))
+        #expect(history.moment?.scheduledToday == scheduled)
+    }
+
     @Test func deletedRowsAndIncompleteStrengthSessionsDoNotCount() throws {
         let ctx = try context()
         let now = Date(timeIntervalSince1970: 1_797_000_000)

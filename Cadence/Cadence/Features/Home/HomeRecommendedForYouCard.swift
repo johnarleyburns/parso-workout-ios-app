@@ -152,6 +152,14 @@ struct HomeRecommendedForYouCard: View {
 struct HomeRecommendationDetailSheet: View {
     let recommendation: HomeRecommendation
     let timeText: String
+    let titleText: String
+
+    init(recommendation: HomeRecommendation, timeText: String,
+         titleText: String = String(localized: "Recommended for You")) {
+        self.recommendation = recommendation
+        self.timeText = timeText
+        self.titleText = titleText
+    }
 
     @Environment(\.dismiss) private var dismiss
 
@@ -211,7 +219,7 @@ struct HomeRecommendationDetailSheet: View {
                 .padding(CGFloat(LayoutMetrics.pagePadding))
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .navigationTitle("Recommended for You")
+            .navigationTitle(titleText)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

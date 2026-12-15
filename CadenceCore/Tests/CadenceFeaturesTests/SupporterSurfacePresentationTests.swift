@@ -19,7 +19,7 @@ struct SupporterSurfacePresentationTests {
     @Test func cardCopy() {
         let a = SupporterSurfacePresentation(isSupporter: false, result: .idle, productName: "App")
         #expect(a.settingsTitle == "Contribute to Development")
-        #expect(a.settingsDetail == "A one-time, optional $9.99 — every feature is already free")
+        #expect(a.settingsDetail == "A one-time, optional $29.99 — every feature is already free")
         #expect(!a.showsTodayBadge)
         let b = SupporterSurfacePresentation(isSupporter: true, result: .idle, productName: "App")
         #expect(b.settingsTitle == "Thanks for supporting App")

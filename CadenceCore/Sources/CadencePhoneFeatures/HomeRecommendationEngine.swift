@@ -16,6 +16,9 @@ public struct HomeRecommendationInput: Equatable, Sendable {
     public let preferredSetsPerExercise: Int
     public let trainingGoal: TrainingGoal
     public let preferredWorkoutStyle: SuggestedWorkoutStyle
+    /// Today's scheduled activities (one-off or repeating). The engine treats
+    /// them as already planned for the day and prefers a different modality.
+    public let scheduledToday: [HomeScheduledActivity]
 
     public init(weeklySetsByMuscle: [MuscleGroup: Double] = [:],
                 trackedMuscles: Set<MuscleGroup> = MuscleGroup.defaultTracked,
@@ -30,7 +33,8 @@ public struct HomeRecommendationInput: Equatable, Sendable {
                 recentRecommendationIDs: [String] = [],
                 preferredSetsPerExercise: Int = 3,
                 trainingGoal: TrainingGoal = .hypertrophy,
-                preferredWorkoutStyle: SuggestedWorkoutStyle = .fitness) {
+                preferredWorkoutStyle: SuggestedWorkoutStyle = .fitness,
+                scheduledToday: [HomeScheduledActivity] = []) {
         self.weeklySetsByMuscle = weeklySetsByMuscle
         self.trackedMuscles = trackedMuscles.isEmpty ? MuscleGroup.defaultTracked : trackedMuscles
         self.weeklySetsGoal = max(1, weeklySetsGoal)
@@ -46,6 +50,7 @@ public struct HomeRecommendationInput: Equatable, Sendable {
         self.trainingGoal = trainingGoal
         self.preferredWorkoutStyle = preferredWorkoutStyle == .personalized
             ? .fitness : preferredWorkoutStyle
+        self.scheduledToday = scheduledToday
     }
 }
 
@@ -184,6 +189,7 @@ public enum HomeRecommendationEngine {
         let didCardioToday = input.history.contains {
             $0.modality == .cardio && input.calendar.isDate($0.date, inSameDayAs: input.now)
         }
+        let scheduledModalities = Set(input.scheduledToday.map(\.modality))
         let target = Double(input.weeklySetsGoal)
         var results: [Candidate] = []
         let groups = input.trackedMuscles.sorted {
@@ -211,6 +217,11 @@ public enum HomeRecommendationEngine {
         }
         if matchesTypicalTime && habit.typicalModality == .strength { strengthScore += 8 }
         if didStrengthToday { strengthScore -= 14 }
+        // A scheduled strength session already covers the day's strength work.
+        // A large penalty keeps an available different modality ahead of a
+        // duplicate Lift while still allowing strength when nothing else can
+        // be recommended.
+        if scheduledModalities.contains(.strength) { strengthScore -= 200 }
         if input.weather?.isOutdoorUnsafe == true { strengthScore += 1 }
 
         let strengthReason: String
@@ -230,6 +241,9 @@ public enum HomeRecommendationEngine {
         if input.weather?.isOutdoorUnsafe == true {
             let unsafe = input.weather?.outdoorUnsafeReason ?? "weather"
             strengthNotes.append("Indoor session — \(unsafe).")
+        }
+        if let scheduleNote = scheduledContextNote(input: input, modality: .strength) {
+            strengthNotes.append(scheduleNote)
         }
         let strengthContextNote = strengthNotes.isEmpty ? nil : strengthNotes.joined(separator: " ")
         let generatedRoutines = strengthRoutines(input: input)
@@ -281,6 +295,7 @@ public enum HomeRecommendationEngine {
             }
             if matchesTypicalTime && habit.typicalModality == .cardio { score += 8 }
             if didCardioToday { score -= 14 }
+            if scheduledModalities.contains(.cardio) { score -= 200 }
             if recentSameCardio(type: type, input: input) { score -= 4 }
             if input.weather?.isOutdoorUnsafe == true {
                 if indoor { score += 6 }
@@ -310,6 +325,9 @@ public enum HomeRecommendationEngine {
             if matchesTypicalTime && habit.typicalModality == .cardio {
                 notes.append("Matches your usual routine.")
             }
+            if let scheduleNote = scheduledContextNote(input: input, modality: .cardio) {
+                notes.append(scheduleNote)
+            }
             let recommendation = HomeRecommendation(
                 id: "cardio.\(type.rawValue).\(indoor ? "indoor" : "outdoor")",
                 choice: .cardio(type: type, indoor: indoor),
@@ -326,6 +344,15 @@ public enum HomeRecommendationEngine {
             results.append(Candidate(recommendation: recommendation, score: score))
         }
         return results
+    }
+
+    private static func scheduledContextNote(input: HomeRecommendationInput,
+                                             modality: HomeWorkoutModality) -> String? {
+        guard let scheduled = input.scheduledToday.first else { return nil }
+        if scheduled.modality == modality {
+            return "Today's schedule already includes \(scheduled.title) (\(scheduled.modality.rawValue))."
+        }
+        return "Different from today's scheduled workout: \(scheduled.title)."
     }
 
     private static func suggestedCardioDuration(remaining: Double,

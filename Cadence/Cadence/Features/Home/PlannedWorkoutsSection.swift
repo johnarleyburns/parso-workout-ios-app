@@ -166,6 +166,13 @@ struct ScheduledCardioStartRequest {
     let type: CardioType
 }
 
+struct ScheduledYogaLaunch: Identifiable {
+    let recordID: UUID
+    let plan: YogaRoutinePlan
+    let catalog: YogaCatalog
+    var id: UUID { recordID }
+}
+
 extension Notification.Name {
     static let scheduledWorkoutStartRequested = Notification.Name("scheduledWorkout.startRequested")
     static let scheduledCardioStartRequested = Notification.Name("scheduledCardio.startRequested")

@@ -32,6 +32,9 @@ struct CustomRoutineEditorView: View {
     @State private var suggestExerciseRequest: SuggestedExerciseRequest?
     @State private var suggestExerciseFailed = false
     @State private var saveError: String?
+    /// Stable UUID shared by the CustomRoutine row and every schedule payload
+    /// made from this editor draft (prevents Find/Calendar identity drift).
+    @State private var draftRoutineID: UUID
 
     init(mode: Mode,
          onStart: ((WorkoutPlan) -> Void)? = nil,
@@ -48,19 +51,19 @@ struct CustomRoutineEditorView: View {
             _name = State(initialValue: "")
             _summary = State(initialValue: "")
             _items = State(initialValue: [])
-            _repLadder = State(initialValue: nil)
+            _repLadder = State(initialValue: nil); _draftRoutineID = State(initialValue: UUID())
         case .copy(let plan):
             _name = State(initialValue: String(localized: "Copy of \(plan.name)"))
             _summary = State(initialValue: plan.notes ?? "")
             _items = State(initialValue: plan.items.map(CustomRoutineDraftItem.init(item:)))
             _repLadder = State(initialValue: plan.repLadder
-                ?? Self.inferredLadder(for: plan))
-        case .edit(_, let plan):
+                ?? Self.inferredLadder(for: plan)); _draftRoutineID = State(initialValue: UUID())
+        case .edit(let routineID, let plan):
             _name = State(initialValue: plan.name)
             _summary = State(initialValue: plan.notes ?? "")
             _items = State(initialValue: plan.items.map(CustomRoutineDraftItem.init(item:)))
             _repLadder = State(initialValue: plan.repLadder
-                ?? Self.inferredLadder(for: plan))
+                ?? Self.inferredLadder(for: plan)); _draftRoutineID = State(initialValue: routineID)
         }
     }
 
@@ -368,7 +371,7 @@ struct CustomRoutineEditorView: View {
                 ? (sourcePlan?.flexibleScheme ?? false) : false,
             notes: trimmedSummary.isEmpty ? nil : trimmedSummary,
             repLadder: activeLadder,
-            id: editingID ?? UUID())
+            id: draftRoutineID)
     }
 
     /// One save path for Save and Start.
@@ -385,7 +388,7 @@ struct CustomRoutineEditorView: View {
                 }
                 try syncExistingSchedule(plan: plan, routineID: editingID)
             } else {
-                try CustomRoutineStore.create(plan, in: context)
+                try CustomRoutineStore.create(plan, id: draftRoutineID, in: context)
             }
             return plan
         } catch {

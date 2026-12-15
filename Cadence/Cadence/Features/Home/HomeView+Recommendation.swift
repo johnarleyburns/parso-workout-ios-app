@@ -35,6 +35,7 @@ struct HomeRecommendationRefreshKey: Equatable {
     let trainingGoal: TrainingGoal
     let preferredWorkoutStyle: SuggestedWorkoutStyle
     let weather: WorkoutWeatherSnapshot?
+    let scheduledToday: [HomeScheduledActivity]
 }
 
 extension HomeView {
@@ -48,6 +49,66 @@ extension HomeView {
         } else {
             HomeRecommendedForYouLoadingCard()
         }
+    }
+
+    @ViewBuilder
+    var homeRecommendAnotherWorkoutCard: some View {
+        if let recommendation = recommendationState.recommendation {
+            HomeRecommendAnotherWorkoutCard(
+                recommendation: recommendation,
+                onStart: { startHomeRecommendation(recommendation) },
+                onShowAnother: { showAnotherHomeRecommendation() })
+        } else {
+            HomeRecommendAnotherWorkoutLoadingCard()
+        }
+    }
+
+    /// Today shows the scheduled workout card instead of Recommended for You
+    /// whenever a visible schedule occurs today. The secondary recommendation
+    /// below it takes those scheduled activities into account.
+    @ViewBuilder
+    var homeTodayScheduleOrRecommendationContent: some View {
+        let scheduled = HomeTodaySchedulePresenter.featured(todayScheduledItems())
+        if let scheduled {
+            VStack(alignment: .leading, spacing: 12) {
+                HomeTodayScheduleCard(
+                    item: scheduled,
+                    onStart: { startTodayScheduledWorkout(scheduled) },
+                    onReschedule: { rescheduleTodayScheduledWorkout(scheduled) })
+                homeRecommendAnotherWorkoutCard
+            }
+        } else {
+            homeRecommendedForYouCard
+        }
+    }
+
+    /// Live today's occurrences built from the Home @Query, including
+    /// repeating schedules and their snapshot modality.
+    func todayScheduledItems(now: Date = Date(),
+                             calendar: Calendar = .current) -> [HomeTodayScheduledItem] {
+        var modalities: [UUID: HomeWorkoutModality] = [:]
+        for row in scheduledWorkouts {
+            if let payload = try? ScheduledWorkoutStore.decodePayload(row.payloadData,
+                                                                      version: row.payloadVersion) {
+                modalities[row.id] = payload.modality
+            }
+        }
+        let snapshots = scheduledWorkouts.map(ScheduledWorkoutSnapshot.init(record:))
+        return HomeTodaySchedulePresenter.items(records: snapshots,
+                                                modalities: modalities,
+                                                now: now,
+                                                calendar: calendar)
+    }
+
+    func startTodayScheduledWorkout(_ item: HomeTodayScheduledItem) {
+        Haptics.selection()
+        guard let record = scheduledWorkouts.first(where: { $0.id == item.recordID }) else { return }
+        startScheduledWorkout(record)
+    }
+
+    func rescheduleTodayScheduledWorkout(_ item: HomeTodayScheduledItem) {
+        Haptics.selection()
+        rescheduleTarget = CalendarEditTarget(id: item.recordID)
     }
 
     var homeRecommendationRefreshKey: HomeRecommendationRefreshKey {
@@ -66,12 +127,17 @@ extension HomeView {
             preferredSetsPerExercise: settings.coachSchedulePreferences.desiredSetsPerExercise,
             trainingGoal: settings.trainingGoal,
             preferredWorkoutStyle: settings.preferredWorkoutStyle,
-            weather: recommendationState.weather)
+            weather: recommendationState.weather,
+            scheduledToday: HomeTodaySchedulePresenter.recommendationContexts(
+                todayScheduledItems(now: now)))
     }
 
     func homeRecommendationContextKey(now: Date) -> String {
         let sets = dashboard.volume.reduce(0.0) { $0 + $1.sets }
         let cardioDetail = dashboard.cardioDetail
+        let scheduleKey = todayScheduledItems(now: now).map {
+            "\($0.recordID.uuidString)@\(Int($0.scheduledDate.timeIntervalSince1970))#\($0.title)"
+        }.joined(separator: ",")
         return [
             Self.dayString(now),
             WorkoutTimeOfDay(date: now).rawValue,
@@ -84,6 +150,7 @@ extension HomeView {
             "\(Int((cardioDetail.targetMinutes * 10).rounded()))",
             settings.trainingGoal.rawValue,
             settings.preferredWorkoutStyle.rawValue,
+            scheduleKey,
         ].joined(separator: ":")
     }
 
@@ -147,7 +214,9 @@ extension HomeView {
             now: now,
             preferredSetsPerExercise: settings.coachSchedulePreferences.desiredSetsPerExercise,
             trainingGoal: settings.trainingGoal,
-            preferredWorkoutStyle: settings.preferredWorkoutStyle)
+            preferredWorkoutStyle: settings.preferredWorkoutStyle,
+            scheduledToday: HomeTodaySchedulePresenter.recommendationContexts(
+                todayScheduledItems(now: now)))
         let recommendation = HomeRecommendationEngine.recommend(input: input)
         recommendationState.recommendation = recommendation
         HomeRecommendationHistoryStore.record(id: recommendation.id, now: now)

@@ -74,7 +74,38 @@ struct RecommendationScheduleCalendarGuardTests {
         #expect(loadingCard.contains("home.recommendedForYou.loading"))
     }
 
+    @Test func scheduledTodayCardReplacesRecommendedForYouWithRescheduleAndSecondaryPick() throws {
+        let scroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
+        #expect(scroll.contains("homeTodayScheduleOrRecommendationContent"))
+        let recommendation = try source("Cadence/Cadence/Features/Home/HomeView+Recommendation.swift")
+        #expect(recommendation.contains("HomeTodaySchedulePresenter.featured"))
+        #expect(recommendation.contains("HomeTodayScheduleCard"))
+        #expect(recommendation.contains("homeRecommendAnotherWorkoutCard"))
+        let scheduleCard = try source("Cadence/Cadence/Features/Home/HomeTodayScheduleCard.swift")
+        #expect(scheduleCard.contains("Your Schedule Today"))
+        #expect(scheduleCard.contains("home.scheduleToday.start"))
+        #expect(scheduleCard.contains("home.scheduleToday.reschedule"))
+        #expect(scheduleCard.contains("home.scheduleToday.time"))
+        #expect(scheduleCard.contains("Reschedule"))
+        let anotherCard = try source("Cadence/Cadence/Features/Home/HomeRecommendAnotherWorkoutCard.swift")
+        #expect(anotherCard.contains("Recommend another workout"))
+        #expect(anotherCard.contains("home.recommendAnotherWorkout.start"))
+        #expect(anotherCard.contains("home.recommendAnotherWorkout.another"))
+    }
+
     // MARK: Coach says
+
+    @Test func coachSaysUsesScheduledTodayFacts() throws {
+        let prompt = CoachSaysComposer.prompt(for: CoachSaysContext(
+            surface: .homeHistory,
+            facts: ["Scheduled today: Push Day at 6:00 PM (45 min)."]))
+        #expect(prompt.contains("scheduled-today"))
+        #expect(prompt.contains("scheduled workout by name and time"))
+        #expect(CoachSaysComposer.isSpecific(
+            "Your Push Day is scheduled for 6:00 PM today.",
+            facts: ["Scheduled today: Push Day at 6:00 PM (45 min)."],
+            surface: .homeHistory))
+    }
 
     @Test func coachSaysRejectsContradictoryCurrentAndTypicalTime() {
         let facts = [

@@ -15,7 +15,7 @@ complete athlete app—including the Coach and planning—is free forever. It is
 no-account, on-device coaching app whose prescriptions are driven by
 field-testable fitness assessments the user administers themselves, and whose
 every recommendation cites readable, published science. The only purchase is an
-optional $9.99 consumable contribution that unlocks nothing and adds a Supporter
+optional $29.99 consumable contribution that unlocks nothing and adds a Supporter
 badge. Cladiron is built on the open `free-exercise-db-plusplus` project; the
 exercise database, annotations, and related tooling remain freely available for
 other applications under their own license.

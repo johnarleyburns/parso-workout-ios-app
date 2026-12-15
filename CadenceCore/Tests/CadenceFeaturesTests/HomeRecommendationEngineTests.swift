@@ -293,6 +293,51 @@ struct HomeRecommendationEngineTests {
         }
     }
 
+    @Test func scheduledStrengthTodayPrefersAnotherModality() {
+        let scheduled = HomeScheduledActivity(
+            title: "Push Day",
+            modality: .strength,
+            scheduledDate: date(hour: 18))
+        let input = HomeRecommendationInput(
+            weeklySetsByMuscle: balancedSets(except: [.chest: 1]),
+            trackedMuscles: MuscleGroup.defaultTracked,
+            weeklySetsGoal: 12,
+            cardioMinutes: 120,
+            cardioTargetMinutes: 150,
+            weather: clearCoolMorning,
+            now: date(hour: 8),
+            calendar: calendar,
+            scheduledToday: [scheduled])
+        for seed in UInt64(1)...12 {
+            var rng = SeededGenerator(seed: seed)
+            let recommendation = HomeRecommendationEngine.recommend(input: input, using: &rng)
+            #expect(recommendation.modality != .strength,
+                    "A scheduled Lift today should not recommend another Lift")
+            #expect(recommendation.contextNote?.contains("Push Day") == true)
+        }
+    }
+
+    @Test func scheduledCardioTodayPrefersStrengthRoutine() {
+        let scheduled = HomeScheduledActivity(
+            title: "Morning Run",
+            modality: .cardio,
+            scheduledDate: date(hour: 7))
+        let input = HomeRecommendationInput(
+            weeklySetsByMuscle: balancedSets(except: [.chest: 8]),
+            trackedMuscles: MuscleGroup.defaultTracked,
+            weeklySetsGoal: 12,
+            cardioMinutes: 0,
+            cardioTargetMinutes: 150,
+            weather: clearCoolMorning,
+            now: date(hour: 8),
+            calendar: calendar,
+            scheduledToday: [scheduled])
+        var rng = ConstantGenerator(value: 0)
+        let recommendation = HomeRecommendationEngine.recommend(input: input, using: &rng)
+        #expect(recommendation.modality == .strength)
+        #expect(recommendation.contextNote?.contains("Morning Run") == true)
+    }
+
     @Test func weatherSnapshotDescribesOutdoorSafetyAndCoolCrispConditions() {
         #expect(clearCoolMorning.isOutdoorFriendly)
         #expect(!clearCoolMorning.isOutdoorUnsafe)

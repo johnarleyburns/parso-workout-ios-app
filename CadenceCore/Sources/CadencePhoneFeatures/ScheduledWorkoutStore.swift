@@ -171,6 +171,14 @@ public struct ScheduledWorkoutPayload: Codable, Equatable, Sendable {
 
     public var isYoga: Bool { yogaRoutinePayload != nil }
 
+    /// Modality of the saved snapshot, used by Home's schedule-aware
+    /// recommendation and Coach says context.
+    public var modality: HomeWorkoutModality {
+        if isYoga { return .yoga }
+        if cardioType() != nil { return .cardio }
+        return .strength
+    }
+
     /// Routine identity carried by a strength or yoga schedule payload.
     public var routineID: UUID? {
         if let customRoutineID { return customRoutineID }
@@ -463,6 +471,7 @@ extension ScheduledWorkoutStore {
     /// rows are updated in place and never deleted or soft-cancelled.
     @discardableResult
     public static func updateSchedules(matchingRoutineID routineID: UUID,
+                                       additionalRoutineIDs: [UUID] = [],
                                        legacyTitle: String?,
                                        title: String,
                                        payloadData: Data,
@@ -472,15 +481,20 @@ extension ScheduledWorkoutStore {
         let rows = try context.fetch(FetchDescriptor<ScheduledWorkout>(
             sortBy: [SortDescriptor(\.scheduledDate)]))
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let routineIDs = Set([routineID] + additionalRoutineIDs)
         var updated: [UUID] = []
         for row in rows where row.isVisible {
             guard let payload = try? decodePayload(row.payloadData,
                                                    version: row.payloadVersion) else { continue }
-            let matchesIdentity = payload.routineID == routineID
+            let matchesIdentity = payload.routineID.map(routineIDs.contains) == true
             let legacyName = legacyTitle?.trimmingCharacters(in: .whitespacesAndNewlines)
+            // Early schedules could carry either no routine identity or the
+            // plan-derived UUID rather than the CustomRoutine row UUID. Match a
+            // legacy row by its old title when the payload title or schedule
+            // title still carries that routine name.
             let matchesLegacyTitle = payload.routineID == nil
                 && legacyName != nil && !legacyName!.isEmpty
-                && row.title == legacyName && payload.title == legacyName
+                && (row.title == legacyName || payload.title == legacyName)
                 && (!payload.exercises.isEmpty || payload.isYoga)
             guard matchesIdentity || matchesLegacyTitle else { continue }
             row.title = trimmedTitle.isEmpty

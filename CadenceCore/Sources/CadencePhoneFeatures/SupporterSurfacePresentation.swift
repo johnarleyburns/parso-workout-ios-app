@@ -68,9 +68,9 @@ public struct SupporterSurfacePresentation: Equatable, Sendable {
             }()
             settingsDetail = {
                 #if os(Linux)
-                "A one-time, optional $9.99 — every feature is already free"
+                "A one-time, optional $29.99 — every feature is already free"
                 #else
-                String(localized: "A one-time, optional $9.99 — every feature is already free")
+                String(localized: "A one-time, optional $29.99 — every feature is already free")
                 #endif
             }()
         }

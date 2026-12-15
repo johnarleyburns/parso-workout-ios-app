@@ -14,6 +14,7 @@
 #     --iap-note docs/app-store/iap-review-note.txt \
 #     --iap-screenshot docs/app-store/iap-review-screenshot.jpg \
 #     --content-rights USES_THIRD_PARTY_CONTENT
+#   scripts/app_store_listing.rb update-iap-price --price 29.99 --territory USA --confirm UPDATE
 #   scripts/app_store_listing.rb sync-version [--build-number NUMBER]
 #
 # Apply replaces the iPhone, iPad and Watch screenshot sets with the current
@@ -518,6 +519,26 @@ def audit_listing(api, metadata_dir = "marketing")
         automatic = price.dig("data", "relationships", "automaticPrices", "data") || []
         audit_check(findings, manual.any? || automatic.any? ? :ok : :fail,
                     "Contribution price schedule populated", "manual=#{manual.length} automatic=#{automatic.length}")
+        schedule_id = price.dig("data", "id")
+        code, manual_prices = api.optional_get(
+          "/v1/inAppPurchasePriceSchedules/#{schedule_id}/manualPrices", {
+            "include" => "inAppPurchasePricePoint",
+            "fields[inAppPurchasePricePoints]" => "customerPrice",
+            "limit" => 50
+          })
+        if code == 200
+          included = included_index(manual_prices)
+          prices = (manual_prices["data"] || []).map { |entry|
+            point_id = entry.dig("relationships", "inAppPurchasePricePoint", "data", "id")
+            included.dig(point_id, "attributes", "customerPrice")
+          }.compact
+          current_price = prices.any? { |value| format("%.2f", value.to_f) == "29.99" }
+          audit_check(findings, current_price ? :ok : :fail,
+                      "Contribution price is $29.99",
+                      prices.empty? ? "no manual price points returned" : prices.join(", "))
+        else
+          audit_check(findings, :warn, "Contribution manual prices lookup", "HTTP #{code}")
+        end
       end
       code, avail = api.optional_get("/v2/inAppPurchases/#{iap_id}/inAppPurchaseAvailability", {
         "include" => "availableTerritories",
@@ -1020,6 +1041,58 @@ def submission_metadata(api, metadata_path, iap_note_path, iap_screenshot_path, 
   end
 end
 
+def update_iap_price(api, price, territory, confirm)
+  abort "Type UPDATE in --confirm to change the contribution price" unless confirm == "UPDATE"
+  target_price = format("%.2f", price.to_f)
+  abort "Price must be positive" unless price.to_f > 0
+  app = app_record(api)
+  product = contribution_product(api, app)
+  iap_id = product.fetch("id")
+  code, points = api.optional_get("/v2/inAppPurchases/#{iap_id}/pricePoints", {
+    "filter[territory]" => territory,
+    "limit" => 200
+  })
+  abort "Could not list IAP price points (HTTP #{code})" unless code == 200
+  point = (points["data"] || []).find { |item|
+    format("%.2f", item.dig("attributes", "customerPrice").to_f) == target_price
+  }
+  abort "No price point #{target_price} found for #{territory}" unless point
+  point_id = point.fetch("id")
+  payload = {
+    data: {
+      type: "inAppPurchasePriceSchedules",
+      relationships: {
+        inAppPurchase: {
+          data: { type: "inAppPurchases", id: iap_id }
+        },
+        baseTerritory: {
+          data: { type: "territories", id: territory }
+        },
+        manualPrices: {
+          data: [{ type: "inAppPurchasePrices", id: "${price-1}" }]
+        }
+      }
+    },
+    included: [
+      {
+        type: "inAppPurchasePrices",
+        id: "${price-1}",
+        attributes: { startDate: nil, endDate: nil },
+        relationships: {
+          inAppPurchaseV2: {
+            data: { type: "inAppPurchases", id: iap_id }
+          },
+          inAppPurchasePricePoint: {
+            data: { type: "inAppPurchasePricePoints", id: point_id }
+          }
+        }
+      }
+    ]
+  }
+  api.post("/v1/inAppPurchasePriceSchedules", payload)
+  puts "Updated contribution price to $#{target_price} (#{territory}, price point #{point_id})"
+end
+
 def sync_version(api, requested_build_number)
   app = app_record(api)
   response = api.get("/builds", {
@@ -1076,7 +1149,9 @@ options = {
   iap_note: nil,
   iap_screenshot: nil,
   content_rights: nil,
-  build_number: nil
+  build_number: nil,
+  price: nil,
+  territory: "USA"
 }
 command = ARGV.shift
 OptionParser.new do |parser|
@@ -1092,6 +1167,8 @@ OptionParser.new do |parser|
   parser.on("--iap-screenshot FILE") { |value| options[:iap_screenshot] = value }
   parser.on("--content-rights VALUE") { |value| options[:content_rights] = value }
   parser.on("--build-number NUMBER") { |value| options[:build_number] = value }
+  parser.on("--price PRICE") { |value| options[:price] = value }
+  parser.on("--territory TERRITORY") { |value| options[:territory] = value }
   parser.on("--confirm WORD") { |value| options[:confirm] = value }
 end.parse!
 
@@ -1126,10 +1203,13 @@ when "submission-metadata"
     options[:iap_screenshot],
     options[:content_rights]
   )
+when "update-iap-price"
+  abort "--price is required" unless options[:price]
+  update_iap_price(api, options[:price], options[:territory], options[:confirm])
 when "sync-version"
   sync_version(api, options[:build_number])
 when "remove"
   remove_listing(api, options[:locale], options[:confirm])
 else
-  abort "Usage: #{$PROGRAM_NAME} inspect|audit|apply|remove|rename-version|submission-metadata|sync-version ..."
+  abort "Usage: #{$PROGRAM_NAME} inspect|audit|apply|remove|rename-version|submission-metadata|update-iap-price|sync-version ..."
 end

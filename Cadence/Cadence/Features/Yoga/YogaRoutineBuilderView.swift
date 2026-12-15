@@ -55,6 +55,9 @@ struct YogaRoutineBuilderView: View {
     @State private var pickerPresented = false
     @State private var saveError: String?
     @State private var startedPlan: YogaRoutinePlan?
+    /// Stable routine identity shared by the saved CustomYogaRoutine row and
+    /// any schedule payload made directly from a new draft.
+    @State private var draftRoutineID: UUID
 
     init(mode: Mode, catalog: YogaCatalog,
          scheduleOnly: Bool = false,
@@ -73,6 +76,7 @@ struct YogaRoutineBuilderView: View {
             _summary = State(initialValue: "")
             _level = State(initialValue: "custom")
             _steps = State(initialValue: [])
+            _draftRoutineID = State(initialValue: UUID())
         case .copy(let plan):
             let payload = CustomYogaRoutineFactory.copy(
                 plan, title: String(localized: "Copy of \(plan.title)"))
@@ -80,11 +84,13 @@ struct YogaRoutineBuilderView: View {
             _summary = State(initialValue: payload.summary)
             _level = State(initialValue: payload.level)
             _steps = State(initialValue: payload.steps.map(DraftStep.init(step:)))
-        case .edit(_, let payload):
+            _draftRoutineID = State(initialValue: UUID())
+        case .edit(let routineID, let payload):
             _title = State(initialValue: payload.title)
             _summary = State(initialValue: payload.summary)
             _level = State(initialValue: payload.level)
             _steps = State(initialValue: payload.steps.map(DraftStep.init(step:)))
+            _draftRoutineID = State(initialValue: routineID)
         }
     }
 
@@ -279,7 +285,7 @@ struct YogaRoutineBuilderView: View {
         }
         guard !resolved.isEmpty else { return nil }
         return YogaRoutinePlan(
-            id: editingID?.uuidString ?? "scheduled-yoga-draft",
+            id: CustomYogaRoutineFactory.planIDPrefix + draftRoutineID.uuidString.lowercased(),
             title: trimmedTitle,
             summary: trimmedSummary,
             level: level.isEmpty ? "custom" : level,
@@ -320,7 +326,8 @@ struct YogaRoutineBuilderView: View {
                 }
                 rowID = editingID
             } else {
-                rowID = try CustomYogaRoutineStore.create(payload, in: context).id
+                rowID = try CustomYogaRoutineStore.create(
+                    payload, id: draftRoutineID, in: context).id
             }
             let plan = CustomYogaRoutineFactory.plan(id: rowID, payload: payload, catalog: catalog)
             if editingID != nil,

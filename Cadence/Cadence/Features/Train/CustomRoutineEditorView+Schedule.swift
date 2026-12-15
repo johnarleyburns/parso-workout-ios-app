@@ -3,6 +3,10 @@ import CadenceCore
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
+// CustomRoutineEditorView+Schedule keeps the schedule payload tied to the
+// editor's stable draftRoutineID so row, plan, and Calendar schedule identity
+// never diverge.
+
 extension CustomRoutineEditorView {
     var editableSchedulePlan: EditablePlan? {
         guard let plan = normalizedPlan() else { return nil }
@@ -21,7 +25,7 @@ extension CustomRoutineEditorView {
     var schedulePayloadData: Data? {
         guard let editableSchedulePlan else { return nil }
         return try? ScheduledWorkoutStore.encode(editableSchedulePlan,
-                                                 customRoutineID: editingID)
+                                                 customRoutineID: draftRoutineID)
     }
 
     var scheduleDefaultMinutes: Int {
@@ -57,8 +61,17 @@ extension CustomRoutineEditorView {
             cooldownMinutes: settings.cooldownMinutes)
         guard let data = try? ScheduledWorkoutStore.encode(
             editable, customRoutineID: routineID) else { return }
+        // Pre-field-fix schedules may carry the UUID derived from the plan ID
+        // rather than the CustomRoutine row UUID. Include that identity too so
+        // a renamed routine still updates its existing Calendar schedule.
+        let legacyPlanRoutineID = sourcePlan.flatMap { plan -> UUID? in
+            guard plan.id.hasPrefix(CustomRoutineFactory.planIDPrefix) else { return nil }
+            let raw = String(plan.id.dropFirst(CustomRoutineFactory.planIDPrefix.count))
+            return UUID(uuidString: raw)
+        }
         let updated = try ScheduledWorkoutStore.updateSchedules(
             matchingRoutineID: routineID,
+            additionalRoutineIDs: legacyPlanRoutineID.map { [$0] } ?? [],
             legacyTitle: sourcePlan?.name,
             title: plan.name,
             payloadData: data,

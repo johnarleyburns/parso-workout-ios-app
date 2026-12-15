@@ -1,7 +1,7 @@
 import SwiftUI
 import StoreKit
 
-/// One optional $9.99 development contribution. If the user has contributed, the
+/// One optional $29.99 development contribution. If the user has contributed, the
 /// view shows a thank-you. If the product is unavailable, it shows a gentle
 /// placeholder. Reached from Settings and from the Home contribution toast.
 struct ContributionSupportView: View {

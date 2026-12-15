@@ -52,7 +52,8 @@ public struct HomeWeeklyCoachHistory: Equatable, Sendable {
                             mindfulness: [MindfulnessSession],
                             now: Date = Date(),
                             weather: WorkoutWeatherSnapshot? = nil,
-                            recommendation: HomeRecommendation? = nil) -> HomeWeeklyCoachHistory {
+                            recommendation: HomeRecommendation? = nil,
+                            scheduledToday: [HomeScheduledCoachItem] = []) -> HomeWeeklyCoachHistory {
         let calendar = MondayFirstCalendar.make()
         let thisStart = calendar.dateInterval(of: .weekOfYear, for: now)?.start
             ?? WeeklyStats.weekStart(now: now)
@@ -73,7 +74,8 @@ public struct HomeWeeklyCoachHistory: Equatable, Sendable {
             typicalTimeOfDay: habit.typicalTimeOfDay,
             typicalWorkoutCount: habit.typicalTimeOfDay.map { habit.count(for: $0) } ?? 0,
             weather: weather,
-            recommendation: recommendation)
+            recommendation: recommendation,
+            scheduledToday: scheduledToday)
         return HomeWeeklyCoachHistory(
             thisWeek: this, lastWeek: last,
             weekKey: HomeWeeklyIntentSnapshot.weekKey(for: thisStart, calendar: calendar),
@@ -185,12 +187,16 @@ public struct HomeWeeklyCoachHistory: Equatable, Sendable {
          "\(thisWeek.workoutCount)", "\(thisWeek.trainingDays)",
          "\(lastWeek.workoutCount)", "\(lastWeek.trainingDays)"]
         if let moment {
+            let scheduled = moment.scheduledToday.map {
+                "\($0.title)@\($0.timeText)#\($0.durationMinutes)"
+            }.joined(separator: "+")
             parts.append((["moment", moment.currentTimeOfDay.rawValue,
                            moment.typicalTimeOfDay?.rawValue ?? "-",
                            "\(moment.typicalWorkoutCount)",
                            moment.weather?.condition.rawValue ?? "-",
                            moment.weather.map { String(Int(($0.temperatureCelsius ?? 0).rounded())) } ?? "-",
-                           moment.recommendation?.id ?? "-"]).joined(separator: ":"))
+                           moment.recommendation?.id ?? "-",
+                           "s:\(scheduled)"]).joined(separator: ":"))
         }
         return parts.joined(separator: "|")
     }

@@ -7,7 +7,7 @@ on:
         description: Inspect, audit, or update the Cladiron App Store listing
         required: true
         type: choice
-        options: [inspect, audit, apply, rename-version, submission-metadata, sync-version]
+        options: [inspect, audit, apply, rename-version, submission-metadata, update-iap-price, sync-version]
         default: inspect
       locale:
         description: App Store locale to update
@@ -16,6 +16,11 @@ on:
       metadata:
         description: Metadata JSON path (for example marketing/en-US.json)
         required: false
+      metadata_only:
+        description: Update version metadata without replacing screenshots (apply)
+        required: false
+        type: boolean
+        default: false
       version:
         description: Target version (for apply) or current version (for rename-version)
         required: false
@@ -31,6 +36,14 @@ on:
       build_number:
         description: TestFlight build number to attach (sync-version; default latest VALID)
         required: false
+      price:
+        description: New contribution price in USD (update-iap-price)
+        required: false
+        default: "29.99"
+      territory:
+        description: Base territory for update-iap-price
+        required: false
+        default: USA
 
 permissions:
   contents: read
@@ -95,6 +108,20 @@ jobs:
             --iap-screenshot docs/app-store/iap-review-screenshot.jpg \
             --content-rights USES_THIRD_PARTY_CONTENT
 
+      - name: Update contribution IAP price
+        if: inputs.action == 'update-iap-price'
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          PRICE: ${{ inputs.price }}
+          TERRITORY: ${{ inputs.territory }}
+        run: |
+          set -Eeuo pipefail
+          test "$CONFIRM" = "UPDATE" || { echo "Type UPDATE in confirm to change the contribution price" >&2; exit 2; }
+          ruby scripts/app_store_listing.rb update-iap-price \
+            --price "$PRICE" \
+            --territory "$TERRITORY" \
+            --confirm "$CONFIRM"
+
       - name: Align App Store version with latest TestFlight build
         if: inputs.action == 'sync-version'
         env:
@@ -138,12 +165,14 @@ jobs:
           CONFIRM: ${{ inputs.confirm }}
           LOCALE: ${{ inputs.locale }}
           METADATA: ${{ inputs.metadata }}
+          METADATA_ONLY: ${{ inputs.metadata_only }}
           VERSION: ${{ inputs.version }}
           CREATE_VERSION: ${{ inputs.create_version }}
         run: |
           set -Eeuo pipefail
           test "$CONFIRM" = "UPDATE" || { echo "Type UPDATE in confirm to apply" >&2; exit 2; }
           args=(apply --screenshots "$RUNNER_TEMP/cladiron-screenshots" --locale "$LOCALE")
+          if [ "$METADATA_ONLY" = "true" ]; then args+=(--metadata-only); fi
           if [ -n "$VERSION" ]; then args+=(--version "$VERSION"); fi
           if [ -n "$METADATA" ]; then args+=(--metadata "$METADATA"); fi
           if [ -n "$CREATE_VERSION" ]; then args+=(--create-version "$CREATE_VERSION"); fi

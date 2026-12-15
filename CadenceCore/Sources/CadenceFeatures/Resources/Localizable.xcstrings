@@ -14801,54 +14801,54 @@
         }
       }
     },
-    "A one-time, optional $9.99 — every feature is already free" : {
+    "A one-time, optional $29.99 — every feature is already free" : {
       "localizations" : {
         "en-GB" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A one-time, optional $9.99 — every feature is already free"
+            "value" : "A one-time, optional $29.99 — every feature is already free"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Einmalig, optional 9,99 $ – alle Funktionen sind bereits kostenlos"
+            "value" : "Einmalig, optional 29,99 $ – alle Funktionen sind bereits kostenlos"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Un pago único opcional de $9,99: todas las funciones ya son gratuitas"
+            "value" : "Un pago único opcional de $29,99: todas las funciones ya son gratuitas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Un montant unique et facultatif de 9,99 $ — chaque fonctionnalité est déjà gratuite"
+            "value" : "Un montant unique et facultatif de 29,99 $ — chaque fonctionnalité est déjà gratuite"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Een eenmalige, optionele $ 9,99 — elke functie is al gratis"
+            "value" : "Een eenmalige, optionele $ 29,99 — elke functie is al gratis"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Um valor único e opcional de US$ 9,99 – todos os recursos já são gratuitos"
+            "value" : "Um valor único e opcional de US$ 29,99 – todos os recursos já são gratuitos"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一次性可选 9.99 美元 — 所有功能均已免费"
+            "value" : "一次性可选 29.99 美元 — 所有功能均已免费"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一次性可選 9.99 美元 — 所有功能均已免費"
+            "value" : "一次性可選 29.99 美元 — 所有功能均已免費"
           }
         }
       }

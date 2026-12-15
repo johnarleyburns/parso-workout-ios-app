@@ -85,7 +85,7 @@ extension HomeView {
             VStack(alignment: .leading, spacing: 20) {
                 dashboardTopContent
                 if resumeSession == nil {
-                    homeRecommendedForYouCard
+                    homeTodayScheduleOrRecommendationContent
                     workoutStartControls
                     YogaHomeEntryCard()
                     HomeObservationsBar(suggestions: homeObservationSuggestions,

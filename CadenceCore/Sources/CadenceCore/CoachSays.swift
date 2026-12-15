@@ -275,10 +275,11 @@ public enum CoachSaysComposer {
             """
         case .homeHistory:
             return """
-            This is the phone Home screen. Use ONLY the workout history, time-of-day, local weather, and recommendation facts supplied below.
+            This is the phone Home screen. Use ONLY the workout history, time-of-day, local weather, scheduled-today, and recommendation facts supplied below.
             If the facts are for THIS WEEK, summarize this week's strength, cardio, and yoga history.
             If the facts are for LAST WEEK and say this week has no workouts yet, summarize last week and encourage one session this week.
             If there is no history for either week, invite the user to start a strength, cardio, or yoga session.
+            When the facts include scheduled workouts today, mention the scheduled workout by name and time; do not invent a schedule that is not supplied.
             When the facts include current time of day, typical workout time from history, local weather, or a recommended next workout, weave in only the supplied context naturally. For example, call it a cool crisp morning jog only when morning, cool or crisp, and running/outdoor facts are supplied; do not repeat the time word later.
             Current time of day and typical workout time from history may differ. Never merge them into one claim: never say recent workouts or sessions happened at the current time of day, and never place the current time and typical time in the same sentence as if they described the same workout timing. Mention the history count only with the typical workout time.
             Use varied wording and synonyms rather than repeating the same time-of-day, weather, or activity word; say "morning" at most once and do not echo it in every clause.

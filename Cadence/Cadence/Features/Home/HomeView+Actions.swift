@@ -35,32 +35,6 @@ extension HomeView {
         ContributionCoordinator.recordWorkoutCompleted()
     }
 
-    func startScheduledWorkout(_ record: ScheduledWorkout) {
-        if let cardio = try? ScheduledWorkoutStore.decodeCardioType(record.payloadData,
-                                                                    version: record.payloadVersion) {
-            guard active.liveWorkout.active == nil else {
-                showWorkoutConflict = true
-                return
-            }
-            start(WorkoutType(rawValue: cardio.rawValue) ?? .other)
-            return
-        }
-        guard let plan = try? ScheduledWorkoutStore.decode(record.payloadData,
-                                                           version: record.payloadVersion) else {
-            routeFailure = .scheduledWorkout(record.id)
-            #if DEBUG
-            routeDiagnostics = HomeRouteDiagnostics(
-                route: "HomeRoute.workoutEditor",
-                source: "scheduled-workout",
-                requestID: UUID(),
-                failureReason: String(localized: "Scheduled workout payload could not be decoded"))
-            #endif
-            return
-        }
-        scheduledWorkoutBeingStarted = record.id
-        workoutEditorPlan = plan
-    }
-
     func logPlatformSet(_ request: CadencePlatformRequestStore.LogSetRequest) {
         guard let session = active.strengthSession else { return }
         let exercise = session.exercisesInOrder.first {

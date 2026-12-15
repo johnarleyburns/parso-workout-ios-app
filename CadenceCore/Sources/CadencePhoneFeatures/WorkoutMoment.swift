@@ -302,17 +302,20 @@ public struct HomeCoachMoment: Equatable, Sendable {
     public let typicalWorkoutCount: Int
     public let weather: WorkoutWeatherSnapshot?
     public let recommendation: HomeRecommendation?
+    public let scheduledToday: [HomeScheduledCoachItem]
 
     public init(currentTimeOfDay: WorkoutTimeOfDay,
                 typicalTimeOfDay: WorkoutTimeOfDay? = nil,
                 typicalWorkoutCount: Int = 0,
                 weather: WorkoutWeatherSnapshot? = nil,
-                recommendation: HomeRecommendation? = nil) {
+                recommendation: HomeRecommendation? = nil,
+                scheduledToday: [HomeScheduledCoachItem] = []) {
         self.currentTimeOfDay = currentTimeOfDay
         self.typicalTimeOfDay = typicalTimeOfDay
         self.typicalWorkoutCount = max(0, typicalWorkoutCount)
         self.weather = weather
         self.recommendation = recommendation
+        self.scheduledToday = scheduledToday
     }
 
     public var facts: [String] {
@@ -327,6 +330,9 @@ public struct HomeCoachMoment: Equatable, Sendable {
         }
         if let weather {
             output.append(weather.coachFact)
+        }
+        for item in scheduledToday.prefix(3) {
+            output.append("Scheduled today: \(item.title) at \(item.timeText) (\(item.durationMinutes) min).")
         }
         if let recommendation {
             output.append("Recommended next workout: \(recommendation.title).")
@@ -364,6 +370,12 @@ public struct HomeCoachMoment: Equatable, Sendable {
             } else if !titleContainsTime {
                 pieces.append("It's \(timeWord)")
             }
+        }
+        if !scheduledToday.isEmpty {
+            let scheduled = scheduledToday.prefix(2)
+                .map { "\($0.title) at \($0.timeText)" }
+                .joined(separator: " and ")
+            pieces.append("Your schedule today includes \(scheduled)")
         }
         if let recommendation {
             if recommendation.modality == .cardio {

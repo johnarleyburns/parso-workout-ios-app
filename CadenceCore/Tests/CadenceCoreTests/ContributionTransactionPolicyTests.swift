@@ -47,7 +47,7 @@ struct ContributionTransactionPolicyTests {
     }
     @Test func singularPresentation() {
         #expect(SupportProductPresentation.make(displayPrice: nil) == .unavailable)
-        #expect(SupportProductPresentation.make(displayPrice: "$9.99") == .available(price: "$9.99"))
+        #expect(SupportProductPresentation.make(displayPrice: "$29.99") == .available(price: "$29.99"))
     }
     @Test func pureTargetsDoNotImportStoreKitUIOrDefaults() throws {
         let root = URL(fileURLWithPath: #filePath)

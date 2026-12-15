@@ -26,7 +26,7 @@ Differentiators:
   is relayed back to the phone.
 - Complete free app with one optional contribution: the tracker, history,
   analytics, coach, planning, execution, and export are available without
-  purchase. A successful $9.99 contribution only adds a Supporter badge.
+  purchase. A successful $29.99 contribution only adds a Supporter badge.
 
 Monetization boundary (binding — keep copy aligned):
 
@@ -105,13 +105,13 @@ there is no custom or non-exempt cryptography.
 App price:
 
 ```text
-Free (with one optional $9.99 development contribution)
+Free (with one optional $29.99 development contribution)
 ```
 
 In-app purchases:
 
 ```text
-Contribute to development — $9.99 (consumable; optional; unlocks nothing)
+Contribute to development — $29.99 (consumable; optional; unlocks nothing)
 ```
 
 IAP App Review information:
@@ -173,7 +173,7 @@ Cladiron's fitness tests and training recommendations are general educational co
 
 —
 Optional contribution:
-- Contribute to development — $9.99, one-time consumable
+- Contribute to development — $29.99, one-time consumable
 The contribution is processed by Apple, unlocks nothing, and only adds a
 Supporter badge to Home after a successful purchase.
 Privacy Policy: https://johnarleyburns.github.io/parso-workout-ios-app/privacy.html
@@ -185,7 +185,7 @@ Terms of Service: https://johnarleyburns.github.io/parso-workout-ios-app/terms.h
 Initial release:
 
 ```text
-Cladiron launches as an open-source, privacy-first strength app for iPhone and Apple Watch: fast logging, PRs, progress trends, Apple Health import/write, assessments, routines, a phone-free Watch app (strength, HIIT, cardio with live wrist HR), cited coach planning, equipment-aware suggestions for restricted gyms, on-device Coach says messages, and full export/import — all free. An optional $9.99 contribution supports development and unlocks nothing. Cladiron is released under GPLv3-or-later with the Cladiron App Store Exception and built on the open free-exercise-db-plusplus project; its exercise database, annotations, and related tooling remain freely available for use by other applications under their own license.
+Cladiron launches as an open-source, privacy-first strength app for iPhone and Apple Watch: fast logging, PRs, progress trends, Apple Health import/write, assessments, routines, a phone-free Watch app (strength, HIIT, cardio with live wrist HR), cited coach planning, equipment-aware suggestions for restricted gyms, on-device Coach says messages, and full export/import — all free. An optional $29.99 contribution supports development and unlocks nothing. Cladiron is released under GPLv3-or-later with the Cladiron App Store Exception and built on the open free-exercise-db-plusplus project; its exercise database, annotations, and related tooling remain freely available for use by other applications under their own license.
 ```
 
 ## Screenshot Storyboard
@@ -238,7 +238,7 @@ Cladiron is an open-source, privacy-first strength app for iPhone. It has no acc
 The tracker is free: logging, history, PRs, analytics, assessments, routines, Apple Health import/write, and JSON export/import. Free users also see the coach's live insights (observations about their training).
 
 All app features are available without purchase, including coach planning and
-review, logging, history, export, and Watch execution. The optional $9.99
+review, logging, history, export, and Watch execution. The optional $29.99
 contribution is one-time, unlocks nothing, and only adds the Supporter badge on
 Home after a successful Apple transaction. A full log → history → export loop
 works without purchase.

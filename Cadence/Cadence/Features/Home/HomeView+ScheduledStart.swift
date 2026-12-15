@@ -1,0 +1,62 @@
+import SwiftUI
+import SwiftData
+import CadenceCore
+import CadenceFeatures
+import CadenceWorkoutFeatures
+import CadencePhoneFeatures
+
+extension HomeView {
+    /// Starts a saved scheduled snapshot through the existing reviewed plan or
+    /// cardio setup flow. Yoga payloads resolve against the bundled catalog plus
+    /// any local custom poses before presenting the shared player.
+    func startScheduledWorkout(_ record: ScheduledWorkout) {
+        if ScheduledWorkoutStore.isYogaPayload(record.payloadData,
+                                               version: record.payloadVersion) {
+            guard active.liveWorkout.active == nil else {
+                showWorkoutConflict = true
+                return
+            }
+            Task { @MainActor in
+                let customPoses = (try? context.fetch(FetchDescriptor<CustomYogaPose>(
+                    predicate: #Predicate { $0.deletedAt == nil }))) ?? []
+                guard let baseCatalog = try? await YogaCatalogCache.shared.catalog() else {
+                    routeFailure = .scheduledWorkout(record.id)
+                    return
+                }
+                let catalog = baseCatalog.adding(customPoses: customPoses.map(\.yogaPose))
+                guard let plan = try? ScheduledWorkoutStore.decodeYogaPlan(
+                    record.payloadData, version: record.payloadVersion, catalog: catalog) else {
+                    routeFailure = .scheduledWorkout(record.id)
+                    return
+                }
+                scheduledYogaLaunch = ScheduledYogaLaunch(recordID: record.id,
+                                                          plan: plan,
+                                                          catalog: catalog)
+            }
+            return
+        }
+        if let cardio = try? ScheduledWorkoutStore.decodeCardioType(record.payloadData,
+                                                                    version: record.payloadVersion) {
+            guard active.liveWorkout.active == nil else {
+                showWorkoutConflict = true
+                return
+            }
+            start(WorkoutType(rawValue: cardio.rawValue) ?? .other)
+            return
+        }
+        guard let plan = try? ScheduledWorkoutStore.decode(record.payloadData,
+                                                           version: record.payloadVersion) else {
+            routeFailure = .scheduledWorkout(record.id)
+            #if DEBUG
+            routeDiagnostics = HomeRouteDiagnostics(
+                route: "HomeRoute.workoutEditor",
+                source: "scheduled-workout",
+                requestID: UUID(),
+                failureReason: String(localized: "Scheduled workout payload could not be decoded"))
+            #endif
+            return
+        }
+        scheduledWorkoutBeingStarted = record.id
+        workoutEditorPlan = plan
+    }
+}

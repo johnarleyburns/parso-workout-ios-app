@@ -90,7 +90,7 @@ Do this once in the Apple Developer portal and CI before the first local-only su
 
 - Ensure the Paid Applications agreement, banking, and tax forms are active.
 - Create one consumable IAP (unlock nothing):
-  - `guru.parso.workout.support.dev` - Contribute to development - $9.99
+  - `guru.parso.workout.support.dev` - Contribute to development - $29.99
 - Add the English localization matching `Cadence/Cadence.storekit`.
 - Add the App Review screenshot using a supported screenshot size (the committed
   `docs/app-store/iap-review-screenshot.jpg` is a 640×920 opaque JPEG cropped
@@ -101,13 +101,16 @@ Do this once in the Apple Developer portal and CI before the first local-only su
   contribution is optional, all app features remain available without purchase,
   and a successful purchase only adds the Home Supporter badge). The
   `submission-metadata` action applies both the screenshot and the note.
+- Set the contribution price schedule to $29.99 (base territory USA) with the
+  `App Store Listing` workflow action `update-iap-price`; it updates the live
+  IAP price schedule and never submits the app or IAP for review.
 - Attach the contribution IAP to the first app version before submission.
 
 ### App Review note — optional contribution
 
 The complete app is usable without purchase, including planning, coaching,
 logging, history, export, and Watch execution. The Support Cladiron screen is
-reachable from Settings and Home. A successful $9.99 contribution only records
+reachable from Settings and Home. A successful $29.99 contribution only records
 supporter status and displays a Supporter badge on Home; it unlocks nothing.
 
 ## Screenshot Data

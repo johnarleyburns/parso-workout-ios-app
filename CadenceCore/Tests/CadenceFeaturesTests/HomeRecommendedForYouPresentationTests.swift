@@ -42,7 +42,7 @@ struct HomeRecommendedForYouPresentationTests {
     @Test func recommendedForYouSitsBetweenCoachSaysAndStartAWorkout() throws {
         let scroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
         let top = try #require(scroll.range(of: "dashboardTopContent"))
-        let card = try #require(scroll.range(of: "homeRecommendedForYouCard"))
+        let card = try #require(scroll.range(of: "homeTodayScheduleOrRecommendationContent"))
         let start = try #require(scroll.range(of: "workoutStartControls"))
         #expect(top.lowerBound < card.lowerBound)
         #expect(card.lowerBound < start.lowerBound)
@@ -57,12 +57,47 @@ struct HomeRecommendedForYouPresentationTests {
         #expect(cardView.contains("home.recommendedForYou.exercises"))
         #expect(cardView.contains("routine.exerciseSummary"))
         let actions = try source("Cadence/Cadence/Features/Home/HomeView+Recommendation.swift")
+        #expect(actions.contains("homeRecommendedForYouCard"))
         #expect(actions.contains("case .strength(let routine)"))
         #expect(actions.contains("EditablePlan.from("))
         #expect(actions.contains("plan: routine.plan"))
         #expect(actions.contains("launchSuggestedCardio(suggestion)"))
         #expect(actions.contains("startOutdoorWithGoal(type)"))
         #expect(actions.contains("HomeRecommendationHistoryStore"))
+    }
+
+    @Test func scheduledTodayReplacesRecommendedForYouAndShowsScheduleCard() throws {
+        let recommendation = try source("Cadence/Cadence/Features/Home/HomeView+Recommendation.swift")
+        #expect(recommendation.contains("HomeTodaySchedulePresenter.featured"))
+        #expect(recommendation.contains("HomeTodayScheduleCard"))
+        #expect(recommendation.contains("homeRecommendAnotherWorkoutCard"))
+        #expect(recommendation.contains("rescheduleTarget"))
+        #expect(recommendation.contains("scheduledToday:"))
+
+        let scheduleCard = try source("Cadence/Cadence/Features/Home/HomeTodayScheduleCard.swift")
+        #expect(scheduleCard.contains("Your Schedule Today"))
+        #expect(scheduleCard.contains("home.scheduleToday.time"))
+        #expect(scheduleCard.contains("home.scheduleToday.start"))
+        #expect(scheduleCard.contains("home.scheduleToday.reschedule"))
+        #expect(scheduleCard.contains("Reschedule"))
+        #expect(scheduleCard.contains("LayoutMetrics.recommendedCardHeight"))
+        #expect(scheduleCard.contains("Text(item.title)"))
+
+        let another = try source("Cadence/Cadence/Features/Home/HomeRecommendAnotherWorkoutCard.swift")
+        #expect(another.contains("Recommend another workout"))
+        #expect(another.contains("home.recommendAnotherWorkout"))
+        #expect(another.contains("home.recommendAnotherWorkout.start"))
+        #expect(another.contains("home.recommendAnotherWorkout.another"))
+        #expect(another.contains("onShowAnother"))
+
+        let lifecycle = try source("Cadence/Cadence/Features/Home/HomeView+DashboardLifecycle.swift")
+        #expect(lifecycle.contains("CalendarEditScheduleView"))
+        #expect(lifecycle.contains("rescheduleTarget"))
+        #expect(lifecycle.contains("scheduledYogaLaunch"))
+
+        let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
+        #expect(content.contains("HomeTodaySchedulePresenter.coachItems"))
+        #expect(content.contains("scheduledToday: scheduled"))
     }
 
     @Test func weatherKitAndEntitlementsAreWired() throws {
@@ -102,6 +137,7 @@ struct HomeRecommendedForYouPresentationTests {
         let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
         #expect(content.contains("weather: recommendationState.weather"))
         #expect(content.contains("recommendation: recommendationState.recommendation"))
+        #expect(recommendation.contains("scheduledToday: HomeTodaySchedulePresenter.recommendationContexts"))
     }
 
     @Test func coachSaysContextUsesMomentFacts() throws {

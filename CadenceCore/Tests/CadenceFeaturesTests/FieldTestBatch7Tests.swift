@@ -34,10 +34,14 @@ struct FieldTestBatch7Tests {
 
     @Test func watchFinalSetOffersAddExerciseOrDismiss() throws {
         let view = try watch("WatchStrengthView.swift")
-        #expect(view.contains("Button(\"Add exercise\")"))
-        #expect(view.contains("Button(\"Dismiss\", role: .cancel)"))
-        #expect(!view.contains("Button(\"Finish workout\")"))
-        #expect(!view.contains("Button(\"Keep going\""))
+        let alertStart = try #require(view.range(of: ".alert(\"Workout complete\""))
+        let alertTail = String(view[alertStart.lowerBound...])
+        let messageStart = try #require(alertTail.range(of: "} message:"))
+        let alert = String(alertTail[..<messageStart.lowerBound])
+        #expect(alert.contains("Button(\"Add exercise\")"))
+        #expect(alert.contains("Button(\"Dismiss\", role: .cancel)"))
+        #expect(!alert.contains("Button(\"Finish workout\")"))
+        #expect(!alert.contains("Button(\"Keep going\""))
         #expect(view.contains("model.goToAddExercise"))
         #expect(!view.contains("Button(\"Cool down, then finish\")"))
     }

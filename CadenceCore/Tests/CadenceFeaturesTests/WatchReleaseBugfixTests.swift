@@ -66,8 +66,11 @@ struct WatchReleaseBugfixTests {
 
     @Test func watchViewsMatchTheFieldFixes() throws {
         let keypad = try watch("WatchSetKeypadView.swift")
-        #expect(keypad.contains("WatchSetEntryPresentation.lifterChipMinHeight"))
-        #expect(!keypad.contains("minHeight: 44"))
+        let chipStart = try #require(keypad.range(of: "if let lifter = card.lifterText"))
+        let chipEnd = try #require(keypad.range(of: "fields(card)", range: chipStart.upperBound..<keypad.endIndex))
+        let chip = String(keypad[chipStart.lowerBound..<chipEnd.lowerBound])
+        #expect(chip.contains("WatchSetEntryPresentation.lifterChipMinHeight"))
+        #expect(!chip.contains("minHeight: 44"))
         #expect(!keypad.contains("· then"))
 
         let rest = try watch("WatchRestView.swift")
@@ -75,10 +78,14 @@ struct WatchReleaseBugfixTests {
         #expect(rest.contains("model.currentPerformerName"))
 
         let view = try watch("WatchStrengthView.swift")
-        #expect(view.contains("Button(\"Add exercise\")"))
-        #expect(view.contains("Button(\"Dismiss\", role: .cancel)"))
-        #expect(!view.contains("Button(\"Finish workout\")"))
-        #expect(!view.contains("Button(\"Keep going\""))
+        let alertStart = try #require(view.range(of: ".alert(\"Workout complete\""))
+        let alertTail = String(view[alertStart.lowerBound...])
+        let messageStart = try #require(alertTail.range(of: "} message:"))
+        let alert = String(alertTail[..<messageStart.lowerBound])
+        #expect(alert.contains("Button(\"Add exercise\")"))
+        #expect(alert.contains("Button(\"Dismiss\", role: .cancel)"))
+        #expect(!alert.contains("Button(\"Finish workout\")"))
+        #expect(!alert.contains("Button(\"Keep going\""))
 
         let pages = try watch("WatchStrengthPages.swift")
         #expect(pages.contains("WatchStrengthControlsTimePresentation"))

@@ -10,6 +10,11 @@
 #   scripts/app_store_listing.rb audit
 #   scripts/app_store_listing.rb apply --screenshots DIR [--locale en-US] [--version 1.1]
 #   scripts/app_store_listing.rb rename-version --version 1.0 --to-version 1.1
+#   scripts/app_store_listing.rb submission-metadata --metadata docs/app-store/metadata.md \
+#     --iap-note docs/app-store/iap-review-note.txt \
+#     --iap-screenshot docs/app-store/iap-review-screenshot.jpg \
+#     --content-rights USES_THIRD_PARTY_CONTENT
+#   scripts/app_store_listing.rb sync-version [--build-number NUMBER]
 #
 # Apply replaces the iPhone, iPad and Watch screenshot sets with the current
 # dark-first/light set and patches the localized version metadata.
@@ -260,8 +265,16 @@ def audit_listing(api, metadata_dir = "marketing")
               "SKU", app_attrs["sku"].to_s)
   audit_check(findings, app_attrs["primaryLocale"].to_s.empty? ? :fail : :ok,
               "Primary locale", app_attrs["primaryLocale"].to_s)
-  audit_check(findings, app_attrs["contentRightsDeclaration"].to_s.empty? ? :fail : :ok,
-              "Content rights declaration", app_attrs["contentRightsDeclaration"].to_s)
+  rights = app_attrs["contentRightsDeclaration"].to_s
+  rights_detail = if rights == "USES_THIRD_PARTY_CONTENT"
+                    "USES_THIRD_PARTY_CONTENT (free-exercise-db CC0; Wikimedia CC BY-SA attributed)"
+                  elsif rights.empty?
+                    "missing"
+                  else
+                    "#{rights} (app bundles licensed third-party exercise data and imagery)"
+                  end
+  audit_check(findings, rights == "USES_THIRD_PARTY_CONTENT" ? :ok : :fail,
+              "Content rights declaration", rights_detail)
   audit_check(findings, app_attrs["isOrEverWasMadeForKids"].nil? ? :fail : :ok,
               "Made for Kids answer", app_attrs["isOrEverWasMadeForKids"].inspect)
 
@@ -331,6 +344,7 @@ def audit_listing(api, metadata_dir = "marketing")
 
   code, build_resp = api.optional_get("/appStoreVersions/#{version_id}/build")
   attached_build = code == 200 ? build_resp["data"] : nil
+  attached_build_id = attached_build&.dig("id")
   if attached_build
     build_id = attached_build.fetch("id")
     _code, build_detail = api.optional_get("/builds/#{build_id}", { "include" => "preReleaseVersion" })
@@ -388,8 +402,16 @@ def audit_listing(api, metadata_dir = "marketing")
   if review_attrs.nil?
     audit_check(findings, :fail, "App Review detail", "missing (HTTP #{code})")
   else
-    audit_check(findings, review_attrs["notes"].to_s.strip.empty? ? :fail : :ok,
-                "App Review notes", "#{review_attrs['notes'].to_s.length} chars")
+    notes = review_attrs["notes"].to_s
+    required_note_terms = ["Data Not Collected", "HealthKit", "Bluetooth", "contribution"]
+    missing_terms = required_note_terms.reject { |term| notes.include?(term) }
+    if notes.strip.empty?
+      audit_check(findings, :fail, "App Review notes", "empty")
+    elsif missing_terms.any?
+      audit_check(findings, :fail, "App Review notes", "missing #{missing_terms.join(', ')}")
+    else
+      audit_check(findings, :ok, "App Review notes", "#{notes.length} chars; submission packet present")
+    end
     audit_check(findings, review_attrs["demoAccountRequired"] == false ? :ok : :fail,
                 "Demo account required", review_attrs["demoAccountRequired"].inspect)
     %w[contactFirstName contactLastName contactPhone contactEmail].each do |key|
@@ -404,7 +426,7 @@ def audit_listing(api, metadata_dir = "marketing")
     "limit" => 20,
     "sort" => "-uploadedDate",
     "include" => "preReleaseVersion",
-    "fields[builds]" => "version,processingState,uploadedDate,expired,minOsVersion,usesNonExemptEncryption,preReleaseVersion",
+    "fields[builds]" => "version,processingState,uploadedDate,expired,minOsVersion,usesNonExemptEncryption,buildAudienceType,preReleaseVersion",
     "fields[preReleaseVersions]" => "version,platform"
   })
   if code != 200
@@ -433,11 +455,18 @@ def audit_listing(api, metadata_dir = "marketing")
     audit_check(findings, matching.empty? ? :fail : :ok,
                 "Valid build available for version #{version_attrs['versionString']}",
                 matching.empty? ? "none" : "#{matching.length} matching build(s)")
+    latest_build_id = valid_builds.first[2]["id"]
+    audit_check(findings, attached_build_id == latest_build_id ? :ok : :fail,
+                "Latest valid build attached to version",
+                attached_build_id == latest_build_id ? "build #{latest_attrs['version']}" : "attached=#{attached_build_id.inspect} latest=#{latest_build_id.inspect}")
     audit_check(findings, latest_attrs["usesNonExemptEncryption"] == false ? :ok : :fail,
                 "Export compliance (usesNonExemptEncryption false)",
                 latest_attrs["usesNonExemptEncryption"].inspect)
     audit_check(findings, latest_attrs["minOsVersion"].to_s.empty? ? :fail : :ok,
                 "Minimum OS version", latest_attrs["minOsVersion"].to_s)
+    audience = latest_attrs["buildAudienceType"].to_s
+    audit_check(findings, audience == "INTERNAL_ONLY" ? :fail : :ok,
+                "Build App Store audience", audience.empty? ? "not reported" : audience)
   end
 
   puts "\n== In-App Purchases =="
@@ -457,8 +486,8 @@ def audit_listing(api, metadata_dir = "marketing")
       audit_check(findings, :ok, "Contribution product found", "#{attrs['productId']} (#{attrs['inAppPurchaseType']})")
       audit_check(findings, %w[READY_TO_SUBMIT WAITING_FOR_REVIEW IN_REVIEW APPROVED].include?(attrs["state"]) ? :ok : :fail,
                   "Contribution product state", attrs["state"].to_s)
-      audit_check(findings, attrs["reviewNote"].to_s.strip.empty? ? :warn : :ok,
-                  "Contribution review note", attrs["reviewNote"].to_s.empty? ? "empty" : "present")
+      audit_check(findings, attrs["reviewNote"].to_s.strip.empty? ? :fail : :ok,
+                  "Contribution review note", attrs["reviewNote"].to_s.empty? ? "empty" : "#{attrs['reviewNote'].to_s.length} chars")
       code, locs_resp = api.optional_get("/v2/inAppPurchases/#{iap_id}/inAppPurchaseLocalizations", { "limit" => 50 })
       iap_locs = locs_resp["data"] || []
       audit_check(findings, iap_locs.empty? ? :fail : :ok, "Contribution localizations",
@@ -841,6 +870,195 @@ def remove_listing(api, locale, confirmation)
   end
 end
 
+def review_notes_from_metadata(path)
+  text = File.read(path)
+  section = text.split(/^## Review Notes\s*$/, 2)[1]
+  abort "No Review Notes section in #{path}" unless section
+  match = section.match(/```text\s*\n(.*?)\n```/m)
+  abort "No Review Notes text block in #{path}" unless match
+  notes = match[1].strip
+  abort "App Review notes exceed 4000 bytes (#{notes.bytesize})" if notes.bytesize > 4000
+  notes
+end
+
+def patch_review_notes(api, version, notes)
+  code, response = api.optional_get("/appStoreVersions/#{version.fetch('id')}/appStoreReviewDetail")
+  existing = code == 200 ? response["data"] : nil
+  if existing
+    api.patch("/appStoreReviewDetails/#{existing.fetch('id')}", {
+      data: {
+        type: "appStoreReviewDetails",
+        id: existing.fetch("id"),
+        attributes: { notes: notes }
+      }
+    })
+    puts "Updated App Review notes (#{notes.length} chars)"
+  else
+    api.post("/appStoreReviewDetails", {
+      data: {
+        type: "appStoreReviewDetails",
+        attributes: { notes: notes },
+        relationships: {
+          appStoreVersion: { data: { type: "appStoreVersions", id: version.fetch("id") } }
+        }
+      }
+    })
+    puts "Created App Review notes (#{notes.length} chars)"
+  end
+end
+
+def contribution_product(api, app)
+  response = api.get("/apps/#{app.fetch('id')}/inAppPurchasesV2", { "limit" => 50 })
+  product = response.fetch("data", []).find do |item|
+    item.dig("attributes", "productId") == "guru.parso.workout.support.dev"
+  end
+  abort "Contribution product guru.parso.workout.support.dev not found" unless product
+  product
+end
+
+def upload_in_app_purchase_review_screenshot(api, iap_id, path)
+  code, response = api.optional_get("/v2/inAppPurchases/#{iap_id}/appStoreReviewScreenshot")
+  existing = code == 200 ? response["data"] : nil
+  if existing
+    state = existing.dig("attributes", "assetDeliveryState", "state")
+    puts "Contribution review screenshot already present (state=#{state})"
+    return
+  end
+
+  bytes = File.binread(path)
+  reservation = api.post("/v1/inAppPurchaseAppStoreReviewScreenshots", {
+    data: {
+      type: "inAppPurchaseAppStoreReviewScreenshots",
+      attributes: {
+        fileName: File.basename(path),
+        fileSize: bytes.bytesize
+      },
+      relationships: {
+        inAppPurchaseV2: {
+          data: { type: "inAppPurchases", id: iap_id }
+        }
+      }
+    }
+  }).fetch("data")
+  screenshot_id = reservation.fetch("id")
+  (reservation.dig("attributes", "uploadOperations") || []).each do |operation|
+    offset = operation.fetch("offset")
+    length = operation.fetch("length")
+    uri = URI(operation.fetch("url"))
+    req = Net::HTTPGenericRequest.new(operation.fetch("method"), true, true, uri.request_uri)
+    operation.fetch("requestHeaders", []).each { |header| req[header.fetch("name")] = header.fetch("value") }
+    req.body = bytes.byteslice(offset, length)
+    upload_response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https") { |http| http.request(req) }
+    unless upload_response.is_a?(Net::HTTPSuccess)
+      abort "Upload of #{File.basename(path)} failed: #{upload_response.code} #{upload_response.body}"
+    end
+  end
+  api.patch("/v1/inAppPurchaseAppStoreReviewScreenshots/#{screenshot_id}", {
+    data: {
+      type: "inAppPurchaseAppStoreReviewScreenshots",
+      id: screenshot_id,
+      attributes: {
+        uploaded: true,
+        sourceFileChecksum: Digest::MD5.hexdigest(bytes)
+      }
+    }
+  })
+  deadline = Time.now + 120
+  loop do
+    state = api.get("/v1/inAppPurchaseAppStoreReviewScreenshots/#{screenshot_id}")
+               .dig("data", "attributes", "assetDeliveryState", "state")
+    if state == "COMPLETE"
+      puts "Uploaded contribution review screenshot #{File.basename(path)}"
+      return
+    end
+    abort "Contribution review screenshot processing failed: #{state}" if %w[FAILED INVALID].include?(state)
+    abort "Timed out waiting for contribution review screenshot to process" if Time.now > deadline
+    sleep 2
+  end
+end
+
+def submission_metadata(api, metadata_path, iap_note_path, iap_screenshot_path, content_rights)
+  app = app_record(api)
+  if content_rights
+    allowed = %w[USES_THIRD_PARTY_CONTENT DOES_NOT_USE_THIRD_PARTY_CONTENT]
+    abort "Invalid content rights value: #{content_rights}" unless allowed.include?(content_rights)
+    api.patch("/apps/#{app.fetch('id')}", {
+      data: {
+        type: "apps",
+        id: app.fetch("id"),
+        attributes: { contentRightsDeclaration: content_rights }
+      }
+    })
+    puts "Set content rights declaration to #{content_rights}"
+  end
+  if metadata_path
+    version = editable_version(api, app, nil)
+    abort "No editable App Store version found for #{BUNDLE_ID}" unless version
+    patch_review_notes(api, version, review_notes_from_metadata(metadata_path))
+  end
+  if iap_note_path || iap_screenshot_path
+    product = contribution_product(api, app)
+    iap_id = product.fetch("id")
+    if iap_note_path
+      note = File.read(iap_note_path).strip
+      abort "IAP review note is empty" if note.empty?
+      api.patch("/v2/inAppPurchases/#{iap_id}", {
+        data: {
+          type: "inAppPurchases",
+          id: iap_id,
+          attributes: { reviewNote: note }
+        }
+      })
+      puts "Updated contribution review note (#{note.length} chars)"
+    end
+    upload_in_app_purchase_review_screenshot(api, iap_id, iap_screenshot_path) if iap_screenshot_path
+  end
+end
+
+def sync_version(api, requested_build_number)
+  app = app_record(api)
+  response = api.get("/builds", {
+    "filter[app]" => app.fetch("id"),
+    "limit" => 50,
+    "sort" => "-uploadedDate",
+    "include" => "preReleaseVersion",
+    "fields[builds]" => "version,processingState,uploadedDate,expired,buildAudienceType,preReleaseVersion",
+    "fields[preReleaseVersions]" => "version,platform"
+  })
+  included = (response["included"] || []).to_h { |item| [item["id"], item] }
+  valid = response.fetch("data", []).filter_map do |build|
+    attrs = build["attributes"] || {}
+    next unless attrs["processingState"] == "VALID" && attrs["expired"] != true
+    next if attrs["buildAudienceType"] == "INTERNAL_ONLY"
+    next if requested_build_number && attrs["version"].to_s != requested_build_number.to_s
+    pre = included[build.dig("relationships", "preReleaseVersion", "data", "id")]
+    market = pre&.dig("attributes", "version").to_s
+    next if market.empty?
+    [market, attrs, build]
+  end
+  selected = valid.first
+  abort "No unexpired VALID TestFlight build found#{requested_build_number ? " for build #{requested_build_number}" : ""}" unless selected
+  market, attrs, build = selected
+  version = editable_version(api, app, nil)
+  abort "No editable App Store version found for #{BUNDLE_ID}" unless version
+  version_id = version.fetch("id")
+  current = version.dig("attributes", "versionString")
+  if current != market
+    api.patch("/appStoreVersions/#{version_id}", {
+      data: {
+        type: "appStoreVersions",
+        id: version_id,
+        attributes: { versionString: market }
+      }
+    })
+    puts "Renamed App Store version #{current} to #{market}"
+  end
+  api.patch("/appStoreVersions/#{version_id}/relationships/build", {
+    data: { type: "builds", id: build.fetch("id") }
+  })
+  puts "Attached TestFlight build #{market} (#{attrs['version']}) to App Store version #{market}"
+end
+
 options = {
   locale: "en-US",
   version: nil,
@@ -849,7 +1067,11 @@ options = {
   create_version: nil,
   metadata: nil,
   localized: false,
-  confirm: nil
+  confirm: nil,
+  iap_note: nil,
+  iap_screenshot: nil,
+  content_rights: nil,
+  build_number: nil
 }
 command = ARGV.shift
 OptionParser.new do |parser|
@@ -861,6 +1083,10 @@ OptionParser.new do |parser|
   parser.on("--metadata FILE") { |value| options[:metadata] = value }
   parser.on("--localized") { options[:localized] = true }
   parser.on("--metadata-only") { options[:metadata_only] = true }
+  parser.on("--iap-note FILE") { |value| options[:iap_note] = value }
+  parser.on("--iap-screenshot FILE") { |value| options[:iap_screenshot] = value }
+  parser.on("--content-rights VALUE") { |value| options[:content_rights] = value }
+  parser.on("--build-number NUMBER") { |value| options[:build_number] = value }
   parser.on("--confirm WORD") { |value| options[:confirm] = value }
 end.parse!
 
@@ -887,8 +1113,18 @@ when "apply"
 when "rename-version"
   abort "--version and --to-version are required" unless options[:version] && options[:to_version]
   rename_version(api, options[:version], options[:to_version])
+when "submission-metadata"
+  submission_metadata(
+    api,
+    options[:metadata],
+    options[:iap_note],
+    options[:iap_screenshot],
+    options[:content_rights]
+  )
+when "sync-version"
+  sync_version(api, options[:build_number])
 when "remove"
   remove_listing(api, options[:locale], options[:confirm])
 else
-  abort "Usage: #{$PROGRAM_NAME} inspect|audit|apply|remove|rename-version ..."
+  abort "Usage: #{$PROGRAM_NAME} inspect|audit|apply|remove|rename-version|submission-metadata|sync-version ..."
 end

@@ -24,6 +24,13 @@ Before submission, confirm on a clean checkout:
 - `git ls-files | grep CLOUDKIT_RECOVERY_BUILD` returns nothing;
 - no entitlement file contains `com.apple.developer.icloud`;
 - `scripts/check-release-safety.sh` passes without the marker.
+- All four privacy manifests (iPhone, Watch, phone widgets, Watch widgets)
+  declare `CA92.1` + `1C8F.1` UserDefaults reasons; the phone manifest declares
+  FileTimestamp `C617.1` + `3B52.1`; the Watch manifest declares SystemBootTime
+  `35F9.1`.
+- The phone `Info.plist` has `NSAlarmKitUsageDescription`; the Watch
+  `Info.plist` has `NSBluetoothAlwaysUsageDescription`; both are localized in
+  their `InfoPlist.xcstrings` catalogs and stale microphone/speech keys are gone.
 
 ## Identifiers, provisioning, and certificates after removing iCloud
 
@@ -63,8 +70,21 @@ Do this once in the Apple Developer portal and CI before the first local-only su
   `https://johnarleyburns.github.io/parso-workout-ios-app/privacy.html` (published from this repo's
   `gh-pages` branch). Remove stale iCloud/microphone claims; this build stores
   training data on device and does not use the microphone.
-- Add review notes from `docs/app-store/metadata.md`.
+- Add review notes from `docs/app-store/metadata.md` (the guideline 2.1
+  submission packet is in the `## Review Notes` block). Apply them with the
+  `App Store Listing` workflow action `submission-metadata`.
+- Set Content Rights to `USES_THIRD_PARTY_CONTENT` (free-exercise-db is CC0;
+  Wikimedia imagery is CC BY-SA and attributed in Settings → About).
 - Confirm no demo account is required.
+- Align the editable App Store version string with the latest valid TestFlight
+  build's marketing version (`1.1.<build>`) and attach that build. The
+  `App Store Listing` workflow action `sync-version` does both; it never submits
+  for review.
+- Run the `App Store Listing` workflow action `audit`. Submission readiness
+  requires `failures=0 warnings=0`; the remaining `manual=2` items (App Privacy
+  answers and Paid Applications agreement/banking/tax) must be confirmed in
+  App Store Connect. Do not submit until every physical-device checklist item
+  and the Guideline 2.1 screen recording are complete.
 
 ## In-App Purchases
 
@@ -72,10 +92,15 @@ Do this once in the Apple Developer portal and CI before the first local-only su
 - Create one consumable IAP (unlock nothing):
   - `guru.parso.workout.support.dev` - Contribute to development - $9.99
 - Add the English localization matching `Cadence/Cadence.storekit`.
-- Add a review screenshot for the Support Cladiron screen.
-- Add IAP review notes: the contribution is optional, all app features remain
-  available without purchase, and a successful purchase only adds the Home
-  Supporter badge.
+- Add the App Review screenshot using a supported screenshot size (the committed
+  `docs/app-store/iap-review-screenshot.jpg` is a 640×920 opaque JPEG cropped
+  from the real Settings capture showing the contribution card). Upload it with
+  the `submission-metadata` workflow action; App Store Connect rejects large
+  modern-phone screenshots for some IAP review fields.
+- Add IAP review notes from `docs/app-store/iap-review-note.txt` (the
+  contribution is optional, all app features remain available without purchase,
+  and a successful purchase only adds the Home Supporter badge). The
+  `submission-metadata` action applies both the screenshot and the note.
 - Attach the contribution IAP to the first app version before submission.
 
 ### App Review note — optional contribution

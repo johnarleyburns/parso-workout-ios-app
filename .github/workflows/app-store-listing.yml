@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: Inspect or apply the Cladiron App Store listing
+        description: Inspect, audit, or update the Cladiron App Store listing
         required: true
         type: choice
-        options: [inspect, audit, apply, rename-version]
+        options: [inspect, audit, apply, rename-version, submission-metadata, sync-version]
         default: inspect
       locale:
         description: App Store locale to update
@@ -27,6 +27,9 @@ on:
         required: false
       create_version:
         description: Create this App Store version if none is editable
+        required: false
+      build_number:
+        description: TestFlight build number to attach (sync-version; default latest VALID)
         required: false
 
 permissions:
@@ -78,6 +81,31 @@ jobs:
           test "$CONFIRM" = "UPDATE" || { echo "Type UPDATE in confirm to rename" >&2; exit 2; }
           test -n "$FROM_VERSION" && test -n "$TO_VERSION"
           ruby scripts/app_store_listing.rb rename-version --version "$FROM_VERSION" --to-version "$TO_VERSION"
+
+      - name: Apply submission metadata fixes
+        if: inputs.action == 'submission-metadata'
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          set -Eeuo pipefail
+          test "$CONFIRM" = "UPDATE" || { echo "Type UPDATE in confirm to update submission metadata" >&2; exit 2; }
+          ruby scripts/app_store_listing.rb submission-metadata \
+            --metadata docs/app-store/metadata.md \
+            --iap-note docs/app-store/iap-review-note.txt \
+            --iap-screenshot docs/app-store/iap-review-screenshot.jpg \
+            --content-rights USES_THIRD_PARTY_CONTENT
+
+      - name: Align App Store version with latest TestFlight build
+        if: inputs.action == 'sync-version'
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          BUILD_NUMBER: ${{ inputs.build_number }}
+        run: |
+          set -Eeuo pipefail
+          test "$CONFIRM" = "UPDATE" || { echo "Type UPDATE in confirm to align the App Store version" >&2; exit 2; }
+          args=(sync-version)
+          if [ -n "$BUILD_NUMBER" ]; then args+=(--build-number "$BUILD_NUMBER"); fi
+          ruby scripts/app_store_listing.rb "${args[@]}"
 
       - name: Flatten screenshots
         if: inputs.action == 'apply'

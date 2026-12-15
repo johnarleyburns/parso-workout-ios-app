@@ -63,14 +63,114 @@ struct AppStoreSubmissionReadinessTests {
 
     @Test func privacyManifestsDeclareEveryRequiredReasonAPI() throws {
         let phone = try source("Cadence/Cadence/PrivacyInfo.xcprivacy")
-        #expect(phone.contains("NSPrivacyAccessedAPICategoryUserDefaults"))
-        #expect(phone.contains("NSPrivacyAccessedAPICategoryFileTimestamp"))
-        #expect(phone.contains("3B52.1"))
-
         let watch = try source("Cadence/Cadence Watch App Watch App/PrivacyInfo.xcprivacy")
-        #expect(watch.contains("NSPrivacyAccessedAPICategoryUserDefaults"))
+        let widgets = try source("CadenceWidgets/PrivacyInfo.xcprivacy")
+        let watchWidgets = try source("CadenceWatchWidgets/PrivacyInfo.xcprivacy")
+
+        // Standard defaults (CA92.1) and the app-group suite used for
+        // widget/Watch snapshots (1C8F.1) are both accessed by every bundle.
+        for (name, manifest) in [
+            ("phone", phone),
+            ("watch", watch),
+            ("widgets", widgets),
+            ("watch widgets", watchWidgets),
+        ] {
+            #expect(manifest.contains("NSPrivacyAccessedAPICategoryUserDefaults"), "\(name)")
+            #expect(manifest.contains("CA92.1"), "\(name)")
+            #expect(manifest.contains("1C8F.1"), "\(name)")
+            #expect(manifest.contains("<key>NSPrivacyTracking</key>\n\t<false/>"), "\(name)")
+        }
+
+        // StoreRecovery reads modification dates inside the app's own
+        // container (C617.1), while JSON/FIT imports read the size of files
+        // the user picked in a document picker (3B52.1).
+        let recovery = try source("CadenceCore/Sources/CadenceCore/StoreRecovery.swift")
+        #expect(recovery.contains("attributesOfItem(atPath:"))
+        let export = try source("Cadence/Cadence/Features/Settings/ExportView.swift")
+        #expect(export.contains("resourceValues(forKeys: [.fileSizeKey])"))
+        #expect(export.contains("startAccessingSecurityScopedResource()"))
+        let garminImport = try source("Cadence/Cadence/Features/Settings/GarminFITViews.swift")
+        #expect(garminImport.contains("resourceValues(forKeys: [.fileSizeKey])"))
+        #expect(garminImport.contains("startAccessingSecurityScopedResource()"))
+        #expect(phone.contains("NSPrivacyAccessedAPICategoryFileTimestamp"))
+        #expect(phone.contains("C617.1"))
+        #expect(phone.contains("3B52.1"))
+        #expect(!phone.contains("NSPrivacyAccessedAPICategoryDiskSpace"))
+
+        // The Watch relay schedule uses ProcessInfo.systemUptime (35F9.1).
         #expect(watch.contains("NSPrivacyAccessedAPICategorySystemBootTime"))
         #expect(watch.contains("35F9.1"))
+    }
+
+    @Test func systemPermissionsAndCatalogsCoverEveryShippedAPI() throws {
+        let phonePlist = try source("Cadence/Cadence/Info.plist")
+        #expect(phonePlist.contains("<key>NSAlarmKitUsageDescription</key>"))
+        #expect(phonePlist.contains("<key>NSBluetoothAlwaysUsageDescription</key>"))
+
+        let watchPlist = try source("Cadence/Cadence Watch App Watch App/Cadence-Watch-App-Watch-App-Info.plist")
+        #expect(watchPlist.contains("<key>NSBluetoothAlwaysUsageDescription</key>"))
+
+        let alarmCoordinator = try source("Cadence/Cadence/Features/Train/RestAlarmCoordinator.swift")
+        #expect(alarmCoordinator.contains("AlarmManager.shared.requestAuthorization()"))
+        let watchBLE = try source("Cadence/Cadence Watch App Watch App/WatchHeartRateBLE.swift")
+        #expect(watchBLE.contains("CBCentralManager"))
+
+        let expectedLocales = Set(["en", "en-GB", "de", "es", "fr", "nl", "pt-BR", "zh-Hans", "zh-Hant"])
+        let phoneStrings = try stringsCatalog("Cadence/Cadence/InfoPlist.xcstrings")
+        let watchStrings = try stringsCatalog("Cadence/Cadence Watch App Watch App/InfoPlist.xcstrings")
+
+        for (catalog, key) in [
+            (phoneStrings, "NSAlarmKitUsageDescription"),
+            (phoneStrings, "NSBluetoothAlwaysUsageDescription"),
+            (watchStrings, "NSBluetoothAlwaysUsageDescription"),
+        ] {
+            let entry = try #require(catalog[key] as? [String: Any], "\(key)")
+            let localizations = try #require(entry["localizations"] as? [String: Any], "\(key)")
+            #expect(Set(localizations.keys) == expectedLocales, "\(key)")
+            for locale in expectedLocales {
+                let unit = try #require(localizations[locale] as? [String: Any], "\(key) \(locale)")
+                let stringUnit = try #require(unit["stringUnit"] as? [String: Any], "\(key) \(locale)")
+                let value = (stringUnit["value"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                #expect(!value.isEmpty, "\(key) \(locale)")
+            }
+        }
+
+        // Speech synthesis needs no microphone/speech-recognition permission;
+        // stale unused prompt keys must not remain in the catalogs.
+        #expect(phoneStrings["NSMicrophoneUsageDescription"] == nil)
+        #expect(phoneStrings["NSSpeechRecognitionUsageDescription"] == nil)
+        #expect(watchStrings["NSMicrophoneUsageDescription"] == nil)
+    }
+
+    @Test func releaseSafetyScriptCoversAllShippedBundlesAndPermissions() throws {
+        let script = try source("scripts/check-release-safety.sh")
+        for path in [
+            "Cadence/Cadence/Info.plist",
+            "Cadence/Cadence/PrivacyInfo.xcprivacy",
+            "Cadence/Cadence Watch App Watch App/Cadence-Watch-App-Watch-App-Info.plist",
+            "Cadence/Cadence Watch App Watch App/PrivacyInfo.xcprivacy",
+            "CadenceWidgets/Info.plist",
+            "CadenceWidgets/PrivacyInfo.xcprivacy",
+            "CadenceWatchWidgets/Info.plist",
+            "CadenceWatchWidgets/PrivacyInfo.xcprivacy",
+        ] {
+            #expect(script.contains(path), "\(path)")
+        }
+        #expect(script.contains("NSAlarmKitUsageDescription"))
+        #expect(script.contains("C617.1"))
+        #expect(script.contains("3B52.1"))
+        #expect(script.contains("1C8F.1"))
+    }
+
+    private func stringsCatalog(_ relativePath: String) throws -> [String: Any] {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent(relativePath))
+        let catalog = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        return try #require(catalog["strings"] as? [String: Any])
     }
 
     @Test func outdoorWorkoutLocationHasABackgroundPurposeString() throws {

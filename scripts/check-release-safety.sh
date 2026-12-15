@@ -47,6 +47,8 @@ plist_files=(
   "Cadence/Cadence Watch App Watch App/PrivacyInfo.xcprivacy"
   "CadenceWidgets/Info.plist"
   "CadenceWidgets/PrivacyInfo.xcprivacy"
+  "CadenceWatchWidgets/Info.plist"
+  "CadenceWatchWidgets/PrivacyInfo.xcprivacy"
 )
 
 for plist in "${plist_files[@]}"; do
@@ -60,12 +62,14 @@ privacy_files=(
   "Cadence/Cadence/PrivacyInfo.xcprivacy"
   "Cadence/Cadence Watch App Watch App/PrivacyInfo.xcprivacy"
   "CadenceWidgets/PrivacyInfo.xcprivacy"
+  "CadenceWatchWidgets/PrivacyInfo.xcprivacy"
 )
 
 test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$ios_info")" = "Cladiron"
 test "$(/usr/libexec/PlistBuddy -c 'Print :NSHealthShareUsageDescription' "$ios_info")" != ""
 test "$(/usr/libexec/PlistBuddy -c 'Print :NSHealthUpdateUsageDescription' "$ios_info")" != ""
 test "$(/usr/libexec/PlistBuddy -c 'Print :NSBluetoothAlwaysUsageDescription' "$ios_info")" != ""
+test "$(/usr/libexec/PlistBuddy -c 'Print :NSAlarmKitUsageDescription' "$ios_info")" != ""
 test "$(/usr/libexec/PlistBuddy -c 'Print :NSLocationWhenInUseUsageDescription' "$ios_info")" != ""
 test "$(/usr/libexec/PlistBuddy -c 'Print :NSLocationAlwaysAndWhenInUseUsageDescription' "$ios_info")" != ""
 if /usr/libexec/PlistBuddy -c 'Print :UIBackgroundModes' "$ios_info" | grep -q "remote-notification"; then
@@ -75,6 +79,7 @@ fi
 test "$(/usr/libexec/PlistBuddy -c 'Print :ITSAppUsesNonExemptEncryption' "$ios_info")" = "false"
 test "$(/usr/libexec/PlistBuddy -c 'Print :NSHealthShareUsageDescription' "$watch_info")" != ""
 test "$(/usr/libexec/PlistBuddy -c 'Print :NSHealthUpdateUsageDescription' "$watch_info")" != ""
+test "$(/usr/libexec/PlistBuddy -c 'Print :NSBluetoothAlwaysUsageDescription' "$watch_info")" != ""
 
 if /usr/libexec/PlistBuddy -c 'Print :NSMotionUsageDescription' "$ios_info" >/dev/null 2>&1; then
   echo "release-safety: unused Motion permission remains declared" >&2
@@ -84,17 +89,31 @@ fi
 for privacy in "${privacy_files[@]}"; do
   /usr/libexec/PlistBuddy -c 'Print :NSPrivacyTracking' "$privacy" >/dev/null
   /usr/libexec/PlistBuddy -c 'Print :NSPrivacyAccessedAPITypes' "$privacy" >/dev/null
+  # Standard defaults (CA92.1) and app-group defaults (1C8F.1) are both used.
+  grep -q "NSPrivacyAccessedAPICategoryUserDefaults" "$privacy" || { echo "release-safety: UserDefaults reason missing in $privacy" >&2; exit 1; }
+  grep -q "CA92.1" "$privacy" || { echo "release-safety: CA92.1 reason missing in $privacy" >&2; exit 1; }
+  grep -q "1C8F.1" "$privacy" || { echo "release-safety: 1C8F.1 reason missing in $privacy" >&2; exit 1; }
+  if grep -q "NSPrivacyAccessedAPICategoryDiskSpace" "$privacy"; then
+    echo "release-safety: unused DiskSpace reason declared in $privacy" >&2
+    exit 1
+  fi
 done
 
 # Required-reason APIs actually used by the shipping code.
 phone_privacy="Cadence/Cadence/PrivacyInfo.xcprivacy"
 watch_privacy="Cadence/Cadence Watch App Watch App/PrivacyInfo.xcprivacy"
-grep -q "NSPrivacyAccessedAPICategoryUserDefaults" "$phone_privacy" || { echo "release-safety: phone UserDefaults reason missing" >&2; exit 1; }
 grep -q "NSPrivacyAccessedAPICategoryFileTimestamp" "$phone_privacy" || { echo "release-safety: phone FileTimestamp reason missing" >&2; exit 1; }
-grep -q "3B52.1" "$phone_privacy" || { echo "release-safety: phone FileTimestamp reason code missing" >&2; exit 1; }
-grep -q "NSPrivacyAccessedAPICategoryUserDefaults" "$watch_privacy" || { echo "release-safety: watch UserDefaults reason missing" >&2; exit 1; }
+grep -q "C617.1" "$phone_privacy" || { echo "release-safety: phone app-container FileTimestamp reason C617.1 missing" >&2; exit 1; }
+grep -q "3B52.1" "$phone_privacy" || { echo "release-safety: phone document-picker FileTimestamp reason 3B52.1 missing" >&2; exit 1; }
 grep -q "NSPrivacyAccessedAPICategorySystemBootTime" "$watch_privacy" || { echo "release-safety: watch SystemBootTime reason missing" >&2; exit 1; }
 grep -q "35F9.1" "$watch_privacy" || { echo "release-safety: watch SystemBootTime reason code missing" >&2; exit 1; }
+
+for catalog in "Cadence/Cadence/InfoPlist.xcstrings" "Cadence/Cadence Watch App Watch App/InfoPlist.xcstrings"; do
+  if grep -qE "NSMicrophoneUsageDescription|NSSpeechRecognitionUsageDescription" "$catalog"; then
+    echo "release-safety: unused microphone/speech catalog key remains in $catalog" >&2
+    exit 1
+  fi
+done
 
 if git ls-files | grep -E '(^|/)(\.env|.*\.(p8|p12|mobileprovision|pem|key|secret|token))$' >/dev/null; then
   echo "release-safety: credential-like file is tracked" >&2

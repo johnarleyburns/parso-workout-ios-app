@@ -85,7 +85,7 @@ real-money gambling, or user-generated public content. External links open in
 Safari.
 ```
 
-Content rights:
+Content rights (App Store Connect: `USES_THIRD_PARTY_CONTENT`):
 
 ```text
 Exercise data and imagery come from free-exercise-db (CC0/public domain);
@@ -113,6 +113,12 @@ In-app purchases:
 ```text
 Contribute to development — $9.99 (consumable; optional; unlocks nothing)
 ```
+
+IAP App Review information:
+
+- Screenshot: `docs/app-store/iap-review-screenshot.jpg` (640×920 opaque JPEG
+  from the real Settings contribution card)
+- Review note: `docs/app-store/iap-review-note.txt`
 
 Support URL (required — a real help/contact page):
 
@@ -239,7 +245,7 @@ works without purchase.
 
 HealthKit is used to read steps, heart rate, and workouts recorded by Apple Watch or other apps, and to save summary workouts back to Apple Health. Detailed set/reps/weight history is stored only on the device because HealthKit has no structured schema for it; it is never mirrored to iCloud.
 
-Bluetooth is used only for standard heart-rate monitors that expose the Bluetooth Heart Rate Service. Location is used once while the app is open to check local weather through Apple WeatherKit for workout suggestions, and for iPhone-recorded outdoor workouts where it continues in the background only while that workout is active. The audio background mode is used only for short spoken/tone workout cues and timers during an active workout; the app does not play continuous audio.
+Bluetooth is used only for standard heart-rate monitors that expose the Bluetooth Heart Rate Service (on both iPhone and Apple Watch). AlarmKit is used only to alert when a strength rest timer ends. Location is used once while the app is open to check local weather through Apple WeatherKit for workout suggestions, and for iPhone-recorded outdoor workouts where it continues in the background only while that workout is active. The audio background mode is used only for short spoken/tone workout cues and timers during an active workout; the app does not play continuous audio.
 
 This version includes a companion Apple Watch app for phone-free workouts (strength, HIIT/boxing, and cardio including swim). The watch app runs an HKWorkoutSession for live heart rate, saves workouts to Apple Health, and relays completed sessions to the iPhone over WatchConnectivity. Like the phone app, it has no accounts and no developer server.
 

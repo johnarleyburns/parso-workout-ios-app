@@ -490,11 +490,12 @@ extension ScheduledWorkoutStore {
             let legacyName = legacyTitle?.trimmingCharacters(in: .whitespacesAndNewlines)
             // Early schedules could carry either no routine identity or the
             // plan-derived UUID rather than the CustomRoutine row UUID. Match a
-            // legacy row by its old title when the payload title or schedule
-            // title still carries that routine name.
+            // legacy row only when both the schedule title and payload title
+            // still carry the old routine name, so an unrelated row with a
+            // different schedule title is never rewritten.
             let matchesLegacyTitle = payload.routineID == nil
                 && legacyName != nil && !legacyName!.isEmpty
-                && (row.title == legacyName || payload.title == legacyName)
+                && row.title == legacyName && payload.title == legacyName
                 && (!payload.exercises.isEmpty || payload.isYoga)
             guard matchesIdentity || matchesLegacyTitle else { continue }
             row.title = trimmedTitle.isEmpty

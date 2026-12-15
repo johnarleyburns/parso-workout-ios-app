@@ -27,7 +27,7 @@ require "openssl"
 require "optparse"
 require "uri"
 
-API = "https://api.appstoreconnect.apple.com/v1"
+API_ROOT = "https://api.appstoreconnect.apple.com"
 BUNDLE_ID = ENV.fetch("APP_BUNDLE_ID", "guru.parso.ios-workout-app")
 
 SCREENSHOT_FILES = {
@@ -80,27 +80,27 @@ class Api
   end
 
   def get(path, params = {})
-    uri = URI("#{API}#{path}")
+    uri = api_uri(path)
     uri.query = URI.encode_www_form(params) unless params.empty?
     request(Net::HTTP::Get.new(uri))
   end
 
   def post(path, body)
-    uri = URI("#{API}#{path}")
+    uri = api_uri(path)
     req = Net::HTTP::Post.new(uri)
     req.body = JSON.generate(body)
     request(req)
   end
 
   def patch(path, body)
-    uri = URI("#{API}#{path}")
+    uri = api_uri(path)
     req = Net::HTTP::Patch.new(uri)
     req.body = JSON.generate(body)
     request(req)
   end
 
   def delete(path)
-    uri = URI("#{API}#{path}")
+    uri = api_uri(path)
     request(Net::HTTP::Delete.new(uri))
   end
 
@@ -108,7 +108,7 @@ class Api
   # on a non-2xx response. Used by the submission audit: a missing resource
   # (for example, no review screenshot yet) is an audit finding, not a crash.
   def optional_get(path, params = {})
-    uri = URI("#{API}#{path}")
+    uri = api_uri(path)
     uri.query = URI.encode_www_form(params) unless params.empty?
     req = Net::HTTP::Get.new(uri)
     req["Authorization"] = "Bearer #{@token}"
@@ -121,6 +121,11 @@ class Api
   end
 
   private
+
+  def api_uri(path)
+    normalized = path.start_with?("/v1/", "/v2/") ? path : "/v1#{path}"
+    URI("#{API_ROOT}#{normalized}")
+  end
 
   def encode(value)
     Base64.urlsafe_encode64(value.is_a?(String) ? value : JSON.generate(value), padding: false)

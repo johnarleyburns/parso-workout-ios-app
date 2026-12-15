@@ -6,9 +6,8 @@ import WatchKit
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
-/// Watch redesign §5 P1–P4 (decision D-W1) — the workout pager, Apple Workout's grammar applied to
-/// lifting: Controls ◂ Set Card ▸ Plan ▸ Heart. It always returns to the Set Card. Pausing never
-/// leaves the workout; Finish starts the cool-down, then the Saved summary follows (F1).
+/// Watch redesign §5 P1–P4 — the workout pager: Controls ◂ Set Card ▸ Plan ▸ Heart.
+/// It always returns to the Set Card. Finish starts cool-down, then the summary.
 struct WatchStrengthView: View {
     @State private var flowModel: WatchStrengthFlowModel?
     @State private var shouldStopWorkoutOnDisappear = false
@@ -27,6 +26,7 @@ struct WatchStrengthView: View {
     private let initialPartnerNames: [String]
     private let restSecondsOverride: Int?
     private let skipsWarmup: Bool
+    private let plannedDurationSeconds: TimeInterval?
 
     init(resuming session: WorkoutSession? = nil,
          title: String = "Strength",
@@ -36,7 +36,8 @@ struct WatchStrengthView: View {
          planPayload: WatchPlanPayload? = nil,
          initialPartnerNames: [String] = [],
          restSeconds: Int? = nil,
-         skipsWarmup: Bool = false) {
+         skipsWarmup: Bool = false,
+         plannedDurationSeconds: TimeInterval? = nil) {
         self.resumingSession = session
         self.title = title
         self.plannedExerciseNames = plannedExerciseNames
@@ -46,6 +47,7 @@ struct WatchStrengthView: View {
         self.initialPartnerNames = initialPartnerNames
         self.restSecondsOverride = restSeconds
         self.skipsWarmup = skipsWarmup
+        self.plannedDurationSeconds = plannedDurationSeconds
     }
 
     @Environment(\.modelContext) private var modelContext
@@ -106,7 +108,6 @@ struct WatchStrengthView: View {
                 break
             }
         }
-        // Successful set/exercise/partner mutations only (derived from model state changed by gestures).
         .onChange(of: flowModel?.setCount) { _, _ in
             watchManager.recordStrengthMeaningfulActivity(.setMutation)
         }
@@ -186,7 +187,7 @@ struct WatchStrengthView: View {
         TabView(selection: $page) {
             WatchStrengthControlsPage(model: model, onFinish: { finishWorkout() },
                                       onEndNow: { endWorkoutNow() },
-                                      isVisible: page == .controls)
+                                      plannedDurationSeconds: plannedDurationSeconds)
             .tag(Page.controls)
 
             ZStack {
@@ -213,8 +214,7 @@ struct WatchStrengthView: View {
                 model.restTimer.skip()
                 model.goToAddExercise(mode: .find)
             }
-            Button("Finish workout") { endWorkoutNow() }
-            Button("Keep going", role: .cancel) {}
+            Button("Dismiss", role: .cancel) {}
         } message: {
             Text("Add another exercise or finish and save your workout.")
         }

@@ -35,11 +35,13 @@ struct CalendarView: View {
     @State private var addTarget: CalendarAddTarget?
     @State private var scheduleFlow: CalendarScheduleFlow?
     @State private var editTarget: CalendarEditTarget?
+    @State private var scheduleRefreshToken = UUID()
 
     private var calendar: Calendar { .current }
 
     private var snapshots: [ScheduledWorkoutSnapshot] {
-        scheduledWorkouts.map(ScheduledWorkoutSnapshot.init(record:))
+        _ = scheduleRefreshToken
+        return scheduledWorkouts.map(ScheduledWorkoutSnapshot.init(record:))
     }
 
     private var occurrencesByDay: [Date: [ScheduledWorkoutOccurrence]] {
@@ -132,6 +134,7 @@ struct CalendarView: View {
                         durationMinutes: record.durationMinutes,
                         repeatWeekdays: record.repeatWeekdays,
                         onFinished: { editTarget = nil })
+                        .environment(settings)
                         .environment(\.modelContext, context)
                 } else {
                     ContentUnavailableView(
@@ -141,6 +144,12 @@ struct CalendarView: View {
                 }
             }
             .accessibilityIdentifier("calendar.root")
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .scheduledWorkoutChanged)) { _ in
+            scheduleRefreshToken = UUID()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .scheduledWorkoutCreated)) { _ in
+            scheduleRefreshToken = UUID()
         }
     }
 
@@ -273,7 +282,7 @@ struct CalendarView: View {
     /// Keeps the toolbar add flow in the month the user is viewing so the new
     /// schedule appears immediately, including far-future race months.
     private func displayedMonthDefaultDate() -> Date {
-        let now = Date()
+        let now = ScheduledWorkoutDefaults.defaultDate(calendar: calendar)
         if month.contains(now, calendar: calendar) { return now }
         let start = month.monthStart(calendar: calendar)
         return scheduledDefaultDate(on: start)
@@ -286,6 +295,7 @@ struct CalendarView: View {
         comps.hour = time.hour
         comps.minute = time.minute
         comps.second = 0
-        return calendar.date(from: comps) ?? day
+        return ScheduledWorkoutDefaults.roundedToNearestQuarterHour(
+            calendar.date(from: comps) ?? day, calendar: calendar)
     }
 }

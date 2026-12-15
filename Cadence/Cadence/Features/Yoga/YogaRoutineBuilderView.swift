@@ -125,25 +125,32 @@ struct YogaRoutineBuilderView: View {
                             .foregroundStyle(.secondary)
                     }
                     ForEach($steps) { $step in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(poseName(step.poseID))
-                                .font(CadenceType.bodySemibold)
-                            if let sanskrit = catalog.pose(step.poseID)?.sanskritName,
-                               !sanskrit.isEmpty {
-                                Text(sanskrit)
-                                    .font(CadenceType.caption)
-                                    .italic()
-                                    .foregroundStyle(.secondary)
+                        RoutineReorderRow(
+                            canMoveUp: steps.first?.id != step.id,
+                            canMoveDown: steps.last?.id != step.id,
+                            moveUpIdentifier: "yogaBuilder.moveUp.\(step.id.uuidString)",
+                            moveDownIdentifier: "yogaBuilder.moveDown.\(step.id.uuidString)",
+                            onMoveUp: { moveStep(step.id, by: -1) },
+                            onMoveDown: { moveStep(step.id, by: 1) }) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(poseName(step.poseID))
+                                    .font(CadenceType.bodySemibold)
+                                if let sanskrit = catalog.pose(step.poseID)?.sanskritName,
+                                   !sanskrit.isEmpty {
+                                    Text(sanskrit)
+                                        .font(CadenceType.caption)
+                                        .italic()
+                                        .foregroundStyle(.secondary)
+                                }
+                                Stepper(value: $step.holdSeconds, in: 1...600) {
+                                    Text("Hold: \(step.holdSeconds) sec")
+                                        .monospacedDigit()
+                                }
+                                .accessibilityIdentifier("yogaBuilder.hold.\(step.id.uuidString)")
                             }
-                            Stepper(value: $step.holdSeconds, in: 1...600) {
-                                Text("Hold: \(step.holdSeconds) sec")
-                                    .monospacedDigit()
-                            }
-                            .accessibilityIdentifier("yogaBuilder.hold.\(step.id.uuidString)")
                         }
                     }
                     .onDelete { steps.remove(atOffsets: $0) }
-                    .onMove { steps.move(fromOffsets: $0, toOffset: $1) }
 
                     Button {
                         pickerPresented = true
@@ -153,18 +160,21 @@ struct YogaRoutineBuilderView: View {
                     .accessibilityIdentifier("yogaBuilder.addAsana")
                 }
 
-                Section {
-                    ScheduleWorkoutSection(
-                        title: trimmedTitle.isEmpty
-                            ? String(localized: "Yoga") : trimmedTitle,
-                        payloadData: schedulePayloadData ?? Data(),
-                        payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
-                        defaultDurationMinutes: scheduleDefaultMinutes,
-                        initialDate: scheduleOnly ? initialScheduleDate : nil,
-                        forcedOn: scheduleOnly,
-                        isSaveDisabled: !canSave,
-                        beforeSave: { persist() != nil },
-                        onSaved: scheduleOnly ? { onScheduled?() } : nil)
+                if editingID == nil {
+                    Section {
+                        ScheduleWorkoutSection(
+                            title: trimmedTitle.isEmpty
+                                ? String(localized: "Yoga") : trimmedTitle,
+                            payloadData: schedulePayloadData ?? Data(),
+                            payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
+                            defaultDurationMinutes: scheduleDefaultMinutes,
+                            hasDurationEstimate: (draftYogaSchedulePlan?.plannedDurationSeconds ?? 0) > 0,
+                            initialDate: scheduleOnly ? initialScheduleDate : nil,
+                            forcedOn: scheduleOnly,
+                            isSaveDisabled: !canSave,
+                            beforeSave: { persist() != nil },
+                            onSaved: scheduleOnly ? { onScheduled?() } : nil)
+                    }
                 }
             }
             .navigationTitle(editingID == nil
@@ -177,8 +187,6 @@ struct YogaRoutineBuilderView: View {
                         .accessibilityIdentifier("yogaBuilder.cancel")
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    CadenceToolbarEditButton()
-                        .accessibilityIdentifier("yogaBuilder.edit")
                     if !scheduleOnly {
                         CadenceToolbarIconButton(systemImage: "checkmark", label: "Save") { save() }
                             .disabled(!canSave)
@@ -187,7 +195,7 @@ struct YogaRoutineBuilderView: View {
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                if !scheduleOnly {
+                if !scheduleOnly, editingID == nil {
                     CadenceActionButton(title: String(localized: "Start routine"),
                                         systemImage: "play.fill") {
                         start()
@@ -222,6 +230,12 @@ struct YogaRoutineBuilderView: View {
         .accessibilityIdentifier("yogaBuilder.root")
     }
 
+    private func moveStep(_ id: UUID, by offset: Int) {
+        var copy = steps
+        moveIdentifiedElement(&copy, id: id, by: offset)
+        steps = copy
+    }
+
     private func poseName(_ poseID: String) -> String {
         catalog.pose(poseID)?.text(for: locale.identifier).name
             ?? catalog.pose(poseID)?.englishName
@@ -250,6 +264,11 @@ struct YogaRoutineBuilderView: View {
         startedPlan = result.plan
     }
 
+    private var editingOriginalTitle: String? {
+        if case .edit(_, let payload) = mode { return payload.title }
+        return nil
+    }
+
     private var draftYogaSchedulePlan: YogaRoutinePlan? {
         guard !trimmedTitle.isEmpty else { return nil }
         let resolved: [YogaRoutinePlan.Step] = steps.enumerated().compactMap { index, step in
@@ -260,7 +279,7 @@ struct YogaRoutineBuilderView: View {
         }
         guard !resolved.isEmpty else { return nil }
         return YogaRoutinePlan(
-            id: "scheduled-yoga-draft",
+            id: editingID?.uuidString ?? "scheduled-yoga-draft",
             title: trimmedTitle,
             summary: trimmedSummary,
             level: level.isEmpty ? "custom" : level,
@@ -304,6 +323,19 @@ struct YogaRoutineBuilderView: View {
                 rowID = try CustomYogaRoutineStore.create(payload, in: context).id
             }
             let plan = CustomYogaRoutineFactory.plan(id: rowID, payload: payload, catalog: catalog)
+            if editingID != nil,
+               let data = try? ScheduledWorkoutStore.encode(yogaPlan: plan) {
+                let updated = try ScheduledWorkoutStore.updateSchedules(
+                    matchingRoutineID: rowID,
+                    legacyTitle: editingOriginalTitle,
+                    title: trimmedTitle,
+                    payloadData: data,
+                    payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
+                    in: context)
+                for id in updated {
+                    NotificationCenter.default.post(name: .scheduledWorkoutChanged, object: id)
+                }
+            }
             return (rowID, payload, plan)
         } catch {
             saveError = error.localizedDescription

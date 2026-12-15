@@ -10,6 +10,7 @@ struct ObservationsSection: View {
     let suggestions: [HomeSuggestion]
     @Binding var expanded: Bool
     let onClearAll: () -> Void
+    var allExpanded: Bool = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: LayoutMetrics.cardHeadingSpacing) {
@@ -25,7 +26,8 @@ struct ObservationsSection: View {
     }
 
     private var blocks: [ObservationsPresenter.Block] {
-        ObservationsPresenter.blocks(suggestions: suggestions, expanded: expanded)
+        ObservationsPresenter.blocks(suggestions: suggestions, expanded: expanded,
+                                     allExpanded: allExpanded)
     }
 
     @ViewBuilder

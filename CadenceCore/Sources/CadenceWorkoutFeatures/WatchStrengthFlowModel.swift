@@ -715,11 +715,10 @@ public final class WatchStrengthFlowModel {
     public func logSet() -> SetEntry? {
         guard case .keypad = stage else { return nil }
         let set = logCurrentSet(forceFinish: false)
-        // The final logged set of the final exercise uses the same end prompt
-        // as the stop button; earlier sets rest/advance automatically.
-        if set != nil, exercisePendingAfterRest == nil {
-            allExercisesCompletePrompt = true
-        }
+        // The completion prompt is gated by real remaining work across every
+        // exercise and lifter, never by a zero-rest hand-off clearing the
+        // pending exercise.
+        allExercisesCompletePrompt = set != nil && allPlannedWorkComplete
         return set
     }
 
@@ -728,8 +727,28 @@ public final class WatchStrengthFlowModel {
         let set = logCurrentSet(forceFinish: true)
         let hasNextCard: Bool
         if case .keypad = stage { hasNextCard = true } else { hasNextCard = false }
-        allExercisesCompletePrompt = set != nil && exercisePendingAfterRest == nil && !hasNextCard
+        let complete = allPlannedWorkComplete || !hasAnyPlannedWorkingSet
+        allExercisesCompletePrompt = set != nil && complete && !hasNextCard
         return set
+    }
+
+    /// True when the workout actually has planned working sets and every
+    /// exercise has none outstanding for every active performer.
+    public var allPlannedWorkComplete: Bool {
+        guard session != nil, !exerciseList.isEmpty, hasAnyPlannedWorkingSet else { return false }
+        return exerciseList.allSatisfy { item in
+            performerIndices.allSatisfy {
+                !hasOutstandingWorkingSet(for: item.exercise, performerIndex: $0)
+            }
+        }
+    }
+
+    private var hasAnyPlannedWorkingSet: Bool {
+        exerciseList.contains { item in
+            performerIndices.contains {
+                !plannedWorkingSets(for: item.exercise, performerIndex: $0).isEmpty
+            }
+        }
     }
 
     /// True when the card is on the final planned working set of its exercise.

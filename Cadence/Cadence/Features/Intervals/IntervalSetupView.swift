@@ -151,6 +151,7 @@ struct IntervalSetupView: View {
                             payloadData: schedulePayloadData,
                             payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
                             defaultDurationMinutes: scheduleDefaultMinutes,
+                            hasDurationEstimate: selectedPlan().totalDuration > 0,
                             initialDate: scheduleOnly ? initialScheduleDate : nil,
                             forcedOn: scheduleOnly,
                             onSaved: scheduleOnly ? { onScheduled?() } : nil)

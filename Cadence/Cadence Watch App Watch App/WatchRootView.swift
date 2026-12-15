@@ -365,7 +365,8 @@ struct WatchRootView: View {
                 title: session.label.isEmpty ? "Strength" : session.label,
                 plannedExerciseNames: session.exerciseNames,
                 repLadder: session.repLadder,
-                planPayload: session.planPayload)
+                planPayload: session.planPayload,
+                plannedDurationSeconds: session.durationMinutes.map { TimeInterval($0 * 60) })
         }
     }
 

@@ -39,11 +39,11 @@ struct WatchRestView: View {
         VStack(spacing: 2) {
             WatchPageHeader(title: "Workout") {
                 if model.performerOptions.count > 1 {
-                    Text("Next · \(model.currentPerformerName)")
+                    Text(model.currentPerformerName)
                         .font(WatchType.captionSemibold)
                         .foregroundStyle(WatchTone.accent)
                         .lineLimit(1)
-                        .accessibilityIdentifier("watchRest.nextLifter")
+                        .accessibilityIdentifier("watchRest.currentLifter")
                 }
             }
             ring

@@ -115,11 +115,8 @@ struct SuggestedCardioPreviewView: View {
                     payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
                     defaultDurationMinutes: ScheduledWorkoutDefaults.minutes(
                         estimate: suggestion.durationMinutes),
+                    hasDurationEstimate: suggestion.durationMinutes > 0,
                     onSaved: { dismiss() })
-                    .padding()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(.background.secondary,
-                                in: RoundedRectangle(cornerRadius: 16))
 
                 Button {
                     onStart(suggestion)

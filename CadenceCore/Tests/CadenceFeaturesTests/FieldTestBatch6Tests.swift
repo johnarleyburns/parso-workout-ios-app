@@ -124,10 +124,13 @@ struct FieldTestBatch6Tests {
         let model = try source("CadenceCore/Sources/CadenceWorkoutFeatures/WatchStrengthFlowModel.swift")
         #expect(model.contains("currentRepScheme"))
         #expect(model.contains("setRepScheme"))
-        #expect(model.contains("allExercisesCompletePrompt = true"))
+        #expect(model.contains("allPlannedWorkComplete"))
+        #expect(model.contains("allExercisesCompletePrompt = set != nil && allPlannedWorkComplete"))
         let view = try watch("WatchStrengthView.swift")
         #expect(view.contains("Button(\"Add exercise\")"))
-        #expect(view.contains("Button(\"Finish workout\")"))
+        #expect(view.contains("Button(\"Dismiss\", role: .cancel)"))
+        #expect(!view.contains("Button(\"Finish workout\")"))
+        #expect(!view.contains("Button(\"Keep going\""))
     }
 
     @Test func watchRestAndSetEntryAreCompact() throws {

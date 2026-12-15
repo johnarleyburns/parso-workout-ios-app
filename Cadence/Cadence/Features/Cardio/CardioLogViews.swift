@@ -36,6 +36,7 @@ struct OtherCardioEntryView: View {
                     payloadData: schedulePayloadData,
                     payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
                     defaultDurationMinutes: scheduleDefaultMinutes,
+                    hasDurationEstimate: hasScheduleEstimate,
                     initialDate: scheduleOnly ? initialScheduleDate : nil,
                     forcedOn: scheduleOnly,
                     onSaved: scheduleOnly ? { onScheduled?() } : nil)
@@ -76,6 +77,10 @@ struct OtherCardioEntryView: View {
     private var schedulePayloadData: Data {
         (try? ScheduledWorkoutStore.encode(cardioType: .other,
                                            title: scheduleTitle)) ?? Data()
+    }
+
+    private var hasScheduleEstimate: Bool {
+        mode == .intervals && interval.plan.totalDuration > 0
     }
 
     private var scheduleDefaultMinutes: Int {

@@ -52,24 +52,20 @@ struct WatchSetKeypadView: View {
                             .accessibilityLabel(card.exerciseProgress.accessibilityLabel)
                             .accessibilityAddTraits(.isHeader)
                     }
-                    if card.lifterText != nil {
-                      HStack(spacing: 6) {
-                        if let lifter = card.lifterText {
-                            Spacer(minLength: 0)
-                            Button { showingLifters = true } label: {
-                                Label(lifter, systemImage: "person.fill")
-                                    .font(WatchType.captionSemibold)
-                                    .lineLimit(1)
-                                    .padding(.horizontal, 7).padding(.vertical, 1)
-                                    .background(Capsule().fill(WatchTone.accentSoft))
-                                    .foregroundStyle(WatchTone.accent)
-                                    .frame(minHeight: 44)
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("watchStrength.lifterChip")
-                            .accessibilityHint(Text("Choose who lifts next"))
+                    if let lifter = card.lifterText {
+                        Button { showingLifters = true } label: {
+                            Label(lifter, systemImage: "person.fill")
+                                .font(WatchType.captionSemibold)
+                                .lineLimit(1)
+                                .padding(.horizontal, 6).padding(.vertical, 1)
+                                .frame(minHeight: CGFloat(WatchSetEntryPresentation.lifterChipMinHeight))
+                                .background(Capsule().fill(WatchTone.accentSoft))
+                                .foregroundStyle(WatchTone.accent)
+                                .contentShape(Capsule())
                         }
-                      }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("watchStrength.lifterChip")
+                        .accessibilityHint(Text("Choose who lifts next"))
                     }
                     fields(card)
                         .padding(.top, CGFloat(WatchSetEntryPresentation.fieldTopSpacing))

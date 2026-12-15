@@ -49,13 +49,13 @@ struct ToolbarIconAuditTests {
         #expect(checked > 0)
     }
 
-    @Test func newRoutineUsesTheSharedGlassIconGroup() throws {
+    @Test func newRoutineUsesTheSharedGlassIconGroupWithoutAnExtraEditButton() throws {
         let editor = try String(
             contentsOf: repositoryRoot.appendingPathComponent(
                 "Cadence/Cadence/Features/Train/CustomRoutineEditorView.swift"),
             encoding: .utf8)
         #expect(editor.contains("ToolbarItemGroup(placement: .topBarTrailing)"))
-        #expect(editor.contains("CadenceToolbarEditButton"))
+        #expect(!editor.contains("CadenceToolbarEditButton"))
         #expect(editor.contains("label: \"Cancel\""))
         #expect(editor.contains("label: \"Save\""))
     }

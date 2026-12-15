@@ -356,19 +356,11 @@ extension HomeView {
     }
     func resumeWeekSession(_ session: WorkoutSession) {
         Haptics.selection()
-        if active.strengthSession == nil {
-            active.adopt(session, heartbeat: WorkoutHeartbeatStore.read())
-        }
-        active.present()
+        active.resumeFromHome(session, heartbeat: WorkoutHeartbeatStore.read())
     }
     func resumeCard(_ session: WorkoutSession) -> some View {
         Button {
-            Haptics.selection()
-            if active.strengthSession == nil {
-                let heartbeat = WorkoutHeartbeatStore.read()
-                active.adopt(session, heartbeat: heartbeat)
-            }
-            active.present()
+            resumeWeekSession(session)
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: "figure.strengthtraining.traditional").font(CadenceType.title)

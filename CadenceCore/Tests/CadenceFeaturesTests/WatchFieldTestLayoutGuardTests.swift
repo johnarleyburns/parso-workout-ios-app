@@ -89,7 +89,12 @@ struct WatchFieldTestLayoutGuardTests {
     @Test func summaryPageIsTitledAndShowsRingsInsteadOfActionTiles() throws {
         let pages = try watch("WatchStrengthPages.swift")
         #expect(pages.contains("WatchPageHeader(title: \"Workout\")"))
-        #expect(pages.contains("WatchLiveSummaryPresentation"))
+        #expect(pages.contains("WatchStrengthControlsTimePresentation"))
+        #expect(pages.contains("watchStrength.elapsed"))
+        #expect(pages.contains("Time remaining"))
+        #expect(!pages.contains("WatchLiveSummaryPresentation"))
+        #expect(!pages.contains("legend("))
+        #expect(!pages.contains("ring(progress:"))
         #expect(pages.contains("watchStrength.pause"))
         #expect(pages.contains("WatchStrengthControlsPresentation.finishConfirmationTitle"))
         #expect(pages.contains("WatchPhasePresentation.endSystemImage"))
@@ -117,7 +122,8 @@ struct WatchFieldTestLayoutGuardTests {
     @Test func restOmitsTheRestingAfterRow() throws {
         let rest = try watch("WatchRestView.swift")
         #expect(!rest.contains("Resting after"))
-        #expect(rest.contains("Next ·"))
+        #expect(!rest.contains("Next ·"))
+        #expect(rest.contains("model.currentPerformerName"))
         #expect(rest.contains("watchRest.nextReps"))
         #expect(rest.contains("WatchMetricField("))
         #expect(rest.contains("WatchSetCardMetricLayout.fields"))

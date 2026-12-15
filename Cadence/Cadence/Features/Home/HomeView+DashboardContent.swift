@@ -101,10 +101,7 @@ extension HomeView {
                     Text(session.title.isEmpty ? String(localized: "Workout") : session.title)
                         .font(CadenceType.bodySemibold)
                     Button {
-                        if active.strengthSession?.id != session.id {
-                            active.adopt(session, heartbeat: WorkoutHeartbeatStore.read())
-                        }
-                        active.present()
+                        resumeWeekSession(session)
                     } label: {
                         Label("Resume workout", systemImage: "play.fill")
                             .frame(maxWidth: .infinity)

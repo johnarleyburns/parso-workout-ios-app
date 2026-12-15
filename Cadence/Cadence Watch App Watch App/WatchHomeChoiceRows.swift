@@ -5,12 +5,18 @@ import CadenceWorkoutFeatures
 
 extension WatchRootView {
     /// Newest first, de-duplicated, matching the phone's recent-cardio menu.
+    /// Stop after filling the three visible slots so a long history isn't
+    /// filtered/mapped on every Home body evaluation.
     var recentCardioTypes: [WorkoutType] {
-        let logged = cardioWorkouts
-            .filter { $0.deletedAt == nil }
-            .compactMap { WorkoutType(cardioType: $0.typeValue) }
-            .filter { $0 != .other }
-        return HomeRecentCardioChoices.recent(logged)
+        var seen = Set<WorkoutType>()
+        var recent: [WorkoutType] = []
+        for workout in cardioWorkouts where workout.deletedAt == nil {
+            guard let type = WorkoutType(cardioType: workout.typeValue), type != .other,
+                  seen.insert(type).inserted else { continue }
+            recent.append(type)
+            if recent.count == HomeRecentCardioChoices.visibleLimit { break }
+        }
+        return recent
     }
 
     /// Strength, Cardio, up to three recent cardio types, then All Cardio.

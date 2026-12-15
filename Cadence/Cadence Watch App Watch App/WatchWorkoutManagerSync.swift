@@ -101,8 +101,11 @@ extension WatchWorkoutManager: WCSessionDelegate {
     nonisolated func session(_ session: WCSession, didReceive file: WCSessionFile) {
         let url = file.fileURL
         Task { @MainActor [weak self] in
-            _ = self?.applyMesocycleMirrorFile(at: url)
-            try? FileManager.default.removeItem(at: url)
+            guard let self else {
+                try? FileManager.default.removeItem(at: url)
+                return
+            }
+            self.applyMesocycleMirrorFile(at: url)
         }
     }
 
@@ -254,12 +257,10 @@ extension WatchWorkoutManager: WCSessionDelegate {
         }
         let commitEnvelope = decision == .apply ? envelope : nil
         // A newer mirror may have been sent as a file transfer. If this context
-        // announces a revision we do not have, ask once for a resend.
-        if let revision = applicationContext[WatchSync.Key.mesocycleMirrorRevision] as? String,
-           revision != WatchMesocycleMirrorStore().currentRevision,
-           revision != lastMesocycleMirrorSyncRequest {
-            lastMesocycleMirrorSyncRequest = revision
-            requestSettingsSync()
+        // announces a revision we do not have, ask once for a resend. The
+        // stored-mirror read runs off the main actor.
+        if let revision = applicationContext[WatchSync.Key.mesocycleMirrorRevision] as? String {
+            requestMirrorIfRevisionMismatch(revision)
         }
         applyCardioSuggestion(context: applicationContext)
         phoneSyncState = .syncing(Date())

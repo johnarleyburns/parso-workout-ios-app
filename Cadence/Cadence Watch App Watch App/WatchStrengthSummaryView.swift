@@ -59,16 +59,19 @@ struct WatchStrengthSummaryView: View {
             }
         }
         .task {
-            if presentation == nil { presentation = makePresentation() }
             sendEnd(force: false)
             while !Task.isCancelled {
                 refreshReceipt()
                 try? await Task.sleep(for: .seconds(1))
             }
         }
-        // Rebuild only when a late HR chunk actually arrives, not per second.
-        .onChange(of: model.recordedHeartRate.count) { _, _ in
-            presentation = makePresentation()
+        // Rebuild only when the HR series changes (including the initial load),
+        // never per receipt tick. The HR walk and presentation build run off
+        // the main actor so the summary appears without a hitch.
+        .task(id: model.recordedHeartRate.count) {
+            let next = await makePresentation()
+            guard !Task.isCancelled else { return }
+            presentation = next
         }
     }
 
@@ -76,18 +79,26 @@ struct WatchStrengthSummaryView: View {
         watchSettings.resolvedCardioIntensityProfile
     }
 
-    /// Same presentation layer the read-only history uses. Called once, not on
-    /// every body evaluation.
-    private func makePresentation() -> WatchWorkoutSummaryPresentation {
+    /// Same presentation layer the read-only history uses. Built once per HR
+    /// change on a background task, not on every body evaluation.
+    private func makePresentation() async -> WatchWorkoutSummaryPresentation {
         let now = Date()
-        let summary = WatchWorkoutHistorySummary(
-            id: UUID(), kind: .strength, title: "", start: now.addingTimeInterval(-model.durationSeconds),
-            end: now, hrSamples: model.recordedHeartRate,
-            minuteSummary: WatchStrengthHRCoverage.summary(
-                samples: WatchWorkoutHistorySummary.normalized(model.recordedHeartRate),
-                duration: model.durationSeconds, profile: intensityProfile),
-            workingSetCount: model.setCount, totalVolumeKg: model.volume)
-        return WatchWorkoutSummaryPresentation.make(summary: summary, unit: model.unit, isHistorical: false)
+        let hrSamples = model.recordedHeartRate
+        let durationSeconds = model.durationSeconds
+        let setCount = model.setCount
+        let volume = model.volume
+        let unit = model.unit
+        let profile = intensityProfile
+        return await Task.detached(priority: .userInitiated) {
+            let summary = WatchWorkoutHistorySummary(
+                id: UUID(), kind: .strength, title: "", start: now.addingTimeInterval(-durationSeconds),
+                end: now, hrSamples: hrSamples,
+                minuteSummary: WatchStrengthHRCoverage.summary(
+                    samples: WatchWorkoutHistorySummary.normalized(hrSamples),
+                    duration: durationSeconds, profile: profile),
+                workingSetCount: setCount, totalVolumeKg: volume)
+            return WatchWorkoutSummaryPresentation.make(summary: summary, unit: unit, isHistorical: false)
+        }.value
     }
 
     private func refreshReceipt() {

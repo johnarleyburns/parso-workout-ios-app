@@ -30,16 +30,17 @@ struct WatchSetKeypadView: View {
     var body: some View {
         if let card = model.setCardState {
             VStack(spacing: 2) {
-                WatchPageHeader(title: "Workout") {
-                    HStack(spacing: 0) {
-                        WatchHeaderButton(systemImage: "ellipsis.circle",
-                                          label: "RPE", identifier: "watchSet.more") {
-                            showingMore = true
-                        }
-                        WatchHeaderButton(systemImage: "info.circle", label: "Exercise info",
-                                          identifier: "watchSet.exerciseInfo") {
-                            showingExerciseInfo = true
-                        }
+                WatchStackedPageHeader(title: "Workout") {
+                    WatchHeaderButton(systemImage: "ellipsis.circle",
+                                      label: "RPE", identifier: "watchSet.more",
+                                      minimumHeight: 32) {
+                        showingMore = true
+                    }
+                } trailing: {
+                    WatchHeaderButton(systemImage: "info.circle", label: "Exercise info",
+                                      identifier: "watchSet.exerciseInfo",
+                                      minimumHeight: 32) {
+                        showingExerciseInfo = true
                     }
                 }
                 VStack(spacing: CGFloat(WatchSetEntryPresentation.headerSpacing)) {

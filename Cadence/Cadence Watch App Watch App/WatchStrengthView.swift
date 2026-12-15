@@ -65,7 +65,7 @@ struct WatchStrengthView: View {
                 ProgressView("Loading...")
             }
         }
-        .task { startIfNeeded() }
+        .task { await startIfNeeded() }
         .onDisappear {
             WatchWorkoutVoiceCoach.shared.stop()
             if shouldStopWorkoutOnDisappear, watchManager.isActive {
@@ -278,6 +278,20 @@ struct WatchStrengthView: View {
 
     // MARK: Start
 
+    /// Reads the bounded recent-history slice on a background context; this
+    /// used to fault the last 20 sessions and build their rep ladders on the
+    /// main actor before the workout screen could appear.
+    private func recentDefaultRepScheme() async -> [Int]? {
+        guard !WatchScreenshotSupport.isScreenshotLaunch else { return nil }
+        let container = modelContext.container
+        let resumingID = resumingSession?.id
+        return await Task.detached(priority: .userInitiated) {
+            let bg = ModelContext(container)
+            guard let recent = try? WorkoutRepository.recentSessions(bg, limit: 20) else { return nil }
+            return WorkoutRepScheme.lastUsed(in: recent, excluding: resumingID)
+        }.value
+    }
+
     private func startFirstPlannedSet(_ m: WatchStrengthFlowModel) {
         if let first = m.exerciseList.first?.exercise, resumingSession == nil, !plannedExerciseNames.isEmpty {
             m.startLogSet(for: first)
@@ -285,7 +299,7 @@ struct WatchStrengthView: View {
         }
     }
 
-    private func startIfNeeded() {
+    private func startIfNeeded() async {
         guard flowModel == nil else { return }
         // The Custom start screen's rest choice lives only in this view's init, so a
         // resumed session (relaunch) would otherwise fall back to the global default.
@@ -297,11 +311,8 @@ struct WatchStrengthView: View {
             defaults.removeObject(forKey: activeRestKey)
         }
         let storedRest = resumingSession != nil ? defaults.object(forKey: activeRestKey) as? Int : nil
-        let recent: [WorkoutSession] = WatchScreenshotSupport.isScreenshotLaunch ? []
-            : ((try? WorkoutRepository.recentSessions(modelContext, limit: 20)) ?? [])
-        let defaultScheme = WorkoutRepScheme.lastUsed(in: recent,
-                                                      excluding: resumingSession?.id)
-            ?? WorkoutRepScheme.fallback
+        let defaultScheme = await recentDefaultRepScheme() ?? WorkoutRepScheme.fallback
+        guard flowModel == nil, !Task.isCancelled else { return }
         let m = WatchStrengthFlowModel(
             context: modelContext,
             unit: watchSettings.unit,
@@ -353,48 +364,5 @@ struct WatchStrengthView: View {
                                 spokenCuesEnabled: watchSettings.spokenCues)
             WatchWorkoutVoiceCoach.shared.speak(.workoutStarted(title: title), enabled: watchSettings.spokenCues)
         }
-    }
-}
-
-/// F1 — review before saving: time, sets, volume, PRs; Save is explicit, Keep going goes back.
-struct WatchStrengthReviewView: View {
-    let model: WatchStrengthFlowModel
-    let onSave: () -> Void
-    let onKeepGoing: () -> Void
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: 6) {
-                Text(model.session?.title ?? String(localized: "Workout")).font(WatchType.bodyBold)
-                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
-                    stat(model.durationText, label: "time")
-                    stat("\(model.setCount)", label: "sets")
-                    stat(model.weightValue(model.volume), label: "volume")
-                    stat(prCountText, label: "PRs", highlight: prCount > 0)
-                }
-                Button("Save workout", action: onSave)
-                    .buttonStyle(WatchPillStyle(kind: .primary))
-                    .handGestureShortcut(.primaryAction)
-                    .accessibilityIdentifier("watchStrength.save")
-                Button("Keep going", action: onKeepGoing)
-                    .buttonStyle(WatchPillStyle(kind: .secondary))
-                    .accessibilityIdentifier("watchStrength.keepGoing")
-            }
-            .padding(.horizontal, 2)
-        }
-    }
-
-    private var prCount: Int { model.personalRecordCount }
-    private var prCountText: String { "\(prCount)" }
-
-    private func stat(_ value: String, label: LocalizedStringKey, highlight: Bool = false) -> some View {
-        VStack(spacing: 1) {
-            Text(value).font(WatchType.title).monospacedDigit()
-                .foregroundStyle(highlight ? WatchTone.gold : .primary)
-            Text(label).font(WatchType.caption).foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, minHeight: 50)
-        .background(RoundedRectangle(cornerRadius: 12).fill(highlight ? WatchTone.gold.opacity(0.15) : WatchTone.surface))
-        .accessibilityElement(children: .combine)
     }
 }

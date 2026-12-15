@@ -5,21 +5,12 @@ import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 extension HomeView {
-    /// Observations are a Home surface again, under Yoga. The dashboard is
-    /// already computed for this screen, so the compact bar and its sheet reuse
-    /// its cited suggestions instead of starting a second coach pipeline.
-    var homeObservationSuggestions: [HomeSuggestion] {
-        guard coachSnapshotReady else { return [] }
-        let dismissed = ProgressObservationFeed.dismissedKeys(
-            raw: dismissedObservationKeysRaw)
-        return dashboard.suggestions.filter {
-            !dismissed.contains($0.sourceClaimKey)
-        }
-    }
-
-    func clearAllHomeObservations() {
+    /// Persists dismissal only for the observation keys the user just cleared.
+    /// The bar owns its background-cached suggestion state so observation refreshes
+    /// never invalidate the Home dashboard or recommendation cards.
+    func clearAllHomeObservations(_ keys: [String]) {
         var dismissed = ProgressObservationFeed.dismissedKeys(raw: dismissedObservationKeysRaw)
-        dismissed.formUnion(homeObservationSuggestions.map(\.sourceClaimKey))
+        dismissed.formUnion(keys)
         dismissedObservationKeysRaw = dismissed.sorted().joined(separator: "|")
     }
 

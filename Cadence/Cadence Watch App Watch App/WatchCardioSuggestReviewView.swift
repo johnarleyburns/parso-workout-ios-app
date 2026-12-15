@@ -74,7 +74,12 @@ struct WatchCardioSuggestReviewView: View {
         suggestion = nil
         needsSync = false
         finished = false
-        guard let envelope = WatchMesocycleMirrorStore().load() else {
+        // Mirror decode is file I/O + plist decoding; keep it off the main actor.
+        let envelope = await Task.detached(priority: .userInitiated) {
+            WatchMesocycleMirrorStore().load()
+        }.value
+        guard !Task.isCancelled else { return }
+        guard let envelope else {
             needsSync = true
             finished = true
             return

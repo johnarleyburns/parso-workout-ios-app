@@ -133,7 +133,8 @@ struct FieldTestBatch7Tests {
     @Test func watchSummaryCachesTheHeavyPresentation() throws {
         let summary = try watch("WatchStrengthSummaryView.swift")
         #expect(summary.contains("@State private var presentation"))
-        #expect(summary.contains("private func makePresentation()"))
+        #expect(summary.contains("private func makePresentation() async -> WatchWorkoutSummaryPresentation"))
+        #expect(summary.contains("Task.detached"))
     }
 
     @Test func watchHistorySummaryLoadsOffMainAndRestSkipsRedundantWidgetWrites() throws {

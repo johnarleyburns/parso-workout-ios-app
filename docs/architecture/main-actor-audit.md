@@ -1,4 +1,4 @@
-# Main-actor audit (2026-12-08)
+# Main-actor audit (2026-12-08; Watch follow-up 2026-12-15)
 
 Scope: every `@MainActor` occurrence in `Cadence/Cadence`,
 `Cadence/Cadence Watch App Watch App`, and `CadenceCore/Sources`, plus
@@ -49,6 +49,41 @@ republish UI state at high frequency.
 | HealthKit, WatchConnectivity, AVFoundation, WidgetKit callbacks | Framework callbacks and sessions are main-actor/queue-bound; handlers only translate into small state changes or hand work to existing background queues. |
 | Presentation sequencing (`Task { @MainActor in ... }` after a sheet/dialog) | Deliberate short hops that let SwiftUI finish a presentation transaction; no file or database work runs inside them. |
 | Cue/audio/haptic controllers | `AVAudioSession`, timers, and `WKInterfaceDevice` haptics require main-actor coordination. |
+
+## 2026-12-15 follow-up: Home observations cache + Watch faces
+
+- **Home Observations now does no fetch/pipeline/cache work on the main actor.**
+  `HomeObservationsBar` delegates to `HomeObservationSnapshotService` and
+  `HomeObservationCacheStore` (an actor with bounded memory + disk entries).
+  Metadata fingerprinting, SwiftData fetches, Coach snapshot construction, and
+  observation projection run in detached utility tasks. The bar restores the
+  latest same-day payload without clearing visible suggestions, coalesces
+  in-flight builds, and only assigns state when the suggestion list changes;
+  it never touches the Home dashboard, Today suggestion, or recommendation
+  state.
+- **Watch Lift/Cardio suggestions decode the 12-week mirror off-main.**
+  `WatchHomeSuggestedStrengthView` and `WatchCardioSuggestReviewView` load
+  `WatchMesocycleMirrorStore` inside `Task.detached` before building their
+  suggestion; the Lift preview records the envelope's own revision so the
+  asynchronous revision load cannot trigger a duplicate rebuild.
+- **Watch mirror sync and cold-launch revision read moved off-main.**
+  `WatchWorkoutManager` no longer decodes the mirror in `init` or on incoming
+  application-context checks. Mirror file application, revision reads, and
+  mismatch detection run in detached tasks and only publish the revision back
+  on the main actor.
+- **Watch Yoga list expands plans off-main once.** `WatchYogaHomeView` caches
+  `[YogaRoutinePlan]` state built in a detached task from the actor-isolated
+  catalog, keyed by locale, instead of rebuilding plans inside `List` body.
+- **Watch strength startup reads history off-main.** `WatchStrengthView`'s
+  startup awaits a detached background `ModelContext` fetch for the bounded
+  20-session rep-scheme lookup before constructing the flow model on the main
+  context.
+- **Watch workout summary presentation build moved off-main.**
+  `WatchStrengthSummaryView` now builds the HR walk/presentation in a detached
+  task keyed by the recorded HR sample count instead of on the main actor.
+- **Watch Home recent-cardio scan is bounded.** `recentCardioTypes` stops as
+  soon as it fills the three visible slots instead of filtering/mapping the
+  entire cardio history on every Home body evaluation.
 
 ## Remaining larger opportunities
 

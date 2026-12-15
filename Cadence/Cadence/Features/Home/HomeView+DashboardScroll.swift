@@ -88,7 +88,8 @@ extension HomeView {
                     homeTodayScheduleOrRecommendationContent
                     workoutStartControls
                     YogaHomeEntryCard()
-                    HomeObservationsBar(suggestions: homeObservationSuggestions,
+                    HomeObservationsBar(dismissedKeysRaw: dismissedObservationKeysRaw,
+                                        passiveSamples: passiveSamples,
                                         onClearAll: clearAllHomeObservations)
                 }
                 if !isRegularWidth {

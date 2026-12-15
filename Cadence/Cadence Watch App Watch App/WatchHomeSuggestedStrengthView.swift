@@ -63,7 +63,13 @@ struct WatchHomeSuggestedStrengthView: View {
         // reload every time the phone refreshed its mirror.
         needsSync = false
         if launch == nil { finished = false }
-        guard let envelope = WatchMesocycleMirrorStore().load() else {
+        // Decoding the 12-week mirror is file I/O plus a large plist decode;
+        // keep it off the main actor before building the preview.
+        let envelope = await Task.detached(priority: .userInitiated) {
+            WatchMesocycleMirrorStore().load()
+        }.value
+        guard !Task.isCancelled else { return }
+        guard let envelope else {
             if launch == nil {
                 needsSync = true
                 finished = true
@@ -75,8 +81,11 @@ struct WatchHomeSuggestedStrengthView: View {
             WatchMesocycleInputBuilder.strengthLaunch(from: mirror, now: mirror.generatedAt)
         }.value
         guard !Task.isCancelled else { return }
+        generatedRevision = envelope.revision
         if let result {
-            launch = await prefilled(result.launch)
+            let filled = await prefilled(result.launch)
+            guard !Task.isCancelled else { return }
+            launch = filled
             citationIDs = result.citationIDs
         } else if launch == nil {
             needsSync = true

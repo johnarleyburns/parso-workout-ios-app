@@ -198,6 +198,7 @@ struct RecordAssessmentView: View {
             inputSex: savedSex)
         context.insert(assessment)
         try? context.save()
+        NotificationCenter.default.post(name: .assessmentHistoryChanged, object: nil)
         let backup = HealthBackupEncoder.assessmentPayload(for: assessment)
         Task { _ = await model.healthBackup.enqueueAndDrain(.assessment(backup)) }
         // Gated through CuePolicy (via CelebrationCuePlayer) like the other

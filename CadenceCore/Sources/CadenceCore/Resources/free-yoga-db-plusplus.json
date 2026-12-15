@@ -2,7 +2,7 @@
   "metadata": {
     "schemaVersion": "0.1.0",
     "releaseStatus": "preview",
-    "generatedAt": "2026-12-10T00:00:00Z",
+    "generatedAt": "2026-12-15T00:00:00Z",
     "upstream": {
       "openYogaPoses": {
         "repo": "syntithenai/open-yoga-poses",
@@ -15,7 +15,7 @@
       "poses": 340,
       "routines": 8,
       "flows": 3,
-      "media": 348,
+      "media": 354,
       "evidenceReferences": 23
     },
     "licenses": {
@@ -3288,12 +3288,12 @@
         "unmappedSourceLabels": []
       },
       "media": {
-        "primaryMediaId": "wikimedia-ardha-chandrasana-namaskar",
+        "primaryMediaId": "half-moon-side-bend",
         "mediaIds": [
-          "wikimedia-ardha-chandrasana-namaskar"
+          "half-moon-side-bend"
         ],
         "status": "approved",
-        "note": "Approved 2D media from media/manifest.json."
+        "note": "Approved 2D Wikimedia Commons photo; updated 2026-12-15."
       },
       "localizedNames": {
         "es": {
@@ -67616,12 +67616,12 @@
         "reviewStatus": "reviewed"
       },
       "media": {
-        "primaryMediaId": "representative-half-tortoise",
+        "primaryMediaId": "half-tortoise-hot26",
         "mediaIds": [
-          "representative-half-tortoise"
+          "half-tortoise-hot26"
         ],
         "status": "approved",
-        "note": "Approved 2D media from media/manifest.json."
+        "note": "Approved 2D Wikimedia Commons photo; updated 2026-12-15."
       },
       "localizedNames": {
         "es": {
@@ -82758,12 +82758,12 @@
         "unmappedSourceLabels": []
       },
       "media": {
-        "primaryMediaId": "wikimedia-locust-i",
+        "primaryMediaId": "locust-i-hot26",
         "mediaIds": [
-          "wikimedia-locust-i"
+          "locust-i-hot26"
         ],
         "status": "approved",
-        "note": "Approved 2D media from media/manifest.json."
+        "note": "Approved 2D Wikimedia Commons photo; updated 2026-12-15."
       },
       "localizedNames": {
         "es": {
@@ -129275,12 +129275,12 @@
         "reviewStatus": "reviewed"
       },
       "media": {
-        "primaryMediaId": "representative-seated-spinal-flex",
+        "primaryMediaId": "seated-spinal-flex-hot26",
         "mediaIds": [
-          "representative-seated-spinal-flex"
+          "seated-spinal-flex-hot26"
         ],
         "status": "approved",
-        "note": "Approved 2D media from media/manifest.json."
+        "note": "Approved 2D Wikimedia Commons photo; updated 2026-12-15."
       },
       "localizedNames": {
         "es": {
@@ -140955,12 +140955,12 @@
         "reviewStatus": "reviewed"
       },
       "media": {
-        "primaryMediaId": "representative-standing-deep-breathing",
+        "primaryMediaId": "standing-deep-breathing-hot26",
         "mediaIds": [
-          "representative-standing-deep-breathing"
+          "standing-deep-breathing-hot26"
         ],
         "status": "approved",
-        "note": "Approved 2D media from media/manifest.json."
+        "note": "Approved 2D Wikimedia Commons photo; updated 2026-12-15."
       },
       "localizedNames": {
         "es": {
@@ -145244,12 +145244,12 @@
         "reviewStatus": "reviewed"
       },
       "media": {
-        "primaryMediaId": "representative-standing-separate-leg-head-to-knee",
+        "primaryMediaId": "standing-separate-leg-head-to-knee-hot26",
         "mediaIds": [
-          "representative-standing-separate-leg-head-to-knee"
+          "standing-separate-leg-head-to-knee-hot26"
         ],
         "status": "approved",
-        "note": "Approved 2D media from media/manifest.json."
+        "note": "Approved 2D Wikimedia Commons photo; updated 2026-12-15."
       },
       "localizedNames": {
         "es": {
@@ -194977,6 +194977,162 @@
       "reviewedBy": "source-verified 2026-12-14",
       "notes": "Reuses the previously bundled, licensed pranayama practitioner photo as routine media. No separate model release; not cleared for marketing use.",
       "routineId": "spine-breath-reset"
+    },
+    "standing-deep-breathing-hot26": {
+      "mediaId": "standing-deep-breathing-hot26",
+      "poseId": "standing-deep-breathing",
+      "type": "photo",
+      "source": "wikimedia-commons",
+      "filePageUrl": "https://commons.wikimedia.org/wiki/File%3AMr-yoga-mountain-pose-hands_in_prayer.jpg",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Mr-yoga-mountain-pose-hands_in_prayer.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Mr-yoga-mountain-pose-hands_in_prayer.jpg",
+      "author": "Mr. Yoga",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attributionText": "\"File:Mr-yoga-mountain-pose-hands in prayer.jpg\" by Mr. Yoga, CC BY-SA 4.0, via Wikimedia Commons. Source: https://commons.wikimedia.org/wiki/File%3AMr-yoga-mountain-pose-hands_in_prayer.jpg. Changes: resized to 800 px.",
+      "sha256": "0384fd42103c2d230bb46d817ec03900937c0d6bf19f35140a1834b508a33dee",
+      "file": "thumbs/wikimedia-standing-deep-breathing-hot26.jpg",
+      "width": 440,
+      "height": 800,
+      "mimeType": "image/jpeg",
+      "altText": "Standing Deep Breathing (representative standing breath focus: Mountain Pose with prayer hands).",
+      "modelReleaseStatus": "unknown",
+      "reviewStatus": "approved",
+      "status": "approved",
+      "reviewedBy": "owner-approved 2026-12-15",
+      "notes": "Wikimedia Commons photo selected as the closest available free photo for the standing breathing pose (feet together, upright standing breath focus). No separate model release; not cleared for marketing use.",
+      "representative": true,
+      "representativeOf": "standing-deep-breathing"
+    },
+    "half-moon-side-bend": {
+      "mediaId": "half-moon-side-bend",
+      "poseId": "ardha-chandrasana-namaskar",
+      "type": "photo",
+      "source": "wikimedia-commons",
+      "filePageUrl": "https://commons.wikimedia.org/wiki/File%3AMr-yoga-side_bend.jpg",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/1/18/Mr-yoga-side_bend.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/18/Mr-yoga-side_bend.jpg",
+      "author": "Mr. Yoga",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attributionText": "\"File:Mr-yoga-side bend.jpg\" by Mr. Yoga, CC BY-SA 4.0, via Wikimedia Commons. Source: https://commons.wikimedia.org/wiki/File%3AMr-yoga-side_bend.jpg. Changes: resized to 800 px.",
+      "sha256": "329c382cef5b78231b8686029cf3b8c54c235e6a9608bb543959b9f7e3ba8fd0",
+      "file": "thumbs/wikimedia-half-moon-side-bend.jpg",
+      "width": 581,
+      "height": 800,
+      "mimeType": "image/jpeg",
+      "altText": "Half Moon Pose (Hot 26 standing side bend, representative).",
+      "modelReleaseStatus": "unknown",
+      "reviewStatus": "approved",
+      "status": "approved",
+      "reviewedBy": "owner-approved 2026-12-15",
+      "notes": "Wikimedia Commons photo of a standing side bend with feet together and arms overhead, selected for the Hot 26 Half Moon side-bend geometry. No separate model release; not cleared for marketing use.",
+      "representative": true,
+      "representativeOf": "ardha-chandrasana-namaskar"
+    },
+    "standing-separate-leg-head-to-knee-hot26": {
+      "mediaId": "standing-separate-leg-head-to-knee-hot26",
+      "poseId": "standing-separate-leg-head-to-knee",
+      "type": "photo",
+      "source": "wikimedia-commons",
+      "filePageUrl": "https://commons.wikimedia.org/wiki/File%3ASession_%281%29_%288208826489%29.jpg",
+      "sourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Session_%281%29_%288208826489%29.jpg/1920px-Session_%281%29_%288208826489%29.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Session_%281%29_%288208826489%29.jpg",
+      "author": "Nicholas A. Tonelli from Northeast Pennsylvania, USA",
+      "license": "CC-BY-2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "attributionText": "\"File:Session (1) (8208826489).jpg\" by Nicholas A. Tonelli from Northeast Pennsylvania, USA, CC BY 2.0, via Wikimedia Commons. Source: https://commons.wikimedia.org/wiki/File%3ASession_%281%29_%288208826489%29.jpg. Changes: resized to 800 px.",
+      "sha256": "1e806e88f2942267c3a7c2725c2ee7e3c73af009dfb0f3e8adcfe638079853bf",
+      "file": "thumbs/wikimedia-standing-separate-leg-head-to-knee-hot26.jpg",
+      "width": 643,
+      "height": 800,
+      "mimeType": "image/jpeg",
+      "altText": "Standing Separate Leg Head to Knee (representative wide-legged standing forward fold with bent knee).",
+      "modelReleaseStatus": "unknown",
+      "reviewStatus": "approved",
+      "status": "approved",
+      "reviewedBy": "owner-approved 2026-12-15",
+      "notes": "Wikimedia Commons photo selected as the closest available free photo: wide-legged standing forward fold with a bent knee and the torso folded toward the knee. Hands are on the mat rather than clasped under the foot. No separate model release; not cleared for marketing use.",
+      "representative": true,
+      "representativeOf": "standing-separate-leg-head-to-knee"
+    },
+    "locust-i-hot26": {
+      "mediaId": "locust-i-hot26",
+      "poseId": "locust-i",
+      "type": "photo",
+      "source": "wikimedia-commons",
+      "filePageUrl": "https://commons.wikimedia.org/wiki/File%3ASimple_version_of_salabhasana.jpg",
+      "sourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Simple_version_of_salabhasana.jpg/1920px-Simple_version_of_salabhasana.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Simple_version_of_salabhasana.jpg",
+      "author": "Celestinablue",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attributionText": "\"File:Simple version of salabhasana.jpg\" by Celestinablue, CC BY-SA 4.0, via Wikimedia Commons. Source: https://commons.wikimedia.org/wiki/File%3ASimple_version_of_salabhasana.jpg. Changes: resized to 800 px.",
+      "sha256": "1fe9bf3f41cef87fe00cd4bbcdbcb0b134e100c100ca3c91e802d22c88f02758",
+      "file": "thumbs/wikimedia-locust-i-hot26.jpg",
+      "width": 800,
+      "height": 661,
+      "mimeType": "image/jpeg",
+      "altText": "Locust I Pose (Shalabhasana A), representative.",
+      "modelReleaseStatus": "unknown",
+      "reviewStatus": "approved",
+      "status": "approved",
+      "reviewedBy": "owner-approved 2026-12-15",
+      "notes": "Wikimedia Commons photo of Salabhasana with straight lifted legs, arms alongside the body, and chest lifted. No separate model release; not cleared for marketing use.",
+      "representative": true,
+      "representativeOf": "locust-i"
+    },
+    "half-tortoise-hot26": {
+      "mediaId": "half-tortoise-hot26",
+      "poseId": "half-tortoise",
+      "type": "photo",
+      "source": "wikimedia-commons",
+      "filePageUrl": "https://commons.wikimedia.org/wiki/File%3ABalasana_.jpg",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Balasana_.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Balasana_.jpg",
+      "author": "UmaPrykhodko",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attributionText": "\"File:Balasana .jpg\" by UmaPrykhodko, CC BY-SA 4.0, via Wikimedia Commons. Source: https://commons.wikimedia.org/wiki/File%3ABalasana_.jpg. Changes: resized to 800 px.",
+      "sha256": "fbd07947ba8e759fad23408a91c29040b9dc2a8fff60e8597551df1ee8e29bf4",
+      "file": "thumbs/wikimedia-half-tortoise-hot26.jpg",
+      "width": 698,
+      "height": 274,
+      "mimeType": "image/jpeg",
+      "altText": "Half Tortoise (representative extended child pose with arms stretched forward and forehead down).",
+      "modelReleaseStatus": "unknown",
+      "reviewStatus": "approved",
+      "status": "approved",
+      "reviewedBy": "owner-approved 2026-12-15",
+      "notes": "Wikimedia Commons photo of extended child pose (hips on heels, arms stretched forward, forehead down), selected as the closest available free photo for Half Tortoise. Hands are palms down rather than pressed together. No separate model release; not cleared for marketing use.",
+      "representative": true,
+      "representativeOf": "half-tortoise"
+    },
+    "seated-spinal-flex-hot26": {
+      "mediaId": "seated-spinal-flex-hot26",
+      "poseId": "seated-spinal-flex",
+      "type": "photo",
+      "source": "wikimedia-commons",
+      "filePageUrl": "https://commons.wikimedia.org/wiki/File%3ASukhaasana.png",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Sukhaasana.png",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Sukhaasana.png",
+      "author": "UmaPrykhodko",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attributionText": "\"File:Sukhaasana.png\" by UmaPrykhodko, CC BY-SA 4.0, via Wikimedia Commons. Source: https://commons.wikimedia.org/wiki/File%3ASukhaasana.png. Changes: resized to 800 px and converted to JPEG.",
+      "sha256": "68ec1ccafa3b11cf8e7e2fa2fbe44c34623b2714fe22cd127ba067b36468e87c",
+      "file": "thumbs/wikimedia-seated-spinal-flex-hot26.jpg",
+      "width": 800,
+      "height": 750,
+      "mimeType": "image/jpeg",
+      "altText": "Seated Spinal Flex (representative seated cross-legged pose with hands on knees).",
+      "modelReleaseStatus": "unknown",
+      "reviewStatus": "approved",
+      "status": "approved",
+      "reviewedBy": "owner-approved 2026-12-15",
+      "notes": "Wikimedia Commons photo of a seated cross-legged pose with hands on knees, selected as the closest available free photo for Seated Spinal Flex. The static image shows the seated base position; the exercise cycles between arching and rounding the spine. No separate model release; not cleared for marketing use.",
+      "representative": true,
+      "representativeOf": "seated-spinal-flex"
     }
   },
   "translations": {

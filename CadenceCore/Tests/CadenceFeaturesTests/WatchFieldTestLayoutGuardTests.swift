@@ -248,7 +248,7 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(root.contains("showingAllCardio"))
         let rows = try watch("WatchHomeChoiceRows.swift")
         #expect(rows.contains("HomeStartList.rows(recentCardio:"))
-        #expect(rows.contains("HomeRecentCardioChoices.recent"))
+        #expect(rows.contains("HomeRecentCardioChoices.visibleLimit"))
         #expect(rows.contains("watch.workoutChoice.moreCardio"))
         #expect(!rows.contains("HomeWorkoutStartChoice.cardioChoices"))
     }
@@ -351,7 +351,7 @@ struct WatchFieldTestLayoutGuardTests {
 
     @Test func watchSetEntryLeavesTheWallClockToTheSystemStatusBar() throws {
         let set = try watch("WatchSetKeypadView.swift")
-        #expect(set.contains("WatchPageHeader(title: \"Workout\")"))
+        #expect(set.contains("WatchStackedPageHeader(title: \"Workout\")"))
         let more = try #require(set.range(of: "watchSet.more"))
         let info = try #require(set.range(of: "watchSet.exerciseInfo"))
         #expect(more.lowerBound < info.lowerBound)
@@ -366,6 +366,30 @@ struct WatchFieldTestLayoutGuardTests {
         let pages = try watch("WatchStrengthPages.swift")
         #expect(pages.contains("WatchPageHeader(title: \"Workout\")"))
         #expect(!pages.contains("watchManager.isPaused || showingEndConfirmation"))
+    }
+
+    @Test func setCardWorkoutTitleSitsTopLeftAboveRPEAndInfo() throws {
+        let set = try watch("WatchSetKeypadView.swift")
+        let headerStart = try #require(set.range(of: "WatchStackedPageHeader(title: \"Workout\")"))
+        let contentStart = try #require(set.range(
+            of: "VStack(spacing: CGFloat(WatchSetEntryPresentation.headerSpacing))",
+            range: headerStart.upperBound..<set.endIndex))
+        let header = String(set[headerStart.lowerBound..<contentStart.lowerBound])
+        #expect(header.contains("watchSet.more"))
+        #expect(header.contains("watchSet.exerciseInfo"))
+        #expect(header.contains("trailing:"))
+        let more = try #require(header.range(of: "watchSet.more"))
+        let info = try #require(header.range(of: "watchSet.exerciseInfo"))
+        #expect(more.lowerBound < info.lowerBound)
+        #expect(!set.contains("WatchPageHeader(title: \"Workout\")"))
+
+        let chrome = try watch("WatchPageChrome.swift")
+        #expect(chrome.contains("struct WatchStackedPageHeader"))
+        let start = try #require(chrome.range(of: "struct WatchStackedPageHeader"))
+        let row = try #require(chrome.range(of: "HStack(spacing: 2)", range: start.upperBound..<chrome.endIndex))
+        let titleRow = String(chrome[start.lowerBound..<row.lowerBound])
+        #expect(titleRow.contains("WatchPageTitle(title: title, alignment: .leading)"))
+        #expect(chrome.contains(".frame(maxWidth: .infinity, alignment: alignment)"))
     }
 
     @Test func coachPickLoadingIsOneSpinnerRowThenAFullWidthLabel() throws {

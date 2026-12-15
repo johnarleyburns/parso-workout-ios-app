@@ -7,7 +7,8 @@ import CadenceWorkoutFeatures
 /// identical to the phone; the Watch renders text only.
 struct WatchYogaHomeView: View {
     @Environment(\.locale) private var locale
-    @State private var catalog: YogaCatalog?
+    @State private var plans: [YogaRoutinePlan] = []
+    @State private var loaded = false
     @State private var isLoading = true
 
     var body: some View {
@@ -19,8 +20,8 @@ struct WatchYogaHomeView: View {
                         .font(WatchType.caption)
                         .foregroundStyle(.secondary)
                 }
-            } else if let catalog {
-                ForEach(YogaRoutinePlanBuilder.plans(catalog: catalog, locale: locale.identifier)) { plan in
+            } else if loaded {
+                ForEach(plans) { plan in
                     NavigationLink {
                         WatchYogaRoutineDetailView(plan: plan)
                     } label: {
@@ -40,13 +41,26 @@ struct WatchYogaHomeView: View {
             }
         }
         .navigationTitle("Yoga")
-        .task { await load() }
+        .task(id: locale.identifier) { await load() }
         .accessibilityIdentifier("watch.yoga.home")
     }
 
     private func load() async {
         isLoading = true
-        catalog = try? await YogaCatalogCache.shared.catalog()
+        let localeID = locale.identifier
+        // The actor decodes the bundled catalog off the main actor, and plan
+        // expansion happens there too so body evaluation only renders values.
+        let loadedPlans: [YogaRoutinePlan]? = await Task.detached(priority: .userInitiated) {
+            guard let catalog = try? await YogaCatalogCache.shared.catalog() else { return nil }
+            return YogaRoutinePlanBuilder.plans(catalog: catalog, locale: localeID)
+        }.value
+        guard !Task.isCancelled else { return }
+        if let loadedPlans {
+            plans = loadedPlans
+            loaded = true
+        } else {
+            loaded = false
+        }
         isLoading = false
     }
 }

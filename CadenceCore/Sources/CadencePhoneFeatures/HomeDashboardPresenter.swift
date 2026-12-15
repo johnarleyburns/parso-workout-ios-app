@@ -228,6 +228,13 @@ public enum HomeDashboardPresenter {
         }
     }
 
+    /// Observation-only projection reused by the background observation cache.
+    /// It intentionally computes only the suggestion list, not the rest of the
+    /// Home dashboard, and stays row-for-row identical to `make(...).suggestions`.
+    public static func observations(snapshot: CoachSnapshot) -> [HomeSuggestion] {
+        suggestions(snapshot: snapshot, schedule: .default)
+    }
+
     private static func suggestions(snapshot: CoachSnapshot, schedule: CoachSchedulePreferences) -> [HomeSuggestion] {
         var candidates: [HomeSuggestion] = snapshot.decision.warnings.map {
             .init(id: $0.id, category: .safety, title: {

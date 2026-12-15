@@ -263,8 +263,8 @@ public struct HomeDashboardState: Sendable, Equatable {
     }
 }
 
-public struct HomeSuggestion: Sendable, Equatable, Identifiable {
-    public enum Category: Int, Sendable, Equatable { case safety, weeklyDeficit, volumeRecovery, planAction, progress }
+public struct HomeSuggestion: Sendable, Equatable, Identifiable, Codable {
+    public enum Category: Int, Sendable, Equatable, Codable { case safety, weeklyDeficit, volumeRecovery, planAction, progress }
     public enum Tone: String, Sendable, Equatable {
         case positive
         case warning

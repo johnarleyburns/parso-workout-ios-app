@@ -177,7 +177,7 @@ final class WatchWorkoutManager: NSObject {
 
     @ObservationIgnored let coachSuggestionCoordinator = WatchCoachSuggestionCoordinator(store: UserDefaultsWatchCoachSuggestionStore())
     var coachSuggestionEnvelope: WatchCoachSuggestionEnvelope?; var coachHistoryState = WatchCoachHistoryState()
-    var mesocycleMirrorRevision: String? = WatchMesocycleMirrorStore().currentRevision; @ObservationIgnored var lastMesocycleMirrorSyncRequest: String?
+    var mesocycleMirrorRevision: String?; @ObservationIgnored var lastMesocycleMirrorSyncRequest: String?
     var cardioSuggestionEnvelope: WatchCardioSuggestionEnvelope?
     @ObservationIgnored var coachClock: @Sendable () -> Date = { Date() }; @ObservationIgnored var localHistoryObserver: NSObjectProtocol?
     init(simulatesHealthKit: Bool = false) {
@@ -185,7 +185,7 @@ final class WatchWorkoutManager: NSObject {
         self.healthAuthorizationGateActive = WatchHealthAuthorizationGate.initialGateActive()
         super.init()
         pendingCardioCompletions = Self.loadPendingCardioCompletions(); refreshWeekLocalOverlays()
-        startCoachSuggestionLifecycle(); restoreCardioSuggestion()
+        startCoachSuggestionLifecycle(); restoreCardioSuggestion(); loadMesocycleMirrorRevisionInBackground()
     }
 
     var wcSession: WCSession? { WCSession.isSupported() ? WCSession.default : nil }

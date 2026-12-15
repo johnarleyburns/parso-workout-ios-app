@@ -18,9 +18,11 @@ public enum HomeStrengthStartChoice: String, CaseIterable, Identifiable, Sendabl
 }
 
 public enum HomeRecentCardioChoices {
+    public static let visibleLimit = 3
+
     public static func recent<T: Hashable>(_ types: [T]) -> [T] {
         var seen = Set<T>()
-        return Array(types.filter { seen.insert($0).inserted }.prefix(3))
+        return Array(types.filter { seen.insert($0).inserted }.prefix(visibleLimit))
     }
 }
 

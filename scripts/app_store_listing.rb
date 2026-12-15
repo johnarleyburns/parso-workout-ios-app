@@ -329,16 +329,20 @@ def audit_listing(api, metadata_dir = "marketing")
   audit_check(findings, version_attrs["copyright"].to_s.empty? ? :fail : :ok,
               "Version copyright", version_attrs["copyright"].to_s)
 
-  code, build_resp = api.optional_get("/appStoreVersions/#{version_id}/build", { "include" => "preReleaseVersion" })
+  code, build_resp = api.optional_get("/appStoreVersions/#{version_id}/build")
   attached_build = code == 200 ? build_resp["data"] : nil
   if attached_build
-    included = included_index(build_resp)
-    pre = included.dig(attached_build.dig("relationships", "preReleaseVersion", "data", "id"))
+    build_id = attached_build.fetch("id")
+    _code, build_detail = api.optional_get("/builds/#{build_id}", { "include" => "preReleaseVersion" })
+    detail_build = build_detail["data"] || attached_build
+    included = included_index(build_detail)
+    pre_id = detail_build.dig("relationships", "preReleaseVersion", "data", "id")
+    pre = included[pre_id] || (pre_id ? api.optional_get("/preReleaseVersions/#{pre_id}")[1]["data"] : nil)
     market = pre&.dig("attributes", "version").to_s
     audit_check(findings, market == version_attrs["versionString"] ? :ok : :fail,
                 "Attached build marketing version", "build=#{market.inspect} version=#{version_attrs['versionString'].inspect}")
-    audit_check(findings, attached_build.dig("attributes", "processingState") == "VALID" ? :ok : :fail,
-                "Attached build processing state", attached_build.dig("attributes", "processingState").to_s)
+    audit_check(findings, detail_build.dig("attributes", "processingState") == "VALID" ? :ok : :fail,
+                "Attached build processing state", detail_build.dig("attributes", "processingState").to_s)
   else
     audit_check(findings, :fail, "Build attached to App Store version",
                 "no build attached (HTTP #{code})")
@@ -395,13 +399,17 @@ def audit_listing(api, metadata_dir = "marketing")
   end
 
   puts "\n== Builds =="
-  code, builds_resp = api.optional_get("/apps/#{app_id}/builds", {
+  code, builds_resp = api.optional_get("/builds", {
+    "filter[app]" => app_id,
     "limit" => 20,
     "sort" => "-uploadedDate",
     "include" => "preReleaseVersion",
     "fields[builds]" => "version,processingState,uploadedDate,expired,minOsVersion,usesNonExemptEncryption,preReleaseVersion",
     "fields[preReleaseVersions]" => "version,platform"
   })
+  if code != 200
+    audit_check(findings, :fail, "Builds lookup", "HTTP #{code}")
+  end
   builds = builds_resp["data"] || []
   build_included = included_index(builds_resp)
   valid_builds = []

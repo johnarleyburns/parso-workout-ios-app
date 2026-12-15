@@ -6,7 +6,7 @@ import CadencePhoneFeatures
 
 /// Compact Home entry to the cited Observations feed. It sits directly under
 /// Yoga, uses the same 52 pt row, and shows only the top observation. The full
-/// card — clear all, every suggestion, show more/less — lives in the sheet.
+/// card — clear all, every suggestion fully expanded, no show more/less — lives in the sheet.
 struct HomeObservationsBar: View {
     let suggestions: [HomeSuggestion]
     let onClearAll: () -> Void
@@ -40,7 +40,8 @@ struct HomeObservationsBar: View {
                         onClearAll: {
                             onClearAll()
                             expanded = false
-                        })
+                        },
+                        allExpanded: true)
                     .padding(.horizontal)
                     .padding(.bottom, CadenceTabBarClearance.scrollContentBottom)
                 }

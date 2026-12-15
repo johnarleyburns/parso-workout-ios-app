@@ -156,7 +156,6 @@ extension WorkoutPlanEditor {
                 resolvePartnerPlans()
             },
             lastTimeText: lastTimeText(for: exercise))
-            .workoutPlanRowCard()
     }
 
     private func ownerSeedSets(for name: String) -> [EditableSet] {

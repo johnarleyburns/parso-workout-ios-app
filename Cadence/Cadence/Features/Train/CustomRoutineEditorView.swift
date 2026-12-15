@@ -4,9 +4,7 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// Builds a saved routine. New and copy modes write a new row; edit mode
-/// updates the owner's existing row in place. Save exits without starting;
-/// Start saves the current draft first and then hands it to the start flow.
+/// Builds a saved routine; edit mode updates the owner's existing row in place.
 struct CustomRoutineEditorView: View {
     enum Mode {
         case new
@@ -21,7 +19,7 @@ struct CustomRoutineEditorView: View {
     let onScheduled: (() -> Void)?
 
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.modelContext) private var context
+    @Environment(\.modelContext) var context
     @Environment(AppSettings.self) var settings
     @Query(sort: \WorkoutSession.date, order: .reverse) private var sessions: [WorkoutSession]
     @State private var name: String
@@ -66,9 +64,7 @@ struct CustomRoutineEditorView: View {
         }
     }
 
-    /// Older custom routines stored only sets/reps. When every item agrees,
-    /// surface that as the routine's scheme so editing starts from the same
-    /// prescription the athlete sees. Flexible templates keep their chooser.
+    /// Older custom routines stored only sets/reps; surface a uniform scheme.
     private static func inferredLadder(for plan: WorkoutPlan) -> [Int]? {
         guard !plan.flexibleScheme, !plan.items.isEmpty else { return nil }
         let pairs = plan.items.compactMap { item -> (sets: Int, reps: Int)? in
@@ -81,27 +77,18 @@ struct CustomRoutineEditorView: View {
         else { return nil }
         return Array(repeating: first.reps, count: first.sets)
     }
-
     var sourcePlan: WorkoutPlan? {
         switch mode {
         case .new: return nil
         case .copy(let plan), .edit(_, let plan): return plan
         }
     }
-
     var editingID: UUID? {
         if case .edit(let routineID, _) = mode { return routineID }
         return nil
     }
-
-    var trimmedName: String {
-        name.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    var trimmedSummary: String {
-        summary.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
+    var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+    var trimmedSummary: String { summary.trimmingCharacters(in: .whitespacesAndNewlines) }
     var canSave: Bool {
         !trimmedName.isEmpty && !items.isEmpty
     }
@@ -160,19 +147,26 @@ struct CustomRoutineEditorView: View {
                             .foregroundStyle(.secondary)
                     }
                     ForEach($items) { $item in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(item.movement)
-                                .font(CadenceType.bodySemibold)
-                            if repLadder == nil {
-                                Stepper("Sets: \(item.sets)", value: $item.sets, in: 1...30)
-                                    .accessibilityIdentifier("routineEditor.sets.\(item.id.uuidString)")
-                                Stepper("Reps: \(item.reps)", value: $item.reps, in: 1...100)
-                                    .accessibilityIdentifier("routineEditor.reps.\(item.id.uuidString)")
+                        RoutineReorderRow(
+                            canMoveUp: items.first?.id != item.id,
+                            canMoveDown: items.last?.id != item.id,
+                            moveUpIdentifier: "routineEditor.moveUp.\(item.id.uuidString)",
+                            moveDownIdentifier: "routineEditor.moveDown.\(item.id.uuidString)",
+                            onMoveUp: { moveItem(item.id, by: -1) },
+                            onMoveDown: { moveItem(item.id, by: 1) }) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(item.movement)
+                                    .font(CadenceType.bodySemibold)
+                                if repLadder == nil {
+                                    Stepper("Sets: \(item.sets)", value: $item.sets, in: 1...30)
+                                        .accessibilityIdentifier("routineEditor.sets.\(item.id.uuidString)")
+                                    Stepper("Reps: \(item.reps)", value: $item.reps, in: 1...100)
+                                        .accessibilityIdentifier("routineEditor.reps.\(item.id.uuidString)")
+                                }
                             }
                         }
                     }
                     .onDelete { items.remove(atOffsets: $0) }
-                    .onMove { items.move(fromOffsets: $0, toOffset: $1) }
 
                     Button {
                         pickerPresented = true
@@ -189,7 +183,9 @@ struct CustomRoutineEditorView: View {
                     .accessibilityIdentifier("routineEditor.suggestExercise")
                 }
 
-                routineScheduleSection
+                if editingID == nil {
+                    routineScheduleSection
+                }
             }
             .navigationTitle(editingID == nil
                              ? LocalizedStringKey("New Routine")
@@ -203,7 +199,6 @@ struct CustomRoutineEditorView: View {
                     }
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    CadenceToolbarEditButton(accessibilityIdentifier: "routineEditor.edit")
                     if !scheduleOnly {
                         CadenceToolbarIconButton(systemImage: "checkmark", label: "Save",
                                                  isEnabled: canSave,
@@ -214,7 +209,7 @@ struct CustomRoutineEditorView: View {
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                if !scheduleOnly, let onStart {
+                if !scheduleOnly, editingID == nil, let onStart {
                     CadenceActionButton(title: String(localized: "Start"),
                                         systemImage: "play.fill") {
                         start(onStart)
@@ -277,6 +272,12 @@ struct CustomRoutineEditorView: View {
         }
         return String(localized: "\(reps.count) sets · \(reps.map(String.init).joined(separator: "-")) reps")
     }
+    private func moveItem(_ id: UUID, by offset: Int) {
+        var copy = items
+        moveIdentifiedElement(&copy, id: id, by: offset)
+        items = copy
+    }
+
     private func applyScheme(_ reps: [Int]) {
         guard WorkoutRepScheme.isValid(reps) else { return }
         repLadder = reps
@@ -295,10 +296,6 @@ struct CustomRoutineEditorView: View {
         items.append(CustomRoutineDraftItem(movement: movement, sets: sets, reps: reps))
     }
     private func addSuggestion(_ suggestion: SuggestedWorkoutExercise) {
-        // Suggestions arrive with their own coach prescription. Keep those
-        // values on the row: a chosen routine scheme still governs the saved
-        // plan, but switching the routine to "Per exercise" must not discard
-        // the sets/reps the coach recommended for this movement.
         guard !items.contains(where: {
             $0.movement.caseInsensitiveCompare(suggestion.name) == .orderedSame
         }) else { return }
@@ -374,8 +371,7 @@ struct CustomRoutineEditorView: View {
             id: editingID ?? UUID())
     }
 
-    /// One save path for Save and Start. A failed write leaves the sheet open
-    /// with the owner's draft untouched.
+    /// One save path for Save and Start.
     func persist() -> WorkoutPlan? {
         guard let plan = normalizedPlan() else { return nil }
         do {
@@ -387,6 +383,7 @@ struct CustomRoutineEditorView: View {
                 } else {
                     try CustomRoutineStore.create(plan, id: editingID, in: context)
                 }
+                try syncExistingSchedule(plan: plan, routineID: editingID)
             } else {
                 try CustomRoutineStore.create(plan, in: context)
             }

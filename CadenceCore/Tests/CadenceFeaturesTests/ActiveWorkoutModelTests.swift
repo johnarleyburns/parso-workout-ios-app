@@ -148,6 +148,44 @@ struct ActiveWorkoutModelTests {
         #expect(m.pauseOrigin == nil)
     }
 
+    @Test func resumeFromHomeAdoptsPersistedSessionPresentsAndClearsAutoPause() throws {
+        let ctx = try makeContext()
+        let now = Date(timeIntervalSince1970: 2_000_000)
+        let session = WorkoutSession(title: "Resume Me", date: now.addingTimeInterval(-600))
+        ctx.insert(session)
+        let m = ActiveWorkoutModel(defaults: testDefaults())
+        let heartbeat = WorkoutHeartbeat(sessionID: session.id,
+                                         lastAlive: now.addingTimeInterval(-5),
+                                         elapsed: 120, isPaused: false)
+        m.resumeFromHome(session, heartbeat: heartbeat, now: now)
+        guard case .session(let presented)? = m.presentedSurface else {
+            Issue.record("Home resume must present the active session cover")
+            return
+        }
+        #expect(presented.id == session.id)
+        #expect(m.isActive)
+        #expect(!m.isPaused, "resuming an auto-paused session actually resumes it")
+        #expect(m.pauseOrigin == nil)
+    }
+
+    @Test func resumeFromHomePresentsMinimizedActiveSessionAndKeepsManualPause() throws {
+        let ctx = try makeContext()
+        let session = WorkoutSession(title: "Paused", date: Date())
+        ctx.insert(session)
+        let m = ActiveWorkoutModel(defaults: testDefaults())
+        m.startStrength(session)
+        m.pause(origin: .manual)
+        m.minimize()
+        #expect(m.presentedSurface == nil)
+        m.resumeFromHome(session)
+        guard case .session? = m.presentedSurface else {
+            Issue.record("Home resume must re-open the minimized workout cover")
+            return
+        }
+        #expect(m.isPaused, "a manual pause stays paused until the user resumes in-session")
+        #expect(m.pauseOrigin == .manual)
+    }
+
     @Test func discardActiveClearsEverythingWithoutStampingEnd() throws {
         let ctx = try makeContext()
         let session = WorkoutSession(title: "Push", date: Date())

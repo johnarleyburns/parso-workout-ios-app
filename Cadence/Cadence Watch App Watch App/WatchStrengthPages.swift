@@ -4,60 +4,48 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// P1 — Workout (swipe right): sets/cardio rings and the inline pause, guarded
-/// finish, and partners controls. Elapsed time and HR live on the BPM page.
+/// P1 — Workout (swipe right): elapsed time, optional time remaining for a
+/// timed workout, and the inline pause, guarded finish, and partner controls.
 struct WatchStrengthControlsPage: View {
     let model: WatchStrengthFlowModel
     let onFinish: () -> Void
     let onEndNow: () -> Void
-    /// The pager builds sibling pages eagerly; only the visible page should run
-    /// its five-second summary loop (which normalizes HR samples).
-    var isVisible: Bool = true
+    var plannedDurationSeconds: TimeInterval? = nil
     @Environment(WatchWorkoutManager.self) private var watchManager
-    @Environment(AppSettings.self) private var watchSettings
     @State private var showingEndConfirmation = false
     @State private var showingPartners = false
-    /// The HR coverage summary is intentionally refreshed every 5 seconds, not
-    /// on every wrist sample; recomputing it per sample made the whole pager
-    /// reevaluate while the user was scrolling another page.
-    @State private var summary = WatchLiveSummaryPresentation.make(
-        setsCompleted: 0, setsPlanned: 0, cardioMinutes: 0)
 
     var body: some View {
         VStack(spacing: 2) {
             WatchPageHeader(title: "Workout")
-            GeometryReader { proxy in
-                let side = min(proxy.size.width * 0.82, proxy.size.height * 0.72)
-                let lineWidth = max(7, side * 0.10)
+            TimelineView(.periodic(from: .now, by: 1)) { _ in
+                let time = WatchStrengthControlsTimePresentation.make(
+                    elapsed: watchManager.effectiveElapsed,
+                    plannedDurationSeconds: plannedDurationSeconds)
                 VStack(spacing: 4) {
-                    ZStack {
-                        ring(progress: summary.setsProgress, tint: WatchTone.accent,
-                             diameter: side, lineWidth: lineWidth)
-                        ring(progress: summary.cardioProgress, tint: WatchTone.cardio,
-                             diameter: side * 0.62, lineWidth: lineWidth)
-                    }
-                    .frame(width: side, height: side)
-                    .accessibilityHidden(true)
-                    HStack(spacing: 6) {
-                        legend("Sets", value: setsText(summary), tint: WatchTone.accent)
-                        legend("Cardio", value: "\(summary.cardioMinutes) min", tint: WatchTone.cardio)
+                    Spacer(minLength: 0)
+                    Text("Elapsed")
+                    WatchMetricText(text: time.elapsedText)
+                        .accessibilityIdentifier("watchStrength.elapsed")
+                        .accessibilityLabel(Text("Elapsed \(time.elapsedText)"))
+                    if let remaining = time.remainingText {
+                        Text("Time remaining")
+                        Text(remaining)
+                            .font(WatchType.bodyBold)
+                            .monospacedDigit()
+                            .foregroundStyle(WatchTone.accent)
+                            .accessibilityIdentifier("watchStrength.remaining")
+                            .accessibilityLabel(Text("Time remaining \(remaining)"))
                     }
                     Spacer(minLength: 0)
                 }
+                .font(WatchType.caption)
+                .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .padding(.horizontal, 2)
+            .padding(.horizontal, 4)
             if !watchManager.isPaused && !showingEndConfirmation {
                 controlsBar
-            }
-        }
-        .task(id: isVisible) {
-            guard isVisible else { return }
-            summary = computeLiveSummary()
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(5))
-                guard !Task.isCancelled else { return }
-                summary = computeLiveSummary()
             }
         }
         .overlay {
@@ -181,45 +169,6 @@ struct WatchStrengthControlsPage: View {
             }
             .padding(8)
         }
-    }
-
-    private func computeLiveSummary() -> WatchLiveSummaryPresentation {
-        let cardio = WatchStrengthHRCoverage.summary(
-            samples: watchManager.currentHRSamplesForSummary,
-            duration: watchManager.effectiveElapsed,
-            profile: watchSettings.resolvedCardioIntensityProfile)
-        return WatchLiveSummaryPresentation.make(
-            setsCompleted: model.setCount,
-            setsPlanned: model.plannedWorkingSetTotal,
-            cardioMinutes: cardio?.moderateEquivalentMinutes ?? 0)
-    }
-
-    private func setsText(_ summary: WatchLiveSummaryPresentation) -> String {
-        summary.setsPlanned > 0
-            ? "\(summary.setsCompleted)/\(summary.setsPlanned)"
-            : "\(summary.setsCompleted)"
-    }
-
-    private func ring(progress: Double, tint: Color, diameter: CGFloat, lineWidth: CGFloat) -> some View {
-        ZStack {
-            Circle().stroke(tint.opacity(0.25), lineWidth: lineWidth)
-            Circle().trim(from: 0, to: progress)
-                .stroke(tint, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-        }
-        .frame(width: diameter, height: diameter)
-    }
-
-    private func legend(_ title: LocalizedStringKey, value: String, tint: Color) -> some View {
-        VStack(spacing: 0) {
-            Text(title).font(WatchType.captionSemibold).foregroundStyle(tint)
-            Text(value).font(WatchType.captionBold)
-                .monospacedDigit()
-                .foregroundStyle(tint)
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(title) + Text(verbatim: ": \(value)"))
     }
 }
 

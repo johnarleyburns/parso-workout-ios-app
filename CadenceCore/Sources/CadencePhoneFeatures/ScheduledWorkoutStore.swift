@@ -81,13 +81,18 @@ public struct ScheduledWorkoutPayload: Codable, Equatable, Sendable {
     /// decode because both fields are optional.
     public var yogaRoutineID: String?
     public var yogaRoutinePayload: CustomYogaRoutinePayload?
+    /// Additive provenance for custom strength routine schedules so an edit to
+    /// the routine can update its existing schedule at save time. Optional so
+    /// existing strength/cardio/yoga payloads decode unchanged.
+    public var customRoutineID: UUID?
 
     public init(title: String, warmupMinutes: Int, cooldownMinutes: Int,
                 exercises: [Exercise], partnerIDs: [UUID], source: Source,
                 suggestedWorkoutStyleRaw: String? = nil,
                 cardioTypeRaw: String? = nil,
                 yogaRoutineID: String? = nil,
-                yogaRoutinePayload: CustomYogaRoutinePayload? = nil) {
+                yogaRoutinePayload: CustomYogaRoutinePayload? = nil,
+                customRoutineID: UUID? = nil) {
         self.title = title
         self.warmupMinutes = warmupMinutes
         self.cooldownMinutes = cooldownMinutes
@@ -98,9 +103,10 @@ public struct ScheduledWorkoutPayload: Codable, Equatable, Sendable {
         self.cardioTypeRaw = cardioTypeRaw
         self.yogaRoutineID = yogaRoutineID
         self.yogaRoutinePayload = yogaRoutinePayload
+        self.customRoutineID = customRoutineID
     }
 
-    public init(plan: EditablePlan) {
+    public init(plan: EditablePlan, customRoutineID: UUID? = nil) {
         let source: Source
         if plan.suggestedWorkoutStyle != nil {
             source = .personalized
@@ -138,7 +144,8 @@ public struct ScheduledWorkoutPayload: Codable, Equatable, Sendable {
             },
             partnerIDs: plan.partnerIDs,
             source: source,
-            suggestedWorkoutStyleRaw: plan.suggestedWorkoutStyle?.rawValue)
+            suggestedWorkoutStyleRaw: plan.suggestedWorkoutStyle?.rawValue,
+            customRoutineID: customRoutineID)
     }
 
     public init(cardioType: CardioType, title: String? = nil) {
@@ -163,6 +170,16 @@ public struct ScheduledWorkoutPayload: Codable, Equatable, Sendable {
     }
 
     public var isYoga: Bool { yogaRoutinePayload != nil }
+
+    /// Routine identity carried by a strength or yoga schedule payload.
+    public var routineID: UUID? {
+        if let customRoutineID { return customRoutineID }
+        guard let yogaRoutineID else { return nil }
+        if let direct = UUID(uuidString: yogaRoutineID) { return direct }
+        let prefix = CustomYogaRoutineFactory.planIDPrefix
+        guard yogaRoutineID.hasPrefix(prefix) else { return nil }
+        return UUID(uuidString: String(yogaRoutineID.dropFirst(prefix.count)))
+    }
 
     public func editablePlan() -> EditablePlan {
         EditablePlan(
@@ -230,8 +247,10 @@ public struct ScheduledWorkoutDraft: Equatable, Sendable {
 public enum ScheduledWorkoutStore {
     public static let currentPayloadVersion = ScheduledWorkoutPayload.currentVersion
 
-    public static func encode(_ plan: EditablePlan) throws -> Data {
-        try JSONEncoder().encode(ScheduledWorkoutPayload(plan: plan))
+    public static func encode(_ plan: EditablePlan,
+                              customRoutineID: UUID? = nil) throws -> Data {
+        try JSONEncoder().encode(ScheduledWorkoutPayload(plan: plan,
+                                                         customRoutineID: customRoutineID))
     }
 
     public static func encode(cardioType: CardioType, title: String? = nil) throws -> Data {
@@ -242,11 +261,34 @@ public enum ScheduledWorkoutStore {
         try JSONEncoder().encode(ScheduledWorkoutPayload(yogaPlan: yogaPlan))
     }
 
-    public static func decode(_ data: Data, version: Int) throws -> EditablePlan {
+    /// Re-encodes an edited yoga snapshot without requiring the catalog, so
+    /// Calendar edits preserve every stored pose step (including ones a
+    /// catalog update might not currently resolve).
+    public static func encode(yogaPayload: CustomYogaRoutinePayload,
+                              routineID: String? = nil) throws -> Data {
+        let payload = ScheduledWorkoutPayload(
+            title: yogaPayload.title,
+            warmupMinutes: 0,
+            cooldownMinutes: 0,
+            exercises: [],
+            partnerIDs: [],
+            source: .routine,
+            yogaRoutineID: routineID,
+            yogaRoutinePayload: yogaPayload)
+        return try JSONEncoder().encode(payload)
+    }
+
+    /// Full additive payload decode used by the Calendar editor to show and
+    /// edit the complete scheduled workout (strength, cardio, or yoga).
+    public static func decodePayload(_ data: Data, version: Int) throws -> ScheduledWorkoutPayload {
         guard version == currentPayloadVersion else {
             throw ScheduledWorkoutStoreError.unsupportedPayloadVersion(version)
         }
-        let payload = try JSONDecoder().decode(ScheduledWorkoutPayload.self, from: data)
+        return try JSONDecoder().decode(ScheduledWorkoutPayload.self, from: data)
+    }
+
+    public static func decode(_ data: Data, version: Int) throws -> EditablePlan {
+        let payload = try decodePayload(data, version: version)
         guard payload.cardioType() == nil else {
             throw ScheduledWorkoutStoreError.notACardioPayload
         }
@@ -412,6 +454,44 @@ extension ScheduledWorkoutStore {
         record.updatedAt = Date()
         try context.save()
         return true
+    }
+
+    /// Keeps any existing schedule made from an edited custom routine in sync
+    /// with its new title and workout payload at routine-save time. Rows are
+    /// matched by routine identity, with a legacy title fallback for schedules
+    /// created before identity provenance was stored. Returns updated row IDs;
+    /// rows are updated in place and never deleted or soft-cancelled.
+    @discardableResult
+    public static func updateSchedules(matchingRoutineID routineID: UUID,
+                                       legacyTitle: String?,
+                                       title: String,
+                                       payloadData: Data,
+                                       payloadVersion: Int,
+                                       in context: ModelContext,
+                                       now: Date = Date()) throws -> [UUID] {
+        let rows = try context.fetch(FetchDescriptor<ScheduledWorkout>(
+            sortBy: [SortDescriptor(\.scheduledDate)]))
+        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        var updated: [UUID] = []
+        for row in rows where row.isVisible {
+            guard let payload = try? decodePayload(row.payloadData,
+                                                   version: row.payloadVersion) else { continue }
+            let matchesIdentity = payload.routineID == routineID
+            let legacyName = legacyTitle?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let matchesLegacyTitle = payload.routineID == nil
+                && legacyName != nil && !legacyName!.isEmpty
+                && row.title == legacyName && payload.title == legacyName
+                && (!payload.exercises.isEmpty || payload.isYoga)
+            guard matchesIdentity || matchesLegacyTitle else { continue }
+            row.title = trimmedTitle.isEmpty
+                ? String(localized: "Workout", bundle: FeatureLocalization.bundle) : trimmedTitle
+            row.payloadData = payloadData
+            row.payloadVersion = payloadVersion
+            row.updatedAt = now
+            updated.append(row.id)
+        }
+        if !updated.isEmpty { try context.save() }
+        return updated
     }
 
     private static func record(_ id: UUID, in context: ModelContext) throws -> ScheduledWorkout? {

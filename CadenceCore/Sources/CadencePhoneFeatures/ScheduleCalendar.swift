@@ -9,6 +9,49 @@ public enum ScheduledWorkoutDefaults {
     public static let presetMinutes: [Int] = [15, 30, 45, 60]
     public static let fallbackMinutes = 30
 
+    /// Which duration pill is selected initially. An estimate chooses the
+    /// custom pill (showing the estimated minutes); without an estimate the
+    /// fallback 30-minute preset is selected. Existing schedules keep a preset
+    /// selection only when their stored minutes match a preset.
+    public enum DurationChoice: Equatable, Sendable {
+        case preset(Int)
+        case custom
+    }
+
+    public static func durationChoice(estimate: Int?,
+                                      existingMinutes: Int? = nil) -> DurationChoice {
+        if let existingMinutes, existingMinutes > 0 {
+            return presetMinutes.contains(existingMinutes)
+                ? .preset(existingMinutes) : .custom
+        }
+        if let estimate, estimate > 0 { return .custom }
+        return .preset(fallbackMinutes)
+    }
+
+    /// Rounds to the nearest quarter hour (:00, :15, :30, :45). Half-way
+    /// values round up.
+    public static func roundedToNearestQuarterHour(_ date: Date,
+                                                   calendar: Calendar = .current) -> Date {
+        let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second],
+                                            from: date)
+        let hour = parts.hour ?? 0
+        let minute = parts.minute ?? 0
+        let second = parts.second ?? 0
+        let secondsIntoHour = minute * 60 + second
+        let quarter: Double = 15 * 60
+        let rounded = Int((Double(secondsIntoHour) / quarter).rounded()) * 15 * 60
+        let hourStart = DateComponents(year: parts.year, month: parts.month, day: parts.day,
+                                       hour: hour, minute: 0, second: 0)
+        let base = calendar.date(from: hourStart) ?? date
+        return calendar.date(byAdding: .second, value: rounded, to: base) ?? date
+    }
+
+    /// Default schedule start time: now rounded to the nearest 15 minutes.
+    public static func defaultDate(now: Date = Date(),
+                                   calendar: Calendar = .current) -> Date {
+        roundedToNearestQuarterHour(now, calendar: calendar)
+    }
+
     /// Uses the workout estimate when one is available; otherwise falls back to
     /// a sensible 30-minute session.
     public static func minutes(estimate: Int?) -> Int {

@@ -12,6 +12,7 @@ struct ScheduleWorkoutSection: View {
     let payloadData: Data
     let payloadVersion: Int
     let defaultDurationMinutes: Int
+    var hasDurationEstimate: Bool = false
     var initialDate: Date? = nil
     var existingRecordID: UUID? = nil
     var existingDurationMinutes: Int? = nil
@@ -28,6 +29,7 @@ struct ScheduleWorkoutSection: View {
     @State private var selectedDate: Date
     @State private var durationMinutes: Int
     @State private var minutesText: String
+    @State private var durationChoice: ScheduledWorkoutDefaults.DurationChoice
     @State private var hasEditedDuration: Bool
     @State private var hasExpandedOnce: Bool
     @State private var saveError: String?
@@ -37,6 +39,7 @@ struct ScheduleWorkoutSection: View {
          payloadData: Data,
          payloadVersion: Int,
          defaultDurationMinutes: Int,
+         hasDurationEstimate: Bool = false,
          initialDate: Date? = nil,
          existingRecordID: UUID? = nil,
          existingDurationMinutes: Int? = nil,
@@ -49,6 +52,7 @@ struct ScheduleWorkoutSection: View {
         self.payloadData = payloadData
         self.payloadVersion = payloadVersion
         self.defaultDurationMinutes = defaultDurationMinutes
+        self.hasDurationEstimate = hasDurationEstimate
         self.initialDate = initialDate
         self.existingRecordID = existingRecordID
         self.existingDurationMinutes = existingDurationMinutes
@@ -58,9 +62,10 @@ struct ScheduleWorkoutSection: View {
         self.beforeSave = beforeSave
         self.onSaved = onSaved
 
-        let start = initialDate ?? Date()
+        let start = initialDate ?? ScheduledWorkoutDefaults.defaultDate()
+        let estimate = hasDurationEstimate ? defaultDurationMinutes : nil
         let duration = max(1, existingDurationMinutes
-            ?? ScheduledWorkoutDefaults.minutes(estimate: defaultDurationMinutes))
+            ?? ScheduledWorkoutDefaults.minutes(estimate: estimate))
         let weekdays = existingRepeatWeekdays
         _isExpanded = State(initialValue: forcedOn || existingRecordID != nil)
         _isRepeating = State(initialValue: !weekdays.isEmpty)
@@ -68,6 +73,8 @@ struct ScheduleWorkoutSection: View {
         _selectedDate = State(initialValue: start)
         _durationMinutes = State(initialValue: duration)
         _minutesText = State(initialValue: "\(duration)")
+        _durationChoice = State(initialValue: ScheduledWorkoutDefaults.durationChoice(
+            estimate: estimate, existingMinutes: existingDurationMinutes))
         _hasEditedDuration = State(initialValue: existingDurationMinutes != nil)
         _hasExpandedOnce = State(initialValue: forcedOn || existingRecordID != nil)
     }
@@ -89,7 +96,7 @@ struct ScheduleWorkoutSection: View {
                 withAnimation(.easeInOut(duration: 0.18)) {
                     if !isExpanded {
                         if !hasExpandedOnce {
-                            selectedDate = Date()
+                            selectedDate = ScheduledWorkoutDefaults.defaultDate()
                             hasExpandedOnce = true
                         }
                         if !isRepeating && repeatDays.isEmpty {
@@ -133,7 +140,9 @@ struct ScheduleWorkoutSection: View {
         .padding(.vertical, 4)
         .onChange(of: defaultDurationMinutes) { _, newValue in
             guard !hasEditedDuration else { return }
-            let minutes = ScheduledWorkoutDefaults.minutes(estimate: newValue)
+            let estimate = hasDurationEstimate ? newValue : nil
+            durationChoice = ScheduledWorkoutDefaults.durationChoice(estimate: estimate)
+            let minutes = ScheduledWorkoutDefaults.minutes(estimate: estimate)
             durationMinutes = minutes
             minutesText = "\(minutes)"
         }
@@ -186,47 +195,76 @@ struct ScheduleWorkoutSection: View {
             Text("Duration")
                 .font(CadenceType.caption)
                 .foregroundStyle(.secondary)
-            HStack(spacing: 6) {
+            HStack(spacing: 4) {
                 ForEach(ScheduledWorkoutDefaults.presetMinutes, id: \.self) { minutes in
-                    let selected = durationMinutes == minutes
-                    Button {
+                    durationPill(title: "\(minutes) min",
+                                 selected: durationChoice == .preset(minutes),
+                                 identifier: "schedule.duration.\(minutes)") {
                         hasEditedDuration = true
+                        durationChoice = .preset(minutes)
                         durationMinutes = minutes
                         minutesText = "\(minutes)"
-                    } label: {
-                        Text("\(minutes) min")
-                            .font(CadenceType.captionSemibold)
-                            .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.bordered)
-                    .tint(selected ? CadenceTheme.accent : .secondary)
-                    .accessibilityAddTraits(selected ? .isSelected : [])
-                    .accessibilityIdentifier("schedule.duration.\(minutes)")
+                }
+                durationPill(title: "Custom",
+                             selected: durationChoice == .custom,
+                             identifier: "schedule.duration.custom") {
+                    hasEditedDuration = true
+                    durationChoice = .custom
                 }
             }
             HStack(spacing: 8) {
-                Text("Minutes")
+                Text(durationChoice == .custom
+                     ? LocalizedStringKey("Custom minutes")
+                     : LocalizedStringKey("Minutes"))
                     .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(durationChoice == .custom
+                                     ? CadenceTheme.accentText : .secondary)
                 TextField("Minutes", text: $minutesText)
                     .keyboardType(.numberPad)
                     .multilineTextAlignment(.trailing)
                     .monospacedDigit()
                     .textFieldStyle(.roundedBorder)
                     .frame(maxWidth: 120)
+                    .overlay {
+                        if durationChoice == .custom {
+                            RoundedRectangle(cornerRadius: 6)
+                                .stroke(CadenceTheme.accent, lineWidth: 1.5)
+                                .allowsHitTesting(false)
+                        }
+                    }
+                    .accessibilityLabel(durationChoice == .custom
+                                        ? Text("Custom minutes") : Text("Minutes"))
                     .accessibilityIdentifier("schedule.minutes")
                     .onChange(of: minutesText) { _, newValue in
                         if let parsed = ScheduledWorkoutDefaults.minutes(fromText: newValue) {
                             if parsed != durationMinutes {
                                 hasEditedDuration = true
+                                durationChoice = ScheduledWorkoutDefaults.presetMinutes.contains(parsed)
+                                    ? .preset(parsed) : .custom
                             }
                             durationMinutes = parsed
                         } else if newValue != "\(durationMinutes)" {
                             hasEditedDuration = true
+                            durationChoice = .custom
                         }
                     }
             }
         }
+    }
+
+    private func durationPill(title: LocalizedStringKey, selected: Bool,
+                              identifier: String,
+                              action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(CadenceType.caption)
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .buttonStyle(.bordered)
+        .tint(selected ? CadenceTheme.accent : .secondary)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier(identifier)
     }
 
     private func weekdayCheckbox(_ iso: Int) -> some View {
@@ -244,9 +282,9 @@ struct ScheduleWorkoutSection: View {
         } label: {
             VStack(spacing: 2) {
                 Image(systemName: selected ? "checkmark.square.fill" : "square")
-                    .font(CadenceType.captionSemibold)
+                    .font(CadenceType.bodySemibold)
                 Text(symbol)
-                    .font(CadenceType.caption)
+                    .font(CadenceType.captionSemibold)
             }
             .frame(minWidth: 44, minHeight: 44)
             .foregroundStyle(selected ? CadenceTheme.accentText : .secondary)

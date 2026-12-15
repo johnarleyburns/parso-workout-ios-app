@@ -92,13 +92,10 @@ struct YogaRoutineDetailView: View {
                 payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
                 defaultDurationMinutes: ScheduledWorkoutDefaults.yogaMinutes(
                     plannedDurationSeconds: plan.plannedDurationSeconds),
+                hasDurationEstimate: plan.plannedDurationSeconds > 0,
                 initialDate: scheduleOnly ? initialScheduleDate : nil,
                 forcedOn: scheduleOnly,
                 onSaved: scheduleOnly ? { onScheduled?() } : nil)
-                .padding()
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(.background.secondary,
-                            in: RoundedRectangle(cornerRadius: 16))
         }
     }
 

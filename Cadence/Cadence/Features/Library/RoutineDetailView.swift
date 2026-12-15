@@ -189,27 +189,34 @@ struct RoutineDetailView: View {
                           cooldownMinutes: settings.cooldownMinutes)
     }
 
-    private var scheduleDefaultMinutes: Int {
-        let estimate = WorkoutDurationEstimator.estimate(
+    private var scheduleEstimate: Int? {
+        WorkoutDurationEstimator.estimate(
             plan: editableSchedulePlan, workSecondsSamples: [])?.minutes
-        return ScheduledWorkoutDefaults.minutes(estimate: estimate)
+    }
+
+    private var scheduleDefaultMinutes: Int {
+        ScheduledWorkoutDefaults.minutes(estimate: scheduleEstimate)
+    }
+
+    private var scheduleRoutineID: UUID? {
+        guard plan.id.hasPrefix(CustomRoutineFactory.planIDPrefix) else { return nil }
+        let raw = String(plan.id.dropFirst(CustomRoutineFactory.planIDPrefix.count))
+        return UUID(uuidString: raw)
     }
 
     @ViewBuilder
     private var scheduleSection: some View {
-        if let data = try? ScheduledWorkoutStore.encode(editableSchedulePlan) {
+        if let data = try? ScheduledWorkoutStore.encode(
+            editableSchedulePlan, customRoutineID: scheduleRoutineID) {
             ScheduleWorkoutSection(
                 title: plan.name,
                 payloadData: data,
                 payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
                 defaultDurationMinutes: scheduleDefaultMinutes,
+                hasDurationEstimate: scheduleEstimate != nil,
                 initialDate: scheduleOnly ? initialScheduleDate : nil,
                 forcedOn: scheduleOnly,
                 onSaved: scheduleOnly ? { onScheduled?() } : nil)
-                .padding()
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(.background.secondary,
-                            in: RoundedRectangle(cornerRadius: 16))
         }
     }
 
@@ -299,8 +306,6 @@ struct RoutineDetailView: View {
                 }
             }
         }
-        .padding()
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 16))
     }
 
     @ViewBuilder

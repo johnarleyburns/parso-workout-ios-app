@@ -32,10 +32,16 @@ struct FieldTestBatch7Tests {
         #expect(!rendering.contains("confirmationDialog(\"End workout?\""))
     }
 
-    @Test func watchFinalSetOffersAddExerciseOrFinishWorkout() throws {
+    @Test func watchFinalSetOffersAddExerciseOrDismiss() throws {
         let view = try watch("WatchStrengthView.swift")
-        #expect(view.contains("Button(\"Add exercise\")"))
-        #expect(view.contains("Button(\"Finish workout\")"))
+        let alertStart = try #require(view.range(of: ".alert(\"Workout complete\""))
+        let alertTail = String(view[alertStart.lowerBound...])
+        let messageStart = try #require(alertTail.range(of: "} message:"))
+        let alert = String(alertTail[..<messageStart.lowerBound])
+        #expect(alert.contains("Button(\"Add exercise\")"))
+        #expect(alert.contains("Button(\"Dismiss\", role: .cancel)"))
+        #expect(!alert.contains("Button(\"Finish workout\")"))
+        #expect(!alert.contains("Button(\"Keep going\""))
         #expect(view.contains("model.goToAddExercise"))
         #expect(!view.contains("Button(\"Cool down, then finish\")"))
     }
@@ -92,11 +98,12 @@ struct FieldTestBatch7Tests {
         #expect(add.contains("isSearchFocused = true"))
     }
 
-    @Test func watchWorkoutPageCentersWorkoutAndDropsTimerAndHR() throws {
+    @Test func watchWorkoutPageShowsTimeAndDropsDuplicateTimerAndHR() throws {
         let pages = try watch("WatchStrengthPages.swift")
-        let controlsEnd = try #require(pages.range(of: "private func computeLiveSummary"))
-        let controls = String(pages[..<controlsEnd.lowerBound])
+        let heartStart = try #require(pages.range(of: "/// P4 — Heart"))
+        let controls = String(pages[..<heartStart.lowerBound])
         #expect(controls.contains("WatchPageHeader(title: \"Workout\")"))
+        #expect(controls.contains("WatchStrengthControlsTimePresentation"))
         #expect(!controls.contains("Text(Duration.seconds(watchManager.effectiveElapsed)"))
         #expect(!controls.contains("Label(watchManager.currentBPM"))
         #expect(!controls.contains("ToolbarItem("))

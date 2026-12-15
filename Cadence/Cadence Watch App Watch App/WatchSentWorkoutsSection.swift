@@ -35,7 +35,8 @@ struct WatchSentWorkoutsSection: View {
                 WatchStrengthView(title: title(session),
                                   plannedExerciseNames: session.exerciseNames,
                                   repLadder: session.repLadder,
-                                  planPayload: session.planPayload)
+                                  planPayload: session.planPayload,
+                                  plannedDurationSeconds: session.durationMinutes.map { TimeInterval($0 * 60) })
             }
         }
         .onChange(of: homeResetToken) { _, _ in startingStrength = nil }

@@ -54,11 +54,8 @@ extension WorkoutPlanEditor {
             title: plan.title.isEmpty ? String(localized: "Workout") : plan.title,
             payloadData: data,
             payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
-            defaultDurationMinutes: ScheduledWorkoutDefaults.minutes(estimate: estimate))
-            .padding()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.background.secondary,
-                        in: RoundedRectangle(cornerRadius: 16))
+            defaultDurationMinutes: ScheduledWorkoutDefaults.minutes(estimate: estimate),
+            hasDurationEstimate: estimate != nil)
     }
 
     var sendToWatchButton: some View {

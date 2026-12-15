@@ -1048,15 +1048,33 @@ def update_iap_price(api, price, territory, confirm)
   app = app_record(api)
   product = contribution_product(api, app)
   iap_id = product.fetch("id")
-  code, points = api.optional_get("/v2/inAppPurchases/#{iap_id}/pricePoints", {
-    "filter[territory]" => territory,
-    "limit" => 200
-  })
-  abort "Could not list IAP price points (HTTP #{code})" unless code == 200
-  point = (points["data"] || []).find { |item|
-    format("%.2f", item.dig("attributes", "customerPrice").to_f) == target_price
-  }
-  abort "No price point #{target_price} found for #{territory}" unless point
+  point = nil
+  path = "/v2/inAppPurchases/#{iap_id}/pricePoints"
+  params = { "filter[territory]" => territory, "limit" => 200 }
+  pages = 0
+  seen = 0
+  sample_prices = []
+  loop do
+    code, points = api.optional_get(path, params)
+    abort "Could not list IAP price points (HTTP #{code})" unless code == 200
+    pages += 1
+    rows = points["data"] || []
+    seen += rows.length
+    sample_prices.concat(rows.first(3).map { |item| item.dig("attributes", "customerPrice") })
+    point = rows.find { |item|
+      format("%.2f", item.dig("attributes", "customerPrice").to_f) == target_price
+    }
+    break if point
+    next_link = points.dig("links", "next")
+    break if next_link.to_s.empty?
+    uri = URI.parse(next_link)
+    path = uri.path
+    params = URI.decode_www_form(uri.query.to_s).to_h
+  end
+  unless point
+    abort "No price point #{target_price} found for #{territory} " \
+          "(pages=#{pages} points=#{seen} sample=#{sample_prices.uniq.join(', ')})"
+  end
   point_id = point.fetch("id")
   payload = {
     data: {

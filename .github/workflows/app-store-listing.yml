@@ -16,6 +16,11 @@ on:
       metadata:
         description: Metadata JSON path (for example marketing/en-US.json)
         required: false
+      metadata_only:
+        description: Update version metadata without replacing screenshots (apply)
+        required: false
+        type: boolean
+        default: false
       version:
         description: Target version (for apply) or current version (for rename-version)
         required: false
@@ -160,12 +165,14 @@ jobs:
           CONFIRM: ${{ inputs.confirm }}
           LOCALE: ${{ inputs.locale }}
           METADATA: ${{ inputs.metadata }}
+          METADATA_ONLY: ${{ inputs.metadata_only }}
           VERSION: ${{ inputs.version }}
           CREATE_VERSION: ${{ inputs.create_version }}
         run: |
           set -Eeuo pipefail
           test "$CONFIRM" = "UPDATE" || { echo "Type UPDATE in confirm to apply" >&2; exit 2; }
           args=(apply --screenshots "$RUNNER_TEMP/cladiron-screenshots" --locale "$LOCALE")
+          if [ "$METADATA_ONLY" = "true" ]; then args+=(--metadata-only); fi
           if [ -n "$VERSION" ]; then args+=(--version "$VERSION"); fi
           if [ -n "$METADATA" ]; then args+=(--metadata "$METADATA"); fi
           if [ -n "$CREATE_VERSION" ]; then args+=(--create-version "$CREATE_VERSION"); fi

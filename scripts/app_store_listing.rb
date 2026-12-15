@@ -7,6 +7,7 @@
 #
 # Usage:
 #   scripts/app_store_listing.rb inspect
+#   scripts/app_store_listing.rb audit
 #   scripts/app_store_listing.rb apply --screenshots DIR [--locale en-US] [--version 1.1]
 #   scripts/app_store_listing.rb rename-version --version 1.0 --to-version 1.1
 #
@@ -98,6 +99,22 @@ class Api
     request(Net::HTTP::Delete.new(uri))
   end
 
+  # Read-only lookup that returns [http_status, parsed_body] instead of exiting
+  # on a non-2xx response. Used by the submission audit: a missing resource
+  # (for example, no review screenshot yet) is an audit finding, not a crash.
+  def optional_get(path, params = {})
+    uri = URI("#{API}#{path}")
+    uri.query = URI.encode_www_form(params) unless params.empty?
+    req = Net::HTTP::Get.new(uri)
+    req["Authorization"] = "Bearer #{@token}"
+    req["Content-Type"] = "application/json"
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |http| http.request(req) }
+    body = response.body.to_s.empty? ? {} : JSON.parse(response.body)
+    [response.code.to_i, body]
+  rescue JSON::ParserError
+    [response.code.to_i, { "raw" => response.body.to_s }]
+  end
+
   private
 
   def encode(value)
@@ -175,6 +192,347 @@ def inspect_listing(api)
       end
     end
   end
+end
+
+def audit_check(findings, status, label, detail = nil)
+  findings << [status, label, detail]
+  suffix = detail ? " — #{detail}" : ""
+  puts(format("%-6s %s%s", status.to_s.upcase, label, suffix))
+end
+
+def included_index(body)
+  (body["included"] || []).to_h { |item| [item["id"], item] }
+end
+
+def audit_local_listing(findings, metadata_dir)
+  expected = {
+    "en-US" => "en-US.json",
+    "de-DE" => "de-DE.json",
+    "zh-Hans" => "zh-Hans.json"
+  }
+  metadata = {}
+  expected.each do |locale, filename|
+    path = File.join(metadata_dir, filename)
+    unless File.file?(path)
+      audit_check(findings, :fail, "Local metadata #{locale}", "missing #{path}")
+      next
+    end
+    data = JSON.parse(File.read(path))
+    metadata[locale] = data
+    %w[name subtitle description keywords promotionalText supportUrl marketingUrl privacyPolicyUrl].each do |key|
+      audit_check(findings, :fail, "Local metadata #{locale} #{key}", "empty") if data[key].to_s.strip.empty?
+    end
+    limits = {
+      "name" => 30, "subtitle" => 30, "keywords" => 100,
+      "promotionalText" => 170, "description" => 4000
+    }
+    limits.each do |key, max|
+      length = data[key].to_s.length
+      audit_check(findings, length <= max ? :ok : :fail,
+                  "Local metadata #{locale} #{key} length", "#{length}/#{max}")
+    end
+    audit_check(findings, data["keywords"].to_s.include?(" ") ? :fail : :ok,
+                "Local metadata #{locale} keywords whitespace",
+                data["keywords"].to_s.include?(" ") ? "keywords may not contain spaces" : "none")
+    %w[supportUrl marketingUrl privacyPolicyUrl].each do |key|
+      uri = URI(data[key].to_s) rescue nil
+      audit_check(findings, uri && uri.scheme == "https" ? :ok : :fail,
+                  "Local metadata #{locale} #{key} URL", data[key].to_s)
+    end
+  end
+  metadata
+end
+
+def audit_listing(api, metadata_dir = "marketing")
+  findings = []
+  puts "== Local listing metadata =="
+  local = audit_local_listing(findings, metadata_dir)
+
+  app = app_record(api)
+  app_id = app.fetch("id")
+  app_attrs = app["attributes"] || {}
+  puts "\n== App record =="
+  audit_check(findings, app_attrs["bundleId"] == BUNDLE_ID ? :ok : :fail,
+              "Bundle ID", app_attrs["bundleId"].to_s)
+  audit_check(findings, app_attrs["name"].to_s.empty? ? :fail : :ok,
+              "App name", app_attrs["name"].to_s)
+  audit_check(findings, app_attrs["sku"].to_s.empty? ? :fail : :ok,
+              "SKU", app_attrs["sku"].to_s)
+  audit_check(findings, app_attrs["primaryLocale"].to_s.empty? ? :fail : :ok,
+              "Primary locale", app_attrs["primaryLocale"].to_s)
+  audit_check(findings, app_attrs["contentRightsDeclaration"].to_s.empty? ? :fail : :ok,
+              "Content rights declaration", app_attrs["contentRightsDeclaration"].to_s)
+  audit_check(findings, app_attrs["isOrEverWasMadeForKids"].nil? ? :fail : :ok,
+              "Made for Kids answer", app_attrs["isOrEverWasMadeForKids"].inspect)
+
+  puts "\n== App information =="
+  code, infos = api.optional_get("/apps/#{app_id}/appInfos", { "limit" => 50 })
+  if code != 200 || (infos["data"] || []).empty?
+    audit_check(findings, :fail, "App info", "HTTP #{code}")
+  else
+    info = (infos["data"] || []).find { |item| item.dig("attributes", "state") == "PREPARE_FOR_SUBMISSION" } || infos["data"].first
+    info_id = info.fetch("id")
+    audit_check(findings, :ok, "App info state", info.dig("attributes", "state").to_s)
+    audit_check(findings, info.dig("attributes", "appStoreAgeRating").to_s.empty? ? :fail : :ok,
+                "App Store age rating", info.dig("attributes", "appStoreAgeRating").to_s)
+    code, age = api.optional_get("/appInfos/#{info_id}/ageRatingDeclaration")
+    if code != 200 || age["data"].nil?
+      audit_check(findings, :fail, "Age rating declaration", "HTTP #{code}")
+    else
+      attrs = age.dig("data", "attributes") || {}
+      populated = attrs.values.any? { |v| !v.nil? }
+      audit_check(findings, populated ? :ok : :fail, "Age rating declaration populated", populated.to_s)
+      audit_check(findings, attrs["unrestrictedWebAccess"] == false ? :ok : :fail,
+                  "Age rating unrestricted web access", attrs["unrestrictedWebAccess"].inspect)
+      audit_check(findings, attrs["medicalOrTreatmentInformation"].to_s.empty? ? :fail : :ok,
+                  "Age rating medical/treatment", attrs["medicalOrTreatmentInformation"].to_s)
+      audit_check(findings, attrs["userGeneratedContent"].nil? ? :fail : :ok,
+                  "Age rating user-generated content", attrs["userGeneratedContent"].inspect)
+    end
+    code, cat = api.optional_get("/appInfos/#{info_id}/primaryCategory")
+    audit_check(findings, code == 200 && cat["data"] ? :ok : :fail,
+                "Primary category", code == 200 && cat["data"] ? cat.dig("data", "id").to_s : "HTTP #{code}")
+    code, locs = api.optional_get("/appInfos/#{info_id}/appInfoLocalizations", { "limit" => 50 })
+    app_info_locs = (locs["data"] || []).to_h { |l| [l.dig("attributes", "locale"), l["attributes"] || {}] }
+    local.each_key do |locale|
+      live = app_info_locs[locale]
+      if live.nil?
+        audit_check(findings, :fail, "App info localization #{locale}", "missing")
+        next
+      end
+      %w[name subtitle privacyPolicyUrl].each do |key|
+        expected = local[locale][key]
+        actual = live[key]
+        audit_check(findings, expected == actual ? :ok : :fail,
+                    "App info #{locale} #{key}", expected == actual ? "matches" : "live=#{actual.inspect} expected=#{expected.inspect}")
+      end
+    end
+  end
+
+  puts "\n== App Store version =="
+  all_versions = versions(api, app)
+  all_versions.each do |version|
+    attrs = version["attributes"] || {}
+    puts "  version #{attrs['versionString']} state=#{attrs['appStoreState']} id=#{version['id']} created=#{attrs['createdDate']}"
+  end
+  version = all_versions.find { |v| EDITABLE_STATES.include?(v.dig("attributes", "appStoreState")) } || all_versions.first
+  if version.nil?
+    audit_check(findings, :fail, "Editable App Store version", "none found")
+    return findings
+  end
+  version_id = version.fetch("id")
+  version_attrs = version["attributes"] || {}
+  audit_check(findings, EDITABLE_STATES.include?(version_attrs["appStoreState"]) ? :ok : :fail,
+              "Editable version state", version_attrs["appStoreState"].to_s)
+  audit_check(findings, version_attrs["releaseType"].to_s.empty? ? :fail : :ok,
+              "Version release type", version_attrs["releaseType"].to_s)
+  audit_check(findings, version_attrs["copyright"].to_s.empty? ? :fail : :ok,
+              "Version copyright", version_attrs["copyright"].to_s)
+
+  code, build_resp = api.optional_get("/appStoreVersions/#{version_id}/build", { "include" => "preReleaseVersion" })
+  attached_build = code == 200 ? build_resp["data"] : nil
+  if attached_build
+    included = included_index(build_resp)
+    pre = included.dig(attached_build.dig("relationships", "preReleaseVersion", "data", "id"))
+    market = pre&.dig("attributes", "version").to_s
+    audit_check(findings, market == version_attrs["versionString"] ? :ok : :fail,
+                "Attached build marketing version", "build=#{market.inspect} version=#{version_attrs['versionString'].inspect}")
+    audit_check(findings, attached_build.dig("attributes", "processingState") == "VALID" ? :ok : :fail,
+                "Attached build processing state", attached_build.dig("attributes", "processingState").to_s)
+  else
+    audit_check(findings, :fail, "Build attached to App Store version",
+                "no build attached (HTTP #{code})")
+  end
+
+  code, locs = api.optional_get("/appStoreVersions/#{version_id}/appStoreVersionLocalizations", { "limit" => 50 })
+  live_locs = (locs["data"] || []).to_h { |l| [l.dig("attributes", "locale"), l] }
+  local.each do |locale, expected|
+    live = live_locs[locale]
+    if live.nil?
+      audit_check(findings, :fail, "Version localization #{locale}", "missing")
+      next
+    end
+    attrs = live["attributes"] || {}
+    %w[description keywords promotionalText supportUrl marketingUrl].each do |key|
+      same = attrs[key] == expected[key]
+      audit_check(findings, same ? :ok : :fail,
+                  "Version #{locale} #{key}", same ? "matches" : "live differs from #{metadata_dir} source")
+    end
+    sets = screenshot_sets(api, live)
+    included = sets.fetch("included", []).to_h { |item| [item.fetch("id"), item] }
+    by_type = sets.fetch("data", []).to_h { |set| [set.dig("attributes", "screenshotDisplayType"), set] }
+    SCREENSHOT_FILES.each do |display_type, expected_files|
+      set = by_type[display_type]
+      if set.nil?
+        audit_check(findings, :fail, "Screenshots #{locale} #{display_type}", "missing screenshot set")
+        next
+      end
+      screenshot_refs = set.dig("relationships", "appScreenshots", "data") || []
+      names = screenshot_refs.map { |ref| included.dig(ref["id"], "attributes", "fileName").to_s }.sort
+      complete = screenshot_refs.all? do |ref|
+        included.dig(ref["id"], "attributes", "assetDeliveryState", "state") == "COMPLETE"
+      end
+      same = names == expected_files.sort
+      audit_check(findings, same && complete ? :ok : :fail,
+                  "Screenshots #{locale} #{display_type}",
+                  same && complete ? "#{names.length} complete" : "names_match=#{same} complete=#{complete} live=#{names.join(',')}")
+    end
+  end
+
+  code, review = api.optional_get("/appStoreVersions/#{version_id}/appStoreReviewDetail")
+  review_attrs = code == 200 ? review["data"]&.dig("attributes") : nil
+  if review_attrs.nil?
+    audit_check(findings, :fail, "App Review detail", "missing (HTTP #{code})")
+  else
+    audit_check(findings, review_attrs["notes"].to_s.strip.empty? ? :fail : :ok,
+                "App Review notes", "#{review_attrs['notes'].to_s.length} chars")
+    audit_check(findings, review_attrs["demoAccountRequired"] == false ? :ok : :fail,
+                "Demo account required", review_attrs["demoAccountRequired"].inspect)
+    %w[contactFirstName contactLastName contactPhone contactEmail].each do |key|
+      audit_check(findings, review_attrs[key].to_s.strip.empty? ? :fail : :ok,
+                  "App Review #{key}", review_attrs[key].to_s.empty? ? "missing" : "present")
+    end
+  end
+
+  puts "\n== Builds =="
+  code, builds_resp = api.optional_get("/apps/#{app_id}/builds", {
+    "limit" => 20,
+    "sort" => "-uploadedDate",
+    "include" => "preReleaseVersion",
+    "fields[builds]" => "version,processingState,uploadedDate,expired,minOsVersion,usesNonExemptEncryption,preReleaseVersion",
+    "fields[preReleaseVersions]" => "version,platform"
+  })
+  builds = builds_resp["data"] || []
+  build_included = included_index(builds_resp)
+  valid_builds = []
+  builds.each do |build|
+    attrs = build["attributes"] || {}
+    pre = build_included.dig(build.dig("relationships", "preReleaseVersion", "data", "id"))
+    market = pre&.dig("attributes", "version").to_s
+    line = "#{market} (#{attrs['version']}) state=#{attrs['processingState']} expired=#{attrs['expired']} uploaded=#{attrs['uploadedDate']}"
+    puts "  #{line}"
+    next unless attrs["processingState"] == "VALID" && attrs["expired"] != true
+    valid_builds << [market, attrs, build]
+  end
+  if valid_builds.empty?
+    audit_check(findings, :fail, "Valid upload", "no unexpired VALID build")
+  else
+    latest_market, latest_attrs, = valid_builds.first
+    audit_check(findings, latest_market == version_attrs["versionString"] ? :ok : :fail,
+                "Latest valid build matches version string",
+                "build=#{latest_market.inspect} version=#{version_attrs['versionString'].inspect}")
+    matching = valid_builds.select { |market, _attrs, _build| market == version_attrs["versionString"] }
+    audit_check(findings, matching.empty? ? :fail : :ok,
+                "Valid build available for version #{version_attrs['versionString']}",
+                matching.empty? ? "none" : "#{matching.length} matching build(s)")
+    audit_check(findings, latest_attrs["usesNonExemptEncryption"] == false ? :ok : :fail,
+                "Export compliance (usesNonExemptEncryption false)",
+                latest_attrs["usesNonExemptEncryption"].inspect)
+    audit_check(findings, latest_attrs["minOsVersion"].to_s.empty? ? :fail : :ok,
+                "Minimum OS version", latest_attrs["minOsVersion"].to_s)
+  end
+
+  puts "\n== In-App Purchases =="
+  code, iaps = api.optional_get("/apps/#{app_id}/inAppPurchasesV2", { "limit" => 50 })
+  if code != 200
+    audit_check(findings, :fail, "In-App Purchases lookup", "HTTP #{code}")
+  elsif (iaps["data"] || []).empty?
+    audit_check(findings, :fail, "In-App Purchases", "no products found")
+  else
+    expected_product = "guru.parso.workout.support.dev"
+    product = (iaps["data"] || []).find { |item| item.dig("attributes", "productId") == expected_product }
+    if product.nil?
+      audit_check(findings, :fail, "Contribution product #{expected_product}", "missing")
+    else
+      iap_id = product.fetch("id")
+      attrs = product["attributes"] || {}
+      audit_check(findings, :ok, "Contribution product found", "#{attrs['productId']} (#{attrs['inAppPurchaseType']})")
+      audit_check(findings, %w[READY_TO_SUBMIT WAITING_FOR_REVIEW IN_REVIEW APPROVED].include?(attrs["state"]) ? :ok : :fail,
+                  "Contribution product state", attrs["state"].to_s)
+      audit_check(findings, attrs["reviewNote"].to_s.strip.empty? ? :warn : :ok,
+                  "Contribution review note", attrs["reviewNote"].to_s.empty? ? "empty" : "present")
+      code, locs_resp = api.optional_get("/v2/inAppPurchases/#{iap_id}/inAppPurchaseLocalizations", { "limit" => 50 })
+      iap_locs = locs_resp["data"] || []
+      audit_check(findings, iap_locs.empty? ? :fail : :ok, "Contribution localizations",
+                  iap_locs.map { |l| l.dig("attributes", "locale") }.join(", "))
+      audit_check(findings, iap_locs.none? { |l| l.dig("attributes", "name").to_s.strip.empty? || l.dig("attributes", "description").to_s.strip.empty? } ? :ok : :fail,
+                  "Contribution localization copy", "name/description present")
+      code, shot = api.optional_get("/v2/inAppPurchases/#{iap_id}/appStoreReviewScreenshot")
+      shot_data = code == 200 ? shot["data"] : nil
+      if shot_data.nil?
+        audit_check(findings, :fail, "Contribution review screenshot", "missing (HTTP #{code})")
+      else
+        state = shot_data.dig("attributes", "assetDeliveryState", "state")
+        audit_check(findings, state == "COMPLETE" ? :ok : :fail,
+                    "Contribution review screenshot state", state.to_s)
+      end
+      code, price = api.optional_get("/v2/inAppPurchases/#{iap_id}/iapPriceSchedule", {
+        "include" => "baseTerritory,manualPrices,automaticPrices"
+      })
+      if code != 200 || price["data"].nil?
+        audit_check(findings, :fail, "Contribution price schedule", "missing (HTTP #{code})")
+      else
+        manual = price.dig("data", "relationships", "manualPrices", "data") || []
+        automatic = price.dig("data", "relationships", "automaticPrices", "data") || []
+        audit_check(findings, manual.any? || automatic.any? ? :ok : :fail,
+                    "Contribution price schedule populated", "manual=#{manual.length} automatic=#{automatic.length}")
+      end
+      code, avail = api.optional_get("/v2/inAppPurchases/#{iap_id}/inAppPurchaseAvailability", {
+        "include" => "availableTerritories",
+        "limit[availableTerritories]" => 50
+      })
+      if code != 200 || avail["data"].nil?
+        audit_check(findings, :fail, "Contribution availability", "missing (HTTP #{code})")
+      else
+        territories = avail.dig("data", "relationships", "availableTerritories", "data") || []
+        audit_check(findings, territories.any? ? :ok : :fail,
+                    "Contribution availability territories", "#{territories.length} linked")
+      end
+    end
+  end
+
+  puts "\n== Pricing, availability, and submissions =="
+  code, price = api.optional_get("/apps/#{app_id}/appPriceSchedule", {
+    "include" => "baseTerritory,manualPrices,automaticPrices",
+    "limit[manualPrices]" => 10,
+    "limit[automaticPrices]" => 10
+  })
+  if code != 200 || price["data"].nil?
+    audit_check(findings, :fail, "App price schedule", "missing (HTTP #{code})")
+  else
+    manual = price.dig("data", "relationships", "manualPrices", "data") || []
+    automatic = price.dig("data", "relationships", "automaticPrices", "data") || []
+    audit_check(findings, manual.any? || automatic.any? ? :ok : :fail,
+                "App price schedule populated", "manual=#{manual.length} automatic=#{automatic.length}")
+  end
+  code, avail = api.optional_get("/apps/#{app_id}/appAvailabilityV2", {
+    "include" => "territoryAvailabilities",
+    "limit[territoryAvailabilities]" => 50
+  })
+  if code != 200 || avail["data"].nil?
+    audit_check(findings, :fail, "App availability", "missing (HTTP #{code})")
+  else
+    territories = avail.dig("data", "relationships", "territoryAvailabilities", "data") || []
+    audit_check(findings, territories.any? ? :ok : :fail,
+                "App availability territories", "#{territories.length} territories")
+  end
+  code, submissions = api.optional_get("/apps/#{app_id}/reviewSubmissions", { "limit" => 10 })
+  if code == 200
+    states = (submissions["data"] || []).map { |s| s.dig("attributes", "state") }
+    audit_check(findings, :ok, "Review submissions", states.empty? ? "none yet" : states.join(", "))
+  else
+    audit_check(findings, :warn, "Review submissions lookup", "HTTP #{code}")
+  end
+  audit_check(findings, :manual, "App Privacy answers",
+              "API does not expose app privacy; confirm Data Not Collected in App Store Connect")
+  audit_check(findings, :manual, "Agreements / banking / tax",
+              "API does not expose agreements; confirm Paid Applications agreement, banking, and tax are active")
+
+  failures = findings.count { |status, _, _| status == :fail }
+  warnings = findings.count { |status, _, _| status == :warn }
+  puts "\n== Audit summary =="
+  puts "failures=#{failures} warnings=#{warnings} manual=#{findings.count { |s, _, _| s == :manual }}"
+  failures.zero?
 end
 
 EDITABLE_STATES = %w[
@@ -503,6 +861,8 @@ api = Api.new
 case command
 when "inspect"
   inspect_listing(api)
+when "audit"
+  exit(audit_listing(api, options[:metadata] ? File.dirname(options[:metadata]) : "marketing") ? 0 : 1)
 when "apply"
   abort "--screenshots is required for apply" unless options[:screenshots]
   metadata = options[:metadata] ? JSON.parse(File.read(options[:metadata])) : nil
@@ -522,5 +882,5 @@ when "rename-version"
 when "remove"
   remove_listing(api, options[:locale], options[:confirm])
 else
-  abort "Usage: #{$PROGRAM_NAME} inspect|apply|rename-version|remove ..."
+  abort "Usage: #{$PROGRAM_NAME} inspect|audit|apply|remove|rename-version ..."
 end

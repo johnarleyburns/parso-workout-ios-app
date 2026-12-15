@@ -248,7 +248,7 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(root.contains("showingAllCardio"))
         let rows = try watch("WatchHomeChoiceRows.swift")
         #expect(rows.contains("HomeStartList.rows(recentCardio:"))
-        #expect(rows.contains("HomeRecentCardioChoices.recent"))
+        #expect(rows.contains("HomeRecentCardioChoices.visibleLimit"))
         #expect(rows.contains("watch.workoutChoice.moreCardio"))
         #expect(!rows.contains("HomeWorkoutStartChoice.cardioChoices"))
     }

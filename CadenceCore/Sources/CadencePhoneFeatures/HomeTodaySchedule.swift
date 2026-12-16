@@ -69,20 +69,34 @@ public enum HomeTodaySchedulePresenter {
                              modalities: [UUID: HomeWorkoutModality] = [:],
                              now: Date = Date(),
                              calendar: Calendar = .current) -> [HomeTodayScheduledItem] {
-        ScheduledWorkoutOccurrencePresenter.occurrences(on: now, records: records,
-                                                        calendar: calendar)
-            .map { occurrence in
-                HomeTodayScheduledItem(
-                    recordID: occurrence.recordID,
-                    occurrenceID: occurrence.id,
-                    title: occurrence.title,
-                    scheduledDate: occurrence.date,
-                    durationMinutes: occurrence.durationMinutes,
-                    isRepeating: occurrence.isRepeating,
-                    modality: modalities[occurrence.recordID],
-                    occurrenceDayKey: occurrence.occurrenceDayKey,
-                    status: occurrence.status)
-            }
+        makeItems(ScheduledWorkoutOccurrencePresenter.occurrences(
+            on: now, records: records, calendar: calendar), modalities: modalities)
+    }
+
+    /// Today's skipped occurrences remain off the main card but are exposed so
+    /// the user can restore one.
+    public static func skippedItems(records: [ScheduledWorkoutSnapshot],
+                                    modalities: [UUID: HomeWorkoutModality] = [:],
+                                    now: Date = Date(),
+                                    calendar: Calendar = .current) -> [HomeTodayScheduledItem] {
+        makeItems(ScheduledWorkoutOccurrencePresenter.skippedOccurrences(
+            on: now, records: records, calendar: calendar), modalities: modalities)
+    }
+
+    private static func makeItems(_ occurrences: [ScheduledWorkoutOccurrence],
+                                  modalities: [UUID: HomeWorkoutModality]) -> [HomeTodayScheduledItem] {
+        occurrences.map { occurrence in
+            HomeTodayScheduledItem(
+                recordID: occurrence.recordID,
+                occurrenceID: occurrence.id,
+                title: occurrence.title,
+                scheduledDate: occurrence.date,
+                durationMinutes: occurrence.durationMinutes,
+                isRepeating: occurrence.isRepeating,
+                modality: modalities[occurrence.recordID],
+                occurrenceDayKey: occurrence.occurrenceDayKey,
+                status: occurrence.status)
+        }
     }
 
     /// The first upcoming scheduled item today, or the first item when the

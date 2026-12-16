@@ -195,35 +195,31 @@ extension HomeView {
                 logPlatformSet(request)
             }
             .sheet(item: $rescheduleTarget) { target in
-                if let record = scheduledWorkouts.first(where: { $0.id == target.id }) {
-                    CalendarEditScheduleView(
-                        recordID: record.id,
-                        title: record.title,
-                        payloadData: record.payloadData,
-                        payloadVersion: record.payloadVersion,
-                        scheduledDate: record.scheduledDate,
-                        durationMinutes: record.durationMinutes,
-                        repeatWeekdays: record.repeatWeekdays,
-                        onFinished: { rescheduleTarget = nil })
-                        .environment(settings)
-                        .environment(\.modelContext, context)
-                } else {
-                    ContentUnavailableView(
-                        "Scheduled workout unavailable",
-                        systemImage: "calendar.badge.exclamationmark",
-                        description: Text("This scheduled workout is no longer available."))
+                OccurrenceRescheduleView(target: target) {
+                    rescheduleTarget = nil
                 }
+                .environment(\.modelContext, context)
             }
             .fullScreenCover(item: $scheduledYogaLaunch) { launch in
                 NavigationStack {
                     YogaRoutinePlayerView(plan: launch.plan, catalog: launch.catalog) {
-                        _ = try? ScheduledWorkoutStore.markCompleted(recordID: launch.recordID,
-                                                                     in: context)
+                        _ = try? ScheduledWorkoutStore.markCompleted(
+                            recordID: launch.recordID,
+                            in: context,
+                            occurrenceDayKey: launch.occurrenceDayKey.isEmpty
+                                ? nil : launch.occurrenceDayKey)
                         NotificationCenter.default.post(name: .scheduledWorkoutChanged,
                                                         object: launch.recordID)
                         scheduledYogaLaunch = nil
                     }
                 }
+            }
+            .alert("Schedule", isPresented: Binding(
+                get: { scheduleActionError != nil },
+                set: { if !$0 { scheduleActionError = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(scheduleActionError ?? "")
             }
     }
 

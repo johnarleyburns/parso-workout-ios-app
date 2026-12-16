@@ -52,6 +52,12 @@ public enum ScheduledWorkoutDefaults {
         roundedToNearestQuarterHour(now, calendar: calendar)
     }
 
+    /// Initial end date shown when the user opts into an optional repeat end.
+    public static func defaultRepeatEndDate(from start: Date,
+                                            calendar: Calendar = .current) -> Date {
+        calendar.date(byAdding: .day, value: 30, to: start) ?? start
+    }
+
     /// Uses the workout estimate when one is available; otherwise falls back to
     /// a sensible 30-minute session.
     public static func minutes(estimate: Int?) -> Int {
@@ -282,6 +288,14 @@ public struct ScheduledWorkoutOccurrence: Identifiable, Equatable, Sendable {
         self.sessionID = sessionID
         self.id = "\(recordID.uuidString)-\(Int(date.timeIntervalSince1970))"
     }
+
+    public var canSkipOccurrence: Bool {
+        status == .scheduled || status == .started
+    }
+
+    public var canRestoreOccurrence: Bool {
+        status == .skipped || status == .rescheduled
+    }
 }
 
 /// Expands stored schedules (one-off and repeating) into Calendar occurrences,
@@ -327,14 +341,14 @@ public enum ScheduledWorkoutOccurrencePresenter {
                 switch override.status {
                 case .skipped, .cancelled, .completed:
                     return []
-                case .rescheduled:
-                    guard let moved = override.rescheduledDate,
-                          moved >= start, moved < end else { return [] }
-                    return [makeOccurrence(date: moved, isRepeating: false,
-                                           dayKey: anchorDayKey, status: .rescheduled,
-                                           override: override)]
-                case .scheduled, .started:
-                    break
+                case .rescheduled, .scheduled, .started:
+                    if let moved = override.rescheduledDate {
+                        guard moved >= start, moved < end else { return [] }
+                        return [makeOccurrence(date: moved, isRepeating: false,
+                                               dayKey: anchorDayKey, status: override.status,
+                                               override: override)]
+                    }
+                    if override.status == .rescheduled { return [] }
                 }
             }
             let date = snapshot.scheduledDate
@@ -378,6 +392,9 @@ public enum ScheduledWorkoutOccurrencePresenter {
                     case .skipped, .cancelled, .completed, .rescheduled:
                         break
                     case .scheduled, .started:
+                        // A moved occurrence is emitted from the retained
+                        // reschedule override below so it stays on its new day.
+                        if override?.rescheduledDate != nil { break }
                         result.append(makeOccurrence(
                             date: occurrenceDate, isRepeating: true,
                             dayKey: dayKey, status: status, override: override))
@@ -388,10 +405,17 @@ public enum ScheduledWorkoutOccurrencePresenter {
             day = next
         }
 
-        // A rescheduled occurrence may move into a different query range from
-        // its original day; emit it from the retained override state.
-        for override in snapshot.occurrenceOverrides where override.status == .rescheduled {
-            guard let moved = override.rescheduledDate, moved >= start, moved < end else { continue }
+        // A moved occurrence may live in a different query range from its
+        // original day and keeps its status while preserving the moved date.
+        for override in snapshot.occurrenceOverrides {
+            guard let moved = override.rescheduledDate else { continue }
+            switch override.status {
+            case .skipped, .cancelled, .completed:
+                continue
+            case .scheduled, .started, .rescheduled:
+                break
+            }
+            guard moved >= start, moved < end else { continue }
             let originalKey = override.occurrenceDayKey
             guard originalKey >= anchorDayKey else { continue }
             if !endKey.isEmpty && originalKey > endKey { continue }
@@ -403,13 +427,105 @@ public enum ScheduledWorkoutOccurrencePresenter {
             guard snapshot.repeatWeekdays.contains(weekday) else { continue }
             if result.contains(where: { $0.occurrenceDayKey == originalKey }) { continue }
             result.append(makeOccurrence(date: moved, isRepeating: true,
-                                         dayKey: originalKey, status: .rescheduled,
+                                         dayKey: originalKey, status: override.status,
                                          override: override))
         }
         return result.sorted {
             if $0.date != $1.date { return $0.date < $1.date }
             return $0.id < $1.id
         }
+    }
+
+    /// Skipped occurrences are omitted from normal visible results, but remain
+    /// available to management surfaces so the user can restore them.
+    public static func skippedOccurrences(of snapshot: ScheduledWorkoutSnapshot,
+                                          from start: Date, to end: Date,
+                                          calendar: Calendar = .current) -> [ScheduledWorkoutOccurrence] {
+        guard snapshot.isVisible, start < end else { return [] }
+        let working = ScheduleDayKey.calendar(
+            timeZoneIdentifier: snapshot.timeZoneIdentifier, base: calendar)
+        let anchorDayKey = snapshot.scheduledDayKey.isEmpty
+            ? ScheduleDayKey.format(snapshot.scheduledDate,
+                                    timeZoneIdentifier: snapshot.timeZoneIdentifier,
+                                    calendar: calendar)
+            : snapshot.scheduledDayKey
+        let endKey = snapshot.repeatEndDayKey
+        let time = working.dateComponents([.hour, .minute, .second],
+                                          from: snapshot.scheduledDate)
+        var result: [ScheduledWorkoutOccurrence] = []
+
+        func append(_ date: Date, isRepeating: Bool, dayKey: String,
+                    override: ScheduleOccurrenceOverride) {
+            result.append(ScheduledWorkoutOccurrence(
+                recordID: snapshot.id, date: date, title: snapshot.title,
+                durationMinutes: snapshot.durationMinutes, isRepeating: isRepeating,
+                occurrenceDayKey: dayKey, status: .skipped,
+                routineReference: snapshot.routineReference,
+                sessionID: override.sessionID))
+        }
+
+        for override in snapshot.occurrenceOverrides where override.status == .skipped {
+            let originalKey = override.occurrenceDayKey
+            guard originalKey >= anchorDayKey else { continue }
+            if !endKey.isEmpty && originalKey > endKey { continue }
+            if snapshot.repeatWeekdays.isEmpty {
+                guard originalKey == anchorDayKey else { continue }
+                let date = snapshot.scheduledDate
+                if date >= start, date < end {
+                    append(date, isRepeating: false, dayKey: originalKey, override: override)
+                }
+                continue
+            }
+            guard let originalDay = ScheduleDayKey.date(
+                from: originalKey,
+                timeZoneIdentifier: snapshot.timeZoneIdentifier,
+                calendar: calendar) else { continue }
+            let weekday = ScheduleWeekday.isoWeekday(for: originalDay, calendar: working)
+            guard snapshot.repeatWeekdays.contains(weekday) else { continue }
+            var comps = working.dateComponents([.year, .month, .day], from: originalDay)
+            comps.hour = time.hour
+            comps.minute = time.minute
+            comps.second = time.second
+            comps.timeZone = working.timeZone
+            guard let date = working.date(from: comps),
+                  date >= start, date < end, date >= snapshot.scheduledDate else { continue }
+            append(date, isRepeating: true, dayKey: originalKey, override: override)
+        }
+        return result.sorted {
+            if $0.date != $1.date { return $0.date < $1.date }
+            return $0.id < $1.id
+        }
+    }
+
+    public static func skippedOccurrences(records: [ScheduledWorkoutSnapshot],
+                                          from start: Date, to end: Date,
+                                          calendar: Calendar = .current) -> [ScheduledWorkoutOccurrence] {
+        records.flatMap {
+            skippedOccurrences(of: $0, from: start, to: end, calendar: calendar)
+        }
+        .sorted {
+            if $0.date != $1.date { return $0.date < $1.date }
+            if $0.title != $1.title {
+                return $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending
+            }
+            return $0.id < $1.id
+        }
+    }
+
+    public static func skippedOccurrences(on date: Date,
+                                          records: [ScheduledWorkoutSnapshot],
+                                          calendar: Calendar = .current) -> [ScheduledWorkoutOccurrence] {
+        let start = calendar.startOfDay(for: date)
+        guard let end = calendar.date(byAdding: .day, value: 1, to: start) else { return [] }
+        return skippedOccurrences(records: records, from: start, to: end, calendar: calendar)
+    }
+
+    public static func skippedMonthOccurrences(records: [ScheduledWorkoutSnapshot],
+                                               in month: CalendarMonth,
+                                               calendar: Calendar = .current) -> [ScheduledWorkoutOccurrence] {
+        let interval = month.monthInterval(calendar: calendar)
+        return skippedOccurrences(records: records, from: interval.start,
+                                  to: interval.end, calendar: calendar)
     }
 
     public static func occurrences(records: [ScheduledWorkoutSnapshot],

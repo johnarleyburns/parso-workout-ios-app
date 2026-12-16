@@ -449,17 +449,22 @@ extension ScheduledWorkoutStore {
     public static func markStarted(recordID: UUID, sessionID: UUID,
                                    in context: ModelContext,
                                    occurrenceDate: Date? = nil,
+                                   occurrenceDayKey: String? = nil,
                                    now: Date = Date(),
                                    calendar: Calendar = .current) throws -> Bool {
         guard let record = try record(recordID, in: context), record.isVisible else { return false }
         if record.isRepeating {
-            let key = occurrenceDayKey(for: record, date: occurrenceDate ?? now,
-                                       calendar: calendar)
+            let key = try resolvedOccurrenceDayKey(record: record,
+                                                   explicit: occurrenceDayKey,
+                                                   matchingSessionID: nil,
+                                                   date: occurrenceDate ?? now,
+                                                   calendar: calendar)
             return try upsertOccurrence(recordID: record.id,
                                         dayKey: key,
                                         status: .started,
                                         sessionID: sessionID,
                                         clearSession: false,
+                                        preserveReschedule: true,
                                         rescheduledDate: nil,
                                         in: context,
                                         now: now)
@@ -476,18 +481,24 @@ extension ScheduledWorkoutStore {
     /// keep the legacy row-level completion behavior.
     @discardableResult
     public static func markCompleted(recordID: UUID, in context: ModelContext,
+                                     sessionID: UUID? = nil,
                                      occurrenceDate: Date? = nil,
+                                     occurrenceDayKey: String? = nil,
                                      now: Date = Date(),
                                      calendar: Calendar = .current) throws -> Bool {
         guard let record = try record(recordID, in: context), record.isVisible else { return false }
         if record.isRepeating {
-            let key = occurrenceDayKey(for: record, date: occurrenceDate ?? now,
-                                       calendar: calendar)
+            let key = try resolvedOccurrenceDayKey(record: record,
+                                                   explicit: occurrenceDayKey,
+                                                   matchingSessionID: sessionID,
+                                                   date: occurrenceDate ?? now,
+                                                   calendar: calendar)
             return try upsertOccurrence(recordID: record.id,
                                         dayKey: key,
                                         status: .completed,
                                         sessionID: nil,
                                         clearSession: false,
+                                        preserveReschedule: true,
                                         rescheduledDate: nil,
                                         rescheduledDayKey: nil,
                                         in: context,
@@ -504,22 +515,28 @@ extension ScheduledWorkoutStore {
     /// never resurrected.
     @discardableResult
     public static func markAbandoned(recordID: UUID, in context: ModelContext,
+                                     sessionID: UUID? = nil,
                                      occurrenceDate: Date? = nil,
+                                     occurrenceDayKey: String? = nil,
                                      now: Date = Date(),
                                      calendar: Calendar = .current) throws -> Bool {
         guard let record = try record(recordID, in: context),
               record.deletedAt == nil else { return false }
         if record.isRepeating {
-            let key = occurrenceDayKey(for: record, date: occurrenceDate ?? now,
-                                       calendar: calendar)
+            let key = try resolvedOccurrenceDayKey(record: record,
+                                                   explicit: occurrenceDayKey,
+                                                   matchingSessionID: sessionID,
+                                                   date: occurrenceDate ?? now,
+                                                   calendar: calendar)
             guard let existing = record.occurrenceOverrides.first(where: {
                 $0.occurrenceDayKey == key
             }), existing.status == .started else { return false }
             return try upsertOccurrence(recordID: record.id,
                                         dayKey: key,
-                                        status: .scheduled,
+                                        status: existing.rescheduledDate == nil ? .scheduled : .rescheduled,
                                         sessionID: nil,
                                         clearSession: true,
+                                        preserveReschedule: true,
                                         rescheduledDate: nil,
                                         rescheduledDayKey: nil,
                                         in: context,
@@ -547,6 +564,7 @@ extension ScheduledWorkoutStore {
                                     status: .started,
                                     sessionID: sessionID,
                                     clearSession: false,
+                                    preserveReschedule: true,
                                     rescheduledDate: nil,
                                     rescheduledDayKey: nil,
                                     in: context,
@@ -564,6 +582,7 @@ extension ScheduledWorkoutStore {
                                     status: .completed,
                                     sessionID: nil,
                                     clearSession: false,
+                                    preserveReschedule: true,
                                     rescheduledDate: nil,
                                     rescheduledDayKey: nil,
                                     in: context,
@@ -644,12 +663,36 @@ extension ScheduledWorkoutStore {
         return ScheduleDayKey.format(date, timeZoneIdentifier: timeZone, calendar: calendar)
     }
 
+    private static func resolvedOccurrenceDayKey(record: ScheduledWorkout,
+                                                 explicit: String?,
+                                                 matchingSessionID: UUID?,
+                                                 date: Date,
+                                                 calendar: Calendar) throws -> String {
+        if let explicit {
+            let trimmed = explicit.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmed.isEmpty {
+                guard ScheduleDayKey.isValid(trimmed) else {
+                    throw ScheduledWorkoutStoreError.invalidOccurrenceDayKey(explicit)
+                }
+                return trimmed
+            }
+        }
+        if let matchingSessionID,
+           let linked = record.occurrenceOverrides.first(where: {
+               $0.sessionID == matchingSessionID
+           }) {
+            return linked.occurrenceDayKey
+        }
+        return occurrenceDayKey(for: record, date: date, calendar: calendar)
+    }
+
     @discardableResult
     private static func upsertOccurrence(recordID: UUID,
                                          dayKey: String,
                                          status: ScheduleOccurrenceStatus,
                                          sessionID: UUID?,
                                          clearSession: Bool,
+                                         preserveReschedule: Bool = false,
                                          rescheduledDate: Date?,
                                          rescheduledDayKey: String? = nil,
                                          in context: ModelContext,
@@ -661,8 +704,10 @@ extension ScheduledWorkoutStore {
             overrides[index].status = status
             if let sessionID { overrides[index].sessionID = sessionID }
             if clearSession { overrides[index].sessionID = nil }
-            overrides[index].rescheduledDate = rescheduledDate
-            overrides[index].rescheduledDayKey = rescheduledDayKey
+            if !preserveReschedule {
+                overrides[index].rescheduledDate = rescheduledDate
+                overrides[index].rescheduledDayKey = rescheduledDayKey
+            }
             overrides[index].updatedAt = now
         } else {
             overrides.append(ScheduleOccurrenceOverride(

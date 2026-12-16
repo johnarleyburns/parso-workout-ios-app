@@ -190,6 +190,7 @@ extension SessionView {
                predicate: #Predicate { $0.id == scheduledID })).first {
             _ = try? ScheduledWorkoutStore.markCompleted(recordID: scheduled.id,
                                                          in: context,
+                                                         sessionID: session.id,
                                                          occurrenceDate: session.date)
         }
         try? context.save()
@@ -253,6 +254,7 @@ extension SessionView {
         if let scheduledID = session.scheduledWorkoutID {
             _ = try? ScheduledWorkoutStore.markAbandoned(recordID: scheduledID,
                                                          in: context,
+                                                         sessionID: session.id,
                                                          occurrenceDate: session.date)
         }
         context.delete(session); try? context.save()

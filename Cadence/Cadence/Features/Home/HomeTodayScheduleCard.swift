@@ -16,6 +16,7 @@ struct HomeTodayScheduleCard: View {
     let item: HomeTodayScheduledItem
     let onStart: () -> Void
     let onReschedule: () -> Void
+    let onSkip: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -54,7 +55,7 @@ struct HomeTodayScheduleCard: View {
 
             HStack(spacing: 10) {
                 Button(action: onStart) {
-                    Label("Start", systemImage: "play.fill")
+                    Label(startLabel, systemImage: "play.fill")
                         .frame(maxWidth: .infinity)
                 }
                 .font(CadenceType.bodySemibold)
@@ -68,6 +69,14 @@ struct HomeTodayScheduleCard: View {
                 .buttonStyle(.bordered)
                 .controlSize(.small)
                 .accessibilityIdentifier("home.scheduleToday.reschedule")
+
+                Button(action: onSkip) {
+                    Label("Skip", systemImage: "minus.circle")
+                }
+                .font(CadenceType.captionSemibold)
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .accessibilityIdentifier("home.scheduleToday.skip")
             }
         }
         .padding(LayoutMetrics.cardPadding)
@@ -76,6 +85,10 @@ struct HomeTodayScheduleCard: View {
         .cadenceGlassCard(in: CadenceCardShape.rounded, tint: .green)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.scheduleToday")
+    }
+
+    private var startLabel: LocalizedStringKey {
+        item.status == .started ? "Resume" : "Start"
     }
 
     private var symbol: String {

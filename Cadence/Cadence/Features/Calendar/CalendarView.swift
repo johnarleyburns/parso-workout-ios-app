@@ -35,6 +35,8 @@ struct CalendarView: View {
     @State private var addTarget: CalendarAddTarget?
     @State private var scheduleFlow: CalendarScheduleFlow?
     @State private var editTarget: CalendarEditTarget?
+    @State private var rescheduleTarget: OccurrenceRescheduleTarget?
+    @State private var scheduleActionError: String?
     @State private var scheduleRefreshToken = UUID()
 
     private var calendar: Calendar { .current }
@@ -50,6 +52,12 @@ struct CalendarView: View {
                                                    calendar: calendar)
     }
 
+    private var skippedOccurrences: [ScheduledWorkoutOccurrence] {
+        _ = scheduleRefreshToken
+        return ScheduledWorkoutOccurrencePresenter.skippedMonthOccurrences(
+            records: snapshots, in: month, calendar: calendar)
+    }
+
     private var gridColumns: [GridItem] {
         Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
     }
@@ -61,7 +69,11 @@ struct CalendarView: View {
                     monthHeader
                     weekdayHeader
                     monthGrid
-                    if occurrencesByDay.isEmpty {
+                    CalendarSkippedOccurrencesSection(
+                        occurrences: skippedOccurrences) { occurrence in
+                            restoreOccurrence(occurrence)
+                        }
+                    if occurrencesByDay.isEmpty && skippedOccurrences.isEmpty {
                         Text("No scheduled workouts this month")
                             .font(CadenceType.body)
                             .foregroundStyle(.secondary)
@@ -133,6 +145,8 @@ struct CalendarView: View {
                         scheduledDate: record.scheduledDate,
                         durationMinutes: record.durationMinutes,
                         repeatWeekdays: record.repeatWeekdays,
+                        timeZoneIdentifier: record.timeZoneIdentifier,
+                        repeatEndDayKey: record.repeatEndDayKey,
                         onFinished: { editTarget = nil })
                         .environment(settings)
                         .environment(\.modelContext, context)
@@ -142,6 +156,19 @@ struct CalendarView: View {
                         systemImage: "calendar.badge.exclamationmark",
                         description: Text("This scheduled workout is no longer available."))
                 }
+            }
+            .sheet(item: $rescheduleTarget) { target in
+                OccurrenceRescheduleView(target: target) {
+                    rescheduleTarget = nil
+                }
+                .environment(\.modelContext, context)
+            }
+            .alert("Schedule", isPresented: Binding(
+                get: { scheduleActionError != nil },
+                set: { if !$0 { scheduleActionError = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(scheduleActionError ?? "")
             }
             .accessibilityIdentifier("calendar.root")
         }
@@ -255,6 +282,18 @@ struct CalendarView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .contextMenu {
+                    Button("Reschedule") { rescheduleOccurrence(occurrence) }
+                    if occurrence.canSkipOccurrence {
+                        Button("Skip") { skipOccurrence(occurrence) }
+                    }
+                    if occurrence.canRestoreOccurrence {
+                        Button("Restore") { restoreOccurrence(occurrence) }
+                    }
+                    Button("Edit schedule") {
+                        editTarget = CalendarEditTarget(id: occurrence.recordID)
+                    }
+                }
                 .accessibilityLabel(Text("\(occurrence.title), \(occurrence.date.formatted(date: .omitted, time: .shortened))"))
                 .accessibilityIdentifier("calendar.item.\(occurrence.id)")
             }
@@ -277,6 +316,49 @@ struct CalendarView: View {
         .background(inMonth ? Color.primary.opacity(0.04) : Color.clear,
                     in: RoundedRectangle(cornerRadius: 10))
         .opacity(inMonth ? 1 : 0.55)
+    }
+
+    private func rescheduleOccurrence(_ occurrence: ScheduledWorkoutOccurrence) {
+        Haptics.selection()
+        rescheduleTarget = OccurrenceRescheduleTarget(
+            recordID: occurrence.recordID,
+            occurrenceDayKey: occurrence.occurrenceDayKey,
+            title: occurrence.title,
+            scheduledDate: occurrence.date)
+    }
+
+    private func skipOccurrence(_ occurrence: ScheduledWorkoutOccurrence) {
+        Haptics.selection()
+        do {
+            guard try ScheduledWorkoutStore.skipOccurrence(
+                recordID: occurrence.recordID,
+                occurrenceDayKey: occurrence.occurrenceDayKey,
+                in: context) else {
+                scheduleActionError = String(localized: "This scheduled workout could not be updated.")
+                return
+            }
+            NotificationCenter.default.post(name: .scheduledWorkoutChanged,
+                                            object: occurrence.recordID)
+        } catch {
+            scheduleActionError = error.localizedDescription
+        }
+    }
+
+    private func restoreOccurrence(_ occurrence: ScheduledWorkoutOccurrence) {
+        Haptics.selection()
+        do {
+            guard try ScheduledWorkoutStore.restoreOccurrence(
+                recordID: occurrence.recordID,
+                occurrenceDayKey: occurrence.occurrenceDayKey,
+                in: context) else {
+                scheduleActionError = String(localized: "This scheduled workout could not be updated.")
+                return
+            }
+            NotificationCenter.default.post(name: .scheduledWorkoutChanged,
+                                            object: occurrence.recordID)
+        } catch {
+            scheduleActionError = error.localizedDescription
+        }
     }
 
     /// Keeps the toolbar add flow in the month the user is viewing so the new

@@ -108,7 +108,7 @@ struct HomeView: View {
     @State var showAlternatives = false
     @State var showSupport = false
     @State var goalsPresented = false
-    @State var rescheduleTarget: CalendarEditTarget?; @State var scheduledYogaLaunch: ScheduledYogaLaunch?
+    @State var rescheduleTarget: OccurrenceRescheduleTarget?; @State var scheduledYogaLaunch: ScheduledYogaLaunch?
     @State var pendingAddGapsDeficits: [MuscleGroup: Double]?
     // Kept while Home's legacy readiness helpers remain available to routes
     // outside the Today dashboard; the check-in surface lives in Progress.
@@ -160,7 +160,7 @@ struct HomeView: View {
     @State var weeklyMuscleMapPanel: MuscleMapPanel = .front
     @State var weekScrollTarget: WeeklyDetailMode?
     @State var showWorkoutConflict = false
-    @State var scheduledWorkoutBeingStarted: UUID?
+    @State var scheduledWorkoutBeingStarted: ScheduledWorkoutStartTarget?; @State var scheduleActionError: String?
     @State var routeFailure: HomeRouteFailure?
     #if DEBUG
     @State var routeDiagnostics: HomeRouteDiagnostics?

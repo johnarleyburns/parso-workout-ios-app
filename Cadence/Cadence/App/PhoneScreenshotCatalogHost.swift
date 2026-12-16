@@ -63,7 +63,10 @@ struct PhoneScreenshotCatalogHost: View {
                 catalogScreen = screen
                 readyScreen = nil
                 await prepareScreen(screen)
-                let deadline = Date().addingTimeInterval(120)
+                // The capture script holds READY while `simctl io screenshot`
+                // runs; heavy real views can take minutes to rasterize on CI,
+                // so wait well past a single screenshot before giving up.
+                let deadline = Date().addingTimeInterval(600)
                 var acknowledged = false
                 while Date() < deadline {
                     guard !Task.isCancelled else { return }
@@ -73,7 +76,10 @@ struct PhoneScreenshotCatalogHost: View {
                     }
                     try? await Task.sleep(for: .milliseconds(150))
                 }
-                guard acknowledged else { return }
+                guard acknowledged else {
+                    PhoneScreenshotSupport.publishCatalogState("ERROR:ACK_TIMEOUT:\(raw)")
+                    return
+                }
                 try? await Task.sleep(for: .milliseconds(150))
             }
             PhoneScreenshotSupport.publishCatalogState("DONE")

@@ -195,7 +195,7 @@ capture_interface() {
     [ -z "$raw" ] && continue
     tries=0
     ready=0
-    while [ "$tries" -lt 240 ]; do
+    while [ "$tries" -lt 600 ]; do
       if [ -f "$state" ] && [ "$(cat "$state" 2>/dev/null || true)" = "READY:$raw" ]; then
         ready=1
         break
@@ -204,7 +204,8 @@ capture_interface() {
       tries=$((tries + 1))
     done
     if [ "$ready" -ne 1 ]; then
-      echo "Timed out waiting for catalogue screen $raw" >&2
+      echo "Timed out waiting for catalogue screen $raw (state: $(cat "$state" 2>/dev/null || true))" >&2
+      xcrun simctl io "$udid" screenshot "$dir/_timeout-$raw.png" >/dev/null 2>&1 || true
       return 1
     fi
     # Let async screen loads settle before capture.

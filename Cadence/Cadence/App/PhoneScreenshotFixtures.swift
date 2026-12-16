@@ -94,10 +94,9 @@ final class PhoneScreenshotFixtures {
         guard PhoneScreenshotSupport.isCatalogLaunch else { return }
         let defaults = UserDefaults.standard
         guard !defaults.bool(forKey: Self.seedMarker) else { return }
-        defaults.set(true, forKey: Self.seedMarker)
 
         if (try? context.fetch(FetchDescriptor<Exercise>()))?.isEmpty ?? true {
-            try? WorkoutRepository.seedStarterLibraryIfNeeded(context)
+            _ = try? WorkoutRepository.seedStarterLibraryIfNeeded(context)
         }
         _ = try? WorkoutRepository.me(in: context)
         try? seedCustomExercise(in: context)
@@ -109,13 +108,13 @@ final class PhoneScreenshotFixtures {
         try? seedExclusion(in: context)
         try? seedLiveSession(in: context)
         try? context.save()
+        defaults.set(true, forKey: Self.seedMarker)
     }
 
     func prepare(screen: PhoneScreenshotScreen, context: ModelContext,
                  settings: AppSettings, active: ActiveWorkoutModel,
                  model: AppModel, contributions: ContributionCoordinator) async {
-        active.strengthSession = nil
-        active.presentedSurface = nil
+        active.discardActive()
         active.finishedSummary = nil
 
         populateDynamicFixtures(in: context)
@@ -139,8 +138,10 @@ final class PhoneScreenshotFixtures {
 
     func extraSettleMilliseconds(for screen: PhoneScreenshotScreen) -> Int {
         switch screen {
+        case .adaptiveSessionRoot:
+            return 5000
         case .rootTabView, .homeView, .strengthView, .cardioWeekView,
-             .adaptiveProgressRoot, .adaptiveSessionRoot, .trainingProgressView,
+             .adaptiveProgressRoot, .trainingProgressView,
              .progressAnalyticsView, .historyView, .testsView, .yogaHomeView,
              .coachResearchUpdatesView, .exportView, .settingsView,
              .calendarView:

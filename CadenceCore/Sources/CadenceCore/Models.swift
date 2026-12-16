@@ -600,6 +600,9 @@ public final class WorkoutSession {
     /// Links a live session back to the one-off scheduled workout that created
     /// it. Optional for legacy and unscheduled sessions.
     public var scheduledWorkoutID: UUID?
+    /// Original local day key of the scheduled occurrence this session executes;
+    /// survives rescheduling and Watch relaunches. Optional and additive.
+    public var scheduledOccurrenceDayKey: String?
     /// Links to the summary HKWorkout written for this session (FR-4.3) or the
     /// Watch-ingested workout this came from (FR-2.1). Used for de-dup.
     public var healthKitWorkoutUUID: UUID?
@@ -664,6 +667,7 @@ public final class WorkoutSession {
                 activePartnerIDsData: String = "",
                 planSessionID: UUID? = nil,
                 scheduledWorkoutID: UUID? = nil,
+                scheduledOccurrenceDayKey: String? = nil,
                 updatedAt: Date = Date(),
                 originDevice: String = "") {
         self.id = id
@@ -679,6 +683,7 @@ public final class WorkoutSession {
         self.activePartnerIDsData = activePartnerIDsData
         self.planSessionID = planSessionID
         self.scheduledWorkoutID = scheduledWorkoutID
+        self.scheduledOccurrenceDayKey = scheduledOccurrenceDayKey
         self.updatedAt = updatedAt
         self.originDevice = originDevice
     }

@@ -70,6 +70,7 @@ private struct NativeWorkoutSession: Codable, Equatable, Sendable {
     var enginePlanJSON: Data?
     var planSessionID: UUID?
     var scheduledWorkoutID: UUID?
+    var scheduledOccurrenceDayKey: String?
     var healthKitWorkoutUUID: UUID?
     var isLogged: Bool
     var deletedAt: Date?
@@ -489,6 +490,7 @@ public enum NativeDatabaseExport {
                                              enginePlanJSON: row.enginePlanJSON,
                                              planSessionID: row.planSessionID,
                                              scheduledWorkoutID: row.scheduledWorkoutID,
+                                             scheduledOccurrenceDayKey: row.scheduledOccurrenceDayKey,
                                              healthKitWorkoutUUID: row.healthKitWorkoutUUID,
                                              isLogged: row.isLogged, deletedAt: row.deletedAt,
                                              warmupSeconds: row.warmupSeconds,
@@ -892,6 +894,7 @@ public enum NativeDatabaseExport {
                                          activePartnerIDsData: StringArray.encode(value.activePartnerIDs),
                                          planSessionID: value.planSessionID,
                                          scheduledWorkoutID: value.scheduledWorkoutID,
+                                         scheduledOccurrenceDayKey: value.scheduledOccurrenceDayKey,
                                          updatedAt: value.updatedAt, originDevice: value.originDevice)
                 context.insert(session); sessionsByID[value.id] = session; changed += 1
             }
@@ -907,6 +910,7 @@ public enum NativeDatabaseExport {
             session.planKey = value.planKey; session.enginePlanId = value.enginePlanId
             session.engineRevisionId = value.engineRevisionId; session.enginePlanJSON = value.enginePlanJSON
             session.planSessionID = value.planSessionID; session.scheduledWorkoutID = value.scheduledWorkoutID
+            session.scheduledOccurrenceDayKey = value.scheduledOccurrenceDayKey
             session.healthKitWorkoutUUID = value.healthKitWorkoutUUID; session.isLogged = value.isLogged
             session.deletedAt = value.deletedAt; session.warmupSeconds = value.warmupSeconds
             session.cooldownSeconds = value.cooldownSeconds; session.prescribedLoadKg = value.prescribedLoadKg

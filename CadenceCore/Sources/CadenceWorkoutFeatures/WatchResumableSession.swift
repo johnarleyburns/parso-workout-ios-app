@@ -21,9 +21,17 @@ public enum WatchResumableSession {
         WatchLocalHistoryMutation.notify()
         let hadSets = !(session.sets ?? []).isEmpty
         let id = session.id.uuidString
+        let provenance = WatchScheduledOccurrenceProvenance(workoutSession: session)
         context.delete(session)
         try? context.save()
-        return hadSets ? ["action": "discard_session", "session_id": id] : nil
+        guard hadSets else { return nil }
+        var payload = ["action": "discard_session", "session_id": id]
+        if let provenance {
+            for (key, value) in provenance.userInfoFields {
+                if let value = value as? String { payload[key] = value }
+            }
+        }
+        return payload
     }
 }
 #endif

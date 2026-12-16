@@ -8,6 +8,7 @@ struct WatchIntervalView: View {
     let kind: String
     let type: CardioType
     let spec: WorkoutConfigurationSpec?
+    let scheduledOccurrence: WatchScheduledOccurrenceProvenance?
     let onDone: () -> Void
 
     @State private var runner: IntervalRunner
@@ -26,11 +27,13 @@ struct WatchIntervalView: View {
 
     init(plan: IntervalPlan, kind: String, type: CardioType? = nil,
          spec: WorkoutConfigurationSpec? = nil,
+         scheduledOccurrence: WatchScheduledOccurrenceProvenance? = nil,
          onDone: @escaping () -> Void = {}) {
         self.plan = plan
         self.kind = kind
         self.type = type ?? (kind.localizedCaseInsensitiveContains("boxing") ? .boxing : .hiit)
         self.spec = spec
+        self.scheduledOccurrence = scheduledOccurrence
         self.onDone = onDone
         _runner = State(initialValue: IntervalRunner(plan: plan))
         _haptics = State(initialValue: WatchIntervalHaptics())
@@ -62,7 +65,8 @@ struct WatchIntervalView: View {
             watchManager.beginCardioWorkout(type: type.rawValue,
                                             cardioType: type,
                                             spec: spec ?? WorkoutConfigurationSpec(for: type.rawValue),
-                                            trackInactivity: false)
+                                            trackInactivity: false,
+                                            scheduledOccurrence: scheduledOccurrence)
             watchManager.startHeartRatePolling()
             WatchTripleCue.play(soundsEnabled: watchAppSettings.workoutSounds,
                                 spokenCuesEnabled: watchAppSettings.spokenCues)

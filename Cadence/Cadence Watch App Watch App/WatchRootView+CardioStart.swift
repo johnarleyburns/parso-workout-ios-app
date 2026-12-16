@@ -11,6 +11,7 @@ extension WatchRootView {
     func startPlannedCardio(_ session: WatchSync.TodayPlan.Session) {
         let ct = cardioType(from: session.cardioType)
         let richCardio = session.planPayload?.cardio.first
+        let provenance = WatchScheduledOccurrenceProvenance(session: session)
         if let data = richCardio?.intervalPlanData,
            let plan = try? JSONDecoder().decode(IntervalPlan.self, from: data) {
             let base = WorkoutConfigurationSpec(for: ct.rawValue)
@@ -20,11 +21,13 @@ extension WatchRootView {
                 targetZone: richCardio?.targetZone ?? session.zone,
                 trainingMode: .intervals)
             activeIntervalSession = ActiveIntervalSession(
-                plan: plan, kind: ct.displayName, type: ct, spec: spec)
+                plan: plan, kind: ct.displayName, type: ct, spec: spec,
+                scheduledOccurrence: provenance)
         } else if ct == .hiit || ct == .boxing {
             let model = intervalSetupModel(kind: ct.displayName)
             activeIntervalSession = ActiveIntervalSession(
-                plan: model.intervalPlan(), kind: ct.displayName, type: ct)
+                plan: model.intervalPlan(), kind: ct.displayName, type: ct,
+                scheduledOccurrence: provenance)
         } else {
             let duration = richCardio?.durationSeconds ?? session.durationMinutes.map { $0 * 60 }
             let zone = richCardio?.targetZone ?? session.zone
@@ -34,8 +37,9 @@ extension WatchRootView {
                 targetZone: zone)
             if ct == .swim {
                 plannedSwimSpec = spec
+                plannedSwimOccurrence = provenance
             } else {
-                startConfiguredCardio(ct, spec: spec)
+                startConfiguredCardio(ct, spec: spec, scheduledOccurrence: provenance)
             }
         }
     }
@@ -76,8 +80,10 @@ extension WatchRootView {
         }
     }
 
-    func startConfiguredCardio(_ type: CardioType, spec: WorkoutConfigurationSpec) {
-        let owns = watchManager.beginCardioWorkout(type: type.rawValue, spec: spec)
+    func startConfiguredCardio(_ type: CardioType, spec: WorkoutConfigurationSpec,
+                               scheduledOccurrence: WatchScheduledOccurrenceProvenance? = nil) {
+        let owns = watchManager.beginCardioWorkout(
+            type: type.rawValue, spec: spec, scheduledOccurrence: scheduledOccurrence)
         guard type != .swim || owns else {
             cardioStartError = String(localized: "Another workout is already using the watch. Finish it before starting a swim so automatic distance and lap tracking can start.")
             return

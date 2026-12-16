@@ -26,6 +26,8 @@ extension HomeView {
             if let scheduled = try? context.fetch(FetchDescriptor<ScheduledWorkout>(
                 predicate: #Predicate { $0.id == recordID })).first {
                 session.scheduledWorkoutID = recordID
+                session.scheduledOccurrenceDayKey = target.occurrenceDayKey.isEmpty
+                    ? nil : target.occurrenceDayKey
                 _ = try? ScheduledWorkoutStore.markStarted(
                     recordID: scheduled.id,
                     sessionID: session.id,

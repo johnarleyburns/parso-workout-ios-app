@@ -192,14 +192,27 @@ public enum WatchSync {
             /// True when this row is the optional/companion modality rather than the coach's primary pick.
             /// Additive; absent in older contexts, where it defaults to false.
             public var isCompanionRecommendation: Bool = false
+            /// True when this row came from a user-created schedule occurrence
+            /// instead of a coach suggestion. Additive; absent defaults to false.
+            public var isUserScheduled: Bool = false
+            /// Schedule provenance for user-scheduled rows; nil for coach rows.
+            public var scheduledWorkoutID: UUID?
+            /// Original local day key of the scheduled occurrence (survives moves).
+            public var occurrenceDayKey: String?
 
             public init(id: String, kind: Kind, label: String,
                         exerciseNames: [String] = [], repLadder: [Int] = [],
                         cardioType: String? = nil, durationMinutes: Int? = nil,
                         zone: Int? = nil, planPayload: WatchPlanPayload? = nil,
                         adviceNote: String? = nil, adviceCitationIDs: [String] = [],
-                        isCompanionRecommendation: Bool = false) {
+                        isCompanionRecommendation: Bool = false,
+                        isUserScheduled: Bool = false,
+                        scheduledWorkoutID: UUID? = nil,
+                        occurrenceDayKey: String? = nil) {
                 self.isCompanionRecommendation = isCompanionRecommendation
+                self.isUserScheduled = isUserScheduled
+                self.scheduledWorkoutID = scheduledWorkoutID
+                self.occurrenceDayKey = occurrenceDayKey
                 self.id = id
                 self.kind = kind
                 self.label = label
@@ -302,6 +315,13 @@ public enum WatchSync {
                         dict["adviceCitationIDs"] = session.adviceCitationIDs
                     }
                     if session.isCompanionRecommendation { dict["isCompanionRecommendation"] = true }
+                    if session.isUserScheduled { dict["isUserScheduled"] = true }
+                    if let scheduledWorkoutID = session.scheduledWorkoutID {
+                        dict["scheduledWorkoutID"] = scheduledWorkoutID.uuidString
+                    }
+                    if let occurrenceDayKey = session.occurrenceDayKey {
+                        dict["occurrenceDayKey"] = occurrenceDayKey
+                    }
                     if let payload = session.planPayload {
                         let propertyList = payload.propertyList
                         if !propertyList.isEmpty { dict[WatchPlanPayload.transportKey] = propertyList }
@@ -335,7 +355,10 @@ public enum WatchSync {
                     planPayload: (row[WatchPlanPayload.transportKey] as? [String: Any]).flatMap(WatchPlanPayload.init(propertyList:)),
                     adviceNote: row["adviceNote"] as? String,
                     adviceCitationIDs: row["adviceCitationIDs"] as? [String] ?? [],
-                    isCompanionRecommendation: row["isCompanionRecommendation"] as? Bool ?? false
+                    isCompanionRecommendation: row["isCompanionRecommendation"] as? Bool ?? false,
+                    isUserScheduled: row["isUserScheduled"] as? Bool ?? false,
+                    scheduledWorkoutID: (row["scheduledWorkoutID"] as? String).flatMap(UUID.init(uuidString:)),
+                    occurrenceDayKey: row["occurrenceDayKey"] as? String
                 )
             }
         }

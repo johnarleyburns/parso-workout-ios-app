@@ -150,6 +150,7 @@ extension WatchWorkoutManager {
             cardioSessionStart = record.startedAt
             queueAutoEndedCompletion(record: record, endedAt: at)
         }
+        setActiveScheduledOccurrence(nil)
         endCardioInactivityTracking()
         cardioSessionStart = nil; cardioOwnsSession = false
     }
@@ -163,6 +164,7 @@ extension WatchWorkoutManager {
         defer { cardioInactivityFinishing = false }
         cardioInactivityTask?.cancel(); cardioInactivityTask = nil
         queueAutoEndedCompletion(record: record, endedAt: endedAt)
+        setActiveScheduledOccurrence(nil)
         endCardioInactivityTracking() // clears the record first so a re-entrant call is a no-op
         if record.ownsSession, isActive {
             stopWorkout(save: true, endDate: endedAt)

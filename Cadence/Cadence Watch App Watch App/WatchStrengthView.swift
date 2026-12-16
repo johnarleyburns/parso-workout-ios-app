@@ -27,6 +27,8 @@ struct WatchStrengthView: View {
     private let restSecondsOverride: Int?
     private let skipsWarmup: Bool
     private let plannedDurationSeconds: TimeInterval?
+    private let scheduledWorkoutID: UUID?
+    private let occurrenceDayKey: String?
 
     init(resuming session: WorkoutSession? = nil,
          title: String = "Strength",
@@ -37,7 +39,9 @@ struct WatchStrengthView: View {
          initialPartnerNames: [String] = [],
          restSeconds: Int? = nil,
          skipsWarmup: Bool = false,
-         plannedDurationSeconds: TimeInterval? = nil) {
+         plannedDurationSeconds: TimeInterval? = nil,
+         scheduledWorkoutID: UUID? = nil,
+         occurrenceDayKey: String? = nil) {
         self.resumingSession = session
         self.title = title
         self.plannedExerciseNames = plannedExerciseNames
@@ -48,6 +52,8 @@ struct WatchStrengthView: View {
         self.restSecondsOverride = restSeconds
         self.skipsWarmup = skipsWarmup
         self.plannedDurationSeconds = plannedDurationSeconds
+        self.scheduledWorkoutID = scheduledWorkoutID
+        self.occurrenceDayKey = occurrenceDayKey
     }
 
     @Environment(\.modelContext) private var modelContext
@@ -332,7 +338,9 @@ struct WatchStrengthView: View {
             planKey: planKey,
             planPayload: planPayload,
             initialPartnerNames: initialPartnerNames,
-            createSession: true
+            createSession: true,
+            scheduledWorkoutID: scheduledWorkoutID,
+            occurrenceDayKey: occurrenceDayKey
         )
         flowModel = m
         watchManager.strengthModelContainer = modelContext.container

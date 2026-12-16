@@ -11,6 +11,8 @@ struct ActiveIntervalSession {
     /// Location/GPS/HR chosen on the setup screen. nil keeps the legacy HIIT
     /// behaviour for planned or suggested interval workouts.
     var spec: WorkoutConfigurationSpec?
+    /// Set only when started from a user-scheduled occurrence.
+    var scheduledOccurrence: WatchScheduledOccurrenceProvenance? = nil
 }
 
 extension WatchRootView {

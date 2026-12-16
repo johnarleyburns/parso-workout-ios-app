@@ -12,9 +12,14 @@ extension WatchWorkoutManager {
     /// for automatic distance/turn measurements.
     @discardableResult
     func beginCardioWorkout(type rawType: String, cardioType: CardioType? = nil,
-                            spec: WorkoutConfigurationSpec? = nil, trackInactivity: Bool = true) -> Bool {
+                            spec: WorkoutConfigurationSpec? = nil, trackInactivity: Bool = true,
+                            scheduledOccurrence: WatchScheduledOccurrenceProvenance? = nil) -> Bool {
         let ownsSession = startWorkout(type: rawType, cardioType: cardioType, spec: spec)
-        if (spec?.kind == .swim || rawType == "swim"), !ownsSession { return false }
+        if (spec?.kind == .swim || rawType == "swim"), !ownsSession {
+            setActiveScheduledOccurrence(nil)
+            return false
+        }
+        setActiveScheduledOccurrence(scheduledOccurrence)
         beginCardioSession(ownsSession: ownsSession)
         let type = cardioType ?? CardioType(rawValue: rawType) ?? .other
         let isSwim = spec?.kind == .swim || rawType == "swim" || type == .swim
@@ -35,5 +40,6 @@ extension WatchWorkoutManager {
             cardioSessionStart = nil
             cardioOwnsSession = false
         }
+        setActiveScheduledOccurrence(nil)
     }
 }

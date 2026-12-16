@@ -62,7 +62,7 @@ extension ExercisePickerView {
                     Section {
                         HStack(spacing: 8) {
                             ProgressView()
-                            Text("Loading exercises…").foregroundStyle(.secondary)
+                            Text("Loading exercises…").foregroundStyle(CadenceTheme.textSecondary)
                         }
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("picker.loading")
@@ -114,10 +114,10 @@ extension ExercisePickerView {
                                 .foregroundStyle(.blue)
                             VStack(alignment: .leading) {
                                 Text("Found a good match")
-                                    .font(CadenceType.bodyMedium)
+                                    .cadenceFont(.bodyMedium)
                                 Text(match.localizedDisplayName)
-                                    .font(CadenceType.caption)
-                                    .foregroundStyle(.secondary)
+                                    .cadenceFont(.caption)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
                             }
                             Spacer()
                             Button(isFind ? String(localized: "View")

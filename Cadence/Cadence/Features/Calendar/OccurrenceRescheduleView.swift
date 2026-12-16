@@ -35,10 +35,11 @@ struct OccurrenceRescheduleView: View {
             Form {
                 Section {
                     Text(target.title)
-                        .font(CadenceType.bodySemibold)
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
                     Text("Only this occurrence moves. The rest of your schedule stays the same.")
-                        .font(CadenceType.caption)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                 }
                 Section {
                     DatePicker("Date", selection: $selectedDate, displayedComponents: .date)
@@ -50,8 +51,8 @@ struct OccurrenceRescheduleView: View {
                 if let saveError {
                     Section {
                         Text(saveError)
-                            .font(CadenceType.caption)
-                            .foregroundStyle(.red)
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.destructive)
                             .accessibilityIdentifier("occurrenceReschedule.error")
                     }
                 }

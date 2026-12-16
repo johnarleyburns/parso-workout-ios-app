@@ -27,7 +27,7 @@ struct ReleasePhoneGuardTests {
         #expect(section.contains("ScheduledWorkoutDefaults.durationChoice"))
         #expect(section.contains("durationPill"))
         #expect(weekday.contains("Image(systemName: isSelected ? \"checkmark.square.fill\" : \"square\")"))
-        #expect(weekday.contains(".font(CadenceType.bodySemibold)"))
+        #expect(weekday.contains(".cadenceFont(.bodySemibold)"))
         #expect(weekday.contains("minWidth: 44, minHeight: 44"))
         #expect(!weekday.contains(".font(CadenceType.captionSemibold)\n                Text(symbol)"))
     }

@@ -15,30 +15,59 @@ struct CalendarCardioPickerView: View {
 
     var body: some View {
         List {
-            ForEach(WorkoutType.selectableCardio) { type in
-                Button {
-                    selectedType = type
-                } label: {
-                    Label(type.displayName, systemImage: type.symbol)
-                        .frame(minHeight: 44)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+            Section {
+                ForEach(WorkoutType.selectableCardio) { type in
+                    Button {
+                        selectedType = type
+                    } label: {
+                        HStack(spacing: CadenceTheme.rowGap) {
+                            Image(systemName: type.symbol)
+                                .cadenceFont(.body)
+                                .foregroundStyle(CadenceTheme.accentText)
+                                .frame(width: CadenceTheme.rowIconColumn)
+                                .accessibilityHidden(true)
+                            Text(type.displayName)
+                                .cadenceFont(.body)
+                                .foregroundStyle(CadenceTheme.textPrimary)
+                            Spacer(minLength: 0)
+                            if selectedType == type {
+                                Image(systemName: "checkmark")
+                                    .cadenceFont(.bodySemibold)
+                                    .foregroundStyle(CadenceTheme.accentText)
+                                    .accessibilityHidden(true)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight,
+                               alignment: .leading)
                         .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(selectedType == type ? .isSelected : [])
+                    .accessibilityIdentifier("calendar.cardio.\(type.rawValue)")
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("calendar.cardio.\(type.rawValue)")
+                NavigationLink {
+                    OtherCardioEntryView(
+                        onStart: { _, _, _, _ in },
+                        scheduleOnly: scheduleOnly,
+                        initialScheduleDate: initialDate,
+                        onScheduled: onFinished)
+                } label: {
+                    HStack(spacing: CadenceTheme.rowGap) {
+                        Image(systemName: WorkoutType.other.symbol)
+                            .cadenceFont(.body)
+                            .foregroundStyle(CadenceTheme.accentText)
+                            .frame(width: CadenceTheme.rowIconColumn)
+                            .accessibilityHidden(true)
+                        Text(WorkoutType.other.displayName)
+                            .cadenceFont(.body)
+                            .foregroundStyle(CadenceTheme.textPrimary)
+                    }
+                    .frame(minHeight: CadenceTheme.rowMinHeight)
+                }
+                .accessibilityIdentifier("calendar.cardio.other")
             }
-            NavigationLink {
-                OtherCardioEntryView(
-                    onStart: { _, _, _, _ in },
-                    scheduleOnly: scheduleOnly,
-                    initialScheduleDate: initialDate,
-                    onScheduled: onFinished)
-            } label: {
-                Label(WorkoutType.other.displayName, systemImage: WorkoutType.other.symbol)
-                    .frame(minHeight: 44)
-            }
-            .accessibilityIdentifier("calendar.cardio.other")
         }
+        .listStyle(.insetGrouped)
         .accessibilityIdentifier("calendar.cardio.picker")
         .sheet(item: $selectedType) { type in
             cardioSetup(for: type)

@@ -216,7 +216,7 @@ extension ExercisePickerView {
                 HStack(spacing: 8) {
                     ProgressView()
                     Text("Loading...")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("find.yoga.loading")

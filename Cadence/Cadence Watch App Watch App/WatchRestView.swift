@@ -4,9 +4,10 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// Watch redesign §5 R1–R2, A1 — rest you can read from the bench: a draining ring, the time,
-/// heart rate, and the next set so the bar can be loaded. Double Tap starts the next set (today's
-/// behaviour, kept); rest never auto-advances. Wrist down, the ring and time stay; HR hides.
+/// Watch redesign §5 R1–R2, A1 — rest you can read from the bench: the next
+/// exercise, a draining ring (or compact countdown), heart rate, and the next
+/// set so the bar can be loaded. Double Tap starts the next set; rest never
+/// auto-advances. Wrist down, the ring and time stay; HR hides.
 struct WatchRestView: View {
     @Bindable var bindableModel: WatchStrengthFlowModel
     var model: WatchStrengthFlowModel { bindableModel }
@@ -19,8 +20,6 @@ struct WatchRestView: View {
     @State private var cues = WatchIntervalCuePlayer()
     @State private var total: Int = 1
     @State private var focus: WatchSetCardField = .weight
-    /// Widget state is unchanged for the whole countdown; write it only when a
-    /// real field changes, not on every one-second tick.
     @State private var lastWidgetState: CadenceWatchWidgetState?
 
     init(model: WatchStrengthFlowModel) {
@@ -34,27 +33,19 @@ struct WatchRestView: View {
     private var isNonWeighted: Bool {
         restExercise.map(SessionViewModel.isNonWeighted) ?? false
     }
+    private var nextExerciseTitle: String {
+        restExercise?.name.localizedExerciseName ?? String(localized: "Workout")
+    }
+    private var ringFraction: Double {
+        isOver ? 1 : Double(remaining) / Double(max(total, remaining, 1))
+    }
 
     var body: some View {
-        VStack(spacing: 2) {
-            WatchPageHeader(title: "Workout") {
-                if model.performerOptions.count > 1 {
-                    Text(model.currentPerformerName)
-                        .font(WatchType.captionSemibold)
-                        .foregroundStyle(WatchTone.accent)
-                        .lineLimit(1)
-                        .accessibilityIdentifier("watchRest.currentLifter")
-                }
-            }
-            ring
-            nextSetCard
-            if model.plannedRestApplied && !isOver {
-                Text("Planned rest").font(WatchType.caption).foregroundStyle(WatchTone.accent)
-                    .accessibilityIdentifier("watchRest.planned")
-            }
-            if !isLuminanceReduced { controls }
+        GeometryReader { proxy in
+            let placement = WorkoutLayoutPolicy.actionPlacement(
+                remainingBodyHeight: Double(max(0, proxy.size.height - 44 - 6)))
+            restPage(placement: placement)
         }
-        .padding(.horizontal, 4)
         .focusable()
         .digitalCrownRotation(crownBinding,
                               from: crownRange.lowerBound,
@@ -65,6 +56,7 @@ struct WatchRestView: View {
                               isHapticFeedbackEnabled: true)
         .onAppear {
             total = max(1, remaining)
+            focus = WatchSetEntryPolicy.initialFocus(isLoadAvailable: !isNonWeighted)
             publishWidgetState()
             reloadWidget()
             timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
@@ -74,8 +66,6 @@ struct WatchRestView: View {
                     if model.restTimer.isRunning, (1...3).contains(model.restTimer.remaining) { WatchHaptics.tap() }
                     publishWidgetState()
                     if wasRunning, !model.restTimer.isRunning, model.restTimer.remaining == 0 {
-                        // Speech is the cue when enabled; never bells/taps
-                        // underneath it.
                         if watchSettings.spokenCues {
                             WatchWorkoutVoiceCoach.shared.speak(.restComplete, enabled: true)
                         } else {
@@ -94,32 +84,187 @@ struct WatchRestView: View {
         }
     }
 
+    private func restPage(placement: WorkoutLayoutPolicy.ActionPlacement) -> some View {
+        Group {
+            if placement == .scroll {
+                ScrollView {
+                    VStack(spacing: 4) {
+                        restBody
+                        if !isLuminanceReduced { controls }
+                    }
+                    .padding(.bottom, 6)
+                }
+            } else {
+                ViewThatFits(in: .vertical) {
+                    VStack(spacing: 4) {
+                        restBody
+                        Spacer(minLength: 0)
+                        if !isLuminanceReduced { controls }
+                    }
+                    ScrollView {
+                        VStack(spacing: 4) {
+                            restBody
+                            if !isLuminanceReduced { controls }
+                        }
+                        .padding(.bottom, 6)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    @ViewBuilder
+    private var restBody: some View {
+        VStack(spacing: 4) {
+            WatchPageHeader(title: LocalizedStringKey(nextExerciseTitle)) {
+                if model.performerOptions.count > 1 {
+                    Text(model.currentPerformerName)
+                        .font(WatchType.captionSemibold)
+                        .foregroundStyle(WatchTone.accent)
+                        .lineLimit(1)
+                        .accessibilityIdentifier("watchRest.currentLifter")
+                }
+            }
+            ViewThatFits(in: .vertical) {
+                VStack(spacing: 4) {
+                    ring
+                    nextSetCard
+                }
+                VStack(spacing: 4) {
+                    compactHeader
+                    nextSetCard
+                }
+            }
+            if model.plannedRestApplied && !isOver {
+                Text("Planned rest")
+                    .font(WatchType.caption)
+                    .foregroundStyle(WatchTone.accent)
+                    .accessibilityIdentifier("watchRest.planned")
+            }
+        }
+    }
+
+    private var compactHeader: some View {
+        VStack(spacing: 4) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) {
+                    timeLabel
+                    if !isLuminanceReduced { pulseLabel }
+                }
+                VStack(spacing: 2) {
+                    timeLabel
+                    if !isLuminanceReduced { pulseLabel }
+                }
+            }
+            progressBar
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 2)
+    }
+
+    private var progressBar: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.white.opacity(0.16))
+                Capsule()
+                    .fill(ringColor)
+                    .frame(width: max(0, min(1, ringFraction)) * proxy.size.width)
+            }
+        }
+        .frame(height: 4)
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var timeLabel: some View {
+        if isOver {
+            Text("Lift!")
+                .font(WatchType.bodyBold)
+                .lineLimit(1)
+                .foregroundStyle(WatchTone.accent)
+        } else if let ends = model.restTimer.endsAt {
+            Text(timerInterval: Date()...max(Date(), ends), countsDown: true)
+                .font(WatchType.title)
+                .monospacedDigit()
+        } else {
+            Text(format(remaining))
+                .font(WatchType.title)
+                .monospacedDigit()
+        }
+    }
+
+    private var pulseLabel: some View {
+        Label(WorkoutLayoutPolicy.pulseText(watchManager.currentBPM), systemImage: "heart.fill")
+            .font(WatchType.captionSemibold)
+            .foregroundStyle(WatchTone.heart)
+            .accessibilityLabel(Text("Heart rate \(watchManager.currentBPM.map { "\(Int($0))" } ?? "unknown")"))
+    }
+
+    private var ring: some View {
+        ZStack {
+            Circle().stroke(ringColor.opacity(0.2), lineWidth: 6)
+            Circle()
+                .trim(from: 0, to: ringFraction)
+                .stroke(ringColor, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .animation(.linear(duration: 1), value: remaining)
+            ViewThatFits(in: .vertical) {
+                VStack(spacing: 1) {
+                    timeLabel
+                    if !isLuminanceReduced { pulseLabel }
+                }
+                timeLabel
+            }
+        }
+        .frame(width: 72, height: 72)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(isOver ? Text("Rest over") : Text("Rest, \(format(remaining)) left"))
+    }
+
+    private var ringColor: Color {
+        isOver ? WatchTone.accent : (remaining <= 10 ? WatchTone.attention : WatchTone.accent)
+    }
+
     @ViewBuilder
     private var nextSetCard: some View {
         if let exercise = restExercise {
             Group {
                 if isNonWeighted {
-                    HStack(spacing: 4) {
-                        Text("BW")
-                            .font(WatchType.captionBold)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                        repsField
-                    }
-                } else if WatchSetCardMetricLayout.fields(isAccessibilitySize: dynamicTypeSize >= .accessibility1) == .stacked {
-                    VStack(spacing: 3) {
-                        weightField(exercise)
-                        repsField
+                    Group {
+                        if dynamicTypeSize >= .accessibility1 {
+                            VStack(spacing: 4) {
+                                nonWeightedLabel
+                                repsField
+                            }
+                        } else {
+                            HStack(spacing: 4) {
+                                nonWeightedLabel
+                                repsField
+                            }
+                        }
                     }
                 } else {
-                    HStack(spacing: 4) {
+                    WatchSetFieldsLayout(
+                        spacing: 4,
+                        stacked: WatchSetCardMetricLayout.fields(
+                            isAccessibilitySize: dynamicTypeSize >= .accessibility1) == .stacked) {
                         weightField(exercise)
                         repsField
                     }
                 }
             }
+            .padding(.horizontal, 8)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("watchRest.nextSet")
         }
+    }
+
+    private var nonWeightedLabel: some View {
+        Text("BW")
+            .font(WatchType.captionBold)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .accessibilityLabel(Text("Bodyweight, no external load"))
     }
 
     private func weightField(_ exercise: Exercise) -> some View {
@@ -136,7 +281,7 @@ struct WatchRestView: View {
     private var repsField: some View {
         WatchMetricField(
             value: "\(Int(model.currentReps))",
-            unit: String(localized: "rps"),
+            unit: String(localized: "reps"),
             isFocused: focus == .reps || isNonWeighted,
             accessibilityName: Text("Next reps"),
             hint: Text("Select reps, then use the Digital Crown"),
@@ -159,47 +304,6 @@ struct WatchRestView: View {
                                            nonWeighted: isNonWeighted)
     }
 
-    private var ring: some View {
-        let fraction = isOver ? 1 : Double(remaining) / Double(max(total, remaining, 1))
-        return ZStack {
-            Circle().stroke(ringColor.opacity(0.2), lineWidth: 6)
-            Circle()
-                .trim(from: 0, to: fraction)
-                .stroke(isOver || remaining <= 10 ? AnyShapeStyle(ringColor) : AnyShapeStyle(WatchTone.ringGradient), style: StrokeStyle(lineWidth: 6, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-                .animation(.linear(duration: 1), value: remaining)
-                .shadow(color: ringColor.opacity(0.5), radius: isLuminanceReduced ? 0 : 4)
-            VStack(spacing: 2) {
-                if isOver {
-                    Text("Lift!")
-                        .font(WatchType.bodyBold)
-                        .lineLimit(1)
-                        .foregroundStyle(WatchTone.accent)
-                } else if let ends = model.restTimer.endsAt {
-                    Text(timerInterval: Date()...max(Date(), ends), countsDown: true)
-                        .font(WatchType.title)
-                        .monospacedDigit()
-                } else {
-                    Text(format(remaining)).font(WatchType.title).monospacedDigit()
-                }
-                if !isLuminanceReduced {
-                    Label(watchManager.currentBPM.map { "\(Int($0))" } ?? "--", systemImage: "heart.fill")
-                        .font(WatchType.captionSemibold)
-                        .foregroundStyle(WatchTone.heart)
-                        .accessibilityLabel(Text("Heart rate \(watchManager.currentBPM.map { "\(Int($0))" } ?? "unknown")"))
-                }
-            }
-        }
-        .frame(width: 72, height: 72)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(isOver ? Text("Rest over") : Text("Rest, \(format(remaining)) left"))
-    }
-
-    /// Green while resting, orange for the last 10 s so the end of rest is felt before it is read.
-    private var ringColor: Color {
-        isOver ? WatchTone.accent : (remaining <= 10 ? WatchTone.attention : WatchTone.accent)
-    }
-
     @ViewBuilder
     private var controls: some View {
         if isOver {
@@ -207,29 +311,46 @@ struct WatchRestView: View {
                 .buttonStyle(WatchPillStyle(kind: .primary))
                 .handGestureShortcut(.primaryAction)
                 .accessibilityIdentifier("watchRest.nextSet")
+                .padding(.horizontal, 12)
+                .padding(.bottom, 6)
         } else {
-            HStack(spacing: 6) {
-                Button("+30") {
-                    WatchHaptics.tap()
-                    model.addRestTime(30)
-                    total += 30
-                    publishWidgetState()
-                    reloadWidget()
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 4) {
+                    addThirtyButton
+                    skipButton
                 }
-                .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
-                .accessibilityLabel(Text("Add 30 seconds"))
-                Button { startNext() } label: { Image(systemName: "forward.end.fill") }
-                    .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
-                    .handGestureShortcut(.primaryAction)
-                    .accessibilityLabel(Text("Next set"))
-                    .accessibilityIdentifier("watchRest.nextSet")
+                VStack(spacing: 4) {
+                    addThirtyButton
+                    skipButton
+                }
             }
+            .padding(.horizontal, 12)
+            .padding(.bottom, 6)
         }
+    }
+
+    private var addThirtyButton: some View {
+        Button("+30s") {
+            WatchHaptics.tap()
+            model.addRestTime(30)
+            total += 30
+            publishWidgetState()
+            reloadWidget()
+        }
+        .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
+        .accessibilityLabel(Text("Add 30 seconds"))
+    }
+
+    private var skipButton: some View {
+        Button("Skip") { startNext() }
+            .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
+            .handGestureShortcut(.primaryAction)
+            .accessibilityLabel(Text("Next set"))
+            .accessibilityIdentifier("watchRest.nextSet")
     }
 
     private var nextSetText: String? {
         guard let exercise = model.restExercise else { return nil }
-        // R1: the numbers first, so the bar can be loaded even when a long name truncates.
         let load: String
         if SessionViewModel.isBodyweight(exercise), model.currentWeight <= 0.001 {
             load = "BW"

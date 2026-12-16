@@ -14,12 +14,12 @@ struct ScheduleWeekdayCheckbox: View {
         Button(action: onToggle) {
             VStack(spacing: 2) {
                 Image(systemName: isSelected ? "checkmark.square.fill" : "square")
-                    .font(CadenceType.bodySemibold)
+                    .cadenceFont(.bodySemibold)
                 Text(symbol)
-                    .font(CadenceType.captionSemibold)
+                    .cadenceFont(.captionSemibold)
             }
             .frame(minWidth: 44, minHeight: 44)
-            .foregroundStyle(isSelected ? CadenceTheme.accentText : .secondary)
+            .foregroundStyle(isSelected ? CadenceTheme.accentText : CadenceTheme.textSecondary)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: full))

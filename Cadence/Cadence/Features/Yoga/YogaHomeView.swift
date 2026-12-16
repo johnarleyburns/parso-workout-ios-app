@@ -41,11 +41,12 @@ struct YogaHomeView: View {
         List {
             if isLoading {
                 Section {
-                    HStack(spacing: 12) {
+                    HStack(spacing: CadenceTheme.rowGap) {
                         ProgressView()
                         Text("Loading...")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                     }
+                    .frame(minHeight: CadenceTheme.rowMinHeight)
                     .accessibilityIdentifier("yoga.loading")
                 }
             } else if let catalog = activeCatalog {
@@ -64,6 +65,8 @@ struct YogaHomeView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
         .navigationTitle("Yoga")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
@@ -100,7 +103,7 @@ struct YogaHomeView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .animation(.easeInOut(duration: 0.2), value: undoDelete?.id)
+        .animation(.easeInOut(duration: 0.16), value: undoDelete?.id)
     }
 
     private func customRoutinesSection(_ catalog: YogaCatalog) -> some View {
@@ -108,22 +111,24 @@ struct YogaHomeView: View {
             Button {
                 activeSheet = .createChoice
             } label: {
-                HStack(spacing: 12) {
+                HStack(spacing: CadenceTheme.rowGap) {
                     Image(systemName: "plus.circle.fill")
-                        .font(CadenceType.bodySemibold)
-                        .foregroundStyle(.purple)
-                        .frame(minWidth: 28)
-                    VStack(alignment: .leading, spacing: 2) {
+                        .cadenceFont(.captionSemibold)
+                        .foregroundStyle(CadenceTheme.yoga)
+                        .frame(width: CadenceTheme.rowIconColumn)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                         Text("Create My Own Routine")
-                            .font(CadenceType.bodySemibold)
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.textPrimary)
                         Text("Start from an empty routine or a copy")
-                            .font(CadenceType.caption)
-                            .foregroundStyle(.secondary)
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                     }
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right")
-                        .font(CadenceType.captionSemibold)
-                        .foregroundStyle(.tertiary)
+                        .cadenceFont(.captionSemibold)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                         .accessibilityHidden(true)
                 }
                 .frame(minHeight: CGFloat(LayoutMetrics.listRowMinHeight))
@@ -195,21 +200,23 @@ struct YogaHomeView: View {
         Section("Recent") {
             if yogaSessions.isEmpty {
                 Text("No sessions yet")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
             } else {
                 ForEach(yogaSessions.prefix(5)) { session in
-                    VStack(alignment: .leading, spacing: 3) {
+                    VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                         Text(session.routineTitle ?? String(localized: "Yoga"))
-                            .font(CadenceType.bodySemibold)
-                        HStack(spacing: 6) {
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.textPrimary)
+                        CadenceFlowLayout(spacing: 6) {
                             Text(session.start, style: .date)
                             Text(verbatim: "·")
                             Text(verbatim: "\(max(1, Int(session.practiceSeconds / 60))) min")
                             Text(verbatim: "·")
                             Text(verbatim: "\(session.completedSteps)/\(session.totalSteps)")
                         }
-                        .font(CadenceType.caption)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                     }
                     .frame(minHeight: CGFloat(LayoutMetrics.listRowMinHeight), alignment: .leading)
                 }

@@ -13,9 +13,9 @@ struct ExpandAllControl: View {
         Button(action: onToggle) {
             Text(allExpanded ? LocalizedStringKey("Collapse all")
                              : LocalizedStringKey("Expand all"))
-                .font(CadenceType.captionSemibold)
+                .cadenceFont(.captionSemibold)
                 .foregroundStyle(CadenceTheme.accentText)
-                .frame(minHeight: CGFloat(LayoutMetrics.chipMinHeight))
+                .frame(minHeight: CadenceTheme.chipTapHeight)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

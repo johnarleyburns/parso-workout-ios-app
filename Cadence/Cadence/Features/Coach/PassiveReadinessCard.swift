@@ -11,27 +11,28 @@ struct PassiveReadinessCard: View {
     let display: PassiveReadinessPresenter.Display
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+            HStack(alignment: .firstTextBaseline, spacing: CadenceTheme.rowTextGap) {
                 Image(systemName: "waveform.path.ecg")
-                    .foregroundStyle(.tint)
+                    .foregroundStyle(CadenceTheme.accentText)
+                    .accessibilityHidden(true)
                 Text(display.message)
-                    .font(CadenceType.body)
+                    .cadenceFont(.body)
+                    .foregroundStyle(CadenceTheme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             if display.promptCheckIn {
                 Text("20 seconds to tell the coach how you feel? Your check-in always wins over these signals.")
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             CoachSourcesLink(citationIds: display.citationIds, identifier: "coach.passiveReadiness.science")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+        .cadenceCard()
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("coach.passiveReadiness")
     }

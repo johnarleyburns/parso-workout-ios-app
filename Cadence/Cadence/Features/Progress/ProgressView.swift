@@ -35,7 +35,7 @@ struct TrainingProgressView: View {
                     ProgressAnalyticsView(path: $path, questionSelection: questionSelection)
                 }
             }
-            .background { CadenceGlassBackdrop(tint: .blue) }
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle("Progress")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
@@ -124,7 +124,7 @@ struct ProgressAnalyticsView: View {
     var activeSessions: [WorkoutSession] { sessions.filter { $0.deletedAt == nil } }
     var facts: TrainingFacts? { preparedFacts }
 
-    private var consistencySummary: String {
+    var consistencySummary: String {
         let calendar = Calendar.current
         let now = Date()
         let end = calendar.date(byAdding: .day, value: 1,
@@ -144,27 +144,46 @@ struct ProgressAnalyticsView: View {
                                                  deletedAt: $0.deletedAt) }
     }
 
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                progressWeeklyHeader
-                if let facts = preparedFacts {
-                    ProgressThisWeekCard(
-                        rows: HomeDashboardPresenter.volumeRows(
-                            setsByGroup: facts.weeklySetsByGroup,
-                            tracked: settings.coachSchedulePreferences.trackedMuscleGroups),
-                        experience: settings.experienceLevel,
-                        consistencySummary: consistencySummary,
-                        muscleHistory: preparedMuscleHistory,
-                        unit: settings.unit,
-                        setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal)
-                }
-                ProgressQuestionContentView(selection: questionSelection,
-                                            sessions: activeSessions,
-                                            detailContent: { progressQuestionContent(for: $0) })
+    @ViewBuilder
+    var progressSummaryColumn: some View {
+        VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+            progressWeeklyHeader
+            if let facts = preparedFacts {
+                ProgressThisWeekCard(
+                    rows: HomeDashboardPresenter.volumeRows(
+                        setsByGroup: facts.weeklySetsByGroup,
+                        tracked: settings.coachSchedulePreferences.trackedMuscleGroups),
+                    experience: settings.experienceLevel,
+                    consistencySummary: consistencySummary,
+                    muscleHistory: preparedMuscleHistory,
+                    unit: settings.unit,
+                    setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal)
             }
-            .padding(.horizontal)
-            .padding(.bottom, CadenceTabBarClearance.scrollContentBottom)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    var body: some View {
+        CadenceAdaptivePage { layout in
+            ScrollView {
+                Group {
+                    if layout.columns == 2, let leadingWidth = layout.leadingWidth {
+                        HStack(alignment: .top, spacing: layout.columnGap) {
+                            progressSummaryColumn
+                                .frame(width: leadingWidth, alignment: .topLeading)
+                            progressDetailColumn
+                                .frame(maxWidth: .infinity, alignment: .topLeading)
+                        }
+                    } else {
+                        VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                            progressSummaryColumn
+                            progressDetailColumn
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+                .padding(.bottom, CadenceTabBarClearance.scrollContentBottom)
+            }
         }
         .task(id: progressSignature) {
             await prepareProgressData()
@@ -185,7 +204,7 @@ struct ProgressAnalyticsView: View {
     }
 
     @ViewBuilder
-    private func progressQuestionContent(for question: ProgressQuestion) -> some View {
+    func progressQuestionContent(for question: ProgressQuestion) -> some View {
         switch question {
         case .strengthOverTime:
             strengthCard
@@ -225,20 +244,20 @@ struct ProgressAnalyticsView: View {
             Button {
                 readinessPresented = true
             } label: {
-                HStack(spacing: 12) {
+                HStack(spacing: CadenceTheme.rowGap) {
                     Image(systemName: todayReadiness == nil ? "heart.text.square" : "checkmark.circle.fill")
-                        .font(CadenceType.title)
-                        .foregroundStyle(todayReadiness == nil ? .orange : .green)
+                        .cadenceFont(.title)
+                        .foregroundStyle(todayReadiness == nil ? CadenceTheme.warning : CadenceTheme.success)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(todayReadiness == nil ? "How are you feeling?" : "Today's readiness")
-                            .font(CadenceType.bodySemibold)
+                            .cadenceFont(.bodySemibold)
                         Text(todayReadiness.map { ReadinessCheckInPresenter.summary(for: $0) }
                              ?? "Optional context for the coach")
-                            .font(CadenceType.body)
-                            .foregroundStyle(.secondary)
+                            .cadenceFont(.body)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                     }
                     Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                    Image(systemName: "chevron.right").foregroundStyle(CadenceTheme.textTertiary)
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
@@ -252,16 +271,14 @@ struct ProgressAnalyticsView: View {
                                      citation: Citation? = nil, compact: Bool = false,
                                      tint: Color? = nil, equalHeight: Bool = false,
                                      @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(title).font(compact ? .subheadline.weight(.semibold) : .headline)
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+            Text(title).cadenceFont(.bodySemibold)
             if let subtitle {
-                Text(subtitle).font(CadenceType.caption).foregroundStyle(.secondary).padding(.bottom, 10)
-            } else {
-                Color.clear.frame(height: compact ? 6 : 10)
+                Text(subtitle).cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
             }
             content()
             if let citation {
-                Divider().padding(.top, 12).padding(.bottom, 8)
+                Divider().padding(.top, 8)
                 CitationLink(citation: citation, compact: true)
             }
         }
@@ -271,7 +288,7 @@ struct ProgressAnalyticsView: View {
     }
 
     func emptyNote(_ text: String) -> some View {
-        Text(text).font(CadenceType.caption).foregroundStyle(.secondary)
+        Text(text).cadenceFont(.caption).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -350,9 +367,9 @@ struct ProgressAnalyticsView: View {
                     Spacer(); Text("moderate \(pct(i.moderate))").foregroundStyle(.green)
                     Spacer(); Text("light \(pct(i.light))").foregroundStyle(.secondary)
                 }
-                .font(CadenceType.caption).padding(.top, 5)
+                .cadenceFont(.caption).padding(.top, 5)
                 Text(ProgressPresenter.intensityRead(i, goal: settings.trainingGoal))
-                    .font(CadenceType.caption).foregroundStyle(.secondary).padding(.top, 8)
+                    .cadenceFont(.caption).foregroundStyle(.secondary).padding(.top, 8)
             } else {
                 emptyNote(String(localized: "Log the weight on your sets and we'll show how your work splits across heavy, moderate, and light loads \u{2014} and whether that matches your goal's rep range."))
             }
@@ -367,11 +384,11 @@ struct ProgressAnalyticsView: View {
         card(title: String(localized: "Effort"), citation: CitationRegistry.rpeAutoregulation, compact: true, tint: .orange, equalHeight: true) {
             if let rir = facts?.avgRIR {
                 HStack(spacing: 0) {
-                    Text(String(format: "%.1f", rir)).font(CadenceType.title)
-                    Text(" RIR").font(CadenceType.caption).foregroundStyle(.secondary)
+                    Text(String(format: "%.1f", rir)).cadenceFont(.title)
+                    Text(" RIR").cadenceFont(.caption).foregroundStyle(.secondary)
                 }
                 Text(ProgressPresenter.effortRead(rir, goal: settings.trainingGoal))
-                    .font(CadenceType.caption).foregroundStyle(.secondary).padding(.top, 3)
+                    .cadenceFont(.caption).foregroundStyle(.secondary).padding(.top, 3)
             } else {
                 emptyNote(String(localized: "Log RPE on your sets to track how close to failure you train."))
             }

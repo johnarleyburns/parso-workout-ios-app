@@ -32,8 +32,7 @@ struct WatchCustomExerciseForm: View {
                     Label("Create & Add", systemImage: "plus.circle.fill")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(.green)
+                .buttonStyle(WatchPillStyle(kind: .primary))
                 .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !attribution.hasPrimaryMuscle)
                 .accessibilityIdentifier("watchCustom.create")
 
@@ -41,12 +40,14 @@ struct WatchCustomExerciseForm: View {
                     WatchHaptics.tap()
                     onBack()
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(WatchPillStyle(kind: .secondary))
                 .frame(maxWidth: .infinity)
                 .accessibilityIdentifier("watchCustom.back")
             }
-            .padding()
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
         }
+        .background(WatchTone.canvas.ignoresSafeArea())
     }
 }
 
@@ -60,7 +61,7 @@ extension WatchCustomExerciseForm {
             .font(WatchType.captionBold)
             .foregroundStyle(.secondary)
 
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
+        WatchFlowLayout(spacing: 6) {
             ForEach(WatchCustomExerciseMuscleAttribution.availableGroups) { group in
                 let selected = attribution.contains(group, as: role)
                 Button {
@@ -69,8 +70,11 @@ extension WatchCustomExerciseForm {
                 } label: {
                     Text(group.displayName)
                         .font(WatchType.captionBold)
-                        .frame(maxWidth: .infinity, minHeight: 28)
-                        .background(selected ? Color.green.opacity(0.35) : Color.white.opacity(0.1), in: Capsule())
+                        .padding(.horizontal, 10)
+                        .frame(minHeight: 32)
+                        .background(selected ? WatchTone.accent.opacity(0.32) : WatchTone.surface, in: Capsule())
+                        .padding(.vertical, 6)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("\(group.displayName), \(roleName) \(selected ? "selected" : "not selected")")
@@ -103,8 +107,7 @@ struct WatchAddExercisePreview: View {
                     Label("Add", systemImage: "plus.circle.fill")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(.green)
+                .buttonStyle(WatchPillStyle(kind: .primary))
                 .accessibilityIdentifier("watchAddExercise.previewAdd")
 
                 Button {
@@ -114,7 +117,7 @@ struct WatchAddExercisePreview: View {
                     Text(WatchAddExercisePresentation.detailToggleTitle(isExpanded: showingDetail))
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(WatchPillStyle(kind: .secondary))
                 .accessibilityLabel(WatchAddExercisePresentation.detailToggleTitle(isExpanded: showingDetail))
                 .accessibilityIdentifier("watchAddExercise.showDetail")
 
@@ -123,8 +126,9 @@ struct WatchAddExercisePreview: View {
                     WatchExerciseDetailContent(exercise: exercise)
                 }
             }
-            .padding(.horizontal)
+            .padding(.horizontal, 8)
         }
+        .background(WatchTone.canvas.ignoresSafeArea())
     }
 
     private var header: some View {

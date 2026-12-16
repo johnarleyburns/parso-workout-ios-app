@@ -2,7 +2,7 @@ import SwiftUI
 import Combine
 
 /// A "get ready" countdown shown before a workout begins (default 30s, settable
-/// down or to 0 to disable). Big, legible, with Skip and Cancel.
+/// down or to 0 to disable). One prominent value, context, and existing controls.
 struct PreWorkoutCountdownView: View {
     let seconds: Int
     let onStart: () -> Void
@@ -24,17 +24,20 @@ struct PreWorkoutCountdownView: View {
 
     var body: some View {
         ZStack {
-            Color.green.ignoresSafeArea()
-            VStack(spacing: 24) {
-                Spacer()
-                Text("Get Ready").scaledSystemFont(34, relativeTo: .largeTitle, weight: .heavy, design: .rounded)
-                Text("\(remaining)")
-                    .scaledSystemFont(140, relativeTo: .largeTitle, weight: .black, design: .rounded)
-                    .monospacedDigit().contentTransition(.numericText())
+            CadenceTheme.groupedSurface.ignoresSafeArea()
+            VStack(spacing: CadenceTheme.sectionSpacing) {
+                Spacer(minLength: 0)
+                Text("Get Ready")
+                    .cadenceFont(.title)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                CadenceMetricText(text: "\(remaining)")
+                    .foregroundStyle(CadenceTheme.accentText)
+                    .contentTransition(.numericText())
                     .scaleEffect(scale)
                     .accessibilityIdentifier("countdown.remaining")
-                Spacer()
-                HStack(spacing: 16) {
+                Spacer(minLength: 0)
+                HStack(spacing: CadenceTheme.bottomBarGap) {
                     Button {
                         paused.toggle()
                     } label: {
@@ -42,22 +45,26 @@ struct PreWorkoutCountdownView: View {
                               systemImage: paused ? "play.fill" : "pause.fill")
                             .frame(maxWidth: .infinity)
                     }
-                    .cadenceGlassButton(tint: .white)
+                    .buttonStyle(CadenceSecondaryButtonStyle())
                     .accessibilityIdentifier("countdown.pause")
 
                     Button {
                         showSkipConfirmation = true
-                    } label: { Label("Skip", systemImage: "forward.fill").frame(maxWidth: .infinity) }
-                        .cadenceGlassButton(prominent: true, tint: .black.opacity(0.4))
-                        .accessibilityIdentifier("countdown.skip")
+                    } label: {
+                        Label("Skip", systemImage: "forward.fill")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(CadencePrimaryButtonStyle())
+                    .accessibilityIdentifier("countdown.skip")
                 }
-                .glassGroup(spacing: 16)
                 Button("Cancel") { onCancel() }
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.accentText)
+                    .frame(minHeight: CadenceTheme.hitTarget)
                     .accessibilityIdentifier("countdown.cancel")
                     .padding(.bottom)
             }
-            .foregroundStyle(.white)
-            .padding()
+            .padding(.horizontal, CadenceTheme.pagePaddingCompact)
         }
         .confirmationDialog("Skip countdown?", isPresented: $showSkipConfirmation, titleVisibility: .visible) {
             Button("Skip", role: .destructive) { onStart() }
@@ -71,8 +78,8 @@ struct PreWorkoutCountdownView: View {
         .onReceive(tick) { _ in
             guard !paused, remaining > 0 else { return }
             if !reduceMotion {
-                withAnimation(.easeOut(duration: 0.2)) { scale = 1.25 }
-                withAnimation(.easeIn(duration: 0.6).delay(0.2)) { scale = 1.0 }
+                withAnimation(.easeOut(duration: 0.16)) { scale = 1.08 }
+                withAnimation(.easeOut(duration: 0.16).delay(0.16)) { scale = 1.0 }
             }
             remaining -= 1
             if remaining <= 0 { onStart() }

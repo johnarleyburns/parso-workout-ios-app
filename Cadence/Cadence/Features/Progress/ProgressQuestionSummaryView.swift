@@ -7,13 +7,9 @@ struct ProgressQuestionSummaryView<DetailContent: View>: View {
     @Binding var selection: ProgressQuestionSelection
     let sessions: [WorkoutSession]
     @ViewBuilder let detailContent: (ProgressQuestion) -> DetailContent
-    /// Persisted scroll anchor for the horizontal question bar. Selecting a
-    /// question re-renders the parent; binding the scroll position keeps the bar
-    /// exactly where the user left it instead of snapping back to the start.
-    @State private var scrolledQuestion: ProgressQuestion?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
             questionPicker
             if showsFocused { focusedQuestion }
         }
@@ -30,29 +26,19 @@ struct ProgressQuestionSummaryView<DetailContent: View>: View {
     var showsFocused = true
 
     private var questionPicker: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(ProgressQuestion.alphabetical) { question in
-                    let isSelected = selection.selected == question
-                    CadenceFilterPill(
-                        title: question.displayName,
-                        isSelected: isSelected,
-                        systemImage: isSelected ? "checkmark.circle.fill" : nil) {
-                        withAnimation(.easeInOut(duration: 0.15)) {
-                            selection.select(question)
-                        }
+        CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
+            ForEach(ProgressQuestion.alphabetical) { question in
+                let isSelected = selection.selected == question
+                CadenceFilterPill(
+                    title: question.displayName,
+                    isSelected: isSelected,
+                    systemImage: isSelected ? "checkmark.circle.fill" : nil) {
+                    withAnimation(.easeInOut(duration: 0.15)) {
+                        selection.select(question)
                     }
-                    .accessibilityIdentifier("progress.question.\(question.rawValue)")
-                    .id(question)
                 }
+                .accessibilityIdentifier("progress.question.\(question.rawValue)")
             }
-            .padding(.vertical, 2)
-            .scrollTargetLayout()
-        }
-        .scrollPosition(id: $scrolledQuestion, anchor: .leading)
-        .onAppear { scrolledQuestion = selection.selected }
-        .onChange(of: selection.selected) { _, selected in
-            scrolledQuestion = selected
         }
         .accessibilityIdentifier("progress.question")
     }

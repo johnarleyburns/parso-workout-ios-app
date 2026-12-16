@@ -102,7 +102,8 @@ extension SessionView {
                                                     exercise: exercise,
                                                     performerID: performerIDForRest) == 0
             if !handoff {
-                expandedExerciseID = partner.id
+                inspectedExerciseID = nil
+                focusActivePending = true
                 pendingScrollExerciseID = partner.id
             }
         }

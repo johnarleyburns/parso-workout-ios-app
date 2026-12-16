@@ -13,56 +13,69 @@ struct WatchCardioSuggestReviewView: View {
     let onStart: (CardioSuggestion) -> Void
 
     var body: some View {
-        Group {
-            if let suggestion {
-                List {
-                    Section {
-                        Text(suggestion.protocolName ?? suggestion.type.displayName)
-                            .font(WatchType.bodyBold)
-                        Text("\(suggestion.durationMinutes) min · \(suggestion.intensity.rawValue.capitalized)")
-                            .font(WatchType.caption)
-                        if let observation = suggestion.observation {
-                            Text(observation).font(WatchType.caption).foregroundStyle(.secondary)
+        ScrollView {
+            Group {
+                if let suggestion {
+                    VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(suggestion.protocolName ?? suggestion.type.displayName)
+                                .font(WatchType.bodyBold)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text("\(suggestion.durationMinutes) min · \(suggestion.intensity.rawValue.capitalized)")
+                                .font(WatchType.bodySemibold)
+                            if let observation = suggestion.observation {
+                                Text(observation)
+                                    .font(WatchType.body)
+                                    .foregroundStyle(WatchTone.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("watchCardio.suggest.ready")
-                    Section {
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("watchCardio.suggest.ready")
                         if watchManager.isActive {
                             Text("Finish your current workout first.")
-                                .font(WatchType.caption).foregroundStyle(.secondary)
+                                .font(WatchType.caption)
+                                .foregroundStyle(WatchTone.attention)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         Button {
                             WatchHaptics.success()
                             onStart(suggestion)
                         } label: {
-                            Label("Start", systemImage: "play.fill").frame(minHeight: 44)
+                            Label("Start", systemImage: "play.fill")
                         }
-                        .buttonStyle(.borderedProminent)
-                        .tint(.green)
+                        .buttonStyle(WatchPillStyle(kind: .primary))
                         .disabled(watchManager.isActive)
                         .accessibilityIdentifier("watchCardio.suggest.start")
                         .accessibilityHint("Starts the locally generated cardio workout")
                     }
-                }
-            } else if finished && needsSync {
-                List {
-                    Section {
+                } else if finished && needsSync {
+                    VStack(alignment: .leading, spacing: 6) {
                         Label("Sync with iPhone", systemImage: "exclamationmark.arrow.triangle.2.circlepath")
-                            .font(WatchType.bodyBold)
+                            .font(WatchType.bodySemibold)
                         Text("Open Cladiron on your iPhone once to send your 12-week training history.")
                             .font(WatchType.body)
+                            .foregroundStyle(WatchTone.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityIdentifier("watchCardio.suggest.needsSync")
+                } else if finished {
+                    Text("No personalized cardio workout is available right now.")
+                        .font(WatchType.body)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("watchCardio.suggest.unavailable")
+                } else {
+                    ProgressView("Preparing personalized cardio…")
+                        .frame(maxWidth: .infinity)
                 }
-            } else if finished {
-                Text("No personalized cardio workout is available right now.")
-                    .font(WatchType.body)
-                    .accessibilityIdentifier("watchCardio.suggest.unavailable")
-            } else {
-                ProgressView("Preparing personalized cardio…")
             }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(WatchTone.canvas.ignoresSafeArea())
         .navigationTitle("Personalized")
         .task(id: watchManager.mesocycleMirrorRevision) {
             await generate()

@@ -11,40 +11,41 @@ struct CalendarSkippedOccurrencesSection: View {
 
     var body: some View {
         if !occurrences.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
                 Text("Skipped this month")
-                    .font(CadenceType.captionSemibold)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                 ForEach(occurrences) { occurrence in
-                    HStack(spacing: 10) {
+                    HStack(spacing: CadenceTheme.rowGap) {
                         Image(systemName: "minus.circle")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                             .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                             Text(occurrence.title)
-                                .font(CadenceType.bodyMedium)
-                                .foregroundStyle(.secondary)
+                                .cadenceFont(.bodyMedium)
+                                .foregroundStyle(CadenceTheme.textSecondary)
                             Text(occurrence.date, format: .dateTime.month(.abbreviated).day())
-                                .font(CadenceType.caption)
-                                .foregroundStyle(.secondary)
+                                .cadenceFont(.caption)
+                                .foregroundStyle(CadenceTheme.textSecondary)
                         }
                         Spacer(minLength: 0)
                         Button("Restore") {
                             onRestore(occurrence)
                         }
-                        .font(CadenceType.captionSemibold)
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
+                        .cadenceFont(.captionSemibold)
+                        .foregroundStyle(CadenceTheme.accentText)
+                        .padding(.horizontal, CadenceTheme.chipHorizontalInset)
+                        .frame(minHeight: CadenceTheme.chipTapHeight)
+                        .background(CadenceTheme.raisedSurface, in: Capsule())
+                        .overlay { Capsule().strokeBorder(CadenceTheme.separator, lineWidth: 1) }
+                        .buttonStyle(.plain)
                         .accessibilityIdentifier("calendar.skipped.restore.\(occurrence.id)")
                     }
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("calendar.skipped.item.\(occurrence.id)")
                 }
             }
-            .padding(CGFloat(LayoutMetrics.cardPadding))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.primary.opacity(0.04),
-                        in: RoundedRectangle(cornerRadius: 10))
+            .cadenceCard()
             .accessibilityIdentifier("calendar.skipped")
         }
     }

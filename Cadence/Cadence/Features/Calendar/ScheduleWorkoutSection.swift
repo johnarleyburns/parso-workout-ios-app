@@ -20,6 +20,7 @@ struct ScheduleWorkoutSection: View {
     var existingRepeatEndDayKey: String = ""
     var existingTimeZoneIdentifier: String = ""
     var forcedOn: Bool = false
+    var dateBeforeRepeat: Bool = false
     var isSaveDisabled: Bool = false
     var beforeSave: (() -> Bool)? = nil
     var onSaved: (() -> Void)? = nil
@@ -51,6 +52,7 @@ struct ScheduleWorkoutSection: View {
          existingRepeatEndDayKey: String = "",
          existingTimeZoneIdentifier: String = "",
          forcedOn: Bool = false,
+         dateBeforeRepeat: Bool = false,
          isSaveDisabled: Bool = false,
          beforeSave: (() -> Bool)? = nil,
          onSaved: (() -> Void)? = nil) {
@@ -66,6 +68,7 @@ struct ScheduleWorkoutSection: View {
         self.existingRepeatEndDayKey = existingRepeatEndDayKey
         self.existingTimeZoneIdentifier = existingTimeZoneIdentifier
         self.forcedOn = forcedOn
+        self.dateBeforeRepeat = dateBeforeRepeat
         self.isSaveDisabled = isSaveDisabled
         self.beforeSave = beforeSave
         self.onSaved = onSaved
@@ -126,30 +129,32 @@ struct ScheduleWorkoutSection: View {
             .disabled(forcedOn)
 
             if isExpanded {
-                repeatingControls
-                dateAndTimeControls
+                if dateBeforeRepeat {
+                    dateAndTimeControls
+                    repeatingControls
+                } else {
+                    repeatingControls
+                    dateAndTimeControls
+                }
                 durationControls
                 if let saveError {
                     Text(saveError)
-                        .font(CadenceType.caption)
-                        .foregroundStyle(.red)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.destructive)
                         .accessibilityIdentifier("schedule.error")
                 }
                 if savedMessage {
                     Label("Scheduled", systemImage: "checkmark.circle.fill")
-                        .font(CadenceType.captionSemibold)
-                        .foregroundStyle(.green)
+                        .cadenceFont(.captionSemibold)
+                        .foregroundStyle(CadenceTheme.success)
                         .accessibilityIdentifier("schedule.saved")
                 }
                 Button {
                     save()
                 } label: {
                     Label("Schedule", systemImage: "calendar.badge.plus")
-                        .font(CadenceType.bodySemibold)
-                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(.green)
+                .buttonStyle(CadencePrimaryButtonStyle())
                 .disabled(!canSave)
                 .accessibilityIdentifier("schedule.save")
             }
@@ -190,8 +195,8 @@ struct ScheduleWorkoutSection: View {
 
             if isRepeating {
                 Text("Repeat on")
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 4) {
                         ForEach(1...7, id: \.self) { iso in
@@ -247,9 +252,9 @@ struct ScheduleWorkoutSection: View {
     private var durationControls: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Duration")
-                .font(CadenceType.caption)
-                .foregroundStyle(.secondary)
-            HStack(spacing: 4) {
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textSecondary)
+            CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
                 ForEach(ScheduledWorkoutDefaults.presetMinutes, id: \.self) { minutes in
                     durationPill(title: "\(minutes) min",
                                  selected: durationChoice == .preset(minutes),
@@ -271,7 +276,7 @@ struct ScheduleWorkoutSection: View {
                 Text(durationChoice == .custom
                      ? LocalizedStringKey("Custom minutes")
                      : LocalizedStringKey("Minutes"))
-                    .font(CadenceType.caption)
+                    .cadenceFont(.caption)
                     .foregroundStyle(durationChoice == .custom
                                      ? CadenceTheme.accentText : .secondary)
                 TextField("Minutes", text: $minutesText)
@@ -305,45 +310,6 @@ struct ScheduleWorkoutSection: View {
                     }
             }
         }
-    }
-
-    private func durationPill(title: LocalizedStringKey, selected: Bool,
-                              identifier: String,
-                              action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(CadenceType.caption)
-                .frame(maxWidth: .infinity, minHeight: 44)
-        }
-        .buttonStyle(.bordered)
-        .tint(selected ? CadenceTheme.accent : .secondary)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-        .accessibilityIdentifier(identifier)
-    }
-
-    private func checkboxButton(label: String, isOn: Bool, disabled: Bool,
-                                identifier: String,
-                                action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 10) {
-                Image(systemName: isOn ? "checkmark.square.fill" : "square")
-                    .font(CadenceType.bodySemibold)
-                    .foregroundStyle(isOn ? CadenceTheme.accentText : .secondary)
-                Text(label)
-                    .font(CadenceType.bodyMedium)
-                    .foregroundStyle(.primary)
-                Spacer(minLength: 0)
-            }
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(disabled)
-        .accessibilityLabel(Text(verbatim: label))
-        .accessibilityValue(Text(isOn ? LocalizedStringKey("Checked")
-                                      : LocalizedStringKey("Unchecked")))
-        .accessibilityAddTraits(isOn ? .isSelected : [])
-        .accessibilityIdentifier(identifier)
     }
 
     private func save() {

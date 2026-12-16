@@ -264,7 +264,7 @@ struct RootTabView: View {
     private var nativeTabs: some View {
         if #available(iOS 18.0, *) {
             TabView(selection: $selection) {
-                SwiftUI.Tab("Workout", systemImage: "figure.strengthtraining.traditional", value: .home) { HomeView() }
+                SwiftUI.Tab("Today", systemImage: "figure.strengthtraining.traditional", value: .home) { HomeView() }
                 SwiftUI.Tab("Calendar", systemImage: "calendar", value: .calendar) { CalendarView() }
                 SwiftUI.Tab("Progress", systemImage: "chart.line.uptrend.xyaxis", value: .progress) {
                     AdaptiveProgressRoot()
@@ -275,7 +275,7 @@ struct RootTabView: View {
             .modifier(LiveWorkoutTabAccessory(active: active))
         } else {
             TabView(selection: $selection) {
-                HomeView().tabItem { Label("Workout", systemImage: "figure.strengthtraining.traditional") }.tag(Tab.home)
+                HomeView().tabItem { Label("Today", systemImage: "figure.strengthtraining.traditional") }.tag(Tab.home)
                 CalendarView().tabItem { Label("Calendar", systemImage: "calendar") }.tag(Tab.calendar)
                 AdaptiveProgressRoot().tabItem { Label("Progress", systemImage: "chart.line.uptrend.xyaxis") }.tag(Tab.progress)
                 FindExercisesView().tabItem { Label("Find", systemImage: "magnifyingglass") }.tag(Tab.search)
@@ -449,7 +449,7 @@ private struct WatchSyncToastView: View {
 
     var body: some View {
         Label(toast.text, systemImage: toast.isFailure ? "exclamationmark.triangle.fill" : "applewatch")
-            .font(CadenceType.captionSemibold)
+            .cadenceFont(.captionSemibold)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(.regularMaterial, in: Capsule())

@@ -56,12 +56,21 @@ struct WatchQuickCardioStartView: View {
     @State private var started = false
 
     var body: some View {
-        VStack(spacing: 8) {
-            ProgressView()
-            Text("Starting cardio…")
-                .font(WatchType.caption)
-                .foregroundStyle(.secondary)
+        ScrollView {
+            VStack(spacing: 8) {
+                ProgressView()
+                Text("Starting cardio…")
+                    .font(WatchType.bodySemibold)
+                    .foregroundStyle(WatchTone.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(WatchTone.canvas.ignoresSafeArea())
         .onAppear {
             guard !started else { return }
             started = true

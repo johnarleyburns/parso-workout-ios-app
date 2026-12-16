@@ -53,16 +53,19 @@ struct OtherCardioEntryView: View {
                             Image(systemName: "play.fill")
                                 .symbolRenderingMode(.monochrome)
                         }
-                        .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                     }
-                    .cadenceGlassButton(prominent: true, tint: .green)
+                    .buttonStyle(CadencePrimaryButtonStyle())
                     .accessibilityIdentifier("otherCardio.start")
                 } footer: {
                     Text("Records like any cardio workout; its description shows in history.")
+                        .foregroundStyle(CadenceTheme.textSecondary)
                 }
+                .listRowBackground(Color.clear)
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
         .navigationTitle("Cardio")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { interval = settings.cardioIntervalSelection }
@@ -101,59 +104,59 @@ struct LogWorkoutPicker: View {
 
     @Environment(\.dismiss) private var dismiss
     private let types: [CardioType] = [.run, .walk, .cycle, .rowing, .swim, .boxing]
-    private let columns = [GridItem(.flexible(), spacing: 16),
-                           GridItem(.flexible(), spacing: 16)]
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                LazyVGrid(columns: columns, spacing: 16) {
-                    // Strength leads the grid — logged as sets on the normal
-                    // session screen (feedback batch 7 follow-up).
+            List {
+                Section {
                     NavigationLink {
                         LogStrengthEntryView(onDone: { dismiss(); onSaved() })
-                    } label: { tile("dumbbell", "Strength") }
-                        .buttonStyle(.plain)
-                        .tapHaptic()
-                        .accessibilityIdentifier("logType.strength")
+                    } label: {
+                        row("dumbbell", "Strength")
+                    }
+                    .accessibilityIdentifier("logType.strength")
                     ForEach(types) { type in
                         NavigationLink {
                             LogCardioView(type: type) { dismiss(); onSaved() }
-                        } label: { tile(type.symbol, type.displayName) }
-                            .buttonStyle(.plain)
-                            .tapHaptic()
-                            .accessibilityIdentifier("logType.\(type.rawValue)")
+                        } label: {
+                            row(type.symbol, type.displayName)
+                        }
+                        .accessibilityIdentifier("logType.\(type.rawValue)")
                     }
                     NavigationLink {
                         LogCardioView(type: .other, isOther: true) { dismiss(); onSaved() }
-                    } label: { tile("figure.mixed.cardio", "Other Cardio") }
-                        .buttonStyle(.plain)
-                        .tapHaptic()
-                        .accessibilityIdentifier("logType.other")
+                    } label: {
+                        row("figure.mixed.cardio", "Other Cardio")
+                    }
+                    .accessibilityIdentifier("logType.other")
                 }
-                .padding()
-                .glassGroup(spacing: 16)
             }
+            .scrollContentBackground(.hidden)
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle("Log Workout")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }.accessibilityIdentifier("logType.cancel")
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }
+                        .accessibilityIdentifier("logType.cancel")
                 }
             }
         }
     }
 
-    private func tile(_ symbol: String, _ name: String) -> some View {
-        VStack(spacing: 8) {
-            Image(systemName: symbol).font(CadenceType.title)
-            Text(name).font(CadenceType.bodySemibold)
+    private func row(_ symbol: String, _ name: String) -> some View {
+        HStack(spacing: CadenceTheme.rowGap) {
+            Image(systemName: symbol)
+                .cadenceFont(.title)
+                .foregroundStyle(CadenceTheme.accentText)
+                .frame(width: CadenceTheme.rowIconColumn)
+                .accessibilityHidden(true)
+            Text(name)
+                .cadenceFont(.bodySemibold)
+                .foregroundStyle(CadenceTheme.textPrimary)
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity, minHeight: 110)
-        .cadenceGlassBackground(
-            in: RoundedRectangle(cornerRadius: 16, style: .continuous),
-            interactive: true,
-            fallback: AnyShapeStyle(.background.secondary))
+        .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
     }
 }
 
@@ -185,14 +188,14 @@ struct LogCardioView: View {
                 }
             }
             Section("Duration") {
-                HStack {
-                    Text("Minutes"); Spacer()
-                    // Direct entry (feedback batch 7 item 3) — type the value, with
-                    // the stepper kept only for quick ± nudges.
+                HStack(spacing: CadenceTheme.rowGap) {
+                    Text("Minutes")
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
                     TextField("30", value: $minutes, format: .number)
                         .keyboardType(.numberPad)
                         .multilineTextAlignment(.trailing)
-                        .monospacedDigit().font(CadenceType.bodySemibold)
+                        .monospacedDigit().cadenceFont(.bodySemibold)
                         .frame(maxWidth: 70)
                         .accessibilityIdentifier("log.minutes")
                     Stepper("Minutes", value: $minutes, in: 1...600, step: 5)
@@ -201,31 +204,35 @@ struct LogCardioView: View {
                         .accessibilityLabel("Minutes")
                         .accessibilityValue("\(minutes)")
                 }
+                .frame(minHeight: CadenceTheme.rowMinHeight)
             }
             if showsDistance {
                 Section("Distance (optional)") {
-                    HStack {
-                        Text("Kilometers"); Spacer()
+                    HStack(spacing: CadenceTheme.rowGap) {
+                        Text("Kilometers")
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 8)
                         TextField("0", text: $distanceKm)
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .frame(maxWidth: 100)
                             .accessibilityIdentifier("log.distance")
                     }
+                    .frame(minHeight: CadenceTheme.rowMinHeight)
                 }
             }
             Section {
                 Button { save() } label: {
                     Label("Log Workout", systemImage: "square.and.pencil")
-                        .font(CadenceType.bodySemibold)
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .frame(maxWidth: .infinity)
                 }
-                // A positive, green action button like "Start Workout" (item 1).
-                .cadenceGlassButton(prominent: true, tint: .green)
+                .buttonStyle(CadencePrimaryButtonStyle())
                 .accessibilityIdentifier("log.save")
             }
             .listRowBackground(Color.clear)
         }
+        .scrollContentBackground(.hidden)
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
         .navigationTitle("Log \(isOther ? "Other Cardio" : type.displayName)")
         .navigationBarTitleDisplayMode(.inline)
     }

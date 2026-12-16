@@ -76,7 +76,8 @@ extension SessionView {
         if wasFinalPending {
             advanceAfterLoggingExercise(exercise)
         } else {
-            expandedExerciseID = exercise.id
+            inspectedExerciseID = nil
+            focusActivePending = true
             pendingScrollExerciseID = exercise.id
         }
     }
@@ -87,16 +88,19 @@ extension SessionView {
     func advanceAfterLoggingExercise(_ exercise: Exercise) {
         let contexts = cache.state.contexts
         guard let index = contexts.firstIndex(where: { $0.exerciseID == exercise.id }) else {
-            expandedExerciseID = exercise.id
+            inspectedExerciseID = nil
+            focusActivePending = true
             return
         }
         let next = contexts[(index + 1)...].first { !$0.pendingSets.isEmpty }
             ?? contexts[..<index].first { !$0.pendingSets.isEmpty }
         if let next {
-            expandedExerciseID = next.exerciseID
+            inspectedExerciseID = nil
+            focusActivePending = true
             pendingScrollExerciseID = next.exerciseID
         } else {
-            expandedExerciseID = nil
+            inspectedExerciseID = nil
+            focusActivePending = false
             if active.strengthSession?.id == session.id {
                 showWorkoutCompletePrompt = true
             }
@@ -177,7 +181,7 @@ extension SessionView {
     /// editor as tapping the pending set on the exercise card.
     func openNextUpEditor() {
         guard let target = nextUpTarget, let exercise = exerciseForID(target.ctx.exerciseID) else { return }
-        expandedExerciseID = target.ctx.exerciseID
+        inspectedExerciseID = nil
         openInlineEditor(for: exercise,
                          repsOverride: target.pending.targetReps,
                          performerID: target.pending.performerID)

@@ -15,11 +15,13 @@ extension WorkoutPlanEditor {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 if plan.isGenerated {
                     Text("Workout generated for you")
+                        .cadenceFont(.bodySemibold)
                     if plan.recommendationRationale != nil {
                         Button {
                             whyPresented = true
                         } label: {
                             Text("(why?)").underline()
+                                .cadenceFont(.bodySemibold)
                         }
                         .buttonStyle(.plain)
                         .foregroundStyle(CadenceTheme.accentText)
@@ -27,6 +29,7 @@ extension WorkoutPlanEditor {
                     }
                 } else {
                     Text("Your workout")
+                        .cadenceFont(.bodySemibold)
                 }
                 Spacer(minLength: 12)
                 if !plan.exercises.isEmpty {
@@ -34,14 +37,13 @@ extension WorkoutPlanEditor {
                         resetPresented = true
                     }
                     .buttonStyle(.plain)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(.red)
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.destructive)
                     .accessibilityIdentifier("editor.reset")
                 }
             }
-            .font(CadenceType.body)
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .foregroundStyle(CadenceTheme.textSecondary)
+            .frame(maxWidth: .infinity, minHeight: CadenceTheme.hitTarget, alignment: .leading)
             .accessibilityIdentifier("editor.planHeader")
         }
     }

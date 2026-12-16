@@ -8,50 +8,45 @@ import CadenceWorkoutFeatures
 struct LiveHRView: View {
     @Environment(WatchWorkoutManager.self) private var watchManager
     var body: some View {
-        VStack(spacing: 8) {
-            Spacer(minLength: 0)
-            if watchManager.isMonitoring || watchManager.isActive {
+        ScrollView {
+            VStack(spacing: 8) {
                 WatchMetricText(text: bpmText)
                     .foregroundStyle(zoneColor)
-                    .padding(.top, 0)
-                Text(zoneLabel).font(WatchType.captionBold).foregroundStyle(zoneColor)
+                Text(zoneLabel)
+                    .font(WatchType.bodyBold)
+                    .foregroundStyle(zoneColor)
+                    .multilineTextAlignment(.center)
                 HStack(spacing: 3) {
                     ForEach(1...5, id: \.self) { z in
-                        RoundedRectangle(cornerRadius: 2)
-                            .fill(z <= zone ? zoneColor : .gray.opacity(0.25))
-                            .frame(width: 28, height: 6)
+                        Capsule()
+                            .fill(z <= zone ? zoneColor : Color.white.opacity(0.2))
+                            .frame(maxWidth: .infinity, minHeight: 6)
                     }
                 }
-                Button("Stop") { watchManager.stopWorkout(save: false) }
-                    .buttonStyle(.bordered).padding(.top, 10)
-            } else {
-                WatchMetricText(text: "--")
-                    .foregroundStyle(.secondary)
-                    .padding(.top, 0)
-                HStack(spacing: 3) {
-                    ForEach(1...5, id: \.self) { _ in
-                        RoundedRectangle(cornerRadius: 2)
-                            .fill(.gray.opacity(0.25))
-                            .frame(width: 28, height: 6)
-                    }
+                .frame(height: 6)
+                .accessibilityHidden(true)
+                if watchManager.isMonitoring || watchManager.isActive {
+                    Button("Stop") { watchManager.stopWorkout(save: false) }
+                        .buttonStyle(WatchPillStyle(kind: .secondary))
+                } else {
+                    Button("Start monitoring") { watchManager.startMonitoringSession() }
+                        .buttonStyle(WatchPillStyle(kind: .primary))
                 }
-                Button("Start monitoring") { watchManager.startMonitoringSession() }
-                    .buttonStyle(.borderedProminent).tint(.blue).padding(.top, 8)
             }
-            Spacer(minLength: 0).frame(height: 12)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 8)
+            .padding(.top, 8)
         }
-        .frame(maxWidth: .infinity)
-        .background(zoneBackgroundColor)
+        .background(WatchTone.canvas.ignoresSafeArea())
         .navigationTitle("Live HR")
     }
 
     private var bpmText: String {
-        guard let bpm = watchManager.currentBPM else { return "--" }
-        return String(format: "%.0f", bpm)
+        WorkoutLayoutPolicy.pulseText(watchManager.currentBPM)
     }
 
     private var zone: Int {
-        guard let bpm = watchManager.currentBPM else { return 0 }
+        guard let bpm = watchManager.currentBPM, bpm > 0 else { return 0 }
         let pct = bpm / (220.0 - 30)
         switch pct {
         case ..<0.60: return 1
@@ -82,11 +77,6 @@ struct LiveHRView: View {
         case 5: .red
         default: .secondary
         }
-    }
-
-    private var zoneBackgroundColor: Color {
-        guard watchManager.isMonitoring || watchManager.isActive else { return Color.clear }
-        return zoneColor.opacity(0.15)
     }
 }
 

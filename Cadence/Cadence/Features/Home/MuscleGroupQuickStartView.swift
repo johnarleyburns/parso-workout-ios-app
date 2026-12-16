@@ -33,7 +33,7 @@ struct MuscleGroupQuickStartView: View {
                 if allowedSuggestions.isEmpty {
                     Section {
                         Text("You've hit every muscle group this week 💪")
-                            .font(CadenceType.body).foregroundStyle(.secondary)
+                            .cadenceFont(.body).foregroundStyle(CadenceTheme.textSecondary)
                             .accessibilityIdentifier("groupQuick.missing")
                     }
                 }
@@ -41,14 +41,19 @@ struct MuscleGroupQuickStartView: View {
                 if !allowedSuggestions.isEmpty {
                     Section("Build from suggestions") {
                         ForEach(allowedSuggestions, id: \.id) { t in
-                            HStack {
+                            HStack(spacing: CadenceTheme.rowGap) {
                                 Text(t.name.localizedExerciseName)
-                                Spacer()
+                                    .cadenceFont(.body)
+                                    .foregroundStyle(CadenceTheme.textPrimary)
+                                Spacer(minLength: 0)
                                 Text(ExerciseLibrary.muscleGroups(of: t)
                                         .filter { missing.contains($0) }
                                         .map(\.displayName).joined(separator: ", "))
-                                    .font(CadenceType.caption).foregroundStyle(.secondary)
+                                    .cadenceFont(.caption)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
+                                    .multilineTextAlignment(.trailing)
                             }
+                            .frame(minHeight: CadenceTheme.rowMinHeight)
                         }
                         CoachSourcesLink(
                             citationIds: CitationRegistry.strengthVolumePool.citationIds,
@@ -59,11 +64,13 @@ struct MuscleGroupQuickStartView: View {
                             Label("Start with these", systemImage: "plus.circle.fill")
                                 .frame(maxWidth: .infinity)
                         }
-                        .cadenceGlassButton(prominent: true, tint: .green)
+                        .buttonStyle(CadencePrimaryButtonStyle())
                         .accessibilityIdentifier("groupQuick.buildStart")
                     }
                 }
             }
+            .listStyle(.insetGrouped)
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle("Strength Workout")
             .navigationBarTitleDisplayMode(.inline)
             .task(id: sessions.count) { await refresh() }

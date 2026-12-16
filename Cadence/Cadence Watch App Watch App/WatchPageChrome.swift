@@ -36,13 +36,38 @@ struct WatchPageHeader<Leading: View, Trailing: View>: View {
 private struct WatchPageTitle: View {
     let title: LocalizedStringKey
     let alignment: Alignment
+    @Environment(\.watchPagePosition) private var pagePosition
 
     var body: some View {
         Text(title)
             .font(WatchType.bodySemibold)
             .lineLimit(1)
             .frame(maxWidth: .infinity, alignment: alignment)
+            .accessibilityLabel(pageHeadingLabel)
             .accessibilityAddTraits(.isHeader)
+    }
+
+    private var pageHeadingLabel: Text {
+        guard let pagePosition else { return Text(title) }
+        return Text(title)
+            + Text(verbatim: " · ")
+            + Text("\(pagePosition.current + 1) of \(pagePosition.count)")
+    }
+}
+
+struct WatchPagePosition: Equatable {
+    let current: Int
+    let count: Int
+}
+
+private struct WatchPagePositionKey: EnvironmentKey {
+    static let defaultValue: WatchPagePosition? = nil
+}
+
+extension EnvironmentValues {
+    var watchPagePosition: WatchPagePosition? {
+        get { self[WatchPagePositionKey.self] }
+        set { self[WatchPagePositionKey.self] = newValue }
     }
 }
 
@@ -107,5 +132,39 @@ struct WatchHeaderButton: View {
         .buttonStyle(.plain)
         .accessibilityLabel(Text(label))
         .accessibilityIdentifier(identifier)
+    }
+}
+
+/// Noninteractive pager dots in the parent bottom safeAreaInset. Fixed 14 pt
+/// strip, 4 pt dots with 5 pt gaps; hidden from VoiceOver because the page
+/// heading carries the localized current page name and position.
+struct WatchPageIndex: View {
+    let current: Int
+    let count: Int
+
+    var body: some View {
+        if count > 1 {
+            HStack(spacing: 5) {
+                ForEach(0..<count, id: \.self) { index in
+                    Circle()
+                        .fill(index == current ? Color.white : Color(red: 0x78 / 255, green: 0x78 / 255, blue: 0x80 / 255))
+                        .frame(width: 4, height: 4)
+                }
+            }
+            .frame(height: 14)
+            .frame(maxWidth: .infinity)
+            .accessibilityHidden(true)
+        }
+    }
+}
+
+extension View {
+    /// One noninteractive page index in the parent bottom safeAreaInset. Never
+    /// mount a second index inside a child page.
+    func watchPageIndex(current: Int, count: Int) -> some View {
+        safeAreaInset(edge: .bottom) {
+            WatchPageIndex(current: current, count: count)
+                .background(WatchTone.canvas)
+        }
     }
 }

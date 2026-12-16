@@ -9,31 +9,32 @@ struct HomeTodaySkippedScheduleRow: View {
     let onRestore: () -> Void
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: CadenceTheme.rowGap) {
             Image(systemName: "minus.circle")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(CadenceTheme.textSecondary)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                 Text("Skipped today")
-                    .font(CadenceType.captionSemibold)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                     .accessibilityIdentifier("home.scheduleToday.skipped")
                 Text(item.title)
-                    .font(CadenceType.bodyMedium)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.bodyMedium)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
             Button("Restore", action: onRestore)
-                .font(CadenceType.captionSemibold)
-                .buttonStyle(.bordered)
-                .controlSize(.small)
+                .cadenceFont(.captionSemibold)
+                .foregroundStyle(CadenceTheme.accentText)
+                .padding(.horizontal, CadenceTheme.chipHorizontalInset)
+                .frame(minHeight: CadenceTheme.chipTapHeight)
+                .background(CadenceTheme.raisedSurface, in: Capsule())
+                .overlay { Capsule().strokeBorder(CadenceTheme.separator, lineWidth: 1) }
+                .buttonStyle(.plain)
                 .accessibilityIdentifier("home.scheduleToday.skipped.restore")
         }
-        .padding(CGFloat(LayoutMetrics.cardPadding))
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.primary.opacity(0.04),
-                    in: RoundedRectangle(cornerRadius: 12))
+        .cadenceCard()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.scheduleToday.skippedRow")
     }

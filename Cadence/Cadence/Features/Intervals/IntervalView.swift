@@ -73,6 +73,12 @@ struct IntervalView: View {
 
     var state: FullScreenColorState { runner.colorState }
     var isImminent: Bool { state == .imminent }
+    private var stateInk: Color {
+        switch state {
+        case .work, .warning, .imminent: return .black
+        case .rest, .neutral: return .white
+        }
+    }
 
     /// Live HR zone from the strap/watch BPM, using the same default HRmax the
     /// cardio recorder uses (190) so the interval readout matches the other
@@ -113,7 +119,7 @@ struct IntervalView: View {
             ZStack {
                 Color.black.opacity(0.75).ignoresSafeArea()
                 VStack(spacing: 12) {
-                    Text("Get Ready").font(CadenceType.title)
+                    Text("Get Ready").fontWeight(.semibold)
                     Text("\(digit)")
                         .scaledSystemFont(200, relativeTo: .largeTitle, weight: .black, design: .rounded)
                         .monospacedDigit()
@@ -206,94 +212,101 @@ struct IntervalView: View {
     }
 
     private var runnerView: some View {
-        ZStack {
+        let round = plan.currentWorkRound(atElapsed: runner.elapsed)
+        let progress = plan.totalDuration > 0
+            ? min(1, max(0, runner.elapsed / plan.totalDuration)) : 0
+        return ZStack {
             background.ignoresSafeArea()
 
-            VStack(spacing: 16) {
-                // The chosen protocol's name stays visible the whole workout.
-                HStack {
-                    WallClockLabel()
-                    Spacer()
-                }
-                .padding(.horizontal)
-                planNamePill
-                    .padding(.top, 8)
-                    .accessibilityIdentifier("interval.planName")
-                if showsCoachSays {
-                    CoachSaysView(context: liveCoachSays, tint: .white)
-                        .padding(.horizontal)
-                }
-                if usesGPS {
-                    IntervalRoutePanel(
-                        coordinates: model.location.fixes.map {
-                            CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon)
-                        },
-                        distanceMeters: recorder?.distanceMeters ?? 0,
-                        paceSecPerKm: recorder.flatMap {
-                            CardioMath.paceSecPerKm(distanceMeters: $0.distanceMeters,
-                                                    seconds: TimeInterval($0.elapsed))
-                        })
+            ScrollView {
+                VStack(alignment: .center, spacing: 16) {
+                    HStack {
+                        WallClockLabel()
+                        Spacer()
+                    }
+                    planNamePill
+                        .accessibilityIdentifier("interval.planName")
+                    if showsCoachSays {
+                        CoachSaysView(context: liveCoachSays, tint: stateInk)
+                    }
+                    Image(systemName: icon).scaledSystemFont(64, relativeTo: .largeTitle, weight: .bold)
+                    Text(label.uppercased())
+                        .cadenceFont(.title)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("interval.phaseLabel")
+                    CadenceMetricText(text: Format.duration(runner.phaseRemaining))
+                        .contentTransition(.numericText())
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("interval.countdown")
+                    VStack(spacing: 4) {
+                        Text("Round \(round)/\(plan.workRounds)")
+                        Text("Total left \(Format.duration(runner.overallRemaining))")
+                    }
+                    .cadenceFont(.bodySemibold)
+                    .opacity(0.9)
+                    ProgressView(value: progress)
+                        .tint(stateInk)
+                    WatchAwareLiveHRBigView(bpm: model.hrm.currentBPM, zone: liveZone, avgHR: liveAvgHR,
+                                  idPrefix: "interval", label: String(localized: "Interval heart rate"))
+                    if usesGPS {
+                        IntervalRoutePanel(
+                            coordinates: model.location.fixes.map {
+                                CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon)
+                            },
+                            distanceMeters: recorder?.distanceMeters ?? 0,
+                            paceSecPerKm: recorder.flatMap {
+                                CardioMath.paceSecPerKm(distanceMeters: $0.distanceMeters,
+                                                        seconds: TimeInterval($0.elapsed))
+                            })
                         .frame(maxHeight: 170)
-                        .padding(.horizontal)
                         .accessibilityIdentifier("interval.routePanel")
-                }
-                Spacer()
-                Image(systemName: icon).scaledSystemFont(64, relativeTo: .largeTitle, weight: .bold)
-                Text(label.uppercased())
-                    .scaledSystemFont(40, relativeTo: .largeTitle, weight: .heavy, design: .rounded)
-                    .lineLimit(2).multilineTextAlignment(.center)
-                    .accessibilityIdentifier("interval.phaseLabel")
-                Text(Format.duration(runner.phaseRemaining))
-                    .scaledSystemFont(120, relativeTo: .largeTitle, weight: .black, design: .rounded)
-                    .monospacedDigit().fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("interval.countdown")
-                Text("Total left \(Format.duration(runner.overallRemaining))")
-                    .font(CadenceType.bodySemibold).opacity(0.85)
-                WatchAwareLiveHRBigView(bpm: model.hrm.currentBPM, zone: liveZone, avgHR: liveAvgHR,
-                              idPrefix: "interval", label: String(localized: "Interval heart rate"))
-                Spacer()
-
-                // Skip the current phase (warm-up/work/rest/cool-down) — feedback
-                // batch 5. Big hit target above the Pause/End pair.
-                HStack(spacing: 16) {
-                    Button(action: { showSkipConfirmation = true }) {
-                        Label("Skip", systemImage: "forward.fill")
-                            .frame(maxWidth: .infinity, minHeight: 56)
-                    }
-                    .cadenceGlassButton(tint: .black.opacity(0.4))
-                    .accessibilityIdentifier("interval.skip")
-                    .accessibilityLabel("Skip phase")
-
-                    if runner.phaseKind == .warmup || runner.phaseKind == .cooldown {
-                        Button {
-                            runner.addTime(60)
-                        } label: {
-                            Label("1 min", systemImage: "plus")
-                                .frame(maxWidth: .infinity, minHeight: 56)
-                        }
-                        .cadenceGlassButton(tint: .black.opacity(0.4))
-                        .accessibilityIdentifier("interval.addMinute")
-                        .accessibilityLabel("Add one minute")
                     }
                 }
-
-                WorkoutControlBar(
-                    isPaused: runner.isPaused,
-                    onPauseToggle: togglePause,
-                    onEnd: { Task { await finish() } },
-                    idPrefix: "interval",
-                    endTint: .black.opacity(0.4),
-                    pauseTint: .black.opacity(0.4)
-                )
-                .padding(.bottom, runner.isPaused ? 0 : nil)
-                if runner.isPaused {
-                    ReturnToTodayButton(idPrefix: "interval") { dismiss() }
-                        .padding(.bottom)
-                }
+                .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+                .padding(.vertical, CadenceTheme.pageTopInset)
             }
-            .foregroundStyle(.white)
-            .padding()
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: CadenceTheme.bottomBarGap) {
+                    HStack(spacing: 16) {
+                        Button(action: { showSkipConfirmation = true }) {
+                            Label("Skip", systemImage: "forward.fill")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(CadenceSecondaryButtonStyle())
+                        .accessibilityIdentifier("interval.skip")
+                        .accessibilityLabel("Skip phase")
+
+                        if runner.phaseKind == .warmup || runner.phaseKind == .cooldown {
+                            Button {
+                                runner.addTime(60)
+                            } label: {
+                                Label("1 min", systemImage: "plus")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(CadenceSecondaryButtonStyle())
+                            .accessibilityIdentifier("interval.addMinute")
+                            .accessibilityLabel("Add one minute")
+                        }
+                    }
+                    WorkoutControlBar(
+                        isPaused: runner.isPaused,
+                        onPauseToggle: togglePause,
+                        onEnd: { Task { await finish() } },
+                        idPrefix: "interval",
+                        endTint: .black.opacity(0.4),
+                        pauseTint: .black.opacity(0.4)
+                    )
+                    if runner.isPaused {
+                        ReturnToTodayButton(idPrefix: "interval") { dismiss() }
+                    }
+                }
+                .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+                .padding(.vertical, CadenceTheme.bottomBarVerticalPadding)
+                .background(Color.black.opacity(0.22))
+            }
         }
+        .foregroundStyle(stateInk)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)
         .accessibilityValue("\(Int(runner.phaseRemaining)) seconds left")

@@ -18,7 +18,14 @@ struct WatchAboutView: View {
             Section("Installed Watch App") {
                 aboutRow("Version", value: WatchAppVersion.shortVersion)
                 aboutRow(String(localized: "Build"), value: WatchAppVersion.build)
-                aboutRow(String(localized: "Bundle ID"), value: WatchAppVersion.bundleID)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Bundle ID")
+                        .font(WatchType.caption)
+                        .foregroundStyle(.secondary)
+                    Text(WatchAppVersion.bundleID)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
 
             Section("Phone Connection") {
@@ -31,13 +38,12 @@ struct WatchAboutView: View {
                 if let error = watchManager.lastPhoneSyncError, !error.isEmpty {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Last sync error")
-                            .font(WatchType.caption)
                             .foregroundStyle(.secondary)
                         Text(error)
-                            .font(WatchType.caption)
                             .foregroundStyle(.red)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    .font(WatchType.caption)
                 }
             }
 
@@ -45,8 +51,11 @@ struct WatchAboutView: View {
                 Text("The version and build above identify the Watch binary currently installed. Phone reachability must say Reachable before Sync now can send a live request.")
                     .font(WatchType.caption)
                     .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(WatchTone.canvas.ignoresSafeArea())
         .navigationTitle("About")
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("watch.about.screen")

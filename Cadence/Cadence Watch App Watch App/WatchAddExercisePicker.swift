@@ -180,6 +180,8 @@ struct WatchAddExercisePicker: View {
             }
         }
         .listSectionSpacing(.compact)
+        .scrollContentBackground(.hidden)
+        .background(WatchTone.canvas.ignoresSafeArea())
     }
 
     @ViewBuilder

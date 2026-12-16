@@ -21,31 +21,30 @@ struct YogaHomeEntryCard: View {
     }
 
     private var card: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: CadenceTheme.rowGap) {
             Image(systemName: "figure.yoga")
-                .font(CadenceType.bodySemibold)
-                .foregroundStyle(.purple)
+                .cadenceFont(.bodySemibold)
+                .foregroundStyle(CadenceTheme.yoga)
                 .accessibilityHidden(true)
-                .frame(width: 38, height: 38)
-                .background(.purple.opacity(0.14), in: Circle())
-            VStack(alignment: .leading, spacing: 2) {
+                .frame(width: CadenceTheme.rowIconColumn)
+            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                 Text("Yoga")
-                    .font(CadenceType.bodySemibold)
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
                 Text("Breath, mobility, and recovery")
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right")
-                .font(CadenceType.captionSemibold)
-                .foregroundStyle(.tertiary)
+                .cadenceFont(.captionSemibold)
+                .foregroundStyle(CadenceTheme.textSecondary)
                 .accessibilityHidden(true)
         }
-        .frame(minHeight: 52)
-        .padding(.horizontal, 12)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
         .contentShape(Rectangle())
+        .cadenceCard()
     }
 }
 

@@ -24,13 +24,16 @@ struct ExerciseSuggestionExclusionSheet: View {
             Form {
                 Section {
                     Text("This affects future automatically generated suggestions only. It will not delete the exercise, change past workouts, or remove it from manual plans.")
-                        .font(CadenceType.body)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 } header: {
-                    Text("Don't Suggest \(exercise.name)")
+                    Label("Don't Suggest \(exercise.name)", systemImage: "hand.raised")
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
                 }
 
-                Section("Why don't you want this recommended?") {
+                Section {
                     Picker("Reason", selection: $reason) {
                         ForEach(ExerciseSuggestionExclusionReason.allCases) { value in
                             Text(value.displayName).tag(value)
@@ -38,12 +41,16 @@ struct ExerciseSuggestionExclusionSheet: View {
                     }
                     .pickerStyle(.inline)
                     .accessibilityIdentifier("exclude.reason")
+                } header: {
+                    Text("Why don't you want this recommended?")
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
                 }
 
                 if let errorMessage {
                     Text(errorMessage)
-                        .font(CadenceType.caption)
-                        .foregroundStyle(.red)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.destructive)
                 }
             }
             .navigationTitle("Exclude Exercise")
@@ -116,7 +123,9 @@ struct ExcludedExercisesView: View {
                 }
             }
         }
+        .listStyle(.insetGrouped)
         .navigationTitle("Excluded Exercises")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button { addPresented = true } label: {
@@ -152,13 +161,14 @@ struct ExcludedExercisesView: View {
                             Spacer()
                             if alreadyExcluded {
                                 Image(systemName: "checkmark")
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
                             }
                         }
                     }
                     .disabled(alreadyExcluded)
                 }
             }
+            .listStyle(.insetGrouped)
             .navigationTitle("Add Exercise")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -171,21 +181,26 @@ struct ExcludedExercisesView: View {
     }
 
     private func exclusionRow(_ exclusion: ExerciseSuggestionExclusion) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 3) {
+        HStack(spacing: CadenceTheme.rowGap) {
+            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                 Text(exclusion.exerciseNameSnapshot.localizedExerciseName)
+                    .cadenceFont(.body)
+                    .foregroundStyle(CadenceTheme.textPrimary)
                 Text(exclusion.reason.displayName)
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
             }
-            Spacer()
+            Spacer(minLength: 8)
             Button("Allow") {
                 try? ExerciseSuggestionExclusionStore.allow(exclusion, in: context)
                 appModel.pushSettingsContext()
             }
+            .cadenceFont(.bodySemibold)
+            .foregroundStyle(CadenceTheme.accentText)
+            .frame(minWidth: CadenceTheme.hitTarget, minHeight: CadenceTheme.hitTarget)
             .buttonStyle(.borderless)
-            .foregroundStyle(.tint)
             .accessibilityIdentifier("settings.excludedExercises.allow.\(exclusion.exerciseNameSnapshot)")
         }
+        .frame(minHeight: CadenceTheme.rowMinHeight)
     }
 }

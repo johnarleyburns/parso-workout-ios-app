@@ -1,41 +1,54 @@
 import SwiftUI
+import CadenceWorkoutFeatures
 
 struct WatchPhoneWorkoutView: View {
     @Environment(WatchWorkoutManager.self) private var watchManager
     @State private var showStopConfirmation = false
 
     var body: some View {
-        VStack(spacing: 10) {
-            Label("Workout on iPhone", systemImage: "iphone.and.arrow.forward")
-                .font(WatchType.bodyBold)
-
-            if let bpm = watchManager.currentBPM {
-                Label("\(Int(bpm.rounded())) bpm", systemImage: "heart.fill")
-                    .font(WatchType.title.monospacedDigit())
-                    .foregroundStyle(.red)
+        ScrollView {
+            VStack(spacing: 8) {
+                Label("Workout on iPhone", systemImage: "iphone.and.arrow.forward")
+                    .font(WatchType.bodyBold)
+                    .multilineTextAlignment(.center)
+                if let bpm = watchManager.currentBPM, bpm > 0 {
+                    HStack(spacing: 4) {
+                        Image(systemName: "heart.fill")
+                            .foregroundStyle(WatchTone.heart)
+                        WatchMetricText(text: WorkoutLayoutPolicy.pulseText(bpm), baseSize: 36)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel(Text("Heart rate \(WorkoutLayoutPolicy.pulseText(bpm)) beats per minute"))
                     .accessibilityIdentifier("watch.phoneWorkout.bpm")
-            } else {
-                ProgressView("Monitoring heart rate")
-                    .accessibilityIdentifier("watch.phoneWorkout.monitoring")
+                } else {
+                    ProgressView("Monitoring heart rate")
+                        .accessibilityIdentifier("watch.phoneWorkout.monitoring")
+                }
+                Text("Recording heart rate. Finish on iPhone.")
+                    .font(WatchType.caption)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(WatchTone.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("This ends the Apple Watch workout without saving it.")
+                    .font(WatchType.caption)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(WatchTone.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(role: .destructive) {
+                    showStopConfirmation = true
+                } label: {
+                    Text("Stop heart-rate recording")
+                }
+                .buttonStyle(WatchPillStyle(kind: .destructive))
+                .accessibilityIdentifier("watch.phoneWorkout.stop")
             }
-
-            Text("Recording heart rate. Finish on iPhone.")
-                .font(WatchType.caption)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
-
-            Button("Stop heart-rate recording", role: .destructive) {
-                showStopConfirmation = true
-            }
-            .buttonStyle(.bordered)
-            .accessibilityIdentifier("watch.phoneWorkout.stop")
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
         }
-        .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(WatchTone.canvas.ignoresSafeArea())
         .confirmationDialog("Stop heart-rate recording?", isPresented: $showStopConfirmation, titleVisibility: .visible) {
             Button("Stop recording", role: .destructive) {
-                // This is deliberately available even for a phone-owned
-                // session. It is the Watch-local escape hatch if the phone
-                // started one by mistake or is no longer reachable.
                 watchManager.stopWorkout(save: false)
             }
         } message: {

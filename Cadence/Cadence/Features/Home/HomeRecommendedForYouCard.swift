@@ -4,32 +4,26 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
-private enum HomeRecommendedCardMetrics {
-    static let titleLineLimit = 1
-}
-
 /// Reserved loading card shown until Home's activity projection has settled
-/// and one stable recommendation is ready. Same fixed height as the ready card
-/// so the Home layout never jumps.
+/// and one stable recommendation is ready. Same minimum height as the ready
+/// card so the Home layout never jumps.
 struct HomeRecommendedForYouLoadingCard: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
             Label("Recommended for You", systemImage: "sparkles")
-                .font(CadenceType.captionSemibold)
+                .cadenceFont(.captionSemibold)
                 .foregroundStyle(CadenceTheme.accentText)
-            Spacer(minLength: 0)
             HStack {
                 Spacer(minLength: 0)
                 ProgressView()
                     .controlSize(.regular)
                 Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, minHeight: 88)
         }
-        .padding(LayoutMetrics.cardPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: CGFloat(LayoutMetrics.recommendedCardHeight), alignment: .topLeading)
-        .cadenceGlassCard(in: CadenceCardShape.rounded, tint: .green)
+        .frame(minHeight: CGFloat(LayoutMetrics.recommendedCardHeight), alignment: .topLeading)
+        .cadenceCard()
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text("Recommended for You"))
         .accessibilityValue(Text("Loading..."))
@@ -37,11 +31,10 @@ struct HomeRecommendedForYouLoadingCard: View {
     }
 }
 
-/// The one-tap recommendation card between Coach says and Start a Workout.
+/// The one-tap recommendation hero between Coach says and Start a Workout.
 /// It never starts a workout automatically: Start opens the existing strength
 /// review or cardio setup flow, and Another reruns the novelty-aware engine.
-/// The card has one standard fixed height; longer workout detail lives behind
-/// the upper-right Info button.
+/// Longer detail lives behind the Info button.
 struct HomeRecommendedForYouCard: View {
     let recommendation: HomeRecommendation
     let onStart: () -> Void
@@ -51,19 +44,20 @@ struct HomeRecommendedForYouCard: View {
     @State private var showInfo = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
             HStack(alignment: .center, spacing: 8) {
                 Label("Recommended for You", systemImage: "sparkles")
-                    .font(CadenceType.captionSemibold)
+                    .cadenceFont(.captionSemibold)
                     .foregroundStyle(CadenceTheme.accentText)
                 Spacer(minLength: 0)
                 Button {
                     showInfo = true
                 } label: {
                     Image(systemName: "info.circle")
-                        .font(CadenceType.bodySemibold)
+                        .cadenceFont(.bodySemibold)
                         .foregroundStyle(CadenceTheme.accentText)
-                        .frame(minWidth: 44, minHeight: 44)
+                        .frame(minWidth: CadenceTheme.hitTarget,
+                               minHeight: CadenceTheme.hitTarget)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -71,25 +65,26 @@ struct HomeRecommendedForYouCard: View {
                 .accessibilityIdentifier("home.recommendedForYou.info")
             }
 
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .top, spacing: CadenceTheme.cardSpacing) {
                 Image(systemName: recommendation.symbol)
-                    .font(CadenceType.title)
+                    .cadenceFont(.title)
                     .foregroundStyle(CadenceTheme.accentText)
-                    .frame(minWidth: 38, minHeight: 38)
+                    .frame(minWidth: CadenceTheme.hitTarget, minHeight: CadenceTheme.hitTarget)
                     .background(CadenceTheme.accent.opacity(0.14), in: Circle())
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                     Text(recommendation.title)
-                        .font(CadenceType.bodySemibold)
-                        .lineLimit(HomeRecommendedCardMetrics.titleLineLimit)
+                        .cadenceFont(.title)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("home.recommendedForYou.title")
                     Label(timeText, systemImage: "clock")
-                        .font(CadenceType.caption)
+                        .cadenceFont(.caption)
                         .foregroundStyle(CadenceTheme.accentText)
                         .accessibilityIdentifier("home.recommendedForYou.time")
                     Text(recommendation.reason)
-                        .font(CadenceType.body)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                         .lineLimit(2)
                         .truncationMode(.tail)
                         .fixedSize(horizontal: false, vertical: true)
@@ -98,34 +93,33 @@ struct HomeRecommendedForYouCard: View {
                 }
             }
 
-            Spacer(minLength: 0)
-
             HStack(spacing: 10) {
                 Button(action: onStart) {
                     Label("Start", systemImage: "play.fill")
                         .frame(maxWidth: .infinity)
                 }
-                .font(CadenceType.bodySemibold)
-                .cadenceGlassButton(prominent: true, tint: CadenceTheme.accent)
+                .buttonStyle(CadencePrimaryButtonStyle())
                 .accessibilityIdentifier("home.recommendedForYou.start")
 
                 Button(action: onShowAnother) {
                     Label("Another", systemImage: "arrow.triangle.2.circlepath")
+                        .frame(maxWidth: .infinity)
                 }
-                .font(CadenceType.bodySemibold)
-                .buttonStyle(.bordered)
+                .buttonStyle(CadenceSecondaryButtonStyle())
                 .accessibilityIdentifier("home.recommendedForYou.another")
             }
         }
-        .padding(LayoutMetrics.cardPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: CGFloat(LayoutMetrics.recommendedCardHeight), alignment: .topLeading)
-        .cadenceGlassCard(in: CadenceCardShape.rounded, tint: .green)
+        .frame(minHeight: CGFloat(LayoutMetrics.recommendedCardHeight), alignment: .topLeading)
+        .cadenceCard(.hero)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.recommendedForYou")
         .sheet(isPresented: $showInfo) {
-            HomeRecommendationDetailSheet(recommendation: recommendation,
-                                          timeText: timeText)
+            HomeRecommendationDetailSheet(
+                recommendation: recommendation,
+                timeText: timeText,
+                onStart: onStart,
+                onShowAnother: onShowAnother)
         }
     }
 
@@ -153,12 +147,18 @@ struct HomeRecommendationDetailSheet: View {
     let recommendation: HomeRecommendation
     let timeText: String
     let titleText: String
+    let onStart: (() -> Void)?
+    let onShowAnother: (() -> Void)?
 
     init(recommendation: HomeRecommendation, timeText: String,
-         titleText: String = String(localized: "Recommended for You")) {
+         titleText: String = String(localized: "Recommended for You"),
+         onStart: (() -> Void)? = nil,
+         onShowAnother: (() -> Void)? = nil) {
         self.recommendation = recommendation
         self.timeText = timeText
         self.titleText = titleText
+        self.onStart = onStart
+        self.onShowAnother = onShowAnother
     }
 
     @Environment(\.dismiss) private var dismiss
@@ -166,59 +166,87 @@ struct HomeRecommendationDetailSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                    HStack(alignment: .top, spacing: CadenceTheme.cardSpacing) {
                         Image(systemName: recommendation.symbol)
-                            .font(CadenceType.title)
+                            .cadenceFont(.title)
                             .foregroundStyle(CadenceTheme.accentText)
-                            .frame(minWidth: 44, minHeight: 44)
+                            .frame(minWidth: CadenceTheme.hitTarget, minHeight: CadenceTheme.hitTarget)
                             .background(CadenceTheme.accent.opacity(0.14), in: Circle())
                             .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 4) {
+                        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                             Text(recommendation.title)
-                                .font(CadenceType.title)
+                                .cadenceFont(.title)
                                 .fixedSize(horizontal: false, vertical: true)
                             Label(timeText, systemImage: "clock")
-                                .font(CadenceType.captionSemibold)
+                                .cadenceFont(.captionSemibold)
                                 .foregroundStyle(CadenceTheme.accentText)
                         }
                     }
 
                     if case .strength(let routine) = recommendation.choice {
                         if !routine.exerciseSummary.isEmpty {
-                            VStack(alignment: .leading, spacing: 4) {
+                            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                                 Text("Workout")
-                                    .font(CadenceType.captionSemibold)
-                                    .foregroundStyle(.secondary)
+                                    .cadenceFont(.captionSemibold)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
                                 Text(routine.exerciseSummary)
-                                    .font(CadenceType.body)
+                                    .cadenceFont(.body)
                                     .fixedSize(horizontal: false, vertical: true)
                                     .accessibilityIdentifier("home.recommendedForYou.exercises")
                             }
                         }
                     }
 
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                         Text("Why this workout")
-                            .font(CadenceType.captionSemibold)
-                            .foregroundStyle(.secondary)
+                            .cadenceFont(.captionSemibold)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                         Text(recommendation.reason)
-                            .font(CadenceType.body)
-                            .foregroundStyle(.secondary)
+                            .cadenceFont(.body)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
                     if let note = recommendation.contextNote, !note.isEmpty {
                         Label(note,
                               systemImage: recommendation.isOutdoor ? "location.fill" : "house.fill")
-                            .font(CadenceType.body)
-                            .foregroundStyle(.secondary)
+                            .cadenceFont(.body)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+
+                    if onStart != nil || onShowAnother != nil {
+                        VStack(spacing: CadenceTheme.cardSpacing) {
+                            if let onStart {
+                                Button {
+                                    dismiss()
+                                    onStart()
+                                } label: {
+                                    Label("Start", systemImage: "play.fill")
+                                }
+                                .buttonStyle(CadencePrimaryButtonStyle())
+                                .accessibilityIdentifier("home.recommendedForYou.detail.start")
+                            }
+                            if let onShowAnother {
+                                Button {
+                                    dismiss()
+                                    onShowAnother()
+                                } label: {
+                                    Label("Another", systemImage: "arrow.triangle.2.circlepath")
+                                }
+                                .buttonStyle(CadenceSecondaryButtonStyle())
+                                .accessibilityIdentifier("home.recommendedForYou.detail.another")
+                            }
+                        }
+                    }
                 }
-                .padding(CGFloat(LayoutMetrics.pagePadding))
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+                .padding(.top, CadenceTheme.pageTopInset)
+                .padding(.bottom, CadenceTheme.pageBottomInset)
             }
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle(titleText)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

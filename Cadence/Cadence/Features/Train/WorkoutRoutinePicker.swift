@@ -19,10 +19,12 @@ struct WorkoutRoutinePicker: View {
             List {
                 Section {
                     Text("Choose a routine to load its exercises as planned cards.")
-                        .font(CadenceType.body)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 } footer: {
                     Text("Exercises come from free-exercise-db++ and every routine links to the studies behind it.")
+                        .foregroundStyle(CadenceTheme.textSecondary)
                 }
                 ForEach(WorkoutRoutineCatalog.all) { group in
                     Section {
@@ -36,6 +38,8 @@ struct WorkoutRoutinePicker: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle("Workout Routines")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -52,17 +56,19 @@ struct WorkoutRoutinePicker: View {
     }
 
     private func routineRow(_ plan: WorkoutPlan, group: WorkoutRoutineGroup) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: CadenceTheme.rowGap) {
             Button {
                 onPick(plan)
                 dismiss()
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(plan.name)
-                        .font(CadenceType.bodySemibold)
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text("\(plan.movementNames.count) exercises")
-                        .font(CadenceType.caption)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .frame(minHeight: CGFloat(LayoutMetrics.listRowMinHeight))
@@ -76,10 +82,10 @@ struct WorkoutRoutinePicker: View {
                 infoGroup = group.info
             } label: {
                 Image(systemName: "info.circle")
-                    .font(CadenceType.bodySemibold)
+                    .cadenceFont(.bodySemibold)
                     .foregroundStyle(CadenceTheme.accentText)
-                    .frame(minWidth: CGFloat(LayoutMetrics.buttonMinHeight),
-                           minHeight: CGFloat(LayoutMetrics.buttonMinHeight))
+                    .frame(minWidth: CadenceTheme.hitTarget,
+                           minHeight: CadenceTheme.hitTarget)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

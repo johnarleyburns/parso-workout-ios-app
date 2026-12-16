@@ -7,25 +7,54 @@ struct RoutineInfoSheet: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    Text(info.displaySummary)
-                        .font(CadenceType.body)
-                        .fixedSize(horizontal: false, vertical: true)
+            CadenceAdaptivePage { _ in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                        Text(info.displaySummary)
+                            .cadenceFont(.body)
+                            .foregroundStyle(CadenceTheme.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
 
-                    ForEach(info.citations) { citation in
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("The Science").font(CadenceType.bodySemibold)
-                            CitationLink(citation: citation,
-                                         context: CitationRegistry.usageReasons[citation.id],
-                                         identifier: "routineInfo.citation.\(citation.id)")
+                        if let notes = info.notes?.trimmingCharacters(in: .whitespacesAndNewlines),
+                           !notes.isEmpty {
+                            VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+                                CadenceSectionHeader("Notes")
+                                Text(notes)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .cadenceCard()
                         }
-                        .padding()
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(.tint.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+
+                        if let basis = info.evidenceBasis?.trimmingCharacters(in: .whitespacesAndNewlines),
+                           !basis.isEmpty {
+                            VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+                                CadenceSectionHeader("Evidence")
+                                Text(basis)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .cadenceCard()
+                        }
+
+                        ForEach(info.citations) { citation in
+                            VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+                                CadenceSectionHeader("The Science")
+                                CitationLink(citation: citation,
+                                             context: CitationRegistry.usageReasons[citation.id],
+                                             identifier: "routineInfo.citation.\(citation.id)")
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .cadenceCard()
+                        }
                     }
+                    .frame(maxWidth: 680, alignment: .leading)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.top, CadenceTheme.pageTopInset)
+                    .padding(.bottom, CadenceTheme.pageBottomInset)
                 }
-                .padding()
             }
             .navigationTitle(LocalizedStringKey(info.groupName))
             .navigationBarTitleDisplayMode(.inline)
@@ -36,5 +65,6 @@ struct RoutineInfoSheet: View {
             }
         }
         .accessibilityIdentifier("routineInfo")
+        .cadenceSheetChrome()
     }
 }

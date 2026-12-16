@@ -18,6 +18,7 @@ struct RecordAssessmentView: View {
     @Environment(AppSettings.self) var settings
     @Environment(AppModel.self) private var model
 
+    @State var date = Date()
     @State var exerciseName = ""
     @State var picking = false
     @State var weightText = ""
@@ -88,7 +89,14 @@ struct RecordAssessmentView: View {
             Form {
                 Section {
                     Text(kind.protocolText)
-                        .font(CadenceType.caption).foregroundStyle(.secondary)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Section {
+                    DatePicker("When", selection: $date)
+                        .accessibilityIdentifier("record.assessment.date")
                 }
 
                 if kind.concernsLift {
@@ -102,6 +110,8 @@ struct RecordAssessmentView: View {
                         .accessibilityIdentifier("record.assessment.notes")
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle(kind.displayName)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -183,7 +193,7 @@ struct RecordAssessmentView: View {
         }
 
         let assessment = Assessment(
-            date: Date(),
+            date: date,
             kind: kind,
             value: value,
             inputWeight: inputWeight,

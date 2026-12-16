@@ -47,5 +47,6 @@ struct RoutineExerciseInfoSheet: View {
             }
         }
         .accessibilityIdentifier("routine.exerciseInfo")
+        .cadenceSheetChrome()
     }
 }

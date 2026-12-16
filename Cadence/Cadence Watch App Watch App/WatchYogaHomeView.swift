@@ -18,8 +18,9 @@ struct WatchYogaHomeView: View {
                     ProgressView()
                     Text("Loading...")
                         .font(WatchType.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(WatchTone.secondary)
                 }
+                .frame(minHeight: 44)
             } else if loaded {
                 ForEach(plans) { plan in
                     NavigationLink {
@@ -29,17 +30,24 @@ struct WatchYogaHomeView: View {
                             Text(plan.title)
                                 .font(WatchType.bodySemibold)
                                 .lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
                             Text("\(plan.plannedDurationSeconds / 60) min")
                                 .font(WatchType.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(WatchTone.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
                     }
                     .accessibilityIdentifier("watch.yoga.routine.\(plan.id)")
                 }
             } else {
                 Button("Try Again") { Task { await load() } }
+                    .buttonStyle(WatchPillStyle(kind: .secondary))
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(WatchTone.canvas.ignoresSafeArea())
         .navigationTitle("Yoga")
         .task(id: locale.identifier) { await load() }
         .accessibilityIdentifier("watch.yoga.home")

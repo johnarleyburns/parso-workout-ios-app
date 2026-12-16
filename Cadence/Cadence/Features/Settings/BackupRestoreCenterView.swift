@@ -19,103 +19,182 @@ struct BackupRestoreCenterView: View {
     @State private var recoveryMessage: String?
 
     var body: some View {
-        Form {
-            Section("At a glance") {
-                let status = BackupCenterPresenter.status(
-                    autoSaveHealth: settings.autoSaveHealth,
-                    pendingHealthItems: model.healthBackup.lastReport.remaining,
-                    lastHealthError: model.healthBackup.lastReport.lastError)
-                statusRow(String(localized: "Apple Health"), systemImage: "heart.text.square",
-                          title: status.healthTitle, detail: status.healthDetail)
-                statusRow(String(localized: "Cladiron archive"), systemImage: "externaldrive",
-                          title: String(localized: "Ready to export"),
-                          detail: String(localized: "\(localCounts.sessions) strength · \(localCounts.cardio) cardio · \(localCounts.assessments) fitness tests"))
-                statusRow(String(localized: "Restore"), systemImage: "arrow.down.heart",
-                          title: restoreTitle, detail: restoreDetail)
-            }
-
-            if !settings.autoSaveHealth {
-                Section {
-                    Label("Apple Health backup is off", systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(CadenceTheme.attentionText)
-                    Text("Your Cladiron history is still available in the app and in the full JSON archive. Turn this on if you want Cladiron-authored workouts copied into Apple Health.")
-                        .font(CadenceType.caption)
-                        .foregroundStyle(.secondary)
+        CadenceAdaptivePage { _ in
+            ScrollView {
+                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                    statusCard
+                    if !settings.autoSaveHealth { healthWarningCard }
+                    exportCard
+                    healthCard
+                    previousDataCard
+                    restoreCard
+                    localOnlyCard
                 }
-            }
-
-            Section("Apple Health") {
-                Text("Apple Health stores a private summary of your workouts and supported fitness tests. Detailed partner sets, readiness entries, plan snapshots, and imported-workout notes stay in Cladiron’s full archive.")
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
-
-                Button {
-                    Task { _ = await model.healthBackup.drain(); await reload() }
-                } label: {
-                    Label("Retry pending Health backups", systemImage: "arrow.clockwise.heart")
-                }
-                .disabled(model.healthBackup.lastReport.remaining == 0)
-                .accessibilityIdentifier("backupCenter.retryHealth")
-
-                Button {
-                    Task { await model.restoreHealthBackups(); await reload() }
-                } label: {
-                    if model.healthRestoreStatus.isInProgress {
-                        HStack { ProgressView(); Text("Restoring from Apple Health…") }
-                    } else {
-                        Label("Restore from Apple Health", systemImage: "arrow.down.heart")
-                    }
-                }
-                .disabled(model.healthRestoreStatus.isInProgress)
-                .accessibilityIdentifier("backupCenter.restoreHealth")
-            }
-
-            Section("Previous local data") {
-                Text("If workouts disappeared after an update, Cladiron can merge them from a previous on-device store. The current store is kept. This can also restore workouts that were permanently deleted before the update.")
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
-                Button {
-                    Task { await recoverPreviousData() }
-                } label: {
-                    if recoveringPreviousData {
-                        HStack { ProgressView(); Text("Scanning previous stores…") }
-                    } else {
-                        Label("Recover Previous Data", systemImage: "clock.arrow.circlepath")
-                    }
-                }
-                .disabled(recoveringPreviousData || container == nil)
-                .accessibilityIdentifier("backupCenter.recoverPrevious")
-                if let recoveryMessage {
-                    Text(recoveryMessage)
-                        .font(CadenceType.caption)
-                        .foregroundStyle(.secondary)
-                        .accessibilityIdentifier("backupCenter.recoveryResult")
-                }
-            }
-
-            Section("Full Cladiron archive") {
-                Text("JSON is the lossless backup for a new device; export it from Progress › My Workouts. FIT is for cardio/activity exchange; it intentionally does not contain strength sets or preferences.")
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
-                NavigationLink {
-                    ExportView(mode: .restoreOnly)
-                } label: {
-                    Label("Restore or Import", systemImage: "square.and.arrow.down")
-                }
-                .accessibilityIdentifier("backupCenter.openRestore")
-            }
-
-            Section {
-                Text("Your history is stored only on this device. Cladiron does not upload it to a server. Keep the JSON archive somewhere safe so you can restore it on a new device.")
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
-                    .accessibilityIdentifier("backupCenter.localOnly")
+                .padding(.top, CadenceTheme.pageTopInset)
+                .padding(.bottom, CadenceTheme.pageBottomInset)
+                .frame(maxWidth: DashboardLayoutPolicy.centeredMaxWidth, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .top)
             }
         }
         .navigationTitle("Backup & Restore")
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("settings.backupCenter")
         .task { await reload() }
+    }
+
+    private var statusCard: some View {
+        let status = BackupCenterPresenter.status(
+            autoSaveHealth: settings.autoSaveHealth,
+            pendingHealthItems: model.healthBackup.lastReport.remaining,
+            lastHealthError: model.healthBackup.lastReport.lastError)
+        return VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+            CadenceSectionHeader("At a glance")
+            statusRow(String(localized: "Apple Health"), systemImage: "heart.text.square",
+                      title: status.healthTitle, detail: status.healthDetail)
+            Divider()
+            statusRow(String(localized: "Cladiron archive"), systemImage: "externaldrive",
+                      title: String(localized: "Ready to export"),
+                      detail: String(localized: "\(localCounts.sessions) strength · \(localCounts.cardio) cardio · \(localCounts.assessments) fitness tests"))
+            Divider()
+            statusRow(String(localized: "Restore"), systemImage: "arrow.down.heart",
+                      title: restoreTitle, detail: restoreDetail)
+        }
+        .cadenceCard()
+    }
+
+    private var healthWarningCard: some View {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+            Label("Apple Health backup is off", systemImage: "exclamationmark.triangle")
+                .cadenceFont(.bodySemibold)
+                .foregroundStyle(CadenceTheme.attentionText)
+            Text("Your Cladiron history is still available in the app and in the full JSON archive. Turn this on if you want Cladiron-authored workouts copied into Apple Health.")
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .cadenceCard()
+    }
+
+    private var exportCard: some View {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+            CadenceSectionHeader("Export")
+            Text("JSON is the lossless backup for a new device; export it from Progress › My Workouts. FIT is for cardio/activity exchange; it intentionally does not contain strength sets or preferences.")
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            NavigationLink {
+                ExportView(mode: .exportOnly)
+            } label: {
+                Label("Export", systemImage: "square.and.arrow.up")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(CadencePrimaryButtonStyle())
+            .accessibilityIdentifier("backupCenter.export")
+        }
+        .cadenceCard()
+    }
+
+    private var healthCard: some View {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+            CadenceSectionHeader("Apple Health")
+            Text("Apple Health stores a private summary of your workouts and supported fitness tests. Detailed partner sets, readiness entries, plan snapshots, and imported-workout notes stay in Cladiron’s full archive.")
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                Task { _ = await model.healthBackup.drain(); await reload() }
+            } label: {
+                Label("Retry pending Health backups", systemImage: "arrow.clockwise.heart")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(CadenceSecondaryButtonStyle())
+            .disabled(model.healthBackup.lastReport.remaining == 0)
+            .accessibilityIdentifier("backupCenter.retryHealth")
+
+            Button {
+                Task { await model.restoreHealthBackups(); await reload() }
+            } label: {
+                Group {
+                    if model.healthRestoreStatus.isInProgress {
+                        HStack(spacing: CadenceTheme.rowGap) {
+                            ProgressView()
+                            Text("Restoring from Apple Health…")
+                        }
+                    } else {
+                        Label("Restore from Apple Health", systemImage: "arrow.down.heart")
+                    }
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(CadenceSecondaryButtonStyle())
+            .disabled(model.healthRestoreStatus.isInProgress)
+            .accessibilityIdentifier("backupCenter.restoreHealth")
+        }
+        .cadenceCard()
+    }
+
+    private var previousDataCard: some View {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+            CadenceSectionHeader("Previous local data")
+            Text("If workouts disappeared after an update, Cladiron can merge them from a previous on-device store. The current store is kept. This can also restore workouts that were permanently deleted before the update.")
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                Task { await recoverPreviousData() }
+            } label: {
+                Group {
+                    if recoveringPreviousData {
+                        HStack(spacing: CadenceTheme.rowGap) {
+                            ProgressView()
+                            Text("Scanning previous stores…")
+                        }
+                    } else {
+                        Label("Recover Previous Data", systemImage: "clock.arrow.circlepath")
+                    }
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(CadenceSecondaryButtonStyle())
+            .disabled(recoveringPreviousData || container == nil)
+            .accessibilityIdentifier("backupCenter.recoverPrevious")
+            if let recoveryMessage {
+                Text(recoveryMessage)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("backupCenter.recoveryResult")
+            }
+        }
+        .cadenceCard()
+    }
+
+    private var restoreCard: some View {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+            CadenceSectionHeader("Full Cladiron archive")
+            Text("JSON is the lossless backup for a new device; export it from Progress › My Workouts. FIT is for cardio/activity exchange; it intentionally does not contain strength sets or preferences.")
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            NavigationLink {
+                ExportView(mode: .restoreOnly)
+            } label: {
+                Label("Restore or Import", systemImage: "square.and.arrow.down")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(CadenceSecondaryButtonStyle())
+            .accessibilityIdentifier("backupCenter.openRestore")
+        }
+        .cadenceCard()
+    }
+
+    private var localOnlyCard: some View {
+        Text("Your history is stored only on this device. Cladiron does not upload it to a server. Keep the JSON archive somewhere safe so you can restore it on a new device.")
+            .cadenceFont(.caption)
+            .foregroundStyle(CadenceTheme.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier("backupCenter.localOnly")
     }
 
     private var restoreTitle: String {
@@ -141,19 +220,30 @@ struct BackupRestoreCenterView: View {
 
     private func statusRow(_ title: String, systemImage: String,
                            title value: String, detail: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Label(title, systemImage: systemImage)
-                Spacer()
-                Text(value)
-                    .font(CadenceType.bodySemibold)
-                    .multilineTextAlignment(.trailing)
+        HStack(alignment: .top, spacing: CadenceTheme.rowGap) {
+            Image(systemName: systemImage)
+                .cadenceFont(.body)
+                .foregroundStyle(CadenceTheme.accentText)
+                .frame(width: CadenceTheme.rowIconColumn)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(title)
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                    Spacer(minLength: 8)
+                    Text(value)
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .multilineTextAlignment(.trailing)
+                }
+                Text(detail)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Text(detail)
-                .font(CadenceType.caption)
-                .foregroundStyle(.secondary)
         }
-        .padding(.vertical, 2)
+        .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .top)
     }
 
     @MainActor

@@ -8,20 +8,22 @@ struct RecommendationRationaleContent: View {
     let rationale: SuggestedWorkoutRationale
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
             Text(rationale.whyWorkout)
-                .font(CadenceType.body)
+                .cadenceFont(.body)
+                .foregroundStyle(CadenceTheme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
 
             ForEach(rationale.exercises, id: \.exerciseName) { exercise in
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                     Text("Why this exercise: \(exercise.exerciseName.localizedExerciseName)")
-                        .font(CadenceType.bodySemibold)
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
                     Text(exercise.whyExercise)
                     Text(exercise.whySetRep)
                 }
-                .font(CadenceType.caption)
-                .foregroundStyle(.secondary)
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -40,7 +42,7 @@ struct RecommendationRationaleDisclosure: View {
                 .padding(.top, 8)
         } label: {
             Label("WHY: this workout", systemImage: "questionmark.circle")
-                .font(CadenceType.bodySemibold)
+                .cadenceFont(.bodySemibold)
         }
         .tint(CadenceTheme.link)
         .accessibilityIdentifier("recommendationRationale")
@@ -55,14 +57,18 @@ struct RecommendationRationaleSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
                     Text("Why this workout")
-                        .font(CadenceType.title)
+                        .cadenceFont(.title)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
                     RecommendationRationaleContent(rationale: rationale)
                     CoachSourcesLink(citationIds: citationIDs, identifier: "home.hero.why.science")
                 }
-                .padding()
+                .padding(CadenceTheme.pagePaddingCompact)
+                .cadenceCard()
             }
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle("Recommendation WHY")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

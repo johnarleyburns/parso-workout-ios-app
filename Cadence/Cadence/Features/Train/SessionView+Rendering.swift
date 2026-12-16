@@ -8,48 +8,11 @@ import CadencePhoneFeatures
 extension SessionView {
     @ViewBuilder
     var scrollContent: some View {
-        VStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.sectionSpacing)) {
-            if isManualLog { loggedDateBanner }
-            if active.strengthSession?.id != session.id && !isManualLog {
-                editableMetadataRow
-            }
-            if hasPartners { partnerRosterStrip }
-            if let plan { planBanner(plan) }
-            if isEmptySession {
-                CadenceActionButton(title: String(localized: "Use a Workout Routine"),
-                                    systemImage: "list.bullet.rectangle.portrait") {
-                    routinePickerPresented = true
-                }
-                .frame(maxWidth: .infinity)
-                .accessibilityIdentifier("session.useRoutine")
-
-                CadenceActionButton(title: String(localized: "Use Previous Workout"),
-                                    systemImage: "clock.arrow.circlepath",
-                                    emphasis: .secondary) {
-                    usePreviousPresented = true
-                }
-                .frame(maxWidth: .infinity)
-                .accessibilityIdentifier("session.usePrevious")
-
-                ContentUnavailableView("Empty workout",
-                                       systemImage: "dumbbell",
-                                       description: Text("Use a routine, a previous workout, or add exercises below."))
-            }
-            // Exercise rows are one continuous list: tight spacing between
-            // them, with the page rhythm reserved for sections around it.
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(cache.state.contexts, id: \.exerciseID) { ctx in
-                    exerciseCardView(for: ctx)
-                        .id(ctx.exerciseID)
-                }
-                ForEach(plannedOnlyNames.filter { name in
-                    !cache.state.contexts.contains {
-                        $0.name.caseInsensitiveCompare(name) == .orderedSame
-                    }
-                }, id: \.self) { name in
-                    plannedCard(name)
-                }
-            }
+        VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+            sessionStatusGroup
+            sessionHeaderBanners
+            sessionEmptyActions
+            sessionExerciseList
             addExerciseSection
             if !isActiveSession && isManualLog {
                 CadenceActionButton(title: String(localized: "Done"), systemImage: "checkmark") {
@@ -58,18 +21,19 @@ extension SessionView {
                 .accessibilityIdentifier("log.done")
             }
         }
-        .padding(CGFloat(LayoutMetrics.pagePadding))
+        .padding(.top, CadenceTheme.pageTopInset)
+        .padding(.bottom, CadenceTheme.pageBottomInset)
         .accessibilityRotor("Exercises", entries: cache.state.contexts, entryID: \.exerciseID, entryLabel: \.name)
         .accessibilityRotor("Unlogged sets", entries: pendingRotorEntries, entryID: \.id, entryLabel: \.label)
         .sensoryFeedback(.success, trigger: setLoggedRevision)
         .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: setLoggedRevision)
     }
 
-    private var sessionSurfaceBase: some View {
-        sessionScrollSurface
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if isActiveSession {
-                VStack(spacing: 8) {
+    @ViewBuilder
+    var sessionBottomBar: some View {
+        if isActiveSession {
+            CadenceBottomBar {
+                VStack(alignment: .leading, spacing: 8) {
                     if rest.isRunning {
                         RestTimerBar(model: rest,
                                      nextUpText: restNextUpText,
@@ -80,35 +44,36 @@ extension SessionView {
                                                               argument: String(localized: "Rest complete. Ready for the next set."))
                                      },
                                      onChange: { syncRestAlarm(to: $0) })
-                    } else if let dock = nextUpDockPresentation {
+                    }
+                    if let dock = nextUpDockPresentation {
                         NextUpDock(presentation: dock.presentation, tint: dock.tint,
                                    onLog: logNextUp, onOpen: openNextUpEditor)
+                    } else if cache.state.contexts.isEmpty {
+                        CadenceActionButton(title: String(localized: "Add exercise"),
+                                            systemImage: "plus",
+                                            emphasis: .secondary) {
+                            pickerPresented = true
+                        }
+                        .accessibilityIdentifier("session.addExercise")
+                    } else {
+                        CadenceActionButton(title: String(localized: "Finish"),
+                                            systemImage: "checkmark") {
+                            showFinishConfirm = true
+                        }
+                        .accessibilityIdentifier("workout.end")
                     }
-                    WorkoutControlBar(
-                        isPaused: active.isPaused,
-                        onPauseToggle: togglePause,
-                        onEnd: endWorkout,
-                        // "Cool down, then finish" starts the cooldown immediately;
-                        // a second confirmation dialog here was redundant.
-                        onCoolDown: startCooldownAfterDialog,
-                        endTitle: String(localized: "Finish"),
-                        confirmTitle: String(localized: "Finish workout?"),
-                        confirmMessage: String(localized: "This finishes and saves your workout.")
-                    )
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 10)
-                .padding(.bottom, 8)
             }
         }
-        .navigationTitle("Workout")
+    }
+
+    private var sessionSurfaceBase: some View {
+        sessionAdaptiveBody
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            sessionBottomBar
+        }
+        .navigationTitle(Text(verbatim: ""))
         .navigationBarTitleDisplayMode(.inline)
-        .safeAreaInset(edge: .top, spacing: 0) {
-            if isActiveSession {
-                WorkoutElapsedHeader(clock: active.clock, isPaused: active.isPaused, timers: $timers,
-                                     trailing: AnyView(SessionLiveHRInline()))
-            }
-        }
         .toolbar { toolbarContent }
         .overlay { sessionTopOverlay }
         .overlay(alignment: .bottom) {
@@ -293,6 +258,10 @@ extension SessionView {
         .onReceive(idleTimer) { date in
             handleIdleTimer(date)
         }
+        .modifier(SessionFinishConfirmationModifier(
+            isPresented: $showFinishConfirm,
+            onFinish: endWorkout,
+            onCoolDown: startCooldownAfterDialog))
         .confirmationDialog("Workout complete", isPresented: $showWorkoutCompletePrompt,
                             titleVisibility: .visible) {
             Button("Add exercise") { addExerciseAfterCompletionPrompt() }

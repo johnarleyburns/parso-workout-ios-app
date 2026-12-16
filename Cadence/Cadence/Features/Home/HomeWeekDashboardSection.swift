@@ -61,32 +61,72 @@ struct HomeWeekDashboardSection: View {
         AdaptiveDashboardColumns {
             if scope == .strength {
                 sectionCard {
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
                         let coverage = dashboard.muscleCoverage(
                             setsPerMuscleGoal: setsPerMuscleGoal)
                         let coverageTint = WeeklyActivityColor.strength(
                             Double(coverage.atTarget) * Double(max(1, setsPerMuscleGoal)))
-                        HStack {
-                            Text("Muscle coverage").font(CadenceType.bodySemibold)
+                        HStack(alignment: .firstTextBaseline, spacing: CadenceTheme.rowGap) {
+                            Text("Muscle coverage")
+                                .cadenceFont(.bodySemibold)
                                 .foregroundStyle(CadenceTheme.weeklyTint(coverageTint))
-                            Spacer()
+                                .accessibilityAddTraits(.isHeader)
+                            Spacer(minLength: 0)
                             Text("\(coverage.atTarget) / \(coverage.target) at target")
-                                .font(CadenceType.bodySemibold)
+                                .cadenceFont(.bodySemibold)
+                                .monospacedDigit()
                                 .foregroundStyle(CadenceTheme.weeklyTint(coverageTint))
+                                .multilineTextAlignment(.trailing)
                         }
+                        HStack(alignment: .firstTextBaseline, spacing: CadenceTheme.rowGap) {
+                            Text("Total Volume")
+                                .cadenceFont(.body)
+                                .foregroundStyle(CadenceTheme.textPrimary)
+                            Spacer(minLength: 0)
+                            Text(WorkoutMath.tonnageLabel(
+                                volumeKg: selectedVolumePerformerKey.flatMap {
+                                    weeklyVolumeKgByPerformer[$0]
+                                } ?? totalVolumeKg,
+                                unit: unit))
+                                .cadenceFont(.bodySemibold)
+                                .monospacedDigit()
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("home.week.muscleGroupVolume.total")
                         Button("Set target…", action: onSetTarget)
-                            .font(CadenceType.captionSemibold)
+                            .cadenceFont(.captionSemibold)
+                            .frame(minHeight: CadenceTheme.hitTarget)
                             .accessibilityIdentifier("home.week.setGoals")
                         muscleMapSummary
+                        muscleLegendAndPerformers
                     }
                 }
                 .id(WeeklyDetailMode.muscleMap)
+                sectionCard {
+                    VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
+                        Text("My Workouts")
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.textPrimary)
+                            .accessibilityAddTraits(.isHeader)
+                        myWorkoutsList
+                    }
+                }
             }
             if scope == .cardio {
                 sectionCard {
                     cardioOverview
                 }
                 .id(WeeklyDetailMode.cardio)
+                sectionCard {
+                    VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
+                        Text("My Workouts")
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.textPrimary)
+                            .accessibilityAddTraits(.isHeader)
+                        myWorkoutsList
+                    }
+                }
             }
         }
         .alert("Volume warning", isPresented: Binding(
@@ -119,34 +159,32 @@ struct HomeWeekDashboardSection: View {
             .cadenceCard()
     }
 
-    private var volumeDetail: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                legendItem("Below", color: .blue)
-                legendItem("Building", color: .yellow)
-                legendItem("Productive", color: .green)
-                legendItem("Above", color: .red)
+    private var muscleLegendAndPerformers: some View {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
+            CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
+                legendItem("Below", color: CadenceTheme.muscleBelow)
+                legendItem("Building", color: CadenceTheme.muscleBuilding)
+                legendItem("Productive", color: CadenceTheme.muscleProductive)
+                legendItem("Above", color: CadenceTheme.muscleAbove)
             }
-            .font(CadenceType.caption)
-            .foregroundStyle(.secondary)
+            .cadenceFont(.caption)
+            .foregroundStyle(CadenceTheme.textSecondary)
             .accessibilityElement(children: .combine)
             .accessibilityLabel("Muscle volume legend: below, building, productive, and above maximum")
             .accessibilityIdentifier("home.week.muscleGroupVolume.heading")
             if weeklyVolumePerformers.count > 1 {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(weeklyVolumePerformers) { performer in
-                            CadenceFilterPill(
-                                title: performer.name,
-                                isSelected: selectedVolumePerformerKey == performer.id,
-                                systemImage: selectedVolumePerformerKey == performer.id
-                                    ? "largecircle.fill.circle" : "circle") {
-                                withAnimation(.easeInOut(duration: 0.15)) {
-                                    selectedVolumePerformerKey = performer.id
-                                }
+                CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
+                    ForEach(weeklyVolumePerformers) { performer in
+                        CadenceFilterPill(
+                            title: performer.name,
+                            isSelected: selectedVolumePerformerKey == performer.id,
+                            systemImage: selectedVolumePerformerKey == performer.id
+                                ? "largecircle.fill.circle" : "circle") {
+                            withAnimation(.easeInOut(duration: 0.15)) {
+                                selectedVolumePerformerKey = performer.id
                             }
-                            .accessibilityIdentifier("home.week.muscleGroupVolume.performer.\(performer.id)")
                         }
+                        .accessibilityIdentifier("home.week.muscleGroupVolume.performer.\(performer.id)")
                     }
                 }
                 .accessibilityIdentifier("home.week.muscleGroupVolume.performers")
@@ -154,19 +192,6 @@ struct HomeWeekDashboardSection: View {
             CoachSourcesLink(
                 citationIds: CitationRegistry.strengthVolumePool.citationIds,
                 identifier: "home.week.muscleGroupVolume.science")
-            HStack {
-                Text("Total Volume").font(CadenceType.bodySemibold)
-                Spacer()
-                Text(WorkoutMath.tonnageLabel(
-                    volumeKg: selectedVolumePerformerKey.flatMap {
-                        weeklyVolumeKgByPerformer[$0]
-                    } ?? totalVolumeKg,
-                    unit: unit))
-                    .font(CadenceType.bodySemibold)
-                    .foregroundStyle(.secondary)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("home.week.muscleGroupVolume.total")
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.week.muscleGroupVolume.expanded")

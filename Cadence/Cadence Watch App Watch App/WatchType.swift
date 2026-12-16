@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The Watch's complete type vocabulary: exactly three sizes. Titles use the
-/// large role, explanatory copy uses body, and metadata uses caption. Views
-/// must not introduce a fourth size or shrink text to fit.
+/// The Watch's complete type vocabulary. Values/headlines use `title`,
+/// actions/names use `bodySemibold`, prose uses `body`, metadata uses
+/// `caption`; `WatchMetricText` is the only display exception.
 enum WatchType {
     static let title = Font.title3.weight(.bold)
     static let titleSemibold = Font.title3.weight(.semibold)
@@ -14,14 +14,16 @@ enum WatchType {
     static let captionBold = Font.caption2.weight(.bold)
 }
 
-
-/// Large numeric value that scales with Dynamic Type. This is the one display
-/// role reserved for BPM/timers; regular copy uses the three WatchType roles.
+/// Large numeric value that scales with Dynamic Type. The default base is
+/// 44 pt; live numbers may step down to 36 or 30 only, each relative to
+/// largeTitle. Prose never shrinks.
 struct WatchMetricText: View {
     let text: String
-    @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 44
+    var baseSize: CGFloat = 44
+    @ScaledMetric(relativeTo: .largeTitle) private var scaledSize: CGFloat = 44
 
     var body: some View {
+        let size = scaledSize * (min(44, max(30, baseSize)) / 44)
         Text(verbatim: text)
             .font(.system(size: size, weight: .bold, design: .rounded).monospacedDigit())
     }

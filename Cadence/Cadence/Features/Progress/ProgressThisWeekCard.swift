@@ -15,10 +15,21 @@ struct ProgressThisWeekCard: View {
     let unit: MeasurementUnitPreference
     let setsPerMuscleGoal: Int
 
+    @Environment(WeekSurfacePresenter.self) private var weekSurface: WeekSurfacePresenter?
     @State private var mode: ProgressMuscleCoverageMode = .map
     @State private var selectedMuscle: MuscleGroup?
     @State private var fullListPresented = false
     @State private var goalsPresented = false
+    @State private var strengthWeekPresented = false
+
+    private func openStrengthWeek() {
+        Haptics.selection()
+        if let weekSurface {
+            weekSurface.open(.strength)
+        } else {
+            strengthWeekPresented = true
+        }
+    }
 
     private var targeted: [HomeDashboardState.VolumeRow] {
         rows.filter(\.isTracked)
@@ -41,23 +52,38 @@ struct ProgressThisWeekCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
             HStack(alignment: .firstTextBaseline) {
-                Text("This week")
-                    .font(CadenceType.bodySemibold)
+                Text("Muscle coverage")
                 Spacer()
-                Text("\(atTarget) of \(targeted.count) at target")
-                    .font(CadenceType.bodySemibold)
-                    .foregroundStyle(CadenceTheme.positiveText)
+                Button("View all") {
+                    openStrengthWeek()
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(CadenceTheme.accentText)
+                .frame(minHeight: 44)
+                .accessibilityIdentifier("progress.thisWeek.strengthWeek")
+                HStack(spacing: 4) {
+                    if atTarget == targeted.count && !targeted.isEmpty {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(CadenceTheme.success)
+                            .accessibilityHidden(true)
+                    }
+                    Text("\(atTarget) of \(targeted.count) at target")
+                        .foregroundStyle(atTarget == targeted.count && !targeted.isEmpty
+                                         ? CadenceTheme.success : CadenceTheme.textSecondary)
+                }
             }
+            .cadenceFont(.bodySemibold)
 
             Button("Set target…") { goalsPresented = true }
-                .font(CadenceType.captionSemibold)
+                .cadenceFont(.captionSemibold)
+                .foregroundStyle(CadenceTheme.accentText)
                 .accessibilityIdentifier("progress.thisWeek.setGoals")
 
             Text(consistencySummary)
-                .font(CadenceType.caption)
-                .foregroundStyle(.secondary)
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textSecondary)
 
             ProgressMuscleCoverageView(
                 rows: rows,
@@ -82,10 +108,16 @@ struct ProgressThisWeekCard: View {
             Button {
                 fullListPresented = true
             } label: {
-                Text("More…")
-                    .font(CadenceType.bodySemibold)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
+                HStack(spacing: 4) {
+                    Text("More…")
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .accessibilityHidden(true)
+                }
+                .cadenceFont(.bodySemibold)
+                .foregroundStyle(CadenceTheme.accentText)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("progress.thisWeek.more")
@@ -97,6 +129,9 @@ struct ProgressThisWeekCard: View {
         .accessibilityIdentifier("progress.thisWeek")
         .sheet(isPresented: $goalsPresented) {
             NavigationStack { WeeklyGoalsView() }
+        }
+        .sheet(isPresented: $strengthWeekPresented) {
+            StrengthView()
         }
         .sheet(isPresented: $fullListPresented) {
             NavigationStack {

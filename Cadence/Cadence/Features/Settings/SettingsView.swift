@@ -11,36 +11,66 @@ struct SettingsView: View {
     var body: some View {
         @Bindable var settings = settingsObject
         List {
-            Section {
-                SupportDevelopmentCard(store: contributions.store)
-            }
-            .accessibilityIdentifier("settings.section.support")
-
-            TrainingPartnersSettingsSection()
-
-            settingsSection(String(localized: "Training"),
-                            identifier: "settings.section.training") {
-                NavigationLink {
-                    EquipmentRestrictionsView()
-                } label: {
-                    Label("Restrict Equipment", systemImage: "checklist")
-                }
-                .accessibilityIdentifier("settings.equipmentRestrictions")
+            settingsSection("Training preferences",
+                            identifier: "settings.section.preferences") {
                 NavigationLink {
                     WeeklyGoalsView()
                 } label: {
                     Label("Weekly Goals", systemImage: "target")
                 }
                 .accessibilityIdentifier("settings.weeklyGoals")
+            }
+
+            settingsSection("Equipment",
+                            identifier: "settings.section.equipment") {
+                NavigationLink {
+                    EquipmentRestrictionsView()
+                } label: {
+                    Label("Restrict Equipment", systemImage: "checklist")
+                }
+                .accessibilityIdentifier("settings.equipmentRestrictions")
                 Text("Choose what is available when Cladiron suggests workouts, adds exercises, and searches Find.")
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+            }
+
+            TrainingPartnersSettingsSection()
+
+            settingsSection("Coaching",
+                            identifier: "settings.section.guidance") {
                 Toggle("Enable Coach says", isOn: $settings.coachSaysEnabled)
+                    .frame(minHeight: CadenceTheme.rowMinHeight)
                     .accessibilityIdentifier("settings.coachSaysEnabled")
                 Text("Coach says uses only Apple’s on-device Foundation Models. Your information is never sent to an external provider.")
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                     .accessibilityIdentifier("settings.coachSaysPrivacy")
+            }
+
+            settingsSection("Data and privacy",
+                            identifier: "settings.section.privacy") {
+                NavigationLink {
+                    TransparencyCenterView()
+                } label: {
+                    Label("Transparency & Control", systemImage: "eye")
+                }
+                .accessibilityIdentifier("settings.transparency")
+                Text("See what Cladiron is doing automatically, why it happened, and how to edit, stop, retry, undo, or restore it when supported.")
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                Divider()
+                HStack(spacing: CadenceTheme.rowGap) {
+                    Label("On this device", systemImage: "iphone")
+                    Spacer()
+                    Text("Local only")
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .accessibilityIdentifier("settings.storage.status")
+                }
+                .frame(minHeight: CadenceTheme.rowMinHeight)
+                Text("Your training history is stored on this iPhone. Cladiron does not send it to a server. Use Backup & Restore to export a complete copy or move it to a new device.")
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
             }
 
             Section {
@@ -51,43 +81,14 @@ struct SettingsView: View {
                 }
                 .accessibilityIdentifier("settings.advanced")
             } header: {
-                Text("Advanced")
-                    .font(CadenceType.bodySemibold)
+                CadenceSectionHeader("Advanced")
                     .accessibilityIdentifier("settings.section.advanced")
             } footer: {
                 Text("Units, workout defaults, health and sensors, Watch sync, coach controls, exercises, and backup.")
             }
 
-            settingsSection(String(localized: "Transparency & Control"),
-                              identifier: "settings.section.transparency") {
-                NavigationLink {
-                    TransparencyCenterView()
-                } label: {
-                    Label("Transparency & Control", systemImage: "eye")
-                }
-                .accessibilityIdentifier("settings.transparency")
-                Text("See what Cladiron is doing automatically, why it happened, and how to edit, stop, retry, undo, or restore it when supported.")
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            settingsSection(String(localized: "Storage"),
-                              identifier: "settings.section.storage") {
-                HStack {
-                    Label("On this device", systemImage: "iphone")
-                    Spacer()
-                    Text("Local only")
-                        .font(CadenceType.caption)
-                        .foregroundStyle(.secondary)
-                        .accessibilityIdentifier("settings.storage.status")
-                }
-                Text("Your training history is stored on this iPhone. Cladiron does not send it to a server. Use Backup & Restore to export a complete copy or move it to a new device.")
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            settingsSection(String(localized: "About"),
-                              identifier: "settings.section.about") {
+            settingsSection("About and support",
+                            identifier: "settings.section.about") {
                 NavigationLink {
                     AboutView()
                 } label: {
@@ -96,9 +97,14 @@ struct SettingsView: View {
                 .accessibilityIdentifier("settings.about")
 
                 Text("Cladiron is open source and ad-free. A one-time tip is an optional way to support development — never required.")
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
             }
+
+            Section {
+                SupportDevelopmentCard(store: contributions.store)
+            }
+            .accessibilityIdentifier("settings.section.support")
         }
         .listStyle(.insetGrouped)
         .navigationTitle("Settings")
@@ -107,19 +113,17 @@ struct SettingsView: View {
 
     @ViewBuilder
     private func settingsSection<Content: View>(
-        _ title: String,
+        _ title: LocalizedStringKey,
         identifier: String,
         @ViewBuilder content: @escaping () -> Content
     ) -> some View {
         Section {
             content()
         } header: {
-            Text(title)
-                .font(CadenceType.bodySemibold)
+            CadenceSectionHeader(title)
                 .accessibilityIdentifier(identifier)
         }
     }
-
 }
 
 struct SupportDevelopmentCard: View {
@@ -133,18 +137,26 @@ struct SupportDevelopmentCard: View {
     var body: some View {
         let p = SupporterSurfacePresentation(
             isSupporter: store.isSupporter, result: purchase.result, productName: "Cladiron")
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
             Button {
                 attemptPurchase()
             } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: "heart.fill").foregroundStyle(.pink)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(p.settingsTitle).font(CadenceType.bodySemibold)
-                        Text(p.settingsDetail).font(CadenceType.caption).foregroundStyle(.secondary)
+                HStack(spacing: CadenceTheme.rowGap) {
+                    Image(systemName: "heart.fill")
+                        .foregroundStyle(CadenceTheme.accentText)
+                        .frame(width: CadenceTheme.rowIconColumn)
+                    VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                        Text(p.settingsTitle)
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.textPrimary)
+                        Text(p.settingsDetail)
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    Spacer()
+                    Spacer(minLength: 0)
                 }
+                .frame(minHeight: CadenceTheme.rowMinHeight)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -157,18 +169,22 @@ struct SupportDevelopmentCard: View {
                     get: { settingsObject.showSupporterBadge },
                     set: { settingsObject.showSupporterBadge = $0 }
                 )) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                         Text("Show Supporter badge")
                         Text("Display the heart and Supporter label on Today.")
-                            .font(CadenceType.caption)
-                            .foregroundStyle(.secondary)
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                     }
                 }
+                .frame(minHeight: CadenceTheme.rowMinHeight)
                 .accessibilityIdentifier("settings.showSupporterBadge")
             }
             if let message = p.resultMessage {
                 Divider()
-                Text(message).font(CadenceType.caption).foregroundStyle(.secondary)
+                Text(message)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("settings.support.result")
             }
         }

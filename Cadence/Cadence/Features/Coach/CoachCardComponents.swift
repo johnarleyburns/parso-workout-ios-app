@@ -11,15 +11,15 @@ struct CoachTwoADayStack: View {
     var onSwap: (CoachSession) -> Void = { _ in }
 
     var body: some View {
-        VStack(spacing: 8) {
-            HStack {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+            HStack(spacing: CadenceTheme.rowTextGap) {
                 Image(systemName: "list.bullet.rectangle")
-                    .font(CadenceType.caption)
+                    .cadenceFont(.caption)
                 Text("Today's plan")
-                    .font(CadenceType.captionSemibold)
+                    .cadenceFont(.captionSemibold)
                 Spacer()
             }
-            .foregroundStyle(.secondary)
+            .foregroundStyle(CadenceTheme.textSecondary)
 
             ForEach(sessions) { session in
                 row(session)
@@ -28,50 +28,48 @@ struct CoachTwoADayStack: View {
     }
 
     private func row(_ session: CoachSession) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: CadenceTheme.bottomBarGap) {
             Button { onStart(session) } label: {
-                HStack(spacing: 10) {
+                HStack(spacing: CadenceTheme.rowGap) {
                     Image(systemName: CoachSessionStyle.icon(session))
-                        .font(CadenceType.title)
+                        .cadenceFont(.title)
                         .foregroundStyle(CoachSessionStyle.color(session))
-                        .frame(width: 28, height: 28)
-                    VStack(alignment: .leading, spacing: 2) {
+                        .frame(width: CadenceTheme.rowIconColumn)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                         Text(session.title)
-                            .font(CadenceType.bodySemibold)
-                            .foregroundStyle(.primary)
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
                         if !session.subtitle.isEmpty {
                             Text(session.subtitle)
-                                .font(CadenceType.caption)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
+                                .cadenceFont(.caption)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    Spacer()
+                    Spacer(minLength: CadenceTheme.rowGap)
                     Label("Start", systemImage: "play.fill")
-                        .font(CadenceType.bodySemibold)
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-                        .background(CoachSessionStyle.color(session), in: RoundedRectangle(cornerRadius: 9))
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.onAccent)
+                        .padding(.horizontal, CadenceTheme.actionHorizontalPadding)
+                        .frame(minHeight: CadenceTheme.hitTarget)
+                        .background(CoachSessionStyle.color(session), in: Capsule())
                 }
-                .padding(10)
-                .cadenceGlassBackground(
-                    in: RoundedRectangle(cornerRadius: 12, style: .continuous),
-                    interactive: true,
-                    fallback: AnyShapeStyle(CoachSessionStyle.color(session).opacity(0.08)))
+                .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
+                .contentShape(Rectangle())
+                .cadenceCard(inset: 12)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("coach.card.twoADay.\(session.id)")
 
             Button { onSwap(session) } label: {
                 Image(systemName: "arrow.triangle.2.circlepath")
-                    .font(CadenceType.bodySemibold)
-                    .foregroundStyle(CoachSessionStyle.color(session))
-                    .frame(width: 34, height: 34)
-                    .cadenceGlassBackground(
-                        in: RoundedRectangle(cornerRadius: 10, style: .continuous),
-                        interactive: true,
-                        fallback: AnyShapeStyle(CoachSessionStyle.color(session).opacity(0.08)))
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.accentText)
+                    .frame(width: CadenceTheme.hitTarget, height: CadenceTheme.hitTarget)
+                    .background(CadenceTheme.raisedSurface, in: Circle())
+                    .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("coach.card.twoADay.swap.\(session.id)")
@@ -94,10 +92,10 @@ enum CoachSessionStyle {
 
     static func color(_ session: CoachSession) -> Color {
         switch session.kind {
-        case .strength: return .green
+        case .strength: return CadenceTheme.accent
         case .easyAerobic, .moderateAerobic, .vo2Intervals: return .teal
-        case .recovery: return .orange
-        case .rest: return .orange
+        case .recovery: return CadenceTheme.warning
+        case .rest: return CadenceTheme.warning
         case .assessment: return .blue
         }
     }
@@ -111,30 +109,32 @@ struct CoachAddOnButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack {
+            HStack(spacing: CadenceTheme.rowGap) {
                 Image(systemName: icon(option.status))
-                    .font(CadenceType.caption)
-                VStack(alignment: .leading, spacing: 2) {
+                    .cadenceFont(.caption)
+                    .frame(width: CadenceTheme.rowIconColumn)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                     Text(option.session.title)
-                        .font(CadenceType.bodyMedium)
+                        .cadenceFont(.bodyMedium)
                     Text(option.message)
-                        .font(CadenceType.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer()
+                Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(CadenceType.captionSemibold)
-                    .opacity(0.6)
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .accessibilityHidden(true)
             }
+            .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
         }
         .foregroundStyle(statusColor(option.status))
-        .cadenceGlassBackground(
-            in: RoundedRectangle(cornerRadius: 10, style: .continuous),
-            interactive: true,
-            fallback: AnyShapeStyle(statusColor(option.status).opacity(0.10)))
+        .background(CadenceTheme.raisedSurface,
+                    in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
         .buttonStyle(.plain)
         .accessibilityIdentifier("coach.addon.\(option.session.id)")
     }
@@ -149,9 +149,9 @@ struct CoachAddOnButton: View {
 
     private func statusColor(_ status: CoachAddOnStatus) -> Color {
         switch status {
-        case .encouraged: return .green
-        case .neutral: return .secondary
-        case .warn: return .orange
+        case .encouraged: return CadenceTheme.accentText
+        case .neutral: return CadenceTheme.textSecondary
+        case .warn: return CadenceTheme.warning
         }
     }
 }

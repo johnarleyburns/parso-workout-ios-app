@@ -6,8 +6,8 @@ import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 extension ExercisePickerView {
-    /// At most ONE horizontally scrolling row (the active dimension's values) plus
-    /// wrapping removable chips. Mode and the secondary dimension live in `filterMenu`.
+    /// The active dimension's wrapping values plus wrapping removable chips.
+    /// Mode and the secondary dimension live in `filterMenu`.
     var browseControls: some View {
         VStack(alignment: .leading, spacing: 4) {
             if usesFindLayout {
@@ -36,31 +36,29 @@ extension ExercisePickerView {
 
     /// The active dimension's values, e.g. muscle groups when browsing by muscle group.
     var primaryFacetRow: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                switch browseMode {
-                case .byMuscleGroup:
-                    if !usesFindLayout {
-                        chip("All", active: selectedGroup == nil) { selectedGroup = nil }
-                            .accessibilityIdentifier("picker.filter.all")
+        CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
+            switch browseMode {
+            case .byMuscleGroup:
+                if !usesFindLayout {
+                    chip("All", active: selectedGroup == nil) { selectedGroup = nil }
+                        .accessibilityIdentifier("picker.filter.all")
+                }
+                ForEach(availableGroups) { group in
+                    chip(group.displayName, active: selectedGroup == group) {
+                        selectedGroup = usesFindLayout ? group : ((selectedGroup == group) ? nil : group)
                     }
-                    ForEach(availableGroups) { group in
-                        chip(group.displayName, active: selectedGroup == group) {
-                            selectedGroup = usesFindLayout ? group : ((selectedGroup == group) ? nil : group)
-                        }
-                        .accessibilityIdentifier("picker.filter.\(group.rawValue)")
+                    .accessibilityIdentifier("picker.filter.\(group.rawValue)")
+                }
+            case .byEquipment:
+                if !usesFindLayout {
+                    chip("All", active: selectedEquipment == nil) { selectedEquipment = nil }
+                        .accessibilityIdentifier("picker.equip.all")
+                }
+                ForEach(availableEquipment) { eq in
+                    chip(eq.displayName, active: selectedEquipment == eq) {
+                        selectedEquipment = usesFindLayout ? eq : ((selectedEquipment == eq) ? nil : eq)
                     }
-                case .byEquipment:
-                    if !usesFindLayout {
-                        chip("All", active: selectedEquipment == nil) { selectedEquipment = nil }
-                            .accessibilityIdentifier("picker.equip.all")
-                    }
-                    ForEach(availableEquipment) { eq in
-                        chip(eq.displayName, active: selectedEquipment == eq) {
-                            selectedEquipment = usesFindLayout ? eq : ((selectedEquipment == eq) ? nil : eq)
-                        }
-                        .accessibilityIdentifier("picker.equip.\(eq.rawValue)")
-                    }
+                    .accessibilityIdentifier("picker.equip.\(eq.rawValue)")
                 }
             }
         }
@@ -79,7 +77,7 @@ extension ExercisePickerView {
             }
             Button { clearAll() } label: {
                 Text("Clear all")
-                    .font(CadenceType.bodyMedium)
+                    .cadenceFont(.bodyMedium)
                     .frame(minWidth: 44, minHeight: 44)
             }
             .accessibilityIdentifier("picker.clearAll")
@@ -92,7 +90,7 @@ extension ExercisePickerView {
                 Text(label)
                 Image(systemName: "xmark.circle.fill")
             }
-            .font(CadenceType.bodyMedium)
+            .cadenceFont(.bodyMedium)
             .padding(.horizontal, CGFloat(LayoutMetrics.chipHorizontalPadding))
             .frame(minWidth: CGFloat(LayoutMetrics.chipMinHeight),
                    minHeight: CGFloat(LayoutMetrics.chipMinHeight))
@@ -245,13 +243,13 @@ extension ExercisePickerView {
                     HStack(spacing: 6) {
                         Text(ex.localizedDisplayName)
                         if ex.isCustom {
-                            Text("Custom").font(CadenceType.caption).foregroundStyle(.secondary)
+                            Text("Custom").cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                         }
                     }
                     if let muscles = muscleSubtitle(ex) {
                         Text(muscles)
-                            .font(CadenceType.caption)
-                            .foregroundStyle(.secondary)
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                             .lineLimit(2)
                     }
                 }

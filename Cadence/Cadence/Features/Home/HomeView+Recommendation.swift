@@ -63,34 +63,89 @@ extension HomeView {
         }
     }
 
-    /// Today shows the scheduled workout card instead of Recommended for You
-    /// whenever a visible schedule occurs today. The secondary recommendation
-    /// below it takes those scheduled activities into account.
+    /// P054: exactly one Today hero. Priority comes from DashboardLayoutPolicy:
+    /// active/resumable → earliest eligible scheduled item today → eligible
+    /// recommendation → existing rest-day state → no hero (launch choices only).
     @ViewBuilder
     var homeTodayScheduleOrRecommendationContent: some View {
-        let scheduled = HomeTodaySchedulePresenter.featured(todayScheduledItems())
+        let scheduled = todayScheduledItems()
         let skipped = HomeTodaySchedulePresenter.featured(todaySkippedItems())
-        if scheduled != nil || skipped != nil {
-            VStack(alignment: .leading, spacing: 12) {
-                if let scheduled {
+        let selection = todayHeroSelection(scheduled: scheduled)
+        VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
+            switch selection {
+            case .resume:
+                todayResumeHeroCard
+            case .plan(let id):
+                if let item = plannedHeroItem(id: id, in: scheduled) {
                     HomeTodayScheduleCard(
-                        item: scheduled,
-                        onStart: { startTodayScheduledWorkout(scheduled) },
-                        onReschedule: { rescheduleTodayScheduledWorkout(scheduled) },
-                        onSkip: { skipTodayScheduledWorkout(scheduled) })
-                    homeRecommendAnotherWorkoutCard
-                } else {
-                    homeRecommendedForYouCard
-                }
-                if let skipped {
-                    HomeTodaySkippedScheduleRow(item: skipped) {
-                        restoreTodayScheduledWorkout(skipped)
+                        item: item,
+                        onStart: { startTodayScheduledWorkout(item) },
+                        onReschedule: { rescheduleTodayScheduledWorkout(item) },
+                        onSkip: { skipTodayScheduledWorkout(item) })
+                    if recommendationState.recommendation != nil {
+                        homeRecommendAnotherWorkoutCard
                     }
                 }
+            case .recommendation:
+                homeRecommendedForYouCard
+            case .rest:
+                HomeRestDayHeroCard(reason: homeRestDayReason) {
+                    recoveryOptionsPresented = true
+                }
+            case .none:
+                EmptyView()
             }
-        } else {
-            homeRecommendedForYouCard
+            if let skipped {
+                HomeTodaySkippedScheduleRow(item: skipped) {
+                    restoreTodayScheduledWorkout(skipped)
+                }
+            }
         }
+    }
+
+    func todayScheduledCandidates(_ items: [HomeTodayScheduledItem])
+        -> [DashboardLayoutPolicy.ScheduledCandidate] {
+        items.enumerated().map { index, item in
+            let eligible = item.status == .scheduled || item.status == .started
+                || item.status == .rescheduled
+            return DashboardLayoutPolicy.ScheduledCandidate(
+                id: item.occurrenceID,
+                scheduledTime: item.scheduledDate,
+                order: index,
+                isEligibleToday: eligible)
+        }
+    }
+
+    func todayHeroSelection(scheduled: [HomeTodayScheduledItem])
+        -> DashboardLayoutPolicy.HeroSelection {
+        let activeOrResumable = resumeSession != nil || active.liveWorkout.active != nil
+        return DashboardLayoutPolicy.selectHero(
+            resume: activeOrResumable,
+            scheduled: todayScheduledCandidates(scheduled),
+            hasRecommendation: recommendationState.recommendation != nil,
+            hasRestState: homeRestDayState)
+    }
+
+    func plannedHeroItem(id: String,
+                         in scheduled: [HomeTodayScheduledItem]) -> HomeTodayScheduledItem? {
+        scheduled.first { $0.occurrenceID == id }
+            ?? HomeTodaySchedulePresenter.featured(scheduled)
+    }
+
+    var homeRestDayState: Bool {
+        guard recommendationState.recommendation == nil,
+              coachSnapshotReady, dashboardActivityReady else { return false }
+        let kind = coachDecision.primary.kind
+        return kind == .rest || kind == .recovery
+    }
+
+    var homeRestDayReason: String? {
+        let subtitle = coachDecision.primary.subtitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        return subtitle.isEmpty ? nil : subtitle
+    }
+
+    var homeSuppressStarts: Bool {
+        resumeSession != nil || active.liveWorkout.active != nil
     }
 
     func scheduledPayloads() -> [UUID: ScheduledWorkoutPayload] {

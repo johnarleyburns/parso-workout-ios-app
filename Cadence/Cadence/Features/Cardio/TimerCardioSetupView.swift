@@ -60,39 +60,66 @@ struct TimerCardioSetupView: View {
     private var setupScreen: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 24) {
-                    Image(systemName: type.symbol).scaledSystemFont(64, relativeTo: .largeTitle).foregroundStyle(.tint)
-                    Text(type.displayName).font(CadenceType.title)
+                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                    VStack(spacing: CadenceTheme.cardContentGap) {
+                        Image(systemName: type.symbol)
+                            .scaledSystemFont(64, relativeTo: .largeTitle)
+                            .foregroundStyle(CadenceTheme.accentText)
+                            .accessibilityHidden(true)
+                        Text(type.displayName).cadenceFont(.title)
+                            .foregroundStyle(CadenceTheme.textPrimary)
+                    }
+                    .frame(maxWidth: .infinity)
 
                     if let suggestedMinutes {
                         Label("Coach suggests \(suggestedMinutes) min", systemImage: "clock")
-                            .font(CadenceType.body).foregroundStyle(.secondary)
+                            .cadenceFont(.body).foregroundStyle(CadenceTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("timerCardio.suggested")
                     }
 
                     CardioModeCompactPicker(mode: $mode, interval: $interval)
 
-                    HStack {
+                    VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
                         Stepper("Get-ready countdown: \(preWorkoutCountdown > 0 ? "\(preWorkoutCountdown)s" : "off")",
                                 value: $preWorkoutCountdown, in: 0...60, step: 5)
                             .accessibilityIdentifier("timerCardio.countdown")
-                    }
-
-                    HStack {
+                            .frame(minHeight: CadenceTheme.rowMinHeight)
                         Toggle("Use HR monitoring", isOn: $useHR)
                             .accessibilityIdentifier("timerCardio.hrToggle")
+                            .frame(minHeight: CadenceTheme.rowMinHeight)
                     }
+                    .padding(CadenceTheme.cardInset)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(CadenceTheme.surface,
+                                in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
 
-                    if !scheduleOnly {
-                        Button {
-                            saveAndStart()
+                    if type.usesGPS {
+                        Menu {
+                            Button("Indoors") { indoors = true }
+                                .accessibilityIdentifier("timerCardio.indoors")
+                            Button("Outdoors — use GPS") { indoors = false }
+                                .accessibilityIdentifier("timerCardio.outdoors")
                         } label: {
-                            Label(mode == .intervals ? "Start \(interval.title)" : "Start \(type.displayName)",
-                                  systemImage: "play.fill")
-                                .font(CadenceType.title).frame(maxWidth: .infinity, minHeight: 56)
+                            HStack(spacing: CadenceTheme.rowTextGap) {
+                                Label("Indoors/Outdoors", systemImage: indoors ? "house.fill" : "location.fill")
+                                Spacer(minLength: 8)
+                                Text(indoors ? "Indoors" : "Outdoors")
+                                    .foregroundStyle(CadenceTheme.textSecondary)
+                                Image(systemName: "chevron.up.chevron.down")
+                                    .cadenceFont(.captionSemibold)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
+                            }
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.textPrimary)
+                            .padding(.horizontal, CadenceTheme.actionHorizontalPadding)
+                            .frame(maxWidth: .infinity, minHeight: CadenceTheme.actionMinHeight)
+                            .background(CadenceTheme.raisedSurface, in: Capsule())
+                            .overlay { Capsule().strokeBorder(CadenceTheme.separator, lineWidth: 1) }
+                            .contentShape(Capsule())
                         }
-                        .cadenceGlassButton(prominent: true, tint: .green)
-                        .accessibilityIdentifier("timerCardio.start")
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("timerCardio.indoorsOutdoors")
                     }
 
                     ScheduleWorkoutSection(
@@ -104,31 +131,24 @@ struct TimerCardioSetupView: View {
                         initialDate: scheduleOnly ? initialScheduleDate : nil,
                         forcedOn: scheduleOnly,
                         onSaved: scheduleOnly ? { onScheduled?() } : nil)
-
-                    if type.usesGPS {
-                        Menu {
-                            Button("Indoors") { indoors = true }
-                                .accessibilityIdentifier("timerCardio.indoors")
-                            Button("Outdoors — use GPS") { indoors = false }
-                                .accessibilityIdentifier("timerCardio.outdoors")
-                        } label: {
-                            HStack {
-                                Label("Indoors/Outdoors", systemImage: indoors ? "house.fill" : "location.fill")
-                                Spacer()
-                                Text(indoors ? "Indoors" : "Outdoors")
-                                    .foregroundStyle(.secondary)
-                                Image(systemName: "chevron.up.chevron.down")
-                                    .font(CadenceType.captionSemibold)
-                                    .foregroundStyle(.secondary)
-                            }
-                            .font(CadenceType.bodySemibold)
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+                .padding(.vertical, CadenceTheme.pageTopInset)
+            }
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !scheduleOnly {
+                    CadenceBottomBar {
+                        CadenceActionButton(
+                            title: mode == .intervals
+                                ? String(localized: "Start \(interval.title)")
+                                : String(localized: "Start \(type.displayName)"),
+                            systemImage: "play.fill") {
+                            saveAndStart()
                         }
-                        .buttonStyle(.bordered)
-                        .accessibilityIdentifier("timerCardio.indoorsOutdoors")
+                        .accessibilityIdentifier("timerCardio.start")
                     }
                 }
-                .padding()
             }
             .navigationTitle("\(type.displayName) setup")
             .navigationBarTitleDisplayMode(.inline)

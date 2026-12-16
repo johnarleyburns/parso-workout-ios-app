@@ -49,10 +49,9 @@ struct CustomYogaPoseEditView: View {
                     if let imageData, let image = UIImage(data: imageData) {
                         Image(uiImage: image)
                             .resizable()
-                            .scaledToFill()
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 180)
-                            .clipShape(RoundedRectangle(cornerRadius: 12,
+                            .scaledToFit()
+                            .frame(maxWidth: .infinity, maxHeight: 240)
+                            .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius,
                                                         style: .continuous))
                             .overlay(alignment: .topTrailing) {
                                 Button {
@@ -60,9 +59,12 @@ struct CustomYogaPoseEditView: View {
                                     selectedItem = nil
                                 } label: {
                                     Image(systemName: "xmark.circle.fill")
-                                        .font(CadenceType.bodySemibold)
-                                        .foregroundStyle(.white, .black.opacity(0.65))
-                                        .padding(8)
+                                        .cadenceFont(.bodySemibold)
+                                        .foregroundStyle(CadenceTheme.textPrimary,
+                                                         CadenceTheme.raisedSurface)
+                                        .frame(minWidth: CadenceTheme.hitTarget,
+                                               minHeight: CadenceTheme.hitTarget)
+                                        .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityLabel("Remove photo")
@@ -71,7 +73,7 @@ struct CustomYogaPoseEditView: View {
                     PhotosPicker(selection: $selectedItem, matching: .images) {
                         Label(hasPhoto ? "Replace photo" : "Add photo",
                               systemImage: "photo.badge.plus")
-                            .frame(minHeight: 44)
+                            .frame(minHeight: CadenceTheme.hitTarget)
                     }
                     .accessibilityIdentifier("customPose.addPhoto")
                 }
@@ -81,6 +83,8 @@ struct CustomYogaPoseEditView: View {
                         .accessibilityIdentifier("customPose.hold")
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle("New Pose")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

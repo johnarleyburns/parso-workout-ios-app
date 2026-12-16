@@ -4,33 +4,26 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
-private enum HomeRecommendAnotherCardMetrics {
-    static let titleLineLimit = 1
-}
-
 /// Secondary recommendation shown below Your Schedule Today. The engine has
 /// already accounted for the day's scheduled activities and prefers a
-/// different modality, so this card is optional and visually lighter than the
-/// primary scheduled workout card.
+/// different modality, so this card is lighter than the primary scheduled hero.
 struct HomeRecommendAnotherWorkoutLoadingCard: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
             Label("Recommend another workout", systemImage: "sparkles")
-                .font(CadenceType.captionSemibold)
+                .cadenceFont(.captionSemibold)
                 .foregroundStyle(CadenceTheme.accentText)
-            Spacer(minLength: 0)
             HStack {
                 Spacer(minLength: 0)
                 ProgressView()
                     .controlSize(.regular)
                 Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, minHeight: 88)
         }
-        .padding(LayoutMetrics.cardPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: CGFloat(LayoutMetrics.recommendedCardHeight), alignment: .topLeading)
-        .cadenceGlassCard(in: CadenceCardShape.rounded, tint: .blue)
+        .frame(minHeight: CGFloat(LayoutMetrics.recommendedCardHeight), alignment: .topLeading)
+        .cadenceCard()
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text("Recommend another workout"))
         .accessibilityValue(Text("Loading..."))
@@ -47,19 +40,20 @@ struct HomeRecommendAnotherWorkoutCard: View {
     @State private var showInfo = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
             HStack(alignment: .center, spacing: 8) {
                 Label("Recommend another workout", systemImage: "sparkles")
-                    .font(CadenceType.captionSemibold)
+                    .cadenceFont(.captionSemibold)
                     .foregroundStyle(CadenceTheme.accentText)
                 Spacer(minLength: 0)
                 Button {
                     showInfo = true
                 } label: {
                     Image(systemName: "info.circle")
-                        .font(CadenceType.bodySemibold)
+                        .cadenceFont(.bodySemibold)
                         .foregroundStyle(CadenceTheme.accentText)
-                        .frame(minWidth: 44, minHeight: 44)
+                        .frame(minWidth: CadenceTheme.hitTarget,
+                               minHeight: CadenceTheme.hitTarget)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -67,25 +61,26 @@ struct HomeRecommendAnotherWorkoutCard: View {
                 .accessibilityIdentifier("home.recommendAnotherWorkout.info")
             }
 
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .top, spacing: CadenceTheme.cardSpacing) {
                 Image(systemName: recommendation.symbol)
-                    .font(CadenceType.title)
+                    .cadenceFont(.title)
                     .foregroundStyle(CadenceTheme.accentText)
-                    .frame(minWidth: 38, minHeight: 38)
+                    .frame(minWidth: CadenceTheme.hitTarget, minHeight: CadenceTheme.hitTarget)
                     .background(CadenceTheme.accent.opacity(0.14), in: Circle())
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                     Text(recommendation.title)
-                        .font(CadenceType.bodySemibold)
-                        .lineLimit(HomeRecommendAnotherCardMetrics.titleLineLimit)
+                        .cadenceFont(.title)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("home.recommendAnotherWorkout.title")
                     Label(timeText, systemImage: "clock")
-                        .font(CadenceType.caption)
+                        .cadenceFont(.caption)
                         .foregroundStyle(CadenceTheme.accentText)
                         .accessibilityIdentifier("home.recommendAnotherWorkout.time")
                     Text(recommendation.reason)
-                        .font(CadenceType.body)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                         .lineLimit(2)
                         .truncationMode(.tail)
                         .fixedSize(horizontal: false, vertical: true)
@@ -94,38 +89,35 @@ struct HomeRecommendAnotherWorkoutCard: View {
                 }
             }
 
-            Spacer(minLength: 0)
-
             HStack(spacing: 10) {
                 Button(action: onStart) {
                     Label("Start", systemImage: "play.fill")
                         .frame(maxWidth: .infinity)
                 }
-                .font(CadenceType.bodySemibold)
-                .buttonStyle(.bordered)
-                .tint(CadenceTheme.accent)
+                .buttonStyle(CadenceSecondaryButtonStyle())
                 .accessibilityIdentifier("home.recommendAnotherWorkout.start")
 
                 Button(action: onShowAnother) {
                     Label("Another", systemImage: "arrow.triangle.2.circlepath")
                 }
-                .font(CadenceType.captionSemibold)
-                .buttonStyle(.bordered)
-                .controlSize(.small)
+                .buttonStyle(.plain)
+                .foregroundStyle(CadenceTheme.accentText)
+                .frame(minHeight: CadenceTheme.hitTarget)
                 .accessibilityIdentifier("home.recommendAnotherWorkout.another")
             }
         }
-        .padding(LayoutMetrics.cardPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: CGFloat(LayoutMetrics.recommendedCardHeight), alignment: .topLeading)
-        .cadenceGlassCard(in: CadenceCardShape.rounded, tint: .blue)
+        .frame(minHeight: CGFloat(LayoutMetrics.recommendedCardHeight), alignment: .topLeading)
+        .cadenceCard()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.recommendAnotherWorkout")
         .sheet(isPresented: $showInfo) {
             HomeRecommendationDetailSheet(
                 recommendation: recommendation,
                 timeText: timeText,
-                titleText: String(localized: "Recommend another workout"))
+                titleText: String(localized: "Recommend another workout"),
+                onStart: onStart,
+                onShowAnother: onShowAnother)
         }
     }
 

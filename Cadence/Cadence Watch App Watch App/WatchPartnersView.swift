@@ -14,39 +14,48 @@ struct WatchPartnersView: View {
     @State private var newPartner = ""
 
     var body: some View {
+        let performers = orderedPerformers
         List {
             Section("Partners") {
                 if model.performerOptions.isEmpty {
                     Text("No partner selected")
                         .font(WatchType.body)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(WatchTone.secondary)
                         .accessibilityIdentifier("watchPartners.empty")
                 } else {
-                    ForEach(model.performerOptions) { option in
+                    ForEach(performers) { option in
                         Button {
                             WatchHaptics.tap()
                             model.selectPerformer(at: option.index)
                             close()
                         } label: {
-                            HStack {
-                                Text("\(option.index + 1)").font(WatchType.caption.monospacedDigit()).foregroundStyle(.secondary)
-                                Text(option.name).font(WatchType.body)
-                                Spacer()
+                            HStack(spacing: 6) {
+                                Text("\(option.index + 1)").font(WatchType.caption.monospacedDigit()).foregroundStyle(WatchTone.secondary)
+                                Text(option.name)
+                                    .font(option.index == model.currentPerformerIndex ? WatchType.bodySemibold : WatchType.body)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Spacer(minLength: 4)
                                 if option.index == model.currentPerformerIndex {
-                                    Text("Lifting").font(WatchType.caption).foregroundStyle(WatchTone.accent)
+                                    Text("Lifting").font(WatchType.captionSemibold).foregroundStyle(WatchTone.accent)
                                 } else if option.index == nextPerformerIndex {
-                                    Text("Next").font(WatchType.caption).foregroundStyle(.secondary)
+                                    Text("Next").font(WatchType.caption).foregroundStyle(WatchTone.secondary)
                                 }
                             }
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
                         }
-                        .listRowBackground(RoundedRectangle(cornerRadius: 12)
+                        .buttonStyle(.plain)
+                        .listRowBackground(RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .fill(option.index == model.currentPerformerIndex ? WatchTone.accentSoft : WatchTone.surface))
                         .accessibilityIdentifier("watchPerformer.\(option.name)")
                     }
                     .onDelete { offsets in
                         WatchHaptics.delete()
                         // Index 0 is the device owner; partners start at 1.
-                        for offset in offsets where offset > 0 { model.removePartner(at: offset - 1) }
+                        for offset in offsets where offset < performers.count {
+                            let option = performers[offset]
+                            if option.index > 0 { model.removePartner(at: option.index - 1) }
+                        }
                     }
                 }
             }
@@ -102,6 +111,8 @@ struct WatchPartnersView: View {
                 Text("Add partner")
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(WatchTone.canvas.ignoresSafeArea())
         .navigationTitle("Partners")
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -112,6 +123,15 @@ struct WatchPartnersView: View {
                 .accessibilityIdentifier("watchPartners.done")
             }
         }
+    }
+
+    /// Current lifter first, then the rotation order continues from them.
+    private var orderedPerformers: [WatchPerformerOption] {
+        let options = model.performerOptions
+        guard options.count > 1,
+              let current = options.firstIndex(where: { $0.index == model.currentPerformerIndex }),
+              current > 0 else { return options }
+        return Array(options[current...]) + Array(options[..<current])
     }
 
     /// The phone's active training partners are synced in the Watch settings

@@ -46,6 +46,7 @@ struct YogaRoutineBuilderStartChoiceView: View {
                         onChoose(.new)
                     } label: {
                         Label("Start from an empty routine", systemImage: "square.dashed")
+                            .foregroundStyle(CadenceTheme.textPrimary)
                             .frame(maxWidth: .infinity, minHeight: CGFloat(LayoutMetrics.listRowMinHeight),
                                    alignment: .leading)
                             .contentShape(Rectangle())
@@ -79,6 +80,8 @@ struct YogaRoutineBuilderStartChoiceView: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle("Create My Own Routine")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -139,6 +142,8 @@ struct CustomYogaRoutineDetailView: View {
                 "Routine unavailable",
                 systemImage: "exclamationmark.triangle",
                 description: Text("This routine is no longer available. Return and try again."))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(CadenceTheme.groupedSurface.ignoresSafeArea())
         }
     }
 }
@@ -152,38 +157,40 @@ struct YogaRoutineSummaryRow: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: CadenceTheme.rowGap) {
             YogaPhotoView(
                 media: coverMedia,
                 height: CGFloat(LayoutMetrics.artworkThumbnailSize))
                 .frame(width: CGFloat(LayoutMetrics.artworkThumbnailSize),
                        height: CGFloat(LayoutMetrics.artworkThumbnailSize))
                 .clipped()
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                 HStack(spacing: 6) {
                     Text(plan.title)
-                        .font(CadenceType.bodySemibold)
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                     if isCustom {
                         Text("Custom")
-                            .font(CadenceType.caption)
-                            .foregroundStyle(.secondary)
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                     }
                 }
                 if !plan.summary.isEmpty {
                     Text(plan.summary)
-                        .font(CadenceType.caption)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                         .lineLimit(2)
                 }
-                HStack(spacing: 6) {
+                CadenceFlowLayout(spacing: 6) {
                     Text(verbatim: "\(max(1, plan.plannedDurationSeconds / 60)) min")
                     Text(verbatim: "·")
                     Text(verbatim: "\(plan.poseCount) poses")
                     Text(verbatim: "·")
                     Text(YogaLevelLabel.localized(plan.level))
                 }
-                .font(CadenceType.captionSemibold)
-                .foregroundStyle(.secondary)
+                .cadenceFont(.captionSemibold)
+                .foregroundStyle(CadenceTheme.textSecondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

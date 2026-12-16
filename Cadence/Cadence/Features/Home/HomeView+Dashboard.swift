@@ -324,6 +324,11 @@ extension HomeView {
                                showsCoachSays: !quickCardioFlow,
                                onSaved: { _ in workoutSaved(); releaseCardioWorkout() })
             }
+            .fullScreenCover(isPresented: $yogaHomePresented) {
+                NavigationStack {
+                    YogaHomeView(onFinish: { yogaHomePresented = false })
+                }
+            }
             .confirmationDialog(
                 "This is more load than planned today.",
                 isPresented: Binding(

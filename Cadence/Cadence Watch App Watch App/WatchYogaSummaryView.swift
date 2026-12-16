@@ -11,27 +11,25 @@ struct WatchYogaSummaryView: View {
 
     var body: some View {
         WatchSummaryScrollView {
-            VStack(spacing: 8) {
-                Image(systemName: "checkmark.circle.fill")
+            VStack(alignment: .leading, spacing: 6) {
+                Label("Session complete", systemImage: "checkmark.circle.fill")
                     .font(WatchType.title)
-                    .foregroundStyle(.green)
-                Text("Session complete")
-                    .font(WatchType.title)
+                    .foregroundStyle(WatchTone.accent)
                 Text(plan.title)
-                    .font(WatchType.caption)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+                    .font(WatchType.bodySemibold)
+                    .foregroundStyle(WatchTone.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 WatchSummaryMetricRow(label: String(localized: "Practice"),
                                       value: timeText(practiceSeconds))
                 WatchSummaryMetricRow(label: String(localized: "Poses"),
                                       value: "\(completedSteps)/\(plan.steps.count)")
                 Button("Done") { onDone() }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.green)
+                    .buttonStyle(WatchPillStyle(kind: .primary))
                     .accessibilityIdentifier("watch.yoga.summary.done")
             }
             .padding(.vertical, 6)
         }
+        .background(WatchTone.canvas.ignoresSafeArea())
     }
 
     private func timeText(_ seconds: Int) -> String {

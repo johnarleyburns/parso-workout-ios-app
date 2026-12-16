@@ -78,7 +78,7 @@ extension WatchScreenshotCatalogContent {
             }
         case .watchStrengthReviewView:
             if let model = fixtures.flowReview {
-                WatchStrengthReviewView(model: model, onSave: { }, onKeepGoing: { })
+                WatchStrengthReviewView(model: model, onSave: { }, onKeepGoing: { }, onDiscard: { })
             } else {
                 ProgressView()
             }

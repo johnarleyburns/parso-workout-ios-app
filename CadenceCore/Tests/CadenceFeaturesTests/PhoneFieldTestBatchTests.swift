@@ -53,10 +53,11 @@ struct PhoneFieldTestBatchTests {
     }
 
     @Test func quickLiftOffersRoutinesAbovePreviousWorkouts() throws {
-        let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
-        let routine = try position(of: "session.useRoutine", in: rendering)
-        let previous = try position(of: "session.usePrevious", in: rendering)
+        let actions = try source("Cadence/Cadence/Features/Train/SessionView+AdaptiveLayout.swift")
+        let routine = try position(of: "session.useRoutine", in: actions)
+        let previous = try position(of: "session.usePrevious", in: actions)
         #expect(routine < previous, "Use a Workout Routine belongs above Use Previous Workout")
+        let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
         #expect(rendering.contains("WorkoutRoutinePicker"))
         #expect(rendering.contains("WorkoutRepository.apply(plan, to: session"))
     }
@@ -96,7 +97,7 @@ struct PhoneFieldTestBatchTests {
 
     @Test func setEntryUsesLogAndTheTightSectionGap() throws {
         let editor = try source("Cadence/Cadence/Features/Train/InlineSetEditorView.swift")
-        #expect(editor.contains("Text(\"Log\")"))
+        #expect(editor.contains("Text(verbatim: config.isEditing ? String(localized: \"Save\") : String(localized: \"Log set\"))"))
         #expect(!editor.contains("Text(\"Log Set\")"))
         #expect(editor.contains("LayoutMetrics.setEditorFooterGap"))
     }

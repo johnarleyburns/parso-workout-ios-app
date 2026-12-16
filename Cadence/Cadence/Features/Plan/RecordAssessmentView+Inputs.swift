@@ -14,7 +14,7 @@ extension RecordAssessmentView {
                     Text(exerciseName.isEmpty ? String(localized: "Choose a lift") : exerciseName.localizedExerciseName)
                         .foregroundStyle(exerciseName.isEmpty ? .secondary : .primary)
                     Spacer()
-                    Image(systemName: "chevron.right").font(CadenceType.caption).foregroundStyle(.tertiary)
+                    Image(systemName: "chevron.right").cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                 }
             }
             .accessibilityIdentifier("record.assessment.lift")
@@ -44,14 +44,15 @@ extension RecordAssessmentView {
             Section("Top set") {
                 weightField
                 repsStepper
-                HStack {
+                HStack(spacing: CadenceTheme.rowGap) {
                     Text("Estimated 1RM")
-                    Spacer()
+                    Spacer(minLength: 8)
                     Text(Format.weight(estimated1RM, unit: settings.unit, decimals: 0))
-                        .font(CadenceType.bodySemibold).monospacedDigit()
+                        .cadenceFont(.bodySemibold).monospacedDigit()
                         .accessibilityIdentifier("record.assessment.e1rm")
                 }
-                .foregroundStyle(.secondary)
+                .frame(minHeight: CadenceTheme.rowMinHeight)
+                .foregroundStyle(CadenceTheme.textSecondary)
             }
         case .reps:
             if kind.concernsLift {
@@ -137,7 +138,7 @@ extension RecordAssessmentView {
                     HStack {
                         Text("Age")
                         Spacer()
-                        Text("\(age)").monospacedDigit().foregroundStyle(.secondary)
+                        Text("\(age)").monospacedDigit().foregroundStyle(CadenceTheme.textSecondary)
                     }
                 }
                 .accessibilityIdentifier("record.assessment.age")
@@ -180,10 +181,10 @@ extension RecordAssessmentView {
             Text("Estimated VO\u{2082}max")
             Spacer()
             Text(String(format: "%.1f mL/kg/min", computedVO2max))
-                .font(CadenceType.bodySemibold).monospacedDigit()
+                .cadenceFont(.bodySemibold).monospacedDigit()
                 .accessibilityIdentifier("record.assessment.computedVO2max")
         }
-        .foregroundStyle(.secondary)
+        .foregroundStyle(CadenceTheme.textSecondary)
     }
 
     var cardioTimePicker: some View {
@@ -219,7 +220,7 @@ extension RecordAssessmentView {
             HStack {
                 Text("Reps")
                 Spacer()
-                Text("\(reps)").monospacedDigit().foregroundStyle(.secondary)
+                Text("\(reps)").monospacedDigit().foregroundStyle(CadenceTheme.textSecondary)
             }
         }
         .accessibilityIdentifier("record.assessment.reps")

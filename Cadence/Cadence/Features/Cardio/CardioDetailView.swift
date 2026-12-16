@@ -18,33 +18,48 @@ struct CardioDetailView: View {
     @State private var titleEditorPresented = false
     @State private var editedTitle = ""
 
+    private var summarySourceText: String {
+        if workout.originValue == .healthKitImported {
+            return HealthKitWorkoutOriginPresenter.label(for: workout.healthKitProvenance).primary
+        }
+        return workout.sourceValue.rawValue.capitalized
+    }
+
+    private var summarySourceDetail: String? {
+        guard workout.originValue == .healthKitImported else { return nil }
+        return HealthKitWorkoutOriginPresenter.label(for: workout.healthKitProvenance).detail
+    }
+
+    private var summarySourceAccessibilityLabel: String? {
+        guard workout.originValue == .healthKitImported else { return nil }
+        return HealthKitWorkoutOriginPresenter.label(for: workout.healthKitProvenance).accessibilityLabel
+    }
+
     var body: some View {
         List {
             Section {
-                LabeledContent("Date", value: workout.start.formatted(date: .abbreviated, time: .shortened))
-                LabeledContent("Duration", value: Format.duration(workout.duration))
-                if let laps = workout.laps {
-                    LabeledContent("Laps", value: workout.targetLaps.map { "\(laps)/\($0)" } ?? "\(laps)")
-                } else if let d = workout.distance {
-                    LabeledContent("Distance", value: Format.distance(d))
-                    LabeledContent("Pace", value: CardioMath.formatPace(
-                        secPerKm: CardioMath.paceSecPerKm(distanceMeters: d, seconds: workout.duration)))
-                }
-                if let hr = workout.avgHeartRate { LabeledContent("Avg HR", value: Format.heartRate(hr)) }
-                if let hr = workout.maxHeartRate { LabeledContent("Max HR", value: Format.heartRate(hr)) }
-                if workout.originValue == .healthKitImported {
-                    let origin = HealthKitWorkoutOriginPresenter.label(for: workout.healthKitProvenance)
-                    LabeledContent("Source", value: origin.primary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityLabel(origin.accessibilityLabel)
-                    if let detail = origin.detail {
-                        LabeledContent("Recorded by", value: detail)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                } else {
-                    LabeledContent("Source", value: workout.sourceValue.rawValue.capitalized)
-                }
+                CardioSummaryMetricsView(
+                    dateText: workout.start.formatted(date: .abbreviated, time: .shortened),
+                    durationText: Format.duration(workout.duration),
+                    lapsText: workout.laps.map { lap in
+                        workout.targetLaps.map { "\(lap)/\($0)" } ?? "\(lap)"
+                    },
+                    distanceText: workout.laps == nil ? workout.distance.map { Format.distance($0) } : nil,
+                    paceText: workout.laps == nil
+                        ? workout.distance.map { d in
+                            CardioMath.formatPace(secPerKm: CardioMath.paceSecPerKm(
+                                distanceMeters: d, seconds: workout.duration))
+                        }
+                        : nil,
+                    avgHRText: workout.avgHeartRate.map { Format.heartRate($0) },
+                    maxHRText: workout.maxHeartRate.map { Format.heartRate($0) },
+                    sourceText: summarySourceText,
+                    sourceDetailText: summarySourceDetail,
+                    sourceAccessibilityLabel: summarySourceAccessibilityLabel,
+                    sourceDetailAccessibilityLabel: summarySourceDetail)
             }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 12, leading: 0, bottom: 12, trailing: 0))
 
             let hr = workout.orderedHRSamples
             if !hr.isEmpty {
@@ -89,7 +104,7 @@ struct CardioDetailView: View {
             } else if workout.duration > 0 {
                 Section("Intensity") {
                     Text("This workout predates intensity provenance. It remains in actual history, but its intensity credit is unclassified.")
-                        .font(CadenceType.caption).foregroundStyle(.secondary)
+                        .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                 }
                 .accessibilityIdentifier("cardioDetail.intensityLegacy")
             }
@@ -99,7 +114,7 @@ struct CardioDetailView: View {
                     detailRow(String(localized: "Standard MET"), workout.standardMETValue.map { String(format: "%.1f", $0) } ?? "—")
                     detailRow("MET-minutes", "\(Int(met.rounded()))")
                     Text("A separate standardized activity estimate; it is not guideline credit.")
-                        .font(CadenceType.caption).foregroundStyle(.secondary)
+                        .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                     if let citation = CitationRegistry.citation(forId: "compendium2024AdultPhysicalActivities") {
                         CitationLink(citation: citation, context: String(localized: "Adult Compendium of Physical Activities"), compact: true)
                     }
@@ -136,6 +151,8 @@ struct CardioDetailView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
         .navigationTitle(workout.typeValue.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -234,9 +251,10 @@ struct CardioDetailView: View {
 
     private func detailRow(_ title: String, _ value: String) -> some View {
         HStack {
-            Text(title).font(CadenceType.body).foregroundStyle(.secondary)
-            Spacer()
-            Text(value).font(CadenceType.bodySemibold).monospacedDigit()
+            Text(title).cadenceFont(.body).foregroundStyle(CadenceTheme.textSecondary)
+            Spacer(minLength: 8)
+            Text(value).cadenceFont(.bodySemibold).monospacedDigit()
+                .foregroundStyle(CadenceTheme.textPrimary)
         }
     }
 

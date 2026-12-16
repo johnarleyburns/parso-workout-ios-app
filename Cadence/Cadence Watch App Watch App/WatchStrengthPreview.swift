@@ -4,10 +4,7 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// Shared setup for Lift. This view owns only a draft; WatchStrengthView is
-/// created after the explicit primary Start action. Every default shown here is
-/// the value that will actually be used: the last rep scheme, partners and rest
-/// (or 8-8-8, no partner, and 1 minute on a fresh install).
+/// Shared setup for Lift; values shown here are exactly what Start uses.
 struct WatchStrengthPreview: View {
     let launch: WatchLiftLaunch
     var citationIDs: [String] = []
@@ -33,20 +30,14 @@ struct WatchStrengthPreview: View {
         _exerciseNames = State(initialValue: launch.exerciseNames)
     }
 
-    private var launchPartners: [String] {
-        launch.planPayload?.strength?.performers?.filter { !$0.isOwner }.map(\.displayName) ?? []
-    }
+    private var launchPartners: [String] { launch.planPayload?.strength?.performers?.filter { !$0.isOwner }.map(\.displayName) ?? [] }
 
-    private var displayedReps: [Int] {
-        setup.repOverride ?? WatchStrengthPreviewDefaults.fallbackReps
-    }
+    private var displayedReps: [Int] { setup.repOverride ?? WatchStrengthPreviewDefaults.fallbackReps }
 
     var body: some View {
         List {
             Section {
-                NavigationLink {
-                    repDefaults
-                } label: {
+                NavigationLink { repDefaults } label: {
                     VStack(alignment: .leading) {
                         Label("Rep default", systemImage: "list.number")
                         Text(WatchStrengthPreviewDefaults.repsText(displayedReps))
@@ -55,9 +46,7 @@ struct WatchStrengthPreview: View {
                 }
                 .accessibilityIdentifier("watchStrength.repDefaults")
                 .accessibilityValue(WatchStrengthPreviewDefaults.repsText(displayedReps))
-                NavigationLink {
-                    partnerPicker
-                } label: {
+                NavigationLink { partnerPicker } label: {
                     VStack(alignment: .leading) {
                         Label("Partners", systemImage: "person.2.fill")
                         Text(WatchStrengthPreviewDefaults.partnersText(setup.normalizedPartnerNames))
@@ -66,9 +55,7 @@ struct WatchStrengthPreview: View {
                 }
                 .accessibilityIdentifier("watchStrength.preview.partners")
                 .accessibilityValue(WatchStrengthPreviewDefaults.partnersText(setup.normalizedPartnerNames))
-                NavigationLink {
-                    restPicker
-                } label: {
+                NavigationLink { restPicker } label: {
                     VStack(alignment: .leading) {
                         Label("Rest", systemImage: "timer")
                         Text(WatchStrengthPreviewDefaults.restText(setup.restSeconds ?? WatchStrengthPreviewDefaults.fallbackRestSeconds))
@@ -78,23 +65,39 @@ struct WatchStrengthPreview: View {
                 .accessibilityIdentifier("watchStrength.preview.rest")
                 .accessibilityValue(WatchStrengthPreviewDefaults.restText(setup.restSeconds ?? WatchStrengthPreviewDefaults.fallbackRestSeconds))
             }
+            if let why = WatchLiftWhyPresentation(rationale: launch.rationale) {
+                Section {
+                    NavigationLink {
+                        WatchLiftWhyView(presentation: why, citationIDs: citationIDs)
+                    } label: {
+                        Label(LocalizedStringKey(why.title), systemImage: "questionmark.circle")
+                    }
+                    .accessibilityIdentifier("watchStrength.whyThisWorkout")
+                }
+            }
+            if !citationIDs.isEmpty {
+                WatchCoachLineView(line: WatchCoachLine(text: "Workout sources", citationIDs: citationIDs))
+            }
             Section {
                 if exerciseNames.isEmpty {
                     Text("No exercises yet. Add one with Add exercise, or start and add during the workout.")
                         .font(WatchType.body)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 ForEach(exerciseNames, id: \.self) { name in
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(name.localizedExerciseName).font(WatchType.body)
+                            Text(name.localizedExerciseName).font(WatchType.bodySemibold)
+                                .fixedSize(horizontal: false, vertical: true)
                             setLines(for: name)
                         }
                         Spacer()
                         NavigationLink {
                             WatchSuggestedExerciseInfoView(name: name)
-                        } label: { Image(systemName: "info.circle") }
+                        } label: { Image(systemName: "info.circle").frame(minWidth: 44, minHeight: 44) }
                         .accessibilityLabel("\(name) details")
                     }
+                    .frame(minHeight: 44)
                     .contentShape(Rectangle())
                     .onLongPressGesture(minimumDuration: 0.6) {
                         WatchHaptics.tap()
@@ -110,6 +113,7 @@ struct WatchStrengthPreview: View {
                         addedPrescriptions: $addedPrescriptions)
                 } label: {
                     Label("Add exercise", systemImage: "plus")
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 }
                 .accessibilityIdentifier("watchStrength.preview.addExercise")
             } header: {
@@ -129,19 +133,6 @@ struct WatchStrengthPreview: View {
                 }
                 .textCase(nil)
             }
-            if let why = WatchLiftWhyPresentation(rationale: launch.rationale) {
-                Section {
-                    NavigationLink {
-                        WatchLiftWhyView(presentation: why, citationIDs: citationIDs)
-                    } label: {
-                        Label(LocalizedStringKey(why.title), systemImage: "questionmark.circle")
-                    }
-                    .accessibilityIdentifier("watchStrength.whyThisWorkout")
-                }
-            }
-            if !citationIDs.isEmpty {
-                WatchCoachLineView(line: WatchCoachLine(text: "Workout sources", citationIDs: citationIDs))
-            }
             if manager.isActive {
                 Text("Finish or resume your current workout first.").font(WatchType.body)
             }
@@ -154,6 +145,8 @@ struct WatchStrengthPreview: View {
             .disabled(manager.isActive)
             .accessibilityIdentifier("watchStrength.preview.start")
         }
+        .scrollContentBackground(.hidden)
+        .background(WatchTone.canvas.ignoresSafeArea())
         .navigationTitle("Lift")
         .onAppear(perform: applyStoredDefaults)
         .alert("Remove \(exerciseToRemove ?? "exercise")?",
@@ -181,18 +174,14 @@ struct WatchStrengthPreview: View {
         appliedDefaults = true
         setup.repOverride = WatchStrengthPreviewDefaults.repPattern(stored: lastRepPattern)
         setup.restSeconds = WatchStrengthPreviewDefaults.restSeconds(stored: lastRestSeconds)
-        setup.partnerNames = WatchStrengthPreviewDefaults.partnerNames(
-            stored: lastPartners,
-            launchPartners: launchPartners,
-            previouslyChosen: partnersChosen)
+        setup.partnerNames = WatchStrengthPreviewDefaults.partnerNames(stored: lastPartners,
+            launchPartners: launchPartners, previouslyChosen: partnersChosen)
     }
 
     private func removeExercise(named name: String) {
         WatchHaptics.delete()
         exerciseNames.removeAll { $0.caseInsensitiveCompare(name) == .orderedSame }
-        addedPrescriptions = addedPrescriptions.filter {
-            $0.key.caseInsensitiveCompare(name) != .orderedSame
-        }
+        addedPrescriptions = addedPrescriptions.filter { $0.key.caseInsensitiveCompare(name) != .orderedSame }
         exerciseToRemove = nil
     }
 
@@ -215,8 +204,7 @@ struct WatchStrengthPreview: View {
         strength.prescriptions = exerciseNames.map { name in
             addedPrescriptions[name]
                 ?? existing.first { $0.exerciseName.caseInsensitiveCompare(name) == .orderedSame }
-                ?? PlannedExercisePrescription(
-                    exerciseName: name,
+                ?? PlannedExercisePrescription(exerciseName: name,
                     sets: prepared.repLadder.map { PlannedSetPrescription(targetReps: $0) })
         }
         payload.strength = strength
@@ -225,19 +213,15 @@ struct WatchStrengthPreview: View {
     }
 
     private var repDefaults: some View {
-        WatchPreviewRepPicker(reps: Binding(
-            get: { setup.repOverride ?? WatchStrengthPreviewDefaults.fallbackReps },
-            set: { setup.repOverride = $0 }))
+        WatchPreviewRepPicker(reps: Binding(get: { setup.repOverride ?? WatchStrengthPreviewDefaults.fallbackReps },
+                                            set: { setup.repOverride = $0 }))
     }
 
-    private var partnerPicker: some View {
-        WatchPreviewPartnerPicker(setup: $setup)
-    }
+    private var partnerPicker: some View { WatchPreviewPartnerPicker(setup: $setup) }
 
     private var restPicker: some View {
-        WatchPreviewRestPicker(seconds: Binding(
-            get: { setup.restSeconds ?? WatchStrengthPreviewDefaults.fallbackRestSeconds },
-            set: { setup.restSeconds = $0 }))
+        WatchPreviewRestPicker(seconds: Binding(get: { setup.restSeconds ?? WatchStrengthPreviewDefaults.fallbackRestSeconds },
+                                                set: { setup.restSeconds = $0 }))
     }
 }
 
@@ -259,10 +243,25 @@ struct WatchPreviewRepPicker: View {
     var body: some View {
         List {
             ForEach(WatchRepPattern.popular) { pattern in
-                Button(pattern.title) { reps = pattern.reps; dismiss() }
-                    .accessibilityIdentifier("watchStrength.repPattern.\(pattern.id)")
+                Button {
+                    reps = pattern.reps; dismiss()
+                } label: {
+                    HStack {
+                        Text(pattern.title)
+                        Spacer(minLength: 4)
+                        if pattern.reps == reps {
+                            Image(systemName: "checkmark").foregroundStyle(WatchTone.accent)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("watchStrength.repPattern.\(pattern.id)")
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(WatchTone.canvas.ignoresSafeArea())
         .navigationTitle("Rep default")
     }
 }
@@ -275,18 +274,24 @@ struct WatchPreviewPartnerPicker: View {
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         List {
-            Button("No partner") { setup.partnerNames = []; dismiss() }
-                .accessibilityIdentifier("watchStrength.partner.none")
+            Button { setup.partnerNames = []; dismiss() } label: {
+                HStack { Text("No partner"); Spacer() }
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("watchStrength.partner.none")
             ForEach(setup.partnerOptions(recentNames: manager.recentPartnerNames + people.map(\.name)), id: \.self) { name in
                 Button { setup.togglePartner(name); dismiss() } label: {
                     HStack {
                         Text(name)
                         Spacer()
                         if setup.normalizedPartnerNames.contains(where: { $0.caseInsensitiveCompare(name) == .orderedSame }) {
-                            Image(systemName: "checkmark")
+                            Image(systemName: "checkmark").foregroundStyle(WatchTone.accent)
                         }
                     }
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 }
+                .buttonStyle(.plain)
                 .accessibilityIdentifier("watchStrength.partner.\(name)")
             }
             TextField("Add partner", text: $newPartner)
@@ -297,6 +302,8 @@ struct WatchPreviewPartnerPicker: View {
                 }
                 .accessibilityIdentifier("watchStrength.preview.addPartner")
         }
+        .scrollContentBackground(.hidden)
+        .background(WatchTone.canvas.ignoresSafeArea())
         .navigationTitle("Partners")
     }
 }
@@ -307,16 +314,30 @@ struct WatchPreviewRestPicker: View {
     var body: some View {
         List {
             ForEach([30, 60, 90, 120, 180], id: \.self) { value in
-                Button(WatchStrengthPreviewDefaults.restText(value)) { seconds = value; dismiss() }
-                    .accessibilityIdentifier("watchStrength.rest.\(value)")
+                Button {
+                    seconds = value; dismiss()
+                } label: {
+                    HStack {
+                        Text(WatchStrengthPreviewDefaults.restText(value))
+                        Spacer(minLength: 4)
+                        if value == seconds {
+                            Image(systemName: "checkmark").foregroundStyle(WatchTone.accent)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("watchStrength.rest.\(value)")
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(WatchTone.canvas.ignoresSafeArea())
         .navigationTitle("Rest")
     }
 }
 
-/// Pre-start Add Exercise. It uses the same search-first picker as the live
-/// workout and appends to the preview list only when the user taps a result.
+/// Pre-start Add Exercise; reuses the search-first picker and appends on tap.
 struct WatchPreviewAddExerciseView: View {
     @Binding var existingNames: [String]
     @Binding var addedPrescriptions: [String: PlannedExercisePrescription]
@@ -346,14 +367,15 @@ struct WatchPreviewAddExerciseView: View {
             },
             onBack: { dismiss() },
             onAdded: { dismiss() })
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(WatchTone.canvas.ignoresSafeArea())
     }
 
     private func add(name: String) -> WatchExerciseAddResult {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return .unavailable(name: trimmed) }
-        guard !existingNames.contains(where: {
-            $0.caseInsensitiveCompare(trimmed) == .orderedSame
-        }) else { return .alreadyPresent(name: trimmed) }
+        guard !existingNames.contains(where: { $0.caseInsensitiveCompare(trimmed) == .orderedSame })
+        else { return .alreadyPresent(name: trimmed) }
         existingNames.append(trimmed)
         return .added(name: trimmed)
     }
@@ -362,16 +384,12 @@ struct WatchPreviewAddExerciseView: View {
                            attribution: WatchCustomExerciseMuscleAttribution) -> WatchExerciseAddResult {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, attribution.hasPrimaryMuscle,
-              let exercise = try? context.findOrCreateExercise(
-                named: trimmed,
+              let exercise = try? context.findOrCreateExercise(named: trimmed,
                 category: WatchCustomExerciseDefinition.category(for: attribution.primary),
                 primaryMuscles: attribution.primaryIDs,
-                secondaryMuscles: attribution.secondaryIDs) else {
-            return .unavailable(name: trimmed)
-        }
-        guard !existingNames.contains(where: {
-            $0.caseInsensitiveCompare(exercise.name) == .orderedSame
-        }) else { return .alreadyPresent(name: exercise.name) }
+                secondaryMuscles: attribution.secondaryIDs) else { return .unavailable(name: trimmed) }
+        guard !existingNames.contains(where: { $0.caseInsensitiveCompare(exercise.name) == .orderedSame })
+        else { return .alreadyPresent(name: exercise.name) }
         existingNames.append(exercise.name)
         return .added(name: exercise.name)
     }

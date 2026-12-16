@@ -16,37 +16,32 @@ struct WatchIntervalSetupView: View {
     var body: some View {
         GeometryReader { geo in
             let compact = geo.size.height < 185
-            VStack(spacing: compact ? 3 : 5) {
-                if !compact {
-                    Text(kind)
-                        .font(WatchType.captionBold)
-                        .lineLimit(1)
-                }
+            ScrollView {
+                VStack(spacing: 6) {
+                    if isHIIT {
+                        hiitSetup(compact: compact)
+                    } else if isBoxing {
+                        boxingSetup(compact: compact)
+                    } else {
+                        genericSetup()
+                    }
 
-                if isHIIT {
-                    hiitSetup(compact: compact)
-                } else if isBoxing {
-                    boxingSetup(compact: compact)
-                } else {
-                    genericSetup(compact: compact)
+                    Button {
+                        onStart(intervalPlan())
+                        dismiss()
+                    } label: {
+                        Label("Start", systemImage: "play.fill")
+                            .font(WatchType.bodySemibold)
+                    }
+                    .buttonStyle(WatchPillStyle(kind: .primary))
+                    .accessibilityIdentifier("intervalSetup.start")
                 }
-
-                Button {
-                    onStart(intervalPlan())
-                    dismiss()
-                } label: {
-                    Label("Start", systemImage: "play.fill")
-                        .font(WatchType.captionBold)
-                        .frame(maxWidth: .infinity, minHeight: compact ? 28 : 32)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.green)
-                .accessibilityIdentifier("intervalSetup.start")
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.horizontal, 8)
+                .padding(.vertical, compact ? 3 : 6)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-            .padding(.horizontal, 6)
-            .padding(.vertical, compact ? 2 : 5)
         }
+        .background(WatchTone.canvas.ignoresSafeArea())
     }
 
     // MARK: - HIIT protocol picker
@@ -54,10 +49,9 @@ struct WatchIntervalSetupView: View {
     private func hiitSetup(compact: Bool) -> some View {
         VStack(spacing: 4) {
             Text(model.hiitProtocol.subtitle)
-                .font(WatchType.captionSemibold)
-                .foregroundStyle(.secondary)
+                .font(WatchType.bodySemibold)
+                .foregroundStyle(WatchTone.secondary)
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("intervalSetup.hiitSubtitle")
             Picker("", selection: $model.hiitProtocol) {
@@ -80,18 +74,18 @@ struct WatchIntervalSetupView: View {
                     .font(WatchType.captionBold)
                     .foregroundStyle(.secondary)
             }
-            boxingPickerRow("#Rnds", value: $model.rounds, range: 1...20, step: 1, format: { "\($0)" }, compact: compact)
-            boxingRadioRow(String(localized: "Work"), selection: $model.boxingRoundMinutes, options: [(2, "2 min"), (3, "3 min")], compact: compact)
-            boxingRadioRow(String(localized: "Rest"), selection: $model.boxingRestSeconds, options: [(30, "30 sec"), (60, "60 sec")], compact: compact)
+            boxingPickerRow("#Rnds", value: $model.rounds, range: 1...20, step: 1, format: { "\($0)" })
+            boxingRadioRow(String(localized: "Work"), selection: $model.boxingRoundMinutes, options: [(2, "2 min"), (3, "3 min")])
+            boxingRadioRow(String(localized: "Rest"), selection: $model.boxingRestSeconds, options: [(30, "30 sec"), (60, "60 sec")])
         }
     }
 
-    private func boxingRadioRow(_ label: String, selection: Binding<Int>, options: [(value: Int, label: String)], compact: Bool) -> some View {
-        let rowHeight: CGFloat = compact ? 24 : 28
+    private func boxingRadioRow(_ label: String, selection: Binding<Int>, options: [(value: Int, label: String)]) -> some View {
+        let rowHeight: CGFloat = 44
         return HStack(spacing: 3) {
             Text(label)
                 .font(WatchType.captionSemibold)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(WatchTone.secondary)
                 .frame(width: 40, alignment: .leading)
 
             ForEach(options, id: \.value) { option in
@@ -100,26 +94,28 @@ struct WatchIntervalSetupView: View {
                 } label: {
                     Text(option.label)
                         .font(WatchType.bodySemibold)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 4)
-                        .background(selection.wrappedValue == option.value ? Color.white.opacity(0.22) : Color.white.opacity(0.08))
-                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(selection.wrappedValue == option.value ? WatchTone.accentSoft : WatchTone.surface)
+                        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .stroke(selection.wrappedValue == option.value ? WatchTone.accent : Color.clear, lineWidth: 2))
+                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(selection.wrappedValue == option.value ? .isSelected : [])
             }
         }
-        .frame(height: rowHeight)
+        .frame(minHeight: rowHeight)
         .padding(.horizontal, 5)
-        .background(.white.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .background(WatchTone.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
-    private func boxingPickerRow(_ label: String, value: Binding<Int>, range: ClosedRange<Int>, step: Int, format: @escaping (Int) -> String, compact: Bool) -> some View {
-        let rowHeight: CGFloat = compact ? 24 : 28
+    private func boxingPickerRow(_ label: String, value: Binding<Int>, range: ClosedRange<Int>, step: Int, format: @escaping (Int) -> String) -> some View {
+        let rowHeight: CGFloat = 44
         return HStack(spacing: 3) {
             Text(label)
                 .font(WatchType.captionSemibold)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(WatchTone.secondary)
                 .frame(width: 40, alignment: .leading)
 
             stepButton(systemName: "minus.circle.fill", disabled: value.wrappedValue <= range.lowerBound) {
@@ -137,17 +133,17 @@ struct WatchIntervalSetupView: View {
             }
             .accessibilityLabel("Increase \(label)")
         }
-        .frame(height: rowHeight)
+        .frame(minHeight: rowHeight)
         .padding(.horizontal, 5)
-        .background(.white.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .background(WatchTone.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
     // MARK: - Generic setup (warmup, rounds, work, rest, cooldown)
 
-    private func genericSetup(compact: Bool) -> some View {
-        let rowHeight: CGFloat = compact ? 24 : 28
-        return VStack(spacing: compact ? 3 : 5) {
+    private func genericSetup() -> some View {
+        let rowHeight: CGFloat = 44
+        return VStack(spacing: 4) {
             setupRow(String(localized: "Warmup"), value: $model.warmupSeconds, range: 0...600, step: 60, format: timeFormat, rowHeight: rowHeight)
             setupRow(String(localized: "Rounds"), value: $model.rounds, range: 1...30, step: 1, format: { "\($0)" }, rowHeight: rowHeight)
             setupRow(String(localized: "Round"), value: $model.workSeconds, range: 5...600, step: 60, format: timeFormat, rowHeight: rowHeight)
@@ -167,7 +163,7 @@ struct WatchIntervalSetupView: View {
         HStack(spacing: 3) {
             Text(label)
                 .font(WatchType.captionSemibold)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(WatchTone.secondary)
                 .frame(width: 54, alignment: .leading)
 
             stepButton(systemName: "minus.circle.fill", disabled: value.wrappedValue <= range.lowerBound) {
@@ -185,10 +181,10 @@ struct WatchIntervalSetupView: View {
             }
             .accessibilityLabel("Increase \(label)")
         }
-        .frame(height: rowHeight)
+        .frame(minHeight: rowHeight)
         .padding(.horizontal, 5)
-        .background(.white.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .background(WatchTone.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
     private func stepButton(systemName: String,
@@ -200,7 +196,7 @@ struct WatchIntervalSetupView: View {
                 .frame(minWidth: 44, minHeight: 44)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(disabled ? Color.secondary.opacity(0.45) : Color.primary)
+        .foregroundStyle(disabled ? WatchTone.secondary.opacity(0.45) : WatchTone.primary)
         .disabled(disabled)
     }
 

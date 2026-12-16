@@ -18,6 +18,8 @@ struct WatchSuggestedExerciseView: View {
 
     var body: some View {
         content
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .background(WatchTone.canvas.ignoresSafeArea())
             .navigationTitle("")
             .task { shell.start(activeNames: activeNames, activeWorkingSets: activeSets) }
             .modifier(WatchAddConfirmationModifier(
@@ -55,58 +57,60 @@ struct WatchSuggestedExerciseView: View {
                                     onAdd: { requestAdd(exercise, entry) })
         } else {
             ScrollView {
-                VStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 6) {
                     Text(exercise.name.localizedExerciseName)
                         .font(WatchType.bodyBold)
-                        .multilineTextAlignment(.center)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("watchSuggest.name")
                     Text(WatchSuggestedExerciseCard.prescriptionText(exercise))
-                        .font(WatchType.body)
+                        .font(WatchType.bodySemibold)
+                        .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("watchSuggest.prescription")
                     let chips = WatchSuggestedExerciseCard.muscleChips(for: exercise, entry: entry)
                     if !chips.isEmpty {
                         Text(chips.joined(separator: " · "))
                             .font(WatchType.caption)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
+                            .foregroundStyle(WatchTone.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("watchSuggest.why")
                     }
                     if entry == nil {
                         Text(WatchSuggestedExerciseCard.unavailableMessage)
                             .font(WatchType.captionBold)
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(WatchTone.attention)
+                            .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("watchSuggest.catalogUnavailable")
                         Button {
                             WatchHaptics.tap()
                             onRefreshCatalog()
                         } label: {
-                            Text("Refresh").frame(maxWidth: .infinity, minHeight: 44)
+                            Text("Refresh")
                         }
+                        .buttonStyle(WatchPillStyle(kind: .secondary))
                         .accessibilityIdentifier("watchSuggest.refresh")
                     }
                     Button {
                         if let entry { requestAdd(exercise, entry) }
                     } label: {
                         Label("Add to workout", systemImage: "plus.circle.fill")
-                            .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.green)
+                    .buttonStyle(WatchPillStyle(kind: .primary))
                     .disabled(entry == nil)
                     .accessibilityIdentifier("watchSuggest.add")
                     Button {
                         WatchHaptics.tap()
                         shell.suggestAnother(activeNames: activeNames, activeWorkingSets: activeSets)
                     } label: {
-                        Text("Suggest another").frame(maxWidth: .infinity, minHeight: 44)
+                        Text("Suggest another")
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(WatchPillStyle(kind: .secondary))
                     .accessibilityIdentifier("watchSuggest.another")
                     NavigationLink {
                         WatchSuggestedExerciseInfoView(name: exercise.name)
                     } label: {
                         Label("Details", systemImage: "info.circle")
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("watchSuggest.details")
@@ -114,11 +118,13 @@ struct WatchSuggestedExerciseView: View {
                         WatchHaptics.tap()
                         onBack()
                     } label: {
-                        Text("Cancel").frame(maxWidth: .infinity, minHeight: 44)
+                        Text("Cancel").frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("watchSuggest.cancel")
                 }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 6)
             }
             .accessibilityIdentifier("watchSuggest.ready")
         }
@@ -149,21 +155,25 @@ struct WatchSuggestedExerciseView: View {
 
     private func messageView(_ text: String, retry: Bool, id: String) -> some View {
         ScrollView {
-            VStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 6) {
                 Text(text)
                     .font(WatchType.body)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier(id)
                 if retry {
                     Button {
                         WatchHaptics.tap()
                         shell.retry(activeNames: activeNames, activeWorkingSets: activeSets)
                     } label: {
-                        Text("Retry").frame(maxWidth: .infinity, minHeight: 44)
+                        Text("Retry")
                     }
+                    .buttonStyle(WatchPillStyle(kind: .primary))
                     .accessibilityIdentifier("watchSuggest.retry")
                 }
                 backButton
             }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
         }
     }
 

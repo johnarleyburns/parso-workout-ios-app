@@ -102,29 +102,36 @@ struct GuidedPhaseOverlay: View {
         String(format: "%d:%02d", remaining / 60, remaining % 60)
     }
 
+    private var phaseAccent: Color {
+        tint == .orange ? Color(red: 1, green: 0.624, blue: 0.039) : tint
+    }
+
+    private var finishFill: Color {
+        finishSystemImage == "stop.fill" ? finishTint : phaseAccent
+    }
+
     var body: some View {
         ZStack {
-            tint.ignoresSafeArea()
+            Color.black.ignoresSafeArea()
             VStack(spacing: 20) {
                 Spacer(minLength: 0)
-                Text(title).scaledSystemFont(34, relativeTo: .largeTitle, weight: .heavy, design: .rounded)
-                    .accessibilityIdentifier("\(idPrefix).title")
-                if emphasis == .liveMetric, let liveMetric {
+                VStack(spacing: 8) {
+                    Text(verbatim: title)
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(.white)
+                        .accessibilityIdentifier("\(idPrefix).title")
+                    Capsule()
+                        .fill(phaseAccent)
+                        .frame(width: 44, height: 3)
+                        .accessibilityHidden(true)
+                }
+                CadenceMetricText(text: clock)
+                    .foregroundStyle(.white)
+                    .contentTransition(.numericText())
+                    .accessibilityIdentifier("\(idPrefix).remaining")
+                if let liveMetric {
                     liveMetric
                         .accessibilityIdentifier("\(idPrefix).liveHR")
-                    Text(clock)
-                        .scaledSystemFont(44, relativeTo: .title, weight: .bold, design: .rounded)
-                        .monospacedDigit().contentTransition(.numericText())
-                        .accessibilityIdentifier("\(idPrefix).remaining")
-                } else {
-                    Text(clock)
-                        .scaledSystemFont(96, relativeTo: .largeTitle, weight: .black, design: .rounded)
-                        .monospacedDigit().contentTransition(.numericText())
-                        .accessibilityIdentifier("\(idPrefix).remaining")
-                    if let liveMetric {
-                        liveMetric
-                            .accessibilityIdentifier("\(idPrefix).liveHR")
-                    }
                 }
                 Spacer(minLength: 0)
                 HStack(spacing: 10) {
@@ -140,11 +147,12 @@ struct GuidedPhaseOverlay: View {
                                 .frame(maxWidth: .infinity)
                         } else {
                             Image(systemName: paused ? "play.fill" : "pause.fill")
-                                .font(CadenceType.title)
+                                .cadenceFont(.title)
                                 .frame(maxWidth: .infinity)
                         }
                     }
-                    .cadenceGlassButton(tint: .white)
+                    .buttonStyle(GuidedPhaseButtonStyle(fill: Color(red: 0.145, green: 0.145, blue: 0.161),
+                                                        ink: .white))
                     .accessibilityIdentifier("\(idPrefix).pause")
                     .accessibilityLabel(paused ? "Resume" : "Pause")
 
@@ -155,14 +163,15 @@ struct GuidedPhaseOverlay: View {
                     } label: {
                         if finishTitle.isEmpty {
                             Image(systemName: finishSystemImage)
-                                .font(CadenceType.title)
+                                .cadenceFont(.title)
                                 .frame(maxWidth: .infinity)
                         } else {
                             Label(finishTitle, systemImage: finishSystemImage)
                                 .frame(maxWidth: .infinity)
                         }
                     }
-                    .cadenceGlassButton(prominent: false, tint: finishTint)
+                    .buttonStyle(GuidedPhaseButtonStyle(fill: finishFill,
+                                                        ink: finishSystemImage == "stop.fill" ? .white : .black))
                     .accessibilityIdentifier("\(idPrefix).skip")
                     .accessibilityLabel(finishTitle.isEmpty ? "Finish" : finishTitle)
 
@@ -170,20 +179,20 @@ struct GuidedPhaseOverlay: View {
                         addTime(60)
                     } label: {
                         Image(systemName: "plus")
-                            .font(CadenceType.title)
+                            .cadenceFont(.title)
                             .frame(maxWidth: .infinity)
                     }
-                    .cadenceGlassButton(tint: .white)
+                    .buttonStyle(GuidedPhaseButtonStyle(fill: Color(red: 0.145, green: 0.145, blue: 0.161),
+                                                        ink: .white))
                     .accessibilityIdentifier("\(idPrefix).addMinute")
                     .accessibilityLabel("Add 1 minute")
                 }
-                .font(CadenceType.bodySemibold)
+                .cadenceFont(.bodySemibold)
                 .lineLimit(1)
-                .glassGroup(spacing: 10)
             }
             .multilineTextAlignment(.center)
             .foregroundStyle(.white)
-            .padding()
+            .padding(CadenceTheme.pagePaddingCompact)
         }
         // Keep the screen awake through the whole warm-up / cool-down timer.
         .keepAwake()
@@ -223,5 +232,21 @@ struct GuidedPhaseOverlay: View {
         let ref = Date()
         countdown.addTime(seconds, now: ref)
         now = ref
+    }
+}
+
+private struct GuidedPhaseButtonStyle: ButtonStyle {
+    let fill: Color
+    let ink: Color
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .cadenceFont(.bodySemibold)
+            .foregroundStyle(ink)
+            .padding(.horizontal, CadenceTheme.actionHorizontalPadding)
+            .frame(maxWidth: .infinity, minHeight: CadenceTheme.actionMinHeight)
+            .background(fill, in: Capsule())
+            .opacity(configuration.isPressed ? 0.82 : 1)
+            .contentShape(Capsule())
     }
 }

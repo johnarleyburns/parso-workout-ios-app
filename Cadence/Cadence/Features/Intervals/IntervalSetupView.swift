@@ -102,79 +102,84 @@ struct IntervalSetupView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                List {
+            List {
+                if type == .hiit {
+                    Section("Presets") {
+                        ForEach(presets) { p in
+                            row(p.id, p.title, p.subtitle)
+                        }
+                    }
+                }
+                Section(sectionTitle) {
+                    Stepper("Rounds: \(rounds)", value: $rounds, in: 1...30)
+                        .accessibilityIdentifier("interval.custom.rounds")
+                    Stepper("Fighting: \(formatMinSec(workSec))", value: $workSec, in: 10...600, step: stepSize)
+                    Stepper("Rest: \(restSec) sec", value: $restSec, in: 0...300, step: stepSize)
+                    Stepper("Warm-up: \(warmupMin) min", value: $warmupMin, in: 0...20)
+                    Stepper("Cool-down: \(cooldownMin) min", value: $cooldownMin, in: 0...20)
                     if type == .hiit {
-                        Section("Presets") {
-                            ForEach(presets) { p in
-                                row(p.id, p.title, p.subtitle)
-                            }
-                        }
-                    }
-                    Section(sectionTitle) {
-                        Stepper("Warm-up: \(warmupMin) min", value: $warmupMin, in: 0...20)
-                        Stepper("Rounds: \(rounds)", value: $rounds, in: 1...30)
-                            .accessibilityIdentifier("interval.custom.rounds")
-                        Stepper("Fighting: \(formatMinSec(workSec))", value: $workSec, in: 10...600, step: stepSize)
-                        Stepper("Rest: \(restSec) sec", value: $restSec, in: 0...300, step: stepSize)
-                        Stepper("Cool-down: \(cooldownMin) min", value: $cooldownMin, in: 0...20)
-                        if type == .hiit {
-                            rowLabel("custom", String(localized: "Custom"), customSubtitle)
-                        }
-                    }
-
-                    Section {
-                        Stepper("Get-ready countdown: \(preWorkoutCountdown > 0 ? "\(preWorkoutCountdown)s" : "off")",
-                                value: $preWorkoutCountdown, in: 0...60, step: 5)
-                            .accessibilityIdentifier("interval.countdown")
-                    }
-
-                    Section {
-                        Toggle("Color-blind palette", isOn: $intervalColorBlind)
-                            .accessibilityIdentifier("interval.colorBlind")
-                        Toggle("Spoken announcements", isOn: $spokenCues)
-                            .accessibilityIdentifier("interval.spokenCues")
-                    } header: {
-                        Text("Display & Audio")
-                    }
-
-                    Section {
-                        Toggle("Use HR monitoring", isOn: $useHR)
-                            .accessibilityIdentifier("interval.hrToggle")
-                    } footer: {
-                        Text("Connect a Bluetooth chest strap before the workout starts.")
-                    }
-
-                    Section {
-                        ScheduleWorkoutSection(
-                            title: scheduleTitle,
-                            payloadData: schedulePayloadData,
-                            payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
-                            defaultDurationMinutes: scheduleDefaultMinutes,
-                            hasDurationEstimate: selectedPlan().totalDuration > 0,
-                            initialDate: scheduleOnly ? initialScheduleDate : nil,
-                            forcedOn: scheduleOnly,
-                            onSaved: scheduleOnly ? { onScheduled?() } : nil)
+                        rowLabel("custom", String(localized: "Custom"), customSubtitle)
                     }
                 }
 
+                Section {
+                    Stepper("Get-ready countdown: \(preWorkoutCountdown > 0 ? "\(preWorkoutCountdown)s" : "off")",
+                            value: $preWorkoutCountdown, in: 0...60, step: 5)
+                        .accessibilityIdentifier("interval.countdown")
+                }
+
+                Section {
+                    Toggle("Color-blind palette", isOn: $intervalColorBlind)
+                        .accessibilityIdentifier("interval.colorBlind")
+                    Toggle("Spoken announcements", isOn: $spokenCues)
+                        .accessibilityIdentifier("interval.spokenCues")
+                } header: {
+                    Text("Display & Audio")
+                }
+
+                Section {
+                    Toggle("Use HR monitoring", isOn: $useHR)
+                        .accessibilityIdentifier("interval.hrToggle")
+                } footer: {
+                    Text("Connect a Bluetooth chest strap before the workout starts.")
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                }
+
+                Section {
+                    ScheduleWorkoutSection(
+                        title: scheduleTitle,
+                        payloadData: schedulePayloadData,
+                        payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
+                        defaultDurationMinutes: scheduleDefaultMinutes,
+                        hasDurationEstimate: selectedPlan().totalDuration > 0,
+                        initialDate: scheduleOnly ? initialScheduleDate : nil,
+                        forcedOn: scheduleOnly,
+                        onSaved: scheduleOnly ? { onScheduled?() } : nil)
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
+            .safeAreaInset(edge: .bottom, spacing: 0) {
                 if !scheduleOnly {
-                    Button {
-                        saveAndStart()
-                    } label: {
-                        Label("START", systemImage: "play.fill")
-                            .font(CadenceType.title)
-                            .frame(maxWidth: .infinity)
+                    CadenceBottomBar {
+                        CadenceActionButton(title: String(localized: "START"),
+                                            systemImage: "play.fill") {
+                            saveAndStart()
+                        }
+                        .accessibilityIdentifier("interval.start")
                     }
-                    .cadenceGlassButton(prominent: true, tint: .green)
-                    .padding()
-                    .accessibilityIdentifier("interval.start")
                 }
             }
             .navigationTitle(type.displayName)
             .navigationBarTitleDisplayMode(.inline)
             .sheet(item: $infoPreset) { preset in
-                presetInfoView(preset)
+                IntervalPresetInfoView(
+                    title: preset.title,
+                    subtitle: preset.subtitle,
+                    description: preset.description,
+                    citationIds: preset.citationIds,
+                    plan: preset.make(),
+                    onClose: { infoPreset = nil })
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -230,154 +235,78 @@ struct IntervalSetupView: View {
     }
 
     private func row(_ id: String, _ title: String, _ subtitle: String) -> some View {
-        Button { selectedID = id } label: { rowContent(id, title, subtitle) }
-            .foregroundStyle(.primary)
-            .accessibilityIdentifier("interval.preset.\(id)")
-    }
-
-    private func rowContent(_ id: String, _ title: String, _ subtitle: String) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(CadenceType.bodySemibold)
-                Text(subtitle).font(CadenceType.caption).foregroundStyle(.secondary)
+        let selected = selectedID == id
+        return HStack(spacing: CadenceTheme.rowGap) {
+            Button { selectedID = id } label: {
+                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                    Text(title)
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(subtitle)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            Spacer()
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("interval.preset.\(id)")
+            .accessibilityAddTraits(selected ? .isSelected : [])
+
             if let preset = presets.first(where: { $0.id == id }) {
                 Button {
                     infoPreset = preset
                 } label: {
                     Image(systemName: "info.circle")
-                        .font(CadenceType.body)
-                        .foregroundStyle(Color.accentColor)
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.accentText)
+                        .frame(width: CadenceTheme.hitTarget, height: CadenceTheme.hitTarget)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("About \(preset.title)")
             }
-            Image(systemName: selectedID == id ? "checkmark.circle.fill" : "circle")
-                .foregroundStyle(selectedID == id ? Color.accentColor : Color.secondary)
+            Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                .foregroundStyle(selected ? CadenceTheme.accentText : CadenceTheme.textSecondary)
+                .accessibilityHidden(true)
         }
-    }
-
-    @ViewBuilder
-    private func presetInfoView(_ preset: Preset) -> some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text(preset.title)
-                        .font(CadenceType.title)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-
-                    Text(preset.subtitle)
-                        .font(CadenceType.title)
-                        .foregroundStyle(.secondary)
-
-                    Text(preset.description)
-                        .font(CadenceType.body)
-
-                    intervalOutline(preset.make())
-
-                    if !preset.citationIds.isEmpty {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("The science")
-                                .font(CadenceType.bodySemibold)
-                                .padding(.top, 8)
-
-                            CoachSourcesLink(citationIds: preset.citationIds,
-                                             identifier: "interval.science")
-                        }
-                    }
-
-                    Spacer()
-                }
-                .padding()
+        .padding(.vertical, 4)
+        .padding(.horizontal, selected ? 12 : 0)
+        .background {
+            if selected {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(CadenceTheme.accent.opacity(0.12))
             }
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { infoPreset = nil }
-                }
-            }
-        }
-        .presentationDetents([.medium, .large])
-    }
-
-    /// Shows the exact sequence the interval runner will execute. This is
-    /// intentionally driven by the expanded `IntervalPlan`, rather than a
-    /// compact rounds/work/rest summary, so every work and recovery phase is
-    /// visible before the user starts.
-    private func intervalOutline(_ plan: IntervalPlan) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Outline")
-                .font(CadenceType.bodySemibold)
-            Text("Every phase, in order")
-                .font(CadenceType.caption)
-                .foregroundStyle(.secondary)
-
-            VStack(spacing: 0) {
-                ForEach(plan.phases) { phase in
-                    HStack(spacing: 10) {
-                        Image(systemName: phaseSymbol(for: phase.kind))
-                            .foregroundStyle(phaseTint(for: phase.kind))
-                            .frame(width: 22)
-                            .accessibilityHidden(true)
-                        Text(phase.label)
-                            .font(CadenceType.body)
-                        Spacer(minLength: 8)
-                        Text(outlineDuration(phase.duration))
-                            .font(CadenceType.bodySemibold.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                    }
-                    .padding(.vertical, 9)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("interval.info.outline.phase.\(phase.id)")
-                    if phase.id != plan.phases.last?.id {
-                        Divider()
-                    }
-                }
-            }
-            .padding(.horizontal, 12)
-            .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
-        }
-        .accessibilityIdentifier("interval.info.outline")
-    }
-
-    private func outlineDuration(_ seconds: TimeInterval) -> String {
-        let rounded = Int(seconds.rounded())
-        return rounded < 60 ? String(localized: "\(rounded) sec") : Format.duration(seconds)
-    }
-
-    private func phaseSymbol(for kind: IntervalPhaseKind) -> String {
-        switch kind {
-        case .warmup: return "figure.walk"
-        case .work: return "bolt.fill"
-        case .rest: return "pause.fill"
-        case .cooldown: return "figure.cooldown"
-        }
-    }
-
-    private func phaseTint(for kind: IntervalPhaseKind) -> Color {
-        switch kind {
-        case .warmup: return .orange
-        case .work: return .red
-        case .rest: return .blue
-        case .cooldown: return .green
         }
     }
 
     private func rowLabel(_ id: String, _ title: String, _ subtitle: String) -> some View {
-        Button { selectedID = id } label: {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(CadenceType.bodySemibold)
-                    Text(subtitle).font(CadenceType.caption).foregroundStyle(.secondary)
+        let selected = selectedID == id
+        return Button { selectedID = id } label: {
+            HStack(spacing: CadenceTheme.rowGap) {
+                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                    Text(title)
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                    Text(subtitle)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                 }
-                Spacer()
-                Image(systemName: selectedID == id ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(selectedID == id ? Color.accentColor : Color.secondary)
+                Spacer(minLength: 8)
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(selected ? CadenceTheme.accentText : CadenceTheme.textSecondary)
+                    .accessibilityHidden(true)
             }
+            .frame(minHeight: CadenceTheme.rowMinHeight)
+            .contentShape(Rectangle())
         }
-        .foregroundStyle(.primary)
+        .buttonStyle(.plain)
         .accessibilityIdentifier("interval.preset.\(id)")
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
+
 }
 
 struct IntervalLaunch: Identifiable {

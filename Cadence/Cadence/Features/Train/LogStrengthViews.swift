@@ -31,12 +31,14 @@ struct LogStrengthEntryView: View {
                     .accessibilityIdentifier("log.date")
             }
             Section("Duration (optional)") {
-                HStack {
-                    Text("Minutes"); Spacer()
+                HStack(spacing: CadenceTheme.rowGap) {
+                    Text("Minutes")
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
                     TextField("—", value: $minutes, format: .number)
                         .keyboardType(.numberPad)
                         .multilineTextAlignment(.trailing)
-                        .monospacedDigit().font(CadenceType.bodySemibold)
+                        .monospacedDigit().cadenceFont(.bodySemibold)
                         .frame(maxWidth: 70)
                         .accessibilityIdentifier("log.minutes")
                 }
@@ -44,18 +46,18 @@ struct LogStrengthEntryView: View {
             Section {
                 Button { start() } label: {
                     Label("Add Exercises", systemImage: "plus.circle.fill")
-                        .font(CadenceType.bodySemibold)
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(.green)
-                .controlSize(.large)
+                .buttonStyle(CadencePrimaryButtonStyle())
                 .accessibilityIdentifier("log.addExercises")
             } footer: {
                 Text("Log your sets next; it saves to history tagged \u{201C}Logged.\u{201D}")
+                    .foregroundStyle(CadenceTheme.textSecondary)
             }
             .listRowBackground(Color.clear)
         }
+        .scrollContentBackground(.hidden)
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
         .navigationTitle("Log \(title)")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $session) { s in

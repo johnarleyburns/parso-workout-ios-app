@@ -223,7 +223,7 @@ extension SessionView {
             addSet(to: exercise, weightKg: kg, reps: draft.reps, rpe: rpe, isWarmup: false,
                    usesBodyweight: draft.bodyweight, note: nil, performedBy: people(for: draft.performerID))
         }
-        expandedExerciseID = exercise.id
+        focusActivePending = true
         pendingScrollExerciseID = exercise.id
         timers.beginRest(now: Date())
         closeInlineEditor()

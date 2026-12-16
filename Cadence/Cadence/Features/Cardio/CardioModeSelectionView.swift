@@ -23,6 +23,7 @@ struct CardioModeSelectionView: View {
             Text(mode == .steady
                  ? "Continuous cardio at one effort."
                  : "Alternating work and recovery periods with audio and haptic cues.")
+                .foregroundStyle(CadenceTheme.textSecondary)
         }
         .sheet(isPresented: $showingPicker) {
             IntervalPickerView(
@@ -56,24 +57,29 @@ struct CardioModeSelectionContent: View {
             Button {
                 showingPicker = true
             } label: {
-                HStack(spacing: 12) {
+                HStack(spacing: CadenceTheme.rowGap) {
                     Image(systemName: "timer")
-                        .font(CadenceType.title)
-                        .foregroundStyle(.tint)
-                        .frame(minWidth: 28)
-                    VStack(alignment: .leading, spacing: 2) {
+                        .cadenceFont(.title)
+                        .foregroundStyle(CadenceTheme.accentText)
+                        .frame(width: CadenceTheme.rowIconColumn)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                         Text(interval.title)
-                            .font(CadenceType.bodySemibold)
-                            .foregroundStyle(.primary)
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
                         Text(interval.subtitle)
-                            .font(CadenceType.caption)
-                            .foregroundStyle(.secondary)
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 8)
                     Text("Change…")
-                        .font(CadenceType.bodySemibold)
-                        .foregroundStyle(.tint)
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.accentText)
+                        .fixedSize(horizontal: true, vertical: false)
                 }
+                .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -93,12 +99,14 @@ struct CardioModeCompactPicker: View {
     @State private var showingPicker = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
             CardioModeSelectionContent(mode: $mode, interval: $interval,
                                        showingPicker: $showingPicker)
         }
-        .padding(12)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
+        .padding(CadenceTheme.cardInset)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(CadenceTheme.raisedSurface,
+                    in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
         .sheet(isPresented: $showingPicker) {
             IntervalPickerView(
                 selectedID: interval.protocolID,
@@ -125,34 +133,55 @@ struct IntervalPickerView: View {
     var body: some View {
         NavigationStack {
             List(IntervalProtocolCatalog.all) { option in
-                Button {
-                    onSelect(option.id)
-                } label: {
-                    HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(option.title).font(CadenceType.bodySemibold)
+                let selected = option.id == selectedID
+                HStack(spacing: CadenceTheme.rowGap) {
+                    Button {
+                        onSelect(option.id)
+                    } label: {
+                        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                            Text(option.title)
+                                .cadenceFont(.bodySemibold)
+                                .foregroundStyle(CadenceTheme.textPrimary)
+                                .fixedSize(horizontal: false, vertical: true)
                             Text(option.subtitle)
-                                .font(CadenceType.caption)
-                                .foregroundStyle(.secondary)
+                                .cadenceFont(.caption)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
-                        Spacer(minLength: 8)
-                        Button {
-                            infoOption = option
-                        } label: {
-                            Image(systemName: "info.circle")
-                                .font(CadenceType.body)
-                                .foregroundStyle(Color.accentColor)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("About \(option.title)")
-                        Image(systemName: option.id == selectedID ? "checkmark.circle.fill" : "circle")
-                            .foregroundStyle(option.id == selectedID ? Color.accentColor : Color.secondary)
+                        .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
+                        .contentShape(Rectangle())
                     }
-                    .contentShape(Rectangle())
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("interval.preset.\(option.id)")
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+
+                    Button {
+                        infoOption = option
+                    } label: {
+                        Image(systemName: "info.circle")
+                            .cadenceFont(.body)
+                            .foregroundStyle(CadenceTheme.accentText)
+                            .frame(width: CadenceTheme.hitTarget, height: CadenceTheme.hitTarget)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("About \(option.title)")
+
+                    Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(selected ? CadenceTheme.accentText : CadenceTheme.textSecondary)
+                        .accessibilityHidden(true)
                 }
-                .foregroundStyle(.primary)
-                .accessibilityIdentifier("interval.preset.\(option.id)")
+                .padding(.vertical, 4)
+                .padding(.horizontal, selected ? 12 : 0)
+                .background {
+                    if selected {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(CadenceTheme.accent.opacity(0.12))
+                    }
+                }
             }
+            .scrollContentBackground(.hidden)
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle("Choose interval")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

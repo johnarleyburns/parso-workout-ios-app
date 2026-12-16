@@ -25,6 +25,18 @@ extension SessionView {
                     .accessibilityLabel("Close workout")
             }
         }
+        if active.strengthSession?.id == session.id {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    togglePause()
+                } label: {
+                    Image(systemName: active.isPaused ? "play.fill" : "pause.fill")
+                }
+                .transaction { $0.animation = nil }
+                .accessibilityIdentifier("workout.pause")
+                .accessibilityLabel(Text(verbatim: active.isPaused ? String(localized: "Resume") : String(localized: "Pause")))
+            }
+        }
         ToolbarItem(placement: .topBarTrailing) {
             Button {
                 workoutMenuPresented = true
@@ -56,6 +68,8 @@ extension SessionView {
             startCooldownAfterDialog()
         case .saveHealth:
             Task { await saveToHealth() }
+        case .finish:
+            showFinishConfirm = true
         case .delete:
             showDeleteConfirm = true
         }
@@ -81,7 +95,7 @@ extension SessionView {
     func plannedCard(_ name: String) -> some View {
         VStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.cardRowSpacing)) {
             HStack(spacing: 4) {
-                Text(name).font(CadenceType.bodySemibold)
+                Text(name).cadenceFont(.bodySemibold)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("exerciseCard.\(name)")
@@ -106,8 +120,8 @@ extension SessionView {
                         Label("Remove", systemImage: "trash")
                     }
                 } label: {
-                    Image(systemName: "ellipsis").font(CadenceType.bodySemibold)
-                        .foregroundStyle(.secondary).frame(width: 44, height: 44)
+                    Image(systemName: "ellipsis").cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textSecondary).frame(width: 44, height: 44)
                 }
                 .accessibilityIdentifier("planned.menu.\(name)")
                 .accessibilityLabel("Planned exercise options")
@@ -115,8 +129,8 @@ extension SessionView {
                 Button { togglePlannedExpansion(name) } label: {
                     Image(systemName: expandedPlannedNames.contains(name)
                           ? "chevron.up" : "chevron.down")
-                        .font(CadenceType.captionSemibold)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.captionSemibold)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                         .frame(minWidth: 44, minHeight: 44)
                         .contentShape(Rectangle())
                 }
@@ -136,20 +150,19 @@ extension SessionView {
                             .accessibilityIdentifier("planned.lastTime.\(name)")
                     }
                 }
-                .font(CadenceType.caption)
-                .foregroundStyle(.secondary)
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(CGFloat(LayoutMetrics.cardPadding - 4))
+        .cadenceCard()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cadenceGlassCard(in: CadenceCardShape.rounded)
     }
     func performerChip(_ p: Person?) -> some View {
         let label = (p?.isMe ?? true) ? "M" : String((p?.name ?? "?").prefix(1)).uppercased()
         let color = PartnerPalette.color(for: p, roster: roster)
         return Text(label)
-            .font(CadenceType.captionSemibold).foregroundStyle(.white)
+            .cadenceFont(.captionSemibold).foregroundStyle(.white)
             .frame(width: SetCol.chip, height: SetCol.chip)
             .background(color, in: Circle())
             .accessibilityIdentifier("set.performer.\((p?.isMe ?? true) ? "Me" : (p?.name ?? "?"))")

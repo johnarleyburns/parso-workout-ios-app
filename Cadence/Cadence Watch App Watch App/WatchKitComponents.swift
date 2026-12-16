@@ -8,31 +8,35 @@ import CadenceWorkoutFeatures
 // component vocabulary as the Platterhead/Voxglass Watch Listening Kit, tuned for training.
 
 enum WatchTone {
-    /// Cladiron AccentColor (dark) `#3DDC83`.
+    /// Existing Cladiron accent for active selection.
     static let accent = Color(red: 0x3D / 255, green: 0xDC / 255, blue: 0x83 / 255)
-    static let accentInk = Color(red: 0x04 / 255, green: 0x14 / 255, blue: 0x0B / 255)
+    static let accentInk = Color.black
     static let accentSoft = Color(red: 0x0F / 255, green: 0x2E / 255, blue: 0x1D / 255)
+    /// Filled confirmation action: green fill with black glyph.
+    static let confirmation = Color(red: 0x30 / 255, green: 0xD1 / 255, blue: 0x58 / 255)
     /// `CadenceTheme.achievement` — PRs only.
     static let gold = Color(red: 0.95, green: 0.66, blue: 0.23)
     static let heart = Color(red: 0xFF / 255, green: 0x4F / 255, blue: 0x5E / 255)
     static let attention = Color.orange
-    static let surface = Color(red: 0x1C / 255, green: 0x1F / 255, blue: 0x24 / 255)
-    static let surfaceRaised = Color(red: 0x2A / 255, green: 0x2E / 255, blue: 0x35 / 255)
-    /// Brighter accent stop so rings and primary pills read as lit, not flat.
-    static let accentBright = Color(red: 0x9B / 255, green: 0xF5 / 255, blue: 0xC4 / 255)
-    static let accentGradient = LinearGradient(colors: [accentBright, accent], startPoint: .top, endPoint: .bottom)
+    /// Black canvas; custom buttons use #252529.
+    static let canvas = Color.black
+    static let buttonBackground = Color(red: 0x25 / 255, green: 0x25 / 255, blue: 0x29 / 255)
+    static let surface = buttonBackground
+    static let surfaceRaised = Color(red: 0x2F / 255, green: 0x2F / 255, blue: 0x34 / 255)
+    static let primary = Color.white
+    static let secondary = Color(red: 0xBE / 255, green: 0xBE / 255, blue: 0xC4 / 255)
+    /// Phase accents are icons/rules only (warm-up, cool-down, yoga).
+    static let warmUp = Color(red: 0xFF / 255, green: 0x9F / 255, blue: 0x0A / 255)
+    static let coolDown = Color(red: 0x64 / 255, green: 0xD2 / 255, blue: 0xFF / 255)
+    static let yoga = Color(red: 0xBF / 255, green: 0x5A / 255, blue: 0xF2 / 255)
+    static let accentBright = accent
+    static let accentGradient = LinearGradient(colors: [accent, accent], startPoint: .top, endPoint: .bottom)
     /// Cool secondary treatment for cardio actions (never PR gold / attention orange).
     static let cardio = Color(red: 0x3F / 255, green: 0xB7 / 255, blue: 0xE0 / 255)
     static let cardioDeep = Color(red: 0x0B / 255, green: 0x3A / 255, blue: 0x4D / 255)
-    /// Dark green-to-teal card surface for the ready state.
-    static let readyGradient = LinearGradient(
-        colors: [Color(red: 0.08, green: 0.35, blue: 0.2), Color(red: 0.04, green: 0.22, blue: 0.24), Color(red: 0.02, green: 0.08, blue: 0.08)],
-        startPoint: .topLeading, endPoint: .bottomTrailing)
-    /// Calm dark teal/green surface for the rest day.
-    static let restGradient = LinearGradient(
-        colors: [Color(red: 0.06, green: 0.2, blue: 0.2), Color(red: 0.03, green: 0.1, blue: 0.1)],
-        startPoint: .topLeading, endPoint: .bottomTrailing)
-    static let ringGradient = AngularGradient(colors: [accent.opacity(0.55), accent, accentBright], center: .center)
+    static let readyGradient = LinearGradient(colors: [buttonBackground, buttonBackground], startPoint: .top, endPoint: .bottom)
+    static let restGradient = LinearGradient(colors: [buttonBackground, buttonBackground], startPoint: .top, endPoint: .bottom)
+    static let ringGradient = AngularGradient(colors: [accent, accent], center: .center)
 }
 
 /// §3 `MetricField`: one big number with its unit; outlined while it owns the Crown. Tapping selects
@@ -56,7 +60,7 @@ struct WatchMetricField: View {
     private var metricUnit: some View {
         Text(unit)
             .font(WatchType.captionSemibold)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(WatchTone.secondary)
             .lineLimit(1)
             .fixedSize(horizontal: true, vertical: false)
             .layoutPriority(1)
@@ -73,9 +77,9 @@ struct WatchMetricField: View {
             .padding(.bottom, 0)
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(isFocused ? WatchTone.accentSoft : Color.clear))
+                .fill(isFocused ? WatchTone.accentSoft : WatchTone.buttonBackground))
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(isFocused ? WatchTone.accent : Color.clear, lineWidth: 1.5))
+                .stroke(isFocused ? WatchTone.accent : Color.clear, lineWidth: 2))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -83,11 +87,12 @@ struct WatchMetricField: View {
         .accessibilityLabel(accessibilityName)
         .accessibilityValue(Text("\(value) \(unit)"))
         .accessibilityHint(hint)
+        .accessibilityAddTraits(isFocused ? .isSelected : [])
     }
 }
 
-/// §3 `ActionPill`: one capsule vocabulary for every Watch action. Both sizes
-/// clear the 44 pt touch target; `small` only changes the type role.
+/// One capsule vocabulary for every Watch action. Both sizes clear the
+/// 44 pt touch target; `small` only changes the type role.
 struct WatchPillStyle: ButtonStyle {
     enum Kind { case primary, secondary, destructive, light, cardio }
     var kind: Kind = .primary
@@ -101,38 +106,27 @@ struct WatchPillStyle: ButtonStyle {
             .padding(.horizontal, 6)
             .background(Capsule().fill(fill))
             .contentShape(Capsule())
-            .scaleEffect(configuration.isPressed ? 0.95 : 1)
             .opacity(configuration.isPressed ? 0.8 : 1)
-            .animation(.spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
+            .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
     }
 
     private var foreground: Color {
         switch kind {
-        case .primary: WatchTone.accentInk
-        case .secondary: .primary
+        case .primary: .black
+        case .secondary: WatchTone.primary
         case .destructive: .red
         case .light: .black
-        case .cardio: .white
+        case .cardio: WatchTone.primary
         }
     }
 
-    private var fill: AnyShapeStyle {
+    private var fill: Color {
         switch kind {
-        case .primary: AnyShapeStyle(WatchTone.accentGradient)
-        case .cardio: AnyShapeStyle(LinearGradient(
-            colors: [WatchTone.cardio.opacity(0.55), WatchTone.cardioDeep],
-            startPoint: .top, endPoint: .bottom))
-        default: AnyShapeStyle(background)
-        }
-    }
-
-    private var background: Color {
-        switch kind {
-        case .primary: WatchTone.accent
-        case .secondary: WatchTone.surfaceRaised
+        case .primary: WatchTone.confirmation
+        case .secondary: WatchTone.buttonBackground
         case .destructive: Color.red.opacity(0.18)
         case .light: .white
-        case .cardio: WatchTone.cardioDeep
+        case .cardio: WatchTone.cardio
         }
     }
 }

@@ -14,12 +14,9 @@ extension HomeView {
 
     @ViewBuilder
     var dashboardTopContent: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
             coachSaysPanel
                 .frame(maxWidth: .infinity, alignment: .topLeading)
-            if resumeSession != nil {
-                todayHeroCard
-            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -87,6 +84,14 @@ extension HomeView {
         HomeWorkoutStartControls(
             onQuickLift: startQuickLift,
             onQuickCardio: startQuickCardio,
+            onIntervals: {
+                guard active.liveWorkout.active == nil else {
+                    showWorkoutConflict = true
+                    return
+                }
+                intervalType = .hiit
+            },
+            onYoga: { yogaHomePresented = true },
             onSuggested: { openTodaySuggestion() },
             onCardio: { start($0) },
             onCustomCardio: { startOtherCardio(description: $0, gps: $1, mode: $2, intervalProtocolID: $3) },
@@ -97,23 +102,37 @@ extension HomeView {
     /// normal generated recommendation is replaced: loading, in-progress,
     /// scheduled, recovery/pain, and completed-day states keep the hero.
 
+    /// Internal bridge used by the unified Today hero in HomeView+Recommendation.
+    var todayResumeHeroCard: some View { todayHeroCard }
+
     private var todayHeroCard: some View {
         Group {
             if let session = resumeSession {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("In progress").font(CadenceType.body).foregroundStyle(CadenceTheme.textSecondary)
+                VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+                    Text("In progress")
+                        .cadenceFont(.captionSemibold)
+                        .foregroundStyle(CadenceTheme.accentText)
                     Text(session.title.isEmpty ? String(localized: "Workout") : session.title)
-                        .font(CadenceType.bodySemibold)
+                        .cadenceFont(.title)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if session.setsCount > 0 {
+                        Text("\(session.setsCount) sets logged")
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                    }
                     Button {
                         resumeWeekSession(session)
                     } label: {
                         Label("Resume workout", systemImage: "play.fill")
                             .frame(maxWidth: .infinity)
                     }
-                    .font(CadenceType.bodySemibold)
-                    .cadenceGlassButton(prominent: true, tint: CadenceTheme.accent)
+                    .buttonStyle(CadencePrimaryButtonStyle())
                     .accessibilityIdentifier("home.resumeStrength")
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .cadenceCard(.hero)
+                .accessibilityIdentifier("home.hero")
             }
         }
     }
@@ -126,7 +145,7 @@ extension HomeView {
             muscleMapPanel: $weeklyMuscleMapPanel,
             plannedItems: ThisWeekWorkoutsPresenter.plannedThisWeek(cachedScheduledItems),
             inProgressSessions: ThisWeekWorkoutsPresenter.inProgressThisWeek(sessions: sessions),
-            completedEntries: homeWeekHistoryEntries,
+            completedEntries: cachedWeekStrengthEntries,
             muscleHistory: cachedMuscleHistory,
             muscleHistoryByPerformer: cachedMuscleHistoryByPerformer,
             weeklyVolumeByPerformer: cachedWeeklyVolumeByPerformer,
@@ -162,7 +181,7 @@ extension HomeView {
             muscleMapPanel: $weeklyMuscleMapPanel,
             plannedItems: [],
             inProgressSessions: [],
-            completedEntries: [],
+            completedEntries: cachedWeekCardioEntries,
             muscleHistory: [],
             muscleHistoryByPerformer: [:],
             weeklyVolumeByPerformer: [:],

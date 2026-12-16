@@ -13,9 +13,10 @@ struct WatchSummaryScrollView<Content: View>: View {
         ScrollView {
             content()
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 6)
+                .padding(.horizontal, 8)
                 .containerRelativeFrame(.horizontal, alignment: .leading)
         }
+        .background(WatchTone.canvas.ignoresSafeArea())
     }
 }
 
@@ -97,36 +98,40 @@ struct WatchHistoricalWorkoutSummaryView: View {
     var body: some View {
         let p = presentation
         WatchSummaryScrollView {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(p.title).font(WatchType.bodyBold)
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 6) {
                 (Text(p.start, format: .dateTime.month().day()) + Text(verbatim: " · \(Self.format(p.durationSeconds))"))
-                    .font(WatchType.caption).foregroundStyle(.secondary)
+                    .font(WatchType.bodySemibold)
+                    .fixedSize(horizontal: false, vertical: true)
                 if p.kind == .strength {
                     if let sets = p.workingSetCount {
                         (Text("\(sets) sets") + Text(verbatim: p.volumeText.map { " · \($0)" } ?? ""))
-                            .font(WatchType.caption).foregroundStyle(.secondary)
+                            .font(WatchType.caption).foregroundStyle(WatchTone.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
                     if let meters = p.distanceMeters, meters > 0 {
                         let unit = watchSettings.distanceUnit
                         let value = unit == .miles ? meters / 1609.344 : meters / 1000
-                        Text(verbatim: String(format: "%.2f %@", value, unit.abbreviation)).font(WatchType.caption)
+                        Text(verbatim: String(format: "%.2f %@", value, unit.abbreviation))
+                            .font(WatchType.caption).foregroundStyle(WatchTone.secondary)
                     }
-                    if let laps = p.laps { Text("Laps \(laps)").font(WatchType.caption) }
+                    if let laps = p.laps {
+                        Text("Laps \(laps)").font(WatchType.caption).foregroundStyle(WatchTone.secondary)
+                    }
                 }
                 WatchSummaryHeartRateBlock(presentation: p, profile: watchSettings.resolvedCardioIntensityProfile,
                                            storedSummary: summary.minuteSummary)
                 if p.omissions.contains(.heartRate) {
                     Text("No heart rate was recorded for this workout.")
-                        .font(WatchType.caption).foregroundStyle(.secondary)
+                        .font(WatchType.caption).foregroundStyle(WatchTone.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if p.kind == .strength {
                     ForEach(Array(p.exercises.enumerated()), id: \.offset) { _, exercise in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(exercise.name.localizedExerciseName).font(WatchType.bodySemibold)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Text(exercise.setTexts.joined(separator: " · ")).font(WatchType.caption).foregroundStyle(.secondary)
+                            Text(exercise.setTexts.joined(separator: " · ")).font(WatchType.caption).foregroundStyle(WatchTone.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -167,12 +172,13 @@ struct WatchMyWorkoutDestination: View {
                 } else if loaded {
                     WatchBasicWorkoutFallbackView(row: row)
                 } else {
-                    ProgressView()
+                    ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             case .cardioFallback:
                 WatchBasicWorkoutFallbackView(row: row)
             }
         }
+        .background(WatchTone.canvas.ignoresSafeArea())
         // Never fetch a session, decode its HR, or build the summary inside
         // body: the push transition used to hitch on exactly that work.
         .task(id: row.id) { await load() }
@@ -223,13 +229,26 @@ struct WatchMyWorkoutDestination: View {
 struct WatchPlannedWorkoutDetailView: View {
     let row: WatchMyWorkoutRow
     var body: some View {
-        List {
-            Text("Planned").font(WatchType.captionBold).foregroundStyle(WatchTone.accent)
-            ForEach(Array(row.exerciseNames.enumerated()), id: \.offset) { _, name in
-                Text(name.localizedExerciseName).font(WatchType.body)
+        WatchSummaryScrollView {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Planned")
+                    .font(WatchType.bodySemibold)
+                    .foregroundStyle(WatchTone.accent)
+                if let date = row.date {
+                    Text(date, format: .dateTime.month().day().year())
+                        .font(WatchType.caption)
+                        .foregroundStyle(WatchTone.secondary)
+                }
+                ForEach(Array(row.exerciseNames.enumerated()), id: \.offset) { _, name in
+                    Text(name.localizedExerciseName)
+                        .font(WatchType.body)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                }
             }
         }
         .navigationTitle(row.title)
+        .accessibilityIdentifier("watch.plannedDetail")
     }
 }
 
@@ -238,20 +257,31 @@ struct WatchBasicWorkoutFallbackView: View {
     let row: WatchMyWorkoutRow
     @Environment(AppSettings.self) private var watchSettings
     var body: some View {
-        List {
-            if let date = row.date {
-                Text(date, format: .dateTime.month().day().year()).font(WatchType.caption).foregroundStyle(.secondary)
+        WatchSummaryScrollView {
+            VStack(alignment: .leading, spacing: 6) {
+                if let date = row.date {
+                    Text(date, format: .dateTime.month().day().year())
+                        .font(WatchType.caption)
+                        .foregroundStyle(WatchTone.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if row.showsSetCount {
+                    Text("\(row.setCount) sets").font(WatchType.bodySemibold)
+                }
+                if let summary = row.cardioSummary(distanceUnit: watchSettings.distanceUnit) {
+                    Text(summary).font(WatchType.bodySemibold)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let origin = row.originLabel {
+                    Text(origin).font(WatchType.caption).foregroundStyle(WatchTone.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Text("Heart rate and detail were not saved for this workout.")
+                    .font(WatchType.caption).foregroundStyle(WatchTone.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            if row.showsSetCount { Text("\(row.setCount) sets").font(WatchType.body) }
-            if let summary = row.cardioSummary(distanceUnit: watchSettings.distanceUnit) {
-                Text(summary).font(WatchType.body)
-            }
-            if let origin = row.originLabel {
-                Text(origin).font(WatchType.caption).foregroundStyle(.secondary)
-            }
-            Text("Heart rate and detail were not saved for this workout.")
-                .font(WatchType.caption).foregroundStyle(.secondary)
         }
         .navigationTitle(row.title)
+        .accessibilityIdentifier("watch.basicSummary")
     }
 }

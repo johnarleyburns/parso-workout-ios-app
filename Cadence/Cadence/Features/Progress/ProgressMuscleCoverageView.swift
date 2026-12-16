@@ -52,30 +52,14 @@ struct ProgressMuscleCoverageView: View {
     }
 
     private var tabs: some View {
-        HStack(spacing: 2) {
+        CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
             ForEach(ProgressMuscleCoverageMode.allCases) { item in
-                Button {
+                CadenceFilterPill(title: item.displayName, isSelected: mode == item) {
                     mode = item
-                } label: {
-                    Text(item.displayName)
-                        .font(CadenceType.bodySemibold)
-                        .foregroundStyle(mode == item ? Color.primary : Color.secondary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
-                        .background {
-                            if mode == item {
-                                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                    .fill(.background)
-                            }
-                        }
                 }
-                .buttonStyle(.plain)
                 .accessibilityIdentifier("progress.thisWeek.mode.\(item.rawValue)")
             }
         }
-        .padding(2)
-        .background(.background.secondary,
-                    in: RoundedRectangle(cornerRadius: 9, style: .continuous))
     }
 }
 
@@ -90,15 +74,21 @@ struct MuscleCoverageFullListView: View {
     @State private var selectedMuscle: MuscleGroup?
 
     var body: some View {
-        ScrollView {
-            HomeMuscleMapView(
-                rows: rows,
-                selectedPanel: .constant(.list),
-                onSelect: { selectedMuscle = $0 },
-                lockedPanel: .list,
-                displayHeight: 320,
-                setsPerMuscleGoal: setsPerMuscleGoal)
-                .padding()
+        CadenceAdaptivePage { _ in
+            ScrollView {
+                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                    HomeMuscleMapView(
+                        rows: rows,
+                        selectedPanel: .constant(.list),
+                        onSelect: { selectedMuscle = $0 },
+                        lockedPanel: .list,
+                        displayHeight: 320,
+                        setsPerMuscleGoal: setsPerMuscleGoal)
+                }
+                .padding(.top, CadenceTheme.pageTopInset)
+                .padding(.bottom, CadenceTheme.pageBottomInset)
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+            }
         }
         .navigationTitle("Muscle coverage")
         .navigationBarTitleDisplayMode(.inline)

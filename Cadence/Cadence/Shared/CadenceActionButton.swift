@@ -58,10 +58,7 @@ extension View {
     }
 }
 
-/// The shape every full-width action is clipped/filled with.
+/// The shape every full-width action is clipped/filled with: a capsule.
 enum CadenceActionShape {
-    static var rounded: RoundedRectangle {
-        RoundedRectangle(cornerRadius: CGFloat(LayoutMetrics.actionButtonCornerRadius),
-                         style: .continuous)
-    }
+    static var rounded: Capsule { Capsule() }
 }

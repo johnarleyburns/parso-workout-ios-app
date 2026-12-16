@@ -77,6 +77,7 @@ struct PlannedWorkoutsListView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
         .navigationTitle("Saved drafts")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: projectionSignature) {
@@ -107,32 +108,69 @@ struct PlannedWorkoutsListView: View {
         Section(title) {
             ForEach(items) { item in
                 if let record = records.first(where: { $0.id == item.id }) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack {
-                            Image(systemName: "calendar").foregroundStyle(.teal)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(item.title).font(CadenceType.bodySemibold)
-                                Text(item.detail).font(CadenceType.caption).foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Text(item.status == .started ? "IN PROGRESS" : "DRAFT")
-                                .font(CadenceType.captionSemibold).foregroundStyle(.teal)
-                        }
-                        HStack {
-                            Button(item.status == .started ? "Resume" : "Start") {
-                                start(record)
-                            }
-                            .buttonStyle(.borderedProminent)
-                            Button("Delete", role: .destructive) {
-                                _ = try? ScheduledWorkoutStore.cancel(recordID: record.id, in: context)
-                            }
-                            .buttonStyle(.bordered)
-                        }
-                    }
-                    .padding(.vertical, 4)
-                    .accessibilityIdentifier("plannedWorkout.\(record.id.uuidString)")
+                    plannedRow(for: item, record: record)
                 }
             }
+        }
+    }
+
+    private func plannedRow(for item: PlannedWorkoutsPresenter.Item,
+                            record: ScheduledWorkout) -> some View {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+            plannedHeader(for: item)
+            plannedActions(for: item, record: record)
+        }
+        .padding(.vertical, 4)
+        .accessibilityIdentifier("plannedWorkout.\(record.id.uuidString)")
+    }
+
+    private func plannedHeader(for item: PlannedWorkoutsPresenter.Item) -> some View {
+        HStack(alignment: .top, spacing: CadenceTheme.rowGap) {
+            Image(systemName: "calendar")
+                .foregroundStyle(CadenceTheme.accentText)
+                .frame(width: CadenceTheme.rowIconColumn)
+                .accessibilityHidden(true)
+            plannedDetails(for: item)
+            Spacer(minLength: 0)
+            plannedStatusBadge(for: item)
+        }
+    }
+
+    private func plannedDetails(for item: PlannedWorkoutsPresenter.Item) -> some View {
+        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+            Text(item.title)
+                .cadenceFont(.bodySemibold)
+                .foregroundStyle(CadenceTheme.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(item.detail)
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: item.date.formatted(date: .abbreviated, time: .shortened))
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textSecondary)
+        }
+    }
+
+    private func plannedStatusBadge(for item: PlannedWorkoutsPresenter.Item) -> some View {
+        let label: LocalizedStringKey = item.status == .started ? "IN PROGRESS" : "DRAFT"
+        return Text(label)
+            .cadenceFont(.captionSemibold)
+            .foregroundStyle(CadenceTheme.accentText)
+    }
+
+    private func plannedActions(for item: PlannedWorkoutsPresenter.Item,
+                                record: ScheduledWorkout) -> some View {
+        let startLabel: LocalizedStringKey = item.status == .started ? "Resume" : "Start"
+        return HStack(spacing: CadenceTheme.chipGap) {
+            Button(startLabel) {
+                start(record)
+            }
+            .buttonStyle(CadencePrimaryButtonStyle())
+            Button("Delete", role: .destructive) {
+                _ = try? ScheduledWorkoutStore.cancel(recordID: record.id, in: context)
+            }
+            .buttonStyle(CadenceSecondaryButtonStyle(tint: CadenceTheme.destructive))
         }
     }
 

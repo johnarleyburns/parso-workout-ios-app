@@ -11,6 +11,7 @@ struct TemplatesView: View {
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \SessionTemplate.name) private var templates: [SessionTemplate]
     @State private var editorPresented = false
+    @State private var selectedTemplateID: UUID?
 
     init(onStart: @escaping (EditablePlan) -> Void = { _ in }) {
         self.onStart = onStart
@@ -24,21 +25,35 @@ struct TemplatesView: View {
                                        description: Text("Create a reusable day like “Push Day”."))
             }
             ForEach(templates) { t in
-                VStack(alignment: .leading, spacing: 8) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(t.name).font(CadenceType.bodySemibold)
-                        Text(t.orderedExercises.map { $0.exerciseName.localizedExerciseName }.joined(separator: ", "))
-                            .font(CadenceType.caption).foregroundStyle(.secondary)
-                    }
+                VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
                     Button {
-                        onStart(EditablePlan.from(template: t))
+                        selectedTemplateID = t.id
                     } label: {
-                        Label("Start Workout", systemImage: "play.fill")
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                            HStack(spacing: CadenceTheme.rowGap) {
+                                Text(t.name)
+                                    .cadenceFont(.bodySemibold)
+                                    .foregroundStyle(CadenceTheme.textPrimary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Spacer(minLength: 0)
+                                if isSelected(t) {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .foregroundStyle(CadenceTheme.accentText)
+                                        .accessibilityHidden(true)
+                                }
+                            }
+                            Text(t.orderedExercises.map { $0.exerciseName.localizedExerciseName }.joined(separator: ", "))
+                                .cadenceFont(.caption)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
+                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.small)
-                    .accessibilityIdentifier("templateRow.start.\(t.name)")
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isSelected(t) ? .isSelected : [])
+
+                    startButton(for: t)
                 }
                 .accessibilityIdentifier("templateRow.\(t.name)")
                 .swipeActions {
@@ -48,6 +63,8 @@ struct TemplatesView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
         .navigationTitle("Saved Workouts")
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
@@ -59,6 +76,33 @@ struct TemplatesView: View {
             }
         }
         .sheet(isPresented: $editorPresented) { TemplateEditorView() }
+    }
+
+    private func isSelected(_ template: SessionTemplate) -> Bool {
+        (selectedTemplateID ?? templates.first?.id) == template.id
+    }
+
+    @ViewBuilder
+    private func startButton(for template: SessionTemplate) -> some View {
+        if isSelected(template) {
+            Button {
+                onStart(EditablePlan.from(template: template))
+            } label: {
+                Label("Start Workout", systemImage: "play.fill")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(CadencePrimaryButtonStyle())
+            .accessibilityIdentifier("templateRow.start.\(template.name)")
+        } else {
+            Button {
+                onStart(EditablePlan.from(template: template))
+            } label: {
+                Label("Start Workout", systemImage: "play.fill")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(CadenceSecondaryButtonStyle())
+            .accessibilityIdentifier("templateRow.start.\(template.name)")
+        }
     }
 }
 
@@ -81,10 +125,21 @@ struct TemplateEditorView: View {
                 }
                 Section("Exercises") {
                     ForEach($items) { $item in
-                        VStack(alignment: .leading) {
-                            Text(item.name).font(CadenceType.bodySemibold)
-                            Stepper("Sets: \(item.sets)", value: $item.sets, in: 1...12)
-                            Stepper("Reps: \(item.reps)", value: $item.reps, in: 1...30)
+                        RoutineReorderRow(
+                            canMoveUp: items.first?.id != item.id,
+                            canMoveDown: items.last?.id != item.id,
+                            moveUpIdentifier: "templateEditor.moveUp.\(item.id.uuidString)",
+                            moveDownIdentifier: "templateEditor.moveDown.\(item.id.uuidString)",
+                            onMoveUp: { moveItem(item.id, by: -1) },
+                            onMoveDown: { moveItem(item.id, by: 1) }) {
+                            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                                Text(item.name)
+                                    .cadenceFont(.bodySemibold)
+                                    .foregroundStyle(CadenceTheme.textPrimary)
+                                Stepper("Sets: \(item.sets)", value: $item.sets, in: 1...12)
+                                Stepper("Reps: \(item.reps)", value: $item.reps, in: 1...30)
+                            }
+                            .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
                         }
                     }
                     .onDelete { items.remove(atOffsets: $0) }
@@ -94,6 +149,8 @@ struct TemplateEditorView: View {
                         .accessibilityIdentifier("templateEditor.addExercise")
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle("New Template")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -112,6 +169,12 @@ struct TemplateEditorView: View {
                 }
             }
         }
+    }
+
+    private func moveItem(_ id: UUID, by offset: Int) {
+        var copy = items
+        moveIdentifiedElement(&copy, id: id, by: offset)
+        items = copy
     }
 
     private func save() {

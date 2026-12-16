@@ -23,12 +23,18 @@ struct PlannedDayPreviewView: View {
         List {
             Section {
                 ForEach(day.sessions) { session in
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
                         HStack(spacing: 6) {
                             Circle()
-                                .fill(session.isHard ? Color.green : session.kind == .recovery || session.kind == .rest ? Color.gray.opacity(0.3) : Color.teal)
+                                .fill(session.isHard ? CadenceTheme.accent
+                                      : session.kind == .recovery || session.kind == .rest
+                                        ? CadenceTheme.warning : Color.teal)
                                 .frame(width: 8, height: 8)
-                            Text(session.label).font(CadenceType.bodySemibold)
+                                .accessibilityHidden(true)
+                            Text(session.label)
+                                .cadenceFont(.bodySemibold)
+                                .foregroundStyle(CadenceTheme.textPrimary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         if session.kind == .strength {
                             if let exercises = session.exercises, !exercises.isEmpty {
@@ -54,21 +60,26 @@ struct PlannedDayPreviewView: View {
                                 }
                             } else {
                                 Text(strengthPrescription)
-                                    .font(CadenceType.body).foregroundStyle(.secondary)
+                                    .cadenceFont(.body)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
                             }
                         }
                         if let cardioLine = cardioPrescription(session) {
                             Text(cardioLine)
-                                .font(CadenceType.body).foregroundStyle(.secondary)
+                                .cadenceFont(.body)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         if let advice = session.adviceNote {
                             Label(advice, systemImage: "lightbulb")
-                                .font(CadenceType.caption)
-                                .foregroundStyle(.orange)
+                                .cadenceFont(.caption)
+                                .foregroundStyle(CadenceTheme.warning)
+                                .fixedSize(horizontal: false, vertical: true)
                                 .accessibilityIdentifier("plannedDay.advice.\(session.id)")
                         }
                     }
-                    .padding(.vertical, 2)
+                    .padding(.vertical, 4)
+                    .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .topLeading)
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("plannedDay.session.\(session.id)")
                 }
@@ -76,6 +87,7 @@ struct PlannedDayPreviewView: View {
                 Text(headerLabel)
             } footer: {
                 Text(PlannedDayPreviewPresenter.footerText(for: day))
+                    .foregroundStyle(CadenceTheme.textSecondary)
             }
 
             if day.sessions.contains(where: { $0.kind == .strength }) || hasPlannedCardio {
@@ -85,6 +97,8 @@ struct PlannedDayPreviewView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
         .navigationTitle(headerLabel)
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("plannedDay.preview")
@@ -106,12 +120,14 @@ struct PlannedDayPreviewView: View {
             line += " @ \(Format.weight(loadKg, unit: settings.unit, decimals: 0))"
         }
         if let rir = ex.rir { line += " · ~\(rir) RIR" }
-        return HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(ex.name.localizedExerciseName).font(CadenceType.body)
-            Spacer()
+        return CadenceFlowLayout(spacing: CadenceTheme.rowTextGap) {
+            Text(ex.name.localizedExerciseName)
+                .cadenceFont(.body)
+                .foregroundStyle(CadenceTheme.textPrimary)
             Text(line)
-                .font(CadenceType.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textSecondary)
+                .monospacedDigit()
         }
         .accessibilityElement(children: .combine)
     }

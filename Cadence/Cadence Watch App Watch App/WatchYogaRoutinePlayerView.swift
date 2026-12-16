@@ -57,22 +57,27 @@ struct WatchYogaRoutinePlayerView: View {
 
     private var content: some View {
         ScrollView {
-            VStack(spacing: 8) {
+            VStack(spacing: 6) {
                 if let step = runner.currentStep {
                     Text(step.pose.text(for: locale.identifier).name)
                         .font(WatchType.title)
                         .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                     if !step.pose.sanskritName.isEmpty {
                         Text(step.pose.sanskritName)
                             .font(WatchType.caption)
                             .italic()
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(WatchTone.secondary)
+                            .multilineTextAlignment(.center)
                     }
                 }
-                WatchMetricText(text: timeText(runner.remainingSeconds))
+                WatchFittedMetric(text: timeText(runner.remainingSeconds))
                     .contentTransition(.numericText())
+                    .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text("Time remaining"))
+                    .accessibilityValue(Text(timeText(runner.remainingSeconds)))
                 ProgressView(value: runner.progress)
+                    .tint(WatchTone.yoga)
                 if let step = runner.currentStep {
                     HStack(spacing: 6) {
                         if step.side != "none", !step.side.isEmpty {
@@ -81,17 +86,19 @@ struct WatchYogaRoutinePlayerView: View {
                         if !step.cue.isEmpty {
                             Text(step.cue)
                                 .lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     .font(WatchType.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(WatchTone.secondary)
                     .multilineTextAlignment(.center)
                     if let next = runner.nextStep, !runner.isFinished {
                         Text("Next pose: \(next.pose.text(for: locale.identifier).name)")
                             .font(WatchType.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(WatchTone.secondary)
                             .lineLimit(2)
                             .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 HStack(spacing: 8) {
@@ -117,17 +124,18 @@ struct WatchYogaRoutinePlayerView: View {
                         if runner.isFinished { finishSession() }
                     }
                     .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
-                    Button("Back") {
-                        runner.goBack()
-                        lastTick = Date()
-                    }
-                    .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
-                    .disabled(runner.stepIndex == 0)
                 }
+                Button("Back") {
+                    runner.goBack()
+                    lastTick = Date()
+                }
+                .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
+                .disabled(runner.stepIndex == 0)
             }
-            .padding(.horizontal, 4)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
         }
-        .padding(.top, 2)
+        .background(WatchTone.canvas.ignoresSafeArea())
     }
 
     private func beginSession() {

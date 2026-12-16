@@ -45,8 +45,8 @@ struct ExercisePhotoExpansionRow<Content: View>: View {
                 if hasDetail {
                     Button(action: onToggle) {
                         Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                            .font(CadenceType.captionSemibold)
-                            .foregroundStyle(.secondary)
+                            .cadenceFont(.captionSemibold)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                             .frame(minWidth: 44, minHeight: 44)
                             .contentShape(Rectangle())
                     }

@@ -56,16 +56,16 @@ struct ExercisePhotoRow: View {
                         .resizable()
                         .scaledToFill()
                 } else {
-                    Color(.secondarySystemBackground)
+                    CadenceTheme.raisedSurface
                         .overlay {
                             Image(systemName: "photo.slash")
-                                .font(CadenceType.caption)
-                                .foregroundStyle(.secondary)
+                                .cadenceFont(.caption)
+                                .foregroundStyle(CadenceTheme.textSecondary)
                         }
                 }
             }
             .clipped()
-            .clipShape(RoundedRectangle(cornerRadius: CGFloat(LayoutMetrics.artworkCompactCornerRadius),
+            .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius,
                                      style: .continuous))
     }
 
@@ -79,7 +79,7 @@ struct ExercisePhotoRow: View {
                     .scaledToFill()
             }
             .clipped()
-            .clipShape(RoundedRectangle(cornerRadius: CGFloat(LayoutMetrics.artworkCompactCornerRadius),
+            .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius,
                                      style: .continuous))
     }
 

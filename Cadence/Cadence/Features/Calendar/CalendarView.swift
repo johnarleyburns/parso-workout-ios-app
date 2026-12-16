@@ -22,31 +22,34 @@ struct CalendarScheduleFlow: Identifiable {
 
 /// Phone Calendar tab. Month view by default with back/forward month
 /// navigation, scheduled workout occurrences, an unscheduled-day add popup,
-/// and edit/remove for any tapped scheduled item.
+/// a selected-day agenda, and edit/remove for any tapped scheduled item.
 struct CalendarView: View {
     @Environment(\.modelContext) private var context
     @Environment(AppSettings.self) private var settings
     @Environment(\.rootTabSelection) private var rootTabSelection
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
     @Query(sort: [SortDescriptor(\ScheduledWorkout.scheduledDate),
                   SortDescriptor(\ScheduledWorkout.title)])
     private var scheduledWorkouts: [ScheduledWorkout]
 
-    @State private var month = CalendarMonth(containing: Date())
+    @State var month = CalendarMonth(containing: Date())
+    @State var selectedDate = Calendar.current.startOfDay(for: Date())
     @State private var addTarget: CalendarAddTarget?
     @State private var scheduleFlow: CalendarScheduleFlow?
-    @State private var editTarget: CalendarEditTarget?
+    @State var editTarget: CalendarEditTarget?
     @State private var rescheduleTarget: OccurrenceRescheduleTarget?
     @State private var scheduleActionError: String?
     @State private var scheduleRefreshToken = UUID()
 
-    private var calendar: Calendar { .current }
+    var calendar: Calendar { .current }
 
     private var snapshots: [ScheduledWorkoutSnapshot] {
         _ = scheduleRefreshToken
         return scheduledWorkouts.map(ScheduledWorkoutSnapshot.init(record:))
     }
 
-    private var occurrencesByDay: [Date: [ScheduledWorkoutOccurrence]] {
+    var occurrencesByDay: [Date: [ScheduledWorkoutOccurrence]] {
         ScheduledWorkoutOccurrencePresenter.dayMap(records: snapshots,
                                                    in: month,
                                                    calendar: calendar)
@@ -62,31 +65,47 @@ struct CalendarView: View {
         Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
     }
 
+    var selectedDayOccurrences: [ScheduledWorkoutOccurrence] {
+        let day = calendar.startOfDay(for: selectedDate)
+        return (occurrencesByDay[day] ?? []).sorted { $0.date < $1.date }
+    }
+
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    monthHeader
-                    weekdayHeader
-                    monthGrid
-                    CalendarSkippedOccurrencesSection(
-                        occurrences: skippedOccurrences) { occurrence in
-                            restoreOccurrence(occurrence)
+            CadenceAdaptivePage { _ in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                        monthHeader
+                        if dynamicTypeSize.isAccessibilitySize {
+                            groupedAgenda
+                        } else {
+                            weekdayHeader
+                            monthGrid
+                            if !occurrencesByDay.isEmpty {
+                                selectedAgenda
+                            }
                         }
-                    if occurrencesByDay.isEmpty && skippedOccurrences.isEmpty {
-                        Text("No scheduled workouts this month")
-                            .font(CadenceType.body)
-                            .foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, 8)
-                            .accessibilityIdentifier("calendar.emptyMonth")
+                        CalendarSkippedOccurrencesSection(
+                            occurrences: skippedOccurrences) { occurrence in
+                                restoreOccurrence(occurrence)
+                            }
+                        if occurrencesByDay.isEmpty && skippedOccurrences.isEmpty
+                            && !dynamicTypeSize.isAccessibilitySize {
+                            Text("No scheduled workouts this month")
+                                .cadenceFont(.body)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .accessibilityIdentifier("calendar.emptyMonth")
+                        }
                     }
+                    .padding(.top, CadenceTheme.pageTopInset)
+                    .padding(.bottom, CadenceTheme.pageBottomInset)
+                    .frame(maxWidth: DashboardLayoutPolicy.centeredMaxWidth, alignment: .leading)
+                    .frame(maxWidth: .infinity, alignment: .top)
                 }
-                .padding(CGFloat(LayoutMetrics.pagePadding))
-                .frame(maxWidth: .infinity, alignment: .topLeading)
             }
-            .background { CadenceGlassBackdrop(tint: .green) }
             .navigationTitle("Calendar")
+            .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     CadenceToolbarIconButton(systemImage: "plus", label: "Add workout") {
@@ -183,13 +202,13 @@ struct CalendarView: View {
     private var monthHeader: some View {
         HStack(alignment: .center, spacing: 12) {
             Button {
-                withAnimation(.easeInOut(duration: 0.18)) {
-                    month = month.previous(calendar: calendar)
-                }
+                changeMonth(month.previous(calendar: calendar))
             } label: {
                 Image(systemName: "chevron.left")
-                    .font(CadenceType.bodySemibold)
-                    .frame(minWidth: 44, minHeight: 44)
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.accentText)
+                    .frame(minWidth: CadenceTheme.hitTarget, minHeight: CadenceTheme.hitTarget)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Previous month"))
@@ -197,18 +216,20 @@ struct CalendarView: View {
 
             Spacer(minLength: 0)
             Text(month.title(calendar: calendar))
-                .font(CadenceType.title)
+                .cadenceFont(.title)
+                .foregroundStyle(CadenceTheme.textPrimary)
+                .multilineTextAlignment(.center)
                 .accessibilityIdentifier("calendar.monthTitle")
             Spacer(minLength: 0)
 
             Button {
-                withAnimation(.easeInOut(duration: 0.18)) {
-                    month = month.next(calendar: calendar)
-                }
+                changeMonth(month.next(calendar: calendar))
             } label: {
                 Image(systemName: "chevron.right")
-                    .font(CadenceType.bodySemibold)
-                    .frame(minWidth: 44, minHeight: 44)
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.accentText)
+                    .frame(minWidth: CadenceTheme.hitTarget, minHeight: CadenceTheme.hitTarget)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Next month"))
@@ -220,9 +241,9 @@ struct CalendarView: View {
         LazyVGrid(columns: gridColumns, spacing: 4) {
             let symbols = month.weekdaySymbols(calendar: calendar)
             ForEach(Array(symbols.enumerated()), id: \.offset) { _, symbol in
-                Text(symbol)
-                    .font(CadenceType.captionSemibold)
-                    .foregroundStyle(.secondary)
+                Text(verbatim: symbol)
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                     .frame(maxWidth: .infinity)
             }
         }
@@ -241,69 +262,58 @@ struct CalendarView: View {
         let day = calendar.component(.day, from: date)
         let inMonth = month.contains(date, calendar: calendar)
         let dayStart = calendar.startOfDay(for: date)
-        let occurrences = occurrencesByDay[dayStart] ?? []
+        let occurrences = (occurrencesByDay[dayStart] ?? []).sorted { $0.date < $1.date }
         let isToday = calendar.isDateInToday(date)
-        return VStack(alignment: .leading, spacing: 3) {
+        let isSelected = calendar.isDate(date, inSameDayAs: selectedDate)
+        return VStack(alignment: .leading, spacing: 4) {
             Button {
+                selectedDate = dayStart
                 addTarget = CalendarAddTarget(date: scheduledDefaultDate(on: date))
             } label: {
-                Text("\(day)")
-                    .font(CadenceType.captionSemibold)
+                Text(verbatim: "\(day)")
+                    .cadenceFont(.bodyMedium)
+                    .monospacedDigit()
+                    .lineLimit(1)
                     .foregroundStyle(isToday ? CadenceTheme.accentText
-                        : (inMonth ? Color.primary : Color.secondary.opacity(0.55)))
-                    .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
+                        : (inMonth ? CadenceTheme.textPrimary : CadenceTheme.textSecondary))
+                    .frame(maxWidth: .infinity, minHeight: CadenceTheme.hitTarget, alignment: .leading)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Add workout on \(date.formatted(date: .abbreviated, time: .omitted))"))
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
             .accessibilityIdentifier("calendar.day.\(Int(dayStart.timeIntervalSince1970))")
 
-            ForEach(occurrences) { occurrence in
-                Button {
-                    editTarget = CalendarEditTarget(id: occurrence.recordID)
-                } label: {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(occurrence.title)
-                            .font(CadenceType.caption)
-                            .foregroundStyle(.primary)
-                            .lineLimit(2)
-                            .multilineTextAlignment(.leading)
-                        if occurrence.isRepeating {
-                            Image(systemName: "repeat")
-                                .font(CadenceType.caption)
-                                .foregroundStyle(.secondary)
+            HStack(spacing: 4) {
+                ForEach(Array(occurrences.prefix(3))) { occurrence in
+                    let category = CalendarCategory(occurrence)
+                    Image(systemName: category.symbol)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(category.tint)
+                        .contextMenu {
+                            Button("Reschedule") { rescheduleOccurrence(occurrence) }
+                            if occurrence.canSkipOccurrence {
+                                Button("Skip") { skipOccurrence(occurrence) }
+                            }
+                            if occurrence.canRestoreOccurrence {
+                                Button("Restore") { restoreOccurrence(occurrence) }
+                            }
+                            Button("Edit schedule") {
+                                editTarget = CalendarEditTarget(id: occurrence.recordID)
+                            }
                         }
-                    }
-                    .padding(.horizontal, 4)
-                    .padding(.vertical, 2)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(CadenceTheme.accent.opacity(0.14),
-                                in: RoundedRectangle(cornerRadius: 6))
-                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .contextMenu {
-                    Button("Reschedule") { rescheduleOccurrence(occurrence) }
-                    if occurrence.canSkipOccurrence {
-                        Button("Skip") { skipOccurrence(occurrence) }
-                    }
-                    if occurrence.canRestoreOccurrence {
-                        Button("Restore") { restoreOccurrence(occurrence) }
-                    }
-                    Button("Edit schedule") {
-                        editTarget = CalendarEditTarget(id: occurrence.recordID)
-                    }
-                }
-                .accessibilityLabel(Text("\(occurrence.title), \(occurrence.date.formatted(date: .omitted, time: .shortened))"))
-                .accessibilityIdentifier("calendar.item.\(occurrence.id)")
             }
+            .frame(minHeight: 16, alignment: .leading)
+            .accessibilityHidden(true)
 
             if occurrences.isEmpty {
                 Button {
+                    selectedDate = dayStart
                     addTarget = CalendarAddTarget(date: scheduledDefaultDate(on: date))
                 } label: {
                     Color.clear
-                        .frame(maxWidth: .infinity, minHeight: 24)
+                        .frame(maxWidth: .infinity, minHeight: 8)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -311,14 +321,18 @@ struct CalendarView: View {
                 .accessibilityIdentifier("calendar.add.\(Int(dayStart.timeIntervalSince1970))")
             }
         }
-        .padding(4)
-        .frame(maxWidth: .infinity, minHeight: 76, alignment: .topLeading)
-        .background(inMonth ? Color.primary.opacity(0.04) : Color.clear,
-                    in: RoundedRectangle(cornerRadius: 10))
+        .padding(6)
+        .frame(maxWidth: .infinity, minHeight: 68, alignment: .topLeading)
+        .background(inMonth ? CadenceTheme.surface : Color.clear,
+                    in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(isSelected ? CadenceTheme.accent : Color.clear, lineWidth: 1.5)
+        }
         .opacity(inMonth ? 1 : 0.55)
     }
 
-    private func rescheduleOccurrence(_ occurrence: ScheduledWorkoutOccurrence) {
+    func rescheduleOccurrence(_ occurrence: ScheduledWorkoutOccurrence) {
         Haptics.selection()
         rescheduleTarget = OccurrenceRescheduleTarget(
             recordID: occurrence.recordID,
@@ -327,7 +341,7 @@ struct CalendarView: View {
             scheduledDate: occurrence.date)
     }
 
-    private func skipOccurrence(_ occurrence: ScheduledWorkoutOccurrence) {
+    func skipOccurrence(_ occurrence: ScheduledWorkoutOccurrence) {
         Haptics.selection()
         do {
             guard try ScheduledWorkoutStore.skipOccurrence(
@@ -344,7 +358,7 @@ struct CalendarView: View {
         }
     }
 
-    private func restoreOccurrence(_ occurrence: ScheduledWorkoutOccurrence) {
+    func restoreOccurrence(_ occurrence: ScheduledWorkoutOccurrence) {
         Haptics.selection()
         do {
             guard try ScheduledWorkoutStore.restoreOccurrence(

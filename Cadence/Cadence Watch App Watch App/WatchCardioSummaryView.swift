@@ -14,9 +14,10 @@ struct WatchCardioSummaryView: View {
 
     var body: some View {
         WatchSummaryScrollView {
-          VStack(spacing: 8) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(WatchType.title).foregroundStyle(.green)
+          VStack(alignment: .leading, spacing: 6) {
+            Label("Complete", systemImage: "checkmark.circle.fill")
+                .font(WatchType.title)
+                .foregroundStyle(WatchTone.accent)
 
             WatchCardioCompletionSummaryContent(
                 summary: summary,
@@ -32,18 +33,18 @@ struct WatchCardioSummaryView: View {
             }
 
             Button("Done") { onDone() }
-                .buttonStyle(.borderedProminent).tint(.green)
+                .buttonStyle(WatchPillStyle(kind: .primary))
+                .handGestureShortcut(.primaryAction)
                 .accessibilityIdentifier("watchSummary.done")
             if watchManager.phoneSyncState.isInProgress {
-                Text("Syncing to iPhone…").font(WatchType.caption).foregroundStyle(.secondary)
+                Text("Syncing to iPhone…").font(WatchType.caption).foregroundStyle(WatchTone.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else if !watchManager.pendingCardioCompletions.isEmpty {
-                Text("Will sync when iPhone is available").font(WatchType.caption).foregroundStyle(.secondary)
+                Text("Will sync when iPhone is available").font(WatchType.caption).foregroundStyle(WatchTone.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 8)
           }
-          .padding(.vertical, 8)
+          .padding(.vertical, 6)
         }
     }
 

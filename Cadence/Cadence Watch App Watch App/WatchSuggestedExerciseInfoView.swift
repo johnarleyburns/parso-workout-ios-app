@@ -10,15 +10,23 @@ struct WatchSuggestedExerciseInfoView: View {
 
     var body: some View {
         ScrollView {
-            if let exercise {
-                WatchExerciseDetailContent(exercise: exercise)
-            } else if loaded {
-                Text("Exercise details unavailable. Sync your library and try again.")
-                    .font(WatchType.body)
-            } else {
-                ProgressView("Loading details…")
+            VStack(alignment: .leading, spacing: 8) {
+                if let exercise {
+                    WatchExerciseDetailContent(exercise: exercise)
+                    attribution
+                } else if loaded {
+                    Text("Exercise details unavailable. Sync your library and try again.")
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    ProgressView("Loading details…")
+                        .frame(maxWidth: .infinity)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
         }
+        .background(WatchTone.canvas.ignoresSafeArea())
         .navigationTitle(exercise?.name.localizedExerciseName ?? name)
         .task(id: name) {
             // One indexed row first; only a rare alias miss falls back to the
@@ -45,5 +53,18 @@ struct WatchSuggestedExerciseInfoView: View {
             }
             loaded = true
         }
+    }
+
+    private var attribution: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Exercise data:")
+                .foregroundStyle(WatchTone.secondary)
+            Link("free-exercise-db (source data and imagery)", destination: ExerciseLibrary.exerciseRepoURL)
+                .foregroundStyle(WatchTone.accent)
+            Link("free-exercise-db++ (annotations)", destination: ExerciseLibrary.exerciseAnnotationRepoURL)
+                .foregroundStyle(WatchTone.accent)
+        }
+        .font(WatchType.caption)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }

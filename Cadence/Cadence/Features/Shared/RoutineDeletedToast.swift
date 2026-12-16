@@ -10,17 +10,18 @@ struct RoutineDeletedToast: View {
     var body: some View {
         HStack(spacing: 12) {
             Text("Routine deleted")
-                .font(CadenceType.bodySemibold)
+                .cadenceFont(.bodySemibold)
             Spacer(minLength: 0)
             Button("Undo", action: onUndo)
-                .font(CadenceType.bodySemibold)
-                .frame(minHeight: 44)
+                .cadenceFont(.bodySemibold)
+                .foregroundStyle(CadenceTheme.accentText)
+                .frame(minHeight: CadenceTheme.hitTarget)
                 .accessibilityIdentifier("routine.undoDelete")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(.regularMaterial, in: Capsule())
-        .shadow(color: .black.opacity(0.14), radius: 12, y: 4)
+        .background(CadenceTheme.surface, in: Capsule())
+        .overlay { Capsule().strokeBorder(CadenceTheme.separator, lineWidth: 1) }
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
         .accessibilityElement(children: .contain)

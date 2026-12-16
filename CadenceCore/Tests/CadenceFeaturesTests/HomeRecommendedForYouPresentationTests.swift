@@ -91,7 +91,7 @@ struct HomeRecommendedForYouPresentationTests {
         #expect(another.contains("onShowAnother"))
 
         let lifecycle = try source("Cadence/Cadence/Features/Home/HomeView+DashboardLifecycle.swift")
-        #expect(lifecycle.contains("CalendarEditScheduleView"))
+        #expect(lifecycle.contains("OccurrenceRescheduleView"))
         #expect(lifecycle.contains("rescheduleTarget"))
         #expect(lifecycle.contains("scheduledYogaLaunch"))
 

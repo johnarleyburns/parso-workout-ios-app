@@ -60,15 +60,17 @@ struct OccurrenceRescheduleView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") {
                         dismiss()
                         onFinished()
                     }
                     .accessibilityIdentifier("occurrenceReschedule.cancel")
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }
-                        .accessibilityIdentifier("occurrenceReschedule.save")
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Save") {
+                        save()
+                    }
+                    .accessibilityIdentifier("occurrenceReschedule.save")
                 }
             }
         }

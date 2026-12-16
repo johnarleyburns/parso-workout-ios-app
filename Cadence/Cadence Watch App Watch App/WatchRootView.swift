@@ -89,7 +89,9 @@ struct WatchRootView: View {
             WatchMindfulnessSync.shared.flush()
             applyScreenshotRoute(in: context)
             watchManager.applyCustomExercisesInBackground(container: context.container)
+            #if DEBUG
             await runScreenshotCatalogIfNeeded()
+            #endif
         }
         .onChange(of: watchManager.customExercisesUpdatedAt) { _, _ in
             // Stored in the background; skipped when the phone replays an unchanged list.

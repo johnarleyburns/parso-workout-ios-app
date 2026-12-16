@@ -1,5 +1,6 @@
 import SwiftUI
 import CadenceCore
+import CadenceFeatures
 import CadencePhoneFeatures
 
 extension WorkoutSummaryView {

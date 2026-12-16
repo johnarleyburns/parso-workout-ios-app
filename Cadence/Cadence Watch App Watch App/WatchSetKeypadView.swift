@@ -269,7 +269,7 @@ struct WatchSetKeypadView: View {
             } label: {
                 Image(systemName: "minus")
                     .font(WatchType.title)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, minWidth: 44, minHeight: 44)
+                    .frame(minWidth: 44, maxWidth: .infinity, minHeight: 44, maxHeight: .infinity)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -284,7 +284,7 @@ struct WatchSetKeypadView: View {
             } label: {
                 Image(systemName: "plus")
                     .font(WatchType.title)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, minWidth: 44, minHeight: 44)
+                    .frame(minWidth: 44, maxWidth: .infinity, minHeight: 44, maxHeight: .infinity)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -309,7 +309,7 @@ struct WatchSetKeypadView: View {
                         .foregroundStyle(WatchTone.confirmation)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, minWidth: 44, minHeight: 44)
+            .frame(minWidth: 44, maxWidth: .infinity, minHeight: 44, maxHeight: .infinity)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

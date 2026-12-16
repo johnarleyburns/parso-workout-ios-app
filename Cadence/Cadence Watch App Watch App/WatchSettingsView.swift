@@ -12,16 +12,21 @@ struct WatchSettingsView: View {
     var body: some View {
         List {
             Section {
-                NavigationLink { HRSettingsView() } label: { Label("Heart-rate source", systemImage: "heart.fill") }
+                NavigationLink { HRSettingsView() } label: {
+                    Label("Heart-rate source", systemImage: "heart.fill")
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                }
                 NavigationLink { WatchUnitsView(appSettings: watchAppSettings) } label: {
                     Label("Units", systemImage: "scalemass")
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 }
                 Toggle("Spoken workout cues", isOn: Binding(
                     get: { watchAppSettings.spokenCues },
                     set: { watchAppSettings.spokenCues = $0 }))
+                    .frame(minHeight: 44)
+                    .tint(WatchTone.accent)
                     .accessibilityIdentifier("watch.settings.spokenCues")
             }
-
 
             Section("Phone Sync") {
                 VStack(alignment: .leading, spacing: 2) {
@@ -50,10 +55,15 @@ struct WatchSettingsView: View {
             }
 
             Section {
-                NavigationLink { WatchAboutView() } label: { Label("About", systemImage: "info.circle") }
-                    .accessibilityIdentifier("watch.about")
+                NavigationLink { WatchAboutView() } label: {
+                    Label("About", systemImage: "info.circle")
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                }
+                .accessibilityIdentifier("watch.about")
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(WatchTone.canvas.ignoresSafeArea())
         .navigationTitle("Settings")
     }
 }
@@ -82,39 +92,67 @@ struct WatchCardioPickerView: View {
                 .accessibilityIdentifier("watchCardio.suggest")
                 .accessibilityHint("Shows the personalized cardio workout from your iPhone")
             }
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
-                // Buttons, not NavigationLinks: several links in one List row activate together.
-                ForEach(tiles, id: \.self) { type in
-                    Button { selected = type } label: {
-                        VStack(spacing: 3) {
-                            Image(systemName: type.symbol).font(WatchType.title)
-                            Text(type.displayName).font(WatchType.captionSemibold).lineLimit(1)
-                        }
-                        .foregroundStyle(Color.white)
-                        .opacity(1)
-                        .frame(maxWidth: .infinity, minHeight: 54)
-                        .background(RoundedRectangle(cornerRadius: 14).fill(WatchTone.surfaceRaised))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("watch.cardio.\(type.rawValue)")
-                }
+            // Buttons, not links: several links in one List row activate together.
+            ForEach(Array(stride(from: 0, to: tiles.count, by: 2)), id: \.self) { index in
+                let second = index + 1 < tiles.count ? tiles[index + 1] : nil
+                tileRow(tiles[index], second)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))
             }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
             if !more.isEmpty {
                 Section("More") {
                     ForEach(more, id: \.self) { type in
                         NavigationLink { destination(type).onAppear { Self.record(type) } } label: {
                             Label(type.displayName, systemImage: type.symbol)
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         }
+                        .foregroundStyle(WatchTone.primary)
                         .accessibilityIdentifier("watch.cardio.\(type.rawValue)")
                     }
                 }
             }
         }
         .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(WatchTone.canvas.ignoresSafeArea())
         .navigationTitle("Cardio")
         .navigationDestination(item: $selected) { type in destination(type).onAppear { Self.record(type) } }
+    }
+
+    private func tileRow(_ first: CardioType, _ second: CardioType?) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: 6) {
+                tile(first, fillsWidth: false)
+                if let second { tile(second, fillsWidth: false) }
+            }
+            VStack(spacing: 6) {
+                tile(first, fillsWidth: true)
+                if let second { tile(second, fillsWidth: true) }
+            }
+        }
+    }
+
+    private func tile(_ type: CardioType, fillsWidth: Bool) -> some View {
+        Button { selected = type } label: {
+            VStack(spacing: 3) {
+                Image(systemName: type.symbol)
+                    .font(WatchType.title)
+                    .foregroundStyle(WatchTone.cardio)
+                Text(type.displayName)
+                    .font(WatchType.captionSemibold)
+                    .foregroundStyle(WatchTone.primary)
+                    .lineLimit(fillsWidth ? 2 : 1)
+                    .fixedSize(horizontal: !fillsWidth, vertical: true)
+            }
+            .frame(minWidth: fillsWidth ? nil : 64,
+                   maxWidth: fillsWidth ? .infinity : nil,
+                   minHeight: 54)
+            .padding(.horizontal, 4)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(WatchTone.surfaceRaised))
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("watch.cardio.\(type.rawValue)")
     }
 
     private static func counts() -> [String: Int] {

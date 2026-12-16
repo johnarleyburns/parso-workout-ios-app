@@ -10,25 +10,23 @@ struct WatchLiftWhyView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(LocalizedStringKey(presentation.title))
-                    .font(WatchType.bodyBold)
-                    .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 6) {
                 Text(presentation.whyWorkout)
                     .font(WatchType.caption)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("watchLift.why.workout")
                 ForEach(presentation.exercises) { exercise in
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 4) {
                         Text(exercise.exerciseName.localizedExerciseName)
                             .font(WatchType.bodySemibold)
+                            .fixedSize(horizontal: false, vertical: true)
                         Text(exercise.whyExercise)
                             .font(WatchType.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(WatchTone.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                         Text(exercise.whySetRep)
                             .font(WatchType.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(WatchTone.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .accessibilityElement(children: .combine)
@@ -38,8 +36,10 @@ struct WatchLiftWhyView: View {
                                                             citationIDs: citationIDs))
                 }
             }
-            .padding(.horizontal, 4)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
         }
+        .background(WatchTone.canvas.ignoresSafeArea())
         .navigationTitle(LocalizedStringKey(presentation.title))
         .navigationBarTitleDisplayMode(.inline)
     }

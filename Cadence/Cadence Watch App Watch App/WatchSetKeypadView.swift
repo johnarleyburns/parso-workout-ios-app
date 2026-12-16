@@ -77,7 +77,11 @@ struct WatchSetKeypadView: View {
             focus = WatchSetEntryPolicy.initialFocus(isLoadAvailable: !isCurrentExerciseNonWeighted)
         }
         .sheet(isPresented: $showingMore) {
-            NavigationStack { WatchRPEPickerSheet(onSelect: selectRPE) }
+            NavigationStack {
+                WatchRPEPickerSheet(
+                    onSelect: selectRPE,
+                    selected: model.effortMode.rpeValue(from: model.effortValue).map { Int($0) })
+            }
         }
         .sheet(isPresented: $showingLifters) {
             NavigationStack { WatchPartnersView(model: model) }

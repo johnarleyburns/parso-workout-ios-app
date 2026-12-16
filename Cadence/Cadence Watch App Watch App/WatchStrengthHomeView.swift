@@ -43,10 +43,11 @@ struct WatchStrengthHomeView: View {
                     repSchemeSection
                     planRows
                 }
-                .padding(.horizontal, 4)
+                .padding(.horizontal, 8)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(WatchTone.canvas.ignoresSafeArea())
         // Transient toast instead of a List row: a conditionally-inserted row
         // shifted the whole exercise list up/down whenever an exercise was
         // added, which read as a layout "flash." Mirrors the Set Card's
@@ -225,6 +226,7 @@ struct WatchStrengthHomeView: View {
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         }
         .buttonStyle(.plain)
+        .foregroundStyle(WatchTone.primary)
         .accessibilityIdentifier("watchStrength.findExercise")
 
         Button {
@@ -236,6 +238,7 @@ struct WatchStrengthHomeView: View {
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         }
         .buttonStyle(.plain)
+        .foregroundStyle(WatchTone.primary)
         .accessibilityIdentifier("watchStrength.addExercise")
     }
 
@@ -265,8 +268,11 @@ struct WatchStrengthHomeView: View {
         .contentShape(Rectangle())
         .background(RoundedRectangle(cornerRadius: 12)
             .fill(isCurrent(exercise) ? WatchTone.accentSoft : WatchTone.surface))
+        .overlay(RoundedRectangle(cornerRadius: 12)
+            .stroke(isCurrent(exercise) ? WatchTone.accent : Color.clear, lineWidth: 2))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(presentation.accessibilityLabel)
+        .accessibilityAddTraits(isCurrent(exercise) ? .isSelected : [])
     }
 
     private func isCurrent(_ exercise: Exercise) -> Bool {

@@ -21,20 +21,34 @@ struct WatchHomeSuggestedStrengthView: View {
             if let launch {
                 WatchStrengthPreview(launch: launch, citationIDs: citationIDs)
             } else if finished && needsSync {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Sync with iPhone").font(WatchType.bodyBold)
-                    Text("Open Cladiron on your iPhone once to send your 12-week training history.")
-                        .font(WatchType.caption)
-                        .foregroundStyle(.secondary)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Sync with iPhone").font(WatchType.bodySemibold)
+                        Text("Open Cladiron on your iPhone once to send your 12-week training history.")
+                            .font(WatchType.caption)
+                            .foregroundStyle(WatchTone.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 6)
                 }
                 .accessibilityIdentifier("watchStrength.personalized.needsSync")
             } else if finished {
-                Text("Couldn't create your Lift. Try again after syncing with iPhone.")
-                    .accessibilityIdentifier("watchStrength.personalized.failed")
+                ScrollView {
+                    Text("Couldn't create your Lift. Try again after syncing with iPhone.")
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 6)
+                        .accessibilityIdentifier("watchStrength.personalized.failed")
+                }
             } else {
                 ProgressView("Preparing your Lift…")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(WatchTone.canvas.ignoresSafeArea())
         .navigationTitle("Lift")
         .task { await generateIfNeeded() }
         .onChange(of: manager.mesocycleMirrorRevision) { _, _ in

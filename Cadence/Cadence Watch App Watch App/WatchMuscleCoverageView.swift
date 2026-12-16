@@ -53,9 +53,10 @@ struct WatchMuscleCoverageView: View {
         let targetsByGroup = targets
         let hasCoverage = hasCoverageData
         return ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 6) {
                 heatMap(.front, title: "Front", sets: setsByGroup, hasCoverage: hasCoverage)
                 heatMap(.back, title: "Back", sets: setsByGroup, hasCoverage: hasCoverage)
+                heatScale(hasCoverage: hasCoverage)
 
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(MuscleGroup.canonicalOrder, id: \.self) { group in
@@ -66,16 +67,16 @@ struct WatchMuscleCoverageView: View {
                                 .fill(heatColor(groupSets, hasCoverage: hasCoverage))
                                 .frame(width: 7, height: 7)
                             Text(group.displayName)
-                                .font(WatchType.caption)
+                                .font(WatchType.captionSemibold)
                                 .lineLimit(1)
                             Spacer(minLength: 4)
                             Text(hasCoverage
                                  ? "\(formatted(groupSets))\(groupGoal.map { "/\($0)" } ?? "")"
                                  : "—")
                                 .font(WatchType.caption.monospacedDigit())
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(WatchTone.secondary)
                         }
-                        .frame(minHeight: 20)
+                        .frame(minHeight: 28)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(hasCoverage
                                             ? "\(group.displayName), \(formatted(groupSets))\(groupGoal.map { " of \($0)" } ?? "") sets this week"
@@ -85,10 +86,11 @@ struct WatchMuscleCoverageView: View {
                         }
                     }
                 }
-                .padding(.top, 2)
             }
-            .padding(.horizontal, 4)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
         }
+        .background(WatchTone.canvas.ignoresSafeArea())
         .navigationTitle("Muscle Groups")
         .accessibilityIdentifier("watch.muscleGroups")
     }
@@ -128,6 +130,25 @@ struct WatchMuscleCoverageView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(title))
         .accessibilityIdentifier("watch.muscleGroups.\(panel.rawValue)")
+    }
+
+    private func heatScale(hasCoverage: Bool) -> some View {
+        HStack(spacing: 8) {
+            scaleKey("0", color: heatColor(0, hasCoverage: true))
+            scaleKey("1–3", color: heatColor(1, hasCoverage: true))
+            scaleKey("4–7", color: heatColor(4, hasCoverage: true))
+            scaleKey("8+", color: heatColor(8, hasCoverage: true))
+        }
+        .opacity(hasCoverage ? 1 : 0.5)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func scaleKey(_ label: String, color: Color) -> some View {
+        HStack(spacing: 3) {
+            Circle().fill(color).frame(width: 7, height: 7).accessibilityHidden(true)
+            Text(verbatim: label)
+                .foregroundStyle(WatchTone.secondary)
+        }
     }
 
     /// Until the phone publishes coverage the Watch has no idea which muscles

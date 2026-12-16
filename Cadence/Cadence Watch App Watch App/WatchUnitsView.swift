@@ -22,11 +22,14 @@ struct WatchUnitsView: View {
                             Spacer()
                             if appSettings.unit == unit {
                                 Image(systemName: "checkmark")
-                                    .foregroundStyle(.green)
+                                    .foregroundStyle(WatchTone.accent)
                             }
                         }
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityAddTraits(appSettings.unit == unit ? .isSelected : [])
                 }
             }
             Section("Distance") {
@@ -41,14 +44,19 @@ struct WatchUnitsView: View {
                             Spacer()
                             if appSettings.distanceUnit == du {
                                 Image(systemName: "checkmark")
-                                    .foregroundStyle(.green)
+                                    .foregroundStyle(WatchTone.accent)
                             }
                         }
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityAddTraits(appSettings.distanceUnit == du ? .isSelected : [])
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(WatchTone.canvas.ignoresSafeArea())
         .navigationTitle("Units")
     }
 

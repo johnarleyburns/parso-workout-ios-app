@@ -14,39 +14,47 @@ struct WatchIntervalPickerView: View {
     var body: some View {
         List {
             ForEach(IntervalProtocolCatalog.all) { option in
-                Button {
-                    onSelect(option.id)
-                    dismiss()
-                } label: {
-                    HStack(spacing: 6) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(option.title).font(WatchType.captionSemibold)
-                            Text(option.subtitle)
-                                .font(WatchType.caption)
-                                .foregroundStyle(.secondary)
+                HStack(spacing: 4) {
+                    Button {
+                        onSelect(option.id)
+                        dismiss()
+                    } label: {
+                        HStack(spacing: 6) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(option.title).font(WatchType.bodySemibold)
+                                Text(option.subtitle)
+                                    .font(WatchType.caption)
+                                    .foregroundStyle(WatchTone.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            Spacer(minLength: 2)
+                            if option.id == selectedID {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .font(WatchType.caption)
+                                    .foregroundStyle(WatchTone.accent)
+                            }
                         }
-                        Spacer(minLength: 2)
-                        Button {
-                            infoOption = option
-                        } label: {
-                            Image(systemName: "info.circle")
-                                .font(WatchType.caption)
-                                .foregroundStyle(.tint)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("About \(option.title)")
-                        if option.id == selectedID {
-                            Image(systemName: "checkmark.circle.fill")
-                                .font(WatchType.caption)
-                                .foregroundStyle(.green)
-                        }
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
                     }
-                    .contentShape(Rectangle())
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("watch.interval.preset.\(option.id)")
+                    Button {
+                        infoOption = option
+                    } label: {
+                        Image(systemName: "info.circle")
+                            .font(WatchType.bodySemibold)
+                            .foregroundStyle(WatchTone.secondary)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("About \(option.title)")
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("watch.interval.preset.\(option.id)")
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(WatchTone.canvas.ignoresSafeArea())
         .navigationTitle("Interval")
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -65,27 +73,40 @@ struct WatchIntervalInfoView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(option.title).font(WatchType.bodyBold)
-                Text(option.subtitle).font(WatchType.caption).foregroundStyle(.secondary)
-                Text(option.detail).font(WatchType.caption)
-                Text("Outline").font(WatchType.captionBold).padding(.top, 4)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(option.title)
+                    .font(WatchType.bodySemibold)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(option.subtitle)
+                    .font(WatchType.bodySemibold)
+                    .foregroundStyle(WatchTone.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Outline")
+                    .font(WatchType.captionBold)
+                    .foregroundStyle(WatchTone.secondary)
                 ForEach(option.plan.phases) { phase in
                     HStack {
                         Text(phase.label).font(WatchType.caption)
                         Spacer(minLength: 4)
                         Text(formatTime(phase.duration))
                             .font(WatchType.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(WatchTone.secondary)
                     }
                 }
+                Text(option.detail)
+                    .font(WatchType.bodySemibold)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !option.citationIDs.isEmpty {
+                    WatchCoachLineView(line: WatchCoachLine(text: "Workout sources",
+                                                            citationIDs: option.citationIDs))
+                }
                 Button("Done") { dismiss() }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.green)
-                    .padding(.top, 6)
+                    .buttonStyle(WatchPillStyle(kind: .primary))
             }
-            .padding(.horizontal, 4)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
         }
+        .background(WatchTone.canvas.ignoresSafeArea())
         .accessibilityIdentifier("watch.interval.info")
     }
 

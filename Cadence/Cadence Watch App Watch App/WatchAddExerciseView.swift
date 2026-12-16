@@ -26,5 +26,7 @@ struct WatchAddExerciseView: View {
             },
             onBack: { model.goBackToHome() },
             onAdded: {})
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(WatchTone.canvas.ignoresSafeArea())
     }
 }

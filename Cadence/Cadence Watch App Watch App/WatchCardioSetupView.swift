@@ -32,8 +32,10 @@ struct WatchCardioSetupView: View {
 
     var body: some View {
         ScrollView {
-          VStack(spacing: 10) {
-            Text(displayName).font(WatchType.bodyBold)
+          VStack(alignment: .leading, spacing: 6) {
+            Text(displayName)
+                .font(WatchType.bodyBold)
+                .fixedSize(horizontal: false, vertical: true)
 
             workoutStyleButtons
             if mode == .intervals {
@@ -49,14 +51,15 @@ struct WatchCardioSetupView: View {
                     Spacer()
                     Toggle("", isOn: Binding(get: { gpsOn }, set: { setGpsOn($0) }))
                         .labelsHidden()
+                        .tint(WatchTone.accent)
                 }
+                .frame(minHeight: 44)
                 .padding(.horizontal, 4)
-                .padding(.vertical, 8)
             default:
                 EmptyView()
             }
 
-            Button(buttonTitle) {
+            Button {
                 let spec = WorkoutConfigurationSpec(
                     kind: kind, location: resolvedLocation,
                     plannedDurationSeconds: plannedDurationSeconds,
@@ -68,11 +71,16 @@ struct WatchCardioSetupView: View {
                 }
                 onStart(spec)
                 dismiss()
+            } label: {
+                Label(buttonTitle, systemImage: "play.fill")
             }
-            .buttonStyle(.borderedProminent)
-            .tint(.green)
-          }.padding()
+            .buttonStyle(WatchPillStyle(kind: .primary))
+          }
+          .padding(.horizontal, 8)
+          .padding(.vertical, 6)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(WatchTone.canvas.ignoresSafeArea())
         .onAppear {
             interval = watchSettings.cardioIntervalSelection
             normalizeLocationForKind()
@@ -94,10 +102,13 @@ struct WatchCardioSetupView: View {
                     mode = style
                 } label: {
                     Text(style.title)
-                        .font(WatchType.captionSemibold)
-                        .frame(maxWidth: .infinity, minHeight: 34)
-                        .background(mode == style ? Color.green.opacity(0.28) : Color.secondary.opacity(0.12),
-                                    in: RoundedRectangle(cornerRadius: 8))
+                        .font(WatchType.bodySemibold)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(mode == style ? WatchTone.accentSoft : WatchTone.surface,
+                                    in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .stroke(mode == style ? WatchTone.accent : Color.clear, lineWidth: 2))
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("watch.cardio.mode.\(style.rawValue)")
@@ -116,12 +127,15 @@ struct WatchCardioSetupView: View {
                     Spacer()
                     Text("Change").font(WatchType.captionSemibold).foregroundStyle(.tint)
                 }
-                Text(interval.subtitle).font(WatchType.caption).foregroundStyle(.secondary)
+                Text(interval.subtitle)
+                    .font(WatchType.caption)
+                    .foregroundStyle(WatchTone.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .padding(.horizontal, 6)
             .padding(.vertical, 4)
-            .background(.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+            .background(WatchTone.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("watch.cardio.interval.change")
@@ -144,9 +158,11 @@ struct WatchCardioSetupView: View {
                     .font(WatchType.caption).foregroundStyle(.secondary)
             }
             Text("Water lock starts automatically. Hold the Digital Crown to unlock.")
-                .font(WatchType.caption).foregroundStyle(.secondary)
+                .font(WatchType.caption).foregroundStyle(WatchTone.secondary)
+                .fixedSize(horizontal: false, vertical: true)
             Button("Water lock & screen help") { helpPresented = true }
-                .font(WatchType.caption)
+                .font(WatchType.captionSemibold)
+                .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
                 .sheet(isPresented: $helpPresented) { WatchSwimHelpView() }
         }
     }
@@ -158,8 +174,10 @@ struct WatchCardioSetupView: View {
         } label: {
             Text(label).font(WatchType.captionSemibold)
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .background(selected ? Color.green.opacity(0.25) : Color.secondary.opacity(0.12),
-                            in: RoundedRectangle(cornerRadius: 8))
+                .background(selected ? WatchTone.accentSoft : WatchTone.surface,
+                            in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(selected ? WatchTone.accent : Color.clear, lineWidth: 2))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -172,8 +190,10 @@ struct WatchCardioSetupView: View {
         } label: {
             Text("\(Int(meters)) m").font(WatchType.captionSemibold)
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .background(lapLength == meters ? Color.green.opacity(0.25) : Color.secondary.opacity(0.12),
-                            in: RoundedRectangle(cornerRadius: 8))
+                .background(lapLength == meters ? WatchTone.accentSoft : WatchTone.surface,
+                            in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(lapLength == meters ? WatchTone.accent : Color.clear, lineWidth: 2))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("\(Int(meters)) meter pool"))

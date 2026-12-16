@@ -29,7 +29,7 @@ struct WatchStrengthSummaryView: View {
                 }
                 (Text(verbatim: "\(model.durationText) · ") + Text("\(model.setCount) sets")
                     + Text(verbatim: " · \(model.weightValue(model.volume)) \(model.unit.abbreviation)"))
-                    .font(WatchType.caption).foregroundStyle(.secondary)
+                    .font(WatchType.bodySemibold).foregroundStyle(WatchTone.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel(Text("Duration \(model.durationText)") + Text(verbatim: ", ") + Text("\(model.setCount) sets"))
                 if let presentation {
@@ -39,9 +39,22 @@ struct WatchStrengthSummaryView: View {
                 }
                 if watchManager.strengthCompletionOutbox.failedRecoverably || model.completionHeartRateOmitted {
                     Text("Heart rate is saved on this watch and will retry sending to iPhone.")
-                        .font(WatchType.caption).foregroundStyle(.secondary)
+                        .font(WatchType.caption).foregroundStyle(WatchTone.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("watchSummary.hrRetained")
+                }
+                if let presentation, !presentation.exercises.isEmpty {
+                    ForEach(Array(presentation.exercises.enumerated()), id: \.offset) { _, exercise in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(exercise.name.localizedExerciseName)
+                                .fontWeight(.semibold)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(exercise.setTexts.joined(separator: " · "))
+                                .foregroundStyle(WatchTone.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
                 if case .failed = receipt.iPhone {
                     Button("Retry") { sendEnd(force: true) }
@@ -58,6 +71,7 @@ struct WatchStrengthSummaryView: View {
                 .accessibilityIdentifier("watchSummary.done")
             }
         }
+        .background(WatchTone.canvas.ignoresSafeArea())
         .task {
             sendEnd(force: false)
             while !Task.isCancelled {

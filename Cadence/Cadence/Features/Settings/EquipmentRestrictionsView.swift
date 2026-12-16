@@ -152,7 +152,7 @@ struct EquipmentRestrictionsView: View {
     }
 }
 
-private struct EquipmentRestrictionInfoSheet: View {
+struct EquipmentRestrictionInfoSheet: View {
     let item: EquipmentCatalogItem
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context

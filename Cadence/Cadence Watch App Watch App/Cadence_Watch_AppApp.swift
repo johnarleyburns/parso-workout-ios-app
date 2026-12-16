@@ -98,6 +98,15 @@ final class WatchStoreBootstrap: ObservableObject {
         return String(localized: "Previous Watch data was recovered to \(url.lastPathComponent).")
     }
 
+    #if DEBUG
+    /// Debug-only placeholder used by the Watch screenshot catalogue to render
+    /// the recovery screen without touching the simulator's real store.
+    init(catalogPlaceholder: Bool) {
+        result = Policy.Result(container: nil, state: .degraded)
+        container = nil
+    }
+    #endif
+
     init() {
         // Delegate the open/quarantine/retry/fall-back-to-memory
         // state machine entirely to the already-tested, generic policy.
@@ -170,7 +179,7 @@ final class WatchStoreBootstrap: ObservableObject {
 }
 
 
-private struct WatchStoreRecoveryView: View {
+struct WatchStoreRecoveryView: View {
     @ObservedObject var bootstrap: WatchStoreBootstrap
     let watchManager: WatchWorkoutManager
     var body: some View {

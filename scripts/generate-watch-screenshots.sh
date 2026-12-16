@@ -14,6 +14,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
+CATALOG_SWIFT="$ROOT/Cadence/Cadence Watch App Watch App/WatchScreenshotCatalog.swift"
 
 output_dir=""
 app=""
@@ -154,6 +155,66 @@ install_app() {
   xcrun simctl install "$watch_udid" "$app"
 }
 
+watch_data_container() {
+  local container="" tries=0
+  while [ "$tries" -lt 30 ]; do
+    container="$(xcrun simctl get_app_container "$watch_udid" "$bundle_id" data 2>/dev/null || true)"
+    [ -n "$container" ] && { printf '%s' "$container"; return 0; }
+    sleep 1
+    tries=$((tries + 1))
+  done
+  return 1
+}
+
+# Walk every SwiftUI screen in WatchScreenshotCatalog.swift in one launch.
+# The app writes PREPARING:<name> / READY:<name> into its Documents folder and
+# waits for ACK:<name>, so each screenshot is matched to the source view name
+# and captured only after SwiftUI has mounted it. Nothing here is a mock.
+capture_interface() {
+  local appearance="$1"
+  local dir="$output_dir/$appearance/full"
+  local container state raw tries ready
+  mkdir -p "$dir"
+  if [ ! -f "$CATALOG_SWIFT" ]; then
+    echo "Missing Watch screenshot catalogue: $CATALOG_SWIFT" >&2
+    return 1
+  fi
+  container="$(watch_data_container)" || {
+    echo "Could not locate Watch app data container for $bundle_id" >&2
+    return 1
+  }
+  mkdir -p "$container/Documents"
+  state="$container/Documents/watch-screenshot-catalog.txt"
+  rm -f "$state"
+  xcrun simctl terminate "$watch_udid" "$bundle_id" >/dev/null 2>&1 || true
+  xcrun simctl launch "$watch_udid" "$bundle_id" -CadenceWatchScreenshotSeed \
+    -CadenceWatchScreenshotCatalog "${LAUNCH_LANGUAGE_ARGS[@]}" >/dev/null
+  while IFS= read -r raw; do
+    [ -z "$raw" ] && continue
+    tries=0
+    ready=0
+    while [ "$tries" -lt 240 ]; do
+      if [ -f "$state" ] && [ "$(cat "$state" 2>/dev/null || true)" = "READY:$raw" ]; then
+        ready=1
+        break
+      fi
+      sleep 0.5
+      tries=$((tries + 1))
+    done
+    if [ "$ready" -ne 1 ]; then
+      echo "Timed out waiting for catalogue screen $raw" >&2
+      return 1
+    fi
+    # Let async screen loads (history, mirror suggestion) settle before capture.
+    sleep 3
+    xcrun simctl io "$watch_udid" screenshot "$dir/$raw.png" >/dev/null
+    echo "Captured $dir/$raw.png"
+    printf 'ACK:%s' "$raw" > "$state"
+  done < <(grep -oE 'case [A-Za-z0-9]+ = "[A-Za-z0-9]+"' "$CATALOG_SWIFT" \
+    | sed -E 's/.*= "([^"]+)"/\1/')
+  xcrun simctl terminate "$watch_udid" "$bundle_id" >/dev/null 2>&1 || true
+}
+
 capture_best() {
   local appearance="$1" name="$2" delays="$3"; shift 3
   local tmp="$output_dir/.watch-$name.png"
@@ -228,6 +289,7 @@ capture_appearance() {
   # Rest is the website's new frame: log the first set of a Quick Lift, then
   # show the real draining-ring rest screen.
   capture_best "$appearance" rest "12 20 30 45 60" -CadenceWatchScreenshotRest
+  capture_interface "$appearance"
 }
 
 install_app
@@ -248,7 +310,8 @@ xcrun simctl terminate "$watch_udid" "$bundle_id" >/dev/null 2>&1 || true
   echo "Cadence Watch screenshots"
   echo "Language: $language"
   echo "Generated: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  for file in "$output_dir"/light/*.png "$output_dir"/dark/*.png; do
+  for file in "$output_dir"/light/*.png "$output_dir"/dark/*.png \
+              "$output_dir"/light/full/*.png "$output_dir"/dark/full/*.png; do
     [ -e "$file" ] || continue
     printf '%s\t' "${file#"$output_dir"/}"
     sips -g pixelWidth -g pixelHeight "$file" 2>/dev/null \

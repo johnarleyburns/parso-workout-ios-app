@@ -253,7 +253,7 @@ struct WatchPrimaryStartButton: View {
     }
 }
 
-private struct WatchPreviewRepPicker: View {
+struct WatchPreviewRepPicker: View {
     @Binding var reps: [Int]
     @Environment(\.dismiss) private var dismiss
     var body: some View {
@@ -267,7 +267,7 @@ private struct WatchPreviewRepPicker: View {
     }
 }
 
-private struct WatchPreviewPartnerPicker: View {
+struct WatchPreviewPartnerPicker: View {
     @Binding var setup: WatchStrengthPreviewSetup
     @Environment(WatchWorkoutManager.self) private var manager
     @Query(filter: #Predicate<Person> { !$0.isMe && !$0.isArchived }, sort: \Person.name) private var people: [Person]
@@ -301,7 +301,7 @@ private struct WatchPreviewPartnerPicker: View {
     }
 }
 
-private struct WatchPreviewRestPicker: View {
+struct WatchPreviewRestPicker: View {
     @Binding var seconds: Int
     @Environment(\.dismiss) private var dismiss
     var body: some View {

@@ -6,7 +6,7 @@ import CadenceWorkoutFeatures
 /// Keeps the inline editor's generic view tree out of SessionView's already
 /// large result builder. This is intentionally a presentation-only wrapper;
 /// all workout mutations remain owned by SessionView.
-private struct SessionInlineEditorSheet: View {
+struct SessionInlineEditorSheet: View {
     let config: InlineEditorConfig
     let exercise: Exercise
     let wouldBePR: (Double, Int) -> Bool

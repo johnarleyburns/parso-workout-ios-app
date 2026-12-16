@@ -229,7 +229,7 @@ struct CoachSaysView: View {
     }
 }
 
-private struct CoachSaysDetailSheet: View {
+struct CoachSaysDetailSheet: View {
     let text: String
     @Environment(\.dismiss) private var dismiss
 

@@ -12,6 +12,7 @@ extension WatchRootView {
         #if DEBUG
         guard WatchScreenshotSupport.isScreenshotLaunch else { return }
         WatchScreenshotSupport.seedIfRequested(in: context)
+        WatchScreenshotSupport.seedCatalogFixturesIfRequested(in: context)
         let arguments = ProcessInfo.processInfo.arguments
         if arguments.contains("-CadenceWatchScreenshotStrength")
             || WatchScreenshotSupport.wantsRestScreenshot {
@@ -29,6 +30,43 @@ extension WatchRootView {
         }
         #endif
     }
+
+
+    #if DEBUG
+    /// Walk the full interface catalogue in one launch for the simulator
+    /// capture script. The raw SwiftUI source name is published to a Documents
+    /// state file; each screen announces `READY:<name>` once mounted and waits
+    /// for the script's `ACK:<name>` before advancing. No timing guesses.
+    @MainActor
+    func runScreenshotCatalogIfNeeded() async {
+        guard WatchScreenshotSupport.isCatalogAutoLaunch else { return }
+        for screen in WatchScreenshotScreen.allCases {
+            guard !Task.isCancelled else { return }
+            let raw = screen.rawValue
+            WatchScreenshotSupport.publishCatalogState("PREPARING:\(raw)")
+            WatchScreenshotFixtures.configureManager(screen, manager: watchManager, context: context)
+            screenshotCatalogScreen = screen
+            if screen == .watchRootView {
+                try? await Task.sleep(for: .milliseconds(350))
+                guard !Task.isCancelled else { return }
+                WatchScreenshotSupport.publishCatalogState("READY:\(raw)")
+            }
+            let deadline = Date().addingTimeInterval(120)
+            var acknowledged = false
+            while Date() < deadline {
+                guard !Task.isCancelled else { return }
+                if WatchScreenshotSupport.readCatalogState() == "ACK:\(raw)" {
+                    acknowledged = true
+                    break
+                }
+                try? await Task.sleep(for: .milliseconds(150))
+            }
+            guard acknowledged else { return }
+            try? await Task.sleep(for: .milliseconds(150))
+        }
+        WatchScreenshotSupport.publishCatalogState("DONE")
+    }
+    #endif
 
     /// Rendered as the root view for screenshot launches. A launch-time
     /// NavigationStack push left the hosted Watch simulator on its splash.

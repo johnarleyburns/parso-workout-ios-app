@@ -76,6 +76,11 @@ final class HomeWeatherProvider: NSObject, WorkoutWeatherProviding,
     }
 
     func currentWeather() async -> WorkoutWeatherSnapshot? {
+        #if DEBUG
+        // Do not raise a location permission alert during screenshot catalogue
+        // launches; Home renders deterministically without local weather.
+        if PhoneScreenshotSupport.isScreenshotCapture { return nil }
+        #endif
         if let cached = cachedWeather() { return cached }
         let status = await authorizationStatus()
         guard status == .authorizedWhenInUse || status == .authorizedAlways else {

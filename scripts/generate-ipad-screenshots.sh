@@ -23,6 +23,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
+CATALOG_SWIFT="$ROOT/Cadence/Cadence/App/PhoneScreenshotCatalog.swift"
 
 device="ipad"
 output_dir=""
@@ -153,6 +154,70 @@ capture() {
   echo "Captured $output_dir/$appearance/$prefix-$name.png"
 }
 
+app_data_container() {
+  local container="" tries=0
+  while [ "$tries" -lt 30 ]; do
+    container="$(xcrun simctl get_app_container "$udid" "$bundle_id" data 2>/dev/null || true)"
+    [ -n "$container" ] && { printf '%s' "$container"; return 0; }
+    sleep 1
+    tries=$((tries + 1))
+  done
+  return 1
+}
+
+# Walk every SwiftUI screen in PhoneScreenshotCatalog.swift in one launch.
+# The app writes PREPARING:<name> / READY:<name> to a Documents state file and
+# waits for ACK:<name>, so each screenshot is captured only after the real view
+# mounts and is named by its exact SwiftUI source type.
+capture_interface() {
+  local appearance="$1"
+  local dir="$output_dir/$appearance/full"
+  local container state raw tries ready
+  mkdir -p "$dir"
+  if [ ! -f "$CATALOG_SWIFT" ]; then
+    echo "Missing phone screenshot catalogue: $CATALOG_SWIFT" >&2
+    return 1
+  fi
+  container="$(app_data_container)" || {
+    echo "Could not locate app data container for $bundle_id" >&2
+    return 1
+  }
+  mkdir -p "$container/Documents"
+  state="$container/Documents/phone-screenshot-catalog.txt"
+  rm -f "$state"
+  xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
+  # Pre-grant location so the live outdoor/interval screens never raise a
+  # system permission alert over the catalogue frame.
+  xcrun simctl privacy "$udid" grant location "$bundle_id" >/dev/null 2>&1 || true
+  xcrun simctl launch "$udid" "$bundle_id" -CadenceScreenshotSeed \
+    -CadenceScreenshotCatalog "${LAUNCH_LANGUAGE_ARGS[@]}" >/dev/null
+  while IFS= read -r raw; do
+    [ -z "$raw" ] && continue
+    tries=0
+    ready=0
+    while [ "$tries" -lt 600 ]; do
+      if [ -f "$state" ] && [ "$(cat "$state" 2>/dev/null || true)" = "READY:$raw" ]; then
+        ready=1
+        break
+      fi
+      sleep 0.5
+      tries=$((tries + 1))
+    done
+    if [ "$ready" -ne 1 ]; then
+      echo "Timed out waiting for catalogue screen $raw (state: $(cat "$state" 2>/dev/null || true))" >&2
+      xcrun simctl io "$udid" screenshot "$dir/_timeout-$raw.png" >/dev/null 2>&1 || true
+      return 1
+    fi
+    # Let async screen loads settle before capture.
+    sleep 2
+    xcrun simctl io "$udid" screenshot "$dir/$raw.png" >/dev/null
+    echo "Captured $dir/$raw.png"
+    printf 'ACK:%s' "$raw" > "$state"
+  done < <(grep -oE 'case [A-Za-z0-9_]+ = "[A-Za-z0-9_]+"' "$CATALOG_SWIFT" \
+    | sed -E 's/.*= "([^"]+)"$/\1/')
+  xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
+}
+
 capture_appearance() {
   local appearance="$1"
   xcrun simctl ui "$udid" appearance "$appearance" 2>/dev/null || true
@@ -168,6 +233,13 @@ capture_appearance() {
   # The live-session capture starts/persists an active workout; keep it last so
   # later relaunches don't recover it over Progress/Coach/Settings.
   capture "$appearance" workout 9 -CadenceScreenshotWorkout -CadenceScreenshotNoCoachMark
+  # The marketing workout launch persisted an active session. Reinstall the
+  # app before the catalogue so its walk starts from clean, deterministic seed
+  # state rather than recovering the marketing session on launch.
+  xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
+  xcrun simctl uninstall "$udid" "$bundle_id" >/dev/null 2>&1 || true
+  xcrun simctl install "$udid" "$app"
+  capture_interface "$appearance"
 }
 
 # Reinstall once per appearance so launch-time seeding is deterministic.
@@ -191,7 +263,8 @@ xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
   echo "Cadence $label screenshots"
   echo "Language: $language"
   echo "Generated: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  for file in "$output_dir"/light/*.png "$output_dir"/dark/*.png; do
+  for file in "$output_dir"/light/*.png "$output_dir"/dark/*.png \
+              "$output_dir"/light/full/*.png "$output_dir"/dark/full/*.png; do
     [ -e "$file" ] || continue
     printf '%s\t' "${file#"$output_dir"/}"
     sips -g pixelWidth -g pixelHeight "$file" 2>/dev/null \

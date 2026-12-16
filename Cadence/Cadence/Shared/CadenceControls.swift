@@ -19,12 +19,8 @@ struct CadenceFilterPill: View {
             action()
         } label: {
             HStack(spacing: 4) {
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .font(CadenceType.captionSemibold)
-                        .accessibilityHidden(true)
-                } else if let systemImage {
-                    Image(systemName: systemImage)
+                if isSelected || systemImage != nil {
+                    Image(systemName: isSelected ? "checkmark" : systemImage!)
                         .font(CadenceType.captionSemibold)
                         .accessibilityHidden(true)
                 }

@@ -19,16 +19,11 @@ enum WatchType {
 /// largeTitle. Prose never shrinks.
 struct WatchMetricText: View {
     let text: String
-    let baseSize: CGFloat
-    @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat
-
-    init(text: String, baseSize: CGFloat = 44) {
-        self.text = text
-        self.baseSize = baseSize
-        _size = ScaledMetric(wrappedValue: baseSize, relativeTo: .largeTitle)
-    }
+    var baseSize: CGFloat = 44
+    @ScaledMetric(relativeTo: .largeTitle) private var scaledSize: CGFloat = 44
 
     var body: some View {
+        let size = scaledSize * (min(44, max(30, baseSize)) / 44)
         Text(verbatim: text)
             .font(.system(size: size, weight: .bold, design: .rounded).monospacedDigit())
     }

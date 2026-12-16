@@ -82,7 +82,17 @@ struct CadenceApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootTabView()
+            Group {
+                #if DEBUG
+                if PhoneScreenshotSupport.isCatalogLaunch {
+                    PhoneScreenshotCatalogHost()
+                } else {
+                    RootTabView()
+                }
+                #else
+                RootTabView()
+                #endif
+            }
                 .environment(model)
                 .environment(settings)
                 .environment(active)

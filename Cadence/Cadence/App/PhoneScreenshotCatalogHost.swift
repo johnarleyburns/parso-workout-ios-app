@@ -1,0 +1,85 @@
+#if DEBUG
+import SwiftUI
+import SwiftData
+import UIKit
+import CadenceCore
+import CadenceFeatures
+import CadenceWorkoutFeatures
+import CadencePhoneFeatures
+
+/// Replaces RootTabView only for Debug screenshot-catalogue launches. It owns
+/// the same environment objects RootTabView provides so every hosted view and
+/// sheet behaves like the production presentation root.
+struct PhoneScreenshotCatalogHost: View {
+    @Environment(\.modelContext) private var context
+    @Environment(AppSettings.self) private var settings
+    @Environment(AppModel.self) private var model
+    @Environment(ActiveWorkoutModel.self) private var active
+    @Environment(ContributionCoordinator.self) private var contributions
+    @State private var selection: RootTabView.Tab = .home
+    @State private var warmupCover = WarmupCoverController()
+    @State private var weekSurface = WeekSurfacePresenter()
+    @State private var catalogScreen: PhoneScreenshotScreen? = PhoneScreenshotSupport.interfaceScreen
+    @State private var readyScreen: PhoneScreenshotScreen?
+    @State private var fixtures = PhoneScreenshotFixtures()
+
+    var body: some View {
+        ZStack {
+            Color(.systemBackground).ignoresSafeArea()
+            if let screen = catalogScreen, readyScreen == screen {
+                PhoneScreenshotCatalogContent(screen: screen, fixtures: fixtures)
+                    .id(screen)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .environment(warmupCover)
+        .environment(weekSurface)
+        .environment(\.rootTabSelection, $selection)
+        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+        .task { await runCatalogIfNeeded() }
+    }
+
+    @MainActor
+    private func prepareScreen(_ screen: PhoneScreenshotScreen) async {
+        await fixtures.prepare(screen: screen, context: context, settings: settings,
+                               active: active, model: model, contributions: contributions)
+        readyScreen = screen
+        try? await Task.sleep(for: .milliseconds(350))
+        guard !Task.isCancelled else { return }
+        PhoneScreenshotSupport.publishCatalogState("READY:\(screen.rawValue)")
+    }
+
+    @MainActor
+    private func runCatalogIfNeeded() async {
+        ScreenshotSupport.seedIfRequested(container: context.container)
+        fixtures.seedCatalogFixturesIfRequested(in: context)
+        if PhoneScreenshotSupport.isCatalogAutoLaunch {
+            for screen in PhoneScreenshotScreen.allCases {
+                guard !Task.isCancelled else { return }
+                let raw = screen.rawValue
+                PhoneScreenshotSupport.publishCatalogState("PREPARING:\(raw)")
+                catalogScreen = screen
+                readyScreen = nil
+                await prepareScreen(screen)
+                let deadline = Date().addingTimeInterval(120)
+                var acknowledged = false
+                while Date() < deadline {
+                    guard !Task.isCancelled else { return }
+                    if PhoneScreenshotSupport.readCatalogState() == "ACK:\(raw)" {
+                        acknowledged = true
+                        break
+                    }
+                    try? await Task.sleep(for: .milliseconds(150))
+                }
+                guard acknowledged else { return }
+                try? await Task.sleep(for: .milliseconds(150))
+            }
+            PhoneScreenshotSupport.publishCatalogState("DONE")
+        } else if let screen = PhoneScreenshotSupport.interfaceScreen {
+            catalogScreen = screen
+            readyScreen = nil
+            await prepareScreen(screen)
+        }
+    }
+}
+#endif

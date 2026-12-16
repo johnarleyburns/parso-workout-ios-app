@@ -19,7 +19,8 @@ struct WorkoutSummaryAndPlanPolishTests {
         #expect(LayoutMetrics.planRowSpacing == 8)
 
         let editor = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor.swift")
-        #expect(editor.contains("LayoutMetrics.planRowSpacing"))
+        // Cladiron §2 card rhythm: 12 pt between cards, 8 pt content gap.
+        #expect(editor.contains("spacing: CadenceTheme.cardSpacing"))
 
         let editing = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Editing.swift")
         #expect(editing.contains("LayoutMetrics.planRowPadding"))

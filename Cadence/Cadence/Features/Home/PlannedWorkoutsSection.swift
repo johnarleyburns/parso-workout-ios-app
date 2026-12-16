@@ -162,7 +162,7 @@ struct PlannedWorkoutsListView: View {
     private func plannedActions(for item: PlannedWorkoutsPresenter.Item,
                                 record: ScheduledWorkout) -> some View {
         let startLabel: LocalizedStringKey = item.status == .started ? "Resume" : "Start"
-        return HStack(spacing: CadenceTheme.compactSpacing) {
+        return HStack(spacing: CadenceTheme.chipGap) {
             Button(startLabel) {
                 start(record)
             }

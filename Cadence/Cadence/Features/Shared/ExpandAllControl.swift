@@ -15,7 +15,7 @@ struct ExpandAllControl: View {
                              : LocalizedStringKey("Expand all"))
                 .cadenceFont(.captionSemibold)
                 .foregroundStyle(CadenceTheme.accentText)
-                .frame(minHeight: CGFloat(LayoutMetrics.chipTapHeight))
+                .frame(minHeight: CadenceTheme.chipTapHeight)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

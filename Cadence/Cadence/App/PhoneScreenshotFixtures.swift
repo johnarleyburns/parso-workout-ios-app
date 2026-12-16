@@ -96,24 +96,19 @@ final class PhoneScreenshotFixtures {
         guard !defaults.bool(forKey: Self.seedMarker) else { return }
         defaults.set(true, forKey: Self.seedMarker)
 
-        do {
-            if (try? context.fetch(FetchDescriptor<Exercise>()))?.isEmpty ?? true {
-                try WorkoutRepository.seedStarterLibraryIfNeeded(context)
-            }
-            _ = try? WorkoutRepository.me(in: context)
-            try seedCustomExercise(in: context)
-            try seedCustomRoutine(in: context)
-            try seedScheduledWorkouts(in: context)
-            try seedAssessments(in: context)
-            try seedReadiness(in: context)
-            try seedMindfulness(in: context)
-            try seedHRMDevice(in: context)
-            try seedExclusion(in: context)
-            try seedLiveSession(in: context)
-            try context.save()
-        } catch {
-            // Screenshot-only convenience; a failed seed must not affect the app.
+        if (try? context.fetch(FetchDescriptor<Exercise>()))?.isEmpty ?? true {
+            try? WorkoutRepository.seedStarterLibraryIfNeeded(context)
         }
+        _ = try? WorkoutRepository.me(in: context)
+        try? seedCustomExercise(in: context)
+        try? seedCustomRoutine(in: context)
+        try? seedScheduledWorkouts(in: context)
+        try? seedAssessments(in: context)
+        try? seedReadiness(in: context)
+        try? seedMindfulness(in: context)
+        try? seedExclusion(in: context)
+        try? seedLiveSession(in: context)
+        try? context.save()
     }
 
     func prepare(screen: PhoneScreenshotScreen, context: ModelContext,
@@ -308,7 +303,7 @@ final class PhoneScreenshotFixtures {
             predicate: #Predicate { $0.isCustom }))
         guard existing.isEmpty else { return }
         _ = try WorkoutRepository.createCustomExercise(
-            named: "Landmine Press",
+            named: "Cladiron Landmine Press",
             category: .push,
             primaryMuscles: [MuscleGroup.chest.rawValue, MuscleGroup.shoulders.rawValue],
             secondaryMuscles: [MuscleGroup.triceps.rawValue],
@@ -431,17 +426,6 @@ final class PhoneScreenshotFixtures {
         }
     }
 
-    private func seedHRMDevice(in context: ModelContext) throws {
-        guard (try? context.fetch(FetchDescriptor<HRMDevice>()))?.isEmpty ?? true else { return }
-        let now = Date()
-        context.insert(HRMDevice(
-            name: "Polar H10",
-            lastBattery: 82,
-            isDefault: true,
-            lastConnectedAt: now.addingTimeInterval(-3600),
-            updatedAt: now))
-    }
-
     private func seedExclusion(in context: ModelContext) throws {
         guard (try? context.fetch(FetchDescriptor<ExerciseSuggestionExclusion>()))?.isEmpty ?? true else { return }
         let exercises = try context.fetch(FetchDescriptor<Exercise>())
@@ -473,6 +457,7 @@ final class PhoneScreenshotFixtures {
         let session = WorkoutSession(
             title: "Upper Strength",
             date: now.addingTimeInterval(-720),
+            endedAt: now,
             isLogged: true,
             updatedAt: now,
             originDevice: "screenshot-catalog-live")

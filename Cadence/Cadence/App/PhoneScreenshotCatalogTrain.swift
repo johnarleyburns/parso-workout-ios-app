@@ -68,7 +68,7 @@ extension PhoneScreenshotCatalogContent {
         case .templateEditorView:
             TemplateEditorView()
         case .customExerciseEditView:
-            CustomExerciseEditView(initialName: "Landmine Press", onSave: { _ in })
+            CustomExerciseEditView(initialName: "Cladiron Landmine Press", onSave: { _ in })
         case .customRoutineEditorView:
             CustomRoutineEditorView(mode: .copy(fixtures.builtInPlan), onStart: { _ in })
         case .customRoutineDetailView:

@@ -16,42 +16,48 @@ struct WatchStrengthControlsPage: View {
     @State private var showingPartners = false
 
     var body: some View {
-        VStack(spacing: 2) {
-            WatchPageHeader(title: "Workout")
-            TimelineView(.periodic(from: .now, by: 1)) { _ in
-                let time = WatchStrengthControlsTimePresentation.make(
-                    elapsed: watchManager.effectiveElapsed,
-                    plannedDurationSeconds: plannedDurationSeconds)
-                VStack(spacing: 4) {
-                    Spacer(minLength: 0)
-                    Text("Elapsed")
-                    WatchMetricText(text: time.elapsedText)
-                        .accessibilityIdentifier("watchStrength.elapsed")
-                        .accessibilityLabel(Text("Elapsed \(time.elapsedText)"))
-                    if let remaining = time.remainingText {
-                        Text("Time remaining")
-                        Text(remaining)
-                            .font(WatchType.bodyBold)
-                            .monospacedDigit()
-                            .foregroundStyle(WatchTone.accent)
-                            .accessibilityIdentifier("watchStrength.remaining")
-                            .accessibilityLabel(Text("Time remaining \(remaining)"))
+        ZStack {
+            WatchTone.canvas.ignoresSafeArea()
+            VStack(spacing: 8) {
+                WatchPageHeader(title: "Workout")
+                TimelineView(.periodic(from: .now, by: 1)) { _ in
+                    let time = WatchStrengthControlsTimePresentation.make(
+                        elapsed: watchManager.effectiveElapsed,
+                        plannedDurationSeconds: plannedDurationSeconds)
+                    VStack(spacing: 8) {
+                        Text("PAUSED")
+                            .font(WatchType.title)
+                            .foregroundStyle(.yellow)
+                            .opacity(watchManager.isPaused ? 1 : 0)
+                            .accessibilityHidden(!watchManager.isPaused)
+                            .accessibilityIdentifier("watchStrength.paused")
+                        Text("Elapsed")
+                            .font(WatchType.caption)
+                            .foregroundStyle(WatchTone.secondary)
+                        WatchMetricText(text: time.elapsedText)
+                            .accessibilityIdentifier("watchStrength.elapsed")
+                            .accessibilityLabel(Text("Elapsed \(time.elapsedText)"))
+                        if let remaining = time.remainingText {
+                            Text("Time remaining")
+                                .font(WatchType.caption)
+                                .foregroundStyle(WatchTone.secondary)
+                            Text(remaining)
+                                .font(WatchType.bodyBold)
+                                .monospacedDigit()
+                                .foregroundStyle(WatchTone.accent)
+                                .accessibilityIdentifier("watchStrength.remaining")
+                                .accessibilityLabel(Text("Time remaining \(remaining)"))
+                        }
                     }
-                    Spacer(minLength: 0)
+                    .frame(maxWidth: .infinity)
                 }
-                .font(WatchType.caption)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                Spacer(minLength: 0)
+                if !showingEndConfirmation {
+                    controlsBar
+                }
             }
-            .padding(.horizontal, 4)
-            if !watchManager.isPaused && !showingEndConfirmation {
-                controlsBar
-            }
-        }
-        .overlay {
-            if watchManager.isPaused {
-                pausedOverlay
-            } else if showingEndConfirmation {
+            .padding(.horizontal, 8)
+            if showingEndConfirmation {
                 endConfirmationOverlay
             }
         }
@@ -60,24 +66,23 @@ struct WatchStrengthControlsPage: View {
         }
     }
 
-    /// The controls live inside the page instead of a system bottom toolbar:
-    /// toolbars reserve different heights on different pages and made the pager
-    /// content jump when swiping to BPM.
     private var controlsBar: some View {
         HStack(spacing: 8) {
             Button {
                 WatchHaptics.tap()
-                watchManager.recordStrengthMeaningfulActivity(.userPause)
+                if watchManager.isPaused {
+                    watchManager.recordStrengthMeaningfulActivity(.userResume)
+                } else {
+                    watchManager.recordStrengthMeaningfulActivity(.userPause)
+                }
                 watchManager.userToggleStrengthPause(origin: .userControl)
             } label: {
-                Image(systemName: "pause.fill")
+                Image(systemName: watchManager.isPaused ? "play.fill" : "pause.fill")
                     .foregroundStyle(.yellow)
                     .frame(minWidth: 44, minHeight: 44)
             }
-            .accessibilityLabel(Text("Pause"))
-            .accessibilityIdentifier("watchStrength.pause")
-
-            Spacer(minLength: 0)
+            .accessibilityLabel(watchManager.isPaused ? Text("Resume") : Text("Pause"))
+            .accessibilityIdentifier(watchManager.isPaused ? "watchStrength.resume" : "watchStrength.pause")
 
             Button {
                 showingEndConfirmation = true
@@ -90,8 +95,6 @@ struct WatchStrengthControlsPage: View {
             .accessibilityLabel(Text("Finish"))
             .accessibilityIdentifier("watchStrength.finish")
 
-            Spacer(minLength: 0)
-
             Button {
                 showingPartners = true
             } label: {
@@ -102,37 +105,12 @@ struct WatchStrengthControlsPage: View {
             .accessibilityIdentifier("watchStrength.partners")
         }
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, 4)
-    }
-
-    private var pausedOverlay: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
-            VStack(spacing: 10) {
-                Text("PAUSED")
-                    .font(WatchType.title)
-                    .foregroundStyle(.yellow)
-                    .accessibilityIdentifier("watchStrength.paused")
-                Button {
-                    WatchHaptics.tap()
-                    watchManager.recordStrengthMeaningfulActivity(.userResume)
-                    watchManager.userToggleStrengthPause(origin: .userControl)
-                } label: {
-                    Image(systemName: "play.fill")
-                        .font(WatchType.title)
-                        .foregroundStyle(.green)
-                        .frame(minWidth: 48, minHeight: 48)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("Resume"))
-                .accessibilityIdentifier("watchStrength.resume")
-            }
-        }
+        .padding(.bottom, 6)
     }
 
     private var endConfirmationOverlay: some View {
         ZStack {
-            Color.black.opacity(0.82).ignoresSafeArea()
+            Color.black.opacity(0.88).ignoresSafeArea()
             VStack(spacing: 8) {
                 Text(LocalizedStringKey(WatchStrengthControlsPresentation.finishConfirmationTitle))
                     .font(WatchType.bodyBold)
@@ -148,7 +126,7 @@ struct WatchStrengthControlsPage: View {
                 .buttonStyle(.borderedProminent)
                 .tint(.blue)
                 .accessibilityIdentifier("watchStrength.finish.coolDown")
-                Button {
+                Button(role: .destructive) {
                     showingEndConfirmation = false
                     onEndNow()
                 } label: {
@@ -178,25 +156,25 @@ struct WatchHeartPage: View {
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 
     var body: some View {
-        VStack(spacing: 2) {
+        VStack(spacing: 8) {
             WatchPageHeader(title: "BPM")
             VStack(spacing: 4) {
                 WatchMetricText(text: LiveHeartRateDisplay(bpm: watchManager.currentBPM).valueText)
                     .foregroundStyle(WatchTone.heart)
                     .accessibilityLabel(Text("Heart rate \(LiveHeartRateDisplay(bpm: watchManager.currentBPM).valueText) beats per minute"))
-                Text("BPM").font(WatchType.caption).foregroundStyle(.secondary)
                 if !isLuminanceReduced {
                     TimelineView(.periodic(from: .now, by: 1)) { _ in
                         Text(Duration.seconds(watchManager.effectiveElapsed).formatted(.time(pattern: .hourMinuteSecond)))
                             .font(WatchType.body.monospacedDigit())
                     }
                     (watchManager.hrSource == .bluetooth ? Text("Chest strap") : Text("Wrist sensor"))
-                        .font(WatchType.caption).foregroundStyle(.secondary)
+                        .font(WatchType.caption).foregroundStyle(WatchTone.secondary)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(WatchTone.canvas.ignoresSafeArea())
         .accessibilityIdentifier("watchStrength.heart")
     }
 }

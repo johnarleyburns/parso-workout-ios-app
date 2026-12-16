@@ -21,6 +21,14 @@ struct WatchCardioSessionView: View {
 
     enum Page: Hashable { case controls, metrics, heart }
 
+    private var pageIndex: Int {
+        switch page {
+        case .controls: 0
+        case .metrics: 1
+        case .heart: 2
+        }
+    }
+
     var body: some View {
         Group {
             if let summary = pendingSummary, let metrics {
@@ -101,7 +109,7 @@ struct WatchCardioSessionView: View {
             WatchHeartPage()
                 .tag(Page.heart)
         }
-        .tabViewStyle(.page)
+        .tabViewStyle(.page(indexDisplayMode: .never))
         .safeAreaInset(edge: .bottom) {
             if watchManager.cardioAutoPaused {
                 VStack(spacing: 4) {
@@ -118,6 +126,8 @@ struct WatchCardioSessionView: View {
                 .accessibilityIdentifier("watch.cardio.autoPaused")
             }
         }
+        .watchPageIndex(current: pageIndex, count: 3)
+        .environment(\.watchPagePosition, WatchPagePosition(current: pageIndex, count: 3))
         .alert("End Workout?", isPresented: $isShowingConfirmEnd) {
             Button("End", role: .destructive) { prepareSummary() }
             Button("Cancel", role: .cancel) {}

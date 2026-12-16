@@ -26,14 +26,16 @@ struct WatchRecommendationRow: View {
                 } else {
                     Text("Today").font(WatchType.captionBold).foregroundStyle(isStrength ? WatchTone.accent : .teal)
                 }
-                Label(title, systemImage: isStrength ? "dumbbell.fill" : "figure.run").font(WatchType.bodySemibold).lineLimit(2)
-                if !detail.isEmpty { Text(detail).font(WatchType.caption).foregroundStyle(.secondary).lineLimit(2) }
-                if let note = session.adviceNote { Text(note).font(WatchType.caption).foregroundStyle(.secondary).lineLimit(2) }
+                Label(title, systemImage: isStrength ? "dumbbell.fill" : "figure.run")
+                    .font(WatchType.bodySemibold)
+                    .foregroundStyle(WatchTone.primary)
+                    .lineLimit(2)
+                if !detail.isEmpty { Text(detail).font(WatchType.caption).foregroundStyle(WatchTone.secondary).lineLimit(2) }
+                if let note = session.adviceNote { Text(note).font(WatchType.caption).foregroundStyle(WatchTone.secondary).lineLimit(2) }
             }
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(isStrength ? Color(red: 0.08, green: 0.35, blue: 0.2) : Color(red: 0.05, green: 0.25, blue: 0.3)))
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Start \(title)"))

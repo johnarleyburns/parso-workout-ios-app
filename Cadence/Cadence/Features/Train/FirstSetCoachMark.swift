@@ -9,19 +9,19 @@ struct FirstSetCoachMark: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Label("Your first set", systemImage: "hand.tap.fill")
-                    .font(CadenceType.bodySemibold)
+                    .cadenceFont(.bodySemibold)
                 Spacer()
                 Button("Dismiss", action: onDismiss)
-                    .font(CadenceType.captionSemibold)
+                    .cadenceFont(.captionSemibold)
+                    .frame(minHeight: CadenceTheme.hitTarget)
                     .accessibilityIdentifier("session.firstSetCoachMark.dismiss")
             }
             Text("Tap the next set to edit it, or hold Log set to talk. Your first clear voice command is reviewed before it is saved.")
-                .font(CadenceType.body)
+                .cadenceFont(.body)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cadenceGlass(in: RoundedRectangle(cornerRadius: 16), fallback: .regularMaterial)
+        .cadenceCard()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("session.firstSetCoachMark")
     }

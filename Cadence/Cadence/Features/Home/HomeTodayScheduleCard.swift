@@ -4,76 +4,65 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
-private enum HomeScheduleCardMetrics {
-    static let titleLineLimit = 1
-}
-
-/// Today's scheduled-workout card. It replaces Recommended for You whenever a
+/// Today's scheduled-workout hero. It replaces Recommended for You whenever a
 /// visible schedule occurs today and mirrors the recommendation card's layout:
-/// a titled header, the workout and scheduled time, and Start plus a smaller
-/// Reschedule action.
+/// a status caption, the workout title, scheduled time, rationale, and Start
+/// plus a secondary Reschedule action.
 struct HomeTodayScheduleCard: View {
     let item: HomeTodayScheduledItem
     let onStart: () -> Void
     let onReschedule: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
             Label("Your Schedule Today", systemImage: "calendar")
-                .font(CadenceType.captionSemibold)
+                .cadenceFont(.captionSemibold)
                 .foregroundStyle(CadenceTheme.accentText)
 
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .top, spacing: CadenceTheme.cardSpacing) {
                 Image(systemName: symbol)
-                    .font(CadenceType.title)
+                    .cadenceFont(.title)
                     .foregroundStyle(CadenceTheme.accentText)
-                    .frame(minWidth: 38, minHeight: 38)
+                    .frame(minWidth: CadenceTheme.hitTarget, minHeight: CadenceTheme.hitTarget)
                     .background(CadenceTheme.accent.opacity(0.14), in: Circle())
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                     Text(item.title)
-                        .font(CadenceType.bodySemibold)
-                        .lineLimit(HomeScheduleCardMetrics.titleLineLimit)
+                        .cadenceFont(.title)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("home.scheduleToday.title")
                     Label(timeText, systemImage: "clock")
-                        .font(CadenceType.caption)
+                        .cadenceFont(.caption)
                         .foregroundStyle(CadenceTheme.accentText)
                         .accessibilityIdentifier("home.scheduleToday.time")
                     Text("Scheduled on your calendar for today.")
-                        .font(CadenceType.body)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
-                        .truncationMode(.tail)
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
-                        .layoutPriority(1)
                         .accessibilityIdentifier("home.scheduleToday.reason")
                 }
             }
-
-            Spacer(minLength: 0)
 
             HStack(spacing: 10) {
                 Button(action: onStart) {
                     Label("Start", systemImage: "play.fill")
                         .frame(maxWidth: .infinity)
                 }
-                .font(CadenceType.bodySemibold)
-                .cadenceGlassButton(prominent: true, tint: CadenceTheme.accent)
+                .buttonStyle(CadencePrimaryButtonStyle())
                 .accessibilityIdentifier("home.scheduleToday.start")
 
                 Button(action: onReschedule) {
                     Label("Reschedule", systemImage: "calendar.badge.clock")
+                        .frame(maxWidth: .infinity)
                 }
-                .font(CadenceType.captionSemibold)
-                .buttonStyle(.bordered)
-                .controlSize(.small)
+                .buttonStyle(CadenceSecondaryButtonStyle())
                 .accessibilityIdentifier("home.scheduleToday.reschedule")
             }
         }
-        .padding(LayoutMetrics.cardPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: CGFloat(LayoutMetrics.recommendedCardHeight), alignment: .topLeading)
-        .cadenceGlassCard(in: CadenceCardShape.rounded, tint: .green)
+        .frame(minHeight: CGFloat(LayoutMetrics.recommendedCardHeight), alignment: .topLeading)
+        .cadenceCard(.hero)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.scheduleToday")
     }

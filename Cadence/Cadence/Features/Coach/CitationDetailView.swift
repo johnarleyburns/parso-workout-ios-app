@@ -6,8 +6,13 @@ struct CitationDetailView: View {
     var context: String?
 
     var body: some View {
-        List {
-            CitationDetailBody(citation: citation, context: context)
+        CadenceAdaptivePage { _ in
+            ScrollView {
+                CitationDetailBody(citation: citation, context: context)
+                    .frame(maxWidth: 680, alignment: .leading)
+                    .padding(.top, CadenceTheme.pageTopInset)
+                    .padding(.bottom, CadenceTheme.pageBottomInset)
+            }
         }
         .navigationTitle("Source")
         .navigationBarTitleDisplayMode(.inline)
@@ -27,41 +32,52 @@ struct CitationDetailBody: View {
     var idPrefix: String = "citation.detail"
 
     var body: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
                 Text(citation.title)
-                    .font(CadenceType.bodySemibold)
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
                 Text(citation.authors)
-                    .font(CadenceType.body)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 12) {
-                    if citation.year > 0 { Label(String(citation.year), systemImage: "calendar") }
+                CadenceFlowLayout(spacing: 12) {
+                    if citation.year > 0 {
+                        Label(String(citation.year), systemImage: "calendar")
+                    }
                     Label(citation.source, systemImage: "book.closed")
                 }
-                .font(CadenceType.caption)
-                .foregroundStyle(.tertiary)
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textSecondary)
             }
-            .padding(.vertical, 4)
-        }
 
-        if let context {
-            Section("How this applies") {
-                Text(context)
-                    .font(CadenceType.body)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            if let context {
+                Divider()
+                VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+                    CadenceSectionHeader("How this applies")
+                    Text(context)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
-        }
 
-        if let url = URL(string: citation.url) {
-            Section {
+            if let url = URL(string: citation.url) {
+                Divider()
                 Link(destination: url) {
                     Label("Read the source", systemImage: "arrow.up.right.square")
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.accentText)
+                        .frame(maxWidth: .infinity,
+                               minHeight: CadenceTheme.actionMinHeight,
+                               alignment: .leading)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityIdentifier("\(idPrefix).link")
             }
         }
+        .cadenceFont(.body)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cadenceCard()
     }
 }

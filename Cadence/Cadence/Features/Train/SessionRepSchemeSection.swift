@@ -26,8 +26,8 @@ struct SessionRepSchemeSection: View {
     var body: some View {
         HStack(spacing: 12) {
             Text("Rep scheme")
-                .font(CadenceType.body)
-                .foregroundStyle(.secondary)
+                .cadenceFont(.body)
+                .foregroundStyle(CadenceTheme.textSecondary)
             Spacer(minLength: 8)
             Menu {
                 ForEach(options) { preset in
@@ -44,13 +44,14 @@ struct SessionRepSchemeSection: View {
             } label: {
                 HStack(spacing: 6) {
                     Text(currentTitle)
-                        .font(CadenceType.bodySemibold.monospacedDigit())
+                        .cadenceFont(.bodySemiboldMonospaced)
                     Image(systemName: "chevron.up.chevron.down")
-                        .font(CadenceType.captionSemibold)
+                        .cadenceFont(.captionSemibold)
                 }
                 .padding(.horizontal, 12)
                 .frame(minHeight: 44)
-                .background(.background.secondary, in: Capsule())
+                .background(CadenceTheme.raisedSurface, in: Capsule())
+                .overlay { Capsule().strokeBorder(CadenceTheme.separator, lineWidth: 1) }
                 .contentShape(Capsule())
             }
             .accessibilityIdentifier("session.repScheme")

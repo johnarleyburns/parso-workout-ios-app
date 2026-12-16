@@ -17,32 +17,34 @@ struct WeeklyGoalsView: View {
         List {
             Section {
                 Text("Choose which muscle groups carry a weekly target and how many credited sets each one needs. The total strength target is the group count times the per-muscle goal.")
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Section {
                 Stepper(value: setGoalBinding, in: 1...30) {
-                    HStack {
-                        Text("Target sets per muscle group")
-                        Spacer()
-                        Text("\(settingsObject.coachSchedulePreferences.weeklySetsPerMuscleGoal)")
-                            .monospacedDigit()
-                            .foregroundStyle(.secondary)
-                    }
+                    valueRow("Target sets per muscle group",
+                             value: "\(settingsObject.coachSchedulePreferences.weeklySetsPerMuscleGoal) sets")
                 }
                 .accessibilityIdentifier("goals.setsPerMuscle")
+                .frame(minHeight: CadenceTheme.rowMinHeight)
 
                 HStack {
                     Text("Weekly strength target")
-                    Spacer()
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                    Spacer(minLength: 8)
                     Text("\(Int(settingsObject.coachSchedulePreferences.weeklyStrengthTarget)) sets")
+                        .cadenceFont(.bodySemibold)
                         .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                 }
+                .frame(minHeight: CadenceTheme.rowMinHeight)
+                .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("goals.strengthTarget")
             } header: {
-                Text("Strength")
+                CadenceSectionHeader("Strength")
             } footer: {
                 Text("Credited sets use the app's direct = 1, indirect = 0.5 accounting.")
             }
@@ -52,21 +54,24 @@ struct WeeklyGoalsView: View {
                     Button {
                         toggle(group)
                     } label: {
-                        HStack(spacing: 12) {
-                            VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: CadenceTheme.rowGap) {
+                            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                                 Text(group.displayName)
-                                    .foregroundStyle(.primary)
+                                    .cadenceFont(.body)
+                                    .foregroundStyle(CadenceTheme.textPrimary)
                                 Text(group.scientificName)
-                                    .font(CadenceType.caption)
-                                    .foregroundStyle(.secondary)
+                                    .cadenceFont(.caption)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
                             }
-                            Spacer()
+                            Spacer(minLength: 8)
                             Image(systemName: isTracked(group)
                                   ? "checkmark.circle.fill" : "circle")
-                                .font(CadenceType.title)
-                                .foregroundStyle(isTracked(group) ? Color.accentColor : .secondary)
+                                .cadenceFont(.title)
+                                .foregroundStyle(isTracked(group)
+                                                 ? CadenceTheme.accentText
+                                                 : CadenceTheme.textSecondary)
                         }
-                        .frame(minHeight: 44)
+                        .frame(minHeight: CadenceTheme.rowMinHeight)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -74,52 +79,40 @@ struct WeeklyGoalsView: View {
                     .accessibilityLabel("\(group.displayName), \(isTracked(group) ? "targeted" : "not targeted")")
                 }
             } header: {
-                Text("Muscle groups")
+                CadenceSectionHeader("Muscle groups")
             } footer: {
                 Text("\(settingsObject.coachSchedulePreferences.trackedMuscleGroups.count) of \(MuscleGroup.allCases.count) targeted. All are on by default.")
             }
 
             Section {
                 Stepper(value: moderateBinding, in: 30...900, step: 30) {
-                    HStack {
-                        Text("Moderate minutes")
-                        Spacer()
-                        Text("\(settingsObject.coachSchedulePreferences.weeklyModerateCardioGoalMinutes)")
-                            .monospacedDigit()
-                            .foregroundStyle(.secondary)
-                    }
+                    valueRow("Moderate minutes",
+                             value: "\(settingsObject.coachSchedulePreferences.weeklyModerateCardioGoalMinutes) min")
                 }
                 .accessibilityIdentifier("goals.cardioModerate")
+                .frame(minHeight: CadenceTheme.rowMinHeight)
 
                 Stepper(value: vigorousBinding, in: 15...450, step: 15) {
-                    HStack {
-                        Text("Vigorous minutes")
-                        Spacer()
-                        Text("\(settingsObject.coachSchedulePreferences.weeklyVigorousCardioGoalMinutes)")
-                            .monospacedDigit()
-                            .foregroundStyle(.secondary)
-                    }
+                    valueRow("Vigorous minutes",
+                             value: "\(settingsObject.coachSchedulePreferences.weeklyVigorousCardioGoalMinutes) min")
                 }
                 .accessibilityIdentifier("goals.cardioVigorous")
+                .frame(minHeight: CadenceTheme.rowMinHeight)
             } header: {
-                Text("Cardio")
+                CadenceSectionHeader("Cardio")
             } footer: {
                 Text("Vigorous minutes count double. 150 vigorous is equivalent to 300 moderate.")
             }
 
             Section {
                 Stepper(value: yogaBinding, in: 30...600, step: 10) {
-                    HStack {
-                        Text("Yoga minutes")
-                        Spacer()
-                        Text("\(settingsObject.coachSchedulePreferences.weeklyYogaGoalMinutes)")
-                            .monospacedDigit()
-                            .foregroundStyle(.secondary)
-                    }
+                    valueRow("Yoga minutes",
+                             value: "\(settingsObject.coachSchedulePreferences.weeklyYogaGoalMinutes) min")
                 }
                 .accessibilityIdentifier("goals.yogaMinutes")
+                .frame(minHeight: CadenceTheme.rowMinHeight)
             } header: {
-                Text("Yoga")
+                CadenceSectionHeader("Yoga")
             } footer: {
                 Text("Yoga minutes are tracked separately from strength and cardio.")
             }
@@ -128,9 +121,11 @@ struct WeeklyGoalsView: View {
                 Button("Reset to defaults", role: .destructive) {
                     settingsObject.coachSchedulePreferences = defaults
                 }
+                .buttonStyle(CadenceSecondaryButtonStyle(tint: CadenceTheme.destructive))
                 .accessibilityIdentifier("goals.reset")
             }
         }
+        .listStyle(.insetGrouped)
         .navigationTitle("Weekly Goals")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -141,6 +136,19 @@ struct WeeklyGoalsView: View {
         }
         .cadenceSheetChrome()
         .accessibilityIdentifier("goals")
+    }
+
+    private func valueRow(_ title: LocalizedStringKey, value: String) -> some View {
+        HStack {
+            Text(title)
+                .cadenceFont(.body)
+                .foregroundStyle(CadenceTheme.textPrimary)
+            Spacer(minLength: 8)
+            Text(verbatim: value)
+                .cadenceFont(.bodySemibold)
+                .monospacedDigit()
+                .foregroundStyle(CadenceTheme.textSecondary)
+        }
     }
 
     private func isTracked(_ group: MuscleGroup) -> Bool {

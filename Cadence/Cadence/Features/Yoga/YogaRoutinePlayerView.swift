@@ -115,24 +115,27 @@ struct YogaRoutinePlayerView: View {
     }
 
     private var playerContent: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                timerCard
-                if let step = runner.currentStep {
-                    currentAsana(step)
+        CadenceAdaptivePage { _ in
+            ScrollView {
+                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                    if let step = runner.currentStep {
+                        currentAsana(step)
+                    }
+                    timerCard
+                    if let next = runner.nextStep {
+                        nextPose(next)
+                    }
                 }
-                if let next = runner.nextStep {
-                    nextPose(next)
-                }
+                .frame(maxWidth: 680, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.top, CadenceTheme.pageTopInset)
+                .padding(.bottom, CadenceTheme.pageBottomInset)
             }
-            .padding(.horizontal)
-            .padding(.top, 12)
-            .padding(.bottom, 12)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            controls
-                .padding(.horizontal, 22)
-                .padding(.bottom, 8)
+            CadenceBottomBar {
+                controls
+            }
         }
     }
 
@@ -143,29 +146,29 @@ struct YogaRoutinePlayerView: View {
                 .accessibilityLabel(Text("Time remaining"))
                 .accessibilityValue(Text(verbatim: timeText(runner.remainingSeconds)))
             ProgressView(value: runner.progress)
-                .tint(.purple)
+                .tint(CadenceTheme.yoga)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 18)
-        .padding(.horizontal, 12)
-        .background(.background.secondary,
-                    in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .cadenceCard()
     }
 
     private func currentAsana(_ step: YogaRoutinePlan.Step) -> some View {
-        VStack(spacing: 12) {
-            YogaPhotoView(media: step.pose.media, height: CGFloat(LayoutMetrics.artworkHeroHeight))
-            VStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+            YogaPhotoView(media: step.pose.media,
+                          height: min(CGFloat(LayoutMetrics.artworkHeroHeight), 280))
+            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                 Text(step.pose.text(for: locale.identifier).name)
-                    .font(CadenceType.bodySemibold)
-                    .multilineTextAlignment(.center)
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
                 if !step.pose.sanskritName.isEmpty {
                     Text(step.pose.sanskritName)
-                        .font(CadenceType.body)
+                        .cadenceFont(.body)
                         .italic()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                HStack(spacing: 10) {
+                CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
                     if !step.section.isEmpty {
                         Text(step.section)
                     }
@@ -173,32 +176,40 @@ struct YogaRoutinePlayerView: View {
                         Text(step.side.capitalized)
                     }
                 }
-                .font(CadenceType.captionSemibold)
-                .foregroundStyle(.secondary)
+                .cadenceFont(.captionSemibold)
+                .foregroundStyle(CadenceTheme.textSecondary)
+                if !step.cue.isEmpty {
+                    Text(step.cue)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .cadenceCard()
     }
 
     private func nextPose(_ next: YogaRoutinePlan.Step) -> some View {
-        HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
             Text("Next pose")
-                .font(CadenceType.captionSemibold)
-                .foregroundStyle(.secondary)
-            Text(next.pose.text(for: locale.identifier).name)
-                .font(CadenceType.bodySemibold)
-            Spacer(minLength: 0)
-            Text("\(next.holdSeconds) sec")
-                .font(CadenceType.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .cadenceFont(.captionSemibold)
+                .foregroundStyle(CadenceTheme.textSecondary)
+            CadenceFlowLayout(spacing: 8) {
+                Text(next.pose.text(for: locale.identifier).name)
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                Text("\(next.holdSeconds) sec")
+                    .cadenceFont(.captionMonospaced)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+            }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cadenceCard(inset: 12)
     }
 
     private var controls: some View {
-        HStack(spacing: 12) {
+        CadenceFlowLayout(spacing: 12) {
             controlButton("Previous", systemImage: "backward.fill") {
                 runner.goBack()
                 lastTick = Date()
@@ -211,9 +222,10 @@ struct YogaRoutinePlayerView: View {
                 lastTick = Date()
             } label: {
                 Image(systemName: runner.isPaused ? "play.fill" : "pause.fill")
-                    .font(CadenceType.body)
-                    .frame(width: 52, height: 48)
-                    .contentShape(Rectangle())
+                    .cadenceFont(.body)
+                    .frame(minWidth: 48, minHeight: 48)
+                    .background(CadenceTheme.raisedSurface, in: Circle())
+                    .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(runner.isPaused ? LocalizedStringKey("Resume") : LocalizedStringKey("Pause")))
@@ -236,18 +248,16 @@ struct YogaRoutinePlayerView: View {
                 confirmEnd = true
             } label: {
                 Text("End")
-                    .font(CadenceType.captionSemibold)
-                    .foregroundStyle(.red)
-                    .frame(minWidth: 42, minHeight: 44)
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.destructive)
+                    .frame(minWidth: CadenceTheme.hitTarget,
+                           minHeight: CadenceTheme.hitTarget)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("yoga.end")
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        .cadenceGlass(in: Capsule(), tint: .black.opacity(0.08))
-        .shadow(color: .black.opacity(0.14), radius: 16, y: 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func controlButton(_ title: LocalizedStringKey,
@@ -255,8 +265,9 @@ struct YogaRoutinePlayerView: View {
                                action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(CadenceType.body)
-                .frame(width: 44, height: 44)
+                .cadenceFont(.body)
+                .frame(minWidth: CadenceTheme.hitTarget,
+                       minHeight: CadenceTheme.hitTarget)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -128,7 +128,7 @@ struct YogaRoutineBuilderView: View {
                 Section("Poses") {
                     if steps.isEmpty {
                         Text("No asanas yet")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                     }
                     ForEach($steps) { $step in
                         RoutineReorderRow(
@@ -140,13 +140,13 @@ struct YogaRoutineBuilderView: View {
                             onMoveDown: { moveStep(step.id, by: 1) }) {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(poseName(step.poseID))
-                                    .font(CadenceType.bodySemibold)
+                                    .cadenceFont(.bodySemibold)
                                 if let sanskrit = catalog.pose(step.poseID)?.sanskritName,
                                    !sanskrit.isEmpty {
                                     Text(sanskrit)
-                                        .font(CadenceType.caption)
+                                        .cadenceFont(.caption)
                                         .italic()
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(CadenceTheme.textSecondary)
                                 }
                                 Stepper(value: $step.holdSeconds, in: 1...600) {
                                     Text("Hold: \(step.holdSeconds) sec")
@@ -157,6 +157,10 @@ struct YogaRoutineBuilderView: View {
                         }
                     }
                     .onDelete { steps.remove(atOffsets: $0) }
+
+                    LabeledContent("Total", value: "\(max(1, draftTotalSeconds / 60)) min")
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .accessibilityIdentifier("yogaBuilder.total")
 
                     Button {
                         pickerPresented = true
@@ -183,6 +187,8 @@ struct YogaRoutineBuilderView: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle(editingID == nil
                              ? LocalizedStringKey("New Routine")
                              : LocalizedStringKey("Edit Routine"))
@@ -200,17 +206,16 @@ struct YogaRoutineBuilderView: View {
                     }
                 }
             }
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaInset(edge: .bottom, spacing: 0) {
                 if !scheduleOnly, editingID == nil {
-                    CadenceActionButton(title: String(localized: "Start routine"),
-                                        systemImage: "play.fill") {
-                        start()
+                    CadenceBottomBar {
+                        CadenceActionButton(title: String(localized: "Start routine"),
+                                            systemImage: "play.fill") {
+                            start()
+                        }
+                        .disabled(!canSave)
+                        .accessibilityIdentifier("yogaBuilder.start")
                     }
-                    .disabled(!canSave)
-                    .padding(.horizontal)
-                    .padding(.vertical, 8)
-                    .background(.bar)
-                    .accessibilityIdentifier("yogaBuilder.start")
                 }
             }
             .sheet(isPresented: $pickerPresented) {
@@ -234,6 +239,10 @@ struct YogaRoutineBuilderView: View {
             }
         }
         .accessibilityIdentifier("yogaBuilder.root")
+    }
+
+    private var draftTotalSeconds: Int {
+        steps.reduce(0) { $0 + max(1, $1.holdSeconds) }
     }
 
     private func moveStep(_ id: UUID, by offset: Int) {

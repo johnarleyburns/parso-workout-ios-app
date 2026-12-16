@@ -61,17 +61,6 @@ struct CustomExerciseEditView: View {
                         .accessibilityIdentifier("customExercise.name")
                 }
 
-                Section("Description") {
-                    TextField("How to perform it, cues, or notes", text: $details,
-                              axis: .vertical)
-                        .lineLimit(3...8)
-                        .accessibilityIdentifier("customExercise.description")
-                }
-
-                Section("Photos") {
-                    photoRow
-                }
-
                 Section("Equipment") {
                     Picker("Equipment", selection: $selectedEquipment) {
                         Text("None").tag(Equipment?.none)
@@ -80,6 +69,23 @@ struct CustomExerciseEditView: View {
                         }
                     }
                     .pickerStyle(.menu)
+                }
+
+                primaryMusclesSection
+
+                Section("Secondary Muscles") {
+                    muscleGrid(selected: $selectedSecondaryIDs)
+                }
+
+                Section("Photos") {
+                    photoRow
+                }
+
+                Section("Description") {
+                    TextField("How to perform it, cues, or notes", text: $details,
+                              axis: .vertical)
+                        .lineLimit(3...8)
+                        .accessibilityIdentifier("customExercise.description")
                 }
 
                 Section("Category") {
@@ -119,13 +125,9 @@ struct CustomExerciseEditView: View {
                     }
                     .pickerStyle(.segmented)
                 }
-
-                primaryMusclesSection
-
-                Section("Secondary Muscles") {
-                    muscleGrid(selected: $selectedSecondaryIDs)
-                }
             }
+            .scrollContentBackground(.hidden)
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle(isEditing
                              ? LocalizedStringKey("Edit \(editingExercise?.name ?? "")")
                              : LocalizedStringKey("New Exercise"))
@@ -179,7 +181,7 @@ struct CustomExerciseEditView: View {
                                         photoData.remove(at: index)
                                     } label: {
                                         Image(systemName: "xmark.circle.fill")
-                                            .font(CadenceType.bodySemibold)
+                                            .cadenceFont(.bodySemibold)
                                             .foregroundStyle(.white, .black.opacity(0.65))
                                             .padding(6)
                                     }

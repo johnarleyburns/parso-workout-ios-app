@@ -8,14 +8,14 @@ extension WorkoutSummaryView {
     var summaryMuscleCoverage: some View {
         if data.kind == .strength,
            !data.directSetsByMuscle.isEmpty || !data.indirectSetsByMuscle.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Muscle coverage")
-                    .font(CadenceType.bodySemibold)
+            VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+                CadenceSectionHeader("Muscle coverage")
                 MuscleCoverageDiagram(
                     direct: Set(data.directSetsByMuscle.keys),
                     indirect: Set(data.indirectSetsByMuscle.keys),
                     height: 190)
             }
+            .cadenceCard()
             .accessibilityIdentifier("summary.muscleCoverage")
         }
     }

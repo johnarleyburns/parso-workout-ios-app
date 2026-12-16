@@ -90,34 +90,31 @@ struct WeightKeypadSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 18) {
+                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
                     if lastTimeText != nil || prText != nil { contextLine }
 
                     // Big weight read-out + auto-converted alt unit.
-                    VStack(spacing: 2) {
-                        Text("\(displayWeight) \(unit.abbreviation)")
-                            .scaledSystemFont(56, relativeTo: .largeTitle, weight: .bold, design: .rounded)
-                            .monospacedDigit()
+                    VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+                        CadenceMetricText(text: "\(displayWeight) \(unit.abbreviation)")
                             .contentTransition(.numericText())
                             .accessibilityIdentifier("set.weight")
                             .accessibilityLabel("\(weightLabel) \(displayWeight) \(unit.abbreviation)")
                             .accessibilityValue(entry)
                         Text(altText)
-                            .font(CadenceType.body).foregroundStyle(.secondary)
+                            .cadenceFont(.body).foregroundStyle(CadenceTheme.textSecondary)
                             .accessibilityIdentifier("set.weight.alt")
                     }
+                    .cadenceCard()
 
                     if isBodyweightExercise {
                         Toggle("Bodyweight (weight is added load)", isOn: $usesBodyweight)
                             .accessibilityIdentifier("set.bodyweight")
-                            .padding(.horizontal)
                     }
 
                     Stepper(value: $reps, in: 1...100) {
-                        HStack { Text("Reps"); Spacer(); Text("\(reps)").monospacedDigit().font(CadenceType.bodySemibold) }
+                        HStack { Text("Reps"); Spacer(); Text("\(reps)").monospacedDigit().cadenceFont(.bodySemibold) }
                     }
                     .accessibilityIdentifier("set.reps")
-                    .padding(.horizontal)
 
                     if !partners.isEmpty {
                         Picker("For", selection: $performedByID) {
@@ -126,12 +123,11 @@ struct WeightKeypadSheet: View {
                         }
                         .pickerStyle(.menu)
                         .accessibilityIdentifier("set.performedBy")
-                        .padding(.horizontal)
                     }
 
                     if wouldBePR {
                         Label("New PR", systemImage: "trophy.fill")
-                            .font(CadenceType.bodySemibold).foregroundStyle(.orange)
+                            .cadenceFont(.bodySemibold).foregroundStyle(.orange)
                             .accessibilityIdentifier("set.prPreview")
                     }
 
@@ -144,8 +140,10 @@ struct WeightKeypadSheet: View {
                             .accessibilityIdentifier("set.delete")
                     }
                 }
-                .padding(.vertical)
+                .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+                .padding(.vertical, CadenceTheme.pageBottomInset)
             }
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             // Record stays pinned and hittable regardless of keypad height.
             .safeAreaInset(edge: .bottom) {
                 recordFooter
@@ -162,34 +160,28 @@ struct WeightKeypadSheet: View {
 
     @ViewBuilder
     private var recordFooter: some View {
-        let footer = Button {
-            let kg = plateRounding ? UnitEntry.plateRounded(kg: weightKg, unit: unit) : weightKg
-            onSave(kg, reps, usesBodyweight, selectedPerson)
-            dismiss()
-        } label: {
-            Label("Record", systemImage: "checkmark").frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.borderedProminent).controlSize(.large)
-        .disabled(!canSave)
-        .accessibilityIdentifier("set.save")
-        .padding(.horizontal)
-        .padding(.bottom, 8)
-
-        if GlassFeature.isEnabled, #available(iOS 26.0, *) {
-            footer.glassEffect(.regular, in: Rectangle())
-        } else {
-            footer.background(.bar)
+        CadenceBottomBar {
+            Button {
+                let kg = plateRounding ? UnitEntry.plateRounded(kg: weightKg, unit: unit) : weightKg
+                onSave(kg, reps, usesBodyweight, selectedPerson)
+                dismiss()
+            } label: {
+                Label("Record", systemImage: "checkmark").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(CadencePrimaryButtonStyle())
+            .disabled(!canSave)
+            .accessibilityIdentifier("set.save")
         }
     }
 
     @ViewBuilder private var contextLine: some View {
         VStack(spacing: 2) {
             if let lastTimeText {
-                Text("Last: \(lastTimeText)").font(CadenceType.caption).foregroundStyle(.secondary)
+                Text("Last: \(lastTimeText)").cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                     .accessibilityIdentifier("exercise.lastTime")
             }
             if let prText {
-                Text("PR: \(prText)").font(CadenceType.caption).foregroundStyle(.secondary)
+                Text("PR: \(prText)").cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                     .accessibilityIdentifier("exercise.pr")
             }
         }
@@ -206,16 +198,14 @@ struct WeightKeypadSheet: View {
             HStack {
                 Spacer()
                 Button("Clear") { entry = "" }
-                    .font(CadenceType.body).accessibilityIdentifier("keypad.clear")
+                    .cadenceFont(.body).accessibilityIdentifier("keypad.clear")
             }
-            .padding(.horizontal)
             ForEach(keys, id: \.self) { row in
                 HStack(spacing: 10) {
                     ForEach(row, id: \.self) { key in keyButton(key) }
                 }
             }
         }
-        .padding(.horizontal)
     }
 
     @ViewBuilder
@@ -226,7 +216,8 @@ struct WeightKeypadSheet: View {
             Text(key)
                 .scaledSystemFont(28, relativeTo: .title, weight: .semibold, design: .rounded)
                 .frame(maxWidth: .infinity, minHeight: 56)
-                .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
+                .background(CadenceTheme.raisedSurface,
+                            in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(keyID(key))

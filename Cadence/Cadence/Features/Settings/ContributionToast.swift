@@ -9,35 +9,37 @@ struct ContributionToast: View {
     let onNever: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
             Text("Enjoying Cladiron?")
-                .font(CadenceType.bodySemibold)
+                .cadenceFont(.bodySemibold)
+                .foregroundStyle(CadenceTheme.textPrimary)
             Text("It's privacy-first and has no ads or subscriptions. An optional tip helps support continued development.")
-                .font(CadenceType.body)
-                .foregroundStyle(.secondary)
+                .cadenceFont(.body)
+                .foregroundStyle(CadenceTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 12) {
+            Button("Support", action: onSupport)
+                .buttonStyle(CadencePrimaryButtonStyle(minHeight: 44))
+            HStack(spacing: CadenceTheme.rowGap) {
                 Button("Maybe later", action: onLater)
-                    .font(CadenceType.body)
-                    .fixedSize()
-                Spacer(minLength: 12)
-                Button("Support", action: onSupport)
-                    .font(CadenceType.body).fontWeight(.semibold)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .buttonStyle(.borderedProminent)
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.accentText)
+                    .frame(maxWidth: .infinity, minHeight: CadenceTheme.hitTarget)
+                    .contentShape(Rectangle())
+                Button("Don't ask again", action: onNever)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .frame(maxWidth: .infinity, minHeight: CadenceTheme.hitTarget)
+                    .contentShape(Rectangle())
             }
-            Button("Don't ask again", action: onNever)
-                .font(CadenceType.caption)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.top, 2)
         }
-        .padding(16)
-        .cadenceGlass(in: RoundedRectangle(cornerRadius: 16), fallback: .regularMaterial)
-        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(.quaternary))
-        .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
-        .padding(.horizontal, 16)
+        .padding(CadenceTheme.cardInset)
+        .background(CadenceTheme.surface,
+                    in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous)
+                .strokeBorder(CadenceTheme.separator, lineWidth: 1)
+        }
+        .padding(.horizontal, CadenceTheme.pagePaddingCompact)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("contribution.toast")
     }

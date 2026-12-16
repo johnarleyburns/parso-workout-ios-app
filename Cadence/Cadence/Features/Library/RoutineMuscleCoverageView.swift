@@ -10,21 +10,28 @@ struct RoutineMuscleCoverageView: View {
     let coverage: RoutineMuscleCoverage
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Muscle coverage")
-                    .font(CadenceType.bodySemibold)
-                Spacer()
-                Text("If you complete every set")
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: CadenceTheme.rowGap) {
+                    CadenceSectionHeader("Muscle coverage")
+                    Spacer(minLength: 0)
+                    Text("If you complete every set")
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                }
+                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                    CadenceSectionHeader("Muscle coverage")
+                    Text("If you complete every set")
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                }
             }
 
             if coverage.orderedGroups.isEmpty {
                 Text("This routine has no mapped muscle groups.")
-                    .font(CadenceType.body)
-                    .foregroundStyle(.secondary)
-                    .frame(minHeight: 44, alignment: .leading)
+                    .cadenceFont(.body)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .frame(minHeight: CadenceTheme.hitTarget, alignment: .leading)
             } else {
                 MuscleCoverageDiagram(direct: coverage.directGroups,
                                       indirect: coverage.indirectGroups,
@@ -40,22 +47,25 @@ struct RoutineMuscleCoverageView: View {
     private func coverageRow(_ group: MuscleGroup) -> some View {
         let direct = coverage.directSets[group] ?? 0
         let indirect = coverage.indirectSets[group] ?? 0
-        return HStack(spacing: 8) {
+        return VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
             Text(group.displayName)
-                .font(CadenceType.body)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if direct > 0 {
-                Label("\(direct) direct", systemImage: "circle.fill")
-                    .font(CadenceType.caption)
-                    .foregroundStyle(CadenceTheme.muscleProductive)
-            }
-            if indirect > 0 {
-                Label("\(indirect) indirect", systemImage: "circle.lefthalf.filled")
-                    .font(CadenceType.caption)
-                    .foregroundStyle(CadenceTheme.muscleBuilding)
+                .cadenceFont(.body)
+                .foregroundStyle(CadenceTheme.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
+                if direct > 0 {
+                    Label("\(direct) direct", systemImage: "circle.fill")
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.muscleProductive)
+                }
+                if indirect > 0 {
+                    Label("\(indirect) indirect", systemImage: "circle.lefthalf.filled")
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.muscleBuilding)
+                }
             }
         }
-        .frame(minHeight: 32)
+        .frame(maxWidth: .infinity, minHeight: CadenceTheme.hitTarget, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("routine.muscleCoverage.\(group.rawValue)")
     }

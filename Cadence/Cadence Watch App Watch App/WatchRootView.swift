@@ -164,11 +164,19 @@ struct WatchRootView: View {
         startingQuickLift = true
     }
 
+    private var launcherPageTitle: LocalizedStringKey {
+        switch launcherPage {
+        case 1: return "This Week"
+        case 2: return "Muscle Groups"
+        case 3: return "My Workouts"
+        default: return LocalizedStringKey(WatchHomeChrome.navigationTitle)
+        }
+    }
+
     /// Watch redesign §5 T1–T4 — Today: one hero (resume / today's plan / rest day), two tiles
     /// (Lift · Cardio), settings behind ⚙︎. Double Tap = the hero's primary action.
     private var launcher: some View {
         NavigationStack {
-            // Page 1 is Today; swipe left for This Week (HIG: peer pages in a page-style TabView).
             TabView(selection: $launcherPage) {
                 launcherList
                     .tag(0)
@@ -184,8 +192,11 @@ struct WatchRootView: View {
                                     onStartSentCardio: startPlannedCardio)
                     .tag(3)
             }
-            .tabViewStyle(.page)
-            .navigationTitle(WatchHomeChrome.navigationTitle)
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .watchPageIndex(current: launcherPage, count: 4)
+            .environment(\.watchPagePosition, WatchPagePosition(current: launcherPage, count: 4))
+            .navigationTitle(launcherPageTitle)
+            .background(WatchTone.canvas.ignoresSafeArea())
             .task(id: sessionOwnership) {
                 if case .endNow(let startedAt) = sessionOwnership {
                     watchManager.endAbandonedSession(startedAt: startedAt)
@@ -243,24 +254,15 @@ struct WatchRootView: View {
                     .listRowInsets(EdgeInsets())
             } else {
                 homeWorkoutChoiceRows(selection: $homeSelection,
-                                      recentCardio: recentCardioTypes)
+                                      recentCardio: recentCardioTypes) {
+                    WatchYogaLauncherRow()
+                        .accessibilityIdentifier("watch.yoga.entry")
+                }
             }
-            NavigationLink {
-                WatchYogaHomeView()
-            } label: {
-                Label("Yoga", systemImage: "figure.yoga")
-                    .font(WatchType.bodySemibold)
-                    .foregroundStyle(.purple)
-                    .frame(minHeight: 44, alignment: .leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 5)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(.purple.opacity(0.12)))
-            }
-            .buttonStyle(.plain)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))
-            .accessibilityIdentifier("watch.yoga.entry")
         }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(WatchTone.canvas.ignoresSafeArea())
         .modifier(WatchCompactHomeList())
         .modifier(WatchHomeStartNavigation(
             selection: $homeSelection,
@@ -303,25 +305,28 @@ struct WatchRootView: View {
     private var heroContent: some View {
         switch hero {
         case .resume(let title, let detail, let startedAt):
-            heroContainer(colors: [Color(red: 0.35, green: 0.23, blue: 0.06), Color(red: 0.12, green: 0.08, blue: 0.02)]) {
+            heroContainer {
                 Text("Unfinished · \(startedAt, style: .relative) ago").font(WatchType.captionBold).foregroundStyle(WatchTone.gold)
                 Text(title).font(WatchType.bodyBold)
-                Text(detail).font(WatchType.caption).foregroundStyle(.secondary).lineLimit(2)
+                Text(detail).font(WatchType.caption).foregroundStyle(WatchTone.secondary).lineLimit(2)
                 HStack(spacing: 6) {
                     Button("Resume") { resumingSession = resumableStrengthSession }
-                        .buttonStyle(WatchPillStyle(kind: .light, small: true))
+                        .buttonStyle(WatchPillStyle(kind: .primary, small: true))
                         .handGestureShortcut(.primaryAction)
                         .accessibilityIdentifier("watch.resumeStrength")
                     Button("Discard…") { confirmDiscardResume = true }
-                        .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
+                        .buttonStyle(.plain)
+                        .foregroundStyle(WatchTone.secondary)
+                        .frame(minHeight: 44)
+                        .accessibilityIdentifier("watch.resumeStrength.discard")
                 }
             }
         case .planned(_, let title, let exercises, let minutes, let advice):
-            heroContainer(colors: [Color(red: 0.08, green: 0.35, blue: 0.2), Color(red: 0.04, green: 0.12, blue: 0.08)]) {
+            heroContainer {
                 Text("Today · \(title)").font(WatchType.captionBold).foregroundStyle(WatchTone.accent)
                 Text(exercises.prefix(5).joined(separator: " · ")).font(WatchType.bodySemibold).lineLimit(3)
                 if let minutes {
-                    (Text("\(exercises.count) exercises") + Text(verbatim: " · ~") + Text("\(minutes) min")).font(WatchType.caption).foregroundStyle(.secondary)
+                    (Text("\(exercises.count) exercises") + Text(verbatim: " · ~") + Text("\(minutes) min")).font(WatchType.caption).foregroundStyle(WatchTone.secondary)
                 }
                 if let advice { WatchCoachLineView(line: advice) }
                 Button { plannedStrengthSession = watchManager.todayPlan?.sessions.first(where: \.isStrength) } label: { Label("Start", systemImage: "play.fill") }
@@ -330,10 +335,10 @@ struct WatchRootView: View {
                     .accessibilityIdentifier("watch.startPlanned")
             }
         case .plannedCardio(let sessionID, let title, let detail, let advice):
-            heroContainer(colors: [Color(red: 0.05, green: 0.25, blue: 0.3), Color(red: 0.02, green: 0.08, blue: 0.1)]) {
-                Text("Today").font(WatchType.captionBold).foregroundStyle(.teal)
+            heroContainer {
+                Text("Today").font(WatchType.captionBold).foregroundStyle(WatchTone.cardio)
                 Text(title).font(WatchType.bodyBold)
-                if !detail.isEmpty { Text(detail).font(WatchType.caption).foregroundStyle(.secondary) }
+                if !detail.isEmpty { Text(detail).font(WatchType.caption).foregroundStyle(WatchTone.secondary) }
                 if let advice { WatchCoachLineView(line: advice) }
                 Button {
                     if let session = watchManager.todayPlan?.sessions.first(where: { $0.id == sessionID }) {
@@ -345,10 +350,10 @@ struct WatchRootView: View {
                     .accessibilityIdentifier("watch.startPlannedCardio")
             }
         case .restDay(let advice):
-            heroContainer(gradient: WatchTone.restGradient) {
+            heroContainer {
                 Label("Rest day", systemImage: "bed.double.fill").font(WatchType.bodyBold)
                 if let advice { WatchCoachLineView(line: advice) }
-                Text("Recovery supports progress.").font(WatchType.caption).foregroundStyle(.secondary)
+                Text("Recovery supports progress.").font(WatchType.caption).foregroundStyle(WatchTone.secondary)
                 Button("Start another workout") { startingQuickLift = true }
                     .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
                     .accessibilityHint(Text("Choose strength or cardio"))
@@ -360,15 +365,11 @@ struct WatchRootView: View {
         }
     }
 
-    private func heroContainer<Content: View>(colors: [Color], @ViewBuilder _ content: () -> Content) -> some View {
-        heroContainer(gradient: LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing), content)
-    }
-
-    private func heroContainer<Content: View>(gradient: LinearGradient, @ViewBuilder _ content: () -> Content) -> some View {
+    private func heroContainer<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 4, content: content)
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(gradient, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(WatchTone.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("watch.todayHero")
     }

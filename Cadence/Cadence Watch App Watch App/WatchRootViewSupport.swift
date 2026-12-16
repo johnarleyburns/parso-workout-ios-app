@@ -29,7 +29,7 @@ extension WatchRootView {
         let resume = resumableStrengthSession.map { session in
             WatchTodayHeroBuilder.ResumeInput(
                 title: session.title.isEmpty ? String(localized: "Workout") : session.title,
-                startedAt: session.date,
+                startedAt: session.orderedSets.map(\.completedAt).max() ?? session.date,
                 exercises: Self.loggedPerExercise(session),
                 plannedSets: Dictionary(session.plannedPrescriptions.map {
                     ($0.exerciseName, $0.sets.filter { $0.kind != .warmup }.count) }, uniquingKeysWith: { a, _ in a }))

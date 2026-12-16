@@ -37,8 +37,9 @@ struct QuickLiftRoutineView: View {
             List {
                 Section {
                     Text("Select a routine below to begin.")
-                        .font(CadenceType.body)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 customSection
@@ -62,6 +63,8 @@ struct QuickLiftRoutineView: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle("Workout Routines")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -108,20 +111,20 @@ struct QuickLiftRoutineView: View {
             } label: {
                 HStack(spacing: 12) {
                     Image(systemName: "square.dashed")
-                        .font(CadenceType.bodySemibold)
+                        .cadenceFont(.bodySemibold)
                         .foregroundStyle(CadenceTheme.accentText)
                         .frame(minWidth: 28)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Empty Routine")
-                            .font(CadenceType.bodySemibold)
+                            .cadenceFont(.bodySemibold)
                         Text("Choose a rep scheme and start")
-                            .font(CadenceType.caption)
-                            .foregroundStyle(.secondary)
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                     }
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right")
-                        .font(CadenceType.captionSemibold)
-                        .foregroundStyle(.tertiary)
+                        .cadenceFont(.captionSemibold)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                         .accessibilityHidden(true)
                 }
                 .frame(minHeight: CGFloat(LayoutMetrics.listRowMinHeight))
@@ -135,20 +138,20 @@ struct QuickLiftRoutineView: View {
             } label: {
                 HStack(spacing: 12) {
                     Image(systemName: "plus.circle.fill")
-                        .font(CadenceType.bodySemibold)
+                        .cadenceFont(.bodySemibold)
                         .foregroundStyle(CadenceTheme.accentText)
                         .frame(minWidth: 28)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Create My Own Routine")
-                            .font(CadenceType.bodySemibold)
+                            .cadenceFont(.bodySemibold)
                         Text("Start from an empty routine or a copy")
-                            .font(CadenceType.caption)
-                            .foregroundStyle(.secondary)
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                     }
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right")
-                        .font(CadenceType.captionSemibold)
-                        .foregroundStyle(.tertiary)
+                        .cadenceFont(.captionSemibold)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                         .accessibilityHidden(true)
                 }
                 .frame(minHeight: CGFloat(LayoutMetrics.listRowMinHeight))
@@ -319,6 +322,8 @@ struct RoutineBuilderStartChoiceView: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle("Create My Own Routine")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

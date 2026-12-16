@@ -19,20 +19,20 @@ struct YogaPhotoView: View {
                     .resizable()
                     .scaledToFit()
                     .frame(maxWidth: .infinity, maxHeight: height)
-                    .clipShape(RoundedRectangle(cornerRadius: CGFloat(LayoutMetrics.artworkCornerRadius), style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
                     .accessibilityLabel(Text(media?.attribution ?? ""))
             } else {
-                RoundedRectangle(cornerRadius: CGFloat(LayoutMetrics.artworkCornerRadius), style: .continuous)
-                    .fill(.quaternary)
+                RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous)
+                    .fill(CadenceTheme.raisedSurface)
                     .frame(height: height * 0.6)
                     .overlay {
                         VStack(spacing: 6) {
                             Image(systemName: "photo")
-                                .font(CadenceType.title)
+                                .cadenceFont(.title)
                             Text("No photo available")
-                                .font(CadenceType.caption)
+                                .cadenceFont(.caption)
                         }
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                     }
             }
         }

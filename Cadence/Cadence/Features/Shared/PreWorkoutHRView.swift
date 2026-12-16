@@ -81,31 +81,34 @@ struct PreWorkoutHRView: View {
     }
 
     var body: some View {
-        VStack(spacing: 24) {
-            Spacer()
+        ScrollView {
+            VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+                    Image(systemName: "heart.fill")
+                        .cadenceFont(.title)
+                        .foregroundStyle(CadenceTheme.accentText)
+                    Text("Connect Heart Rate")
+                        .cadenceFont(.title)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .accessibilityIdentifier("prehr.title")
+                    Text("Use a Bluetooth chest strap or Apple Watch, then start when you see live heart rate.")
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
 
-            VStack(spacing: 8) {
-                Image(systemName: "heart.fill").scaledSystemFont(44, relativeTo: .largeTitle).foregroundStyle(.pink)
-                Text("Connect Heart Rate")
-                    .font(CadenceType.title)
-                    .accessibilityIdentifier("prehr.title")
-                Text("Use a Bluetooth chest strap or Apple Watch, then start when you see live heart rate.")
-                    .font(CadenceType.body).foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center).padding(.horizontal)
-            }
-
-            VStack(spacing: 12) {
+            VStack(spacing: CadenceTheme.cardSpacing) {
                 if let cardioMode, let intervalSelection {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Workout style")
-                            .font(CadenceType.bodySemibold)
+                            .cadenceFont(.bodySemibold)
                         CardioModeCompactPicker(mode: cardioMode, interval: intervalSelection)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 strapRow
                 if model.watchAvailable {
-                    HRSourceCard(icon: "applewatch", title: String(localized: "Apple Watch"), tint: .blue) {
+                    HRSourceCard(icon: "applewatch", title: String(localized: "Apple Watch"), tint: CadenceTheme.accentText) {
                         Button(watchSelected ? "Check for Live HR" : "Check for Live HR") {
                             watchSelected = true
                             if let workoutType { model.startWatchWorkout(type: workoutType) } else { model.startWatchStrength() }
@@ -119,18 +122,18 @@ struct PreWorkoutHRView: View {
                             Text("Cladiron opens on your Apple Watch by itself. Wait here while it connects; it can take up to a minute.")
                             Text("You can also start an exercise directly in Cladiron on your Apple Watch.")
                         }
-                        .font(CadenceType.caption)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityIdentifier("prehr.watch.instructions")
                         if PreWorkoutHRPresenter.shouldShowAlwaysOnTip(watchRequested: watchSelected,
                                                                       hasSeenTip: settings.hasSeenAlwaysOnTip) {
                             VStack(alignment: .leading, spacing: 6) {
                                 Label("Tip: turn on Always-On Display", systemImage: "lightbulb")
-                                    .font(CadenceType.captionSemibold)
+                                    .cadenceFont(.captionSemibold)
                                 Text("Without Always-On Display, your Apple Watch screen goes dark during long rests or when you lower your wrist, so your heart rate disappears from the wrist until you wake it. Heart rate is still recorded. Turn it on in Watch Settings > Display & Brightness > Always On. Cladiron can't detect this setting, so this tip shows once.")
-                                    .font(CadenceType.caption)
-                                    .foregroundStyle(.secondary)
+                                    .cadenceFont(.caption)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
                                 Button("Got it") { settings.hasSeenAlwaysOnTip = true }
                                     .buttonStyle(.bordered)
                                     .controlSize(.small)
@@ -142,7 +145,7 @@ struct PreWorkoutHRView: View {
                         }
                         if model.watchHRConnection.identity != nil {
                             Text(model.watchHRStatusText)
-                                .font(CadenceType.captionSemibold)
+                                .cadenceFont(.captionSemibold)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .accessibilityIdentifier("prehr.watch.linkStatus")
                             Button("Reconnect Apple Watch HR") { model.reconnectWatchHR() }
@@ -156,8 +159,8 @@ struct PreWorkoutHRView: View {
                                     .controlSize(.small)
                                     .accessibilityIdentifier("prehr.watch.spinner")
                                 Text(watchStatus)
-                                    .font(CadenceType.caption)
-                                    .foregroundStyle(.secondary)
+                                    .cadenceFont(.caption)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
                                     .accessibilityIdentifier("prehr.watch.status")
                             }
                         }
@@ -165,26 +168,25 @@ struct PreWorkoutHRView: View {
                             HRValueLabel(bpm: watchBPM, note: "LIVE · from Apple Watch", noteColor: .green)
                                 .accessibilityIdentifier("prehr.watchBPM")
                         } else if !model.watchConnectionInProgress {
-                            Text(watchStatus).font(CadenceType.caption).foregroundStyle(.secondary)
+                            Text(watchStatus).cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                                 .accessibilityIdentifier("prehr.watch.status")
                         }
                     }
                 } else {
-                    HRSourceCard(icon: "applewatch.slash", title: String(localized: "Apple Watch unavailable"), tint: .secondary) {
+                    HRSourceCard(icon: "applewatch.slash", title: String(localized: "Apple Watch unavailable"), tint: CadenceTheme.textSecondary) {
                         Text("Install Cladiron on your Apple Watch")
-                            .font(CadenceType.caption).foregroundStyle(.secondary)
+                            .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                             .multilineTextAlignment(.trailing)
                             .accessibilityIdentifier("prehr.watch.unavailable")
                     }
                 }
             }
-            .padding(.horizontal)
 
             if showsIntensityEstimate,
                PreWorkoutHRPresenter.continueAction(hrState) == .none {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("No heart rate? Estimate intensity")
-                        .font(CadenceType.bodySemibold)
+                        .cadenceFont(.bodySemibold)
                     Picker("Estimate intensity", selection: $estimate) {
                         ForEach(EstimatedCardioIntensity.allCases) { intensity in
                             Text(intensity.displayName).tag(intensity)
@@ -193,10 +195,9 @@ struct PreWorkoutHRView: View {
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("prehr.estimateIntensity")
                     Text("The workout's minutes will be credited at this intensity.")
-                        .font(CadenceType.caption)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                 }
-                .padding(.horizontal)
             }
 
             // Keep the Continue action close to the HR sources; the old
@@ -211,10 +212,10 @@ struct PreWorkoutHRView: View {
                     onContinue(HRSourceChoice(source), chosen)
                 } label: {
                     Text(PreWorkoutHRPresenter.continueLabel(hrState))
-                        .font(CadenceType.bodySemibold)
+                        .cadenceFont(.bodySemibold)
                         .frame(maxWidth: .infinity)
                 }
-                .cadenceGlassButton(prominent: true, tint: .green)
+                .buttonStyle(CadencePrimaryButtonStyle())
                 .disabled(!PreWorkoutHRPresenter.continueEnabled(hrState))
                 .accessibilityIdentifier("prehr.start")
 
@@ -224,17 +225,19 @@ struct PreWorkoutHRView: View {
                     onCancel()
                 } label: {
                     Text("Cancel")
-                        .font(CadenceType.bodySemibold)
+                        .cadenceFont(.bodySemibold)
                         .frame(maxWidth: .infinity)
                 }
-                .cadenceGlassButton()
+                .buttonStyle(CadenceSecondaryButtonStyle())
                 .accessibilityIdentifier("prehr.cancel")
             }
-            .padding(.horizontal)
         }
-        .padding(.vertical)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemBackground))
+        .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+        .padding(.vertical, CadenceTheme.pageBottomInset)
+        .frame(maxWidth: 680, alignment: .leading)
+        .frame(maxWidth: .infinity)
+        }
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
         // The HR gate is part of the workout start sequence — the screen must
         // not auto-lock while the user straps on a monitor (Phase 1c).
         .keepAwake()
@@ -293,13 +296,14 @@ private struct HRSourceCard<Trailing: View>: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: icon).font(CadenceType.title).foregroundStyle(tint).frame(width: 32)
-            Text(title).font(CadenceType.bodySemibold)
+            Image(systemName: icon).cadenceFont(.title).foregroundStyle(tint).frame(width: 32)
+            Text(title).cadenceFont(.bodySemibold)
             Spacer()
             trailing()
         }
-        .padding(.vertical, 14).padding(.horizontal, 16)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 16))
+        .padding(CadenceTheme.cardInset)
+        .background(CadenceTheme.surface,
+                    in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
     }
 }
 
@@ -307,13 +311,13 @@ private struct HRSourceCard<Trailing: View>: View {
 private struct HRValueLabel: View {
     let bpm: Int
     let note: String
-    var noteColor: Color = .secondary
+    var noteColor: Color = CadenceTheme.textSecondary
 
     var body: some View {
         HStack(spacing: 6) {
-            Text("\(bpm)").font(CadenceType.title.monospacedDigit())
-            Text("bpm").font(CadenceType.caption).foregroundStyle(.secondary)
-            Text("· \(note)").font(CadenceType.caption).foregroundStyle(noteColor)
+            Text("\(bpm)").cadenceFont(.titleMonospaced)
+            Text("bpm").cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
+            Text("· \(note)").cadenceFont(.caption).foregroundStyle(noteColor)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(bpm) beats per minute, \(note)")

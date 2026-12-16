@@ -183,6 +183,15 @@ struct WatchStrengthView: View {
         }
     }
 
+    private var pageIndex: Int {
+        switch page {
+        case .controls: 0
+        case .main: 1
+        case .plan: 2
+        case .heart: 3
+        }
+    }
+
     private func pager(_ model: WatchStrengthFlowModel) -> some View {
         TabView(selection: $page) {
             WatchStrengthControlsPage(model: model, onFinish: { finishWorkout() },
@@ -202,7 +211,9 @@ struct WatchStrengthView: View {
             WatchHeartPage()
                 .tag(Page.heart)
         }
-        .tabViewStyle(.page)
+        .tabViewStyle(.page(indexDisplayMode: .never))
+        .watchPageIndex(current: pageIndex, count: 4)
+        .environment(\.watchPagePosition, WatchPagePosition(current: pageIndex, count: 4))
         // One stable header per page; no per-page toolbar-height jump.
         .toolbar(.hidden, for: .navigationBar)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

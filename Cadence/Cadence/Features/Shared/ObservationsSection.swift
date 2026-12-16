@@ -20,7 +20,7 @@ struct ObservationsSection: View {
         }
         .padding(LayoutMetrics.cardPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cadenceGlassCard(in: CadenceCardShape.rounded, tint: .purple)
+        .cadenceCard()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("observations.card")
     }
@@ -36,19 +36,19 @@ struct ObservationsSection: View {
         case .heading:
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text("Observations").font(CadenceType.bodySemibold)
+                    Text("Observations").cadenceFont(.bodySemibold)
                     Spacer(minLength: 8)
                     if !suggestions.isEmpty {
                         Button("Clear all", action: onClearAll)
-                            .font(CadenceType.captionSemibold)
+                            .cadenceFont(.captionSemibold)
                             .foregroundStyle(CadenceTheme.accentText)
                             .accessibilityIdentifier("observations.clearAll")
                     }
                 }
                 if ObservationsPresenter.isEmpty(suggestions: suggestions) {
                     Text("No new suggestions right now.")
-                        .font(CadenceType.body)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                 }
             }
         case let .suggestion(suggestion):
@@ -61,14 +61,14 @@ struct ObservationsSection: View {
                     Text(expandedNow ? "Show less" : "Show more...")
                     Spacer()
                     Image(systemName: expandedNow ? "chevron.up" : "chevron.down")
-                        .font(CadenceType.captionSemibold)
+                        .cadenceFont(.captionSemibold)
                 }
-                .font(CadenceType.bodySemibold)
+                .cadenceFont(.bodySemibold)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .foregroundStyle(.tint)
+            .foregroundStyle(CadenceTheme.accentText)
         }
     }
 
@@ -76,9 +76,9 @@ struct ObservationsSection: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Circle().fill(tint(suggestion)).frame(width: 8, height: 8)
-                Text(suggestion.title).font(CadenceType.bodySemibold)
+                Text(suggestion.title).cadenceFont(.bodySemibold)
             }
-            Text(suggestion.message).font(CadenceType.body)
+            Text(suggestion.message).cadenceFont(.body)
             if let citationID = suggestion.citationID,
                let citation = CitationRegistry.citation(forId: citationID) {
                 CitationLink(citation: citation, compact: true)
@@ -90,9 +90,9 @@ struct ObservationsSection: View {
 
     private func tint(_ suggestion: HomeSuggestion) -> Color {
         switch ObservationsPresenter.toneRole(suggestion.tone) {
-        case .positive: return .green
-        case .warning: return .yellow
-        case .neutral: return .white
+        case .positive: return CadenceTheme.success
+        case .warning: return CadenceTheme.warning
+        case .neutral: return CadenceTheme.textSecondary
         }
     }
 }

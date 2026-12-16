@@ -10,20 +10,21 @@ extension ExerciseCardView {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(context.name.localizedExerciseName)
-                        .font(CadenceType.bodySemibold)
+                        .cadenceFont(.bodySemibold)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                     if isCurrent {
                         Image(systemName: "arrow.right.circle.fill")
                             .foregroundStyle(.green)
-                            .font(CadenceType.caption)
+                            .cadenceFont(.caption)
                     }
                 }
                 if !isExpanded {
                     Text(SessionRenderModel.collapsedLine(context: context, unit: unit))
-                        .font(CadenceType.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("exercise.collapsedSummary.\(context.name)")
                 }
             }
@@ -47,8 +48,8 @@ extension ExerciseCardView {
             // Expand/collapse is deliberately the last control on the row.
             Button(action: onToggleExpansion) {
                 Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                    .font(CadenceType.captionSemibold)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -68,8 +69,8 @@ extension ExerciseCardView {
                                   action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(CadenceType.bodySemibold)
-                .foregroundStyle(.secondary)
+                .cadenceFont(.bodySemibold)
+                .foregroundStyle(CadenceTheme.textSecondary)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }

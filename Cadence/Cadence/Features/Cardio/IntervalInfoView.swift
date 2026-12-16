@@ -14,29 +14,31 @@ struct IntervalInfoView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text(option.title)
-                        .font(CadenceType.title)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
                     Text(option.subtitle)
-                        .font(CadenceType.title)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(option.detail)
-                        .font(CadenceType.body)
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                     intervalOutline(option.plan)
                     if !option.citationIDs.isEmpty {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("The science")
-                                .font(CadenceType.bodySemibold)
-                                .padding(.top, 8)
+                        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+                            CadenceSectionHeader("The science")
                             CoachSourcesLink(citationIds: option.citationIDs,
                                              identifier: "interval.science")
                         }
                     }
-                    Spacer()
                 }
-                .padding()
+                .frame(maxWidth: 680, alignment: .leading)
+                .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+                .padding(.vertical, CadenceTheme.pageTopInset)
             }
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
+            .navigationTitle(option.title)
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { dismiss() }
@@ -50,33 +52,40 @@ struct IntervalInfoView: View {
     /// Shows the exact sequence the interval runner will execute, driven by the
     /// expanded plan so every work and recovery phase is visible.
     private func intervalOutline(_ plan: IntervalPlan) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Outline").font(CadenceType.bodySemibold)
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+            CadenceSectionHeader("Outline")
             Text("Every phase, in order")
-                .font(CadenceType.caption)
-                .foregroundStyle(.secondary)
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textSecondary)
             VStack(spacing: 0) {
                 ForEach(plan.phases) { phase in
-                    HStack(spacing: 10) {
+                    HStack(spacing: CadenceTheme.rowGap) {
                         Image(systemName: phaseSymbol(for: phase.kind))
                             .foregroundStyle(phaseTint(for: phase.kind))
-                            .frame(minWidth: 22)
+                            .frame(width: CadenceTheme.rowIconColumn)
                             .accessibilityHidden(true)
-                        Text(phase.label).font(CadenceType.body)
+                        Text(phase.label)
+                            .cadenceFont(.body)
+                            .foregroundStyle(CadenceTheme.textPrimary)
                         Spacer(minLength: 8)
                         Text(outlineDuration(phase.duration))
-                            .font(CadenceType.bodySemibold.monospacedDigit())
-                            .foregroundStyle(.secondary)
+                            .cadenceFont(.bodySemibold)
+                            .monospacedDigit()
+                            .foregroundStyle(CadenceTheme.textSecondary)
                     }
-                    .padding(.vertical, 9)
+                    .frame(minHeight: CadenceTheme.rowMinHeight)
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("interval.info.outline.phase.\(phase.id)")
-                    if phase.id != plan.phases.last?.id { Divider() }
+                    if phase.id != plan.phases.last?.id {
+                        Divider().padding(.leading, CadenceTheme.rowIconColumn + CadenceTheme.rowGap)
+                    }
                 }
             }
             .padding(.horizontal, 12)
-            .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
+            .background(CadenceTheme.raisedSurface,
+                        in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
         }
+        .cadenceCard()
         .accessibilityIdentifier("interval.info.outline")
     }
 
@@ -96,10 +105,10 @@ struct IntervalInfoView: View {
 
     private func phaseTint(for kind: IntervalPhaseKind) -> Color {
         switch kind {
-        case .warmup: return .orange
-        case .work: return .red
-        case .rest: return .blue
-        case .cooldown: return .green
+        case .warmup: return CadenceTheme.warning
+        case .work: return CadenceTheme.destructive
+        case .rest: return CadenceTheme.accentText
+        case .cooldown: return CadenceTheme.success
         }
     }
 }

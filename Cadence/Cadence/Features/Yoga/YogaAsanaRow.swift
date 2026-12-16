@@ -29,19 +29,20 @@ struct YogaAsanaRow: View {
     let onInfo: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
             HStack(alignment: .top, spacing: 8) {
                 Button(action: onToggle) {
-                    HStack(alignment: .top, spacing: 12) {
+                    HStack(alignment: .top, spacing: CadenceTheme.rowGap) {
                         Text(verbatim: "\(step.id + 1)")
-                            .font(CadenceType.captionSemibold.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                            .frame(width: 24, alignment: .trailing)
-                        VStack(alignment: .leading, spacing: 2) {
+                            .cadenceFont(.captionSemiboldMonospaced)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .frame(width: CadenceTheme.rowIconColumn, alignment: .trailing)
+                        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                             Text(text.name)
-                                .font(CadenceType.bodySemibold)
+                                .cadenceFont(.bodySemibold)
+                                .foregroundStyle(CadenceTheme.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
-                            HStack(spacing: 6) {
+                            CadenceFlowLayout(spacing: 6) {
                                 if !step.pose.sanskritName.isEmpty {
                                     Text(step.pose.sanskritName)
                                         .italic()
@@ -51,8 +52,8 @@ struct YogaAsanaRow: View {
                                 }
                                 Text("\(step.holdSeconds) sec")
                             }
-                            .font(CadenceType.caption)
-                            .foregroundStyle(.secondary)
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                         }
                         Spacer(minLength: 0)
                     }
@@ -67,9 +68,10 @@ struct YogaAsanaRow: View {
 
                 Button(action: onInfo) {
                     Image(systemName: "info.circle")
-                        .font(CadenceType.bodySemibold)
-                        .foregroundStyle(.secondary)
-                        .frame(minWidth: 44, minHeight: 44)
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.accentText)
+                        .frame(minWidth: CadenceTheme.hitTarget,
+                               minHeight: CadenceTheme.hitTarget)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -80,9 +82,10 @@ struct YogaAsanaRow: View {
                 // the chevron is a second visual target for the same action.
                 Button(action: onToggle) {
                     Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                        .font(CadenceType.captionSemibold)
-                        .foregroundStyle(.secondary)
-                        .frame(minWidth: 44, minHeight: 44)
+                        .cadenceFont(.captionSemibold)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .frame(minWidth: CadenceTheme.hitTarget,
+                               minHeight: CadenceTheme.hitTarget)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -92,7 +95,7 @@ struct YogaAsanaRow: View {
 
             if isExpanded {
                 YogaPhotoView(media: step.pose.media,
-                              height: CGFloat(LayoutMetrics.artworkExpandedRowHeight))
+                              height: min(CGFloat(LayoutMetrics.artworkExpandedRowHeight), 280))
             }
         }
     }

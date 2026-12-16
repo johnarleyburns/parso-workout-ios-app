@@ -14,7 +14,7 @@ extension WorkoutSummaryView {
     /// skipping a 10:00 cool-down at 3:00 shows 3:00.
     var warmCoolSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Warm-up & Cool-down").font(CadenceType.bodySemibold)
+            Text("Warm-up & Cool-down").cadenceFont(.bodySemibold)
             VStack(alignment: .leading, spacing: 6) {
                 if data.warmupSec > 0 {
                     intervalRow(String(localized: "Warm-up"), Format.duration(data.warmupSec), id: "summary.strength.warmup")
@@ -23,9 +23,10 @@ extension WorkoutSummaryView {
                     intervalRow(String(localized: "Cool-down"), Format.duration(data.cooldownSec), id: "summary.strength.cooldown")
                 }
             }
-            .padding(12)
+            .padding(CadenceTheme.cardInset)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
+            .background(CadenceTheme.raisedSurface,
+                        in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
         }
     }
 
@@ -35,7 +36,7 @@ extension WorkoutSummaryView {
     /// rounds, work/rest, warm-up/cool-down, and how many rounds were completed.
     func intervalSection(_ s: IntervalSummary) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Intervals").font(CadenceType.bodySemibold)
+            Text("Intervals").cadenceFont(.bodySemibold)
             VStack(alignment: .leading, spacing: 6) {
                 intervalRow(String(localized: "Protocol"), s.protocolName, id: "summary.interval.protocol")
                 intervalRow(String(localized: "Rounds"),
@@ -53,17 +54,18 @@ extension WorkoutSummaryView {
                                 id: "summary.interval.cooldown")
                 }
             }
-            .padding(12)
+            .padding(CadenceTheme.cardInset)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
+            .background(CadenceTheme.raisedSurface,
+                        in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
         }
     }
 
     func intervalRow(_ title: String, _ value: String, id: String) -> some View {
         HStack {
-            Text(title).font(CadenceType.body).foregroundStyle(.secondary)
+            Text(title).cadenceFont(.body).foregroundStyle(CadenceTheme.textSecondary)
             Spacer()
-            Text(value).font(CadenceType.bodySemibold).monospacedDigit()
+            Text(value).cadenceFont(.bodySemibold).monospacedDigit()
                 .accessibilityIdentifier(id)
         }
     }
@@ -72,7 +74,7 @@ extension WorkoutSummaryView {
 
     var hrChart: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Heart Rate").font(CadenceType.bodySemibold)
+            Text("Heart Rate").cadenceFont(.bodySemibold)
             HRZoneChart(samples: data.hr.map { ($0.t, $0.bpm) },
                         maxHR: CardioIntensityProfile.resolved(
                             userEnteredMaximumHR: settings.cardioMaximumHROverride,
@@ -92,7 +94,7 @@ extension WorkoutSummaryView {
 
     var routeMap: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Route").font(CadenceType.bodySemibold)
+            Text("Route").cadenceFont(.bodySemibold)
             Map(initialPosition: .region(routeRegion)) {
                 MapPolyline(coordinates: data.route.map {
                     CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon)

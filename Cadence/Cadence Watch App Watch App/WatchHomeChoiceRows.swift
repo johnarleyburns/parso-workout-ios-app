@@ -19,80 +19,123 @@ extension WatchRootView {
         return recent
     }
 
-    /// Strength, Cardio, up to three recent cardio types, then All Cardio.
-    /// The full modality catalog stays behind the All Cardio row instead of
-    /// making the Watch home list scroll through every sport.
+    /// Strength, Cardio, Intervals, Yoga, current recent activity rows, then
+    /// the remaining presentation rows (including More). Only presentation is
+    /// reordered; destinations, payloads and callbacks stay in the root.
     @ViewBuilder
-    func homeWorkoutChoiceRows(selection: Binding<WatchHomeWorkoutSelection>,
-                               recentCardio: [WorkoutType]) -> some View {
-        ForEach(HomeStartList.rows(recentCardio: recentCardio)) { row in
-            switch row {
+    func homeWorkoutChoiceRows<Yoga: View>(
+        selection: Binding<WatchHomeWorkoutSelection>,
+        recentCardio: [WorkoutType],
+        @ViewBuilder yogaRow: () -> Yoga
+    ) -> some View {
+        let items = launcherItems(recentCardio: recentCardio)
+        ForEach(items) { item in
+            switch item.kind {
             case .choice(let option):
                 choiceRow(option, selection: selection)
             case .more:
-                Button {
-                    WatchHaptics.tap()
-                    showingAllCardio = true
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "ellipsis.circle")
-                            .font(WatchType.body)
-                            .foregroundStyle(.secondary)
-                            .frame(width: 22, height: 22)
-                            .background(Color.secondary.opacity(0.14), in: Circle())
-                        Text("All Cardio")
-                            .font(WatchType.bodySemibold)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Image(systemName: "chevron.right")
-                            .font(WatchType.captionSemibold)
-                            .foregroundStyle(.secondary)
-                    }
-                    .frame(minHeight: 44, alignment: .leading)
-                    .padding(.horizontal, 5)
-                    .contentShape(Rectangle())
-                    .background(RoundedRectangle(cornerRadius: 12).fill(Color.secondary.opacity(0.10)))
-                }
-                .buttonStyle(.plain)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))
-                .accessibilityIdentifier("watch.workoutChoice.moreCardio")
-                .accessibilityHint("Shows every cardio workout")
+                moreCardioRow
+            case .intervals:
+                intervalsRow
+            case .yoga:
+                yogaRow()
             }
         }
     }
 
+    private func launcherItems(recentCardio: [WorkoutType]) -> [WatchLauncherItem] {
+        let base = HomeStartList.rows(recentCardio: recentCardio)
+        var items: [WatchLauncherItem] = []
+        var seen = Set<String>()
+        func append(_ item: WatchLauncherItem) {
+            guard seen.insert(item.destinationKey).inserted else { return }
+            items.append(item)
+        }
+        for row in base {
+            guard case .choice(let option) = row else { continue }
+            if case .strength(_) = option { append(WatchLauncherItem(kind: .choice(option), key: option.id)) }
+        }
+        for row in base {
+            guard case .choice(let option) = row, option == .quickCardio else { continue }
+            append(WatchLauncherItem(kind: .choice(option), key: option.id))
+        }
+        append(WatchLauncherItem(kind: .intervals, key: "intervals.hiit"))
+        append(WatchLauncherItem(kind: .yoga, key: "yoga.navigation"))
+        for row in base {
+            guard case .choice(let option) = row else { continue }
+            switch option {
+            case .strength(_), .quickCardio, .suggestedCardio:
+                continue
+            case .cardio(let type):
+                if type == .hiit { continue }
+                append(WatchLauncherItem(kind: .choice(option), key: option.id))
+            }
+        }
+        for row in base {
+            switch row {
+            case .choice(let option):
+                let key = option == .cardio(.hiit) ? "intervals.hiit" : option.id
+                append(WatchLauncherItem(kind: .choice(option), key: key))
+            case .more:
+                append(WatchLauncherItem(kind: .more, key: "more.cardio"))
+            }
+        }
+        return items
+    }
+
+    @ViewBuilder
     private func choiceRow(_ option: HomeWorkoutStartChoice,
                            selection: Binding<WatchHomeWorkoutSelection>) -> some View {
-        let tint = tint(for: option)
-        return Button {
+        Button {
             WatchHaptics.tap()
             selection.wrappedValue.selectAndStart(option)
             selection.wrappedValue.persist()
         } label: {
-            HStack(spacing: 8) {
-                Image(systemName: option.symbol)
-                    .font(WatchType.body)
-                    .foregroundStyle(tint)
-                    .frame(width: 22, height: 22)
-                    .background(tint.opacity(0.16), in: Circle())
-                Text(LocalizedStringKey(option.title))
-                    .font(WatchType.bodySemibold)
-                    .lineLimit(2)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right")
-                    .font(WatchType.captionSemibold)
-                    .foregroundStyle(.secondary)
-            }
-            .frame(minHeight: 44, alignment: .leading)
-            .padding(.horizontal, 5)
-            .contentShape(Rectangle())
-            .background(RoundedRectangle(cornerRadius: 12).fill(tint.opacity(0.12)))
+            WatchLauncherRowLabel(
+                title: LocalizedStringKey(option.title),
+                symbol: option.symbol,
+                tint: tint(for: option),
+                showsDisclosure: false)
+        }
+        .buttonStyle(.plain)
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 2, trailing: 4))
+        .accessibilityIdentifier("watch.workoutChoice.\(option.id)")
+        .accessibilityHint(Text("Starts or opens \(option.title)"))
+    }
+
+    private var moreCardioRow: some View {
+        Button {
+            WatchHaptics.tap()
+            showingAllCardio = true
+        } label: {
+            WatchLauncherRowLabel(
+                title: "All Cardio",
+                symbol: "ellipsis.circle",
+                tint: WatchTone.secondary,
+                showsDisclosure: true)
         }
         .buttonStyle(.plain)
         .listRowBackground(Color.clear)
         .listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))
-        .accessibilityIdentifier("watch.workoutChoice.\(option.id)")
-        .accessibilityHint("Starts or opens \(option.title)")
+        .accessibilityIdentifier("watch.workoutChoice.moreCardio")
+        .accessibilityHint("Shows every cardio workout")
+    }
+
+    private var intervalsRow: some View {
+        NavigationLink {
+            cardioSetupView(for: .hiit)
+        } label: {
+            WatchLauncherRowLabel(
+                title: "Interval",
+                symbol: "figure.highintensity.intervaltraining",
+                tint: WatchTone.heart,
+                showsDisclosure: true)
+        }
+        .buttonStyle(.plain)
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))
+        .accessibilityIdentifier("watch.workoutChoice.intervals")
     }
 
     private func tint(for option: HomeWorkoutStartChoice) -> Color {
@@ -107,6 +150,67 @@ extension WatchRootView {
         case .cardio(.run), .cardio(.walk): return .orange
         case .cardio(.other): return .pink
         }
+    }
+}
+
+struct WatchLauncherItem: Identifiable {
+    enum Kind {
+        case choice(HomeWorkoutStartChoice)
+        case more
+        case intervals
+        case yoga
+    }
+
+    let kind: Kind
+    let destinationKey: String
+    var id: String { destinationKey }
+}
+
+struct WatchLauncherRowLabel: View {
+    let title: LocalizedStringKey
+    let symbol: String
+    let tint: Color
+    var showsDisclosure = false
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol)
+                .font(WatchType.body)
+                .foregroundStyle(tint)
+                .frame(width: 22, height: 22)
+            Text(title)
+                .font(WatchType.bodySemibold)
+                .foregroundStyle(WatchTone.primary)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if showsDisclosure {
+                Image(systemName: "chevron.right")
+                    .font(WatchType.captionSemibold)
+                    .foregroundStyle(WatchTone.secondary)
+            }
+        }
+        .frame(minHeight: 44, alignment: .leading)
+        .padding(.horizontal, 5)
+        .contentShape(Rectangle())
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(WatchTone.surface))
+    }
+}
+
+struct WatchYogaLauncherRow: View {
+    var body: some View {
+        NavigationLink {
+            WatchYogaHomeView()
+        } label: {
+            WatchLauncherRowLabel(
+                title: "Yoga",
+                symbol: "figure.yoga",
+                tint: WatchTone.yoga,
+                showsDisclosure: true)
+        }
+        .buttonStyle(.plain)
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))
     }
 }
 

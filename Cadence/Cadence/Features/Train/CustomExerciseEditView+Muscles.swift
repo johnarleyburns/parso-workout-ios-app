@@ -6,52 +6,35 @@ extension CustomExerciseEditView {
     var primaryMusclesSection: some View {
         Section("Primary Muscles") {
             Text("The muscles this movement trains directly. Its sets count toward them.")
-                .font(CadenceType.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(CadenceTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
             muscleGrid(selected: $selectedMuscleIDs)
         }
     }
 
-    /// Region-grouped muscle pills shared by the primary and secondary pickers.
+    /// Region-grouped muscle chips shared by the primary and secondary pickers.
     @ViewBuilder
     func muscleGrid(selected: Binding<Set<String>>) -> some View {
         let grouped = Dictionary(grouping: MuscleGroup.canonicalOrder, by: \.region)
         ForEach(BodyRegion.allCases, id: \.self) { region in
             if let groups = grouped[region], !groups.isEmpty {
                 Section(region.displayName) {
-                    FlowLayout(spacing: 6) {
+                    CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
                         ForEach(MuscleGroup.sorted(groups)) { group in
                             let isSelected = selected.wrappedValue.contains(group.rawValue)
-                            Button {
+                            CadenceFilterPill(title: group.displayName,
+                                              isSelected: isSelected) {
                                 if isSelected {
                                     selected.wrappedValue.remove(group.rawValue)
                                 } else {
                                     selected.wrappedValue.insert(group.rawValue)
                                 }
-                            } label: {
-                                Text(group.displayName)
                             }
-                            .buttonStyle(CadenceFilterPillStyle(isSelected: isSelected))
                         }
                     }
                 }
             }
         }
-    }
-}
-
-private struct CadenceFilterPillStyle: ButtonStyle {
-    let isSelected: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(CadenceType.bodyMedium)
-            .padding(.horizontal, 12)
-            .frame(minHeight: 44)
-            .background(isSelected ? Color.accentColor : Color.secondary.opacity(0.12),
-                        in: Capsule())
-            .foregroundStyle(isSelected ? Color.white : Color.primary)
-            .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 

@@ -141,28 +141,29 @@ struct HomeObservationsBar: View {
     private var row: some View {
         HStack(spacing: 12) {
             Image(systemName: "sparkles")
-                .font(CadenceType.bodySemibold)
+                .cadenceFont(.bodySemibold)
                 .foregroundStyle(.purple)
                 .accessibilityHidden(true)
                 .frame(minWidth: 38, minHeight: 38)
                 .background(.purple.opacity(0.14), in: Circle())
             VStack(alignment: .leading, spacing: 2) {
                 Text(presentation.title)
-                    .font(CadenceType.bodySemibold)
+                    .cadenceFont(.bodySemibold)
                 Text(presentation.subtitle)
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                     .lineLimit(1, reservesSpace: false)
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right")
-                .font(CadenceType.captionSemibold)
-                .foregroundStyle(.tertiary)
+                .cadenceFont(.captionSemibold)
+                .foregroundStyle(CadenceTheme.textTertiary)
                 .accessibilityHidden(true)
         }
-        .frame(minHeight: 52)
-        .padding(.horizontal, 12)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .frame(minHeight: CadenceTheme.rowMinHeight)
+        .padding(.horizontal, CadenceTheme.cardInset)
+        .background(CadenceTheme.cardBackground,
+                    in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
         .contentShape(Rectangle())
     }
 }

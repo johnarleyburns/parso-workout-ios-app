@@ -45,18 +45,18 @@ struct CalendarStrengthWorkoutEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
                 Stepper("Warm-up: \(plan.warmupMinutes) min", value: $plan.warmupMinutes, in: 0...60)
-                    .font(CadenceType.caption)
+                    .cadenceFont(.body)
                 Stepper("Cool-down: \(plan.cooldownMinutes) min", value: $plan.cooldownMinutes, in: 0...60)
-                    .font(CadenceType.caption)
+                    .cadenceFont(.body)
             }
             .accessibilityIdentifier("calendar.edit.warmupCooldown")
 
             if plan.exercises.isEmpty {
                 Text("No exercises yet")
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
             }
 
             ForEach($plan.exercises) { $exercise in
@@ -64,7 +64,7 @@ struct CalendarStrengthWorkoutEditor: View {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 8) {
                         TextField("Exercise name", text: $exercise.name)
-                            .font(CadenceType.bodySemibold)
+                            .cadenceFont(.bodySemibold)
                             .textFieldStyle(.roundedBorder)
                             .accessibilityIdentifier("calendar.edit.exercise.\(exerciseID.uuidString)")
                         Button(role: .destructive) {
@@ -81,7 +81,7 @@ struct CalendarStrengthWorkoutEditor: View {
                         HStack(spacing: 8) {
                             Stepper("Reps: \(set.targetReps)",
                                     value: $set.targetReps, in: 1...100)
-                                .font(CadenceType.caption)
+                                .cadenceFont(.caption)
                             TextField("Weight", text: weightText(for: $set))
                                 .keyboardType(.decimalPad)
                                 .multilineTextAlignment(.trailing)
@@ -89,8 +89,8 @@ struct CalendarStrengthWorkoutEditor: View {
                                 .frame(maxWidth: 96)
                                 .accessibilityIdentifier("calendar.edit.weight.\(set.id.uuidString)")
                             Text(settings.unit.abbreviation)
-                                .font(CadenceType.caption)
-                                .foregroundStyle(.secondary)
+                                .cadenceFont(.caption)
+                                .foregroundStyle(CadenceTheme.textSecondary)
                             Button(role: .destructive) {
                                 removeSet(set.id, from: exerciseID)
                             } label: {
@@ -107,9 +107,10 @@ struct CalendarStrengthWorkoutEditor: View {
                         addSet(to: exerciseID)
                     } label: {
                         Label("Add Set", systemImage: "plus")
-                            .font(CadenceType.caption)
+                            .cadenceFont(.caption)
                     }
                     .buttonStyle(.borderless)
+                    .frame(minHeight: CadenceTheme.hitTarget)
                     .accessibilityIdentifier("calendar.edit.addSet.\(exerciseID.uuidString)")
                 }
                 .padding(.vertical, 4)
@@ -121,7 +122,9 @@ struct CalendarStrengthWorkoutEditor: View {
                 pickerPresented = true
             } label: {
                 Label("Add Exercise", systemImage: "plus")
+                    .frame(maxWidth: .infinity, minHeight: CadenceTheme.actionMinHeight)
             }
+            .buttonStyle(CadenceSecondaryButtonStyle())
             .accessibilityIdentifier("calendar.edit.addExercise")
         }
         .accessibilityElement(children: .contain)
@@ -195,8 +198,8 @@ struct CalendarYogaWorkoutEditor: View {
         VStack(alignment: .leading, spacing: 12) {
             if payload.steps.isEmpty {
                 Text("No asanas yet")
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
             }
             ForEach($payload.steps) { $step in
                 RoutineReorderRow(
@@ -208,11 +211,11 @@ struct CalendarYogaWorkoutEditor: View {
                     onMoveDown: { moveStep(step.id, by: 1) }) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(poseName(step.poseID))
-                            .font(CadenceType.bodySemibold)
+                            .cadenceFont(.bodySemibold)
                         Stepper(value: $step.holdSeconds, in: 1...600) {
                             Text("Hold: \(step.holdSeconds) sec").monospacedDigit()
                         }
-                        .font(CadenceType.caption)
+                        .cadenceFont(.caption)
                         .accessibilityIdentifier("calendar.edit.hold.\(step.id.uuidString)")
                     }
                 }
@@ -222,7 +225,9 @@ struct CalendarYogaWorkoutEditor: View {
                     pickerPresented = true
                 } label: {
                     Label("Add Asana", systemImage: "plus")
+                        .frame(maxWidth: .infinity)
                 }
+                .buttonStyle(CadenceSecondaryButtonStyle())
                 .accessibilityIdentifier("calendar.edit.addAsana")
                 .sheet(isPresented: $pickerPresented) {
                     YogaPosePickerView(catalog: catalog) { pose in

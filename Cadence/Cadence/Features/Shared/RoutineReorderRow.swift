@@ -20,8 +20,8 @@ struct RoutineReorderRow<Content: View>: View {
             VStack(spacing: 0) {
                 Button(action: onMoveUp) {
                     Image(systemName: "chevron.up")
-                        .font(CadenceType.captionSemibold)
-                        .frame(minWidth: 44, minHeight: 32)
+                        .cadenceFont(.captionSemibold)
+                        .frame(minWidth: CadenceTheme.hitTarget, minHeight: CadenceTheme.hitTarget)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -31,8 +31,8 @@ struct RoutineReorderRow<Content: View>: View {
                 .accessibilityIdentifier(moveUpIdentifier)
                 Button(action: onMoveDown) {
                     Image(systemName: "chevron.down")
-                        .font(CadenceType.captionSemibold)
-                        .frame(minWidth: 44, minHeight: 32)
+                        .cadenceFont(.captionSemibold)
+                        .frame(minWidth: CadenceTheme.hitTarget, minHeight: CadenceTheme.hitTarget)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

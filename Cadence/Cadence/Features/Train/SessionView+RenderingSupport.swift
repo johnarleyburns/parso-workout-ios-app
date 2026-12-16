@@ -27,6 +27,7 @@ struct SessionInlineEditorSheet: View {
             onActivity: onActivity,
             onEffortMode: onEffortMode,
             onAddPartner: onAddPartner)
+            .id(config.id)
     }
 }
 extension SessionView {
@@ -58,8 +59,11 @@ extension SessionView {
             try? context.save()
         }
         seedRepSchemeIfNeeded()
-        if expandedExerciseID == nil {
-            expandedExerciseID = initiallyExpandedExerciseID
+        if !appliedInitialExpansion {
+            appliedInitialExpansion = true
+            if let initiallyExpandedExerciseID {
+                inspectedExerciseID = initiallyExpandedExerciseID
+            }
         }
     }
     func handleExercisePickerSelection(_ exercise: Exercise) {
@@ -69,7 +73,7 @@ extension SessionView {
             _ = try? WorkoutRepository.addAdHocExercise(exercise, to: session, in: context)
         }
         // Show the new card (and its suggested ghost row) immediately.
-        expandedExerciseID = exercise.id
+        inspectedExerciseID = exercise.id
         pendingScrollExerciseID = exercise.id
         recordActivity() // Return to the workout screen; the user adds the set.
     }
@@ -219,7 +223,7 @@ extension SessionView {
         GuidedPhaseOverlay(
             title: String(localized: "Cool Down"),
             minutes: session.cooldownSeconds > 0 ? Int(session.cooldownSeconds / 60) : settings.cooldownMinutes,
-            tint: .teal,
+            tint: Color(red: 0.392, green: 0.824, blue: 1),
             idPrefix: "cooldown",
             soundsEnabled: settings.workoutSounds,
             // Match Warm Up: the live HR is the hero above the countdown, the
@@ -249,13 +253,13 @@ extension SessionView {
                         .font(.system(size: 40, weight: .bold))
                         .foregroundStyle(.orange)
                     CadenceMetricText(text: String(localized: "PAUSED"), tracking: 2)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(CadenceTheme.textPrimary)
                         .accessibilityIdentifier("session.paused.label")
                     Button {
                         togglePause()
                     } label: {
                         Label("Resume", systemImage: "play.fill")
-                            .font(CadenceType.bodySemibold)
+                            .cadenceFont(.bodySemibold)
                             .frame(minWidth: 180, minHeight: 50)
                     }
                     .buttonStyle(.borderedProminent)
@@ -276,9 +280,11 @@ extension SessionView {
             }
         } else if healthSaved {
             Text("Saved to Apple Health")
-                .font(CadenceType.caption)
-                .padding(8)
-                .cadenceGlass(in: Capsule(), fallback: .thinMaterial)
+                .cadenceFont(.caption)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(CadenceTheme.raisedSurface, in: Capsule())
+                .overlay(Capsule().strokeBorder(CadenceTheme.separator, lineWidth: 1))
                 .accessibilityIdentifier("session.healthSaved")
         }
     }

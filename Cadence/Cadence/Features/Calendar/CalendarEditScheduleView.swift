@@ -57,50 +57,57 @@ struct CalendarEditScheduleView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    if loadFailed {
-                        Text("This workout could not be read.")
-                            .font(CadenceType.body)
-                            .foregroundStyle(.secondary)
-                            .accessibilityIdentifier("calendar.edit.unavailable")
-                    } else {
-                        workoutSection
-                    }
+            CadenceAdaptivePage { _ in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                        if loadFailed {
+                            Text("This workout could not be read.")
+                                .cadenceFont(.body)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                                .accessibilityIdentifier("calendar.edit.unavailable")
+                        } else {
+                            workoutSection
+                        }
 
-                    ScheduleWorkoutSection(
-                        title: draftTitle,
-                        payloadData: draftPayloadData,
-                        payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
-                        defaultDurationMinutes: durationMinutes,
-                        initialDate: scheduledDate,
-                        existingRecordID: recordID,
-                        existingDurationMinutes: durationMinutes,
-                        existingRepeatWeekdays: repeatWeekdays,
-                        forcedOn: true,
-                        onSaved: {
-                            dismiss()
-                            onFinished()
-                        })
+                        ScheduleWorkoutSection(
+                            title: draftTitle,
+                            payloadData: draftPayloadData,
+                            payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
+                            defaultDurationMinutes: durationMinutes,
+                            initialDate: scheduledDate,
+                            existingRecordID: recordID,
+                            existingDurationMinutes: durationMinutes,
+                            existingRepeatWeekdays: repeatWeekdays,
+                            forcedOn: true,
+                            dateBeforeRepeat: true,
+                            onSaved: {
+                                dismiss()
+                                onFinished()
+                            })
 
-                    Button(role: .destructive) {
-                        confirmRemove = true
-                    } label: {
-                        Label("Remove schedule", systemImage: "trash")
-                            .font(CadenceType.bodySemibold)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .buttonStyle(.bordered)
-                    .accessibilityIdentifier("calendar.edit.remove")
+                        Divider()
 
-                    if let removeError {
-                        Text(removeError)
-                            .font(CadenceType.caption)
-                            .foregroundStyle(.red)
+                        Button(role: .destructive) {
+                            confirmRemove = true
+                        } label: {
+                            Label("Remove schedule", systemImage: "trash")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(CadenceSecondaryButtonStyle(tint: CadenceTheme.destructive))
+                        .accessibilityIdentifier("calendar.edit.remove")
+
+                        if let removeError {
+                            Text(removeError)
+                                .cadenceFont(.caption)
+                                .foregroundStyle(CadenceTheme.destructive)
+                        }
                     }
+                    .padding(.top, CadenceTheme.pageTopInset)
+                    .padding(.bottom, CadenceTheme.pageBottomInset)
+                    .frame(maxWidth: DashboardLayoutPolicy.centeredMaxWidth,
+                           alignment: .leading)
+                    .frame(maxWidth: .infinity, alignment: .top)
                 }
-                .padding(CGFloat(LayoutMetrics.pagePadding))
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .navigationTitle("Edit schedule")
             .navigationBarTitleDisplayMode(.inline)
@@ -131,9 +138,8 @@ struct CalendarEditScheduleView: View {
 
     @ViewBuilder
     private var workoutSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Workout")
-                .font(CadenceType.bodySemibold)
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+            CadenceSectionHeader("Workout")
             TextField("Workout name", text: $model.title)
                 .textFieldStyle(.roundedBorder)
                 .accessibilityIdentifier("calendar.edit.name")

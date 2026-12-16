@@ -137,10 +137,10 @@ struct RecommendationScheduleCalendarGuardTests {
 
     // MARK: Tab placement and calendar surfaces
 
-    @Test func calendarTabSitsBetweenWorkoutAndProgress() throws {
+    @Test func calendarTabSitsBetweenTodayAndProgress() throws {
         let rootView = try source("Cadence/Cadence/App/RootTabView.swift")
         #expect(rootView.contains("case calendar"))
-        let workout = try #require(rootView.range(of: "SwiftUI.Tab(\"Workout\""))
+        let workout = try #require(rootView.range(of: "SwiftUI.Tab(\"Today\""))
         let calendar = try #require(rootView.range(of: "SwiftUI.Tab(\"Calendar\""))
         let progress = try #require(rootView.range(of: "SwiftUI.Tab(\"Progress\""))
         #expect(workout.lowerBound < calendar.lowerBound)

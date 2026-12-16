@@ -70,25 +70,24 @@ struct LiveHRBigView: View {
         VStack(spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Image(systemName: "heart.fill")
-                    .scaledSystemFont(48, relativeTo: .largeTitle, weight: .heavy)
+                    .accessibilityHidden(true)
                 Text(LiveHRPresenter.bpmText(bpm))
-                    .scaledSystemFont(84, relativeTo: .largeTitle, weight: .heavy, design: .rounded)
                     .monospacedDigit()
                     .accessibilityIdentifier("\(idPrefix).hr")
             }
+            .cadenceFont(.title)
             .foregroundStyle(tint)
 
             if let connectionNote {
                 Label(connectionNote, systemImage: "applewatch.slash")
-                    .font(CadenceType.captionSemibold)
-                    .foregroundStyle(.orange)
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.warning)
                     .accessibilityIdentifier("\(idPrefix).connectionNote")
             }
 
             if bpm == nil {
                 Text("No heart rate yet")
-                    .font(CadenceType.body)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                     .accessibilityIdentifier("\(idPrefix).zone")
             } else {
                 HStack(spacing: 0) {
@@ -99,7 +98,6 @@ struct LiveHRBigView: View {
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("\(idPrefix).avgHr")
                 }
-                .font(CadenceType.bodySemibold)
                 .monospacedDigit()
                 if let bpm, let profile = intensityProfile {
                     let classification = CardioIntensityClassifier.classify(heartRate: bpm, profile: profile)
@@ -115,13 +113,14 @@ struct LiveHRBigView: View {
         .padding(.vertical, 10)
         .background(bpm == nil ? Color.clear : Color.black.opacity(0.55),
                     in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .cadenceFont(.bodySemibold)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(accessibilityText)
         .frame(maxWidth: .infinity)
     }
 
     private var tint: Color {
-        bpm == nil ? .secondary : Color(hrZoneTint: HRZoneTint.tint(for: zone))
+        bpm == nil ? CadenceTheme.textSecondary : Color(hrZoneTint: HRZoneTint.tint(for: zone))
     }
 
     private var accessibilityText: String {

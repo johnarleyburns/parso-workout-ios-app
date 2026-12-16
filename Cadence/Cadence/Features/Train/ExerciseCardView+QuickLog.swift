@@ -52,8 +52,8 @@ extension ExerciseCardView {
                                 .foregroundStyle(.tertiary)
                         }
                     }
-                    .font(CadenceType.body.monospacedDigit())
-                    .foregroundStyle(isCurrentPending ? .primary : .secondary)
+                    .cadenceFont(.bodyMonospaced)
+                    .foregroundStyle(isCurrentPending ? CadenceTheme.textPrimary : CadenceTheme.textSecondary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 3)
                     .background(isCurrentPending ? Color.accentColor.opacity(0.08) : Color.clear,
@@ -66,13 +66,17 @@ extension ExerciseCardView {
                                 .foregroundStyle(.tertiary)
                         }
                     }
-                    .font(CadenceType.body.monospacedDigit())
-                    .foregroundStyle(isCurrentPending ? .primary : .secondary)
+                    .cadenceFont(.bodyMonospaced)
+                    .foregroundStyle(isCurrentPending ? CadenceTheme.textPrimary : CadenceTheme.textSecondary)
                     .frame(width: SetCol.reps)
                     .padding(.vertical, 3)
                     .background(isCurrentPending ? Color.accentColor.opacity(0.08) : Color.clear,
                                 in: RoundedRectangle(cornerRadius: 6))
-                    Color.clear.frame(width: SetCol.rpe)
+                    Text("—")
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .frame(width: SetCol.rpe)
+                        .accessibilityLabel("RPE")
                 }
                 .frame(minHeight: 48)
                 .contentShape(Rectangle())
@@ -98,9 +102,9 @@ extension ExerciseCardView {
             } label: {
                 Image(systemName: checkedPendingID == pending.id
                       ? "checkmark.square.fill" : "square")
-                    .font(CadenceType.title)
+                    .cadenceFont(.title)
                     .foregroundStyle(checkedPendingID == pending.id
-                                     ? CadenceTheme.positiveText : Color.secondary)
+                                     ? CadenceTheme.positiveText : CadenceTheme.textSecondary)
                     .frame(width: SetCol.check, height: SetCol.check)
             }
             .buttonStyle(.plain)
@@ -133,8 +137,8 @@ extension ExerciseCardView {
         VStack(alignment: .leading, spacing: 4) {
             quickLogPendingRow(pending, isGhost: true)
             Text("Suggested from your last set. Tap a number to change it.")
-                .font(CadenceType.caption)
-                .foregroundStyle(.secondary)
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textSecondary)
                 .padding(.leading, 4)
                 .accessibilityIdentifier("set.ghost.note")
         }
@@ -164,9 +168,9 @@ extension ExerciseCardView {
     /// Partner mode keeps the set number beside the WHO chip.
     private func setNumberText(_ number: Int, kind: SetKind) -> some View {
         let label = kind == .drop ? "D" : (kind == .warmup ? "W" : "\(number)")
-        let color: Color = kind == .drop ? .purple : (kind == .warmup ? .orange : .secondary)
+        let color: Color = kind == .drop ? .purple : (kind == .warmup ? .orange : CadenceTheme.textSecondary)
         return Text(label)
-            .font(CadenceType.caption.monospacedDigit())
+            .cadenceFont(.captionMonospaced)
             .foregroundStyle(color)
             .frame(width: SetCol.setNumber)
     }

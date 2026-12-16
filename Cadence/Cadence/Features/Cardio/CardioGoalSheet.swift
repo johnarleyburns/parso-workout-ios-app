@@ -53,8 +53,16 @@ struct CardioGoalSheet: View {
             Form {
                 if let recommendation {
                     Section("Personalized cardio") {
-                        Text(recommendation.title).font(CadenceType.bodySemibold)
-                        Text(recommendation.subtitle).foregroundStyle(.secondary)
+                        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                            Text(recommendation.title)
+                                .cadenceFont(.bodySemibold)
+                                .foregroundStyle(CadenceTheme.textPrimary)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(recommendation.subtitle)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
                         CoachSourcesLink(citationIds: recommendation.citationIds,
                                          identifier: "goal.recommendation.science")
                     }
@@ -65,11 +73,9 @@ struct CardioGoalSheet: View {
                             saveAndStart()
                         } label: {
                             Label("Start \(type.displayName)", systemImage: "play.fill")
-                                .font(CadenceType.bodySemibold)
                                 .frame(maxWidth: .infinity)
                         }
-                        .cadenceGlassButton(prominent: true, tint: .green)
-                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .buttonStyle(CadencePrimaryButtonStyle())
                         .accessibilityIdentifier("goal.none")
                         .listRowBackground(Color.clear)
                         .accessibilityHint(mode == .steady
@@ -83,19 +89,23 @@ struct CardioGoalSheet: View {
                         Button("Outdoors — use GPS") { indoors = false }
                             .accessibilityIdentifier("goal.outdoors")
                     } label: {
-                        HStack {
+                        HStack(spacing: CadenceTheme.rowTextGap) {
                             Label("Indoors/Outdoors", systemImage: indoors ? "house.fill" : "location.fill")
-                            Spacer()
+                            Spacer(minLength: 8)
                             Text(indoors ? "Indoors" : "Outdoors")
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(CadenceTheme.textSecondary)
                             Image(systemName: "chevron.up.chevron.down")
-                                .font(CadenceType.captionSemibold)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(CadenceTheme.textSecondary)
                         }
-                        .font(CadenceType.bodySemibold)
-                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .padding(.horizontal, CadenceTheme.actionHorizontalPadding)
+                        .frame(maxWidth: .infinity, minHeight: CadenceTheme.actionMinHeight)
+                        .background(CadenceTheme.raisedSurface, in: Capsule())
+                        .overlay { Capsule().strokeBorder(CadenceTheme.separator, lineWidth: 1) }
+                        .contentShape(Capsule())
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.plain)
                     .accessibilityIdentifier("goal.indoorsOutdoors")
                     .listRowBackground(Color.clear)
                 }
@@ -117,20 +127,26 @@ struct CardioGoalSheet: View {
                             Button {
                                 selectedGoalMeters = preset.meters
                             } label: {
-                                HStack {
+                                HStack(spacing: CadenceTheme.rowGap) {
                                     Text(preset.label)
-                                    Spacer()
+                                        .foregroundStyle(CadenceTheme.textPrimary)
+                                    Spacer(minLength: 8)
                                     if selectedGoalMeters == preset.meters {
-                                        Image(systemName: "checkmark").foregroundStyle(.tint)
+                                        Image(systemName: "checkmark")
+                                            .foregroundStyle(CadenceTheme.accentText)
                                     }
-                                    Text(Format.distance(preset.meters)).foregroundStyle(.secondary)
+                                    Text(Format.distance(preset.meters))
+                                        .foregroundStyle(CadenceTheme.textSecondary)
                                 }
+                                .frame(minHeight: CadenceTheme.rowMinHeight)
+                                .contentShape(Rectangle())
                             }
+                            .buttonStyle(.plain)
                             .accessibilityIdentifier("goal.preset.\(preset.label)")
                         }
                     }
                     Section("Custom (km)") {
-                        HStack {
+                        HStack(spacing: CadenceTheme.rowGap) {
                             TextField("e.g. 7.5", text: $customKm)
                                 .keyboardType(.decimalPad)
                                 .accessibilityIdentifier("goal.customKm")
@@ -141,6 +157,7 @@ struct CardioGoalSheet: View {
                             .disabled((Double(customKm.replacingOccurrences(of: ",", with: ".")) ?? 0) <= 0)
                             .accessibilityIdentifier("goal.customStart")
                         }
+                        .frame(minHeight: CadenceTheme.rowMinHeight)
                     }
                 }
                 Section {
@@ -158,6 +175,7 @@ struct CardioGoalSheet: View {
                         Text("GPS")
                     } footer: {
                         Text("Pauses after 10 minutes without movement, heart-rate effort, or a tap. If you don't resume within 30 more minutes, the workout ends at that point, excluding the paused time. Manual pauses never end automatically; planned interval rests never pause.")
+                            .foregroundStyle(CadenceTheme.textSecondary)
                     }
                 }
                 Section {
@@ -165,8 +183,11 @@ struct CardioGoalSheet: View {
                         .accessibilityIdentifier("goal.hrToggle")
                 } footer: {
                     Text("Connect a Bluetooth chest strap before the workout starts.")
+                        .foregroundStyle(CadenceTheme.textSecondary)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle("\(type.displayName) goal")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

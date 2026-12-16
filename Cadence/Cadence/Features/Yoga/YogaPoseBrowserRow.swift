@@ -19,7 +19,7 @@ struct YogaPoseBrowserRow: View {
     private var hasPhoto: Bool { pose.media != nil }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
             HStack(alignment: .top, spacing: 8) {
                 Button {
                     if let onSelect {
@@ -28,11 +28,12 @@ struct YogaPoseBrowserRow: View {
                         onToggle()
                     }
                 } label: {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                         Text(text.name)
-                            .font(CadenceType.bodySemibold)
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
-                        HStack(spacing: 6) {
+                        CadenceFlowLayout(spacing: 6) {
                             if !pose.sanskritName.isEmpty {
                                 Text(pose.sanskritName).italic()
                             }
@@ -41,8 +42,8 @@ struct YogaPoseBrowserRow: View {
                             }
                             Text("Hold: \(pose.defaultHoldSeconds) sec")
                         }
-                        .font(CadenceType.caption)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
@@ -57,9 +58,10 @@ struct YogaPoseBrowserRow: View {
                 if let onInfo {
                     Button(action: onInfo) {
                         Image(systemName: "info.circle")
-                            .font(CadenceType.bodySemibold)
-                            .foregroundStyle(.secondary)
-                            .frame(minWidth: 44, minHeight: 44)
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.accentText)
+                            .frame(minWidth: CadenceTheme.hitTarget,
+                                   minHeight: CadenceTheme.hitTarget)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -70,9 +72,10 @@ struct YogaPoseBrowserRow: View {
                 if hasPhoto {
                     Button(action: onToggle) {
                         Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                            .font(CadenceType.captionSemibold)
-                            .foregroundStyle(.secondary)
-                            .frame(minWidth: 44, minHeight: 44)
+                            .cadenceFont(.captionSemibold)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .frame(minWidth: CadenceTheme.hitTarget,
+                                   minHeight: CadenceTheme.hitTarget)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -85,7 +88,7 @@ struct YogaPoseBrowserRow: View {
 
             if isExpanded, hasPhoto {
                 YogaPhotoView(media: pose.media,
-                              height: CGFloat(LayoutMetrics.artworkExpandedRowHeight))
+                              height: min(CGFloat(LayoutMetrics.artworkExpandedRowHeight), 280))
             }
         }
     }

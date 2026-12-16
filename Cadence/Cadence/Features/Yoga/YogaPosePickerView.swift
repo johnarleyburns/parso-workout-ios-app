@@ -33,22 +33,30 @@ struct YogaPosePickerView: View {
 
     var body: some View {
         NavigationStack {
-            List(poses) { pose in
-                YogaPoseBrowserRow(
-                    pose: pose,
-                    text: pose.text(for: locale.identifier),
-                    isExpanded: expansion.isExpanded(pose.id),
-                    identifierPrefix: "yoga.pose.pick",
-                    onSelect: {
-                        onPick(pose)
-                        dismiss()
-                    },
-                    onToggle: {
-                        withAnimation(.easeInOut(duration: 0.18)) {
-                            expansion.toggle(pose.id)
-                        }
-                    },
-                    onInfo: { infoPose = pose })
+            Group {
+                if poses.isEmpty {
+                    ContentUnavailableView("No asanas yet", systemImage: "figure.yoga")
+                } else {
+                    List(poses) { pose in
+                        YogaPoseBrowserRow(
+                            pose: pose,
+                            text: pose.text(for: locale.identifier),
+                            isExpanded: expansion.isExpanded(pose.id),
+                            identifierPrefix: "yoga.pose.pick",
+                            onSelect: {
+                                onPick(pose)
+                                dismiss()
+                            },
+                            onToggle: {
+                                withAnimation(.easeInOut(duration: 0.16)) {
+                                    expansion.toggle(pose.id)
+                                }
+                            },
+                            onInfo: { infoPose = pose })
+                    }
+                    .scrollContentBackground(.hidden)
+                    .background(CadenceTheme.groupedSurface.ignoresSafeArea())
+                }
             }
             .navigationTitle("Choose an asana")
             .navigationBarTitleDisplayMode(.inline)

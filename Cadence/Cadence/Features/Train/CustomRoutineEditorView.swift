@@ -99,6 +99,17 @@ struct CustomRoutineEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section("Name") {
+                    TextField("e.g. Push Day", text: $name)
+                        .accessibilityIdentifier("routineEditor.name")
+                }
+
+                Section("Description") {
+                    TextField("Optional", text: $summary, axis: .vertical)
+                        .lineLimit(2...6)
+                        .accessibilityIdentifier("routineEditor.description")
+                }
+
                 Section("Rep Scheme") {
                     Menu {
                         ForEach(RepSchemePreset.all) { preset in
@@ -121,9 +132,9 @@ struct CustomRoutineEditorView: View {
                                 .foregroundStyle(CadenceTheme.textPrimary)
                             Spacer(minLength: 8)
                             Text(repSchemeSummary)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(CadenceTheme.textSecondary)
                             Image(systemName: "chevron.up.chevron.down")
-                                .foregroundStyle(.tertiary)
+                                .foregroundStyle(CadenceTheme.textSecondary)
                         }
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
@@ -133,21 +144,10 @@ struct CustomRoutineEditorView: View {
                     .accessibilityValue(repSchemeSummary)
                 }
 
-                Section("Name") {
-                    TextField("e.g. Push Day", text: $name)
-                        .accessibilityIdentifier("routineEditor.name")
-                }
-
-                Section("Description") {
-                    TextField("Optional", text: $summary, axis: .vertical)
-                        .lineLimit(2...6)
-                        .accessibilityIdentifier("routineEditor.description")
-                }
-
                 Section("Exercises") {
                     if items.isEmpty {
                         Text("No exercises yet")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                     }
                     ForEach($items) { $item in
                         RoutineReorderRow(
@@ -159,7 +159,7 @@ struct CustomRoutineEditorView: View {
                             onMoveDown: { moveItem(item.id, by: 1) }) {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(item.movement)
-                                    .font(CadenceType.bodySemibold)
+                                    .cadenceFont(.bodySemibold)
                                 if repLadder == nil {
                                     Stepper("Sets: \(item.sets)", value: $item.sets, in: 1...30)
                                         .accessibilityIdentifier("routineEditor.sets.\(item.id.uuidString)")
@@ -190,6 +190,8 @@ struct CustomRoutineEditorView: View {
                     routineScheduleSection
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle(editingID == nil
                              ? LocalizedStringKey("New Routine")
                              : LocalizedStringKey("Edit Routine"))
@@ -211,17 +213,16 @@ struct CustomRoutineEditorView: View {
                     }
                 }
             }
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaInset(edge: .bottom, spacing: 0) {
                 if !scheduleOnly, editingID == nil, let onStart {
-                    CadenceActionButton(title: String(localized: "Start"),
-                                        systemImage: "play.fill") {
-                        start(onStart)
+                    CadenceBottomBar {
+                        CadenceActionButton(title: String(localized: "Start"),
+                                            systemImage: "play.fill") {
+                            start(onStart)
+                        }
+                        .disabled(!canSave)
+                        .accessibilityIdentifier("routineEditor.start")
                     }
-                    .disabled(!canSave)
-                    .padding(.horizontal)
-                    .padding(.vertical, 8)
-                    .background(.bar)
-                    .accessibilityIdentifier("routineEditor.start")
                 }
             }
             .sheet(isPresented: $pickerPresented) {

@@ -13,7 +13,7 @@ struct HomeView: View {
         case cardio
         var title: String {
             switch self {
-            case .today: return String(localized: "Workout")
+            case .today: return String(localized: "Today")
             case .strength: return String(localized: "Strength this week")
             case .cardio: return String(localized: "Cardio this week")
             }
@@ -108,7 +108,7 @@ struct HomeView: View {
     @State var showAlternatives = false
     @State var showSupport = false
     @State var goalsPresented = false
-    @State var rescheduleTarget: CalendarEditTarget?; @State var scheduledYogaLaunch: ScheduledYogaLaunch?
+    @State var rescheduleTarget: CalendarEditTarget?; @State var scheduledYogaLaunch: ScheduledYogaLaunch?; @State var yogaHomePresented = false
     @State var pendingAddGapsDeficits: [MuscleGroup: Double]?
     // Kept while Home's legacy readiness helpers remain available to routes
     // outside the Today dashboard; the check-in surface lives in Progress.

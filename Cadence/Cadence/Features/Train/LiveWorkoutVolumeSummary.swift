@@ -135,21 +135,22 @@ struct LiveWorkoutVolumeSummary: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
             HStack {
-                Text("Volume Summary").font(CadenceType.bodySemibold)
-                Spacer()
+                CadenceSectionHeader("Volume Summary")
+                Spacer(minLength: 4)
                 if presentation == .planned {
                     Text("Planned")
-                        .font(CadenceType.caption).foregroundStyle(.secondary)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                 }
                 Button {
-                    withAnimation(.easeInOut(duration: 0.18)) { expanded.toggle() }
+                    withAnimation(.easeInOut(duration: 0.16)) { expanded.toggle() }
                 } label: {
                     Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                        .font(CadenceType.bodySemibold)
-                        .foregroundStyle(.secondary)
-                        .frame(width: 44, height: 44)
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .frame(width: CadenceTheme.hitTarget, height: CadenceTheme.hitTarget)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -158,22 +159,23 @@ struct LiveWorkoutVolumeSummary: View {
                                          : "\(accessibilityPrefix).volume.showMore")
                 .accessibilityLabel(expanded ? "Hide volume details" : "Show volume details")
             }
+            if !displayedState.groups.isEmpty {
+                totalsComparison
+            }
             if expanded {
                 if performers.count > 1 {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            ForEach(performers) { performer in
-                                CadenceFilterPill(
-                                    title: performer.name,
-                                    isSelected: selectedPerformerKey == performer.id,
-                                    systemImage: selectedPerformerKey == performer.id
-                                        ? "largecircle.fill.circle" : "circle") {
-                                    withAnimation(.easeInOut(duration: 0.15)) {
-                                        selectedPerformerKey = performer.id
-                                    }
+                    CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
+                        ForEach(performers) { performer in
+                            CadenceFilterPill(
+                                title: performer.name,
+                                isSelected: selectedPerformerKey == performer.id,
+                                systemImage: selectedPerformerKey == performer.id
+                                    ? "largecircle.fill.circle" : "circle") {
+                                withAnimation(.easeInOut(duration: 0.15)) {
+                                    selectedPerformerKey = performer.id
                                 }
-                                .accessibilityIdentifier("\(accessibilityPrefix).volume.performer.\(performer.id)")
                             }
+                            .accessibilityIdentifier("\(accessibilityPrefix).volume.performer.\(performer.id)")
                         }
                     }
                     .accessibilityIdentifier("\(accessibilityPrefix).volume.performers")
@@ -182,7 +184,8 @@ struct LiveWorkoutVolumeSummary: View {
                     Text(presentation == .planned
                          ? "Add a volume-eligible strength exercise to see planned muscle-group volume here."
                          : "Save a working set to see muscle-group volume here.")
-                        .font(CadenceType.caption).foregroundStyle(.secondary)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                 } else {
                     ForEach(groupsForDisplay, id: \.self) { group in
                         row(group)
@@ -190,9 +193,7 @@ struct LiveWorkoutVolumeSummary: View {
                 }
             }
         }
-        .padding(CGFloat(LayoutMetrics.cardPadding))
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cadenceGlassCard(in: CadenceCardShape.rounded, tint: .green)
+        .cadenceCard()
         .accessibilityIdentifier("\(accessibilityPrefix).volumeSummary")
         .onAppear {
             if selectedPerformerKey == nil {
@@ -204,6 +205,49 @@ struct LiveWorkoutVolumeSummary: View {
                next.contains(where: { $0.id == selectedPerformerKey }) { return }
             selectedPerformerKey = next.first?.id
         }
+    }
+
+    private var actualTotal: Double {
+        displayedState.current.values.reduce(0, +)
+    }
+
+    private var plannedTotal: Double {
+        displayedState.planned.values.reduce(0, +)
+    }
+
+    private var totalsComparison: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: CadenceTheme.cardContentGap) {
+                totalCell(title: String(localized: "This workout"), value: actualTotal,
+                          id: "\(accessibilityPrefix).volume.actualTotal")
+                totalCell(title: String(localized: "Planned"), value: plannedTotal,
+                          id: "\(accessibilityPrefix).volume.plannedTotal")
+            }
+            VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+                totalCell(title: String(localized: "This workout"), value: actualTotal,
+                          id: "\(accessibilityPrefix).volume.actualTotal")
+                totalCell(title: String(localized: "Planned"), value: plannedTotal,
+                          id: "\(accessibilityPrefix).volume.plannedTotal")
+            }
+        }
+    }
+
+    private func totalCell(title: String, value: Double, id: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textSecondary)
+            Text("\(format(value)) \(String(localized: "sets"))")
+                .cadenceFont(.bodySemiboldMonospaced)
+                .foregroundStyle(CadenceTheme.textPrimary)
+                .accessibilityIdentifier(id)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(CadenceTheme.raisedSurface,
+                    in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 
     /// Show only groups that have volume in this workout/plan. Sort the actual
@@ -229,25 +273,26 @@ struct LiveWorkoutVolumeSummary: View {
         let workout = presentation == .planned ? planned : current
         let scale = max(4, workout, weekly, planned)
         return VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 8) {
-                Text(group.displayName).font(CadenceType.captionMedium)
+            HStack(spacing: CadenceTheme.cardContentGap) {
+                Text(group.displayName).cadenceFont(.captionMedium)
                 Spacer()
-                Text("\(format(workout)) sets")
-                    .font(CadenceType.captionSemibold.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                Text("\(format(current)) / \(format(planned)) \(String(localized: "sets"))")
+                    .cadenceFont(.captionSemiboldMonospaced)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .accessibilityIdentifier("\(accessibilityPrefix).volume.\(group.rawValue).comparison")
             }
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
                     RoundedRectangle(cornerRadius: 4)
-                        .fill(Color.secondary.opacity(0.12))
+                        .fill(CadenceTheme.separator.opacity(0.4))
                     RoundedRectangle(cornerRadius: 4)
-                        .fill(Color.blue.opacity(0.18))
+                        .fill(CadenceTheme.accentText.opacity(0.35))
                         .frame(width: proxy.size.width * min(1, weekly / scale))
                     RoundedRectangle(cornerRadius: 4)
-                        .fill(Color.green)
+                        .fill(CadenceTheme.accent)
                         .frame(width: proxy.size.width * min(1, workout / scale))
                     Rectangle()
-                        .fill(Color.secondary.opacity(0.55))
+                        .fill(CadenceTheme.textSecondary.opacity(0.55))
                         .frame(width: 1)
                         .offset(x: proxy.size.width * min(1, 4 / scale))
                 }
@@ -256,6 +301,7 @@ struct LiveWorkoutVolumeSummary: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("\(accessibilityPrefix).volume.\(group.rawValue)")
+        .accessibilityLabel("\(group.displayName), \(format(current)) \(String(localized: "sets")) / \(format(planned)) \(String(localized: "sets"))")
         .accessibilityValue("\(format(current)) sets")
     }
 

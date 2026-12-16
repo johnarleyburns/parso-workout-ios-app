@@ -18,12 +18,12 @@ struct NextUpDock: View {
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(presentation.title)
-                        .font(CadenceType.bodySemibold)
+                        .cadenceFont(.bodySemibold)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(presentation.detail)
-                        .font(CadenceType.body)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -34,19 +34,19 @@ struct NextUpDock: View {
             .accessibilityHint("Opens the Add Set sheet")
             Button(action: onLog) {
                 Text(presentation.buttonTitle)
-                    .fontWeight(.semibold)
-                    .padding(.horizontal, 6)
-                    .frame(minHeight: 44)
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.onAccent)
+                    .padding(.horizontal, CadenceTheme.actionHorizontalPadding)
+                    .frame(minHeight: CadenceTheme.actionMinHeight)
+                    .background(CadenceTheme.accent, in: Capsule())
             }
-            .buttonStyle(.borderedProminent)
-            .tint(tint)
-            .controlSize(.large)
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("session.nextUpDock.log")
         }
-        .padding(.leading, 16).padding(.trailing, 8).padding(.vertical, 8)
+        .padding(.vertical, 4)
         // A smaller radius than the old capsule keeps the title, detail and
         // button on the same row without the corner eating the text width.
-        .cadenceGlass(in: RoundedRectangle(cornerRadius: 14, style: .continuous),
-                      fallback: .thinMaterial)
+        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("session.nextUpDock")
     }
@@ -63,7 +63,7 @@ struct UndoToast: View {
             Image(systemName: "checkmark.circle.fill")
                 .foregroundStyle(CadenceTheme.positiveText)
             Text(undo.label)
-                .font(CadenceType.body)
+                .cadenceFont(.body)
                 .lineLimit(2)
             Spacer(minLength: 8)
             Button("Undo", action: onUndo)
@@ -72,7 +72,8 @@ struct UndoToast: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .cadenceGlass(in: Capsule(), fallback: .thinMaterial)
+        .background(CadenceTheme.raisedSurface, in: Capsule())
+        .overlay(Capsule().strokeBorder(CadenceTheme.separator, lineWidth: 1))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("session.undoToast")
         .task(id: undo.id) {

@@ -15,30 +15,38 @@ struct TrainingPartnersSettingsSection: View {
         Section {
             if trainingPartners.isEmpty {
                 Text("No training partners yet.")
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .frame(minHeight: 44)
             } else {
                 ForEach(trainingPartners) { partner in
-                    HStack {
-                        Label(partner.name, systemImage: "person.fill")
-                        Spacer()
+                    HStack(spacing: CadenceTheme.rowGap) {
+                        Image(systemName: "person.fill")
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .frame(width: CadenceTheme.rowIconColumn)
+                            .accessibilityHidden(true)
+                        Text(partner.name)
+                            .cadenceFont(.body)
+                            .foregroundStyle(CadenceTheme.textPrimary)
+                        Spacer(minLength: 0)
                         Button {
                             partnerPendingDeletion = partner
                             showDeleteConfirmation = true
                         } label: {
                             Image(systemName: "trash")
-                                .foregroundStyle(.red)
-                                .frame(width: 44, height: 44)
+                                .foregroundStyle(CadenceTheme.destructive)
+                                .frame(minWidth: CadenceTheme.hitTarget,
+                                       minHeight: CadenceTheme.hitTarget)
                         }
                         .buttonStyle(.borderless)
                         .accessibilityLabel("Delete \(partner.name)")
                         .accessibilityIdentifier("settings.partner.delete.\(partner.name)")
                     }
+                    .frame(minHeight: CadenceTheme.rowMinHeight)
                 }
             }
         } header: {
-            Text("Training partners")
-                .font(CadenceType.bodySemibold)
+            CadenceSectionHeader("Training partners")
                 .accessibilityIdentifier("settings.section.partners")
         }
         .alert("Delete training partner?", isPresented: $showDeleteConfirmation,

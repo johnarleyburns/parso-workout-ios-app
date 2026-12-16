@@ -12,56 +12,59 @@ struct CoachTestRecommendationCard: View {
     let onSnooze: (AssessmentKind) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+            HStack(alignment: .firstTextBaseline, spacing: CadenceTheme.rowTextGap) {
                 Image(systemName: recommendation.kind.symbol)
-                    .foregroundStyle(.tint)
+                    .foregroundStyle(CadenceTheme.accentText)
+                    .frame(width: CadenceTheme.rowIconColumn)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                     Text("Coach suggestion")
-                        .font(CadenceType.captionSemibold)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.captionSemibold)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                     Text(recommendation.kind.displayName)
-                        .font(CadenceType.bodySemibold)
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("coach.test.title")
                 }
             }
 
             Text(recommendation.whyNow)
-                .font(CadenceType.caption)
-                .foregroundStyle(.secondary)
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             CoachSourcesLink(citationIds: recommendation.citationIds,
                              identifier: "coach.test.science")
 
-            HStack(spacing: 10) {
-                Button {
-                    onStart(recommendation.kind)
-                } label: {
-                    Label("Start test", systemImage: "play.fill")
-                        .font(CadenceType.bodySemibold)
-                        .frame(maxWidth: .infinity, minHeight: 40)
-                }
-                .cadenceGlassButton(prominent: true, tint: .blue)
-                .accessibilityIdentifier("coach.test.start")
+            Button {
+                onStart(recommendation.kind)
+            } label: {
+                Label("Start test", systemImage: "play.fill")
+                    .frame(maxWidth: .infinity)
             }
+            .buttonStyle(CadencePrimaryButtonStyle())
+            .accessibilityIdentifier("coach.test.start")
 
-            HStack(spacing: 16) {
+            CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
                 Button("Pick a different test", action: onPickDifferent)
-                    .font(CadenceType.captionMedium)
+                    .cadenceFont(.captionMedium)
+                    .foregroundStyle(CadenceTheme.accentText)
+                    .frame(minHeight: CadenceTheme.hitTarget)
+                    .contentShape(Rectangle())
                     .accessibilityIdentifier("coach.test.pickDifferent")
-                Spacer(minLength: 4)
                 Button("Not right now") { onSnooze(recommendation.kind) }
-                    .font(CadenceType.captionMedium)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.captionMedium)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .frame(minHeight: CadenceTheme.hitTarget)
+                    .contentShape(Rectangle())
                     .accessibilityIdentifier("coach.test.snooze")
             }
+            .buttonStyle(.plain)
         }
-        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cadenceGlassCard(in: CadenceCardShape.rounded, tint: .blue)
+        .cadenceCard()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("coach.test.card")
     }

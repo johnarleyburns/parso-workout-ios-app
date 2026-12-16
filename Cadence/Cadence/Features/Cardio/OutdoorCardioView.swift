@@ -86,66 +86,72 @@ struct OutdoorCardioView: View {
 
     private var liveView: some View {
         NavigationStack {
-            VStack(spacing: 16) {
-                HStack { WallClockLabel(); Spacer() }
-                liveMap
-                    .frame(maxWidth: .infinity, minHeight: 200)
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
-                    .accessibilityIdentifier("outdoor.map")
-                    .accessibilityLabel("Route map, \(Format.distance(recorder?.distanceMeters ?? 0))")
-
-                Text(Format.duration(elapsed))
-                    .scaledSystemFont(52, relativeTo: .largeTitle, weight: .bold, design: .rounded)
-                    .monospacedDigit()
-                    .accessibilityIdentifier("outdoor.elapsed")
-
-                if showsCoachSays {
-                    CoachSaysView(context: liveCoachSays)
-                }
-
-                HStack(spacing: 14) {
-                    bigMetric(Format.distance(recorder?.distanceMeters ?? 0), String(localized: "Distance"), id: "outdoor.distance")
-                    bigMetric(CardioMath.formatPace(secPerKm: paceSecPerKm), String(localized: "Pace"), id: "outdoor.pace")
-                }
-                if let goalMeters,
-                   let p = CardioMath.goalProgress(distanceMeters: recorder?.distanceMeters ?? 0, goalMeters: goalMeters) {
-                    VStack(spacing: 4) {
-                        HStack {
-                            Text("Goal \(Format.distance(goalMeters))").font(CadenceType.caption).foregroundStyle(.secondary)
-                            Spacer()
-                            Text(p.fraction >= 1 ? "Goal met ✓" : "\(Format.distance(p.remainingMeters)) to go")
-                                .font(CadenceType.captionSemibold)
-                                .foregroundStyle(p.fraction >= 1 ? .green : .secondary)
-                        }
-                        ProgressView(value: p.fraction).tint(.green)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack { WallClockLabel(); Spacer() }
+                    HStack(alignment: .top, spacing: 12) {
+                        bigMetric(Format.distance(recorder?.distanceMeters ?? 0),
+                                  String(localized: "Distance"), id: "outdoor.distance")
+                        bigMetric(CardioMath.formatPace(secPerKm: paceSecPerKm),
+                                  String(localized: "Pace"), id: "outdoor.pace")
                     }
-                    .padding(.horizontal, 4)
-                    .accessibilityIdentifier("outdoor.goal")
+                    CadenceMetricText(text: Format.duration(elapsed))
+                        .frame(maxWidth: .infinity)
+                        .accessibilityIdentifier("outdoor.elapsed")
+                    WatchAwareLiveHRBigView(bpm: recorder?.currentBPM, zone: recorder?.zone ?? 0,
+                                  avgHR: recorder?.avgHR, idPrefix: "outdoor",
+                                  intensityProfile: liveIntensityProfile)
+                    if let goalMeters,
+                       let p = CardioMath.goalProgress(distanceMeters: recorder?.distanceMeters ?? 0, goalMeters: goalMeters) {
+                        VStack(spacing: 4) {
+                            HStack(spacing: 8) {
+                                Text("Goal \(Format.distance(goalMeters))").cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
+                                Spacer(minLength: 8)
+                                Text(p.fraction >= 1 ? "Goal met ✓" : "\(Format.distance(p.remainingMeters)) to go")
+                                    .cadenceFont(.captionSemibold)
+                                    .foregroundStyle(p.fraction >= 1 ? CadenceTheme.success : CadenceTheme.textSecondary)
+                            }
+                            ProgressView(value: p.fraction).tint(CadenceTheme.success)
+                        }
+                        .padding(.horizontal, 4)
+                        .accessibilityIdentifier("outdoor.goal")
+                    }
+                    if showsCoachSays {
+                        CoachSaysView(context: liveCoachSays)
+                    }
+                    liveMap
+                        .frame(maxWidth: .infinity, minHeight: 200)
+                        .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
+                        .accessibilityIdentifier("outdoor.map")
+                        .accessibilityLabel("Route map, \(Format.distance(recorder?.distanceMeters ?? 0))")
+                    Spacer(minLength: 0)
                 }
-                WatchAwareLiveHRBigView(bpm: recorder?.currentBPM, zone: recorder?.zone ?? 0,
-                              avgHR: recorder?.avgHR, idPrefix: "outdoor",
-                              intensityProfile: liveIntensityProfile)
-
-                Spacer()
-
-                WorkoutControlBar(
-                    isPaused: clock.isPaused,
-                    onPauseToggle: togglePause,
-                    onEnd: { Task { await end() } },
-                    idPrefix: "outdoor"
-                )
-                if clock.isPaused && model.phoneCardioAutoPaused { AutoPausedBanner(idPrefix: "outdoor") }
-                if clock.isPaused {
-                    ReturnToTodayButton(idPrefix: "outdoor") { dismiss() }
-                }
+                .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+                .padding(.vertical, CadenceTheme.pageTopInset)
             }
-            .padding()
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle(type.displayName)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { cancelled = true; if let id = phoneSessionID { model.endPhoneCardio(id) }; model.stopWatchWorkout(); _ = recorder?.end(); dismiss() }
                         .accessibilityIdentifier("outdoor.cancel")
+                }
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                CadenceBottomBar {
+                    VStack(spacing: CadenceTheme.bottomBarGap) {
+                        WorkoutControlBar(
+                            isPaused: clock.isPaused,
+                            onPauseToggle: togglePause,
+                            onEnd: { Task { await end() } },
+                            idPrefix: "outdoor"
+                        )
+                        if clock.isPaused && model.phoneCardioAutoPaused { AutoPausedBanner(idPrefix: "outdoor") }
+                        if clock.isPaused {
+                            ReturnToTodayButton(idPrefix: "outdoor") { dismiss() }
+                        }
+                    }
                 }
             }
         }
@@ -170,13 +176,15 @@ struct OutdoorCardioView: View {
 
     private func bigMetric(_ value: String, _ title: String, id: String) -> some View {
         VStack(spacing: 4) {
-            Text(value).font(CadenceType.title).monospacedDigit()
+            Text(value).cadenceFont(.title).monospacedDigit()
+                .foregroundStyle(CadenceTheme.textPrimary)
                 .accessibilityIdentifier(id)
-            Text(title).font(CadenceType.caption).foregroundStyle(.secondary)
+            Text(title).cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight)
         .padding(.vertical, 12)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
+        .background(CadenceTheme.surface,
+                    in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
     }
 
     private func adoptParked() -> Bool {

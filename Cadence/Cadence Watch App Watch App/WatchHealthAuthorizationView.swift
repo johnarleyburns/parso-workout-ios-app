@@ -9,81 +9,88 @@ struct WatchHealthAuthorizationView: View {
     @State private var authorizationReturned = false
 
     var body: some View {
-        VStack(spacing: 10) {
-            Image(systemName: "heart.text.square.fill")
-                .font(WatchType.title)
-                .foregroundStyle(.red)
-            Text("Heart Rate Access")
-                .font(WatchType.bodyBold)
-            Text("Allow access first so Cladiron can show live heart rate and save cardio workouts.")
-                .font(WatchType.caption)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
-            if authorizationReturned {
-                Text(watchManager.hrAuthorized || watchManager.workoutShareAuthorized
-                     ? "Access is ready. Continue when you are ready to open Cladiron."
-                     : "Access was not granted. You can retry or continue without heart rate.")
+        ScrollView {
+            VStack(spacing: 8) {
+                Image(systemName: "heart.text.square.fill")
+                    .font(WatchType.title)
+                    .foregroundStyle(WatchTone.heart)
+                Text("Heart Rate Access")
+                    .font(WatchType.bodyBold)
+                    .multilineTextAlignment(.center)
+                Text("Allow access first so Cladiron can show live heart rate and save cardio workouts.")
                     .font(WatchType.caption)
                     .multilineTextAlignment(.center)
-                    .foregroundStyle(watchManager.hrAuthorized || watchManager.workoutShareAuthorized
-                                     ? .green : .orange)
-                if !watchManager.hrAuthorized && !watchManager.workoutShareAuthorized {
+                    .foregroundStyle(WatchTone.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if authorizationReturned {
+                    Text(authorized
+                         ? "Access is ready. Continue when you are ready to open Cladiron."
+                         : "Access was not granted. You can retry or continue without heart rate.")
+                        .font(WatchType.caption)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(authorized ? WatchTone.accent : WatchTone.attention)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if !authorized {
+                        Button {
+                            authorize()
+                        } label: {
+                            Label(requesting ? "Requesting…" : "Try Again", systemImage: "arrow.clockwise")
+                        }
+                        .buttonStyle(WatchPillStyle(kind: .secondary))
+                        .disabled(requesting)
+                        .accessibilityIdentifier("watch.healthAuthorization.retry")
+                    }
+                    Button("Continue") {
+                        watchManager.finishInitialHealthAuthorization()
+                    }
+                    .buttonStyle(WatchPillStyle(kind: .primary))
+                    .accessibilityIdentifier("watch.healthAuthorization.done")
+                } else {
                     Button {
-                        requesting = true
-                        authorizationReturned = false
-                        failed = false
-                        Task {
-                            let granted = await watchManager.requestWorkoutAuthorization()
-                            await MainActor.run {
-                                requesting = false
-                                authorizationReturned = true
-                                failed = !granted && !watchManager.hrAuthorized
-                            }
-                        }
+                        authorize()
                     } label: {
-                        Label(requesting ? "Requesting…" : "Try Again", systemImage: "arrow.clockwise")
+                        Label(requesting ? "Requesting…" : "Allow Heart Rate Access",
+                              systemImage: "heart.fill")
                     }
+                    .buttonStyle(WatchPillStyle(kind: .primary))
                     .disabled(requesting)
-                    .accessibilityIdentifier("watch.healthAuthorization.retry")
-                }
-                Button("Continue") {
-                    watchManager.finishInitialHealthAuthorization()
-                }
-                .accessibilityIdentifier("watch.healthAuthorization.done")
-            } else {
-                Button {
-                    requesting = true
-                    failed = false
-                    Task {
-                        let granted = await watchManager.requestWorkoutAuthorization()
-                        await MainActor.run {
-                            requesting = false
-                            authorizationReturned = true
-                            failed = !granted && !watchManager.hrAuthorized
-                        }
+                    .accessibilityIdentifier("watch.healthAuthorization.allow")
+                    Button("Continue without heart rate") {
+                        watchManager.continueWithoutHealthAuthorization()
                     }
-                } label: {
-                    Label(requesting ? "Requesting…" : "Allow Heart Rate Access",
-                          systemImage: "heart.fill")
+                    .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
+                    .accessibilityIdentifier("watch.healthAuthorization.continue")
                 }
-                .disabled(requesting)
-                .accessibilityIdentifier("watch.healthAuthorization.allow")
+                if failed && !authorizationReturned {
+                    Text("Access was not granted. You can try again or continue without heart rate.")
+                        .font(WatchType.caption)
+                        .foregroundStyle(WatchTone.attention)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(WatchTone.canvas.ignoresSafeArea())
+        .accessibilityIdentifier("watch.healthAuthorization")
+    }
 
-            Button("Continue without heart rate") {
-                watchManager.continueWithoutHealthAuthorization()
-            }
-            .font(WatchType.caption)
-            .accessibilityIdentifier("watch.healthAuthorization.continue")
+    private var authorized: Bool {
+        watchManager.hrAuthorized || watchManager.workoutShareAuthorized
+    }
 
-            if failed && !authorizationReturned {
-                Text("Access was not granted. You can try again or continue without heart rate.")
-                    .font(WatchType.caption)
-                    .foregroundStyle(.orange)
-                    .multilineTextAlignment(.center)
+    private func authorize() {
+        requesting = true
+        failed = false
+        Task {
+            let granted = await watchManager.requestWorkoutAuthorization()
+            await MainActor.run {
+                requesting = false
+                authorizationReturned = true
+                failed = !granted && !authorized
             }
         }
-        .padding(12)
-        .accessibilityIdentifier("watch.healthAuthorization")
     }
 }

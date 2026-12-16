@@ -7,48 +7,56 @@ struct CoachAlternativesView: View {
     var onOpenCardioPicker: () -> Void = {}
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                VStack(alignment: .leading, spacing: 6) {
+        List {
+            Section {
+                VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
                     Text("Same prescription, different way.")
-                        .font(CadenceType.title)
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text("Coach needs \(prescriptionSummary) today. These options satisfy the target or come closest while respecting recovery.")
-                        .font(CadenceType.body)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.horizontal, 2)
+                .padding(.vertical, 4)
 
+                Button {
+                    onOpenCardioPicker()
+                } label: {
+                    Label("Something else? Choose any cardio", systemImage: "square.grid.2x2")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(CadenceSecondaryButtonStyle())
+                .accessibilityIdentifier("coach.alternatives.fullPicker")
+                .listRowBackground(Color.clear)
+            }
+
+            Section {
                 ForEach(alternativesList) { session in
                     alternativeCard(session)
                 }
+            }
 
-                // Coach-user-control Phase 5: the scored list is never the end of
-                // the road — the full cardio picker stays one tap away.
-                Button { onOpenCardioPicker() } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "square.grid.2x2")
-                            .font(CadenceType.captionSemibold)
-                        Text("Something else? Choose any cardio")
-                            .font(CadenceType.bodySemibold)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                }
-                .foregroundStyle(.teal)
-                .background(Color.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
-                .accessibilityIdentifier("coach.alternatives.fullPicker")
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("After selection").font(CadenceType.bodySemibold)
+            Section {
+                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                    Text("After selection")
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
                     Text("Coach records a preference for this choice when the prescription is \(prescriptionSummary) work. Next time, it can become Coach's Pick if it's eligible.")
-                        .font(CadenceType.caption)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(12)
-                .background(Color.green.opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .cadenceCard(inset: 12)
             }
-            .padding()
+            .listRowBackground(Color.clear)
         }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
         .navigationTitle("Alternatives")
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("coach.alternatives")
@@ -72,44 +80,53 @@ struct CoachAlternativesView: View {
 
     private func alternativeCard(_ session: CoachSession) -> some View {
         let isPrimary = session.id == decision.primary.id
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top, spacing: 12) {
+        return VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+            HStack(alignment: .top, spacing: CadenceTheme.rowGap) {
                 altIcon(for: session)
-                    .frame(width: 44, height: 44)
-                VStack(alignment: .leading, spacing: 4) {
+                    .frame(width: CadenceTheme.rowIconColumn)
+                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                     Text(session.title)
-                        .font(CadenceType.bodySemibold)
-                    Text(altSubtitle(for: session))
-                        .font(CadenceType.caption)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
-                    pills(for: session)
-                    CoachSourcesLink(citationIds: session.citationIds,
-                                     identifier: "coach.alternatives.\(session.id).science")
-                    Button {
-                        onSelect(session)
-                    } label: {
-                        Text("Choose \(session.title.lowercased())")
-                            .font(CadenceType.bodySemibold)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
-                    }
-                    .foregroundStyle(.white)
-                    .background(.teal, in: RoundedRectangle(cornerRadius: 12))
-                    .accessibilityIdentifier("coach.alternatives.choose.\(session.id)")
+                    Text(altSubtitle(for: session))
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
+                let isPrimary = session.id == decision.primary.id
+                matchPill(isPrimary ? "coach's pick" : matchLabel(for: session), isFull: isPrimary)
+                if let mod = session.modality {
+                    impactPill(for: mod)
+                }
+                if let dur = session.durationMinutes {
+                    modEqPill(for: session, duration: dur)
+                }
+            }
+            CoachSourcesLink(citationIds: session.citationIds,
+                             identifier: "coach.alternatives.\(session.id).science")
+            Button {
+                onSelect(session)
+            } label: {
+                Text("Choose \(session.title.lowercased())")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(CadenceSecondaryButtonStyle())
+            .accessibilityIdentifier("coach.alternatives.choose.\(session.id)")
         }
-        .padding(15)
-        .background(
-            RoundedRectangle(cornerRadius: 18)
-                .fill(isPrimary ? Color.teal.opacity(0.08) : Color(.systemBackground))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .stroke(isPrimary ? Color.teal.opacity(0.3) : Color(.separator).opacity(0.5), lineWidth: 1)
-        )
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cadenceCard()
+        .overlay {
+            if isPrimary {
+                RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous)
+                    .strokeBorder(CadenceTheme.accent.opacity(0.45), lineWidth: 1)
+            }
+        }
         .accessibilityIdentifier("coach.alternatives.row.\(session.id)")
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
     }
 
     private func altIcon(for session: CoachSession) -> some View {
@@ -129,11 +146,9 @@ struct CoachAlternativesView: View {
             default: "figure.run"
             }
         }
-        return ZStack {
-            RoundedRectangle(cornerRadius: 12).fill(.teal)
-            Image(systemName: icon).font(CadenceType.bodySemibold).foregroundStyle(.white)
-        }
-        .accessibilityHidden(true)
+        return Image(systemName: icon)
+            .foregroundStyle(CadenceTheme.accentText)
+            .accessibilityHidden(true)
     }
 
     private func altSubtitle(for session: CoachSession) -> String {
@@ -144,29 +159,15 @@ struct CoachAlternativesView: View {
         return parts.joined(separator: " · ")
     }
 
-    private func pills(for session: CoachSession) -> some View {
-        let isPrimary = session.id == decision.primary.id
-        return HStack(spacing: 6) {
-            matchPill(isPrimary ? "coach's pick" : matchLabel(for: session), isFull: isPrimary)
-            if let mod = session.modality {
-                impactPill(for: mod)
-            }
-            if let dur = session.durationMinutes {
-                modEqPill(for: session, duration: dur)
-            }
-        }
-    }
-
     private func matchPill(_ text: String, isFull: Bool) -> some View {
         Text(text)
-            .font(CadenceType.captionSemibold)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .cadenceFont(.captionSemibold)
+            .padding(.horizontal, 12)
+            .frame(minHeight: CadenceTheme.chipVisualHeight)
             .background(
-                RoundedRectangle(cornerRadius: 999)
-                    .fill(isFull ? Color.green.opacity(0.12) : Color.orange.opacity(0.12))
-            )
-            .foregroundStyle(isFull ? .green : .orange)
+                (isFull ? CadenceTheme.accent.opacity(0.16) : CadenceTheme.warning.opacity(0.16)),
+                in: Capsule())
+            .foregroundStyle(isFull ? CadenceTheme.accentText : CadenceTheme.warning)
     }
 
     private func matchLabel(for session: CoachSession) -> String {
@@ -175,17 +176,23 @@ struct CoachAlternativesView: View {
     }
 
     private func impactPill(for modality: CoachSession.AerobicModality) -> some View {
-        let (label, color): (String, Color) = switch modality {
-        case .walk, .swim: ("low impact", .green)
-        case .cycle, .row: ("low impact", .green)
-        case .run: ("moderate impact", .orange)
-        case .boxing: ("high impact", .orange)
-        case .other: ("varied", .secondary)
+        let label: String = switch modality {
+        case .walk, .swim: "low impact"
+        case .cycle, .row: "low impact"
+        case .run: "moderate impact"
+        case .boxing: "high impact"
+        case .other: "varied"
+        }
+        let color: Color = switch modality {
+        case .walk, .swim, .cycle, .row: CadenceTheme.accentText
+        case .run, .boxing: CadenceTheme.warning
+        case .other: CadenceTheme.textSecondary
         }
         return Text(label)
-            .font(CadenceType.captionSemibold)
-            .padding(.horizontal, 8).padding(.vertical, 4)
-            .background(RoundedRectangle(cornerRadius: 999).fill(color.opacity(0.12)))
+            .cadenceFont(.captionSemibold)
+            .padding(.horizontal, 12)
+            .frame(minHeight: CadenceTheme.chipVisualHeight)
+            .background(CadenceTheme.raisedSurface, in: Capsule())
             .foregroundStyle(color)
     }
 
@@ -197,9 +204,10 @@ struct CoachAlternativesView: View {
         case nil: Double(duration)
         }
         return Text("+\(Int(modEq)) mod-eq min")
-            .font(CadenceType.captionSemibold)
-            .padding(.horizontal, 8).padding(.vertical, 4)
-            .background(RoundedRectangle(cornerRadius: 999).fill(Color.blue.opacity(0.12)))
-            .foregroundStyle(.blue)
+            .cadenceFont(.captionSemibold)
+            .padding(.horizontal, 12)
+            .frame(minHeight: CadenceTheme.chipVisualHeight)
+            .background(CadenceTheme.raisedSurface, in: Capsule())
+            .foregroundStyle(CadenceTheme.textSecondary)
     }
 }

@@ -183,18 +183,35 @@ struct WatchStoreRecoveryView: View {
     @ObservedObject var bootstrap: WatchStoreBootstrap
     let watchManager: WatchWorkoutManager
     var body: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "externaldrive.badge.exclamationmark").font(WatchType.title)
-            Text("Watch storage needs attention").font(WatchType.bodyBold).multilineTextAlignment(.center)
-            Text("Your iPhone data is unaffected. The Watch is using a temporary store until it can try again.")
-                .font(WatchType.caption).multilineTextAlignment(.center)
-            Button("Try Again") { bootstrap.retry() }.accessibilityIdentifier("watch.storeRecovery.retry")
-            Button("Sync from iPhone") {
-                watchManager.requestSettingsSync()
-                bootstrap.retry()
-            }.accessibilityIdentifier("watch.storeRecovery.syncPhone")
+        ScrollView {
+            VStack(spacing: 8) {
+                Image(systemName: "externaldrive.badge.exclamationmark")
+                    .font(WatchType.title)
+                    .foregroundStyle(WatchTone.attention)
+                Text("Watch storage needs attention")
+                    .font(WatchType.bodyBold)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Your iPhone data is unaffected. The Watch is using a temporary store until it can try again.")
+                    .font(WatchType.caption)
+                    .foregroundStyle(WatchTone.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("Try Again") { bootstrap.retry() }
+                    .buttonStyle(WatchPillStyle(kind: .primary))
+                    .accessibilityIdentifier("watch.storeRecovery.retry")
+                Button("Sync from iPhone") {
+                    watchManager.requestSettingsSync()
+                    bootstrap.retry()
+                }
+                .buttonStyle(WatchPillStyle(kind: .secondary))
+                .accessibilityIdentifier("watch.storeRecovery.syncPhone")
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
         }
-        .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(WatchTone.canvas.ignoresSafeArea())
         .accessibilityIdentifier("watch.storeRecovery")
     }
 }

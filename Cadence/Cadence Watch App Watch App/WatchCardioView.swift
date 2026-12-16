@@ -3,18 +3,14 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// Watch redesign §5 I2 — steady cardio: a big-number stack (distance and pace when there is GPS,
-/// otherwise time), heart rate with its zone and the elapsed time, and the plan's target
-/// underneath. Always On keeps the numbers and drops the tint.
-///
-/// Quick Cardio ("Other") has no distance/pace hero, so its heart rate and zone are promoted to
-/// the large centered block used elsewhere; every non-swim page also shows the lap counter.
+/// Watch redesign §5 I2 — steady cardio: a full-width centered top number with
+/// its unit, pace or elapsed and laps beneath, pulse/zone with elapsed, then
+/// the plan target. Quick Cardio promotes elapsed and a large centered pulse.
 struct WatchCardioView: View {
     let metrics: CardioMetricsModel
     let kind: WorkoutConfigurationSpec.CardioKind
     let spec: WorkoutConfigurationSpec
 
-    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
     @Environment(AppSettings.self) private var watchSettings
 
     private var isQuickCardio: Bool { kind == .other }
@@ -37,69 +33,83 @@ struct WatchCardioView: View {
                 generalLayout(presentation)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .padding(.horizontal, 6)
-        .background(isLuminanceReduced || !presentation.showsHeartRate
-                    ? Color.clear : zoneColor(presentation.hrTint).opacity(0.12))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .padding(.horizontal, 8)
+        .background(WatchTone.canvas.ignoresSafeArea())
     }
 
     // MARK: Swim
 
     private func swimLayout(_ presentation: WatchCardioLivePresentation) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(spacing: 4) {
             if let poolLength = spec.poolLengthMeters {
-                Text("Laps").font(WatchType.caption)
-                bigNumber("\(metrics.lapCount)", role: .metric)
-                    .accessibilityLabel(Text("\(metrics.lapCount) laps"))
-                    .accessibilityIdentifier("watch.swim.laps")
-                Text("\(Int(poolLength)) m per lap").font(WatchType.caption).foregroundStyle(.secondary)
+                VStack(spacing: 0) {
+                    Text("Laps")
+                        .foregroundStyle(WatchTone.secondary)
+                    Text("\(metrics.lapCount)")
+                        .font(WatchType.title)
+                        .monospacedDigit()
+                        .accessibilityLabel(Text("\(metrics.lapCount) laps"))
+                        .accessibilityIdentifier("watch.swim.laps")
+                    Text("\(Int(poolLength)) m per lap")
+                        .foregroundStyle(WatchTone.secondary)
+                }
+                .font(WatchType.caption)
             }
-            bigNumber(String(format: "%.0f m", metrics.distanceMeters), role: .metric)
+            WatchFittedMetric(text: String(format: "%.0f m", metrics.distanceMeters))
                 .accessibilityLabel(Text("Distance \(Int(metrics.distanceMeters)) meters"))
                 .accessibilityIdentifier("watch.cardio.distance")
-            Text(presentation.elapsedText).monospacedDigit().font(WatchType.body)
-            Text("Hold Digital Crown to unlock").font(WatchType.caption).foregroundStyle(.secondary)
+            Text(presentation.elapsedText)
+                .font(WatchType.body)
+                .monospacedDigit()
+            Text("Hold Digital Crown to unlock")
+                .font(WatchType.caption)
+                .foregroundStyle(WatchTone.secondary)
         }
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: Everything else
 
     private func generalLayout(_ presentation: WatchCardioLivePresentation) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .top, spacing: 6) {
-                if let distance = presentation.distanceText {
-                    VStack(alignment: .leading, spacing: 0) {
-                        bigNumber(distance, role: .metric)
-                            .accessibilityLabel(Text("Distance \(distance)"))
-                            .accessibilityIdentifier("watch.cardio.distance")
-                        bigNumber(metrics.formatPace(), role: .title)
-                            .accessibilityLabel(Text("Pace \(metrics.formatPace())"))
-                    }
-                } else {
-                    VStack(alignment: .leading, spacing: 0) {
-                        bigNumber(presentation.elapsedText, role: .metric)
-                            .accessibilityLabel(Text("Elapsed time \(presentation.elapsedText)"))
-                        Text("Elapsed").font(WatchType.caption).foregroundStyle(.secondary)
-                    }
+        VStack(spacing: 4) {
+            if let distance = presentation.distanceText {
+                WatchFittedMetric(text: distance)
+                    .accessibilityLabel(Text("Distance \(distance)"))
+                    .accessibilityIdentifier("watch.cardio.distance")
+                HStack(alignment: .center, spacing: 4) {
+                    Text("Pace \(metrics.formatPace())")
+                        .font(WatchType.captionSemibold)
+                        .monospacedDigit()
+                        .accessibilityLabel(Text("Pace \(metrics.formatPace())"))
+                    Spacer(minLength: 4)
+                    lapCounter
                 }
-                Spacer(minLength: 4)
-                lapCounter
-            }
-
-            if isQuickCardio {
-                Spacer(minLength: 2)
-                quickHeartRate(presentation)
-                Spacer(minLength: 2)
-            } else {
                 HStack(spacing: 4) {
                     heartRateLine(presentation)
                     Spacer(minLength: 4)
-                    if presentation.distanceText != nil {
-                        Text(presentation.elapsedText).monospacedDigit()
-                            .accessibilityLabel(Text("Elapsed time \(presentation.elapsedText)"))
-                    }
+                    Text(presentation.elapsedText)
+                        .monospacedDigit()
+                        .accessibilityLabel(Text("Elapsed \(presentation.elapsedText)"))
                 }
                 .font(WatchType.bodySemibold)
+            } else {
+                WatchFittedMetric(text: presentation.elapsedText)
+                    .accessibilityLabel(Text("Elapsed \(presentation.elapsedText)"))
+                    .accessibilityIdentifier("watch.cardio.elapsed")
+                HStack(alignment: .center, spacing: 4) {
+                    Text("Elapsed")
+                        .font(WatchType.caption)
+                        .foregroundStyle(WatchTone.secondary)
+                    Spacer(minLength: 4)
+                    lapCounter
+                }
+                if isQuickCardio {
+                    quickHeartRate(presentation)
+                } else {
+                    heartRateLine(presentation)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
 
             if let intensity = presentation.relativeIntensity, intensity != .unknown {
@@ -108,12 +118,18 @@ struct WatchCardioView: View {
                     .foregroundStyle(zoneColor(presentation.hrTint))
                     .accessibilityIdentifier("watch.cardio.intensity")
             }
-            if let target = WatchCardioPlanTarget.text(durationSeconds: spec.plannedDurationSeconds, zone: spec.targetZone) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(target).font(WatchType.caption).foregroundStyle(WatchTone.accent)
+            if let target = WatchCardioPlanTarget.text(durationSeconds: spec.plannedDurationSeconds,
+                                                       zone: spec.targetZone) {
+                VStack(spacing: 3) {
+                    Text(target)
+                        .font(WatchType.caption)
+                        .foregroundStyle(WatchTone.accent)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                     if let progress = WatchCardioPlanTarget.progress(elapsed: metrics.elapsed,
                                                                      durationSeconds: spec.plannedDurationSeconds) {
-                        ProgressView(value: progress).tint(WatchTone.accent)
+                        ProgressView(value: progress)
+                            .tint(WatchTone.accent)
                             .accessibilityLabel(Text("Planned time"))
                     }
                 }
@@ -121,11 +137,12 @@ struct WatchCardioView: View {
                 .accessibilityIdentifier("watch.cardio.planTarget")
             }
         }
+        .frame(maxWidth: .infinity)
     }
 
     private func heartRateLine(_ presentation: WatchCardioLivePresentation) -> some View {
         Group {
-            if let bpm = presentation.bpmText {
+            if let bpm = presentation.bpmText, bpm != "0" {
                 HStack(spacing: 3) {
                     Image(systemName: "heart.fill")
                     Text(bpm).monospacedDigit()
@@ -144,7 +161,7 @@ struct WatchCardioView: View {
     /// Quick Cardio's primary metric: a large, centered BPM + zone block.
     private func quickHeartRate(_ presentation: WatchCardioLivePresentation) -> some View {
         VStack(spacing: 0) {
-            if let bpm = presentation.bpmText {
+            if let bpm = presentation.bpmText, bpm != "0" {
                 HStack(spacing: 5) {
                     Image(systemName: "heart.fill").font(WatchType.title)
                     WatchMetricText(text: bpm)
@@ -157,8 +174,8 @@ struct WatchCardioView: View {
                 }
             } else {
                 WatchMetricText(text: "—")
-                    .foregroundStyle(.secondary)
-                Text("Heart rate").font(WatchType.caption).foregroundStyle(.secondary)
+                    .foregroundStyle(WatchTone.secondary)
+                Text("Heart rate").font(WatchType.caption).foregroundStyle(WatchTone.secondary)
             }
         }
         .frame(maxWidth: .infinity)
@@ -172,23 +189,13 @@ struct WatchCardioView: View {
             Text("\(lapCount)")
                 .font(WatchType.bodyBold)
                 .monospacedDigit()
-            Text("Laps").font(WatchType.caption).foregroundStyle(.secondary)
+            Text("Laps")
+                .font(WatchType.caption)
+                .foregroundStyle(WatchTone.secondary)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("\(lapCount) laps"))
         .accessibilityIdentifier("watch.cardio.laps")
-    }
-
-    private enum NumberRole { case metric, title }
-
-    private func bigNumber(_ text: String, role: NumberRole) -> some View {
-        Group {
-            if role == .metric {
-                WatchMetricText(text: text)
-            } else {
-                Text(text).font(WatchType.title.monospacedDigit())
-            }
-        }
     }
 
     private func zoneTint(_ presentation: WatchCardioLivePresentation) -> HRZoneTint {
@@ -202,7 +209,7 @@ struct WatchCardioView: View {
         case .zone3: return .yellow
         case .zone4: return .orange
         case .zone5: return .red
-        case .neutral: return .secondary
+        case .neutral: return WatchTone.secondary
         }
     }
 }

@@ -20,23 +20,44 @@ struct WatchPhaseTimerView: View {
     let onPause: () -> Void
     let onCenter: () -> Void
     let onAddOneMinute: () -> Void
+    var progress: Double? = nil
 
     @Environment(AppSettings.self) private var settings
 
     var body: some View {
         ZStack {
-            tint.ignoresSafeArea(.all)
-            if isPaused {
-                pausedOverlay
-            } else {
-                VStack(spacing: 8) {
-                    WatchMetricText(text: formatTime(remaining))
-                        .foregroundStyle(.white)
-                    WatchLiveHeartRateBadge(bpm: bpm, zoneCode: zoneCode)
-                    Spacer()
+            WatchTone.canvas.ignoresSafeArea()
+            VStack(spacing: 8) {
+                Text(LocalizedStringKey(title))
+                    .font(WatchType.bodySemibold)
+                    .foregroundStyle(tint)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                WatchMetricText(text: formatTime(remaining))
+                    .foregroundStyle(WatchTone.primary)
+                WatchLiveHeartRateBadge(bpm: bpm, zoneCode: zoneCode)
+                if let progress {
+                    ProgressView(value: min(1, max(0, progress)))
+                        .tint(tint)
+                        .padding(.horizontal, 12)
                 }
-                .padding(.top, 2)
+                if isPaused {
+                    Text("PAUSED")
+                        .font(WatchType.title)
+                        .foregroundStyle(.yellow)
+                        .accessibilityIdentifier("\(identifierPrefix).paused")
+                    Button(action: onPause) {
+                        Image(systemName: "play.fill")
+                            .foregroundStyle(.green)
+                            .frame(minWidth: 48, minHeight: 48)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Resume"))
+                    .accessibilityIdentifier("\(identifierPrefix).resume")
+                }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+            .padding(.horizontal, 8)
         }
         .navigationTitle(LocalizedStringKey(isPaused ? "" : title))
         .navigationBarTitleDisplayMode(.inline)
@@ -74,27 +95,6 @@ struct WatchPhaseTimerView: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-            }
-        }
-    }
-
-    private var pausedOverlay: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
-            VStack(spacing: 10) {
-                Text("PAUSED")
-                    .font(WatchType.title)
-                    .foregroundStyle(.yellow)
-                    .accessibilityIdentifier("\(identifierPrefix).paused")
-                Button(action: onPause) {
-                    Image(systemName: "play.fill")
-                        .font(WatchType.title)
-                        .foregroundStyle(.green)
-                        .frame(minWidth: 48, minHeight: 48)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("Resume"))
-                .accessibilityIdentifier("\(identifierPrefix).resume")
             }
         }
     }

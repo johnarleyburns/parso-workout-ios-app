@@ -171,9 +171,8 @@ extension WorkoutPlanEditor {
 extension View {
     /// Home's card treatment so plan editor rows retain the dashboard rhythm.
     func workoutPlanCard() -> some View {
-        padding(CGFloat(LayoutMetrics.cardPadding))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .cadenceGlassCard(in: CadenceCardShape.rounded, tint: .green)
+        frame(maxWidth: .infinity, alignment: .leading)
+            .cadenceCard()
     }
 
     /// Dense plan-list row: same glass card, less inner padding.

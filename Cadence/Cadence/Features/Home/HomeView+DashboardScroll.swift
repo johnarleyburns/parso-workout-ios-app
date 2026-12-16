@@ -37,7 +37,7 @@ extension HomeView {
                 weeklyDashboardScroll
             }
         }
-        .background { CadenceGlassBackdrop(tint: .green) }
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
         .onAppear { applyScreenshotLaunchRoute() }
         .navigationTitle(surface.title)
         .navigationBarTitleDisplayMode(.large)
@@ -55,7 +55,7 @@ extension HomeView {
                                 .fixedSize(horizontal: true, vertical: false)
                         }
                         .fixedSize(horizontal: true, vertical: false)
-                        .font(CadenceType.captionSemibold)
+                        .cadenceFont(.captionSemibold)
                         .foregroundStyle(CadenceTheme.achievementText)
                         .padding(.horizontal, badge.horizontalPadding)
                         .padding(.vertical, badge.verticalPadding)
@@ -78,46 +78,79 @@ extension HomeView {
         }
     }
 
-    /// Today is fully scrollable. The start list is inline rather than a
-    /// floating popup, and each row starts its workout directly.
+    /// P054 Today: one page scroll with a single hero, 2 × 2 launch tiles,
+    /// recent cardio, remaining schedule, saved/weekly destinations, Yoga,
+    /// observations and coverage. Tablet places hero + launch shortcuts leading
+    /// and everything else trailing through DashboardLayoutPolicy.
     private var todayDashboardContent: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                dashboardTopContent
-                if resumeSession == nil {
-                    homeTodayScheduleOrRecommendationContent
-                    workoutStartControls
-                    YogaHomeEntryCard()
-                    HomeObservationsBar(dismissedKeysRaw: dismissedObservationKeysRaw,
-                                        passiveSamples: passiveSamples,
-                                        onClearAll: clearAllHomeObservations)
-                }
-                if !isRegularWidth {
-                    TodayMuscleCoverageCard(rows: dashboard.volume,
-                                            coverage: dashboard.muscleCoverage(
-                                                setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal),
-                                            setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal) {
-                        rootTabSelection.wrappedValue = .progress
+        CadenceAdaptivePage { layout in
+            ScrollView {
+                Group {
+                    if layout.columns == 2, let leadingWidth = layout.leadingWidth {
+                        HStack(alignment: .top, spacing: layout.columnGap) {
+                            todayPrimaryColumn
+                                .frame(width: leadingWidth, alignment: .topLeading)
+                            todaySupportingColumn(layout: layout)
+                                .frame(maxWidth: .infinity, alignment: .topLeading)
+                        }
+                    } else {
+                        VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                            todayPrimaryColumn
+                            todaySupportingColumn(layout: layout)
+                        }
                     }
                 }
-                if isRegularWidth {
-                    HomeMuscleMapPairView(
-                        dashboard: dashboard,
-                        isLoading: !homeActivityReady,
-                        muscleHistory: cachedMuscleHistory,
-                        unit: settings.unit,
-                        setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal)
-                }
-            }
-            .id("week.top")
-            .padding(.horizontal)
-            .padding(.top, 20)
-            .padding(.bottom)
-            .frame(maxWidth: .infinity, alignment: .top)
-            .task(id: homeRecommendationRefreshKey) {
-                await refreshHomeRecommendation()
+                .id("week.top")
+                .padding(.top, CadenceTheme.pageTopInset)
+                .padding(.bottom, CadenceTabBarClearance.scrollContentBottom)
+                .frame(maxWidth: .infinity, alignment: .top)
             }
         }
+        .task(id: homeRecommendationRefreshKey) {
+            await refreshHomeRecommendation()
+        }
+    }
+
+    private var todayPrimaryColumn: some View {
+        VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+            dashboardTopContent
+            homeTodayScheduleOrRecommendationContent
+            if !homeSuppressStarts {
+                workoutStartControls
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+    }
+
+    @ViewBuilder
+    private func todaySupportingColumn(layout: DashboardLayoutPolicy.Layout) -> some View {
+        VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+            homeRemainingScheduleSection
+            homeSavedRoutinesRow
+            homeWeeklySummaryRow
+            if !homeSuppressStarts {
+                YogaHomeEntryCard()
+            }
+            HomeObservationsBar(dismissedKeysRaw: dismissedObservationKeysRaw,
+                                passiveSamples: passiveSamples,
+                                onClearAll: clearAllHomeObservations)
+            if layout.columns == 1 {
+                TodayMuscleCoverageCard(rows: dashboard.volume,
+                                        coverage: dashboard.muscleCoverage(
+                                            setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal),
+                                        setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal) {
+                    rootTabSelection.wrappedValue = .progress
+                }
+            } else {
+                HomeMuscleMapPairView(
+                    dashboard: dashboard,
+                    isLoading: !homeActivityReady,
+                    muscleHistory: cachedMuscleHistory,
+                    unit: settings.unit,
+                    setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
     private var weeklyDashboardScroll: some View {

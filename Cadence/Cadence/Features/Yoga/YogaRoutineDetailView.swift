@@ -22,19 +22,22 @@ struct YogaRoutineDetailView: View {
     @State private var poseInfoStep: YogaRoutinePlan.Step?
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                if let media = plan.media ?? plan.steps.first?.pose.media {
-                    YogaPhotoView(media: media, height: CGFloat(LayoutMetrics.artworkHeroHeight))
+        CadenceAdaptivePage { _ in
+            ScrollView {
+                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                    if let media = plan.media ?? plan.steps.first?.pose.media {
+                        YogaPhotoView(media: media,
+                                      height: min(CGFloat(LayoutMetrics.artworkHeroHeight), 280))
+                    }
+                    header
+                    scheduleSection
+                    stepsSection
                 }
-                header
-                if !scheduleOnly {
-                    startButton
-                }
-                scheduleSection
-                stepsSection
+                .frame(maxWidth: 680, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.top, CadenceTheme.pageTopInset)
+                .padding(.bottom, CadenceTheme.pageBottomInset)
             }
-            .padding()
         }
         .navigationTitle(plan.title)
         .navigationBarTitleDisplayMode(.inline)
@@ -48,9 +51,19 @@ struct YogaRoutineDetailView: View {
                     showInfo = true
                 } label: {
                     Image(systemName: "info.circle")
+                        .frame(minWidth: CadenceTheme.hitTarget,
+                               minHeight: CadenceTheme.hitTarget)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel(Text("Info"))
                 .accessibilityIdentifier("yoga.info")
+            }
+        }
+        .safeAreaInset(edge: .bottom) {
+            if !scheduleOnly {
+                CadenceBottomBar {
+                    startButton
+                }
             }
         }
         .sheet(isPresented: $showInfo) {
@@ -65,21 +78,20 @@ struct YogaRoutineDetailView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(plan.title)
-                .font(CadenceType.title)
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
             if !plan.summary.isEmpty {
                 Text(plan.summary)
-                    .font(CadenceType.body)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.body)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            HStack(spacing: 16) {
+            CadenceFlowLayout(spacing: 12) {
                 Label("\(max(1, plan.plannedDurationSeconds / 60)) min", systemImage: "clock")
                 Label("\(plan.poseCount) poses", systemImage: "figure.yoga")
                 Label(YogaLevelLabel.localized(plan.level), systemImage: "chart.bar")
             }
-            .font(CadenceType.captionSemibold)
-            .foregroundStyle(.secondary)
+            .cadenceFont(.captionSemibold)
+            .foregroundStyle(CadenceTheme.textSecondary)
         }
     }
 
@@ -104,9 +116,7 @@ struct YogaRoutineDetailView: View {
             startRoutine = true
         } label: {
             Label("Start routine", systemImage: "play.fill")
-                .font(CadenceType.bodySemibold)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
         }
         .buttonStyle(CadencePrimaryButtonStyle())
         .accessibilityIdentifier("yoga.startRoutine")
@@ -117,7 +127,7 @@ struct YogaRoutineDetailView: View {
     }
 
     private var stepsSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
             YogaPosesSectionHeader(allExpanded: allExpanded, onToggleAll: toggleAll)
             ForEach(plan.steps) { step in
                 YogaAsanaRow(step: step,
@@ -125,18 +135,19 @@ struct YogaRoutineDetailView: View {
                              isExpanded: expansion.isExpanded(step.id),
                              onToggle: { toggle(step) },
                              onInfo: { poseInfoStep = step })
+                    .cadenceCard(inset: 12)
             }
         }
     }
 
     private func toggle(_ step: YogaRoutinePlan.Step) {
-        withAnimation(.easeInOut(duration: 0.18)) {
+        withAnimation(.easeInOut(duration: 0.16)) {
             expansion.toggle(step.id)
         }
     }
 
     private func toggleAll() {
-        withAnimation(.easeInOut(duration: 0.18)) {
+        withAnimation(.easeInOut(duration: 0.16)) {
             if allExpanded {
                 expansion.collapseAll()
             } else {

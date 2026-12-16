@@ -13,41 +13,60 @@ struct ContributionSupportView: View {
     var body: some View {
         List {
             Section {
-                if store.isSupporter {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Label("Thank you for your support!", systemImage: "heart.fill")
-                            .foregroundStyle(.pink)
-                            .font(CadenceType.bodySemibold)
-                        Text("Cladiron stays independent, privacy-first, and ad-free because of people like you.")
-                            .font(CadenceType.body)
-                            .foregroundStyle(.secondary)
-                    }
-                } else {
-                    Text("Cladiron is open source, privacy-first, and ad-free. An optional contribution supports continued development — it's never required, and it unlocks nothing you don't already have.")
-                        .font(CadenceType.body)
-                        .foregroundStyle(.secondary)
-                }
+                Text("Cladiron is open source, privacy-first, and ad-free. An optional contribution supports continued development — it's never required, and it unlocks nothing you don't already have.")
+                    .cadenceFont(.body)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             if let product = store.product {
-                Section("Contribute to development") {
+                Section {
                     purchaseRow(product)
+                } header: {
+                    CadenceSectionHeader("Contribute to development")
                 }
             } else {
                 Section {
                     Text("Support options aren't available yet. Please check back soon.")
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                }
+            }
+
+            if store.isSupporter {
+                Section {
+                    VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                        Label("Thank you for your support!", systemImage: "heart.fill")
+                            .foregroundStyle(CadenceTheme.accentText)
+                            .cadenceFont(.bodySemibold)
+                        Text("Cladiron stays independent, privacy-first, and ad-free because of people like you.")
+                            .cadenceFont(.body)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
+                }
+            }
+
+            if let message = store.lastError {
+                Section {
+                    Text(message)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.destructive)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("contribution.error")
                 }
             }
 
             Section {
                 Text("The contribution is optional, one-time, and unlocks nothing. By contributing you agree to the Terms and Privacy Policy (see About).")
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
             } footer: {
                 Text("Supporter status is recorded on this device after a successful contribution. Consumable contributions are not restorable through Apple’s purchase history.")
             }
         }
+        .listStyle(.insetGrouped)
         .navigationTitle("Support Cladiron")
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("contribution.support")
@@ -63,22 +82,32 @@ struct ContributionSupportView: View {
         Button {
             Task { _ = try? await store.purchase() }
         } label: {
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(product.displayName).font(CadenceType.body).foregroundStyle(.primary)
+            HStack(alignment: .firstTextBaseline, spacing: CadenceTheme.rowGap) {
+                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                    Text(product.displayName)
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
                     if !product.description.isEmpty {
                         Text(product.description)
-                            .font(CadenceType.caption).foregroundStyle(.secondary).lineLimit(2)
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .lineLimit(2)
                     }
                 }
                 Spacer(minLength: 12)
                 if store.purchasingID == product.id {
                     ProgressView()
                 } else {
-                    Text(product.displayPrice).fontWeight(.semibold)
+                    Text(product.displayPrice)
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.accentText)
+                        .monospacedDigit()
                 }
             }
+            .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
         .disabled(store.purchasingID != nil)
         .accessibilityIdentifier("contribution.buy.\(product.id)")
         .accessibilityLabel("Contribute \(product.displayName) for \(product.displayPrice)")

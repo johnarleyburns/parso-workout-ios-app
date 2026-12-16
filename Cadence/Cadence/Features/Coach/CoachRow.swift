@@ -13,40 +13,40 @@ struct CoachRow: View {
 
     var body: some View {
         Button(action: onTap) {
-            HStack(spacing: 12) {
+            HStack(spacing: CadenceTheme.rowGap) {
                 Image(systemName: "leaf.fill")
-                    .font(CadenceType.bodySemibold)
-                    .foregroundStyle(.green)
-                    .frame(width: 26)
-                VStack(alignment: .leading, spacing: 2) {
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.accentText)
+                    .frame(width: CadenceTheme.rowIconColumn)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                     if let topInsight {
                         Text("Coach noticed")
-                            .font(CadenceType.bodySemibold)
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.textPrimary)
                         Text(topInsight.title)
-                            .font(CadenceType.caption)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(2)
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     } else {
                         Text("Coach")
-                            .font(CadenceType.bodySemibold)
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.textPrimary)
                         Text("Builds and adjusts your program")
-                            .font(CadenceType.caption)
-                            .foregroundStyle(.secondary)
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.right")
-                    .font(CadenceType.captionSemibold)
-                    .foregroundStyle(.tertiary)
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .accessibilityHidden(true)
             }
-            .padding(.vertical, 10)
-            .padding(.horizontal, 14)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
             .contentShape(Rectangle())
-            .cadenceGlassBackground(
-                in: RoundedRectangle(cornerRadius: 14, style: .continuous),
-                interactive: true,
-                fallback: AnyShapeStyle(.background.secondary))
+            .cadenceCard()
         }
         .buttonStyle(.plain)
         .contextMenu {

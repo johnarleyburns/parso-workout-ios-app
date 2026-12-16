@@ -29,24 +29,22 @@ enum RoutineEditorPresentation: Identifiable {
 }
 
 extension ExercisePickerView {
-    /// Find's four top-level content pills. They stay in one horizontally
-    /// scrolling row so the longer Yoga labels never wrap or crowd the list.
+    /// Find's four top-level content pills. They wrap in source order so the
+    /// longer Yoga labels stay readable without horizontal scrolling.
     @ViewBuilder
     var findContentPills: some View {
         Section {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    ForEach(FindContentKind.allCases, id: \.self) { kind in
-                        CadenceFilterPill(title: kind.title,
-                                          isSelected: findContent == kind,
-                                          compact: true) {
-                            findContent = kind
-                        }
-                        .accessibilityIdentifier(kind.accessibilityIdentifier)
+            CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
+                ForEach(FindContentKind.allCases, id: \.self) { kind in
+                    CadenceFilterPill(title: kind.title,
+                                      isSelected: findContent == kind,
+                                      compact: true) {
+                        findContent = kind
                     }
+                    .accessibilityIdentifier(kind.accessibilityIdentifier)
                 }
-                .padding(.vertical, 2)
             }
+            .padding(.vertical, 2)
             .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
             .listRowBackground(Color.clear)
         }
@@ -178,16 +176,16 @@ struct RoutineBrowserRow: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
                 Text(name)
-                    .font(CadenceType.bodySemibold)
+                    .cadenceFont(.bodySemibold)
                 if isCustom {
                     Text("Custom")
-                        .font(CadenceType.caption)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                 }
             }
             Text("\(exerciseCount) exercises")
-                .font(CadenceType.caption)
-                .foregroundStyle(.secondary)
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(minHeight: CGFloat(LayoutMetrics.listRowMinHeight))

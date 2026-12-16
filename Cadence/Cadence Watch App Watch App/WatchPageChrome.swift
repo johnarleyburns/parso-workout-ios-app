@@ -36,13 +36,38 @@ struct WatchPageHeader<Leading: View, Trailing: View>: View {
 private struct WatchPageTitle: View {
     let title: LocalizedStringKey
     let alignment: Alignment
+    @Environment(\.watchPagePosition) private var pagePosition
 
     var body: some View {
         Text(title)
             .font(WatchType.bodySemibold)
             .lineLimit(1)
             .frame(maxWidth: .infinity, alignment: alignment)
+            .accessibilityLabel(pageHeadingLabel)
             .accessibilityAddTraits(.isHeader)
+    }
+
+    private var pageHeadingLabel: Text {
+        guard let pagePosition else { return Text(title) }
+        return Text(title)
+            + Text(verbatim: " · ")
+            + Text("\(pagePosition.current + 1) of \(pagePosition.count)")
+    }
+}
+
+struct WatchPagePosition: Equatable {
+    let current: Int
+    let count: Int
+}
+
+private struct WatchPagePositionKey: EnvironmentKey {
+    static let defaultValue: WatchPagePosition? = nil
+}
+
+extension EnvironmentValues {
+    var watchPagePosition: WatchPagePosition? {
+        get { self[WatchPagePositionKey.self] }
+        set { self[WatchPagePositionKey.self] = newValue }
     }
 }
 

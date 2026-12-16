@@ -32,13 +32,19 @@ struct ExerciseDetailView: View {
     }
 
     var body: some View {
+        CadenceAdaptivePage { _ in
         ScrollViewReader { proxy in
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
                 if !imageURLs.isEmpty || !customImages.isEmpty {
                     imageRow
                 }
-
+                if exercise.isCustom {
+                    customEditBanner
+                }
+                if !exercise.localizedInstructions.isEmpty {
+                    instructions.id(ScreenshotSection.instructions.rawValue)
+                }
                 if !exercise.directMuscles.isEmpty || !exercise.indirectMuscles.isEmpty {
                     MuscleCoverageDiagram(
                         direct: Set(exercise.directMuscles),
@@ -46,45 +52,30 @@ struct ExerciseDetailView: View {
                         height: 190)
                         .accessibilityIdentifier("exercise.muscleDiagram")
                 }
-
-                if exercise.isCustom {
-                    customEditBanner
-                }
-
-                suggestionPreference
-
-                facets
-
                 if !volumeMuscles.isEmpty {
                     volumeSection.id(ScreenshotSection.muscles.rawValue)
                 }
-
+                if !exercise.volumeEligible {
+                    volumeEligibilityNotice
+                }
+                if !exercise.directMuscles.isEmpty || !exercise.indirectMuscles.isEmpty || !exercise.stabilizerMuscles.isEmpty {
+                    muscles
+                }
+                evidence
+                facets
+                suggestionPreference
                 NavigationLink {
                     ExerciseProgressView(exercise: exercise)
                 } label: {
                     Label("View Progress", systemImage: "chart.line.uptrend.xyaxis")
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(CadenceSecondaryButtonStyle())
                 .accessibilityIdentifier("exercise.progress.open")
-
-                if !exercise.volumeEligible {
-                    volumeEligibilityNotice
-                }
-
-                if !exercise.directMuscles.isEmpty || !exercise.indirectMuscles.isEmpty || !exercise.stabilizerMuscles.isEmpty {
-                    muscles
-                }
-
-                evidence
-
-                if !exercise.localizedInstructions.isEmpty {
-                    instructions.id(ScreenshotSection.instructions.rawValue)
-                }
-
                 attribution
             }
-            .padding()
+            .frame(maxWidth: 680, alignment: .leading)
+            .padding(.top, CadenceTheme.pageTopInset)
             // The marketing how-to capture needs enough room below the
             // instructions for them to align at the top of a tall phone.
             .padding(.bottom, screenshotSection == .instructions ? 420 : 0)
@@ -97,6 +88,7 @@ struct ExerciseDetailView: View {
                 proxy.scrollTo(screenshotSection.rawValue, anchor: .top)
             }
             #endif
+        }
         }
         }
         .navigationTitle(exercise.name.localizedExerciseName)
@@ -139,29 +131,28 @@ struct ExerciseDetailView: View {
                 .foregroundStyle(CadenceTheme.accentText)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Custom Exercise")
-                    .font(CadenceType.bodySemibold)
+                    .cadenceFont(.bodySemibold)
                 Text("Tag muscles, equipment, and region so it counts in your stats.")
-                    .font(CadenceType.caption).foregroundStyle(.secondary)
+                    .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
             }
             Spacer()
             Button("Edit") { showEditSheet = true }
                 .buttonStyle(.borderedProminent).controlSize(.small)
         }
-        .padding(12)
-        .background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+        .cadenceCard()
     }
 
     private var suggestionPreference: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Suggestion Preferences")
-                .font(CadenceType.bodySemibold)
+                .cadenceFont(.bodySemibold)
             if let record = activeExclusion {
                 Label("Excluded from automatic suggestions", systemImage: "hand.raised.fill")
-                    .font(CadenceType.body)
+                    .cadenceFont(.body)
                     .foregroundStyle(.orange)
                 Text("Reason: \(record.reason.displayName)")
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                 Button("Allow This Exercise in Suggestions") {
                     try? ExerciseSuggestionExclusionStore.allow(record, in: context)
                     appModel.pushSettingsContext()
@@ -169,8 +160,8 @@ struct ExerciseDetailView: View {
                 .buttonStyle(.bordered)
             } else {
                 Text("This affects automatic suggestions only. The exercise remains available for manual plans and logging.")
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                 Button("Don't Suggest This Exercise") {
                     showExclusionSheet = true
                 }
@@ -178,8 +169,7 @@ struct ExerciseDetailView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+        .cadenceCard()
         .accessibilityIdentifier("exercise.suggestionPreferences")
     }
 
@@ -191,7 +181,7 @@ struct ExerciseDetailView: View {
     // MARK: - Image/Content Sections
 
     private var imageRow: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: CadenceTheme.cardContentGap) {
             ForEach(imageURLs, id: \.self) { url in
                 exerciseImage(url: url)
             }
@@ -200,19 +190,15 @@ struct ExerciseDetailView: View {
             }
         }
         .accessibilityLabel("\(exercise.name) demonstration")
+        .accessibilityIdentifier("exercise.media")
     }
 
     private func customExerciseImage(_ image: UIImage) -> some View {
-        Color.clear
-            .frame(maxWidth: .infinity)
-            .frame(minHeight: 160)
-            .overlay {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-            }
-            .clipped()
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        Image(uiImage: image)
+            .resizable()
+            .scaledToFit()
+            .frame(maxWidth: .infinity, maxHeight: 280)
+            .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
     }
 
     @ViewBuilder
@@ -221,9 +207,8 @@ struct ExerciseDetailView: View {
             Image(uiImage: image)
                 .resizable()
                 .scaledToFit()
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: 160)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .frame(maxWidth: .infinity, maxHeight: 280)
+                .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius))
         } else {
             imagePlaceholder
         }
@@ -234,14 +219,14 @@ struct ExerciseDetailView: View {
             .overlay {
                 VStack(spacing: 4) {
                     Image(systemName: "photo.slash")
-                        .font(CadenceType.title).foregroundStyle(.secondary)
+                        .cadenceFont(.title).foregroundStyle(CadenceTheme.textSecondary)
                     Text("Image not available")
-                        .font(CadenceType.caption).foregroundStyle(.tertiary)
+                        .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                 }
             }
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: 280, alignment: .center)
             .frame(minHeight: 160)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius))
     }
 
     private var facets: some View {
@@ -251,128 +236,5 @@ struct ExerciseDetailView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var muscles: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Muscle roles").font(CadenceType.bodySemibold)
-            roleRow(String(localized: "Trains directly"), exercise.directMuscles)
-            roleRow(String(localized: "Trains indirectly"), exercise.indirectMuscles)
-            if !exercise.stabilizerMuscles.isEmpty { roleRow(String(localized: "Stabilises"), exercise.stabilizerMuscles) }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
 
-    /// A compact visual summary of the same volume roles used by the weekly
-    /// ledger: primary muscles receive a full green bar, and indirect muscles
-    /// receive a half yellow bar. This intentionally contains no set counts;
-    /// set counts belong to a workout, not to an exercise definition.
-    private var volumeSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Volume").font(CadenceType.bodySemibold)
-            ForEach(volumeMuscles, id: \.group) { muscle in
-                HStack(spacing: 10) {
-                    Text(muscle.group.displayName)
-                        .font(CadenceType.body)
-                        .frame(width: 116, alignment: .leading)
-                    ProgressView(value: muscle.primary ? 1 : 0.5)
-                        .tint(muscle.primary ? .green : .yellow)
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityValue(muscle.primary ? "Primary" : "Indirect")
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(Color.green.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
-        .accessibilityIdentifier("exercise.volumeSummary")
-    }
-
-    private var volumeMuscles: [(group: MuscleGroup, primary: Bool)] {
-        let direct = Set(exercise.directMuscles)
-        let indirect = Set(exercise.indirectMuscles)
-        return MuscleGroup.canonicalOrder.compactMap { group in
-            if direct.contains(group) { return (group, true) }
-            if indirect.contains(group) { return (group, false) }
-            return nil
-        }
-    }
-
-    private var volumeEligibilityNotice: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "info.circle.fill").foregroundStyle(.orange)
-            Text("This movement is classified as non-volume-eligible, so its sets do not add to weekly muscle-volume totals. It can still be useful for power, conditioning, or skill work.")
-                .font(CadenceType.caption)
-                .foregroundStyle(.secondary)
-        }
-        .padding(10)
-        .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 10))
-        .accessibilityIdentifier("exercise.volumeEligibilityNotice")
-    }
-
-    private var evidence: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if exercise.annotationConfidenceValue == nil {
-                Text("Muscle roles for this movement are Cladiron’s own mapping — no published movement analysis is attached.")
-                    .font(CadenceType.caption).foregroundStyle(.secondary)
-            } else {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text("Direct sets count once toward weekly volume, indirect sets count half, and stabilisers count zero.")
-                        .font(CadenceType.caption).foregroundStyle(.secondary)
-                    CitationLink(citation: CitationRegistry.pellandDoseResponse2026, compact: true)
-                }
-                if exercise.annotationConfidenceValue == .medium {
-                    Text("Attribution confidence: medium.").font(CadenceType.caption).foregroundStyle(.secondary)
-                }
-                ForEach(ExerciseEvidence.evidence(forPatternIDs: exercise.movementPatternIDs)) { item in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(item.displayName).font(CadenceType.bodySemibold)
-                        Text(item.summary).font(CadenceType.caption).foregroundStyle(.secondary)
-                        CoachSourcesLink(citationIds: item.citationIDs, identifier: "exercise.evidence.\(item.id)")
-                    }
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func roleRow(_ label: String, _ groups: [MuscleGroup]) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(label).font(CadenceType.bodySemibold).frame(width: 130, alignment: .leading)
-            Text(groups.map(\.displayName).joined(separator: ", ")).foregroundStyle(.secondary)
-        }
-    }
-
-    private var instructions: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Instructions").font(CadenceType.bodySemibold)
-            ForEach(Array(exercise.localizedInstructions.enumerated()), id: \.offset) { i, step in
-                HStack(alignment: .top, spacing: 8) {
-                    Text("\(i + 1).").foregroundStyle(.secondary).monospacedDigit()
-                    Text(step)
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var attribution: some View {
-        HStack(spacing: 4) {
-            Text("Exercise data:")
-                .font(CadenceType.caption).foregroundStyle(.tertiary)
-            Link("free-exercise-db (source data and imagery)", destination: ExerciseLibrary.exerciseRepoURL)
-                .font(CadenceType.caption)
-            Text("/").font(CadenceType.caption).foregroundStyle(.tertiary)
-            Link("free-exercise-db++ (annotations)", destination: ExerciseLibrary.exerciseAnnotationRepoURL)
-                .font(CadenceType.caption).foregroundStyle(.tertiary)
-        }
-    }
-
-    // MARK: Helpers
-
-    private func tag(_ text: String) -> some View {
-        Text(text)
-            .font(CadenceType.captionMedium)
-            .padding(.horizontal, 10).padding(.vertical, 4)
-            .background(.tint.opacity(0.15), in: Capsule())
-            .foregroundStyle(CadenceTheme.accentText)
-    }
 }

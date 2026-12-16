@@ -12,8 +12,8 @@ struct RPEInfoView: View {
                 Section {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Rate of Perceived Exertion — how hard a set felt, from 1 (very light) to 10 (maximal effort).")
-                            .font(CadenceType.body)
-                            .foregroundStyle(.secondary)
+                            .cadenceFont(.body)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                     }
                 }
 
@@ -21,12 +21,12 @@ struct RPEInfoView: View {
                     ForEach(rpeScale, id: \.rpe) { row in
                         HStack(spacing: 12) {
                             Text("RPE \(row.rpe)")
-                                .font(CadenceType.bodySemibold.monospacedDigit())
-                                .frame(width: 48, alignment: .leading)
+                                .cadenceFont(.bodySemiboldMonospaced)
+                                .frame(minWidth: 48, alignment: .leading)
                                 .foregroundStyle(rpeColor(row.rpe))
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(row.label).font(CadenceType.body)
-                                Text(row.detail).font(CadenceType.caption).foregroundStyle(.secondary)
+                                Text(row.label).cadenceFont(.body)
+                                Text(row.detail).cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                             }
                         }
                         .padding(.vertical, 2)
@@ -34,20 +34,23 @@ struct RPEInfoView: View {
                 }
 
                 Section {
-                    HStack {
-                        Text("RIR").font(CadenceType.bodyMedium)
-                        Spacer()
+                    VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                        Text("RIR").cadenceFont(.bodyMedium)
                         Text("Reps in Reserve — how many more reps you could have done")
-                            .font(CadenceType.caption).foregroundStyle(.secondary)
+                            .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     Text("RIR = 10 − RPE (e.g., RPE 8 ≈ 2 RIR). Most working sets fall between RPE 7–9 (1–3 RIR).")
-                        .font(CadenceType.caption).foregroundStyle(.secondary)
+                        .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Section {
                     CitationLink(citation: CitationRegistry.rpeAutoregulation)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle("What is RPE?")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -79,9 +82,9 @@ struct RPEInfoView: View {
 
     private func rpeColor(_ rpe: Int) -> Color {
         switch rpe {
-        case 9...10: return .red
-        case 7...8:  return .orange
-        case 5...6:  return .yellow
+        case 9...10: return CadenceTheme.destructive
+        case 7...8:  return CadenceTheme.warning
+        case 5...6:  return CadenceTheme.accentText
         default:     return .secondary
         }
     }

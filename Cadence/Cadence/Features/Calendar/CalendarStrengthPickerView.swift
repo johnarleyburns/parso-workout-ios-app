@@ -22,16 +22,23 @@ struct CalendarStrengthPickerView: View {
                 Button {
                     editorPresentation = .new
                 } label: {
-                    Label("Create My Own Routine", systemImage: "plus.circle.fill")
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
+                    HStack(spacing: CadenceTheme.rowGap) {
+                        Image(systemName: "plus.circle.fill")
+                            .foregroundStyle(CadenceTheme.accentText)
+                            .frame(width: CadenceTheme.rowIconColumn)
+                        Text("Create My Own Routine")
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.accentText)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("calendar.strength.create")
             }
 
             if !customRoutines.isEmpty {
-                Section("Custom Routines") {
+                Section {
                     ForEach(customRoutines) { routine in
                         NavigationLink {
                             CustomRoutineDetailView(
@@ -50,6 +57,8 @@ struct CalendarStrengthPickerView: View {
                         }
                         .accessibilityIdentifier("calendar.strength.custom.\(routine.id.uuidString)")
                     }
+                } header: {
+                    CadenceSectionHeader("Custom Routines")
                 }
             }
 
@@ -71,9 +80,12 @@ struct CalendarStrengthPickerView: View {
                     }
                 } header: {
                     Text(LocalizedStringKey(group.info.groupName))
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
                 }
             }
         }
+        .listStyle(.insetGrouped)
         .accessibilityIdentifier("calendar.strength.picker")
         .sheet(item: $editorPresentation) { presentation in
             CustomRoutineEditorView(

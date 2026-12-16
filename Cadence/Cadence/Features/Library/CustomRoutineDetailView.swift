@@ -50,6 +50,8 @@ struct CustomRoutineDetailView: View {
                 "Routine unavailable",
                 systemImage: "exclamationmark.triangle",
                 description: Text("This routine is no longer available. Return and try again."))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(CadenceTheme.groupedSurface.ignoresSafeArea())
         }
     }
 

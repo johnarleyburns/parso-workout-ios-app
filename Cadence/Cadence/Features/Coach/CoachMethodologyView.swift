@@ -7,52 +7,71 @@ import CadenceCore
 ///
 /// Accessible from Settings → Coach → Coach Methodology.
 struct CoachMethodologyView: View {
+    @State private var expandedDomains: Set<String> = [
+        "recovery", "balance", "preferences", "assessment", "integrity"
+    ]
+
     var body: some View {
         List {
             preamble
 
-            Section {
-                painGate
-                liftRecoveryGate
-                consecutiveHardDays
-                volumeWarnings
-            } header: {
+            DisclosureGroup(isExpanded: expansion("recovery")) {
+                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                    painGate
+                    liftRecoveryGate
+                    consecutiveHardDays
+                    volumeWarnings
+                }
+                .padding(.vertical, 4)
+            } label: {
                 domainHeader(String(localized: "Recovery & Safety"), String(localized: "The coach gates hard sessions behind recovery windows and flags overtraining risk."))
             }
 
-            Section {
-                aerobicFloor
-                strengthFloor
-                harderOptions
-                frequencyDistribution
-                twoADayCompletion
-            } header: {
+            DisclosureGroup(isExpanded: expansion("balance")) {
+                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                    aerobicFloor
+                    strengthFloor
+                    harderOptions
+                    frequencyDistribution
+                    twoADayCompletion
+                }
+                .padding(.vertical, 4)
+            } label: {
                 domainHeader(String(localized: "Balance & Priority"), String(localized: "The coach closes the largest weekly deficit first — strength days or aerobic minutes — then surfaces harder options once the basics are covered."))
             }
 
-            Section {
-                modalityPreference
-                highImpactAvoidance
-                exercisePreference
-            } header: {
+            DisclosureGroup(isExpanded: expansion("preferences")) {
+                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                    modalityPreference
+                    highImpactAvoidance
+                    exercisePreference
+                }
+                .padding(.vertical, 4)
+            } label: {
                 domainHeader(String(localized: "Preference Learning"), String(localized: "The coach learns from the alternatives you choose and respects your modality and impact-level preferences."))
             }
 
-            Section {
-                assessmentPrompt
-                thresholdEligibility
-                freshAssessmentSilence
-            } header: {
+            DisclosureGroup(isExpanded: expansion("assessment")) {
+                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                    assessmentPrompt
+                    thresholdEligibility
+                    freshAssessmentSilence
+                }
+                .padding(.vertical, 4)
+            } label: {
                 domainHeader(String(localized: "Assessment & Baseline"), String(localized: "The coach prompts for missing baselines so prescriptions stay grounded in your measured fitness rather than population defaults."))
             }
 
-            Section {
-                deletedSessionsExcluded
-                futureEventsExcluded
-                beginnerStructure
-                normalRhythm
-                deterministicOutput
-            } header: {
+            DisclosureGroup(isExpanded: expansion("integrity")) {
+                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                    deletedSessionsExcluded
+                    futureEventsExcluded
+                    beginnerStructure
+                    normalRhythm
+                    deterministicOutput
+                }
+                .padding(.vertical, 4)
+            } label: {
                 domainHeader(String(localized: "Data Integrity & Edge Cases"), String(localized: "Guarantees the coach behaves predictably — deleted or future-dated training never pollutes the recommendation."))
             }
 
@@ -63,6 +82,8 @@ struct CoachMethodologyView: View {
 
             disclaimer
         }
+        .scrollContentBackground(.hidden)
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
         .navigationTitle("Coach Methodology")
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("coach.methodology")
@@ -74,10 +95,10 @@ struct CoachMethodologyView: View {
         Section {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Every coaching recommendation is grounded in peer-reviewed exercise science. This page documents the specific rules and citations the coach follows — the same rules covered by Cladiron's automated scientific validation suite.")
-                    .font(CadenceType.body)
+                    .cadenceFont(.body)
                 Text("The coach is a deterministic, on-device rule engine. Identical inputs always produce identical outputs. There is no AI, no cloud service, and no black box.")
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
             }
         }
     }
@@ -281,7 +302,7 @@ struct CoachMethodologyView: View {
                     CitationLink(citation: citation,
                                  context: CitationRegistry.usageReason(forId: citation.id))
                     Text(citation.source)
-                        .font(CadenceType.caption).foregroundStyle(.tertiary)
+                        .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                 }
                 .padding(.vertical, 2)
             }
@@ -295,7 +316,7 @@ struct CoachMethodologyView: View {
     private var disclaimer: some View {
         Section {
             Text("These rules are verified by an automated scientific validation suite — \(validationTestCount) black-box tests that feed curated workout histories to the coach and assert the recommendations match published evidence. The tests ship with the CadenceCore source package and run on every build via swift test.")
-                .font(CadenceType.caption).foregroundStyle(.tertiary)
+                .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
         }
     }
 
@@ -304,13 +325,22 @@ struct CoachMethodologyView: View {
     /// Exact count from CoachScientificValidationTests
     private var validationTestCount: Int { 21 }
 
+    private func expansion(_ key: String) -> Binding<Bool> {
+        Binding(
+            get: { expandedDomains.contains(key) },
+            set: { isExpanded in
+                if isExpanded { expandedDomains.insert(key) }
+                else { expandedDomains.remove(key) }
+            })
+    }
+
     private func domainHeader(_ title: String, _ subtitle: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
             Text(subtitle)
-                .font(CadenceType.caption)
+                .cadenceFont(.caption)
                 .fontWeight(.regular)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(CadenceTheme.textSecondary)
                 .textCase(nil)
         }
     }
@@ -321,12 +351,12 @@ struct CoachMethodologyView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: icon)
-                    .foregroundStyle(.tint)
+                    .foregroundStyle(CadenceTheme.accentText)
                     .frame(width: 24)
                     .padding(.top, 2)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(title).font(CadenceType.bodyMedium)
-                    Text(description).font(CadenceType.caption).foregroundStyle(.secondary)
+                    Text(title).cadenceFont(.bodyMedium)
+                    Text(description).cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

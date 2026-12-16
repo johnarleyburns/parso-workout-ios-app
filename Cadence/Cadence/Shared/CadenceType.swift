@@ -36,3 +36,33 @@ struct CadenceMetricText: View {
             .tracking(tracking)
     }
 }
+
+
+/// View-side role mapper so screens do not scatter raw `.font(...)` calls.
+/// The actual font construction remains centralized in this token file.
+enum CadenceFontRole {
+    case display, title, body, bodyMedium, bodySemibold, caption, captionMedium, captionSemibold
+    case bodyMonospaced, bodySemiboldMonospaced, captionMonospaced
+    case captionSemiboldMonospaced, titleMonospaced
+}
+
+extension View {
+    @ViewBuilder
+    func cadenceFont(_ role: CadenceFontRole) -> some View {
+        switch role {
+        case .display: font(CadenceType.display)
+        case .title: font(CadenceType.title)
+        case .body: font(CadenceType.body)
+        case .bodyMedium: font(CadenceType.bodyMedium)
+        case .bodySemibold: font(CadenceType.bodySemibold)
+        case .caption: font(CadenceType.caption)
+        case .captionMedium: font(CadenceType.captionMedium)
+        case .captionSemibold: font(CadenceType.captionSemibold)
+        case .bodyMonospaced: font(CadenceType.body.monospacedDigit())
+        case .bodySemiboldMonospaced: font(CadenceType.bodySemibold.monospacedDigit())
+        case .captionMonospaced: font(CadenceType.caption.monospacedDigit())
+        case .captionSemiboldMonospaced: font(CadenceType.captionSemibold.monospacedDigit())
+        case .titleMonospaced: font(CadenceType.title.monospacedDigit())
+        }
+    }
+}

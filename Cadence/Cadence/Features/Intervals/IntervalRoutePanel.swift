@@ -20,19 +20,20 @@ struct IntervalRoutePanel: View {
                     MapPolyline(coordinates: coordinates).stroke(.blue, lineWidth: 5)
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
             .accessibilityIdentifier("interval.map")
             .accessibilityLabel("Route map, \(Format.distance(distanceMeters))")
 
-            HStack {
+            CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
                 Label(Format.distance(distanceMeters), systemImage: "location.fill")
-                Spacer()
                 Label(CardioMath.formatPace(secPerKm: paceSecPerKm), systemImage: "speedometer")
             }
-            .font(CadenceType.captionSemibold)
+            .cadenceFont(.captionSemibold)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityIdentifier("interval.gpsMetrics")
         }
-        .padding(8)
-        .background(.black.opacity(0.22), in: RoundedRectangle(cornerRadius: 14))
+        .padding(12)
+        .background(Color.black.opacity(0.22),
+                    in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
     }
 }

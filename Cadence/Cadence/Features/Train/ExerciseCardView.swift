@@ -50,19 +50,10 @@ struct ExerciseCardView: View {
         VStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.cardHeadingSpacing)) {
             headerRow
             if isExpanded {
-                ExercisePhotoRow(imageName: exercise?.imageName, exerciseID: exercise?.id)
-                if let exercise {
-                    ExerciseMuscleCoverageMiniView(
-                        direct: Set(exercise.routineMuscleRoles.direct),
-                        indirect: Set(exercise.routineMuscleRoles.indirect))
-                }
                 contextLines
-            }
-            if isExpanded && (!context.sets.isEmpty || (isInlineActive && inlineEditingSetID == nil) || context.pendingCount > 0 || ghost != nil) {
-                setColumnHeader
-            }
-
-            if isExpanded {
+                if !context.sets.isEmpty || (isInlineActive && inlineEditingSetID == nil) || context.pendingCount > 0 || ghost != nil {
+                    setColumnHeader
+                }
                 ForEach(context.sets) { set in
                     completedSetRow(set)
                     Divider()
@@ -82,11 +73,15 @@ struct ExerciseCardView: View {
                             }
                         }
                 }
-
                 actionButtons
+                ExercisePhotoRow(imageName: exercise?.imageName, exerciseID: exercise?.id)
+                if let exercise {
+                    ExerciseMuscleCoverageMiniView(
+                        direct: Set(exercise.routineMuscleRoles.direct),
+                        indirect: Set(exercise.routineMuscleRoles.indirect))
+                }
             }
         }
-        .padding(CGFloat(LayoutMetrics.cardPadding - 4))
         .frame(maxWidth: .infinity, alignment: .leading)
         .cadenceCard(isCurrent ? .hero : .standard)
         .swipeToDelete(enabled: !isExpanded,
@@ -110,14 +105,14 @@ struct ExerciseCardView: View {
     @ViewBuilder
     private var contextLines: some View {
         if !context.performerContexts.isEmpty || plannedSetsText != nil {
-            VStack(alignment: .leading, spacing: 4) {
-                if let plannedSetsText, !plannedSetsText.isEmpty {
-                    Text("Plan: \(plannedSetsText)")
-                        .font(CadenceType.caption).foregroundStyle(.secondary)
-                        .accessibilityIdentifier("exercise.plan")
-                }
+            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                 ForEach(context.performerContexts, id: \.label) { pc in
                     performerContextView(pc)
+                }
+                if let plannedSetsText, !plannedSetsText.isEmpty {
+                    Text("Plan: \(plannedSetsText)")
+                        .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
+                        .accessibilityIdentifier("exercise.plan")
                 }
             }
         }
@@ -127,27 +122,27 @@ struct ExerciseCardView: View {
     private func performerContextView(_ pc: SessionRenderModel.PerformerContext) -> some View {
         if context.hasPartners {
             VStack(alignment: .leading, spacing: 1) {
-                Text(pc.label).font(CadenceType.captionSemibold).foregroundStyle(.secondary)
+                Text(pc.label).cadenceFont(.captionSemibold).foregroundStyle(CadenceTheme.textSecondary)
                 if !pc.lastTimeSets.isEmpty {
                     Text(String(localized: "Last time: ") + pc.lastTimeSets.map { SessionRenderModel.setLineText($0, unit: unit) }.joined(separator: ", "))
-                        .font(CadenceType.caption).foregroundStyle(.secondary)
+                        .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                         .accessibilityIdentifier("exercise.lastTime.\(pc.label)")
                 }
                 if let pr = pc.pr {
                     Text("PR: \(Format.weight(pr, unit: unit)) · \(pc.prRuleName)")
-                        .font(CadenceType.caption).foregroundStyle(.secondary)
+                        .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                         .accessibilityIdentifier("exercise.pr.\(pc.label)")
                 }
             }
         } else {
             if !pc.lastTimeSets.isEmpty {
                 Text(String(localized: "Last time: ") + pc.lastTimeSets.map { SessionRenderModel.setLineText($0, unit: unit) }.joined(separator: ", "))
-                    .font(CadenceType.caption).foregroundStyle(.secondary)
+                    .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                     .accessibilityIdentifier("exercise.lastTime")
             }
             if let pr = pc.pr {
                 Text("PR: \(Format.weight(pr, unit: unit)) · \(pc.prRuleName)")
-                    .font(CadenceType.caption).foregroundStyle(.secondary)
+                    .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                     .accessibilityIdentifier("exercise.pr")
             }
         }
@@ -167,7 +162,7 @@ struct ExerciseCardView: View {
             Color.clear
                 .frame(width: SetCol.check, height: 24)
         }
-        .font(CadenceType.caption).textCase(.uppercase).foregroundStyle(.tertiary)
+        .cadenceFont(.caption).textCase(.uppercase).foregroundStyle(.tertiary)
         .lineLimit(1)
         .padding(.horizontal, 2)
     }
@@ -176,13 +171,13 @@ struct ExerciseCardView: View {
     private func completedSetRow(_ set: SessionRenderModel.SetDisplay) -> some View {
         let number = setNumber(set)
         let kindLabel = set.kind == .drop ? "D" : (set.isWarmup ? "W" : number)
-        let kindColor: Color = set.kind == .drop ? .purple : (set.isWarmup ? .orange : .secondary)
+        let kindColor: Color = set.kind == .drop ? .purple : (set.isWarmup ? .orange : CadenceTheme.textSecondary)
         let descriptor = SetRowAccessibility.completed(exercise: context.name, setNumber: number, weight: set.usesBodyweight && set.weight <= 0 ? "bodyweight" : "\(Format.weightValue(set.weight, unit: unit)) \(unit.abbreviation)", reps: set.reps, rpe: set.rpe.map { Int($0.rounded()) }, performer: set.performedBy?.name, isWarmup: set.isWarmup)
         HStack(spacing: SetCol.gap) {
             if hasPartners {
                 HStack(spacing: 2) {
                     Text(kindLabel)
-                        .font(CadenceType.caption.monospacedDigit())
+                        .cadenceFont(.captionMonospaced)
                         .foregroundStyle(kindColor)
                         .frame(width: SetCol.setNumber)
                     performerChipView(set.performedBy)
@@ -233,12 +228,12 @@ struct ExerciseCardView: View {
                     .accessibilityIdentifier("set.prBadge")
                     .accessibilityLabel("Personal record")
             } else {
-                Image(systemName: "checkmark.circle.fill").font(CadenceType.title).foregroundStyle(.green)
+                Image(systemName: "checkmark.circle.fill").cadenceFont(.title).foregroundStyle(.green)
                     .frame(width: SetCol.check)
                     .accessibilityLabel("Set completed")
             }
         }
-        .frame(minHeight: 44)
+        .frame(minHeight: CadenceTheme.rowMinHeight)
         .contentShape(Rectangle())
         .swipeToDelete(accessibilityLabel: set.isWarmup
                        ? String(localized: "Delete warm-up set")
@@ -257,7 +252,7 @@ struct ExerciseCardView: View {
     private func rpeBadge(_ set: SessionRenderModel.SetDisplay) -> some View {
         if let rpe = set.rpe, !set.isWarmup {
             Text("\(Int(rpe.rounded()))")
-                .font(CadenceType.caption.monospacedDigit()).foregroundStyle(.secondary)
+                .cadenceFont(.captionMonospaced).foregroundStyle(CadenceTheme.textSecondary)
                 .padding(.horizontal, 3).padding(.vertical, 1)
                 .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: 3))
                 .frame(width: SetCol.rpe)
@@ -342,7 +337,7 @@ struct ExerciseCardView: View {
         let ids = roster.compactMap { $0.isMe ? nil : $0.personID }
         let color = PartnerPalette.color(for: ref?.personID, among: ids)
         Text(label)
-            .font(CadenceType.captionSemibold).foregroundStyle(.white)
+            .cadenceFont(.captionSemibold).foregroundStyle(.white)
             .frame(width: SetCol.chip, height: SetCol.chip)
             .background(color, in: Circle())
             .accessibilityIdentifier("set.performer.\(ref?.isMe ?? true ? "Me" : (ref?.name ?? "?"))")

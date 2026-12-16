@@ -19,10 +19,17 @@ struct WatchIntervalView: View {
     enum Page: Hashable { case controls, main, heart }
 
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @Environment(WatchWorkoutManager.self) private var watchManager
     @Environment(AppSettings.self) private var watchAppSettings
+
+    private var pageIndex: Int {
+        switch page {
+        case .controls: 0
+        case .main: 1
+        case .heart: 2
+        }
+    }
 
     init(plan: IntervalPlan, kind: String, type: CardioType? = nil,
          spec: WorkoutConfigurationSpec? = nil,
@@ -86,45 +93,83 @@ struct WatchIntervalView: View {
             intervalPage.tag(Page.main)
             WatchHeartPage().tag(Page.heart)
         }
-        .tabViewStyle(.page)
+        .tabViewStyle(.page(indexDisplayMode: .never))
+        .watchPageIndex(current: pageIndex, count: 3)
+        .environment(\.watchPagePosition, WatchPagePosition(current: pageIndex, count: 3))
     }
 
-    /// Watch redesign §5 I1 — phase is colour **and** word (red Work, green Rest, amber when work is
-    /// ending, blue for warm-up/cool-down), the countdown huge, the round in the title, heart rate
-    /// and zone underneath. Always On drops the gradient and keeps the numbers.
+    /// Watch redesign §5 I1 — black canvas with the phase accent in the icon and
+    /// progress; protocol, phase, round/total, countdown, pulse and segment
+    /// progress stay in reading order.
     private var intervalPage: some View {
         let tone = WatchIntervalPhaseTone.tone(for: runner.colorState)
-        return ZStack {
-            if !isLuminanceReduced {
-                RadialGradient(colors: [toneColor(tone).opacity(0.75), .black], center: .top,
-                               startRadius: 0, endRadius: 190)
-                    .ignoresSafeArea()
-                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: tone)
-            }
-            VStack(spacing: 2) {
+        return VStack(spacing: 4) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(titleLine)
-                    .font(WatchType.bodySemibold)
                     .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Spacer(minLength: 2)
+                Text(roundLabel)
+            }
+            .font(WatchType.bodySemibold)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Spacer(minLength: 2)
+            HStack(spacing: 4) {
+                Image(systemName: phaseSystemImage)
+                    .foregroundStyle(toneColor(tone))
                 Text(runner.phaseLabel)
                     .font(WatchType.bodyBold)
                     .foregroundStyle(toneInk(tone))
-                WatchMetricText(text: formatTime(runner.phaseRemaining))
-                    .accessibilityIdentifier("intervalCountdown")
-                if spec?.usesGPS == true {
-                    Label(Format.distance(watchManager.distanceMeters), systemImage: "location.fill")
-                        .font(WatchType.captionSemibold)
-                        .accessibilityIdentifier("watchInterval.distance")
-                }
-                heartLine
-                if !isLuminanceReduced { zoneBar.padding(.horizontal, 14).padding(.top, 6) }
-                Spacer(minLength: 0)
             }
-            .padding(.horizontal, 6)
+            WatchMetricText(text: formatTime(runner.phaseRemaining))
+                .accessibilityIdentifier("intervalCountdown")
+            heartLine
+            if !isLuminanceReduced {
+                WatchSegmentProgressBar(
+                    totalSegments: plan.phases.count,
+                    currentSegment: currentPhaseIndex,
+                    segmentProgress: currentSegmentProgress,
+                    overallProgress: overallProgress,
+                    tint: toneColor(tone))
+                    .padding(.horizontal, 14)
+                    .padding(.top, 4)
+            }
+            if spec?.usesGPS == true {
+                Label(Format.distance(watchManager.distanceMeters), systemImage: "location.fill")
+                    .font(WatchType.captionSemibold)
+                    .accessibilityIdentifier("watchInterval.distance")
+            }
+            Spacer(minLength: 0)
         }
+        .padding(.horizontal, 8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(WatchTone.canvas.ignoresSafeArea())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text("\(runner.phaseLabel), \(formatTime(runner.phaseRemaining)) left, \(titleLine), \(roundLabel)"))
+    }
+
+    private var currentPhaseIndex: Int {
+        guard let id = runner.currentPhaseID,
+              let index = plan.phases.firstIndex(where: { $0.id == id }) else { return 0 }
+        return index
+    }
+
+    private var currentSegmentProgress: Double {
+        guard runner.phaseDuration > 0 else { return 0 }
+        return min(1, max(0, 1 - runner.phaseRemaining / runner.phaseDuration))
+    }
+
+    private var overallProgress: Double {
+        guard plan.totalDuration > 0 else { return 0 }
+        return min(1, max(0, runner.elapsed / plan.totalDuration))
+    }
+
+    private var phaseSystemImage: String {
+        guard let kind = runner.phaseKind else { return "checkmark.circle.fill" }
+        switch kind {
+        case .work: return "flame.fill"
+        case .rest: return "pause.fill"
+        case .warmup: return "figure.walk"
+        case .cooldown: return "wind"
+        }
     }
 
     /// Stable header: the protocol being run ("HIIT · Tabata"); never changes between phases.
@@ -147,40 +192,34 @@ struct WatchIntervalView: View {
         return CardioMath.hrZone(bpm: bpm, maxHR: CardioMath.defaultMaxHR(age: watchAppSettings.userAge))
     }
 
-    private var zoneBar: some View {
-        HStack(spacing: 3) {
-            ForEach(1...5, id: \.self) { zone in
-                Capsule()
-                    .fill(zone <= (heartZone ?? 0) ? WatchTone.heart : Color.white.opacity(0.18))
-                    .frame(height: 5)
-            }
-        }
-        .accessibilityHidden(true)
-    }
-
     private var controlsPage: some View {
-        ScrollView {
-            VStack(spacing: 6) {
-                Text(formatTime(runner.overallRemaining))
-                    .font(WatchType.bodyBold.monospacedDigit())
-                    .foregroundStyle(WatchTone.accent)
-                    .accessibilityLabel(Text("\(formatTime(runner.overallRemaining)) left in the workout"))
-                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
-                    controlTile(runner.isPaused ? "Resume" : "Pause",
-                                systemImage: runner.isPaused ? "play.fill" : "pause.fill",
-                                tint: .yellow,
-                                identifier: "watchInterval.pause") { togglePause() }
-                    controlTile("End", systemImage: WatchPhasePresentation.endSystemImage,
-                                destructive: true,
-                                identifier: "watchInterval.end") { isShowingConfirmEnd = true }
-                    controlTile("Skip phase", systemImage: "forward.end.fill",
-                                identifier: "watchInterval.skip") { skipPhase(); page = .main }
-                    controlTile("1 min", systemImage: "plus",
-                                identifier: "watchInterval.addMinute") { addOneMinute(); page = .main }
+        VStack(spacing: 2) {
+            WatchPageHeader(title: "Workout")
+            ScrollView {
+                VStack(spacing: 6) {
+                    Text(formatTime(runner.overallRemaining))
+                        .font(WatchType.bodyBold.monospacedDigit())
+                        .foregroundStyle(WatchTone.accent)
+                        .accessibilityLabel(Text("\(formatTime(runner.overallRemaining)) left in the workout"))
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
+                        controlTile(runner.isPaused ? "Resume" : "Pause",
+                                    systemImage: runner.isPaused ? "play.fill" : "pause.fill",
+                                    tint: .yellow,
+                                    identifier: "watchInterval.pause") { togglePause() }
+                        controlTile("End", systemImage: WatchPhasePresentation.endSystemImage,
+                                    destructive: true,
+                                    identifier: "watchInterval.end") { isShowingConfirmEnd = true }
+                        controlTile("Skip phase", systemImage: "forward.end.fill",
+                                    identifier: "watchInterval.skip") { skipPhase(); page = .main }
+                        controlTile("1 min", systemImage: "plus",
+                                    identifier: "watchInterval.addMinute") { addOneMinute(); page = .main }
+                    }
                 }
+                .padding(.horizontal, 8)
             }
-            .padding(.horizontal, 2)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(WatchTone.canvas.ignoresSafeArea())
     }
 
     private func controlTile(_ title: LocalizedStringKey, systemImage: String,

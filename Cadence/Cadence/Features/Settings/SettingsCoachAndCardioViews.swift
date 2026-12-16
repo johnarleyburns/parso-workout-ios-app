@@ -19,6 +19,7 @@ struct SettingsCoachInsightsView: View {
             if isLoading {
                 ProgressView("Loading coach insights…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             } else if insights.isEmpty {
                 ContentUnavailableView("No coach insights", systemImage: "lightbulb",
                                        description: Text("Complete a workout or readiness check-in to give Coach more context."))
@@ -62,16 +63,23 @@ struct CardioIntensitySettingsView: View {
     var body: some View {
         @Bindable var settings = settings
         Form {
-            Section("Current profile") {
+            Section {
                 LabeledContent("Resting HR", value: restingHR.map { "\(Int($0.rounded())) bpm" } ?? "Unavailable")
                 LabeledContent("Maximum HR", value: currentMaximumText)
                 Text("Heart-rate reserve is used when both values are valid. Otherwise the workout is shown as unclassified rather than receiving made-up intensity credit.")
-                    .font(CadenceType.caption).foregroundStyle(.secondary)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } header: {
+                Text("Current profile")
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
             }
 
-            Section("Maximum heart rate") {
+            Section {
                 TextField("Optional bpm", text: $maximumHRText)
                     .keyboardType(.numberPad)
+                    .cadenceFont(.body)
                     .onChange(of: maximumHRText) { _, value in
                         let number = Double(value.filter { $0.isNumber })
                         settings.cardioMaximumHROverride = number.flatMap { (100...240).contains($0) ? $0 : nil }
@@ -81,21 +89,33 @@ struct CardioIntensitySettingsView: View {
                         maximumHRText = ""
                         settings.cardioMaximumHROverride = nil
                     }
+                    .foregroundStyle(CadenceTheme.destructive)
                 }
                 Text("Leave blank to use Tanaka’s age estimate when your age is set. A lab or field-tested value is preferable to an estimate.")
-                    .font(CadenceType.caption).foregroundStyle(.secondary)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } header: {
+                Text("Maximum heart rate")
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
             }
 
-            Section("What the numbers mean") {
+            Section {
                 NavigationLink {
                     CardioIntensityScienceView()
                 } label: {
                     Label("Cardio science & credit", systemImage: "book.closed")
                 }
                 .accessibilityIdentifier("settings.cardioIntensity.science")
+            } header: {
+                Text("What the numbers mean")
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
             }
         }
         .navigationTitle("Cardio Intensity")
+        .navigationBarTitleDisplayMode(.inline)
         .task {
             maximumHRText = settings.cardioMaximumHROverride.map { String(Int($0)) } ?? ""
             let samples = await model.health.passiveReadinessSamples(days: 30)
@@ -114,22 +134,52 @@ struct CardioIntensitySettingsView: View {
 struct CardioIntensityScienceView: View {
     var body: some View {
         List {
-            Section("Intensity") {
+            Section {
                 Text("Cladiron classifies each timestamped heart-rate interval independently. Heart-rate reserve is (heart rate − resting heart rate) ÷ (maximum heart rate − resting heart rate), an estimate of relative effort rather than a whole-workout average.")
+                    .cadenceFont(.body)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text("With resting heart rate, below 40% reserve is below moderate; 40–<60% is moderate; 60% or more is vigorous. Without resting heart rate, 50–<70% of maximum heart rate (the app’s Z2 band) is moderate. Below-moderate minutes receive zero credit, moderate minutes count once, and vigorous minutes count twice.")
+                    .cadenceFont(.body)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } header: {
+                Text("Intensity")
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
             }
-            Section("Separate measurements") {
+            Section {
                 Text("Actual exercise minutes, guideline credit, training-zone time, and standardized MET-minutes are separate axes. MET-minutes describe population-level activity dose and do not replace guideline credit.")
+                    .cadenceFont(.body)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } header: {
+                Text("Separate measurements")
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
             }
-            Section("Strength workouts") {
+            Section {
                 Text("Strength training also induces a cardiorespiratory response. When heart rate is recorded during a strength workout (from a chest strap or your Apple Watch), its minutes are classified with the same heart-rate-reserve rules and added to your weekly cardio minutes and zone totals. Without heart-rate data, a strength workout adds no cardio credit.")
+                    .cadenceFont(.body)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } header: {
+                Text("Strength workouts")
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
             }
-            Section("Sources") {
+            Section {
                 CoachSourcesLink(
                     citationIds: ["swainLeutholtz1997HRR", "tanakaMaxHR2001", "piercy2018PhysicalActivityGuidelines", "compendium2024AdultPhysicalActivities"] + CardioIntensityPolicy.strengthCardioCitationIDs,
                     identifier: "cardioIntensity.science.sources")
+            } header: {
+                Text("Sources")
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
             }
         }
+        .listStyle(.insetGrouped)
         .navigationTitle("Cardio Science")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

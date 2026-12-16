@@ -1739,10 +1739,16 @@ extension AppModel {
         do {
             let profile = currentIntensityProfile()
             _ = try WorkoutRepository.ingest(completion, profile: profile, in: ctx)
+            let linkedOccurrence = (try? WatchScheduledOccurrenceLinker.completeCardio(
+                completion, in: ctx)) ?? false
             let ack: [String: Any] = ["action": "cardio_completion_ack", "id": completion.id.uuidString]
             if let session = wcSession {
                 session.transferUserInfo(ack)
                 if session.isReachable { session.sendMessage(ack, replyHandler: nil, errorHandler: nil) }
+            }
+            if linkedOccurrence, let scheduledWorkoutID = completion.scheduledWorkoutID {
+                NotificationCenter.default.post(name: .scheduledWorkoutChanged,
+                                                object: scheduledWorkoutID)
             }
             NotificationCenter.default.post(name: .workoutHistoryChanged, object: nil)
             return true
@@ -1838,6 +1844,9 @@ extension AppModel {
                 NotificationCenter.default.post(name: .watchSessionEnded, object: nil)
             default:
                 break
+            }
+            if action == .logSet || action == .endSession || action == .discardSession {
+                NotificationCenter.default.post(name: .scheduledWorkoutChanged, object: nil)
             }
             NotificationCenter.default.post(name: .workoutHistoryChanged, object: nil)
             return true

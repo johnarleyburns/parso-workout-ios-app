@@ -335,7 +335,9 @@ public final class WatchStrengthFlowModel {
                       planKey: String? = nil,
                       planPayload: WatchPlanPayload? = nil,
                       initialPartnerNames: [String] = [],
-                      createSession: Bool = false) {
+                      createSession: Bool = false,
+                      scheduledWorkoutID: UUID? = nil,
+                      occurrenceDayKey: String? = nil) {
         priorSetsByExerciseAndPerformer.removeAll()
         exerciseCache = [:]
         self.planPayload = planPayload
@@ -378,6 +380,12 @@ public final class WatchStrengthFlowModel {
                    !prescriptions.isEmpty {
                     session.setPlannedPrescriptionsPreservingExerciseNames(prescriptions)
                 }
+            }
+            if let scheduledWorkoutID {
+                session.scheduledWorkoutID = scheduledWorkoutID
+            }
+            if let occurrenceDayKey {
+                session.scheduledOccurrenceDayKey = occurrenceDayKey
             }
             // A new Watch workout inherits the phone/history default unless the
             // launch already carried an explicit ladder or prescription.
@@ -1028,9 +1036,16 @@ public final class WatchStrengthFlowModel {
         WatchLocalHistoryMutation.notify()
         if let session {
             let syncSets = !(session.sets ?? []).isEmpty
+            let provenance = WatchScheduledOccurrenceProvenance(workoutSession: session)
             context.deleteSession(session)
             try? context.save()
-            discardPayload = syncSets ? ["action": "discard_session", "session_id": session.id.uuidString] : nil
+            if syncSets {
+                var payload: [String: Any] = ["action": "discard_session", "session_id": session.id.uuidString]
+                if let provenance { payload.merge(provenance.userInfoFields) { _, new in new } }
+                discardPayload = payload
+            } else {
+                discardPayload = nil
+            }
         }
         session = nil
         stage = .discarded
@@ -1414,6 +1429,9 @@ public final class WatchStrengthFlowModel {
         if let planKey = session.planKey {
             dict["plan_key"] = planKey
         }
+        if let provenance = WatchScheduledOccurrenceProvenance(workoutSession: session) {
+            dict.merge(provenance.userInfoFields) { _, new in new }
+        }
         if let performer = currentPerformer {
             dict["performed_by"] = performer.name
             dict["performed_by_id"] = performer.id.uuidString
@@ -1493,6 +1511,9 @@ public final class WatchStrengthFlowModel {
         }
         if let planKey = session.planKey {
             payload["plan_key"] = planKey
+        }
+        if let provenance = WatchScheduledOccurrenceProvenance(workoutSession: session) {
+            payload.merge(provenance.userInfoFields) { _, new in new }
         }
         if let route = completionRoute, let finalSequence, !recordedHeartRate.isEmpty {
             // Chunked, receipt-backed delivery: only the route and watermark travel here.

@@ -93,15 +93,19 @@ extension HomeView {
         }
     }
 
-    private func scheduledModalities() -> [UUID: HomeWorkoutModality] {
-        var modalities: [UUID: HomeWorkoutModality] = [:]
+    func scheduledPayloads() -> [UUID: ScheduledWorkoutPayload] {
+        var payloads: [UUID: ScheduledWorkoutPayload] = [:]
         for row in scheduledWorkouts {
             if let payload = try? ScheduledWorkoutStore.decodePayload(row.payloadData,
                                                                       version: row.payloadVersion) {
-                modalities[row.id] = payload.modality
+                payloads[row.id] = payload
             }
         }
-        return modalities
+        return payloads
+    }
+
+    private func scheduledModalities() -> [UUID: HomeWorkoutModality] {
+        scheduledPayloads().mapValues(\.modality)
     }
 
     /// Live today's occurrences built from the Home @Query, including

@@ -25,7 +25,9 @@ extension WatchWorkoutManager {
             avgHeartRate: summary.avgHR, maxHeartRate: summary.maxHR,
             gpsEnabled: gpsEnabled,
             swimmingLapCount: activeSwimSpec?.poolLengthMeters != nil ? autoLapCount : nil,
-            poolLengthMeters: activeSwimSpec?.poolLengthMeters)
+            poolLengthMeters: activeSwimSpec?.poolLengthMeters,
+            scheduledWorkoutID: activeScheduledOccurrence?.scheduledWorkoutID,
+            scheduledOccurrenceDayKey: activeScheduledOccurrence?.occurrenceDayKey)
         guard !pendingCardioCompletions.contains(where: { $0.id == completion.id }) else { return }
         pendingCardioCompletions.append(completion)
         persistPendingCardioCompletions()

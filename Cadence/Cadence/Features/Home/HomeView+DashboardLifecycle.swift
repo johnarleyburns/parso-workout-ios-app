@@ -36,6 +36,7 @@ extension HomeView {
                 await Task.yield()
                 await refreshWeeklyIntentSnapshot()
                 await refreshHomeActivitySnapshot()
+                refreshWatchTodayPlanIfNeeded()
             }
             .onChange(of: todaySuggestedPlan?.id) { _, _ in
                 // Watch Suggest mirrors the phone's generated Today plan.
@@ -184,11 +185,19 @@ extension HomeView {
                 timerCardioSetup = nil
                 suggestedCardio = nil
                 todayCardioReviewPresented = false
+                Task { @MainActor in
+                    await Task.yield()
+                    refreshWatchTodayPlanIfNeeded()
+                }
             }
             .onReceive(NotificationCenter.default.publisher(for: .scheduledWorkoutChanged)) { _ in
                 // SwiftData queries refresh the lists; clear any stale start
                 // target so an edited schedule cannot resume an old snapshot.
                 scheduledWorkoutBeingStarted = nil
+                Task { @MainActor in
+                    await Task.yield()
+                    refreshWatchTodayPlanIfNeeded()
+                }
             }
             .onReceive(NotificationCenter.default.publisher(for: .scheduledWorkoutStartRequested)) { note in
                 guard let request = note.object as? ScheduledWorkoutStartRequest else { return }
@@ -255,7 +264,16 @@ extension HomeView {
     /// still shows as a second row rather than being suppressed).
     func watchTodayPlan(from decision: CoachDecision, suggestedStrength: EditablePlan?) -> WatchSync.TodayPlan {
         let base = CoachWatchTodayBridge.todayPlan(from: decision, suggestedStrength: suggestedStrength)
-        return base
+        let snapshots = scheduledWorkouts.map(ScheduledWorkoutSnapshot.init(record:))
+        return ScheduledWatchTodayBridge.todayPlan(coach: base,
+                                                   records: snapshots,
+                                                   payloads: scheduledPayloads())
+    }
+
+    func refreshWatchTodayPlanIfNeeded() {
+        guard coachSnapshotReady else { return }
+        model.updateWatchTodayPlan(watchTodayPlan(from: coachDecision,
+                                                  suggestedStrength: todaySuggestedPlan))
     }
 }
 

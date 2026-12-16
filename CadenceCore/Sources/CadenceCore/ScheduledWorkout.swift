@@ -26,6 +26,133 @@ public enum ScheduleWeekday {
     }
 }
 
+/// Calendar-day helpers shared by schedule rules, occurrence expansion, and
+/// store provenance. Day keys are locale-independent `yyyy-MM-dd` values in
+/// the schedule's stored timezone.
+public enum ScheduleDayKey {
+    public static func calendar(timeZoneIdentifier: String,
+                                base: Calendar = .current) -> Calendar {
+        var working = base
+        if let zone = TimeZone(identifier: timeZoneIdentifier) {
+            working.timeZone = zone
+        }
+        return working
+    }
+
+    public static func format(_ date: Date, timeZoneIdentifier: String = "",
+                              calendar: Calendar = .current) -> String {
+        let working = Self.calendar(timeZoneIdentifier: timeZoneIdentifier, base: calendar)
+        let parts = working.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d",
+                      parts.year ?? 1, parts.month ?? 1, parts.day ?? 1)
+    }
+
+    public static func isValid(_ raw: String) -> Bool {
+        let parts = raw.split(separator: "-", omittingEmptySubsequences: false)
+        guard parts.count == 3,
+              let year = Int(parts[0]), let month = Int(parts[1]), let day = Int(parts[2]),
+              (1...9999).contains(year), (1...12).contains(month), (1...31).contains(day)
+        else { return false }
+        return String(format: "%04d-%02d-%02d", year, month, day) == raw
+    }
+
+    public static func date(from raw: String, timeZoneIdentifier: String = "",
+                            calendar: Calendar = .current) -> Date? {
+        guard isValid(raw) else { return nil }
+        let parts = raw.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        let working = Self.calendar(timeZoneIdentifier: timeZoneIdentifier, base: calendar)
+        var components = DateComponents()
+        components.year = parts[0]
+        components.month = parts[1]
+        components.day = parts[2]
+        components.hour = 0
+        components.minute = 0
+        components.second = 0
+        components.timeZone = working.timeZone
+        return working.date(from: components)
+    }
+
+    public static func date(dayKey: String, timeFrom anchor: Date,
+                            timeZoneIdentifier: String = "",
+                            calendar: Calendar = .current) -> Date? {
+        guard isValid(dayKey) else { return nil }
+        let working = Self.calendar(timeZoneIdentifier: timeZoneIdentifier, base: calendar)
+        let parts = dayKey.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        let time = working.dateComponents([.hour, .minute, .second], from: anchor)
+        var components = DateComponents()
+        components.year = parts[0]
+        components.month = parts[1]
+        components.day = parts[2]
+        components.hour = time.hour
+        components.minute = time.minute
+        components.second = time.second
+        components.timeZone = working.timeZone
+        return working.date(from: components)
+    }
+}
+
+/// Stable identity of the reusable routine/workout definition a schedule
+/// points at. The schedule also keeps its own frozen payload snapshot, so
+/// editing or deleting the routine never prevents an occurrence from starting.
+public enum RoutineReferenceKind: String, Codable, CaseIterable, Sendable {
+    case strengthBuiltIn
+    case strengthCustom
+    case yogaBuiltIn
+    case yogaCustom
+    case cardio
+    case personalized
+    case interval
+}
+
+public struct RoutineReference: Codable, Hashable, Sendable {
+    public var kind: RoutineReferenceKind
+    public var identifier: String
+
+    public init(kind: RoutineReferenceKind, identifier: String) {
+        self.kind = kind
+        self.identifier = identifier
+    }
+}
+
+/// Per-occurrence lifecycle and exception state. Keyed by the original local
+/// day key of the occurrence so moving or completing one day never mutates the
+/// repeating rule or future occurrences.
+public enum ScheduleOccurrenceStatus: String, Codable, CaseIterable, Sendable {
+    case scheduled
+    case started
+    case completed
+    case skipped
+    case rescheduled
+    case cancelled
+}
+
+public struct ScheduleOccurrenceOverride: Codable, Equatable, Identifiable, Sendable {
+    public var occurrenceDayKey: String
+    public var status: ScheduleOccurrenceStatus
+    public var sessionID: UUID?
+    public var rescheduledDate: Date?
+    public var rescheduledDayKey: String?
+    public var updatedAt: Date
+
+    public var id: String { occurrenceDayKey }
+
+    public init(occurrenceDayKey: String,
+                status: ScheduleOccurrenceStatus = .scheduled,
+                sessionID: UUID? = nil,
+                rescheduledDate: Date? = nil,
+                rescheduledDayKey: String? = nil,
+                updatedAt: Date = Date()) {
+        self.occurrenceDayKey = occurrenceDayKey
+        self.status = status
+        self.sessionID = sessionID
+        self.rescheduledDate = rescheduledDate
+        self.rescheduledDayKey = rescheduledDayKey
+        self.updatedAt = updatedAt
+    }
+}
+
 /// Saved-workout storage retained for existing stores and archives. It now
 /// also carries additive duration/repetition fields for the Calendar tab; old
 /// rows decode with defaults and remain fully readable.
@@ -56,6 +183,14 @@ public final class ScheduledWorkout {
     public var updatedAt: Date = Date()
     public var deletedAt: Date?
     public var originDevice: String = ""
+    /// Additive separation metadata. Empty on legacy rows; read paths derive a
+    /// reference from the frozen payload without rewriting the row.
+    public var routineKindRaw: String = ""
+    public var routineIdentifier: String = ""
+    /// Inclusive last local day key for a repeat rule; empty = no end.
+    public var repeatEndDayKey: String = ""
+    /// Encoded `[ScheduleOccurrenceOverride]` sorted by original day key.
+    public var occurrenceStatesData: Data = Data()
 
     public init(id: UUID = UUID(), scheduledDate: Date = Date(),
                 scheduledDayKey: String = "", timeZoneIdentifier: String = "",
@@ -65,7 +200,10 @@ public final class ScheduledWorkout {
                 startedSessionID: UUID? = nil, createdAt: Date = Date(),
                 updatedAt: Date = Date(), deletedAt: Date? = nil,
                 originDevice: String = "",
-                durationMinutes: Int = 30, repeatWeekdaysRaw: String = "") {
+                durationMinutes: Int = 30, repeatWeekdaysRaw: String = "",
+                routineReference: RoutineReference? = nil,
+                repeatEndDayKey: String = "",
+                occurrenceOverrides: [ScheduleOccurrenceOverride] = []) {
         self.id = id
         self.scheduledDate = scheduledDate
         self.scheduledDayKey = scheduledDayKey
@@ -81,6 +219,41 @@ public final class ScheduledWorkout {
         self.updatedAt = updatedAt
         self.deletedAt = deletedAt
         self.originDevice = originDevice
+        self.routineKindRaw = routineReference?.kind.rawValue ?? ""
+        self.routineIdentifier = routineReference?.identifier ?? ""
+        self.repeatEndDayKey = repeatEndDayKey
+        self.occurrenceStatesData = Self.encodeOccurrenceOverrides(occurrenceOverrides)
+    }
+
+    private static func encodeOccurrenceOverrides(_ overrides: [ScheduleOccurrenceOverride]) -> Data {
+        guard !overrides.isEmpty else { return Data() }
+        let sorted = overrides.sorted { $0.occurrenceDayKey < $1.occurrenceDayKey }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return (try? encoder.encode(sorted)) ?? Data()
+    }
+
+    public var routineReference: RoutineReference? {
+        get {
+            guard let kind = RoutineReferenceKind(rawValue: routineKindRaw),
+                  !routineIdentifier.isEmpty else { return nil }
+            return RoutineReference(kind: kind, identifier: routineIdentifier)
+        }
+        set {
+            routineKindRaw = newValue?.kind.rawValue ?? ""
+            routineIdentifier = newValue?.identifier ?? ""
+        }
+    }
+
+    public var occurrenceOverrides: [ScheduleOccurrenceOverride] {
+        get {
+            guard !occurrenceStatesData.isEmpty else { return [] }
+            return (try? JSONDecoder().decode([ScheduleOccurrenceOverride].self,
+                                              from: occurrenceStatesData)) ?? []
+        }
+        set {
+            occurrenceStatesData = Self.encodeOccurrenceOverrides(newValue)
+        }
     }
 
     public var repeatWeekdays: Set<Int> {
@@ -96,7 +269,11 @@ public final class ScheduledWorkout {
     }
 
     public var isVisible: Bool {
-        deletedAt == nil && status != .cancelled && status != .completed
+        guard deletedAt == nil, status != .cancelled else { return false }
+        // Legacy repeating rows may carry a row-level `completed` status from
+        // before occurrence state existed; that must not hide future repeats.
+        if repeatWeekdays.isEmpty && status == .completed { return false }
+        return true
     }
 }
 

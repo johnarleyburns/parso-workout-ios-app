@@ -27,7 +27,8 @@ extension HomeView {
             session.scheduledWorkoutID = scheduledID
             _ = try? ScheduledWorkoutStore.markStarted(recordID: scheduled.id,
                                                        sessionID: session.id,
-                                                       in: context)
+                                                       in: context,
+                                                       occurrenceDate: session.date)
             scheduledWorkoutBeingStarted = nil
         }
         try context.save()

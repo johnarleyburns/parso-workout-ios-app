@@ -186,11 +186,21 @@ public struct ScheduledWorkoutSnapshot: Equatable, Sendable {
     public let repeatWeekdays: Set<Int>
     public let status: ScheduledWorkoutStatus
     public let isDeleted: Bool
+    public let routineReference: RoutineReference?
+    public let timeZoneIdentifier: String
+    public let scheduledDayKey: String
+    public let repeatEndDayKey: String
+    public let occurrenceOverrides: [ScheduleOccurrenceOverride]
 
     public init(id: UUID, scheduledDate: Date, title: String,
                 durationMinutes: Int = 30, repeatWeekdays: Set<Int> = [],
                 status: ScheduledWorkoutStatus = .scheduled,
-                isDeleted: Bool = false) {
+                isDeleted: Bool = false,
+                routineReference: RoutineReference? = nil,
+                timeZoneIdentifier: String = "",
+                scheduledDayKey: String = "",
+                repeatEndDayKey: String = "",
+                occurrenceOverrides: [ScheduleOccurrenceOverride] = []) {
         self.id = id
         self.scheduledDate = scheduledDate
         self.title = title
@@ -198,23 +208,46 @@ public struct ScheduledWorkoutSnapshot: Equatable, Sendable {
         self.repeatWeekdays = repeatWeekdays.filter { (1...7).contains($0) }
         self.status = status
         self.isDeleted = isDeleted
+        self.routineReference = routineReference
+        self.timeZoneIdentifier = timeZoneIdentifier
+        self.scheduledDayKey = scheduledDayKey
+        self.repeatEndDayKey = ScheduleDayKey.isValid(repeatEndDayKey)
+            ? repeatEndDayKey : ""
+        self.occurrenceOverrides = occurrenceOverrides
     }
 
     public var isVisible: Bool {
-        !isDeleted && status != .cancelled && status != .completed
+        guard !isDeleted, status != .cancelled else { return false }
+        // Legacy repeating rows may carry a row-level completed status from
+        // before per-occurrence state existed; future repeats remain visible.
+        if repeatWeekdays.isEmpty && status == .completed { return false }
+        return true
     }
 }
 
 #if canImport(SwiftData)
 public extension ScheduledWorkoutSnapshot {
     init(record: ScheduledWorkout) {
+        let timeZone = record.timeZoneIdentifier
+        let dayKey = record.scheduledDayKey.isEmpty
+            ? ScheduleDayKey.format(record.scheduledDate,
+                                    timeZoneIdentifier: timeZone)
+            : record.scheduledDayKey
+        let reference = record.routineReference
+            ?? RoutineReferenceResolver.reference(payloadData: record.payloadData,
+                                                  payloadVersion: record.payloadVersion)
         self.init(id: record.id,
                   scheduledDate: record.scheduledDate,
                   title: record.title,
                   durationMinutes: record.durationMinutes,
                   repeatWeekdays: record.repeatWeekdays,
                   status: record.status,
-                  isDeleted: record.deletedAt != nil)
+                  isDeleted: record.deletedAt != nil,
+                  routineReference: reference,
+                  timeZoneIdentifier: timeZone,
+                  scheduledDayKey: dayKey,
+                  repeatEndDayKey: record.repeatEndDayKey,
+                  occurrenceOverrides: record.occurrenceOverrides)
     }
 }
 #endif
@@ -226,60 +259,157 @@ public struct ScheduledWorkoutOccurrence: Identifiable, Equatable, Sendable {
     public let title: String
     public let durationMinutes: Int
     public let isRepeating: Bool
+    /// Original local day key of the occurrence (stable across rescheduling).
+    public let occurrenceDayKey: String
+    public let status: ScheduleOccurrenceStatus
+    public let routineReference: RoutineReference?
+    public let sessionID: UUID?
 
     public init(recordID: UUID, date: Date, title: String,
-                durationMinutes: Int, isRepeating: Bool) {
+                durationMinutes: Int, isRepeating: Bool,
+                occurrenceDayKey: String = "",
+                status: ScheduleOccurrenceStatus = .scheduled,
+                routineReference: RoutineReference? = nil,
+                sessionID: UUID? = nil) {
         self.recordID = recordID
         self.date = date
         self.title = title
         self.durationMinutes = max(1, durationMinutes)
         self.isRepeating = isRepeating
+        self.occurrenceDayKey = occurrenceDayKey
+        self.status = status
+        self.routineReference = routineReference
+        self.sessionID = sessionID
         self.id = "\(recordID.uuidString)-\(Int(date.timeIntervalSince1970))"
     }
 }
 
-/// Expands stored schedules (one-off and repeating) into Calendar occurrences.
+/// Expands stored schedules (one-off and repeating) into Calendar occurrences,
+/// honoring the schedule's stored timezone/day key, optional repeat end day,
+/// and per-occurrence edits/exceptions.
 public enum ScheduledWorkoutOccurrencePresenter {
     public static func occurrences(of snapshot: ScheduledWorkoutSnapshot,
                                    from start: Date, to end: Date,
                                    calendar: Calendar = .current) -> [ScheduledWorkoutOccurrence] {
         guard snapshot.isVisible, start < end else { return [] }
-        if snapshot.repeatWeekdays.isEmpty {
-            let date = snapshot.scheduledDate
-            guard date >= start, date < end else { return [] }
-            return [ScheduledWorkoutOccurrence(
-                recordID: snapshot.id, date: date, title: snapshot.title,
-                durationMinutes: snapshot.durationMinutes, isRepeating: false)]
+        let working = ScheduleDayKey.calendar(
+            timeZoneIdentifier: snapshot.timeZoneIdentifier, base: calendar)
+        let anchorDayKey = snapshot.scheduledDayKey.isEmpty
+            ? ScheduleDayKey.format(snapshot.scheduledDate,
+                                    timeZoneIdentifier: snapshot.timeZoneIdentifier,
+                                    calendar: calendar)
+            : snapshot.scheduledDayKey
+        let endKey = snapshot.repeatEndDayKey
+        var overridesByDay: [String: ScheduleOccurrenceOverride] = [:]
+        for override in snapshot.occurrenceOverrides {
+            overridesByDay[override.occurrenceDayKey] = override
         }
 
-        let startDay = calendar.startOfDay(for: snapshot.scheduledDate)
-        let firstDay = max(calendar.startOfDay(for: start), startDay)
-        let time = calendar.dateComponents([.hour, .minute, .second], from: snapshot.scheduledDate)
+        func makeOccurrence(date: Date, isRepeating: Bool, dayKey: String,
+                            status: ScheduleOccurrenceStatus,
+                            override: ScheduleOccurrenceOverride?)
+        -> ScheduledWorkoutOccurrence {
+            ScheduledWorkoutOccurrence(
+                recordID: snapshot.id,
+                date: date,
+                title: snapshot.title,
+                durationMinutes: snapshot.durationMinutes,
+                isRepeating: isRepeating,
+                occurrenceDayKey: dayKey,
+                status: status,
+                routineReference: snapshot.routineReference,
+                sessionID: override?.sessionID)
+        }
+
+        if snapshot.repeatWeekdays.isEmpty {
+            let override = overridesByDay[anchorDayKey]
+            if let override {
+                switch override.status {
+                case .skipped, .cancelled, .completed:
+                    return []
+                case .rescheduled:
+                    guard let moved = override.rescheduledDate,
+                          moved >= start, moved < end else { return [] }
+                    return [makeOccurrence(date: moved, isRepeating: false,
+                                           dayKey: anchorDayKey, status: .rescheduled,
+                                           override: override)]
+                case .scheduled, .started:
+                    break
+                }
+            }
+            let date = snapshot.scheduledDate
+            guard date >= start, date < end else { return [] }
+            return [makeOccurrence(date: date, isRepeating: false,
+                                   dayKey: anchorDayKey,
+                                   status: override?.status ?? .scheduled,
+                                   override: override)]
+        }
+
         var result: [ScheduledWorkoutOccurrence] = []
-        var day = firstDay
+        let anchorDay = ScheduleDayKey.date(
+            from: anchorDayKey,
+            timeZoneIdentifier: snapshot.timeZoneIdentifier,
+            calendar: calendar)
+            ?? working.startOfDay(for: snapshot.scheduledDate)
+        let startDay = working.startOfDay(for: start)
+        var day = max(anchorDay, startDay)
+        let time = working.dateComponents([.hour, .minute, .second],
+                                           from: snapshot.scheduledDate)
         var guardCount = 0
         while day < end, guardCount < 4000 {
             guardCount += 1
-            let weekday = ScheduleWeekday.isoWeekday(for: day, calendar: calendar)
-            if snapshot.repeatWeekdays.contains(weekday) {
-                var comps = calendar.dateComponents([.year, .month, .day], from: day)
+            let dayKey = ScheduleDayKey.format(
+                day, timeZoneIdentifier: snapshot.timeZoneIdentifier,
+                calendar: calendar)
+            if !endKey.isEmpty && dayKey > endKey { break }
+            let weekday = ScheduleWeekday.isoWeekday(for: day, calendar: working)
+            if snapshot.repeatWeekdays.contains(weekday) && dayKey >= anchorDayKey {
+                var comps = working.dateComponents([.year, .month, .day], from: day)
                 comps.hour = time.hour
                 comps.minute = time.minute
                 comps.second = time.second
-                if let occurrenceDate = calendar.date(from: comps),
+                comps.timeZone = working.timeZone
+                if let occurrenceDate = working.date(from: comps),
                    occurrenceDate >= start, occurrenceDate < end,
                    occurrenceDate >= snapshot.scheduledDate {
-                    result.append(ScheduledWorkoutOccurrence(
-                        recordID: snapshot.id, date: occurrenceDate,
-                        title: snapshot.title,
-                        durationMinutes: snapshot.durationMinutes,
-                        isRepeating: true))
+                    let override = overridesByDay[dayKey]
+                    let status = override?.status ?? .scheduled
+                    switch status {
+                    case .skipped, .cancelled, .completed, .rescheduled:
+                        break
+                    case .scheduled, .started:
+                        result.append(makeOccurrence(
+                            date: occurrenceDate, isRepeating: true,
+                            dayKey: dayKey, status: status, override: override))
+                    }
                 }
             }
-            guard let nextDay = calendar.date(byAdding: .day, value: 1, to: day) else { break }
-            day = nextDay
+            guard let next = working.date(byAdding: .day, value: 1, to: day) else { break }
+            day = next
         }
-        return result
+
+        // A rescheduled occurrence may move into a different query range from
+        // its original day; emit it from the retained override state.
+        for override in snapshot.occurrenceOverrides where override.status == .rescheduled {
+            guard let moved = override.rescheduledDate, moved >= start, moved < end else { continue }
+            let originalKey = override.occurrenceDayKey
+            guard originalKey >= anchorDayKey else { continue }
+            if !endKey.isEmpty && originalKey > endKey { continue }
+            guard let originalDay = ScheduleDayKey.date(
+                from: originalKey,
+                timeZoneIdentifier: snapshot.timeZoneIdentifier,
+                calendar: calendar) else { continue }
+            let weekday = ScheduleWeekday.isoWeekday(for: originalDay, calendar: working)
+            guard snapshot.repeatWeekdays.contains(weekday) else { continue }
+            if result.contains(where: { $0.occurrenceDayKey == originalKey }) { continue }
+            result.append(makeOccurrence(date: moved, isRepeating: true,
+                                         dayKey: originalKey, status: .rescheduled,
+                                         override: override))
+        }
+        return result.sorted {
+            if $0.date != $1.date { return $0.date < $1.date }
+            return $0.id < $1.id
+        }
     }
 
     public static func occurrences(records: [ScheduledWorkoutSnapshot],

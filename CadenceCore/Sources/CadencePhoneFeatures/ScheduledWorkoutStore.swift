@@ -236,12 +236,19 @@ public struct ScheduledWorkoutDraft: Equatable, Sendable {
     public var durationMinutes: Int
     public var repeatWeekdays: Set<Int>
     public var timeZoneIdentifier: String
+    /// Inclusive last local day key for a repeat rule; empty = no end.
+    public var repeatEndDayKey: String
+    /// Explicit routine/workout identity separate from the frozen snapshot.
+    /// When nil, create/update resolve it from the payload.
+    public var routineReference: RoutineReference?
 
     public init(title: String, payloadData: Data,
                 payloadVersion: Int = ScheduledWorkoutPayload.currentVersion,
                 scheduledDate: Date, durationMinutes: Int = 30,
                 repeatWeekdays: Set<Int> = [],
-                timeZoneIdentifier: String = "") {
+                timeZoneIdentifier: String = "",
+                repeatEndDayKey: String = "",
+                routineReference: RoutineReference? = nil) {
         self.title = title
         self.payloadData = payloadData
         self.payloadVersion = payloadVersion
@@ -249,6 +256,9 @@ public struct ScheduledWorkoutDraft: Equatable, Sendable {
         self.durationMinutes = max(1, durationMinutes)
         self.repeatWeekdays = repeatWeekdays.filter { (1...7).contains($0) }
         self.timeZoneIdentifier = timeZoneIdentifier
+        self.repeatEndDayKey = ScheduleDayKey.isValid(repeatEndDayKey)
+            ? repeatEndDayKey : ""
+        self.routineReference = routineReference
     }
 }
 
@@ -354,6 +364,8 @@ extension ScheduledWorkoutStore {
         let timeZone = draft.timeZoneIdentifier.isEmpty
             ? calendar.timeZone.identifier : draft.timeZoneIdentifier
         let title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let reference = draft.routineReference ?? RoutineReferenceResolver.reference(
+            payloadData: draft.payloadData, payloadVersion: draft.payloadVersion)
         let row = ScheduledWorkout(
             scheduledDate: draft.scheduledDate,
             scheduledDayKey: dayKey(for: draft.scheduledDate,
@@ -368,7 +380,9 @@ extension ScheduledWorkoutStore {
             updatedAt: now,
             originDevice: originDevice,
             durationMinutes: max(1, draft.durationMinutes),
-            repeatWeekdaysRaw: ScheduleWeekday.encode(draft.repeatWeekdays))
+            repeatWeekdaysRaw: ScheduleWeekday.encode(draft.repeatWeekdays),
+            routineReference: reference,
+            repeatEndDayKey: draft.repeatEndDayKey)
         context.insert(row)
         do {
             try context.save()
@@ -406,6 +420,13 @@ extension ScheduledWorkoutStore {
         row.payloadVersion = draft.payloadVersion
         row.durationMinutes = max(1, draft.durationMinutes)
         row.repeatWeekdaysRaw = ScheduleWeekday.encode(draft.repeatWeekdays)
+        row.repeatEndDayKey = draft.repeatEndDayKey
+        if let reference = draft.routineReference
+            ?? RoutineReferenceResolver.reference(payloadData: draft.payloadData,
+                                                  payloadVersion: draft.payloadVersion) {
+            row.routineReference = reference
+        }
+        // Individual occurrence edits/status are intentionally preserved.
         row.updatedAt = now
         try context.save()
         return true
@@ -417,25 +438,63 @@ extension ScheduledWorkoutStore {
             predicate: #Predicate { $0.deletedAt == nil },
             sortBy: [SortDescriptor(\ScheduledWorkout.scheduledDate),
                      SortDescriptor(\ScheduledWorkout.title)]))
-            .filter { $0.status != .cancelled && $0.status != .completed }
+            .filter { $0.status != .cancelled && ($0.status != .completed || $0.isRepeating) }
     }
 
+    /// Starts a scheduled occurrence. Repeating schedules write per-occurrence
+    /// state for `occurrenceDate` (default now) instead of mutating the series
+    /// row, so other days stay untouched. One-off rows keep the legacy row
+    /// status transition.
     @discardableResult
     public static func markStarted(recordID: UUID, sessionID: UUID,
-                                   in context: ModelContext) throws -> Bool {
+                                   in context: ModelContext,
+                                   occurrenceDate: Date? = nil,
+                                   now: Date = Date(),
+                                   calendar: Calendar = .current) throws -> Bool {
         guard let record = try record(recordID, in: context), record.isVisible else { return false }
+        if record.isRepeating {
+            let key = occurrenceDayKey(for: record, date: occurrenceDate ?? now,
+                                       calendar: calendar)
+            return try upsertOccurrence(recordID: record.id,
+                                        dayKey: key,
+                                        status: .started,
+                                        sessionID: sessionID,
+                                        clearSession: false,
+                                        rescheduledDate: nil,
+                                        in: context,
+                                        now: now)
+        }
         record.status = .started
         record.startedSessionID = sessionID
-        record.updatedAt = Date()
+        record.updatedAt = now
         try context.save()
         return true
     }
 
+    /// Completes a scheduled occurrence. For repeating rules this hides only
+    /// that day's occurrence and leaves future repeats active. One-off rows
+    /// keep the legacy row-level completion behavior.
     @discardableResult
-    public static func markCompleted(recordID: UUID, in context: ModelContext) throws -> Bool {
+    public static func markCompleted(recordID: UUID, in context: ModelContext,
+                                     occurrenceDate: Date? = nil,
+                                     now: Date = Date(),
+                                     calendar: Calendar = .current) throws -> Bool {
         guard let record = try record(recordID, in: context), record.isVisible else { return false }
+        if record.isRepeating {
+            let key = occurrenceDayKey(for: record, date: occurrenceDate ?? now,
+                                       calendar: calendar)
+            return try upsertOccurrence(recordID: record.id,
+                                        dayKey: key,
+                                        status: .completed,
+                                        sessionID: nil,
+                                        clearSession: false,
+                                        rescheduledDate: nil,
+                                        rescheduledDayKey: nil,
+                                        in: context,
+                                        now: now)
+        }
         record.status = .completed
-        record.updatedAt = Date()
+        record.updatedAt = now
         try context.save()
         return true
     }
@@ -444,12 +503,178 @@ extension ScheduledWorkoutStore {
     /// session was abandoned before completion. Completed/cancelled items are
     /// never resurrected.
     @discardableResult
-    public static func markAbandoned(recordID: UUID, in context: ModelContext) throws -> Bool {
+    public static func markAbandoned(recordID: UUID, in context: ModelContext,
+                                     occurrenceDate: Date? = nil,
+                                     now: Date = Date(),
+                                     calendar: Calendar = .current) throws -> Bool {
         guard let record = try record(recordID, in: context),
-              record.status == .started, record.deletedAt == nil else { return false }
+              record.deletedAt == nil else { return false }
+        if record.isRepeating {
+            let key = occurrenceDayKey(for: record, date: occurrenceDate ?? now,
+                                       calendar: calendar)
+            guard let existing = record.occurrenceOverrides.first(where: {
+                $0.occurrenceDayKey == key
+            }), existing.status == .started else { return false }
+            return try upsertOccurrence(recordID: record.id,
+                                        dayKey: key,
+                                        status: .scheduled,
+                                        sessionID: nil,
+                                        clearSession: true,
+                                        rescheduledDate: nil,
+                                        rescheduledDayKey: nil,
+                                        in: context,
+                                        now: now)
+        }
+        guard record.status == .started else { return false }
         record.status = .scheduled
         record.startedSessionID = nil
-        record.updatedAt = Date()
+        record.updatedAt = now
+        try context.save()
+        return true
+    }
+
+    // MARK: - Per-occurrence state (routine/schedule separation)
+
+    @discardableResult
+    public static func markOccurrenceStarted(recordID: UUID,
+                                             occurrenceDayKey: String,
+                                             sessionID: UUID,
+                                             in context: ModelContext,
+                                             now: Date = Date()) throws -> Bool {
+        try validate(occurrenceDayKey: occurrenceDayKey, in: context)
+        return try upsertOccurrence(recordID: recordID,
+                                    dayKey: occurrenceDayKey,
+                                    status: .started,
+                                    sessionID: sessionID,
+                                    clearSession: false,
+                                    rescheduledDate: nil,
+                                    rescheduledDayKey: nil,
+                                    in: context,
+                                    now: now)
+    }
+
+    @discardableResult
+    public static func markOccurrenceCompleted(recordID: UUID,
+                                               occurrenceDayKey: String,
+                                               in context: ModelContext,
+                                               now: Date = Date()) throws -> Bool {
+        try validate(occurrenceDayKey: occurrenceDayKey, in: context)
+        return try upsertOccurrence(recordID: recordID,
+                                    dayKey: occurrenceDayKey,
+                                    status: .completed,
+                                    sessionID: nil,
+                                    clearSession: false,
+                                    rescheduledDate: nil,
+                                    rescheduledDayKey: nil,
+                                    in: context,
+                                    now: now)
+    }
+
+    @discardableResult
+    public static func skipOccurrence(recordID: UUID,
+                                      occurrenceDayKey: String,
+                                      in context: ModelContext,
+                                      now: Date = Date()) throws -> Bool {
+        try validate(occurrenceDayKey: occurrenceDayKey, in: context)
+        return try upsertOccurrence(recordID: recordID,
+                                    dayKey: occurrenceDayKey,
+                                    status: .skipped,
+                                    sessionID: nil,
+                                    clearSession: true,
+                                    rescheduledDate: nil,
+                                    rescheduledDayKey: nil,
+                                    in: context,
+                                    now: now)
+    }
+
+    @discardableResult
+    public static func rescheduleOccurrence(recordID: UUID,
+                                            occurrenceDayKey: String,
+                                            to newDate: Date,
+                                            in context: ModelContext,
+                                            calendar: Calendar = .current,
+                                            now: Date = Date()) throws -> Bool {
+        try validate(occurrenceDayKey: occurrenceDayKey, in: context)
+        guard let record = try record(recordID, in: context), record.deletedAt == nil,
+              record.status != .cancelled else { return false }
+        let timeZone = record.timeZoneIdentifier.isEmpty
+            ? calendar.timeZone.identifier : record.timeZoneIdentifier
+        let newDayKey = ScheduleDayKey.format(newDate, timeZoneIdentifier: timeZone,
+                                              calendar: calendar)
+        return try upsertOccurrence(recordID: record.id,
+                                    dayKey: occurrenceDayKey,
+                                    status: .rescheduled,
+                                    sessionID: nil,
+                                    clearSession: false,
+                                    rescheduledDate: newDate,
+                                    rescheduledDayKey: newDayKey,
+                                    in: context,
+                                    now: now)
+    }
+
+    @discardableResult
+    public static func restoreOccurrence(recordID: UUID,
+                                         occurrenceDayKey: String,
+                                         in context: ModelContext,
+                                         now: Date = Date()) throws -> Bool {
+        try validate(occurrenceDayKey: occurrenceDayKey, in: context)
+        return try upsertOccurrence(recordID: recordID,
+                                    dayKey: occurrenceDayKey,
+                                    status: .scheduled,
+                                    sessionID: nil,
+                                    clearSession: true,
+                                    rescheduledDate: nil,
+                                    rescheduledDayKey: nil,
+                                    in: context,
+                                    now: now)
+    }
+
+    private static func validate(occurrenceDayKey: String,
+                                 in context: ModelContext) throws {
+        guard ScheduleDayKey.isValid(occurrenceDayKey) else {
+            throw ScheduledWorkoutStoreError.invalidOccurrenceDayKey(occurrenceDayKey)
+        }
+        _ = context
+    }
+
+    private static func occurrenceDayKey(for record: ScheduledWorkout, date: Date,
+                                         calendar: Calendar) -> String {
+        let timeZone = record.timeZoneIdentifier.isEmpty
+            ? calendar.timeZone.identifier : record.timeZoneIdentifier
+        return ScheduleDayKey.format(date, timeZoneIdentifier: timeZone, calendar: calendar)
+    }
+
+    @discardableResult
+    private static func upsertOccurrence(recordID: UUID,
+                                         dayKey: String,
+                                         status: ScheduleOccurrenceStatus,
+                                         sessionID: UUID?,
+                                         clearSession: Bool,
+                                         rescheduledDate: Date?,
+                                         rescheduledDayKey: String? = nil,
+                                         in context: ModelContext,
+                                         now: Date) throws -> Bool {
+        guard let record = try record(recordID, in: context), record.deletedAt == nil,
+              record.status != .cancelled else { return false }
+        var overrides = record.occurrenceOverrides
+        if let index = overrides.firstIndex(where: { $0.occurrenceDayKey == dayKey }) {
+            overrides[index].status = status
+            if let sessionID { overrides[index].sessionID = sessionID }
+            if clearSession { overrides[index].sessionID = nil }
+            overrides[index].rescheduledDate = rescheduledDate
+            overrides[index].rescheduledDayKey = rescheduledDayKey
+            overrides[index].updatedAt = now
+        } else {
+            overrides.append(ScheduleOccurrenceOverride(
+                occurrenceDayKey: dayKey,
+                status: status,
+                sessionID: clearSession ? nil : sessionID,
+                rescheduledDate: rescheduledDate,
+                rescheduledDayKey: rescheduledDayKey,
+                updatedAt: now))
+        }
+        record.occurrenceOverrides = overrides
+        record.updatedAt = now
         try context.save()
         return true
     }
@@ -502,6 +727,11 @@ extension ScheduledWorkoutStore {
                 ? String(localized: "Workout", bundle: FeatureLocalization.bundle) : trimmedTitle
             row.payloadData = payloadData
             row.payloadVersion = payloadVersion
+            if let reference = RoutineReferenceResolver.reference(
+                payloadData: payloadData, payloadVersion: payloadVersion) {
+                row.routineReference = reference
+            }
+            // Per-occurrence overrides are intentionally preserved.
             row.updatedAt = now
             updated.append(row.id)
         }
@@ -532,6 +762,7 @@ public enum ScheduledWorkoutStoreError: Error, Equatable, Sendable {
     case notACardioPayload
     case notAStrengthPayload
     case notAYogaPayload
+    case invalidOccurrenceDayKey(String)
 }
 
 extension ScheduledWorkoutStoreError: LocalizedError {
@@ -545,6 +776,8 @@ extension ScheduledWorkoutStoreError: LocalizedError {
             return "This saved draft is not a strength workout."
         case .notAYogaPayload:
             return "This saved draft is not a yoga routine."
+        case .invalidOccurrenceDayKey(let key):
+            return "The occurrence day key \(key) is invalid."
         }
     }
 }

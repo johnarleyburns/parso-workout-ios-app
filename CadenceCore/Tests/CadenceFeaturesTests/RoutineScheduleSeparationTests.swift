@@ -287,7 +287,8 @@ struct RoutineScheduleSeparationTests {
         let month = CalendarMonth(containing: date(2026, 12, 14), calendar: calendar)
         let occurrences = ScheduledWorkoutOccurrencePresenter.monthOccurrences(
             records: [repeating, oneOff], in: month, calendar: calendar)
-        #expect(occurrences.map(\.title) == ["Repeating"])
+        #expect(!occurrences.isEmpty)
+        #expect(occurrences.allSatisfy { $0.title == "Repeating" })
         #expect(occurrences.map { calendar.component(.day, from: $0.date) } == [14, 21, 28])
     }
 

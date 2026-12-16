@@ -349,8 +349,8 @@ struct RoutineSchedulePhase3Tests {
 
         let snapshot = ScheduledWorkoutSnapshot(record: row)
         let later = ScheduledWorkoutOccurrencePresenter.occurrences(
-            of: snapshot, from: date(2026, 12, 18, 0),
-            to: date(2026, 12, 19, 0), calendar: calendar)
+            of: snapshot, from: date(2026, 12, 21, 0),
+            to: date(2026, 12, 22, 0), calendar: calendar)
         #expect(later.count == 1)
 
         // A late new set must not regress the completed occurrence to started.
@@ -439,8 +439,8 @@ struct RoutineSchedulePhase3Tests {
         #expect(row.status == .scheduled)
         let snapshot = ScheduledWorkoutSnapshot(record: row)
         #expect(ScheduledWorkoutOccurrencePresenter.occurrences(
-            of: snapshot, from: date(2026, 12, 18, 0),
-            to: date(2026, 12, 19, 0), calendar: calendar).count == 1)
+            of: snapshot, from: date(2026, 12, 21, 0),
+            to: date(2026, 12, 22, 0), calendar: calendar).count == 1)
         // Duplicate receipt is a no-op and does not report another change.
         #expect(try WatchScheduledOccurrenceLinker.completeCardio(completion, in: context) == false)
     }

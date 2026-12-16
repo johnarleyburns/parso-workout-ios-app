@@ -19,6 +19,12 @@ enum PhoneScreenshotSupport {
         isCatalogAutoLaunch || interfaceScreen != nil
     }
 
+    /// True for any seeded screenshot capture (marketing or full-interface) so
+    /// system permission prompts never cover a deterministic simulator frame.
+    static var isScreenshotCapture: Bool {
+        isCatalogLaunch || ProcessInfo.processInfo.arguments.contains("-CadenceScreenshotSeed")
+    }
+
     static let catalogScreenDefaultsKey = "phone.screenshot.currentScreen"
     static let catalogStateFileName = "phone-screenshot-catalog.txt"
 

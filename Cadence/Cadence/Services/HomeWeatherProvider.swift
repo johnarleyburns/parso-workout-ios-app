@@ -79,7 +79,7 @@ final class HomeWeatherProvider: NSObject, WorkoutWeatherProviding,
         #if DEBUG
         // Do not raise a location permission alert during screenshot catalogue
         // launches; Home renders deterministically without local weather.
-        if PhoneScreenshotSupport.isCatalogLaunch { return nil }
+        if PhoneScreenshotSupport.isScreenshotCapture { return nil }
         #endif
         if let cached = cachedWeather() { return cached }
         let status = await authorizationStatus()

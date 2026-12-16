@@ -33,7 +33,7 @@ final class LocationTracker: NSObject, LocationTracking, @unchecked Sendable {
 
     func requestAuthorization() {
         #if DEBUG
-        if PhoneScreenshotSupport.isCatalogLaunch { return }
+        if PhoneScreenshotSupport.isScreenshotCapture { return }
         #endif
         manager?.requestWhenInUseAuthorization()
     }
@@ -44,7 +44,7 @@ final class LocationTracker: NSObject, LocationTracking, @unchecked Sendable {
         #if DEBUG
         // Catalogue captures are deterministic simulator frames; never raise
         // a system location alert over them.
-        if PhoneScreenshotSupport.isCatalogLaunch { return }
+        if PhoneScreenshotSupport.isScreenshotCapture { return }
         #endif
         // Keep recording the route during a call / pocket (field-testing §05).
         // The "location" background mode and both usage strings are in

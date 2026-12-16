@@ -26,7 +26,7 @@ extension WatchRootView {
     func homeWorkoutChoiceRows<Yoga: View>(
         selection: Binding<WatchHomeWorkoutSelection>,
         recentCardio: [WorkoutType],
-        @ViewBuilder yogaRow: () -> Yoga
+        @ViewBuilder yogaRow: @escaping () -> Yoga
     ) -> some View {
         let items = launcherItems(recentCardio: recentCardio)
         ForEach(items) { item in

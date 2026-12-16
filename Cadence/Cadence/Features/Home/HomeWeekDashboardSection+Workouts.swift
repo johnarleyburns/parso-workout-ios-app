@@ -70,7 +70,8 @@ extension HomeWeekDashboardSection {
                 .accessibilityHint("Resumes the workout")
                 .accessibilityIdentifier("home.week.inProgress.\(session.id.uuidString)")
             }
-            ForEach(completedEntriesByDay, id: \.day) { group in
+            ForEach(completedEntriesByDay.indices, id: \.self) { index in
+                let group = completedEntriesByDay[index]
                 Text(verbatim: group.day.formatted(date: .abbreviated, time: .omitted))
                     .cadenceFont(.captionSemibold)
                     .foregroundStyle(CadenceTheme.textSecondary)

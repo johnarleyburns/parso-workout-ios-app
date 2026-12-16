@@ -74,7 +74,9 @@ struct WatchFieldTestLayoutGuardTests {
     @Test func setEntryIsTightAndLogsWithAnUnboxedCheckbox() throws {
         let set = try watch("WatchSetKeypadView.swift")
         #expect(set.contains("WatchSetEntryPresentation.logButtonSystemImage"))
-        #expect(set.contains("String(localized: \"rps\")"))
+        let fields = try watch("WatchSetFieldsView.swift")
+        #expect(fields.contains("String(localized: \"reps\")"))
+        #expect(!fields.contains("\"rps\""))
         #expect(set.contains("WatchSetEntryPresentation.headerSpacing"))
         #expect(set.contains("WatchSetEntryPresentation.fieldTopSpacing"))
         let components = try watch("WatchKitComponents.swift")
@@ -127,7 +129,11 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(rest.contains("watchRest.nextReps"))
         #expect(rest.contains("WatchMetricField("))
         #expect(rest.contains("WatchSetCardMetricLayout.fields"))
-        #expect(rest.contains("WatchPageHeader(title: \"Workout\")"))
+        let nextExerciseTitle = try #require(rest.range(of: "private var nextExerciseTitle: String"))
+        let titleChunk = String(rest[nextExerciseTitle.lowerBound...].prefix(200))
+        #expect(titleChunk.contains("restExercise?.name.localizedExerciseName"))
+        #expect(rest.contains("WatchPageHeader(title: LocalizedStringKey(nextExerciseTitle))"))
+        #expect(!rest.contains("WatchPageHeader(title: \"Workout\")"))
         #expect(!rest.contains("ToolbarItem("))
     }
 
@@ -302,7 +308,7 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(!pages.contains("watchStrength.pauseReason"))
 
         let coolDown = try watch("WatchCoolDownView.swift")
-        #expect(coolDown.contains("tint: .blue"))
+        #expect(coolDown.contains("tint: WatchTone.coolDown"))
         #expect(coolDown.contains("centerTint: .red"))
         #expect(coolDown.contains("watchSettings.workoutSounds"))
     }
@@ -351,10 +357,19 @@ struct WatchFieldTestLayoutGuardTests {
 
     @Test func watchSetEntryLeavesTheWallClockToTheSystemStatusBar() throws {
         let set = try watch("WatchSetKeypadView.swift")
-        #expect(set.contains("WatchStackedPageHeader(title: \"Workout\")"))
-        let more = try #require(set.range(of: "watchSet.more"))
-        let info = try #require(set.range(of: "watchSet.exerciseInfo"))
+        let headerStart = try #require(set.range(of: "private func header(_ card: WatchSetCardState)"))
+        let progressStart = try #require(set.range(of: "private func progressLabel",
+                                                      range: headerStart.upperBound..<set.endIndex))
+        let header = String(set[headerStart.lowerBound..<progressStart.lowerBound])
+        #expect(header.contains("ZStack"))
+        #expect(header.contains("progressLabel(card)"))
+        #expect(header.contains("watchSet.more"))
+        #expect(header.contains("watchSet.exerciseInfo"))
+        #expect(header.contains("Text(\"RPE\")"))
+        let more = try #require(header.range(of: "watchSet.more"))
+        let info = try #require(header.range(of: "watchSet.exerciseInfo"))
         #expect(more.lowerBound < info.lowerBound)
+        #expect(!set.contains("WatchStackedPageHeader(title: \"Workout\")"))
         #expect(!set.contains("ToolbarItem("))
         for view in ["WatchSetKeypadView.swift", "WatchRestView.swift",
                      "WatchStrengthHomeView.swift"] {
@@ -370,17 +385,18 @@ struct WatchFieldTestLayoutGuardTests {
 
     @Test func setCardWorkoutTitleSitsTopLeftAboveRPEAndInfo() throws {
         let set = try watch("WatchSetKeypadView.swift")
-        let headerStart = try #require(set.range(of: "WatchStackedPageHeader(title: \"Workout\")"))
-        let contentStart = try #require(set.range(
-            of: "VStack(spacing: CGFloat(WatchSetEntryPresentation.headerSpacing))",
-            range: headerStart.upperBound..<set.endIndex))
-        let header = String(set[headerStart.lowerBound..<contentStart.lowerBound])
+        let headerStart = try #require(set.range(of: "private func header(_ card: WatchSetCardState)"))
+        let progressStart = try #require(set.range(of: "private func progressLabel",
+                                                      range: headerStart.upperBound..<set.endIndex))
+        let header = String(set[headerStart.lowerBound..<progressStart.lowerBound])
+        #expect(header.contains("WatchType"))
         #expect(header.contains("watchSet.more"))
         #expect(header.contains("watchSet.exerciseInfo"))
-        #expect(header.contains("trailing:"))
         let more = try #require(header.range(of: "watchSet.more"))
         let info = try #require(header.range(of: "watchSet.exerciseInfo"))
         #expect(more.lowerBound < info.lowerBound)
+        #expect(header.contains("progressLabel(card)"))
+        #expect(header.contains(".frame(maxWidth: .infinity)"))
         #expect(!set.contains("WatchPageHeader(title: \"Workout\")"))
 
         let chrome = try watch("WatchPageChrome.swift")
@@ -440,7 +456,8 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(rest.contains(".font(WatchType.bodyBold)"))
         #expect(!rest.contains("Text(\"Lift!\").font(.system(.title, design: .rounded)"))
         #expect(!rest.contains(".navigationTitle(\"Rest\")"))
-        #expect(rest.contains("WatchPageHeader(title: \"Workout\")"))
+        #expect(rest.contains("WatchPageHeader(title: LocalizedStringKey(nextExerciseTitle))"))
+        #expect(!rest.contains("WatchPageHeader(title: \"Workout\")"))
         #expect(!rest.contains("WatchToolbarClock"))
     }
 

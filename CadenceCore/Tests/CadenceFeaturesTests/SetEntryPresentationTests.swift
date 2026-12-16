@@ -74,10 +74,11 @@ struct SetEntryPresentationTests {
         #expect(WatchSetEntryPolicy.initialFocus(isLoadAvailable: !bwCard.isNonWeighted) == .reps)
         #expect(model.currentWeight == 0)
 
-        model.start(title: "Weighted", plannedExerciseNames: ["Bench Press"], createSession: true)
-        let bench = try #require(model.exerciseList.first?.exercise)
-        model.startLogSet(for: bench)
-        let weighted = try #require(model.setCardState)
+        let weightedModel = WatchStrengthFlowModel(context: context, unit: .kilograms)
+        weightedModel.start(title: "Weighted", plannedExerciseNames: ["Bench Press"], createSession: true)
+        let bench = try #require(weightedModel.exerciseList.first?.exercise)
+        weightedModel.startLogSet(for: bench)
+        let weighted = try #require(weightedModel.setCardState)
         #expect(!weighted.isNonWeighted)
         #expect(WatchSetEntryPolicy.initialFocus(isLoadAvailable: !weighted.isNonWeighted) == .weight)
     }

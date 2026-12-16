@@ -35,6 +35,7 @@ struct QuickLiftRoutineFlowTests {
 
     @Test func routineDetailShowsTheFullPageAndOnlyEditsCustomRoutines() throws {
         let detail = try source("Cadence/Cadence/Features/Library/RoutineDetailView.swift")
+            + (try source("Cadence/Cadence/Features/Library/RoutineDetailView+DetailSections.swift"))
         #expect(detail.contains("routine.description.toggle"))
         #expect(detail.contains("Show more…"))
         #expect(detail.contains("Show less"))

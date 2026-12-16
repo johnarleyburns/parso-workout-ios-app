@@ -63,9 +63,10 @@ struct HomeCompactLayoutGuardTests {
         let content = try source("Cadence/Cadence/Features/Progress/ProgressWeeklyIntentCard.swift")
         #expect(content.contains("Text(title(for: row.kind))"))
         // The header is the only body-semibold label left; Strength, Cardio,
-        // and Yoga all use the small caption token.
-        #expect(content.components(separatedBy: "CadenceType.bodySemibold").count - 1 == 1)
-        #expect(content.components(separatedBy: "CadenceType.captionSemibold").count - 1 >= 2)
+        // and Yoga all use the small caption token. The Cladiron redesign routes
+        // both through the shared cadenceFont type tokens.
+        #expect(content.components(separatedBy: ".cadenceFont(.bodySemibold)").count - 1 == 1)
+        #expect(content.components(separatedBy: ".cadenceFont(.captionSemibold)").count - 1 >= 2)
         #expect(!content.contains("Text(\"Progress\")"),
                 "the card is already on Progress; the header must not repeat it")
     }

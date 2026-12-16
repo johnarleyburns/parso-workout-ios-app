@@ -466,13 +466,13 @@ final class PhoneScreenshotFixtures {
         session.setPlannedPrescriptionsPreservingExerciseNames([
             PlannedExercisePrescription(
                 exerciseName: bench.name,
-                sets: (0..<3).map { PlannedSetPrescription(targetReps: 8, targetWeightKg: 80) }),
+                sets: (0..<3).map { _ in PlannedSetPrescription(targetReps: 8, targetWeightKg: 80) }),
             PlannedExercisePrescription(
                 exerciseName: press.name,
-                sets: (0..<3).map { PlannedSetPrescription(targetReps: 8, targetWeightKg: 50) }),
+                sets: (0..<3).map { _ in PlannedSetPrescription(targetReps: 8, targetWeightKg: 50) }),
             PlannedExercisePrescription(
                 exerciseName: row.name,
-                sets: (0..<3).map { PlannedSetPrescription(targetReps: 10, targetWeightKg: 60) })
+                sets: (0..<3).map { _ in PlannedSetPrescription(targetReps: 10, targetWeightKg: 60) })
         ])
         let logged: [(Exercise, Double, Int)] = [
             (bench, 80, 8), (bench, 80, 8),

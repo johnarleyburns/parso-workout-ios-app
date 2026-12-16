@@ -66,7 +66,7 @@ struct SetEntryPresentationTests {
     @Test func bodyweightFocusesRepsAndWeightedFocusesLoad() throws {
         let context = try makeContext()
         let model = WatchStrengthFlowModel(context: context, unit: .kilograms)
-        model.start(title: "BW", plannedExerciseNames: ["Push-Up"], createSession: true)
+        model.start(title: "BW", plannedExerciseNames: ["Mountain Climbers"], createSession: true)
         let pushUp = try #require(model.exerciseList.first?.exercise)
         model.startLogSet(for: pushUp)
         let bwCard = try #require(model.setCardState)

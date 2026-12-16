@@ -18,7 +18,7 @@ struct CustomRoutineEditorView: View {
     let initialScheduleDate: Date
     let onScheduled: (() -> Void)?
 
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) var dismiss
     @Environment(\.modelContext) var context
     @Environment(AppSettings.self) var settings
     @Query(sort: \WorkoutSession.date, order: .reverse) private var sessions: [WorkoutSession]
@@ -31,7 +31,8 @@ struct CustomRoutineEditorView: View {
     @State private var repSchemePresented = false
     @State private var suggestExerciseRequest: SuggestedExerciseRequest?
     @State private var suggestExerciseFailed = false
-    @State private var saveError: String?
+    @State var saveError: String?
+    @State var pendingSchedulePropagation: RoutineSchedulePropagationPrompt?
     /// Stable UUID shared by the CustomRoutine row and every schedule payload
     /// made from this editor draft (prevents Find/Calendar identity drift).
     @State var draftRoutineID: UUID
@@ -260,6 +261,7 @@ struct CustomRoutineEditorView: View {
             } message: {
                 Text(saveError ?? "")
             }
+            .routineSchedulePropagationPrompt($pendingSchedulePropagation)
             .onAppear {
                 guard !repLadderWasSeeded, sourcePlan == nil else { return }
                 repLadderWasSeeded = true
@@ -341,9 +343,7 @@ struct CustomRoutineEditorView: View {
     }
 
     private func save() {
-        guard persist() != nil else { return }
-        Haptics.prAchieved()
-        dismiss()
+        startRoutineSaveFlow()
     }
 
     private func start(_ onStart: @escaping (WorkoutPlan) -> Void) {
@@ -374,26 +374,4 @@ struct CustomRoutineEditorView: View {
             id: draftRoutineID)
     }
 
-    /// One save path for Save and Start.
-    func persist() -> WorkoutPlan? {
-        guard let plan = normalizedPlan() else { return nil }
-        do {
-            if let editingID {
-                let rows = try context.fetch(FetchDescriptor<CustomRoutine>(
-                    predicate: #Predicate { $0.id == editingID }))
-                if let row = rows.first {
-                    try CustomRoutineStore.update(row, with: plan, in: context)
-                } else {
-                    try CustomRoutineStore.create(plan, id: editingID, in: context)
-                }
-                try syncExistingSchedule(plan: plan, routineID: editingID)
-            } else {
-                try CustomRoutineStore.create(plan, id: draftRoutineID, in: context)
-            }
-            return plan
-        } catch {
-            saveError = error.localizedDescription
-            return nil
-        }
-    }
 }

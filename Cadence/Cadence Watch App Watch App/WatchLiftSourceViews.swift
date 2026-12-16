@@ -40,7 +40,7 @@ struct WatchPreviousListView: View {
     }
 }
 
-private struct WatchPreviousDetailView: View {
+struct WatchPreviousDetailView: View {
     let workout: WatchPreviousWorkout
     var body: some View {
         WatchStrengthPreview(launch: workout.launch)

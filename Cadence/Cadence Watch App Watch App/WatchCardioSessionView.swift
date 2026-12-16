@@ -133,12 +133,18 @@ struct WatchCardioSessionView: View {
 
     private func update(_ metrics: CardioMetricsModel) {
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-CadenceWatchScreenshotCardio") {
+        let isCatalog = WatchScreenshotSupport.isCatalogAutoLaunch
+        if isCatalog || ProcessInfo.processInfo.arguments.contains("-CadenceWatchScreenshotCardio") {
             metrics.elapsed = 754
             metrics.hrBPM = 142
             metrics.hrZone = 3
             metrics.lapCount = 4
             metrics.manualLapCount = 4
+            if isCatalog, spec.usesGPS {
+                metrics.distanceMeters = 2140
+                metrics.currentPaceSecPerKm = 300
+                metrics.currentSpeedMPS = 3.33
+            }
             metrics.setAutoPaused(false)
             return
         }

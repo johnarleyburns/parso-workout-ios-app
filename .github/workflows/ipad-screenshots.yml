@@ -62,7 +62,7 @@ jobs:
     name: Generate Apple Watch (${{ inputs.language }}) screenshots
     if: github.event.inputs.target == 'all' || github.event.inputs.target == 'watch'
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -76,8 +76,7 @@ jobs:
           xcodebuild -version
 
       - name: Generate Apple Watch (${{ inputs.language }}) screenshots
-        continue-on-error: true
-        timeout-minutes: 30
+        timeout-minutes: 80
         run: |
           bash scripts/generate-watch-screenshots.sh \
             --language "${{ inputs.language }}" \

@@ -38,6 +38,46 @@ enum WatchScreenshotSupport {
     }
 
     #if DEBUG
+    /// The `-CadenceWatchScreenshotScreen <SourceViewName>` launch argument
+    /// selects one screen from the full-interface capture catalogue.
+    static var interfaceScreen: WatchScreenshotScreen? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-CadenceWatchScreenshotScreen"),
+              arguments.indices.contains(index + 1) else { return nil }
+        return WatchScreenshotScreen(rawValue: arguments[index + 1])
+    }
+
+    /// `-CadenceWatchScreenshotCatalog` walks every catalogue screen in one
+    /// simulator launch and publishes the current screen name to defaults so
+    /// the capture script can screenshot each one without relaunch overhead.
+    static var isCatalogAutoLaunch: Bool {
+        ProcessInfo.processInfo.arguments.contains("-CadenceWatchScreenshotCatalog")
+    }
+
+    static let catalogScreenDefaultsKey = "watch.screenshot.currentScreen"
+    static let catalogStateFileName = "watch-screenshot-catalog.txt"
+
+    static var catalogStateURL: URL {
+        let fileManager = FileManager.default
+        let documents = (try? fileManager.url(for: .documentDirectory, in: .userDomainMask,
+                                              appropriateFor: nil, create: true))
+            ?? fileManager.temporaryDirectory
+        return documents.appendingPathComponent(catalogStateFileName)
+    }
+
+    /// Publishes a state marker both in defaults and in a Documents file. The
+    /// simulator capture script polls the file so it can screenshot each
+    /// catalogue screen only after SwiftUI has mounted it, then acknowledg
+    /// before the app advances. This avoids fixed sleeps and splash frames.
+    static func publishCatalogState(_ state: String) {
+        UserDefaults.standard.set(state, forKey: catalogScreenDefaultsKey)
+        try? state.write(to: catalogStateURL, atomically: true, encoding: .utf8)
+    }
+
+    static func readCatalogState() -> String? {
+        try? String(contentsOf: catalogStateURL, encoding: .utf8)
+    }
+
     private static let marker = "watch.screenshot.seed.v1"
 
     @MainActor

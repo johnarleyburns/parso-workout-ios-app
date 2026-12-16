@@ -28,6 +28,9 @@ struct WatchRootView: View {
     @State private var startingQuickLift = false
     @State var screenshotStrength = false
     @State var screenshotHowTo = false
+    #if DEBUG
+    @State private var screenshotCatalogScreen: WatchScreenshotScreen? = WatchScreenshotSupport.interfaceScreen
+    #endif
     @State private var launcherPage = 0
     @State private var homeSelection = WatchHomeWorkoutSelection.persisted()
     @State var showingAllCardio = false
@@ -86,6 +89,7 @@ struct WatchRootView: View {
             WatchMindfulnessSync.shared.flush()
             applyScreenshotRoute(in: context)
             watchManager.applyCustomExercisesInBackground(container: context.container)
+            await runScreenshotCatalogIfNeeded()
         }
         .onChange(of: watchManager.customExercisesUpdatedAt) { _, _ in
             // Stored in the background; skipped when the phone replays an unchanged list.
@@ -125,6 +129,15 @@ struct WatchRootView: View {
             Button("OK", role: .cancel) { cardioStartError = nil }
         } message: { Text(cardioStartError ?? "") }
         .accessibilityIdentifier("watch.root")
+        .overlay {
+            #if DEBUG
+            if let screen = screenshotCatalogScreen, screen != .watchRootView {
+                WatchScreenshotCatalogView(screen: screen)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color.black.ignoresSafeArea())
+            }
+            #endif
+        }
     }
 
     /// D-W5 / A2 — Start from the Action Button or the Smart Stack: an unfinished workout resumes

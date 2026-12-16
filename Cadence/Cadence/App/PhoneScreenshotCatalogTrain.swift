@@ -81,7 +81,7 @@ extension PhoneScreenshotCatalogContent {
             }
         case .routineDetailView:
             NavigationStack {
-                RoutineDetailView(plan: fixtures.builtInPlan, onStart: { _, _ in }, onCopy: { _ in })
+                RoutineDetailView(plan: fixtures.builtInPlan, onStart: { _, _ in }, onCopy: {})
             }
         case .routineInfoSheet:
             RoutineInfoSheet(info: fixtures.routineInfo)

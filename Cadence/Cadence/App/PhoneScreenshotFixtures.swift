@@ -529,7 +529,7 @@ final class PhoneScreenshotFixtures {
         if yogaCatalog == nil {
             if let catalog = try? await YogaCatalogCache.shared.catalog() {
                 yogaCatalog = catalog
-                yogaPlan = YogaRoutinePlan.plans(catalog: catalog, locale: "en").first
+                yogaPlan = YogaRoutinePlanBuilder.plans(catalog: catalog, locale: "en").first
                 if let plan = yogaPlan, let step = plan.steps.first {
                     yogaPose = step.pose
                 } else {

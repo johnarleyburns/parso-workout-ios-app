@@ -26,7 +26,7 @@ jobs:
   screenshots:
     name: Generate ${{ matrix.device }} (${{ inputs.language }}) screenshots
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:

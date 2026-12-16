@@ -138,15 +138,8 @@ struct CadenceGlassBackdrop: View {
 
     var body: some View {
         ZStack {
-            Color(.systemGroupedBackground)
-            LinearGradient(
-                colors: [
-                    tint.opacity(0.09),
-                    CadenceTheme.link.opacity(0.035),
-                    Color.clear
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing)
+            CadenceTheme.groupedSurface
+            tint.opacity(0.04)
         }
         .ignoresSafeArea()
     }

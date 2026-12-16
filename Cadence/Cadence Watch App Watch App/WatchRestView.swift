@@ -165,10 +165,9 @@ struct WatchRestView: View {
             Circle().stroke(ringColor.opacity(0.2), lineWidth: 6)
             Circle()
                 .trim(from: 0, to: fraction)
-                .stroke(isOver || remaining <= 10 ? AnyShapeStyle(ringColor) : AnyShapeStyle(WatchTone.ringGradient), style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                .stroke(ringColor, style: StrokeStyle(lineWidth: 6, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .animation(.linear(duration: 1), value: remaining)
-                .shadow(color: ringColor.opacity(0.5), radius: isLuminanceReduced ? 0 : 4)
             VStack(spacing: 2) {
                 if isOver {
                     Text("Lift!")

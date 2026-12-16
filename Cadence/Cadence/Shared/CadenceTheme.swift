@@ -89,9 +89,38 @@ enum CadenceTheme {
         default: return muscleAbove
         }
     }
-    static let cardBackground = Color(.secondarySystemBackground)
-    static let heroFill = accent.opacity(0.12)
-    static let heroStroke = accent.opacity(0.25)
+    /// Cards use the surface role; the root uses groupedSurface.
+    static let cardBackground = surface
+    /// Kept for source compatibility with the pre-redesign hero card; the
+    /// redesign uses one surface and a semantic accent stroke, never a gradient.
+    static let heroFill = surface
+    static let heroStroke = accent.opacity(0.45)
+
+    // MARK: Shared geometry roles (§2)
+    static let pagePaddingCompact: CGFloat = 16
+    static let pagePaddingRegular: CGFloat = 24
+    static let pageTopInset: CGFloat = 12
+    static let sectionSpacing: CGFloat = 20
+    static let pageBottomInset: CGFloat = 16
+    static let cardRadius: CGFloat = 16
+    static let cardInset: CGFloat = 16
+    static let cardContentGap: CGFloat = 8
+    static let cardSpacing: CGFloat = 12
+    static let rowMinHeight: CGFloat = 52
+    static let rowVerticalPadding: CGFloat = 12
+    static let rowIconColumn: CGFloat = 24
+    static let rowGap: CGFloat = 12
+    static let rowTextGap: CGFloat = 4
+    static let chipVisualHeight: CGFloat = 32
+    static let chipTapHeight: CGFloat = 44
+    static let chipHorizontalInset: CGFloat = 12
+    static let chipGap: CGFloat = 8
+    static let actionMinHeight: CGFloat = 50
+    static let actionHorizontalPadding: CGFloat = 16
+    static let hitTarget: CGFloat = 44
+    static let bottomBarVerticalPadding: CGFloat = 12
+    static let bottomBarGap: CGFloat = 8
+    static let bottomBarContentClearance: CGFloat = 16
 
     /// Text-safe weekly role. The ring keeps its bright fill, but labels and
     /// values use this darker role so yellow never sits on white at 1.5:1.
@@ -136,15 +165,13 @@ enum CadenceCardRole {
 }
 
 extension View {
-    /// Native, quiet grouping for the redesigned app. Standard cards have no
-    /// border or shadow; the hero role is reserved for the next action. The
-    /// inset defaults to 12; Today's section cards pass half the page margin.
-    func cadenceCard(_ role: CadenceCardRole = .standard, inset: CGFloat = 12) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+    /// One card contract: continuous 16 pt radius, 16 pt inset, 8 pt content
+    /// gap. Cards never sit on nested card backgrounds.
+    func cadenceCard(_ role: CadenceCardRole = .standard, inset: CGFloat = CadenceTheme.cardInset) -> some View {
+        let shape = RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous)
         return self
             .padding(inset)
-            .background(role == .hero ? CadenceTheme.heroFill : CadenceTheme.cardBackground,
-                        in: shape)
+            .background(CadenceTheme.cardBackground, in: shape)
             .overlay {
                 if role == .hero {
                     shape.stroke(CadenceTheme.heroStroke, lineWidth: 1)

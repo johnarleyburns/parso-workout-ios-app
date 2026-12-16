@@ -2,11 +2,10 @@ import SwiftUI
 import CadencePhoneFeatures
 
 /// The phone's complete type vocabulary. Content uses exactly three Dynamic
-/// Type roles (title, body, caption); the metric display is reserved for the
-/// live timer and share-card headline. New views must use these tokens, not a
-/// raw `.font(.headline)`/`.font(.system(size:))` call.
+/// Type roles (title, body, caption); the metric display is reserved for one
+/// live value per screen.
 enum CadenceType {
-    /// Reserved for one large number (live timer / share metric).
+    /// Reserved for one large live number (timer / live metric).
     static let display = Font.system(
         size: CGFloat(LayoutMetrics.displayPointSize),
         weight: .bold,
@@ -20,9 +19,9 @@ enum CadenceType {
     static let captionSemibold = Font.caption.weight(.semibold)
 }
 
-
 /// A large metric value that scales with Dynamic Type instead of using a fixed
-/// point size. Reserved for the live timer and the paused overlay.
+/// point size. Reserved for a live value or summary hero; tabular digits keep
+/// changing numbers from shifting the layout.
 struct CadenceMetricText: View {
     let text: String
     var weight: Font.Weight = .bold

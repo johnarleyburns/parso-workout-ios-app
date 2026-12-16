@@ -1,14 +1,15 @@
 import SwiftUI
 import CadencePhoneFeatures
 
-/// Canonical filter/selection pill. Every filter chip uses the same type,
-/// height, radius, padding, and selected/unselected colour pair.
+/// Canonical filter/selection chip. Every filter chip uses the same type,
+/// 32 pt visual height, 44 pt tap target, 12 pt horizontal inset and 8 pt gap.
+/// Selected shows a checkmark plus tinted fill; selection is never colour-only.
 struct CadenceFilterPill: View {
     let title: String
     let isSelected: Bool
     var systemImage: String? = nil
-    /// A shorter visual capsule for dense top-level pickers. The 44 pt tap
-    /// target is preserved with vertical padding around the capsule.
+    /// Kept for source compatibility; the visual height and tap target are
+    /// fixed by the redesign contract.
     var compact = false
     let action: () -> Void
 
@@ -17,28 +18,32 @@ struct CadenceFilterPill: View {
             Haptics.selection()
             action()
         } label: {
-            HStack(spacing: CGFloat(LayoutMetrics.inlineSpacing)) {
-                if let systemImage {
+            HStack(spacing: 4) {
+                if isSelected {
+                    Image(systemName: "checkmark")
+                        .font(CadenceType.captionSemibold)
+                        .accessibilityHidden(true)
+                } else if let systemImage {
                     Image(systemName: systemImage)
                         .font(CadenceType.captionSemibold)
                         .accessibilityHidden(true)
                 }
                 Text(title)
-                    .font(compact ? CadenceType.captionSemibold : CadenceType.bodyMedium)
+                    .font(CadenceType.bodyMedium)
                     .lineLimit(1)
             }
-            .foregroundStyle(isSelected ? CadenceTheme.onAccent : CadenceTheme.textPrimary)
-            .padding(.horizontal, CGFloat(compact ? 10 : LayoutMetrics.chipHorizontalPadding))
-            .frame(minHeight: CGFloat(compact ? 32 : LayoutMetrics.chipMinHeight))
+            .foregroundStyle(isSelected ? CadenceTheme.accentText : CadenceTheme.textPrimary)
+            .padding(.horizontal, CadenceTheme.chipHorizontalInset)
+            .frame(minHeight: CadenceTheme.chipVisualHeight)
             .background(
-                isSelected ? CadenceTheme.accent : CadenceTheme.raisedSurface,
+                isSelected ? CadenceTheme.accent.opacity(0.16) : CadenceTheme.raisedSurface,
                 in: Capsule())
             .overlay {
-                if !isSelected {
-                    Capsule().strokeBorder(CadenceTheme.separator, lineWidth: 1)
-                }
+                Capsule().strokeBorder(
+                    isSelected ? CadenceTheme.accent : CadenceTheme.separator,
+                    lineWidth: 1)
             }
-            .padding(.vertical, compact ? 6 : 0)
+            .frame(minHeight: CadenceTheme.chipTapHeight)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -47,44 +52,83 @@ struct CadenceFilterPill: View {
     }
 }
 
-/// The single primary/secondary action vocabulary for full-width and sheet
-/// actions.
+/// Source-order wrapping chip row. Never scrolls horizontally or drops a chip.
+struct CadenceFlowLayout: Layout {
+    var spacing: CGFloat = CadenceTheme.chipGap
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? .infinity
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var rowHeight: CGFloat = 0
+        var maxWidth: CGFloat = 0
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x > 0, x + size.width > width {
+                x = 0
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+            maxWidth = max(maxWidth, x - spacing)
+        }
+        return CGSize(width: min(maxWidth, width == .infinity ? maxWidth : width),
+                      height: y + rowHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize,
+                       subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX
+        var y = bounds.minY
+        var rowHeight: CGFloat = 0
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x > bounds.minX, x + size.width > bounds.maxX {
+                x = bounds.minX
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            subview.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+    }
+}
+
+/// Primary filled capsule: 50 pt minimum height, 16 pt internal padding,
+/// accent fill with semantic onAccent ink. Never white by default.
 struct CadencePrimaryButtonStyle: ButtonStyle {
     var tint: Color? = nil
-    var minHeight: Double = LayoutMetrics.actionButtonHeight
+    var minHeight: Double = max(CadenceTheme.actionMinHeight, LayoutMetrics.actionButtonHeight)
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(CadenceType.bodySemibold)
             .foregroundStyle(CadenceTheme.onAccent)
+            .padding(.horizontal, CadenceTheme.actionHorizontalPadding)
             .frame(maxWidth: .infinity, minHeight: CGFloat(minHeight))
-            .background(tint ?? CadenceTheme.accent,
-                        in: RoundedRectangle(cornerRadius: CGFloat(LayoutMetrics.actionButtonCornerRadius),
-                                             style: .continuous))
+            .background(tint ?? CadenceTheme.accent, in: Capsule())
             .opacity(configuration.isPressed ? 0.82 : 1)
-            .contentShape(Rectangle())
+            .contentShape(Capsule())
     }
 }
 
+/// Secondary raised capsule: same height and geometry as primary.
 struct CadenceSecondaryButtonStyle: ButtonStyle {
     var tint: Color? = nil
-    var minHeight: Double = LayoutMetrics.actionButtonHeight
+    var minHeight: Double = max(CadenceTheme.actionMinHeight, LayoutMetrics.actionButtonHeight)
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(CadenceType.bodySemibold)
             .foregroundStyle(tint ?? CadenceTheme.textPrimary)
+            .padding(.horizontal, CadenceTheme.actionHorizontalPadding)
             .frame(maxWidth: .infinity, minHeight: CGFloat(minHeight))
-            .background(CadenceTheme.raisedSurface,
-                        in: RoundedRectangle(cornerRadius: CGFloat(LayoutMetrics.actionButtonCornerRadius),
-                                             style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: CGFloat(LayoutMetrics.actionButtonCornerRadius),
-                                 style: .continuous)
-                    .strokeBorder(CadenceTheme.separator, lineWidth: 1)
-            }
+            .background(CadenceTheme.raisedSurface, in: Capsule())
+            .overlay { Capsule().strokeBorder(CadenceTheme.separator, lineWidth: 1) }
             .opacity(configuration.isPressed ? 0.82 : 1)
-            .contentShape(Rectangle())
+            .contentShape(Capsule())
     }
 }
 
@@ -130,13 +174,29 @@ struct CadenceSheetHeader: View {
                 Image(systemName: "xmark")
                     .font(CadenceType.bodySemibold)
                     .foregroundStyle(CadenceTheme.textSecondary)
-                    .frame(minWidth: CGFloat(LayoutMetrics.sheetDismissMinSize),
-                           minHeight: CGFloat(LayoutMetrics.sheetDismissMinSize))
+                    .frame(minWidth: CadenceTheme.hitTarget,
+                           minHeight: CadenceTheme.hitTarget)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Close"))
         }
+    }
+}
+
+/// Bottom action bar contract: safeAreaInset bottom, opaque surface, separator,
+/// 12 pt vertical padding and page gutters, 8 pt gap.
+struct CadenceBottomBar<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        VStack(spacing: CadenceTheme.bottomBarGap) {
+            Divider()
+            content()
+                .padding(.vertical, CadenceTheme.bottomBarVerticalPadding)
+                .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+        }
+        .background(CadenceTheme.surface)
     }
 }
 

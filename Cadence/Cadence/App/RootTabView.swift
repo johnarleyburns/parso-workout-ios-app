@@ -336,6 +336,7 @@ struct RootTabView: View {
                    predicate: #Predicate { $0.id == scheduledID })).first {
                 _ = try? ScheduledWorkoutStore.markCompleted(recordID: scheduled.id,
                                                              in: context,
+                                                             sessionID: session.id,
                                                              occurrenceDate: session.date)
             }
             let sessionID = session.id

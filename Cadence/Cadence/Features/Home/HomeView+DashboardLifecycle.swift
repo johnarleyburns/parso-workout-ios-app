@@ -78,6 +78,41 @@ extension HomeView {
     /// Keeps the notification/start modifiers in their own expression so the
     /// SwiftUI type checker does not have to solve the entire body at once.
     private var dashboardWithStartHandlers: some View {
+        dashboardWithSchedulePresentation
+            .alert("Schedule", isPresented: Binding(
+                get: { scheduleActionError != nil },
+                set: { if !$0 { scheduleActionError = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(scheduleActionError ?? "")
+            }
+    }
+
+    private var dashboardWithSchedulePresentation: some View {
+        dashboardWithLifecycleHandlers
+            .sheet(item: $rescheduleTarget) { target in
+                OccurrenceRescheduleView(target: target) {
+                    rescheduleTarget = nil
+                }
+                .environment(\.modelContext, context)
+            }
+            .fullScreenCover(item: $scheduledYogaLaunch) { launch in
+                NavigationStack {
+                    YogaRoutinePlayerView(plan: launch.plan, catalog: launch.catalog) {
+                        _ = try? ScheduledWorkoutStore.markCompleted(
+                            recordID: launch.recordID,
+                            in: context,
+                            occurrenceDayKey: launch.occurrenceDayKey.isEmpty
+                                ? nil : launch.occurrenceDayKey)
+                        NotificationCenter.default.post(name: .scheduledWorkoutChanged,
+                                                        object: launch.recordID)
+                        scheduledYogaLaunch = nil
+                    }
+                }
+            }
+    }
+
+    private var dashboardWithLifecycleHandlers: some View {
         dashboardContent
             .onAppear { applyThisWeekSectionIfNeeded() }
             .onChange(of: scenePhase) { _, newPhase in
@@ -193,37 +228,6 @@ extension HomeView {
                 guard let request = note.object as? CadencePlatformRequestStore.LogSetRequest else { return }
                 _ = CadencePlatformRequestStore.consumeLogSet()
                 logPlatformSet(request)
-            }
-            .sheet(item: $rescheduleTarget) { target in
-                if let record = scheduledWorkouts.first(where: { $0.id == target.id }) {
-                    CalendarEditScheduleView(
-                        recordID: record.id,
-                        title: record.title,
-                        payloadData: record.payloadData,
-                        payloadVersion: record.payloadVersion,
-                        scheduledDate: record.scheduledDate,
-                        durationMinutes: record.durationMinutes,
-                        repeatWeekdays: record.repeatWeekdays,
-                        onFinished: { rescheduleTarget = nil })
-                        .environment(settings)
-                        .environment(\.modelContext, context)
-                } else {
-                    ContentUnavailableView(
-                        "Scheduled workout unavailable",
-                        systemImage: "calendar.badge.exclamationmark",
-                        description: Text("This scheduled workout is no longer available."))
-                }
-            }
-            .fullScreenCover(item: $scheduledYogaLaunch) { launch in
-                NavigationStack {
-                    YogaRoutinePlayerView(plan: launch.plan, catalog: launch.catalog) {
-                        _ = try? ScheduledWorkoutStore.markCompleted(recordID: launch.recordID,
-                                                                     in: context)
-                        NotificationCenter.default.post(name: .scheduledWorkoutChanged,
-                                                        object: launch.recordID)
-                        scheduledYogaLaunch = nil
-                    }
-                }
             }
     }
 

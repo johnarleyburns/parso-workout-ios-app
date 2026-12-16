@@ -69,23 +69,31 @@ extension HomeView {
     @ViewBuilder
     var homeTodayScheduleOrRecommendationContent: some View {
         let scheduled = HomeTodaySchedulePresenter.featured(todayScheduledItems())
-        if let scheduled {
+        let skipped = HomeTodaySchedulePresenter.featured(todaySkippedItems())
+        if scheduled != nil || skipped != nil {
             VStack(alignment: .leading, spacing: 12) {
-                HomeTodayScheduleCard(
-                    item: scheduled,
-                    onStart: { startTodayScheduledWorkout(scheduled) },
-                    onReschedule: { rescheduleTodayScheduledWorkout(scheduled) })
-                homeRecommendAnotherWorkoutCard
+                if let scheduled {
+                    HomeTodayScheduleCard(
+                        item: scheduled,
+                        onStart: { startTodayScheduledWorkout(scheduled) },
+                        onReschedule: { rescheduleTodayScheduledWorkout(scheduled) },
+                        onSkip: { skipTodayScheduledWorkout(scheduled) })
+                    homeRecommendAnotherWorkoutCard
+                } else {
+                    homeRecommendedForYouCard
+                }
+                if let skipped {
+                    HomeTodaySkippedScheduleRow(item: skipped) {
+                        restoreTodayScheduledWorkout(skipped)
+                    }
+                }
             }
         } else {
             homeRecommendedForYouCard
         }
     }
 
-    /// Live today's occurrences built from the Home @Query, including
-    /// repeating schedules and their snapshot modality.
-    func todayScheduledItems(now: Date = Date(),
-                             calendar: Calendar = .current) -> [HomeTodayScheduledItem] {
+    private func scheduledModalities() -> [UUID: HomeWorkoutModality] {
         var modalities: [UUID: HomeWorkoutModality] = [:]
         for row in scheduledWorkouts {
             if let payload = try? ScheduledWorkoutStore.decodePayload(row.payloadData,
@@ -93,22 +101,76 @@ extension HomeView {
                 modalities[row.id] = payload.modality
             }
         }
+        return modalities
+    }
+
+    /// Live today's occurrences built from the Home @Query, including
+    /// repeating schedules and their snapshot modality.
+    func todayScheduledItems(now: Date = Date(),
+                             calendar: Calendar = .current) -> [HomeTodayScheduledItem] {
         let snapshots = scheduledWorkouts.map(ScheduledWorkoutSnapshot.init(record:))
         return HomeTodaySchedulePresenter.items(records: snapshots,
-                                                modalities: modalities,
+                                                modalities: scheduledModalities(),
                                                 now: now,
                                                 calendar: calendar)
+    }
+
+    func todaySkippedItems(now: Date = Date(),
+                           calendar: Calendar = .current) -> [HomeTodayScheduledItem] {
+        let snapshots = scheduledWorkouts.map(ScheduledWorkoutSnapshot.init(record:))
+        return HomeTodaySchedulePresenter.skippedItems(records: snapshots,
+                                                       modalities: scheduledModalities(),
+                                                       now: now,
+                                                       calendar: calendar)
     }
 
     func startTodayScheduledWorkout(_ item: HomeTodayScheduledItem) {
         Haptics.selection()
         guard let record = scheduledWorkouts.first(where: { $0.id == item.recordID }) else { return }
-        startScheduledWorkout(record)
+        startScheduledWorkout(record, occurrenceDayKey: item.occurrenceDayKey)
     }
 
     func rescheduleTodayScheduledWorkout(_ item: HomeTodayScheduledItem) {
         Haptics.selection()
-        rescheduleTarget = CalendarEditTarget(id: item.recordID)
+        rescheduleTarget = OccurrenceRescheduleTarget(
+            recordID: item.recordID,
+            occurrenceDayKey: item.occurrenceDayKey,
+            title: item.title,
+            scheduledDate: item.scheduledDate)
+    }
+
+    func skipTodayScheduledWorkout(_ item: HomeTodayScheduledItem) {
+        Haptics.selection()
+        do {
+            guard try ScheduledWorkoutStore.skipOccurrence(
+                recordID: item.recordID,
+                occurrenceDayKey: item.occurrenceDayKey,
+                in: context) else {
+                scheduleActionError = String(localized: "This scheduled workout could not be updated.")
+                return
+            }
+            NotificationCenter.default.post(name: .scheduledWorkoutChanged,
+                                            object: item.recordID)
+        } catch {
+            scheduleActionError = error.localizedDescription
+        }
+    }
+
+    func restoreTodayScheduledWorkout(_ item: HomeTodayScheduledItem) {
+        Haptics.selection()
+        do {
+            guard try ScheduledWorkoutStore.restoreOccurrence(
+                recordID: item.recordID,
+                occurrenceDayKey: item.occurrenceDayKey,
+                in: context) else {
+                scheduleActionError = String(localized: "This scheduled workout could not be updated.")
+                return
+            }
+            NotificationCenter.default.post(name: .scheduledWorkoutChanged,
+                                            object: item.recordID)
+        } catch {
+            scheduleActionError = error.localizedDescription
+        }
     }
 
     var homeRecommendationRefreshKey: HomeRecommendationRefreshKey {

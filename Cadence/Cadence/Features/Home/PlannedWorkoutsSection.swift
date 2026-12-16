@@ -168,6 +168,7 @@ struct ScheduledCardioStartRequest {
 
 struct ScheduledYogaLaunch: Identifiable {
     let recordID: UUID
+    let occurrenceDayKey: String
     let plan: YogaRoutinePlan
     let catalog: YogaCatalog
     var id: UUID { recordID }

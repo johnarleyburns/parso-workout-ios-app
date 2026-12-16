@@ -56,6 +56,7 @@ struct QuickLiftRoutineFlowTests {
 
     @Test func builderSavesOrStartsWithoutADestructiveDelete() throws {
         let editor = try source("Cadence/Cadence/Features/Train/CustomRoutineEditorView.swift")
+            + "\n" + source("Cadence/Cadence/Features/Train/CustomRoutineEditorView+Schedule.swift")
         #expect(editor.contains("case edit(routineID: UUID, plan: WorkoutPlan)"))
         #expect(editor.contains("CustomRoutineStore.update"))
         #expect(editor.contains("CustomRoutineStore.create"))

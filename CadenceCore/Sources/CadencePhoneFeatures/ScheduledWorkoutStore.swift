@@ -734,11 +734,25 @@ extension ScheduledWorkoutStore {
         return true
     }
 
+    /// Number of visible schedules that would be updated if the user chooses
+    /// to propagate an edited routine. Read-only: used to decide whether the
+    /// routine editor must ask "Update scheduled instances?" before saving.
+    public static func scheduledInstanceCount(matchingRoutineID routineID: UUID,
+                                              additionalRoutineIDs: [UUID] = [],
+                                              legacyTitle: String? = nil,
+                                              in context: ModelContext) throws -> Int {
+        try matchingScheduleRows(matchingRoutineID: routineID,
+                                 additionalRoutineIDs: additionalRoutineIDs,
+                                 legacyTitle: legacyTitle,
+                                 in: context).count
+    }
+
     /// Keeps any existing schedule made from an edited custom routine in sync
-    /// with its new title and workout payload at routine-save time. Rows are
-    /// matched by routine identity, with a legacy title fallback for schedules
-    /// created before identity provenance was stored. Returns updated row IDs;
-    /// rows are updated in place and never deleted or soft-cancelled.
+    /// with its new title and workout payload after the user explicitly opts in
+    /// to updating scheduled instances. Rows are matched by routine identity,
+    /// with a legacy title fallback for schedules created before identity
+    /// provenance was stored. Returns updated row IDs; rows are updated in place
+    /// and never deleted or soft-cancelled.
     @discardableResult
     public static func updateSchedules(matchingRoutineID routineID: UUID,
                                        additionalRoutineIDs: [UUID] = [],
@@ -748,26 +762,13 @@ extension ScheduledWorkoutStore {
                                        payloadVersion: Int,
                                        in context: ModelContext,
                                        now: Date = Date()) throws -> [UUID] {
-        let rows = try context.fetch(FetchDescriptor<ScheduledWorkout>(
-            sortBy: [SortDescriptor(\.scheduledDate)]))
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        let routineIDs = Set([routineID] + additionalRoutineIDs)
+        let rows = try matchingScheduleRows(matchingRoutineID: routineID,
+                                            additionalRoutineIDs: additionalRoutineIDs,
+                                            legacyTitle: legacyTitle,
+                                            in: context)
         var updated: [UUID] = []
-        for row in rows where row.isVisible {
-            guard let payload = try? decodePayload(row.payloadData,
-                                                   version: row.payloadVersion) else { continue }
-            let matchesIdentity = payload.routineID.map(routineIDs.contains) == true
-            let legacyName = legacyTitle?.trimmingCharacters(in: .whitespacesAndNewlines)
-            // Early schedules could carry either no routine identity or the
-            // plan-derived UUID rather than the CustomRoutine row UUID. Match a
-            // legacy row only when both the schedule title and payload title
-            // still carry the old routine name, so an unrelated row with a
-            // different schedule title is never rewritten.
-            let matchesLegacyTitle = payload.routineID == nil
-                && legacyName != nil && !legacyName!.isEmpty
-                && row.title == legacyName && payload.title == legacyName
-                && (!payload.exercises.isEmpty || payload.isYoga)
-            guard matchesIdentity || matchesLegacyTitle else { continue }
+        for row in rows {
             row.title = trimmedTitle.isEmpty
                 ? String(localized: "Workout", bundle: FeatureLocalization.bundle) : trimmedTitle
             row.payloadData = payloadData
@@ -782,6 +783,32 @@ extension ScheduledWorkoutStore {
         }
         if !updated.isEmpty { try context.save() }
         return updated
+    }
+
+    private static func matchingScheduleRows(matchingRoutineID routineID: UUID,
+                                             additionalRoutineIDs: [UUID],
+                                             legacyTitle: String?,
+                                             in context: ModelContext) throws -> [ScheduledWorkout] {
+        let rows = try context.fetch(FetchDescriptor<ScheduledWorkout>(
+            sortBy: [SortDescriptor(\.scheduledDate)]))
+        let routineIDs = Set([routineID] + additionalRoutineIDs)
+        let legacyName = legacyTitle?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return rows.filter { row in
+            guard row.isVisible else { return false }
+            guard let payload = try? decodePayload(row.payloadData,
+                                                   version: row.payloadVersion) else { return false }
+            let matchesIdentity = payload.routineID.map(routineIDs.contains) == true
+            // Early schedules could carry either no routine identity or the
+            // plan-derived UUID rather than the CustomRoutine row UUID. Match a
+            // legacy row only when both the schedule title and payload title
+            // still carry the old routine name, so an unrelated row with a
+            // different schedule title is never rewritten.
+            let matchesLegacyTitle = payload.routineID == nil
+                && legacyName != nil && !legacyName!.isEmpty
+                && row.title == legacyName && payload.title == legacyName
+                && (!payload.exercises.isEmpty || payload.isYoga)
+            return matchesIdentity || matchesLegacyTitle
+        }
     }
 
     private static func record(_ id: UUID, in context: ModelContext) throws -> ScheduledWorkout? {

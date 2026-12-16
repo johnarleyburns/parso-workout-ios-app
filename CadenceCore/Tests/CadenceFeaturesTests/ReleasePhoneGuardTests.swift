@@ -85,6 +85,7 @@ struct ReleasePhoneGuardTests {
 
     @Test func customRoutineEditHasNoExtraEditButtonAndHidesStartAndSchedule() throws {
         let editor = try source("Cadence/Cadence/Features/Train/CustomRoutineEditorView.swift")
+            + "\n" + source("Cadence/Cadence/Features/Train/CustomRoutineEditorView+Schedule.swift")
         #expect(!editor.contains("CadenceToolbarEditButton"))
         #expect(editor.contains("RoutineReorderRow"))
         #expect(editor.contains("routineEditor.moveUp."))

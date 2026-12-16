@@ -53,14 +53,14 @@ extension WatchRootView {
         }
         for row in base {
             guard case .choice(let option) = row else { continue }
-            if case .strength(_) = option { append(WatchLauncherItem(kind: .choice(option), key: option.id)) }
+            if case .strength(_) = option { append(WatchLauncherItem(kind: .choice(option), destinationKey: option.id)) }
         }
         for row in base {
             guard case .choice(let option) = row, option == .quickCardio else { continue }
-            append(WatchLauncherItem(kind: .choice(option), key: option.id))
+            append(WatchLauncherItem(kind: .choice(option), destinationKey: option.id))
         }
-        append(WatchLauncherItem(kind: .intervals, key: "intervals.hiit"))
-        append(WatchLauncherItem(kind: .yoga, key: "yoga.navigation"))
+        append(WatchLauncherItem(kind: .intervals, destinationKey: "intervals.hiit"))
+        append(WatchLauncherItem(kind: .yoga, destinationKey: "yoga.navigation"))
         for row in base {
             guard case .choice(let option) = row else { continue }
             switch option {
@@ -68,16 +68,16 @@ extension WatchRootView {
                 continue
             case .cardio(let type):
                 if type == .hiit { continue }
-                append(WatchLauncherItem(kind: .choice(option), key: option.id))
+                append(WatchLauncherItem(kind: .choice(option), destinationKey: option.id))
             }
         }
         for row in base {
             switch row {
             case .choice(let option):
                 let key = option == .cardio(.hiit) ? "intervals.hiit" : option.id
-                append(WatchLauncherItem(kind: .choice(option), key: key))
+                append(WatchLauncherItem(kind: .choice(option), destinationKey: key))
             case .more:
-                append(WatchLauncherItem(kind: .more, key: "more.cardio"))
+                append(WatchLauncherItem(kind: .more, destinationKey: "more.cardio"))
             }
         }
         return items

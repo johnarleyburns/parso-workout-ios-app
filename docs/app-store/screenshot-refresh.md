@@ -13,9 +13,12 @@ The iPhone job also runs `scripts/generate-watch-screenshots.sh --language en|de
 against the watch app embedded in that build. It uploads:
 
 - `cadence-iphone-screenshots` — light and dark: Home, Progress, Strength
-  logging, Programs, Restrict Equipment, Settings/Support, Find.
+  logging, Programs, Restrict Equipment, Settings/Support, Find, plus
+  `{light,dark}/full/<SwiftUIViewName>.png` for every user-facing iPhone screen
+  in `PhoneScreenshotCatalog.swift`.
 - `cadence-ipad-screenshots` — the same screens in light and dark at iPad
-  regular width.
+  regular width, plus the same `{light,dark}/full/<SwiftUIViewName>.png`
+  catalogue at iPad size.
 - `cadence-watch-screenshots` — Today, set logging, the real rest timer,
   exercise how-to, HIIT and cardio. Watch workout UI is dark-first; the
   phone/iPad sets carry the light theme matrix. It also contains
@@ -57,6 +60,8 @@ That writes:
   `docs/assets/ipad/{light,dark}/` at 1200×1600.
 - `docs/assets/watch/{light,dark}/` for the Watch strip, plus
   `docs/assets/watch/{light,dark}/full/` for **The full watch interface**.
+- `docs/assets/{light,dark}/full/` for **The full phone interface** and
+  `docs/assets/ipad/{light,dark}/full/` for **The full iPad interface**.
 - `docs/app-store/screenshots/{iphone,ipad,watch}/{light,dark}/` at native
   simulator resolution for App Store Connect.
 
@@ -74,6 +79,14 @@ corresponding phone surface. Progress captures also pass
 placeholder never reaches marketing. The live
 workout route is captured last because an active session persists across app
 relaunches.
+
+`-CadenceScreenshotCatalog` walks every case in `PhoneScreenshotCatalog.swift`
+in one launch on iPhone or iPad. The app seeds deterministic catalog fixtures
+(history, templates, assessments, scheduled workouts, custom routines and
+catalog poses) and writes `PREPARING:<ViewName>` / `READY:<ViewName>` to a
+Documents state file, waiting for the capture script's `ACK:<ViewName>` so each
+frame is captured only after the real SwiftUI view mounts. Production launches
+ignore the hook.
 
 `-CadenceWatchScreenshotSeed` seeds Watch-local history.
 `-CadenceWatchScreenshotStrength` opens a Quick Lift set card and

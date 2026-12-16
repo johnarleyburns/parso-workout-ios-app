@@ -109,6 +109,7 @@ final class PhoneScreenshotFixtures {
             try seedMindfulness(in: context)
             try seedHRMDevice(in: context)
             try seedExclusion(in: context)
+            try seedLiveSession(in: context)
             try context.save()
         } catch {
             // Screenshot-only convenience; a failed seed must not affect the app.
@@ -147,8 +148,10 @@ final class PhoneScreenshotFixtures {
              .adaptiveProgressRoot, .adaptiveSessionRoot, .trainingProgressView,
              .progressAnalyticsView, .historyView, .testsView, .yogaHomeView,
              .coachResearchUpdatesView, .exportView, .settingsView,
-             .calendarView, .findExercisesView, .exercisePickerView, .exerciseSwapView:
+             .calendarView:
             return 1400
+        case .findExercisesView, .exercisePickerView, .exerciseSwapView:
+            return 2400
         case .sessionView, .workoutSummaryView, .calendarYogaPickerView,
              .cardioDetailView, .backupRestoreCenterView:
             return 600
@@ -452,6 +455,59 @@ final class PhoneScreenshotFixtures {
             createdAt: Date(),
             updatedAt: Date(),
             originDevice: "screenshot-catalog"))
+    }
+
+    private func seedLiveSession(in context: ModelContext) throws {
+        let existing = try context.fetch(FetchDescriptor<WorkoutSession>(
+            predicate: #Predicate { $0.originDevice == "screenshot-catalog-live" }))
+        guard existing.isEmpty else { return }
+        let exercises = try context.fetch(FetchDescriptor<Exercise>())
+        func exercise(_ needle: String) -> Exercise? {
+            exercises.first { $0.name.caseInsensitiveCompare(needle) == .orderedSame }
+                ?? exercises.first { $0.name.localizedCaseInsensitiveContains(needle) }
+        }
+        guard let bench = exercise("Bench Press"),
+              let press = exercise("Overhead Press"),
+              let row = exercise("Barbell Row") else { return }
+        let now = Date()
+        let session = WorkoutSession(
+            title: "Upper Strength",
+            date: now.addingTimeInterval(-720),
+            isLogged: true,
+            updatedAt: now,
+            originDevice: "screenshot-catalog-live")
+        session.plannedExerciseNames = [bench.name, press.name, row.name]
+        context.insert(session)
+        session.setPlannedPrescriptionsPreservingExerciseNames([
+            PlannedExercisePrescription(
+                exerciseName: bench.name,
+                sets: (0..<3).map { PlannedSetPrescription(targetReps: 8, targetWeightKg: 80) }),
+            PlannedExercisePrescription(
+                exerciseName: press.name,
+                sets: (0..<3).map { PlannedSetPrescription(targetReps: 8, targetWeightKg: 50) }),
+            PlannedExercisePrescription(
+                exerciseName: row.name,
+                sets: (0..<3).map { PlannedSetPrescription(targetReps: 10, targetWeightKg: 60) })
+        ])
+        let logged: [(Exercise, Double, Int)] = [
+            (bench, 80, 8), (bench, 80, 8),
+            (press, 50, 8), (press, 50, 7),
+            (row, 60, 10)
+        ]
+        for (index, entry) in logged.enumerated() {
+            let set = SetEntry(
+                weight: entry.1,
+                reps: entry.2,
+                order: index,
+                rpe: 7.5,
+                completedAt: now.addingTimeInterval(Double(index) * 120 - 600),
+                originDevice: "screenshot-catalog-live",
+                session: session,
+                exercise: entry.0,
+                exerciseNameSnapshot: entry.0.name)
+            context.insert(set)
+        }
+        try context.save()
     }
 
     // MARK: - Yoga

@@ -10,6 +10,7 @@ private enum PhoneScreenshotGroup {
     case root, home, calendar, train, cardio, coachProgress, settings, yoga
 }
 
+@MainActor
 struct PhoneScreenshotCatalogContent: View {
     let screen: PhoneScreenshotScreen
     let fixtures: PhoneScreenshotFixtures

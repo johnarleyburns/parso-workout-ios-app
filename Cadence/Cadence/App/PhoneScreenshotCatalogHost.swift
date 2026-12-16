@@ -10,6 +10,7 @@ import CadencePhoneFeatures
 /// Replaces RootTabView only for Debug screenshot-catalogue launches. It owns
 /// the same environment objects RootTabView provides so every hosted view and
 /// sheet behaves like the production presentation root.
+@MainActor
 struct PhoneScreenshotCatalogHost: View {
     @Environment(\.modelContext) private var context
     @Environment(AppSettings.self) private var settings

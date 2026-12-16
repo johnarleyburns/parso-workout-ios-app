@@ -186,6 +186,9 @@ capture_interface() {
   state="$container/Documents/phone-screenshot-catalog.txt"
   rm -f "$state"
   xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
+  # Pre-grant location so the live outdoor/interval screens never raise a
+  # system permission alert over the catalogue frame.
+  xcrun simctl privacy "$udid" grant location "$bundle_id" >/dev/null 2>&1 || true
   xcrun simctl launch "$udid" "$bundle_id" -CadenceScreenshotSeed \
     -CadenceScreenshotCatalog "${LAUNCH_LANGUAGE_ARGS[@]}" >/dev/null
   while IFS= read -r raw; do

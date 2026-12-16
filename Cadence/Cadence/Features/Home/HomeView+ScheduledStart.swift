@@ -5,11 +5,17 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
+struct ScheduledWorkoutStartTarget: Equatable {
+    let recordID: UUID
+    let occurrenceDayKey: String
+}
+
 extension HomeView {
     /// Starts a saved scheduled snapshot through the existing reviewed plan or
     /// cardio setup flow. Yoga payloads resolve against the bundled catalog plus
     /// any local custom poses before presenting the shared player.
-    func startScheduledWorkout(_ record: ScheduledWorkout) {
+    func startScheduledWorkout(_ record: ScheduledWorkout,
+                               occurrenceDayKey: String = "") {
         if ScheduledWorkoutStore.isYogaPayload(record.payloadData,
                                                version: record.payloadVersion) {
             guard active.liveWorkout.active == nil else {
@@ -30,6 +36,7 @@ extension HomeView {
                     return
                 }
                 scheduledYogaLaunch = ScheduledYogaLaunch(recordID: record.id,
+                                                          occurrenceDayKey: occurrenceDayKey,
                                                           plan: plan,
                                                           catalog: catalog)
             }
@@ -56,7 +63,8 @@ extension HomeView {
             #endif
             return
         }
-        scheduledWorkoutBeingStarted = record.id
+        scheduledWorkoutBeingStarted = ScheduledWorkoutStartTarget(
+            recordID: record.id, occurrenceDayKey: occurrenceDayKey)
         workoutEditorPlan = plan
     }
 }

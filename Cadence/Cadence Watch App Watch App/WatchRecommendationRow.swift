@@ -24,7 +24,10 @@ struct WatchRecommendationRow: View {
                 if row.isAlsoPlanned {
                     Text("Also planned today").font(WatchType.captionBold).foregroundStyle(WatchTone.gold)
                 } else {
-                    Text("Today").font(WatchType.captionBold).foregroundStyle(isStrength ? WatchTone.accent : .teal)
+                    Text(session.isUserScheduled
+                         ? LocalizedStringKey("Scheduled")
+                         : LocalizedStringKey("Today"))
+                        .font(WatchType.captionBold).foregroundStyle(isStrength ? WatchTone.accent : .teal)
                 }
                 Label(title, systemImage: isStrength ? "dumbbell.fill" : "figure.run")
                     .font(WatchType.bodySemibold)
@@ -39,6 +42,7 @@ struct WatchRecommendationRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Start \(title)"))
+        .accessibilityValue(session.isUserScheduled ? Text("Scheduled") : Text(verbatim: ""))
         .accessibilityIdentifier(row.accessibilityIdentifier)
     }
 }

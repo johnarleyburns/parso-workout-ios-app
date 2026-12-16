@@ -125,6 +125,7 @@ struct ReleaseScheduleEditingTests {
 
     @Test func customRoutineEditorSharesStableRoutineIdentityWithSchedules() throws {
         let editor = try source("Cadence/Cadence/Features/Train/CustomRoutineEditorView.swift")
+            + "\n" + source("Cadence/Cadence/Features/Train/CustomRoutineEditorView+Schedule.swift")
         #expect(editor.contains("draftRoutineID"))
         #expect(editor.contains("CustomRoutineStore.create(plan, id: draftRoutineID"))
         let schedule = try source("Cadence/Cadence/Features/Train/CustomRoutineEditorView+Schedule.swift")

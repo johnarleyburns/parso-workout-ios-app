@@ -201,9 +201,12 @@ extension SessionView {
         if let scheduledID = session.scheduledWorkoutID,
            let scheduled = try? context.fetch(FetchDescriptor<ScheduledWorkout>(
                predicate: #Predicate { $0.id == scheduledID })).first {
-            _ = try? ScheduledWorkoutStore.markCompleted(recordID: scheduled.id,
-                                                         in: context,
-                                                         occurrenceDate: session.date)
+            _ = try? ScheduledWorkoutStore.markCompleted(
+                recordID: scheduled.id,
+                in: context,
+                sessionID: session.id,
+                occurrenceDate: session.date,
+                occurrenceDayKey: session.scheduledOccurrenceDayKey)
         }
         try? context.save()
         // Final flush of the session-owned recorder; summary uses the persisted series.
@@ -264,9 +267,12 @@ extension SessionView {
     func cleanupEmptyLog() {
         guard isManualLog, session.orderedSets.isEmpty else { return }
         if let scheduledID = session.scheduledWorkoutID {
-            _ = try? ScheduledWorkoutStore.markAbandoned(recordID: scheduledID,
-                                                         in: context,
-                                                         occurrenceDate: session.date)
+            _ = try? ScheduledWorkoutStore.markAbandoned(
+                recordID: scheduledID,
+                in: context,
+                sessionID: session.id,
+                occurrenceDate: session.date,
+                occurrenceDayKey: session.scheduledOccurrenceDayKey)
         }
         context.delete(session); try? context.save()
     }

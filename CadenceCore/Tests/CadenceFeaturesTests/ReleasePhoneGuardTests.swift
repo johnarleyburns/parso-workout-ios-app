@@ -18,6 +18,7 @@ struct ReleasePhoneGuardTests {
 
     @Test func scheduleSectionHasCustomPillRoundedDefaultAndFullSizeWeekdayChecks() throws {
         let section = try source("Cadence/Cadence/Features/Calendar/ScheduleWorkoutSection.swift")
+        let weekday = try source("Cadence/Cadence/Features/Calendar/ScheduleWeekdayCheckbox.swift")
         #expect(section.contains("ScheduledWorkoutDefaults.defaultDate()"))
         #expect(section.contains("schedule.duration.custom"))
         #expect(section.contains("Custom minutes"))
@@ -25,10 +26,10 @@ struct ReleasePhoneGuardTests {
         #expect(section.contains("hasDurationEstimate"))
         #expect(section.contains("ScheduledWorkoutDefaults.durationChoice"))
         #expect(section.contains("durationPill"))
-        #expect(section.contains("Image(systemName: selected ? \"checkmark.square.fill\" : \"square\")"))
-        #expect(section.contains(".font(CadenceType.bodySemibold)"))
-        #expect(section.contains("minWidth: 44, minHeight: 44"))
-        #expect(!section.contains(".font(CadenceType.captionSemibold)\n                Text(symbol)"))
+        #expect(weekday.contains("Image(systemName: isSelected ? \"checkmark.square.fill\" : \"square\")"))
+        #expect(weekday.contains(".cadenceFont(.bodySemibold)"))
+        #expect(weekday.contains("minWidth: 44, minHeight: 44"))
+        #expect(!weekday.contains(".font(CadenceType.captionSemibold)\n                Text(symbol)"))
     }
 
     @Test func scheduleCallersPassEstimateAvailability() throws {
@@ -84,6 +85,7 @@ struct ReleasePhoneGuardTests {
 
     @Test func customRoutineEditHasNoExtraEditButtonAndHidesStartAndSchedule() throws {
         let editor = try source("Cadence/Cadence/Features/Train/CustomRoutineEditorView.swift")
+            + "\n" + source("Cadence/Cadence/Features/Train/CustomRoutineEditorView+Schedule.swift")
         #expect(!editor.contains("CadenceToolbarEditButton"))
         #expect(editor.contains("RoutineReorderRow"))
         #expect(editor.contains("routineEditor.moveUp."))

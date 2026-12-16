@@ -265,10 +265,11 @@ extension HomeView {
     /// Tap-time lookup of today's scheduled row (never during render).
     @discardableResult
     func startTodayScheduledWorkout() -> Bool {
-        guard let row = scheduledWorkouts.first(where: {
-            Calendar.current.isDateInToday($0.scheduledDate) && $0.isVisible
-        }) else { return false }
-        startScheduledWorkout(row)
+        guard let item = HomeTodaySchedulePresenter.featured(todayScheduledItems()),
+              let row = scheduledWorkouts.first(where: { $0.id == item.recordID }) else {
+            return false
+        }
+        startScheduledWorkout(row, occurrenceDayKey: item.occurrenceDayKey)
         return true
     }
     func openTodayWorkout(_ row: WorkoutsTodayPresenter.Row) {

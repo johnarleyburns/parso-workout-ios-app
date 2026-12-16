@@ -15,7 +15,8 @@ extension HomeView {
             showWorkoutConflict = true
             return
         }
-        scheduledWorkoutBeingStarted = request.recordID
+        scheduledWorkoutBeingStarted = ScheduledWorkoutStartTarget(
+            recordID: request.recordID, occurrenceDayKey: "")
         workoutEditorPlan = request.plan
     }
 

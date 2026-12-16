@@ -18,6 +18,7 @@ struct WatchRootView: View {
     @State var cardioLocation: WorkoutConfigurationSpec.Location = .outdoor
     @AppStorage("watch.swim.poolLength") var cardioLapLength: Double = 25
     @State var plannedSwimSpec: WorkoutConfigurationSpec?
+    @State var plannedSwimOccurrence: WatchScheduledOccurrenceProvenance?
     @State var cardioStartError: String?
     @State var activeCardioKind: WorkoutConfigurationSpec.CardioKind?
     @State var activeCardioSpec: WorkoutConfigurationSpec?
@@ -53,6 +54,7 @@ struct WatchRootView: View {
         startingQuickLift = false
         plannedStrengthSession = nil
         plannedSwimSpec = nil
+        plannedSwimOccurrence = nil
         launcherPage = 0
         homeSelection.dismissStart()
         homeResetToken += 1
@@ -68,7 +70,8 @@ struct WatchRootView: View {
                 WatchIntervalView(plan: activeIntervalSession.plan,
                                   kind: activeIntervalSession.kind,
                                   type: activeIntervalSession.type,
-                                  spec: activeIntervalSession.spec) {
+                                  spec: activeIntervalSession.spec,
+                                  scheduledOccurrence: activeIntervalSession.scheduledOccurrence) {
                     returnToHome()
                 }
             } else if let activeCardioKind, let activeCardioSpec {
@@ -109,7 +112,8 @@ struct WatchRootView: View {
                   let style = launchRequests.consumeStart() else { return }
             handleStartRequest(style)
         }
-        .sheet(isPresented: Binding(get: { plannedSwimSpec != nil }, set: { if !$0 { plannedSwimSpec = nil } })) {
+        .sheet(isPresented: Binding(get: { plannedSwimSpec != nil }, set: { if !$0 { plannedSwimSpec = nil } }),
+               onDismiss: { plannedSwimOccurrence = nil }) {
             if let planned = plannedSwimSpec {
                 WatchCardioSetupView(kind: .swim, location: $cardioLocation, lapLength: $cardioLapLength,
                                      unit: watchAppSettings.unit,
@@ -119,11 +123,14 @@ struct WatchRootView: View {
                         let plan = IntervalProtocolCatalog.option(id: spec.intervalProtocolID).plan
                         activeIntervalSession = ActiveIntervalSession(
                             plan: plan, kind: CardioType.swim.displayName,
-                            type: .swim, spec: spec)
+                            type: .swim, spec: spec,
+                            scheduledOccurrence: plannedSwimOccurrence)
                     } else {
-                        startConfiguredCardio(.swim, spec: spec)
+                        startConfiguredCardio(.swim, spec: spec,
+                                              scheduledOccurrence: plannedSwimOccurrence)
                     }
                     plannedSwimSpec = nil
+                    plannedSwimOccurrence = nil
                 }
             }
         }
@@ -382,10 +389,11 @@ struct WatchRootView: View {
                 plannedExerciseNames: session.exerciseNames,
                 repLadder: session.repLadder,
                 planPayload: session.planPayload,
-                plannedDurationSeconds: session.durationMinutes.map { TimeInterval($0 * 60) })
+                plannedDurationSeconds: session.durationMinutes.map { TimeInterval($0 * 60) },
+                scheduledWorkoutID: session.scheduledWorkoutID,
+                occurrenceDayKey: session.occurrenceDayKey)
         }
     }
-
     var resumableStrengthSession: WorkoutSession? {
         resumableSessions.first(where: \.isResumable)
     }

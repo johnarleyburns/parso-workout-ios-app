@@ -137,7 +137,7 @@ struct StoreSchemaCoverageTests {
                                 "healthKitWorkoutUUID", "lastMeaningfulActivityAt", "inactivityAutoEndedAt", "endReasonRaw", "hrAppliedFinalSequence", "hrCompletionPending", "hrBackupData", "hrCoverageData", "hasManualCardioMinutesOverride", "hrSamplesData", "id", "intensitySummaryData", "isLogged", "notes", "originDevice", "planKey",
                                 "planSessionID", "plannedExerciseNamesData", "plannedPerformerPrescriptionsData",
                                 "plannedPrescriptionsData", "plannedRepLadderData", "prescribedLoadKg",
-                                "scheduledWorkoutID", "setEntryRepOverridesJSON", "templateName", "title", "updatedAt", "warmupSeconds"]
+                                "scheduledWorkoutID", "scheduledOccurrenceDayKey", "setEntryRepOverridesJSON", "templateName", "title", "updatedAt", "warmupSeconds"]
         ]
 
         let actual = Dictionary(uniqueKeysWithValues: CadenceStore.schema.entities.map {

@@ -17,6 +17,8 @@ struct ScheduleWorkoutSection: View {
     var existingRecordID: UUID? = nil
     var existingDurationMinutes: Int? = nil
     var existingRepeatWeekdays: Set<Int> = []
+    var existingRepeatEndDayKey: String = ""
+    var existingTimeZoneIdentifier: String = ""
     var forcedOn: Bool = false
     var dateBeforeRepeat: Bool = false
     var isSaveDisabled: Bool = false
@@ -28,6 +30,8 @@ struct ScheduleWorkoutSection: View {
     @State private var isRepeating: Bool
     @State private var repeatDays: Set<Int>
     @State private var selectedDate: Date
+    @State private var hasRepeatEndDate: Bool
+    @State private var repeatEndDate: Date
     @State private var durationMinutes: Int
     @State private var minutesText: String
     @State private var durationChoice: ScheduledWorkoutDefaults.DurationChoice
@@ -45,6 +49,8 @@ struct ScheduleWorkoutSection: View {
          existingRecordID: UUID? = nil,
          existingDurationMinutes: Int? = nil,
          existingRepeatWeekdays: Set<Int> = [],
+         existingRepeatEndDayKey: String = "",
+         existingTimeZoneIdentifier: String = "",
          forcedOn: Bool = false,
          dateBeforeRepeat: Bool = false,
          isSaveDisabled: Bool = false,
@@ -59,6 +65,8 @@ struct ScheduleWorkoutSection: View {
         self.existingRecordID = existingRecordID
         self.existingDurationMinutes = existingDurationMinutes
         self.existingRepeatWeekdays = existingRepeatWeekdays
+        self.existingRepeatEndDayKey = existingRepeatEndDayKey
+        self.existingTimeZoneIdentifier = existingTimeZoneIdentifier
         self.forcedOn = forcedOn
         self.dateBeforeRepeat = dateBeforeRepeat
         self.isSaveDisabled = isSaveDisabled
@@ -70,10 +78,15 @@ struct ScheduleWorkoutSection: View {
         let duration = max(1, existingDurationMinutes
             ?? ScheduledWorkoutDefaults.minutes(estimate: estimate))
         let weekdays = existingRepeatWeekdays
+        let parsedEnd = existingRepeatEndDayKey.isEmpty ? nil
+            : ScheduleDayKey.date(from: existingRepeatEndDayKey)
+        let defaultEnd = ScheduledWorkoutDefaults.defaultRepeatEndDate(from: start)
         _isExpanded = State(initialValue: forcedOn || existingRecordID != nil)
         _isRepeating = State(initialValue: !weekdays.isEmpty)
         _repeatDays = State(initialValue: weekdays)
         _selectedDate = State(initialValue: start)
+        _hasRepeatEndDate = State(initialValue: !existingRepeatEndDayKey.isEmpty)
+        _repeatEndDate = State(initialValue: max(parsedEnd ?? defaultEnd, start))
         _durationMinutes = State(initialValue: duration)
         _minutesText = State(initialValue: "\(duration)")
         _durationChoice = State(initialValue: ScheduledWorkoutDefaults.durationChoice(
@@ -85,6 +98,10 @@ struct ScheduleWorkoutSection: View {
     private var canSave: Bool {
         guard !isSaveDisabled else { return false }
         if isRepeating && repeatDays.isEmpty { return false }
+        if isRepeating && hasRepeatEndDate
+            && ScheduleDayKey.format(repeatEndDate) < ScheduleDayKey.format(selectedDate) {
+            return false
+        }
         return ScheduledWorkoutDefaults.minutes(fromText: minutesText) != nil
     }
 
@@ -151,6 +168,12 @@ struct ScheduleWorkoutSection: View {
             durationMinutes = minutes
             minutesText = "\(minutes)"
         }
+        .onChange(of: selectedDate) { _, newValue in
+            if hasRepeatEndDate && ScheduleDayKey.format(repeatEndDate)
+                < ScheduleDayKey.format(newValue) {
+                repeatEndDate = newValue
+            }
+        }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("schedule.section")
     }
@@ -177,11 +200,42 @@ struct ScheduleWorkoutSection: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 4) {
                         ForEach(1...7, id: \.self) { iso in
-                            weekdayCheckbox(iso)
+                            ScheduleWeekdayCheckbox(
+                                iso: iso,
+                                isSelected: repeatDays.contains(iso)) {
+                                if repeatDays.contains(iso) {
+                                    repeatDays.remove(iso)
+                                } else {
+                                    repeatDays.insert(iso)
+                                }
+                            }
                         }
                     }
                 }
                 .accessibilityIdentifier("schedule.weekdays")
+
+                checkboxButton(
+                    label: String(localized: "Ends on"),
+                    isOn: hasRepeatEndDate,
+                    disabled: false,
+                    identifier: "schedule.repeatEnd") {
+                    withAnimation(.easeInOut(duration: 0.18)) {
+                        hasRepeatEndDate.toggle()
+                        if hasRepeatEndDate
+                            && ScheduleDayKey.format(repeatEndDate)
+                                < ScheduleDayKey.format(selectedDate) {
+                            repeatEndDate = selectedDate
+                        }
+                    }
+                }
+                if hasRepeatEndDate {
+                    DatePicker("Ends on", selection: $repeatEndDate,
+                               in: Calendar.current.startOfDay(for: selectedDate)...Date.distantFuture,
+                               displayedComponents: .date)
+                        .labelsHidden()
+                        .accessibilityLabel(Text("Ends on"))
+                        .accessibilityIdentifier("schedule.repeatEndDate")
+                }
             }
         }
     }
@@ -258,94 +312,15 @@ struct ScheduleWorkoutSection: View {
         }
     }
 
-    private func durationPill(title: LocalizedStringKey, selected: Bool,
-                              identifier: String,
-                              action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 4) {
-                if selected {
-                    Image(systemName: "checkmark")
-                        .cadenceFont(.captionSemibold)
-                }
-                Text(title)
-                    .cadenceFont(.bodyMedium)
-                    .lineLimit(1)
-            }
-            .foregroundStyle(selected ? CadenceTheme.accentText : CadenceTheme.textPrimary)
-            .padding(.horizontal, CadenceTheme.chipHorizontalInset)
-            .frame(minHeight: CadenceTheme.chipVisualHeight)
-            .background(selected ? CadenceTheme.accent.opacity(0.16) : CadenceTheme.raisedSurface,
-                        in: Capsule())
-            .overlay {
-                Capsule().strokeBorder(selected ? CadenceTheme.accent : CadenceTheme.separator,
-                                       lineWidth: 1)
-            }
-            .frame(minHeight: CadenceTheme.chipTapHeight)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-        .accessibilityIdentifier(identifier)
-    }
-
-    private func weekdayCheckbox(_ iso: Int) -> some View {
-        let selected = repeatDays.contains(iso)
-        let calendar = Calendar.current
-        let weekdayIndex = iso == 7 ? 1 : iso + 1
-        let symbol = Array(calendar.veryShortWeekdaySymbols)[weekdayIndex - 1]
-        let full = Array(calendar.weekdaySymbols)[weekdayIndex - 1]
-        return Button {
-            if selected {
-                repeatDays.remove(iso)
-            } else {
-                repeatDays.insert(iso)
-            }
-        } label: {
-            VStack(spacing: 2) {
-                Image(systemName: selected ? "checkmark.square.fill" : "square")
-                    .cadenceFont(.bodySemibold)
-                Text(symbol)
-                    .cadenceFont(.captionSemibold)
-            }
-            .frame(minWidth: 44, minHeight: 44)
-            .foregroundStyle(selected ? CadenceTheme.accentText : .secondary)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(verbatim: full))
-        .accessibilityAddTraits(selected ? .isSelected : [])
-        .accessibilityIdentifier("schedule.weekday.\(iso)")
-    }
-
-    private func checkboxButton(label: String, isOn: Bool, disabled: Bool,
-                                identifier: String,
-                                action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 10) {
-                Image(systemName: isOn ? "checkmark.square.fill" : "square")
-                    .cadenceFont(.bodySemibold)
-                    .foregroundStyle(isOn ? CadenceTheme.accentText : .secondary)
-                Text(label)
-                    .cadenceFont(.bodyMedium)
-                    .foregroundStyle(.primary)
-                Spacer(minLength: 0)
-            }
-            .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight,
-                   alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(disabled)
-        .accessibilityLabel(Text(verbatim: label))
-        .accessibilityValue(Text(isOn ? LocalizedStringKey("Checked")
-                                      : LocalizedStringKey("Unchecked")))
-        .accessibilityAddTraits(isOn ? .isSelected : [])
-        .accessibilityIdentifier(identifier)
-    }
-
     private func save() {
         guard canSave else { return }
         guard !isRepeating || !repeatDays.isEmpty else { return }
         guard let duration = ScheduledWorkoutDefaults.minutes(fromText: minutesText) else { return }
         if let beforeSave, !beforeSave() { return }
+        let timeZoneIdentifier = existingTimeZoneIdentifier.isEmpty
+            ? TimeZone.current.identifier : existingTimeZoneIdentifier
+        let endDayKey = isRepeating && hasRepeatEndDate
+            ? ScheduleDayKey.format(repeatEndDate) : ""
         let draft = ScheduledWorkoutDraft(
             title: title,
             payloadData: payloadData,
@@ -353,7 +328,8 @@ struct ScheduleWorkoutSection: View {
             scheduledDate: selectedDate,
             durationMinutes: duration,
             repeatWeekdays: isRepeating ? repeatDays : [],
-            timeZoneIdentifier: TimeZone.current.identifier)
+            timeZoneIdentifier: timeZoneIdentifier,
+            repeatEndDayKey: endDayKey)
         do {
             if let existingRecordID {
                 guard try ScheduledWorkoutStore.update(recordID: existingRecordID,

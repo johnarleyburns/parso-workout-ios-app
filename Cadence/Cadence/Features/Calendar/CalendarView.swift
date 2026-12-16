@@ -28,36 +28,44 @@ struct CalendarView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(\.rootTabSelection) private var rootTabSelection
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
     @Query(sort: [SortDescriptor(\ScheduledWorkout.scheduledDate),
                   SortDescriptor(\ScheduledWorkout.title)])
     private var scheduledWorkouts: [ScheduledWorkout]
 
-    @State private var month = CalendarMonth(containing: Date())
-    @State private var selectedDate = Calendar.current.startOfDay(for: Date())
+    @State var month = CalendarMonth(containing: Date())
+    @State var selectedDate = Calendar.current.startOfDay(for: Date())
     @State private var addTarget: CalendarAddTarget?
     @State private var scheduleFlow: CalendarScheduleFlow?
-    @State private var editTarget: CalendarEditTarget?
+    @State var editTarget: CalendarEditTarget?
+    @State private var rescheduleTarget: OccurrenceRescheduleTarget?
+    @State private var scheduleActionError: String?
     @State private var scheduleRefreshToken = UUID()
 
-    private var calendar: Calendar { .current }
+    var calendar: Calendar { .current }
 
     private var snapshots: [ScheduledWorkoutSnapshot] {
         _ = scheduleRefreshToken
         return scheduledWorkouts.map(ScheduledWorkoutSnapshot.init(record:))
     }
 
-    private var occurrencesByDay: [Date: [ScheduledWorkoutOccurrence]] {
+    var occurrencesByDay: [Date: [ScheduledWorkoutOccurrence]] {
         ScheduledWorkoutOccurrencePresenter.dayMap(records: snapshots,
                                                    in: month,
                                                    calendar: calendar)
+    }
+
+    private var skippedOccurrences: [ScheduledWorkoutOccurrence] {
+        _ = scheduleRefreshToken
+        return ScheduledWorkoutOccurrencePresenter.skippedMonthOccurrences(
+            records: snapshots, in: month, calendar: calendar)
     }
 
     private var gridColumns: [GridItem] {
         Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
     }
 
-    private var selectedDayOccurrences: [ScheduledWorkoutOccurrence] {
+    var selectedDayOccurrences: [ScheduledWorkoutOccurrence] {
         let day = calendar.startOfDay(for: selectedDate)
         return (occurrencesByDay[day] ?? []).sorted { $0.date < $1.date }
     }
@@ -73,7 +81,21 @@ struct CalendarView: View {
                         } else {
                             weekdayHeader
                             monthGrid
-                            selectedAgenda
+                            if !occurrencesByDay.isEmpty {
+                                selectedAgenda
+                            }
+                        }
+                        CalendarSkippedOccurrencesSection(
+                            occurrences: skippedOccurrences) { occurrence in
+                                restoreOccurrence(occurrence)
+                            }
+                        if occurrencesByDay.isEmpty && skippedOccurrences.isEmpty
+                            && !dynamicTypeSize.isAccessibilitySize {
+                            Text("No scheduled workouts this month")
+                                .cadenceFont(.body)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .accessibilityIdentifier("calendar.emptyMonth")
                         }
                     }
                     .padding(.top, CadenceTheme.pageTopInset)
@@ -142,6 +164,8 @@ struct CalendarView: View {
                         scheduledDate: record.scheduledDate,
                         durationMinutes: record.durationMinutes,
                         repeatWeekdays: record.repeatWeekdays,
+                        timeZoneIdentifier: record.timeZoneIdentifier,
+                        repeatEndDayKey: record.repeatEndDayKey,
                         onFinished: { editTarget = nil })
                         .environment(settings)
                         .environment(\.modelContext, context)
@@ -151,6 +175,19 @@ struct CalendarView: View {
                         systemImage: "calendar.badge.exclamationmark",
                         description: Text("This scheduled workout is no longer available."))
                 }
+            }
+            .sheet(item: $rescheduleTarget) { target in
+                OccurrenceRescheduleView(target: target) {
+                    rescheduleTarget = nil
+                }
+                .environment(\.modelContext, context)
+            }
+            .alert("Schedule", isPresented: Binding(
+                get: { scheduleActionError != nil },
+                set: { if !$0 { scheduleActionError = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(scheduleActionError ?? "")
             }
             .accessibilityIdentifier("calendar.root")
         }
@@ -253,6 +290,18 @@ struct CalendarView: View {
                     Image(systemName: category.symbol)
                         .cadenceFont(.caption)
                         .foregroundStyle(category.tint)
+                        .contextMenu {
+                            Button("Reschedule") { rescheduleOccurrence(occurrence) }
+                            if occurrence.canSkipOccurrence {
+                                Button("Skip") { skipOccurrence(occurrence) }
+                            }
+                            if occurrence.canRestoreOccurrence {
+                                Button("Restore") { restoreOccurrence(occurrence) }
+                            }
+                            Button("Edit schedule") {
+                                editTarget = CalendarEditTarget(id: occurrence.recordID)
+                            }
+                        }
                 }
             }
             .frame(minHeight: 16, alignment: .leading)
@@ -283,64 +332,47 @@ struct CalendarView: View {
         .opacity(inMonth ? 1 : 0.55)
     }
 
-    private var selectedAgenda: some View {
-        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
-            Text(selectedDate.formatted(date: .complete, time: .omitted))
-                .cadenceFont(.bodySemibold)
-                .foregroundStyle(CadenceTheme.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-            if selectedDayOccurrences.isEmpty {
-                Text("No planned workouts")
-                    .cadenceFont(.caption)
-                    .foregroundStyle(CadenceTheme.textSecondary)
-            } else {
-                CalendarAgendaCard(occurrences: selectedDayOccurrences, onOpen: openOccurrence)
+    func rescheduleOccurrence(_ occurrence: ScheduledWorkoutOccurrence) {
+        Haptics.selection()
+        rescheduleTarget = OccurrenceRescheduleTarget(
+            recordID: occurrence.recordID,
+            occurrenceDayKey: occurrence.occurrenceDayKey,
+            title: occurrence.title,
+            scheduledDate: occurrence.date)
+    }
+
+    func skipOccurrence(_ occurrence: ScheduledWorkoutOccurrence) {
+        Haptics.selection()
+        do {
+            guard try ScheduledWorkoutStore.skipOccurrence(
+                recordID: occurrence.recordID,
+                occurrenceDayKey: occurrence.occurrenceDayKey,
+                in: context) else {
+                scheduleActionError = String(localized: "This scheduled workout could not be updated.")
+                return
             }
+            NotificationCenter.default.post(name: .scheduledWorkoutChanged,
+                                            object: occurrence.recordID)
+        } catch {
+            scheduleActionError = error.localizedDescription
         }
     }
 
-    private var groupedAgenda: some View {
-        Group {
-            if occurrencesByDay.isEmpty {
-                Text("No scheduled workouts this month")
-                    .cadenceFont(.body)
-                    .foregroundStyle(CadenceTheme.textSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityIdentifier("calendar.emptyMonth")
-            } else {
-                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-                    ForEach(occurrencesByDay.keys.sorted(), id: \.self) { day in
-                        let occurrences = (occurrencesByDay[day] ?? [])
-                            .sorted { $0.date < $1.date }
-                        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
-                            Text(day.formatted(date: .complete, time: .omitted))
-                                .cadenceFont(.bodySemibold)
-                                .foregroundStyle(CadenceTheme.textPrimary)
-                                .accessibilityAddTraits(.isHeader)
-                            CalendarAgendaCard(occurrences: occurrences, onOpen: openOccurrence)
-                        }
-                    }
-                }
+    func restoreOccurrence(_ occurrence: ScheduledWorkoutOccurrence) {
+        Haptics.selection()
+        do {
+            guard try ScheduledWorkoutStore.restoreOccurrence(
+                recordID: occurrence.recordID,
+                occurrenceDayKey: occurrence.occurrenceDayKey,
+                in: context) else {
+                scheduleActionError = String(localized: "This scheduled workout could not be updated.")
+                return
             }
+            NotificationCenter.default.post(name: .scheduledWorkoutChanged,
+                                            object: occurrence.recordID)
+        } catch {
+            scheduleActionError = error.localizedDescription
         }
-    }
-
-    private func openOccurrence(_ occurrence: ScheduledWorkoutOccurrence) {
-        selectedDate = calendar.startOfDay(for: occurrence.date)
-        editTarget = CalendarEditTarget(id: occurrence.recordID)
-    }
-
-    private func changeMonth(_ nextMonth: CalendarMonth) {
-        withAnimation(reduceMotion ? nil : Animation.easeInOut(duration: 0.16)) {
-            month = nextMonth
-            selectedDate = defaultSelectedDate(for: nextMonth)
-        }
-    }
-
-    private func defaultSelectedDate(for month: CalendarMonth) -> Date {
-        let today = calendar.startOfDay(for: Date())
-        if month.contains(today, calendar: calendar) { return today }
-        return calendar.startOfDay(for: month.monthStart(calendar: calendar))
     }
 
     /// Keeps the toolbar add flow in the month the user is viewing so the new

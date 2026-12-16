@@ -47,6 +47,9 @@ func calendarStatusTitle(for status: ScheduleOccurrenceStatus) -> String {
 struct CalendarAgendaCard: View {
     let occurrences: [ScheduledWorkoutOccurrence]
     let onOpen: (ScheduledWorkoutOccurrence) -> Void
+    var onReschedule: ((ScheduledWorkoutOccurrence) -> Void)? = nil
+    var onSkip: ((ScheduledWorkoutOccurrence) -> Void)? = nil
+    var onRestore: ((ScheduledWorkoutOccurrence) -> Void)? = nil
 
     var body: some View {
         VStack(spacing: 0) {
@@ -67,31 +70,31 @@ struct CalendarAgendaCard: View {
         } label: {
             HStack(alignment: .top, spacing: CadenceTheme.rowGap) {
                 Text(occurrence.date.formatted(date: .omitted, time: .shortened))
-                    .font(CadenceType.captionMedium)
+                    .cadenceFont(.captionMedium)
                     .monospacedDigit()
                     .foregroundStyle(CadenceTheme.textSecondary)
                     .frame(minWidth: 52, alignment: .leading)
                 VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                     Text(occurrence.title)
-                        .font(CadenceType.bodySemibold)
+                        .cadenceFont(.bodySemibold)
                         .foregroundStyle(CadenceTheme.textPrimary)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 6) {
                         if occurrence.isRepeating {
                             Image(systemName: "repeat")
-                                .font(CadenceType.caption)
+                                .cadenceFont(.caption)
                                 .foregroundStyle(CadenceTheme.textSecondary)
                                 .accessibilityHidden(true)
                         }
                         Text(status)
-                            .font(CadenceType.caption)
+                            .cadenceFont(.caption)
                             .foregroundStyle(CadenceTheme.textSecondary)
                     }
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(CadenceType.captionSemibold)
+                    .cadenceFont(.captionSemibold)
                     .foregroundStyle(CadenceTheme.textTertiary)
                     .accessibilityHidden(true)
             }
@@ -100,6 +103,20 @@ struct CalendarAgendaCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .contextMenu {
+            if let onReschedule {
+                Button("Reschedule") { onReschedule(occurrence) }
+            }
+            if occurrence.canSkipOccurrence, let onSkip {
+                Button("Skip") { onSkip(occurrence) }
+            }
+            if occurrence.canRestoreOccurrence, let onRestore {
+                Button("Restore") { onRestore(occurrence) }
+            }
+        }
+        .accessibilityAction(named: Text("Reschedule")) {
+            onReschedule?(occurrence)
+        }
         .accessibilityLabel(Text("\(occurrence.title), \(occurrence.date.formatted(date: .omitted, time: .shortened)), \(status)"))
         .accessibilityIdentifier("calendar.item.\(occurrence.id)")
     }

@@ -111,6 +111,7 @@ public enum WatchStrengthSyncApplier {
 
         let completedAt = date(info["timestamp"]) ?? Date()
         let planPayload = watchPlanPayload(from: info)
+        let provenance = WatchScheduledOccurrenceProvenance(userInfo: info)
         let session = try ensureSession(
             id: sessionID,
             title: info["session_title"] as? String,
@@ -119,8 +120,18 @@ public enum WatchStrengthSyncApplier {
             plannedRepLadder: info["planned_rep_ladder"] as? [Int],
             planKey: info["plan_key"] as? String,
             planPayload: planPayload,
+            scheduledWorkoutID: provenance?.scheduledWorkoutID,
+            scheduledOccurrenceDayKey: provenance?.occurrenceDayKey,
             in: context
         )
+        if let provenance {
+            _ = try? WatchScheduledOccurrenceLinker.startStrength(
+                recordID: provenance.scheduledWorkoutID,
+                sessionID: session.id,
+                occurrenceDayKey: provenance.occurrenceDayKey,
+                date: completedAt,
+                in: context)
+        }
 
         let exercise = try WorkoutRepository.findOrCreateExercise(named: exerciseName, in: context)
         let performer = try resolvedPerformer(info, in: context)
@@ -164,6 +175,7 @@ public enum WatchStrengthSyncApplier {
 
         let endedAt = date(info["ended_at"]) ?? Date()
         let planPayload = watchPlanPayload(from: info)
+        let provenance = WatchScheduledOccurrenceProvenance(userInfo: info)
         let session = try ensureSession(
             id: sessionID,
             title: info["session_title"] as? String,
@@ -172,6 +184,8 @@ public enum WatchStrengthSyncApplier {
             plannedRepLadder: info["planned_rep_ladder"] as? [Int],
             planKey: info["plan_key"] as? String,
             planPayload: planPayload,
+            scheduledWorkoutID: provenance?.scheduledWorkoutID,
+            scheduledOccurrenceDayKey: provenance?.occurrenceDayKey,
             in: context
         )
         // Terminal state dominates: a late/duplicate end may merge HR but never move the end/reason.
@@ -223,6 +237,14 @@ public enum WatchStrengthSyncApplier {
         Self.log.info("end_session HR outcome=\(String(describing: decision.label), privacy: .public) incoming=\(samples.count) existing=\(existing.count) final=\(incomingFinal ?? -1)")
         session.updatedAt = Date()
         try context.save()
+        if let provenance {
+            _ = try? WatchScheduledOccurrenceLinker.completeStrength(
+                recordID: provenance.scheduledWorkoutID,
+                sessionID: session.id,
+                occurrenceDayKey: provenance.occurrenceDayKey,
+                date: endedAt,
+                in: context)
+        }
         if changedHeartRate {
             NotificationCenter.default.post(name: .workoutHeartRateFinalized, object: session.id)
         }
@@ -232,10 +254,23 @@ public enum WatchStrengthSyncApplier {
     private static func applyDiscardSession(_ info: [String: Any],
                                             in context: ModelContext) throws -> AppliedAction {
         guard let sessionID = uuid(info["session_id"]) else { return .ignored }
-        for session in try fetchSessions(id: sessionID, in: context) {
+        let sessions = try fetchSessions(id: sessionID, in: context)
+        let payloadProvenance = WatchScheduledOccurrenceProvenance(userInfo: info)
+        let provenance = sessions.compactMap {
+            WatchScheduledOccurrenceProvenance(workoutSession: $0)
+        }.first ?? payloadProvenance
+        for session in sessions {
             context.delete(session)
         }
         try context.save()
+        if let provenance {
+            _ = try? WatchScheduledOccurrenceLinker.abandonStrength(
+                recordID: provenance.scheduledWorkoutID,
+                sessionID: sessionID,
+                occurrenceDayKey: provenance.occurrenceDayKey,
+                date: Date(),
+                in: context)
+        }
         return .discardSession
     }
 
@@ -270,6 +305,8 @@ public enum WatchStrengthSyncApplier {
                                       plannedRepLadder: [Int]?,
                                       planKey: String?,
                                       planPayload: WatchPlanPayload?,
+                                      scheduledWorkoutID: UUID?,
+                                      scheduledOccurrenceDayKey: String?,
                                       in context: ModelContext) throws -> WorkoutSession {
         if let existing = try fetchSessions(id: id, in: context).first {
             applySessionMetadata(existing,
@@ -278,6 +315,8 @@ public enum WatchStrengthSyncApplier {
                                  plannedRepLadder: plannedRepLadder,
                                  planKey: planKey,
                                  planPayload: planPayload,
+                                 scheduledWorkoutID: scheduledWorkoutID,
+                                 scheduledOccurrenceDayKey: scheduledOccurrenceDayKey,
                                  in: context)
             try context.save()
             return existing
@@ -297,6 +336,8 @@ public enum WatchStrengthSyncApplier {
                              plannedRepLadder: plannedRepLadder,
                              planKey: planKey,
                              planPayload: planPayload,
+                             scheduledWorkoutID: scheduledWorkoutID,
+                             scheduledOccurrenceDayKey: scheduledOccurrenceDayKey,
                              in: context)
         try context.save()
         return session
@@ -308,6 +349,8 @@ public enum WatchStrengthSyncApplier {
                                              plannedRepLadder: [Int]?,
                                              planKey: String?,
                                              planPayload: WatchPlanPayload?,
+                                             scheduledWorkoutID: UUID?,
+                                             scheduledOccurrenceDayKey: String?,
                                              in context: ModelContext) {
         if let title {
             let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -332,6 +375,8 @@ public enum WatchStrengthSyncApplier {
             session.plannedRepLadder = plannedRepLadder.filter { $0 > 0 }
         }
         if let planKey { session.planKey = planKey }
+        if let scheduledWorkoutID { session.scheduledWorkoutID = scheduledWorkoutID }
+        if let scheduledOccurrenceDayKey { session.scheduledOccurrenceDayKey = scheduledOccurrenceDayKey }
         if let planPayload {
             session.planSessionID = planPayload.planSessionID
             if let strength = planPayload.strength {

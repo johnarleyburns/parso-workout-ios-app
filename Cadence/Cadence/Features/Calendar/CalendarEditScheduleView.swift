@@ -15,6 +15,8 @@ struct CalendarEditScheduleView: View {
     let scheduledDate: Date
     let durationMinutes: Int
     let repeatWeekdays: Set<Int>
+    let timeZoneIdentifier: String
+    let repeatEndDayKey: String
     let onFinished: () -> Void
 
     @Environment(\.modelContext) private var context
@@ -27,6 +29,7 @@ struct CalendarEditScheduleView: View {
 
     init(recordID: UUID, title: String, payloadData: Data, payloadVersion: Int,
          scheduledDate: Date, durationMinutes: Int, repeatWeekdays: Set<Int>,
+         timeZoneIdentifier: String = "", repeatEndDayKey: String = "",
          onFinished: @escaping () -> Void) {
         self.recordID = recordID
         self.title = title
@@ -35,6 +38,8 @@ struct CalendarEditScheduleView: View {
         self.scheduledDate = scheduledDate
         self.durationMinutes = durationMinutes
         self.repeatWeekdays = repeatWeekdays
+        self.timeZoneIdentifier = timeZoneIdentifier
+        self.repeatEndDayKey = repeatEndDayKey
         self.onFinished = onFinished
         let decoded = try? CalendarEditableWorkout(title: title,
                                                    payloadData: payloadData,
@@ -78,6 +83,8 @@ struct CalendarEditScheduleView: View {
                             existingRecordID: recordID,
                             existingDurationMinutes: durationMinutes,
                             existingRepeatWeekdays: repeatWeekdays,
+                            existingRepeatEndDayKey: repeatEndDayKey,
+                            existingTimeZoneIdentifier: timeZoneIdentifier,
                             forcedOn: true,
                             dateBeforeRepeat: true,
                             onSaved: {

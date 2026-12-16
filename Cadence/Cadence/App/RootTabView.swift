@@ -334,9 +334,12 @@ struct RootTabView: View {
                !session.orderedSets.isEmpty,
                let scheduled = try? context.fetch(FetchDescriptor<ScheduledWorkout>(
                    predicate: #Predicate { $0.id == scheduledID })).first {
-                _ = try? ScheduledWorkoutStore.markCompleted(recordID: scheduled.id,
-                                                             in: context,
-                                                             occurrenceDate: session.date)
+                _ = try? ScheduledWorkoutStore.markCompleted(
+                    recordID: scheduled.id,
+                    in: context,
+                    sessionID: session.id,
+                    occurrenceDate: session.date,
+                    occurrenceDayKey: session.scheduledOccurrenceDayKey)
             }
             let sessionID = session.id
             Task { @MainActor in

@@ -449,17 +449,22 @@ extension ScheduledWorkoutStore {
     public static func markStarted(recordID: UUID, sessionID: UUID,
                                    in context: ModelContext,
                                    occurrenceDate: Date? = nil,
+                                   occurrenceDayKey: String? = nil,
                                    now: Date = Date(),
                                    calendar: Calendar = .current) throws -> Bool {
         guard let record = try record(recordID, in: context), record.isVisible else { return false }
         if record.isRepeating {
-            let key = occurrenceDayKey(for: record, date: occurrenceDate ?? now,
-                                       calendar: calendar)
+            let key = try resolvedOccurrenceDayKey(record: record,
+                                                   explicit: occurrenceDayKey,
+                                                   matchingSessionID: nil,
+                                                   date: occurrenceDate ?? now,
+                                                   calendar: calendar)
             return try upsertOccurrence(recordID: record.id,
                                         dayKey: key,
                                         status: .started,
                                         sessionID: sessionID,
                                         clearSession: false,
+                                        preserveReschedule: true,
                                         rescheduledDate: nil,
                                         in: context,
                                         now: now)
@@ -476,18 +481,24 @@ extension ScheduledWorkoutStore {
     /// keep the legacy row-level completion behavior.
     @discardableResult
     public static func markCompleted(recordID: UUID, in context: ModelContext,
+                                     sessionID: UUID? = nil,
                                      occurrenceDate: Date? = nil,
+                                     occurrenceDayKey: String? = nil,
                                      now: Date = Date(),
                                      calendar: Calendar = .current) throws -> Bool {
         guard let record = try record(recordID, in: context), record.isVisible else { return false }
         if record.isRepeating {
-            let key = occurrenceDayKey(for: record, date: occurrenceDate ?? now,
-                                       calendar: calendar)
+            let key = try resolvedOccurrenceDayKey(record: record,
+                                                   explicit: occurrenceDayKey,
+                                                   matchingSessionID: sessionID,
+                                                   date: occurrenceDate ?? now,
+                                                   calendar: calendar)
             return try upsertOccurrence(recordID: record.id,
                                         dayKey: key,
                                         status: .completed,
                                         sessionID: nil,
                                         clearSession: false,
+                                        preserveReschedule: true,
                                         rescheduledDate: nil,
                                         rescheduledDayKey: nil,
                                         in: context,
@@ -504,22 +515,28 @@ extension ScheduledWorkoutStore {
     /// never resurrected.
     @discardableResult
     public static func markAbandoned(recordID: UUID, in context: ModelContext,
+                                     sessionID: UUID? = nil,
                                      occurrenceDate: Date? = nil,
+                                     occurrenceDayKey: String? = nil,
                                      now: Date = Date(),
                                      calendar: Calendar = .current) throws -> Bool {
         guard let record = try record(recordID, in: context),
               record.deletedAt == nil else { return false }
         if record.isRepeating {
-            let key = occurrenceDayKey(for: record, date: occurrenceDate ?? now,
-                                       calendar: calendar)
+            let key = try resolvedOccurrenceDayKey(record: record,
+                                                   explicit: occurrenceDayKey,
+                                                   matchingSessionID: sessionID,
+                                                   date: occurrenceDate ?? now,
+                                                   calendar: calendar)
             guard let existing = record.occurrenceOverrides.first(where: {
                 $0.occurrenceDayKey == key
             }), existing.status == .started else { return false }
             return try upsertOccurrence(recordID: record.id,
                                         dayKey: key,
-                                        status: .scheduled,
+                                        status: existing.rescheduledDate == nil ? .scheduled : .rescheduled,
                                         sessionID: nil,
                                         clearSession: true,
+                                        preserveReschedule: true,
                                         rescheduledDate: nil,
                                         rescheduledDayKey: nil,
                                         in: context,
@@ -547,6 +564,7 @@ extension ScheduledWorkoutStore {
                                     status: .started,
                                     sessionID: sessionID,
                                     clearSession: false,
+                                    preserveReschedule: true,
                                     rescheduledDate: nil,
                                     rescheduledDayKey: nil,
                                     in: context,
@@ -564,6 +582,7 @@ extension ScheduledWorkoutStore {
                                     status: .completed,
                                     sessionID: nil,
                                     clearSession: false,
+                                    preserveReschedule: true,
                                     rescheduledDate: nil,
                                     rescheduledDayKey: nil,
                                     in: context,
@@ -644,12 +663,36 @@ extension ScheduledWorkoutStore {
         return ScheduleDayKey.format(date, timeZoneIdentifier: timeZone, calendar: calendar)
     }
 
+    private static func resolvedOccurrenceDayKey(record: ScheduledWorkout,
+                                                 explicit: String?,
+                                                 matchingSessionID: UUID?,
+                                                 date: Date,
+                                                 calendar: Calendar) throws -> String {
+        if let explicit {
+            let trimmed = explicit.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmed.isEmpty {
+                guard ScheduleDayKey.isValid(trimmed) else {
+                    throw ScheduledWorkoutStoreError.invalidOccurrenceDayKey(explicit)
+                }
+                return trimmed
+            }
+        }
+        if let matchingSessionID,
+           let linked = record.occurrenceOverrides.first(where: {
+               $0.sessionID == matchingSessionID
+           }) {
+            return linked.occurrenceDayKey
+        }
+        return occurrenceDayKey(for: record, date: date, calendar: calendar)
+    }
+
     @discardableResult
     private static func upsertOccurrence(recordID: UUID,
                                          dayKey: String,
                                          status: ScheduleOccurrenceStatus,
                                          sessionID: UUID?,
                                          clearSession: Bool,
+                                         preserveReschedule: Bool = false,
                                          rescheduledDate: Date?,
                                          rescheduledDayKey: String? = nil,
                                          in context: ModelContext,
@@ -661,8 +704,10 @@ extension ScheduledWorkoutStore {
             overrides[index].status = status
             if let sessionID { overrides[index].sessionID = sessionID }
             if clearSession { overrides[index].sessionID = nil }
-            overrides[index].rescheduledDate = rescheduledDate
-            overrides[index].rescheduledDayKey = rescheduledDayKey
+            if !preserveReschedule {
+                overrides[index].rescheduledDate = rescheduledDate
+                overrides[index].rescheduledDayKey = rescheduledDayKey
+            }
             overrides[index].updatedAt = now
         } else {
             overrides.append(ScheduleOccurrenceOverride(
@@ -689,11 +734,25 @@ extension ScheduledWorkoutStore {
         return true
     }
 
+    /// Number of visible schedules that would be updated if the user chooses
+    /// to propagate an edited routine. Read-only: used to decide whether the
+    /// routine editor must ask "Update scheduled instances?" before saving.
+    public static func scheduledInstanceCount(matchingRoutineID routineID: UUID,
+                                              additionalRoutineIDs: [UUID] = [],
+                                              legacyTitle: String? = nil,
+                                              in context: ModelContext) throws -> Int {
+        try matchingScheduleRows(matchingRoutineID: routineID,
+                                 additionalRoutineIDs: additionalRoutineIDs,
+                                 legacyTitle: legacyTitle,
+                                 in: context).count
+    }
+
     /// Keeps any existing schedule made from an edited custom routine in sync
-    /// with its new title and workout payload at routine-save time. Rows are
-    /// matched by routine identity, with a legacy title fallback for schedules
-    /// created before identity provenance was stored. Returns updated row IDs;
-    /// rows are updated in place and never deleted or soft-cancelled.
+    /// with its new title and workout payload after the user explicitly opts in
+    /// to updating scheduled instances. Rows are matched by routine identity,
+    /// with a legacy title fallback for schedules created before identity
+    /// provenance was stored. Returns updated row IDs; rows are updated in place
+    /// and never deleted or soft-cancelled.
     @discardableResult
     public static func updateSchedules(matchingRoutineID routineID: UUID,
                                        additionalRoutineIDs: [UUID] = [],
@@ -703,26 +762,13 @@ extension ScheduledWorkoutStore {
                                        payloadVersion: Int,
                                        in context: ModelContext,
                                        now: Date = Date()) throws -> [UUID] {
-        let rows = try context.fetch(FetchDescriptor<ScheduledWorkout>(
-            sortBy: [SortDescriptor(\.scheduledDate)]))
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        let routineIDs = Set([routineID] + additionalRoutineIDs)
+        let rows = try matchingScheduleRows(matchingRoutineID: routineID,
+                                            additionalRoutineIDs: additionalRoutineIDs,
+                                            legacyTitle: legacyTitle,
+                                            in: context)
         var updated: [UUID] = []
-        for row in rows where row.isVisible {
-            guard let payload = try? decodePayload(row.payloadData,
-                                                   version: row.payloadVersion) else { continue }
-            let matchesIdentity = payload.routineID.map(routineIDs.contains) == true
-            let legacyName = legacyTitle?.trimmingCharacters(in: .whitespacesAndNewlines)
-            // Early schedules could carry either no routine identity or the
-            // plan-derived UUID rather than the CustomRoutine row UUID. Match a
-            // legacy row only when both the schedule title and payload title
-            // still carry the old routine name, so an unrelated row with a
-            // different schedule title is never rewritten.
-            let matchesLegacyTitle = payload.routineID == nil
-                && legacyName != nil && !legacyName!.isEmpty
-                && row.title == legacyName && payload.title == legacyName
-                && (!payload.exercises.isEmpty || payload.isYoga)
-            guard matchesIdentity || matchesLegacyTitle else { continue }
+        for row in rows {
             row.title = trimmedTitle.isEmpty
                 ? String(localized: "Workout", bundle: FeatureLocalization.bundle) : trimmedTitle
             row.payloadData = payloadData
@@ -737,6 +783,32 @@ extension ScheduledWorkoutStore {
         }
         if !updated.isEmpty { try context.save() }
         return updated
+    }
+
+    private static func matchingScheduleRows(matchingRoutineID routineID: UUID,
+                                             additionalRoutineIDs: [UUID],
+                                             legacyTitle: String?,
+                                             in context: ModelContext) throws -> [ScheduledWorkout] {
+        let rows = try context.fetch(FetchDescriptor<ScheduledWorkout>(
+            sortBy: [SortDescriptor(\.scheduledDate)]))
+        let routineIDs = Set([routineID] + additionalRoutineIDs)
+        let legacyName = legacyTitle?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return rows.filter { row in
+            guard row.isVisible else { return false }
+            guard let payload = try? decodePayload(row.payloadData,
+                                                   version: row.payloadVersion) else { return false }
+            let matchesIdentity = payload.routineID.map(routineIDs.contains) == true
+            // Early schedules could carry either no routine identity or the
+            // plan-derived UUID rather than the CustomRoutine row UUID. Match a
+            // legacy row only when both the schedule title and payload title
+            // still carry the old routine name, so an unrelated row with a
+            // different schedule title is never rewritten.
+            let matchesLegacyTitle = payload.routineID == nil
+                && legacyName != nil && !legacyName!.isEmpty
+                && row.title == legacyName && payload.title == legacyName
+                && (!payload.exercises.isEmpty || payload.isYoga)
+            return matchesIdentity || matchesLegacyTitle
+        }
     }
 
     private static func record(_ id: UUID, in context: ModelContext) throws -> ScheduledWorkout? {

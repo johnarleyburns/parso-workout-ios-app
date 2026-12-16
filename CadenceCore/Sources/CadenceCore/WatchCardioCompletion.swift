@@ -19,18 +19,26 @@ public struct WatchCardioCompletion: Codable, Equatable, Sendable {
     public let gpsEnabled: Bool
     public let swimmingLapCount: Int?
     public let poolLengthMeters: Double?
+    /// Additive provenance for a Watch workout started from a scheduled
+    /// occurrence. Optional so legacy completions decode unchanged.
+    public let scheduledWorkoutID: UUID?
+    public let scheduledOccurrenceDayKey: String?
 
     public init(id: UUID = UUID(), type: CardioType, title: String? = nil,
                 start: Date, end: Date, distanceMeters: Double? = nil,
                 hrSamples: [HRSamplePoint] = [], avgHeartRate: Double? = nil,
                 maxHeartRate: Double? = nil, gpsEnabled: Bool = false,
                 swimmingLapCount: Int? = nil, poolLengthMeters: Double? = nil,
+                scheduledWorkoutID: UUID? = nil,
+                scheduledOccurrenceDayKey: String? = nil,
                 version: Int = currentVersion) {
         self.version = version; self.id = id; self.type = type; self.title = title
         self.start = start; self.end = end
         self.distanceMeters = gpsEnabled || type == .swim ? distanceMeters : nil
         self.swimmingLapCount = type == .swim ? swimmingLapCount : nil
         self.poolLengthMeters = type == .swim ? poolLengthMeters : nil
+        self.scheduledWorkoutID = scheduledWorkoutID
+        self.scheduledOccurrenceDayKey = scheduledOccurrenceDayKey
         self.hrSamples = hrSamples; self.avgHeartRate = avgHeartRate
         self.maxHeartRate = maxHeartRate; self.gpsEnabled = gpsEnabled
     }

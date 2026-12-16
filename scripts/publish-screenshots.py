@@ -157,6 +157,14 @@ def publish_watch(input_root: Path, language: str,
                  / f"{web_name}.webp")
             copy(source, asset_root(language, app_store=True) / "watch"
                  / appearance / f"{published}.png")
+        if keys is None:
+            # Full-interface catalogue: every real Watch SwiftUI screen, named
+            # by its source view so the website reconciles 1:1 against code.
+            full_dir = source_dir / "full"
+            if full_dir.is_dir():
+                for source in sorted(full_dir.glob("*.png")):
+                    webp(source, asset_root(language) / "watch" / appearance
+                         / "full" / f"{source.stem}.webp")
 
 
 def main():

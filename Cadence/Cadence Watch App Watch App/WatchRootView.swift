@@ -29,7 +29,7 @@ struct WatchRootView: View {
     @State var screenshotStrength = false
     @State var screenshotHowTo = false
     #if DEBUG
-    @State private var screenshotCatalogScreen: WatchScreenshotScreen? = WatchScreenshotSupport.interfaceScreen
+    @State var screenshotCatalogScreen: WatchScreenshotScreen? = WatchScreenshotSupport.interfaceScreen
     #endif
     @State private var launcherPage = 0
     @State private var homeSelection = WatchHomeWorkoutSelection.persisted()

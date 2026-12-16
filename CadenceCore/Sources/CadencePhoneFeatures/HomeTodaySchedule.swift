@@ -12,12 +12,17 @@ public struct HomeTodayScheduledItem: Identifiable, Equatable, Sendable {
     public let durationMinutes: Int
     public let isRepeating: Bool
     public let modality: HomeWorkoutModality?
+    /// Original local day key of this occurrence; survives rescheduling.
+    public let occurrenceDayKey: String
+    public let status: ScheduleOccurrenceStatus
 
     public var id: String { occurrenceID }
 
     public init(recordID: UUID, occurrenceID: String, title: String,
                 scheduledDate: Date, durationMinutes: Int, isRepeating: Bool,
-                modality: HomeWorkoutModality? = nil) {
+                modality: HomeWorkoutModality? = nil,
+                occurrenceDayKey: String = "",
+                status: ScheduleOccurrenceStatus = .scheduled) {
         self.recordID = recordID
         self.occurrenceID = occurrenceID
         self.title = title
@@ -25,6 +30,8 @@ public struct HomeTodayScheduledItem: Identifiable, Equatable, Sendable {
         self.durationMinutes = max(1, durationMinutes)
         self.isRepeating = isRepeating
         self.modality = modality
+        self.occurrenceDayKey = occurrenceDayKey
+        self.status = status
     }
 }
 
@@ -72,7 +79,9 @@ public enum HomeTodaySchedulePresenter {
                     scheduledDate: occurrence.date,
                     durationMinutes: occurrence.durationMinutes,
                     isRepeating: occurrence.isRepeating,
-                    modality: modalities[occurrence.recordID])
+                    modality: modalities[occurrence.recordID],
+                    occurrenceDayKey: occurrence.occurrenceDayKey,
+                    status: occurrence.status)
             }
     }
 

@@ -378,6 +378,12 @@ private struct NativeScheduledWorkout: Codable, Equatable, Sendable {
     /// Additive fields. Optional so archives written before Calendar still decode.
     var durationMinutes: Int?
     var repeatWeekdaysRaw: String?
+    /// Additive routine/schedule separation fields. Optional so archives written
+    /// before these columns still import with safe empty defaults.
+    var routineKindRaw: String?
+    var routineIdentifier: String?
+    var repeatEndDayKey: String?
+    var occurrenceStatesData: Data?
 }
 
 private struct NativePlanningDraft: Codable, Equatable, Sendable {
@@ -737,7 +743,11 @@ public enum NativeDatabaseExport {
                                                deletedAt: row.deletedAt,
                                                originDevice: row.originDevice,
                                                durationMinutes: row.durationMinutes,
-                                               repeatWeekdaysRaw: row.repeatWeekdaysRaw))
+                                               repeatWeekdaysRaw: row.repeatWeekdaysRaw,
+                                               routineKindRaw: row.routineKindRaw,
+                                               routineIdentifier: row.routineIdentifier,
+                                               repeatEndDayKey: row.repeatEndDayKey,
+                                               occurrenceStatesData: row.occurrenceStatesData))
         }
         for row in try context.fetch(FetchDescriptor<MindfulnessSession>()) {
             try append("MindfulnessSession", id: row.id, updatedAt: row.updatedAt,
@@ -1182,6 +1192,10 @@ public enum NativeDatabaseExport {
             row.payloadVersion = v.payloadVersion; row.statusRaw = v.statusRaw; row.startedSessionID = v.startedSessionID
             if let durationMinutes = v.durationMinutes { row.durationMinutes = max(1, durationMinutes) }
             if let repeatWeekdaysRaw = v.repeatWeekdaysRaw { row.repeatWeekdaysRaw = repeatWeekdaysRaw }
+            if let routineKindRaw = v.routineKindRaw { row.routineKindRaw = routineKindRaw }
+            if let routineIdentifier = v.routineIdentifier { row.routineIdentifier = routineIdentifier }
+            if let repeatEndDayKey = v.repeatEndDayKey { row.repeatEndDayKey = repeatEndDayKey }
+            if let occurrenceStatesData = v.occurrenceStatesData { row.occurrenceStatesData = occurrenceStatesData }
             row.createdAt = v.createdAt; row.updatedAt = v.updatedAt; row.deletedAt = v.deletedAt; row.originDevice = v.originDevice
             if rows[v.id] == nil { context.insert(row); rows[v.id] = row; changed += 1 }
         }

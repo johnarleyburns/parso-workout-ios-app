@@ -44,7 +44,8 @@ struct PhoneScreenshotCatalogHost: View {
         await fixtures.prepare(screen: screen, context: context, settings: settings,
                                active: active, model: model, contributions: contributions)
         readyScreen = screen
-        try? await Task.sleep(for: .milliseconds(350))
+        let extra = fixtures.extraSettleMilliseconds(for: screen)
+        try? await Task.sleep(for: .milliseconds(350 + extra))
         guard !Task.isCancelled else { return }
         PhoneScreenshotSupport.publishCatalogState("READY:\(screen.rawValue)")
     }

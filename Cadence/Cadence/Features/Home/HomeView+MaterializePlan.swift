@@ -21,17 +21,19 @@ extension HomeView {
         session.activePartnerIDs = plan.partnerIDs.map(\.uuidString)
         session.plannedPerformerPrescriptions = plan.performerPrescriptions()
         session.cooldownSeconds = Double(plan.cooldownMinutes * 60)
-        if let target = scheduledWorkoutBeingStarted,
-           let scheduled = try? context.fetch(FetchDescriptor<ScheduledWorkout>(
-               predicate: #Predicate { $0.id == target.recordID })).first {
-            session.scheduledWorkoutID = target.recordID
-            _ = try? ScheduledWorkoutStore.markStarted(
-                recordID: scheduled.id,
-                sessionID: session.id,
-                in: context,
-                occurrenceDate: session.date,
-                occurrenceDayKey: target.occurrenceDayKey.isEmpty
-                    ? nil : target.occurrenceDayKey)
+        if let target = scheduledWorkoutBeingStarted {
+            let recordID = target.recordID
+            if let scheduled = try? context.fetch(FetchDescriptor<ScheduledWorkout>(
+                predicate: #Predicate { $0.id == recordID })).first {
+                session.scheduledWorkoutID = recordID
+                _ = try? ScheduledWorkoutStore.markStarted(
+                    recordID: scheduled.id,
+                    sessionID: session.id,
+                    in: context,
+                    occurrenceDate: session.date,
+                    occurrenceDayKey: target.occurrenceDayKey.isEmpty
+                        ? nil : target.occurrenceDayKey)
+            }
             scheduledWorkoutBeingStarted = nil
         }
         try context.save()

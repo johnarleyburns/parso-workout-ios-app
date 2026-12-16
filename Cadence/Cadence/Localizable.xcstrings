@@ -131055,6 +131055,214 @@
           }
         }
       }
+    },
+    "Update scheduled instances?" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Update scheduled instances?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geplante Vorkommen aktualisieren?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Actualizar las sesiones programadas?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mettre à jour les séances planifiées ?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geplande sessies bijwerken?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Atualizar sessões agendadas?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "更新已安排的训练？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "更新已安排的訓練？"
+          }
+        }
+      }
+    },
+    "Update Scheduled Workouts" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Update Scheduled Workouts"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geplante Trainings aktualisieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Actualizar entrenamientos programados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mettre à jour les entraînements planifiés"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geplande trainingen bijwerken"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Atualizar treinos agendados"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "更新已安排的训练"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "更新已安排的訓練"
+          }
+        }
+      }
+    },
+    "Keep Existing" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keep Existing"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bestehende behalten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mantener las existentes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conserver les existantes"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bestaande behouden"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Manter existentes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "保留现有安排"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "保留現有安排"
+          }
+        }
+      }
+    },
+    "This routine has scheduled workouts on your calendar. Update them with the new title and exercises? Dates, repeats, and individual skipped or moved days are kept." : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "This routine has scheduled workouts on your calendar. Update them with the new title and exercises? Dates, repeats, and individual skipped or moved days are kept."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Routine hat geplante Trainings in deinem Kalender. Sie mit dem neuen Titel und den neuen Übungen aktualisieren? Termine, Wiederholungen und einzeln übersprungene oder verschobene Tage bleiben erhalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta rutina tiene entrenamientos programados en tu calendario. ¿Actualizarlos con el nuevo título y los nuevos ejercicios? Se mantienen las fechas, las repeticiones y los días omitidos o movidos individualmente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette routine a des entraînements planifiés dans votre calendrier. Les mettre à jour avec le nouveau titre et les nouveaux exercices ? Les dates, les répétitions et les jours ignorés ou déplacés individuellement sont conservés."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deze routine heeft geplande trainingen in je agenda. Wil je ze bijwerken met de nieuwe titel en oefeningen? Datums, herhalingen en afzonderlijk overgeslagen of verplaatste dagen blijven behouden."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta rotina tem treinos agendados no seu calendário. Atualizá-los com o novo título e exercícios? Datas, repetições e dias ignorados ou movidos individualmente são mantidos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此训练计划在你的日历中有已安排的训练。是否用新标题和动作更新它们？日期、重复规则以及单独跳过或移动的日子会保留。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此訓練計畫在你的行事曆中有已安排的訓練。是否用新標題和動作更新它們？日期、重複規則以及個別略過或移動的日子會保留。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

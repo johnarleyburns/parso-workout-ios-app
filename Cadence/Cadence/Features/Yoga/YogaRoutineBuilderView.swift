@@ -54,6 +54,7 @@ struct YogaRoutineBuilderView: View {
     @State private var steps: [DraftStep]
     @State private var pickerPresented = false
     @State private var saveError: String?
+    @State private var pendingSchedulePropagation: RoutineSchedulePropagationPrompt?
     @State private var startedPlan: YogaRoutinePlan?
     /// Stable routine identity shared by the saved CustomYogaRoutine row and
     /// any schedule payload made directly from a new draft.
@@ -225,6 +226,7 @@ struct YogaRoutineBuilderView: View {
                 } message: {
                     Text(saveError ?? "")
                 }
+            .routineSchedulePropagationPrompt($pendingSchedulePropagation)
             .fullScreenCover(item: $startedPlan) { plan in
                 NavigationStack {
                     YogaRoutinePlayerView(plan: plan, catalog: catalog) {
@@ -259,7 +261,33 @@ struct YogaRoutineBuilderView: View {
     }
 
     private func save() {
-        guard persist() != nil else { return }
+        guard canSave else { return }
+        do {
+            if let editingID {
+                let count = try ScheduledWorkoutStore.scheduledInstanceCount(
+                    matchingRoutineID: editingID,
+                    legacyTitle: editingOriginalTitle,
+                    in: context)
+                if let request = RoutineSchedulePropagationPolicy.request(
+                    forScheduledInstanceCount: count) {
+                    pendingSchedulePropagation = RoutineSchedulePropagationPrompt(
+                        scheduledInstanceCount: request.scheduledInstanceCount) { choice in
+                            completeSave(updateScheduledInstances:
+                                RoutineSchedulePropagationPolicy.shouldUpdateSchedules(
+                                    for: choice))
+                        }
+                    return
+                }
+            }
+        } catch {
+            saveError = error.localizedDescription
+            return
+        }
+        completeSave(updateScheduledInstances: false)
+    }
+
+    private func completeSave(updateScheduledInstances: Bool) {
+        guard persist(updateScheduledInstances: updateScheduledInstances) != nil else { return }
         Haptics.prAchieved()
         dismiss()
     }
@@ -302,8 +330,8 @@ struct YogaRoutineBuilderView: View {
             plannedDurationSeconds: draftYogaSchedulePlan?.plannedDurationSeconds ?? 0)
     }
 
-    private func persist() -> (id: UUID, payload: CustomYogaRoutinePayload,
-                               plan: YogaRoutinePlan)? {
+    private func persist(updateScheduledInstances: Bool = false)
+    -> (id: UUID, payload: CustomYogaRoutinePayload, plan: YogaRoutinePlan)? {
         guard canSave else { return nil }
         let payload = CustomYogaRoutinePayload(
             title: trimmedTitle,
@@ -330,7 +358,7 @@ struct YogaRoutineBuilderView: View {
                     payload, id: draftRoutineID, in: context).id
             }
             let plan = CustomYogaRoutineFactory.plan(id: rowID, payload: payload, catalog: catalog)
-            if editingID != nil,
+            if editingID != nil, updateScheduledInstances,
                let data = try? ScheduledWorkoutStore.encode(yogaPlan: plan) {
                 let updated = try ScheduledWorkoutStore.updateSchedules(
                     matchingRoutineID: rowID,

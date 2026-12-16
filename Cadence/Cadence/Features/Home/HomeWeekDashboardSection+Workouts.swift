@@ -2,6 +2,7 @@ import SwiftUI
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
+import CadencePhoneFeatures
 
 extension HomeWeekDashboardSection {
     func activityDose(_ dose: WeeklyActivitySummary) -> some View {

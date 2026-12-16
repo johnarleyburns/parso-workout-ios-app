@@ -333,31 +333,50 @@ struct RepSchemeSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("Common") {
+                Section {
                     ForEach(common, id: \.self) { reps in
                         Button {
                             onSelect(reps); dismiss()
                         } label: {
-                            HStack {
+                            HStack(spacing: CadenceTheme.rowGap) {
+                                Image(systemName: "list.number")
+                                    .frame(width: CadenceTheme.rowIconColumn)
+                                    .accessibilityHidden(true)
                                 Text("\(reps.count) sets · \(reps.map(String.init).joined(separator: "-")) reps")
-                                Spacer()
+                                    .cadenceFont(.body)
+                                    .foregroundStyle(CadenceTheme.textPrimary)
+                                Spacer(minLength: 0)
                                 if reps == current {
                                     Image(systemName: "checkmark")
+                                        .cadenceFont(.captionSemibold)
+                                        .foregroundStyle(CadenceTheme.accentText)
                                 }
                             }
+                            .frame(minHeight: CadenceTheme.rowMinHeight)
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(reps == current ? .isSelected : [])
                     }
+                } header: {
+                    CadenceSectionHeader("Common")
                 }
-                Section("Custom") {
+                Section {
                     TextField("Example: 12, 10, 8", text: $custom)
                         .keyboardType(.numbersAndPunctuation)
+                        .cadenceFont(.body)
                     Button("Use custom structure") {
                         let reps = custom.split(separator: ",").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }
                         if !reps.isEmpty { onSelect(reps); dismiss() }
                     }
+                    .buttonStyle(CadencePrimaryButtonStyle())
                     .disabled(custom.isEmpty)
+                } header: {
+                    CadenceSectionHeader("Custom")
                 }
             }
+            .listStyle(.insetGrouped)
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle("Rep structure")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() } } }

@@ -36,7 +36,7 @@ struct CompactExerciseRow: View {
             HStack(alignment: .center, spacing: 8) {
                 Button(action: toggleExpanded) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(exercise.name.localizedExerciseName).font(CadenceType.bodySemibold)
+                        Text(exercise.name.localizedExerciseName).cadenceFont(.bodySemibold)
                         Spacer(minLength: 4)
                     }
                     .contentShape(Rectangle())
@@ -74,8 +74,8 @@ struct CompactExerciseRow: View {
                         }
                     } label: {
                         Image(systemName: "ellipsis.circle")
-                            .font(CadenceType.bodySemibold)
-                            .foregroundStyle(.secondary)
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                             .frame(width: 36, height: 36)
                     }
                     .accessibilityIdentifier("editor.exerciseMenu.\(exercise.name)")
@@ -84,8 +84,8 @@ struct CompactExerciseRow: View {
 
                 Button(action: toggleExpanded) {
                     Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                        .font(CadenceType.captionSemibold)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.captionSemibold)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                         .frame(minWidth: 28, minHeight: 44)
                         .contentShape(Rectangle())
                 }
@@ -95,8 +95,8 @@ struct CompactExerciseRow: View {
                 VStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.cardRowSpacing)) {
                     if performerPlans.isEmpty {
                         Text("Plan: \(ownerLine)")
-                            .font(CadenceType.body.monospacedDigit())
-                            .foregroundStyle(.secondary)
+                            .cadenceFont(.bodyMonospaced)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                             .lineLimit(2)
                     } else {
                         ForEach(performerPlans) { plan in
@@ -105,8 +105,8 @@ struct CompactExerciseRow: View {
                     }
                     if let lastTimeText {
                         Text("Last time: \(lastTimeText)")
-                            .font(CadenceType.body.monospacedDigit())
-                            .foregroundStyle(.secondary)
+                            .cadenceFont(.bodyMonospaced)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                             .lineLimit(3)
                             .accessibilityIdentifier("editor.exerciseLastTime.\(exercise.name)")
                     }
@@ -115,6 +115,7 @@ struct CompactExerciseRow: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .cadenceCard()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("editor.compactExercise.\(exercise.name)")
         .accessibilityValue(accessibilityValue)
@@ -130,11 +131,11 @@ struct CompactExerciseRow: View {
     private func performerRow(_ plan: EditablePerformerPlan) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(plan.name)
-                .font(plan.isMe ? CadenceType.bodySemibold : CadenceType.body)
+                .cadenceFont(plan.isMe ? .bodySemibold : .body)
                 .frame(width: 64, alignment: .leading)
             Text("Plan: \(PlanFormatting.setsLine(plan.sets, isBodyweight: isBodyweight, unit: unit))")
-                .font(CadenceType.body.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .cadenceFont(.bodyMonospaced)
+                .foregroundStyle(CadenceTheme.textSecondary)
                 .lineLimit(2)
         }
         .accessibilityElement(children: .combine)

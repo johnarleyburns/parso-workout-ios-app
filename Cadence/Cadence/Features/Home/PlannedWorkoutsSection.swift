@@ -77,6 +77,7 @@ struct PlannedWorkoutsListView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
         .navigationTitle("Saved drafts")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: projectionSignature) {
@@ -107,26 +108,39 @@ struct PlannedWorkoutsListView: View {
         Section(title) {
             ForEach(items) { item in
                 if let record = records.first(where: { $0.id == item.id }) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack {
-                            Image(systemName: "calendar").foregroundStyle(.teal)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(item.title).font(CadenceType.bodySemibold)
-                                Text(item.detail).font(CadenceType.caption).foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+                        HStack(alignment: .top, spacing: CadenceTheme.rowGap) {
+                            Image(systemName: "calendar")
+                                .foregroundStyle(CadenceTheme.accentText)
+                                .frame(width: CadenceTheme.rowIconColumn)
+                                .accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                                Text(item.title)
+                                    .cadenceFont(.bodySemibold)
+                                    .foregroundStyle(CadenceTheme.textPrimary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Text(item.detail)
+                                    .cadenceFont(.caption)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Text(verbatim: item.date.formatted(date: .abbreviated, time: .shortened))
+                                    .cadenceFont(.caption)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
                             }
-                            Spacer()
+                            Spacer(minLength: 0)
                             Text(item.status == .started ? "IN PROGRESS" : "DRAFT")
-                                .font(CadenceType.captionSemibold).foregroundStyle(.teal)
+                                .cadenceFont(.captionSemibold)
+                                .foregroundStyle(CadenceTheme.accentText)
                         }
-                        HStack {
+                        HStack(spacing: CadenceTheme.compactSpacing) {
                             Button(item.status == .started ? "Resume" : "Start") {
                                 start(record)
                             }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(CadencePrimaryButtonStyle())
                             Button("Delete", role: .destructive) {
                                 _ = try? ScheduledWorkoutStore.cancel(recordID: record.id, in: context)
                             }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(CadenceSecondaryButtonStyle(tint: CadenceTheme.destructive))
                         }
                     }
                     .padding(.vertical, 4)

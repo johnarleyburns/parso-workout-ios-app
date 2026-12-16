@@ -125,32 +125,35 @@ struct WorkoutPlanEditor: View {
     }
 
     private var planSurface: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.sectionSpacing)) {
-                yourWorkoutHeader
-                LazyVStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.planRowSpacing)) {
-                    ForEach(plan.exercises) { exercise in
-                        planRow(for: exercise)
+        CadenceAdaptivePage { _ in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                    yourWorkoutHeader
+                    LazyVStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
+                        ForEach(plan.exercises) { exercise in
+                            planRow(for: exercise)
+                        }
                     }
-                }
-                if !plan.exercises.isEmpty {
-                    LiveWorkoutVolumeSummary(state: planVolumeState,
-                                             expanded: $planVolumeExpanded,
-                                             presentation: .planned,
-                                             accessibilityPrefix: "plan",
-                                             performers: planVolumePerformers,
-                                             performerStates: planVolumePerformerStates)
-                }
+                    if !plan.exercises.isEmpty {
+                        LiveWorkoutVolumeSummary(state: planVolumeState,
+                                                 expanded: $planVolumeExpanded,
+                                                 presentation: .planned,
+                                                 accessibilityPrefix: "plan",
+                                                 performers: planVolumePerformers,
+                                                 performerStates: planVolumePerformerStates)
+                    }
 
-                if suggestedStrength != nil {
-                    suggestedStrengthActions
-                } else {
-                    if allowsStart { sendToWatchButton }
-                    if allowsStart { startButton }
+                    if suggestedStrength != nil {
+                        suggestedStrengthActions
+                    } else {
+                        if allowsStart { sendToWatchButton }
+                        if allowsStart { startButton }
+                    }
+                    if allowsStart { planScheduleSection }
                 }
-                if allowsStart { planScheduleSection }
+                .padding(.top, CadenceTheme.pageTopInset)
+                .padding(.bottom, CadenceTheme.pageBottomInset)
             }
-            .padding(CGFloat(LayoutMetrics.pagePadding))
         }
         .onAppear {
             loadSettings()

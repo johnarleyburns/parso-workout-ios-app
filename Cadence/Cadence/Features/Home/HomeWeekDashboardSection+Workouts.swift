@@ -5,21 +5,22 @@ import CadenceWorkoutFeatures
 
 extension HomeWeekDashboardSection {
     func activityDose(_ dose: WeeklyActivitySummary) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
             Text("Activity Dose")
-                .font(CadenceType.bodySemibold)
-                .foregroundStyle(.purple)
-            HStack {
+                .cadenceFont(.bodySemibold)
+                .foregroundStyle(CadenceTheme.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: CadenceTheme.rowGap) {
                 Text("Actual activity")
-                Spacer()
+                Spacer(minLength: 0)
                 Text("\(Int(dose.actualActivityMinutes.rounded())) min")
-                    .monospacedDigit().foregroundStyle(.secondary)
+                    .monospacedDigit().foregroundStyle(CadenceTheme.textSecondary)
             }
-            HStack {
+            HStack(spacing: CadenceTheme.rowGap) {
                 Text("Standard MET-minutes")
-                Spacer()
+                Spacer(minLength: 0)
                 Text("\(Int(dose.totalStandardMETMinutes.rounded()))")
-                    .monospacedDigit().foregroundStyle(.secondary)
+                    .monospacedDigit().foregroundStyle(CadenceTheme.textSecondary)
             }
             if let citation = CitationRegistry.citation(forId: "compendium2024AdultPhysicalActivities") {
                 CitationLink(citation: citation,
@@ -27,16 +28,29 @@ extension HomeWeekDashboardSection {
                              compact: true)
             }
         }
-        .font(CadenceType.caption)
+        .cadenceFont(.caption)
+        .foregroundStyle(CadenceTheme.textPrimary)
         .accessibilityIdentifier("home.week.activityDose")
+    }
+
+    var completedEntriesByDay: [(day: Date, entries: [TodayActivityPresenter.Entry])] {
+        let calendar = Calendar.current
+        let grouped = Dictionary(grouping: completedEntries) {
+            calendar.startOfDay(for: $0.occurredAt)
+        }
+        return grouped.keys.sorted(by: >).map { day in
+            (day, grouped[day, default: []].sorted { $0.occurredAt > $1.occurredAt })
+        }
     }
 
     var myWorkoutsList: some View {
         VStack(alignment: .leading, spacing: 0) {
             if plannedItems.isEmpty && inProgressSessions.isEmpty && completedEntries.isEmpty {
                 Text("No workouts this week.")
-                    .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.body)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight,
+                           alignment: .leading)
             }
             ForEach(plannedItems) { item in
                 Button { Haptics.selection(); onOpenPlanned(item.id) } label: {
@@ -56,18 +70,24 @@ extension HomeWeekDashboardSection {
                 .accessibilityHint("Resumes the workout")
                 .accessibilityIdentifier("home.week.inProgress.\(session.id.uuidString)")
             }
-            ForEach(completedEntries) { entry in
-                HomeWeekWorkoutRow(entry: entry) { onOpenWorkout(entry) }
+            ForEach(completedEntriesByDay, id: \.day) { group in
+                Text(verbatim: group.day.formatted(date: .abbreviated, time: .omitted))
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .frame(maxWidth: .infinity, minHeight: CadenceTheme.hitTarget, alignment: .leading)
+                ForEach(group.entries) { entry in
+                    HomeWeekWorkoutRow(entry: entry) { onOpenWorkout(entry) }
+                }
             }
             Button { Haptics.selection(); onShowHistory() } label: {
-                HStack {
+                HStack(spacing: CadenceTheme.rowGap) {
                     Text("Show more…")
-                    Spacer()
-                    Image(systemName: "chevron.right").font(CadenceType.captionSemibold)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").cadenceFont(.captionSemibold)
                 }
-                .font(CadenceType.bodySemibold)
-                .foregroundStyle(.tint)
-                .frame(minHeight: 44)
+                .cadenceFont(.bodySemibold)
+                .foregroundStyle(CadenceTheme.accentText)
+                .frame(minHeight: CadenceTheme.hitTarget)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -78,19 +98,27 @@ extension HomeWeekDashboardSection {
     }
 
     func myWorkoutRow(title: String, detail: String, badge: String, badgeTint: Color) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: "calendar").font(CadenceType.caption).foregroundStyle(badgeTint)
-                .frame(width: 22, height: 22)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(CadenceType.bodyMedium)
-                Text(detail).font(CadenceType.caption).foregroundStyle(.secondary).lineLimit(1)
+        HStack(spacing: CadenceTheme.rowGap) {
+            Image(systemName: "calendar")
+                .cadenceFont(.caption)
+                .foregroundStyle(badgeTint)
+                .frame(width: CadenceTheme.rowIconColumn)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                Text(title).cadenceFont(.bodyMedium).foregroundStyle(CadenceTheme.textPrimary)
+                Text(detail)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer()
-            Text(badge).font(CadenceType.captionSemibold).foregroundStyle(badgeTint)
-            Image(systemName: "chevron.right").font(CadenceType.captionSemibold).foregroundStyle(.tertiary)
+            Spacer(minLength: 0)
+            Text(badge).cadenceFont(.captionSemibold).foregroundStyle(badgeTint)
+            Image(systemName: "chevron.right")
+                .cadenceFont(.captionSemibold)
+                .foregroundStyle(CadenceTheme.textTertiary)
         }
-        .padding(.vertical, 8)
-        .frame(minHeight: 44)
+        .padding(.vertical, CadenceTheme.rowVerticalPadding)
+        .frame(minHeight: CadenceTheme.rowMinHeight)
         .contentShape(Rectangle())
     }
 }

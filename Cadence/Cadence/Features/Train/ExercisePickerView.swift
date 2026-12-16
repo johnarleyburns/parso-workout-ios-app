@@ -295,6 +295,7 @@ struct ExercisePickerView: View {
                 .listStyle(.insetGrouped)
                 .listSectionSpacing(.compact)
             }
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle(isFind ? String(localized: "Find") : action.navigationTitle)
             .navigationBarTitleDisplayMode(usesFindLayout ? .large : .inline)
             .scrollDismissesKeyboard(usesFindLayout ? .interactively : .immediately)

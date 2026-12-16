@@ -9,7 +9,7 @@ extension HomeWeekDashboardSection {
         VStack(alignment: .leading, spacing: 20) {
             guidelineCreditRow
             Button("Set target…", action: onSetTarget)
-                .font(CadenceType.captionSemibold)
+                .cadenceFont(.captionSemibold)
                 .accessibilityIdentifier("home.week.cardio.setGoals")
             if dashboard.cardioDetail.zoneMinutes.values.contains(where: { $0 > 0 }) {
                 trainingZoneSummary
@@ -21,12 +21,12 @@ extension HomeWeekDashboardSection {
                 }
                 .padding(.top, 12)
             } label: {
-                Text("Details").font(CadenceType.body)
+                Text("Details").cadenceFont(.body)
                     .frame(minHeight: 44)
             }
             .accessibilityIdentifier("home.week.cardio.details")
         }
-        .font(CadenceType.body)
+        .cadenceFont(.body)
     }
 
     /// Replaces the old big number + progress bar + "Minimum/Goal" caption
@@ -35,12 +35,12 @@ extension HomeWeekDashboardSection {
     private var guidelineCreditRow: some View {
         HStack {
             Text("Guideline credit")
-                .font(CadenceType.bodySemibold)
+                .cadenceFont(.bodySemibold)
             Spacer()
             Text(CardioMinutesDisplay.guidelineCreditFraction(
                 dashboard.cardioDetail.moderateEquivalentMinutes,
                 target: dashboard.cardioDetail.targetMinutes))
-                .font(CadenceType.bodySemibold)
+                .cadenceFont(.bodySemibold)
                 .monospacedDigit()
                 .foregroundStyle(cardioTint)
         }
@@ -91,7 +91,7 @@ extension HomeWeekDashboardSection {
     private var cardioMinutes: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Cardio Minutes")
-                .font(CadenceType.bodySemibold)
+                .cadenceFont(.bodySemibold)
                 .foregroundStyle(cardioTint)
                 .accessibilityIdentifier("home.week.cardioHeading")
             HStack {

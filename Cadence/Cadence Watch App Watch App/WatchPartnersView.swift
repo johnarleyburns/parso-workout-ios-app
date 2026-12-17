@@ -17,22 +17,20 @@ struct WatchPartnersView: View {
     var body: some View {
         let performers = orderedPerformers
         List {
-            Section("Partners") {
-                if model.performerOptions.isEmpty {
-                    Text("No partner selected")
-                        .font(WatchType.body)
-                        .foregroundStyle(WatchTone.secondary)
-                        .accessibilityIdentifier("watchPartners.empty")
-                } else {
-                    ForEach(Array(performers.enumerated()), id: \.element.id) { entry in
-                        let offset = entry.offset
-                        let option = entry.element
-                        performerRow(option, offset: offset, count: performers.count)
-                            .listRowBackground(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .fill(option.index == model.currentPerformerIndex ? WatchTone.accentSoft : WatchTone.surface))
+            if performers.isEmpty {
+                Text("No partner selected")
+                    .font(WatchType.body)
+                    .foregroundStyle(WatchTone.secondary)
+                    .accessibilityIdentifier("watchPartners.empty")
+            } else {
+                ForEach(Array(performers.enumerated()), id: \.element.id) { entry in
+                    let offset = entry.offset
+                    let option = entry.element
+                    performerRow(option, offset: offset, count: performers.count)
+                        .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
                         .accessibilityIdentifier("watchPerformer.\(option.name)")
-                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                             if option.index > 0 {
                                 Button(role: .destructive) {
                                     WatchHaptics.delete()
@@ -42,24 +40,31 @@ struct WatchPartnersView: View {
                                 }
                             }
                         }
+                }
+                Button {
+                    WatchHaptics.tap()
+                    close()
+                } label: {
+                    WatchTitleSubtitleCard(title: "Done", showsChevron: true)
+                }
+                .buttonStyle(.plain)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+                .accessibilityIdentifier("watchPartners.done")
+                if performers.count > 1 {
+                    Button {
+                        WatchHaptics.tap()
+                        isReordering.toggle()
+                    } label: {
+                        WatchTitleSubtitleCard(
+                            title: isReordering ? "Done reordering" : "Reorder",
+                            icon: "arrow.up.arrow.down",
+                            iconColor: WatchTone.accent)
                     }
-                    if performers.count > 1 {
-                        Button {
-                            WatchHaptics.tap()
-                            isReordering.toggle()
-                        } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: "arrow.up.arrow.down")
-                                WatchConceptLabelText(text: isReordering ? "Done reordering" : "Reorder")
-                            }
-                            .foregroundStyle(WatchTone.accent)
-                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .listRowBackground(Color.clear)
-                        .accessibilityIdentifier("watchPartners.reorder")
-                    }
+                    .buttonStyle(.plain)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+                    .accessibilityIdentifier("watchPartners.reorder")
                 }
             }
             Section("From your iPhone") {
@@ -92,39 +97,19 @@ struct WatchPartnersView: View {
                     }
                 }
             }
-
-            Section {
-                Button("Done") {
-                    WatchHaptics.tap()
-                    close()
-                }
-                .buttonStyle(WatchPillStyle(kind: .secondary))
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 6, leading: 4, bottom: 4, trailing: 4))
-                .accessibilityIdentifier("watchPartners.done")
-            }
-
-            Section {
+            Section("Add partner") {
                 TextField("Add partner", text: $newPartner)
-                    .onSubmit {
-                        addPartner(newPartner)
-                    }
+                    .onSubmit { addPartner(newPartner) }
                     .accessibilityIdentifier("watchPartners.add")
-
-                // Everyone the user has trained with before, immediately
-                // available without typing. Already-active partners are omitted.
                 ForEach(addablePartnerNames, id: \.self) { name in
-                    Button {
-                        addPartner(name)
-                    } label: {
+                    Button { addPartner(name) } label: {
                         Label(name, systemImage: "plus.circle")
                     }
                     .accessibilityIdentifier("watchPartners.previous.\(name)")
                 }
-            } header: {
-                Text("Add partner")
             }
         }
+        .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
         .navigationTitle("Partners")
@@ -133,21 +118,30 @@ struct WatchPartnersView: View {
     @ViewBuilder
     private func performerRow(_ option: WatchPerformerOption, offset: Int, count: Int) -> some View {
         let isCurrent = option.index == model.currentPerformerIndex
+        let isPartner = !option.isMe
+        let isNext = option.index == nextPerformerIndex
+        let fill = isCurrent ? (isPartner ? WatchTone.cardioDeep : WatchTone.accentSoft) : WatchTone.surface
+        let titleColor = isCurrent ? (isPartner ? WatchTone.cardio : WatchTone.accent) : WatchTone.primary
+        let status: String? = isCurrent ? "Lifting" : (isNext ? "Next" : nil)
         let content = HStack(spacing: 6) {
-            Text("\(offset + 1)")
-                .font(WatchType.caption.monospacedDigit())
-                .foregroundStyle(WatchTone.secondary)
-            Text(option.name)
-                .font(isCurrent ? WatchType.bodySemibold : WatchType.bodyBold)
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(option.name)
+                    .font(WatchType.bodySemibold)
+                    .foregroundStyle(titleColor)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let status {
+                    Text(status)
+                        .font(WatchType.caption)
+                        .foregroundStyle(isCurrent ? titleColor : WatchTone.secondary)
+                }
+            }
             Spacer(minLength: 4)
             if isReordering {
                 Button {
                     WatchHaptics.tap()
                     model.movePerformerAtRotationOffset(offset, by: -1)
                 } label: {
-                    Image(systemName: "chevron.up")
-                        .frame(minWidth: 32, minHeight: 36)
+                    Image(systemName: "chevron.up").frame(minWidth: 32, minHeight: 36)
                 }
                 .buttonStyle(.plain)
                 .disabled(offset == 0)
@@ -158,21 +152,19 @@ struct WatchPartnersView: View {
                     WatchHaptics.tap()
                     model.movePerformerAtRotationOffset(offset, by: 1)
                 } label: {
-                    Image(systemName: "chevron.down")
-                        .frame(minWidth: 32, minHeight: 36)
+                    Image(systemName: "chevron.down").frame(minWidth: 32, minHeight: 36)
                 }
                 .buttonStyle(.plain)
                 .disabled(offset == count - 1)
                 .opacity(offset == count - 1 ? 0.3 : 1)
                 .accessibilityLabel(Text("Move down"))
                 .accessibilityIdentifier("watchPerformer.\(option.name).down")
-            } else if isCurrent {
-                Text("Lifting").font(WatchType.captionSemibold).foregroundStyle(WatchTone.accent)
-            } else if option.index == nextPerformerIndex {
-                Text("Next").font(WatchType.caption).foregroundStyle(WatchTone.secondary)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(fill))
         .contentShape(Rectangle())
         if isReordering {
             content

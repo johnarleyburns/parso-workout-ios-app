@@ -9,7 +9,7 @@ extension WatchAddExercisePicker {
             Image(systemName: "magnifyingglass")
                 .font(WatchType.bodySemibold)
                 .foregroundStyle(WatchTone.secondary)
-            TextField("Exercise name", text: $query)
+            TextField("Exercise name", text: $query, prompt: Text("Search"))
                 .focused($isSearchFocused)
                 .font(WatchType.bodySemibold)
                 .foregroundStyle(WatchTone.primary)
@@ -81,8 +81,22 @@ extension WatchAddExercisePicker {
                 exerciseButton(row)
             }
         case .empty:
-            EmptyView()
+            ForEach(browseEntries) { entry in
+                exerciseButton(searchRow(for: entry))
+            }
         }
+    }
+
+    private var browseEntries: [ExerciseCatalogEntry] {
+        if !catalog.recent.isEmpty { return Array(catalog.recent.prefix(3)) }
+        return Array(catalog.popular.prefix(3))
+    }
+
+    private func searchRow(for entry: ExerciseCatalogEntry) -> WatchAddExerciseSearchRow {
+        WatchAddExerciseSearchRow(id: entry.id, name: entry.name,
+                                  displayName: entry.name.localizedExerciseName,
+                                  subtitle: WatchExerciseMuscleText.primary(for: entry),
+                                  entry: entry)
     }
 
     private func exerciseButton(_ row: WatchAddExerciseSearchRow) -> some View {
@@ -91,27 +105,27 @@ extension WatchAddExercisePicker {
             previewShowingDetail = false
             previewEntry = row.entry
         } label: {
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
+                WatchExerciseThumbnail(imageName: row.entry.imageName, size: 42)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(row.displayName)
                         .font(WatchType.bodySemibold)
                         .lineLimit(WatchAddExercisePresentation.exerciseNameMaxLines)
                         .multilineTextAlignment(.leading)
                         .foregroundStyle(WatchTone.primary)
-                    if !row.subtitle.isEmpty {
-                        Text(row.subtitle)
+                    let muscle = WatchExerciseMuscleText.primary(for: row.entry)
+                    if !muscle.isEmpty {
+                        Text(muscle)
                             .font(WatchType.caption)
                             .lineLimit(1)
-                            .foregroundStyle(WatchTone.secondary)
+                            .foregroundStyle(WatchTone.accent)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right")
-                    .font(WatchType.captionSemibold)
-                    .foregroundStyle(WatchTone.secondary)
             }
-            .padding(.horizontal, 10)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))
             .contentShape(Rectangle())
         }

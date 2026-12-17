@@ -205,6 +205,7 @@ struct WatchStrengthView: View {
         TabView(selection: $page) {
             WatchStrengthControlsPage(model: model, onFinish: { finishWorkout() },
                                       onEndNow: { endWorkoutNow() },
+                                      onShowSets: { page = .plan },
                                       plannedDurationSeconds: plannedDurationSeconds)
             .tag(Page.controls)
 
@@ -266,34 +267,59 @@ struct WatchStrengthView: View {
         if case .personalRecord = next { WKInterfaceDevice.current().play(.notification) }
         withAnimation(.easeOut(duration: 0.2)) { moment = next }
         Task { @MainActor in
-            try? await Task.sleep(for: .seconds(model.lastLoggedSetWasPR ? 2 : 0.6))
+            try? await Task.sleep(for: .seconds(model.lastLoggedSetWasPR ? 2 : 1.1))
             withAnimation { moment = nil }
         }
     }
 
     @ViewBuilder
     private func momentView(_ moment: Moment) -> some View {
-        switch moment {
-        case .logged:
-            Image(systemName: "checkmark.circle.fill")
-                .font(WatchType.title)
-                .foregroundStyle(WatchTone.accent)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color.black.opacity(0.6))
-                .accessibilityHidden(true)
-        case .personalRecord(let exercise):
-            VStack(spacing: 4) {
-                Text("New record").font(WatchType.captionBold).foregroundStyle(WatchTone.gold)
-                Image(systemName: "trophy.fill").font(WatchType.title).foregroundStyle(WatchTone.gold)
-                Text(exercise.localizedExerciseName).font(WatchType.bodyBold).multilineTextAlignment(.center)
+        // Saved feedback (Cladiron Watch v4 screens 018 / 028 / 036): confirm
+        // the saved load and reps before the rest view appears.
+        let context = flowModel?.lastLoggedSetContext
+        let exerciseName = context?.exerciseName.localizedExerciseName
+            ?? flowModel?.currentExerciseName?.localizedExerciseName ?? ""
+        let resultText: String = {
+            guard let context, let model = flowModel else { return "" }
+            return "\(Format.weight(context.weightKg, unit: model.unit)) × \(context.reps)"
+        }()
+        let isPR: Bool = {
+            if case .personalRecord = moment { return true }
+            return false
+        }()
+        let footer: (String, Color) = {
+            if isPR { return ("New record", WatchTone.accent) }
+            guard let model = flowModel, model.performerOptions.count > 1 else {
+                let seconds = max(60, model?.restTimer.remaining ?? 60)
+                return ("Rest · \(WatchStrengthPreviewDefaults.restText(seconds))", WatchTone.accent)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(RadialGradient(colors: [WatchTone.gold.opacity(0.4), .black], center: .center, startRadius: 0, endRadius: 140))
-            .onTapGesture { self.moment = nil }
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isStaticText)
-            .accessibilityIdentifier("watchStrength.prMoment")
+            return ("\(model.currentPerformerName) is next", WatchTone.cardio)
+        }()
+        VStack(spacing: 8) {
+            Image(systemName: "checkmark")
+                .font(.system(size: 34, weight: .bold))
+                .foregroundStyle(WatchTone.accent)
+            Text(exerciseName)
+                .font(WatchType.title)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(resultText)
+                .font(WatchType.title)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(footer.0)
+                .font(WatchType.bodyBold)
+                .foregroundStyle(footer.1)
+                .multilineTextAlignment(.center)
         }
+        .padding(.horizontal, 10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(WatchTone.canvas.ignoresSafeArea())
+        .contentShape(Rectangle())
+        .onTapGesture { self.moment = nil }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isStaticText)
+        .accessibilityIdentifier(isPR ? "watchStrength.prMoment" : "watchStrength.savedFeedback")
     }
 
     // MARK: Start

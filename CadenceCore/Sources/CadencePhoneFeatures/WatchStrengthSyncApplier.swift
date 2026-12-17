@@ -39,6 +39,7 @@ public enum WatchStrengthSyncApplier {
         case discardSession
         case deleteExercise
         case deleteSet
+        case updateSet
         case deleteHistory
         case ignored
     }
@@ -63,6 +64,8 @@ public enum WatchStrengthSyncApplier {
             return try applyDeleteExercise(userInfo, in: context)
         case "delete_set":
             return try applyDeleteSet(userInfo, in: context)
+        case "update_set":
+            return try applyUpdateSet(userInfo, in: context)
         case "delete_history":
             return try applyDeleteHistory(userInfo, in: context)
         default:
@@ -73,6 +76,19 @@ public enum WatchStrengthSyncApplier {
     /// Long-press delete from the Watch "My Workouts" history. The Watch sends
     /// either a strength session id or a cardio record id; the phone soft-deletes
     /// the same record so a later history sync cannot resurrect it.
+    private static func applyUpdateSet(_ info: [String: Any],
+                                       in context: ModelContext) throws -> AppliedAction {
+        guard let setID = uuid(info["set_id"]),
+              let weight = info["weight"] as? Double,
+              let reps = info["reps"] as? Int, reps > 0,
+              let set = try fetchSet(id: setID, in: context).first else { return .ignored }
+        set.weight = weight
+        set.reps = reps
+        set.updatedAt = date(info["timestamp"]) ?? Date()
+        try context.save()
+        return .updateSet
+    }
+
     private static func applyDeleteHistory(_ info: [String: Any],
                                            in context: ModelContext) throws -> AppliedAction {
         var changed = false

@@ -1,0 +1,99 @@
+import SwiftUI
+import Charts
+import CadenceCore
+import CadenceFeatures
+
+/// Compact live heart-rate trace with the same zone bands used by summaries.
+struct WatchLiveHeartChart: View {
+    let samples: [HRSamplePoint]
+    let profile: CardioIntensityProfile
+    var height: CGFloat = 76
+
+    private var zoneMaxHR: Double {
+        profile.maximumHR ?? CardioMath.defaultMaxHR(age: 30)
+    }
+
+    private func zoneColor(_ tint: HRZoneTint) -> Color {
+        switch tint {
+        case .zone1: .cyan
+        case .zone2: .green
+        case .zone3: .yellow
+        case .zone4: .orange
+        case .zone5: .red
+        case .neutral: .secondary
+        }
+    }
+
+    var body: some View {
+        let presentation = WatchCardioSummaryPresenter.present(hrSamples: samples)
+        let domain = HRZoneBands.domain(bpms: samples.map(\.bpm), maxHR: zoneMaxHR)
+        Chart {
+            ForEach(HRZoneBands.bands(maxHR: zoneMaxHR, domain: domain), id: \.zone) { band in
+                RectangleMark(yStart: .value("Zone start", band.lower),
+                              yEnd: .value("Zone end", band.upper))
+                    .foregroundStyle(zoneColor(band.tint).opacity(0.28))
+            }
+            ForEach(Array(presentation.hrSamples.enumerated()), id: \.offset) { _, sample in
+                LineMark(x: .value("Elapsed", sample.t), y: .value("BPM", sample.bpm))
+                    .foregroundStyle(.white)
+                    .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                    .interpolationMethod(.catmullRom)
+            }
+        }
+        .chartYScale(domain: domain)
+        .chartXAxis(.hidden)
+        .chartYAxis {
+            AxisMarks(position: .leading, values: .automatic(desiredCount: 2)) { value in
+                AxisValueLabel()
+                    .font(.system(size: 9))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .frame(height: height)
+        .accessibilityLabel(Text("Heart rate graph"))
+    }
+}
+
+/// Time spent in each heart zone, shown below the trace (screen 132).
+struct WatchZoneBreakdownView: View {
+    let summary: CardioMinuteSummary
+
+    var body: some View {
+        let zones: [(String, Double, Color)] = [
+            ("Z1", (summary.zoneDurations[.z1] ?? 0) / 60, .cyan),
+            ("Z2", (summary.zoneDurations[.z2] ?? 0) / 60, .green),
+            ("Z3", (summary.zoneDurations[.z3] ?? 0) / 60, .yellow),
+            ("Z4", (summary.zoneDurations[.z4] ?? 0) / 60, .orange),
+            ("Z5", (summary.zoneDurations[.z5] ?? 0) / 60, .red),
+        ]
+        let maxMinutes = max(1, zones.map(\.1).max() ?? 1)
+        VStack(spacing: 4) {
+            ForEach(Array(zones.enumerated()), id: \.offset) { _, zone in
+                HStack(spacing: 5) {
+                    Text(zone.0)
+                        .font(WatchType.captionBold)
+                        .foregroundStyle(zone.2)
+                        .frame(width: 20, alignment: .leading)
+                    GeometryReader { proxy in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Color.white.opacity(0.14))
+                            Capsule().fill(zone.2)
+                                .frame(width: max(4, proxy.size.width * CGFloat(zone.1 / maxMinutes)))
+                        }
+                    }
+                    .frame(height: 5)
+                    Text(format(zone.1))
+                        .font(WatchType.captionSemibold.monospacedDigit())
+                        .foregroundStyle(WatchTone.primary)
+                        .frame(width: 34, alignment: .trailing)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    private func format(_ minutes: Double) -> String {
+        let total = max(0, Int((minutes * 60).rounded()))
+        return String(format: "%d:%02d", total / 60, total % 60)
+    }
+}

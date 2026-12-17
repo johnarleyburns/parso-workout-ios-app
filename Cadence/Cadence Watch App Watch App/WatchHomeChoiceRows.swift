@@ -35,6 +35,8 @@ extension WatchRootView {
             switch item.kind {
             case .choice(let option):
                 choiceRow(option, selection: selection)
+            case .routines:
+                routinesRow
             case .more:
                 moreCardioRow
             case .yoga:
@@ -45,31 +47,68 @@ extension WatchRootView {
 
     private func launcherItems(recentCardio: [WorkoutType]) -> [WatchLauncherItem] {
         let base = HomeStartList.rows(recentCardio: recentCardio)
+        var recentChoiceByType: [WorkoutType: HomeWorkoutStartChoice] = [:]
+        for row in base {
+            if case .choice(let option) = row,
+               case .cardio(let type) = option, type != .hiit {
+                recentChoiceByType[type] = option
+            }
+        }
         var items: [WatchLauncherItem] = []
         var seen = Set<String>()
         func append(_ item: WatchLauncherItem) {
             guard seen.insert(item.destinationKey).inserted else { return }
             items.append(item)
         }
+        let strength = HomeWorkoutStartChoice.strength(.quick)
+        append(WatchLauncherItem(kind: .choice(strength), destinationKey: strength.id))
+        append(WatchLauncherItem(kind: .routines, destinationKey: "routines.library"))
+        // Cladiron Watch v4 Today order: Strength, Routines, Run, Walk, Yoga,
+        // Cycle, Swim, Boxing, Row, then All Cardio. Concrete cardio rows still
+        // open the Steady state / Intervals chooser; there is no generic
+        // Cardio or top-level Intervals row.
+        let sports: [WorkoutType] = [.run, .walk, .cycle, .swim, .boxing, .rowing]
+        for type in sports {
+            if type == .cycle {
+                append(WatchLauncherItem(kind: .yoga, destinationKey: "yoga.navigation"))
+            }
+            let option = recentChoiceByType[type] ?? .cardio(type)
+            append(WatchLauncherItem(kind: .choice(option), destinationKey: option.id))
+        }
         for row in base {
             switch row {
             case .choice(let option):
                 switch option {
-                case .strength(.quick):
-                    append(WatchLauncherItem(kind: .choice(option), destinationKey: option.id))
-                case .cardio(let type) where type != .hiit:
-                    append(WatchLauncherItem(kind: .choice(option), destinationKey: option.id))
-                case .cardio, .quickCardio, .suggestedCardio, .strength:
+                case .strength(.quick), .cardio:
+                    continue
+                case .cardio(.hiit), .quickCardio, .suggestedCardio, .strength:
                     // Coach's Pick lives inside the Strength chooser; Cardio
                     // and Intervals are modes inside each concrete cardio row.
                     continue
                 }
             case .more:
-                append(WatchLauncherItem(kind: .yoga, destinationKey: "yoga.navigation"))
                 append(WatchLauncherItem(kind: .more, destinationKey: "more.cardio"))
             }
         }
         return items
+    }
+
+    private var routinesRow: some View {
+        NavigationLink {
+            WatchRoutinesLibraryView()
+        } label: {
+            WatchLauncherRowLabel(
+                title: "Routines",
+                symbol: "list.bullet",
+                tint: WatchTone.cardio,
+                fill: WatchTone.cardioDeep,
+                showsDisclosure: true)
+        }
+        .buttonStyle(.plain)
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+        .accessibilityIdentifier("watch.workoutChoice.routines")
+        .accessibilityHint("Opens Strength, Yoga and saved routines")
     }
 
     @ViewBuilder
@@ -126,7 +165,8 @@ extension WatchRootView {
         switch option {
         case .strength, .cardio(.weights): return WatchTone.accentSoft
         case .quickCardio: return WatchTone.cardioDeep
-        case .cardio(.hiit), .cardio(.boxing): return WatchTone.intervalsDeep
+        case .cardio(.run), .cardio(.walk): return WatchTone.intervalsDeep
+        case .cardio(.hiit): return WatchTone.intervalsDeep
         default: return WatchTone.surface
         }
     }
@@ -136,12 +176,8 @@ extension WatchRootView {
         case .strength, .cardio(.weights): return WatchTone.accent
         case .quickCardio: return WatchTone.cardio
         case .suggestedCardio: return WatchTone.gold
-        case .cardio(.hiit), .cardio(.boxing): return WatchTone.intervals
-        case .cardio(.swim): return .teal
-        case .cardio(.rowing): return WatchTone.cardio
-        case .cardio(.cycle), .cardio(.elliptical), .cardio(.stairClimber): return .indigo
-        case .cardio(.run), .cardio(.walk): return .orange
-        case .cardio(.other): return .pink
+        case .cardio(.run), .cardio(.walk), .cardio(.hiit): return WatchTone.intervals
+        default: return WatchTone.primary
         }
     }
 }
@@ -149,6 +185,7 @@ extension WatchRootView {
 struct WatchLauncherItem: Identifiable {
     enum Kind {
         case choice(HomeWorkoutStartChoice)
+        case routines
         case more
         case yoga
     }

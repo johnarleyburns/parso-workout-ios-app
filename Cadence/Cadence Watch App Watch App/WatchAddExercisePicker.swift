@@ -130,7 +130,7 @@ struct WatchAddExercisePicker: View {
             updateSuggestion(suggestionShell.phase)
         }
         .task(id: newestExercise.first?.updatedAt) {
-            catalog = await ExerciseCatalogSnapshot.load(from: context.container, recentLimit: 0)
+            catalog = await ExerciseCatalogSnapshot.load(from: context.container, recentLimit: 8)
             if !queryTrimmed.isEmpty {
                 scheduleSearch(immediate: true)
             }
@@ -257,32 +257,46 @@ struct WatchAddExercisePicker: View {
     @ViewBuilder
     private var suggestedExerciseSection: some View {
         if let exercise = suggestedExercise, let entry = suggestedEntry {
-            Section {
+            VStack(alignment: .leading, spacing: 6) {
+                WatchTitleSubtitleCard(
+                    title: exercise.name.localizedExerciseName,
+                    subtitle: suggestionSubtitle(exercise, entry: entry))
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier(
+                        WatchAddExerciseSuggestionPresentation.rowIdentifierPrefix + exercise.candidateID)
                 Button {
                     WatchHaptics.tap()
                     report(onAddSuggested(exercise, entry))
                 } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(exercise.name.localizedExerciseName)
-                            .font(WatchType.body)
-                            .lineLimit(2)
-                            .multilineTextAlignment(.leading)
-                        Text(WatchSuggestedExerciseCard.prescriptionText(exercise))
-                            .font(WatchType.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
+                    Text("Add to workout").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(WatchPillStyle(kind: .primary))
                 .accessibilityLabel(Text(exercise.name.localizedExerciseName))
                 .accessibilityHint(Text(LocalizedStringKey(WatchAddExerciseSuggestionPresentation.rowAccessibilityHint)))
-                .accessibilityIdentifier(
-                    WatchAddExerciseSuggestionPresentation.rowIdentifierPrefix + exercise.candidateID)
-            } header: {
-                Text(LocalizedStringKey(WatchAddExerciseSuggestionPresentation.sectionTitle))
+                Button {
+                    WatchHaptics.tap()
+                    suggestionShell.suggestAnother(activeNames: existingNames,
+                                                   activeWorkingSets: activeWorkingSets)
+                } label: {
+                    WatchTitleSubtitleCard(title: "Suggest another", showsChevron: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("watchAddExercise.another")
             }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 2, leading: 4, bottom: 2, trailing: 4))
         }
+    }
+
+    private func suggestionSubtitle(_ exercise: SuggestedWorkoutExercise,
+                                    entry: ExerciseCatalogEntry) -> String {
+        let muscles = WatchSuggestedExerciseCard.muscleChips(for: exercise, entry: entry).first
+        let range = exercise.repRange
+        let reps = range.lowerBound == range.upperBound
+            ? "\(range.lowerBound)" : "\(range.lowerBound)–\(range.upperBound)"
+        let prescription = "\(exercise.plannedSets) × \(reps)"
+        if let muscles, !muscles.isEmpty { return "\(muscles) · \(prescription)" }
+        return prescription
     }
 
     private func updateSuggestion(_ phase: WatchSuggestedExerciseShell.Phase) {

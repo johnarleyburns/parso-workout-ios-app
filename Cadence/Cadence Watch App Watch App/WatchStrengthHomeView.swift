@@ -21,6 +21,8 @@ struct WatchStrengthHomeView: View {
     @State private var longPressHandled = false
     @State private var toastAddedName: String?
     @State private var showingRepScheme = false
+    @State private var showingAddMenu = false
+    @State private var showingMuscles = false
     /// Cached per-exercise progress. Computing planned/completed sets inside a
     /// scrolling row repeatedly made the Lift page sluggish on watch hardware.
     @State private var rowPresentations: [UUID: WatchWorkoutExerciseRowPresentation] = [:]
@@ -37,11 +39,19 @@ struct WatchStrengthHomeView: View {
 
     private var content: some View {
         VStack(spacing: 2) {
-            WatchPageHeader(title: "Exercises")
+            HStack(spacing: 0) {
+                Text("Exercises")
+                    .font(WatchType.bodySemibold)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: 44)
+            .padding(.horizontal, 8)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 4) {
-                    repSchemeSection
+                    musclesSection
                     planRows
+                    repSchemeSection
                 }
                 .padding(.horizontal, 8)
             }
@@ -87,6 +97,27 @@ struct WatchStrengthHomeView: View {
         .sheet(isPresented: $showingRepScheme) {
             repSchemeSheet
         }
+        .sheet(isPresented: $showingMuscles) {
+            NavigationStack { WatchWorkoutMusclesView(model: model) }
+        }
+        .sheet(isPresented: $showingAddMenu) {
+            NavigationStack {
+                WatchAddExerciseMenuView(
+                    existingNames: model.suggestionActiveExerciseNames,
+                    onFind: {
+                        model.goToAddExercise(mode: .find)
+                        onSelect()
+                    },
+                    onCoach: {
+                        model.goToAddExercise(mode: .coach)
+                        onSelect()
+                    },
+                    onCreateCustom: { name, attribution in
+                        model.createAndAddExercise(named: name, attribution: attribution)
+                    },
+                    onBack: { showingAddMenu = false })
+            }
+        }
         .alert("Remove \(exerciseToRemove?.name ?? "")?", isPresented: removeAlertBinding,
                presenting: exerciseToRemove) { exercise in
             Button("Remove exercise and its sets", role: .destructive) {
@@ -96,6 +127,31 @@ struct WatchStrengthHomeView: View {
             }
             Button("Keep", role: .cancel) { exerciseToRemove = nil }
         }
+    }
+
+    /// Whole-workout muscles above the exercise rows (Cladiron Watch v4).
+    private var musclesSection: some View {
+        let summary = WatchWorkoutMusclesView(model: model)
+        return Button {
+            WatchHaptics.tap()
+            showingMuscles = true
+        } label: {
+            WatchTitleSubtitleCard(
+                title: "Muscles ›",
+                subtitle: Self.muscleSummary(for: model),
+                fill: WatchTone.accentSoft,
+                titleColor: WatchTone.accent,
+                subtitleColor: WatchTone.primary)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("watchStrength.muscles")
+        .accessibilityValue(Text(summary.title))
+    }
+
+    static func muscleSummary(for model: WatchStrengthFlowModel) -> String {
+        let view = WatchWorkoutMusclesView(model: model)
+        let names = view.primary.prefix(3).map(\.displayName)
+        return names.isEmpty ? "No exercises" : names.joined(separator: " · ")
     }
 
     /// The workout-wide default. Once an exercise has started it keeps its own
@@ -215,23 +271,14 @@ struct WatchStrengthHomeView: View {
 
         Button {
             WatchHaptics.tap()
-            model.goToAddExercise(mode: .find)
-            onSelect()
+            showingAddMenu = true
         } label: {
-            WatchConceptRow(title: "Find Exercise", icon: "magnifyingglass",
-                            fill: WatchTone.accentSoft, showsChevron: true)
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("watchStrength.findExercise")
-
-        Button {
-            WatchHaptics.tap()
-            model.goToAddExercise(mode: .coach)
-            onSelect()
-        } label: {
-            WatchConceptRow(title: "Coach's Pick", icon: "sparkles",
-                            iconColor: WatchTone.accent, fill: WatchTone.surface,
-                            showsChevron: true)
+            WatchTitleSubtitleCard(
+                title: "Add exercise",
+                icon: "plus",
+                iconColor: WatchTone.primary,
+                fill: WatchTone.surface,
+                showsChevron: true)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("watchStrength.addExercise")
@@ -242,32 +289,41 @@ struct WatchStrengthHomeView: View {
     }
 
     private func row(_ exercise: Exercise) -> some View {
-        // Use the cache built by `refreshRowPresentations`; never re-filter the
-        // workout's sets inside a scrolling row.
         let presentation = rowPresentations[exercise.id] ?? WatchWorkoutExerciseRowPresentation(
             exerciseName: exercise.name, completedSetCount: 0, plannedSetCount: 0)
+        let progressText = presentation.plannedSetCount > 0
+            ? "\(presentation.completedSetCount)/\(presentation.plannedSetCount)"
+            : "\(presentation.completedSetCount)"
+        let muscle = WatchExerciseMuscleText.primary(for: exercise)
         return HStack(spacing: 8) {
-            WatchExerciseProgressRing(presentation: presentation)
-            HStack(spacing: 4) {
+            WatchExerciseThumbnail(imageName: exercise.imageName, size: 42)
+            VStack(alignment: .leading, spacing: 1) {
                 Text(exercise.name.localizedExerciseName)
-                    .font(WatchType.body)
+                    .font(WatchType.bodySemibold)
                     .lineLimit(presentation.exerciseNameMaxLines, reservesSpace: true)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                if !muscle.isEmpty {
+                    Text(muscle)
+                        .font(WatchType.caption)
+                        .foregroundStyle(WatchTone.accent)
+                }
                 if pendingExerciseID == exercise.id { ProgressView().controlSize(.mini) }
             }
+            Text(progressText)
+                .font(WatchType.captionSemibold.monospacedDigit())
+                .foregroundStyle(WatchTone.secondary)
         }
-        .frame(minHeight: 44, alignment: .leading)
-        .padding(.vertical, 1)
-        .padding(.horizontal, 4)
+        .frame(minHeight: 52, alignment: .leading)
+        .padding(.vertical, 2)
+        .padding(.horizontal, 8)
         .contentShape(Rectangle())
-        .padding(.horizontal, 4)
         .background(RoundedRectangle(cornerRadius: 16)
             .fill(isCurrent(exercise) ? WatchTone.accentSoft : WatchTone.surface))
         .overlay(RoundedRectangle(cornerRadius: 16)
             .stroke(isCurrent(exercise) ? WatchTone.accent : Color.clear, lineWidth: 2))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(presentation.accessibilityLabel)
+        .accessibilityLabel(Text("\(presentation.exerciseName), \(muscle), \(presentation.completedSetCount) of \(presentation.plannedSetCount) sets"))
         .accessibilityAddTraits(isCurrent(exercise) ? .isSelected : [])
     }
 

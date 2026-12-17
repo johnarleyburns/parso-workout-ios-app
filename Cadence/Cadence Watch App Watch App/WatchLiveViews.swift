@@ -72,7 +72,7 @@ struct LiveHRView: View {
             .padding(.top, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Live HR")
+        .watchScreenTitle("Live HR")
     }
 }
 
@@ -120,7 +120,7 @@ struct HRSettingsView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Heart source")
+        .watchScreenTitle("Heart source")
     }
 
     private var batteryDetail: String {

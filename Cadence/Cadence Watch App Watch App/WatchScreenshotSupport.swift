@@ -94,22 +94,39 @@ enum WatchScreenshotSupport {
                 exercises.first { $0.name.caseInsensitiveCompare(needle) == .orderedSame }
                     ?? exercises.first { $0.name.localizedCaseInsensitiveContains(needle) }
             }
-            let prior = try WorkoutRepository.createSession(
-                title: "Upper Strength",
-                date: Date().addingTimeInterval(-86_400),
-                in: context)
-            if let bench = exercise("Bench Press") {
-                _ = try WorkoutRepository.addSet(to: prior, exercise: bench, weightKg: 80,
-                                                 reps: 8, rpe: 8, in: context)
+            let now = Date()
+            func add(_ title: String, daysAgo: Int, duration: TimeInterval,
+                     rows: [(String, Double, Int, Int)]) throws {
+                let descriptor = FetchDescriptor<WorkoutSession>(
+                    predicate: #Predicate { $0.title == title })
+                if (try? context.fetch(descriptor))?.contains(where: {
+                    abs($0.date.timeIntervalSince(now.addingTimeInterval(-Double(daysAgo) * 86_400))) < 86_400
+                }) == true {
+                    return
+                }
+                let date = Calendar.current.startOfDay(
+                    for: now.addingTimeInterval(-Double(daysAgo) * 86_400)).addingTimeInterval(18 * 3600)
+                let session = try WorkoutRepository.createSession(title: title, date: date, in: context)
+                for row in rows {
+                    guard let movement = exercise(row.0) else { continue }
+                    for _ in 0..<row.2 {
+                        _ = try WorkoutRepository.addSet(to: session, exercise: movement,
+                                                         weightKg: row.1, reps: row.3,
+                                                         rpe: 8, in: context)
+                    }
+                }
+                session.endedAt = date.addingTimeInterval(duration)
+                session.isLogged = true
             }
-            if let row = exercise("Barbell Row") {
-                _ = try WorkoutRepository.addSet(to: prior, exercise: row, weightKg: 60,
-                                                 reps: 10, rpe: 8, in: context)
-            }
-            // A completed prior session gives Home useful history without
-            // showing the marketing capture an "Unfinished" resume card.
-            prior.endedAt = prior.date.addingTimeInterval(45 * 60)
-            prior.isLogged = true
+            try add("Upper Strength", daysAgo: 2, duration: 45 * 60, rows: [
+                ("Bench Press", 83.91, 3, 8), ("Barbell Row", 60, 3, 8), ("Barbell Curl", 20, 3, 8),
+            ])
+            try add("Lower Strength", daysAgo: 4, duration: 50 * 60, rows: [
+                ("Back Squat", 80, 4, 8), ("Romanian Deadlift", 60, 4, 8), ("Leg Press", 100, 4, 10),
+            ])
+            try add("Full Body", daysAgo: 7, duration: 55 * 60, rows: [
+                ("Back Squat", 60, 5, 8), ("Bench Press", 60, 5, 8), ("Barbell Row", 50, 5, 8),
+            ])
             try context.save()
             defaults.set(true, forKey: marker)
         } catch {

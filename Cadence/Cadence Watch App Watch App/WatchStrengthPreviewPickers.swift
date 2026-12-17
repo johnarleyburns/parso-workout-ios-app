@@ -38,7 +38,7 @@ struct WatchPreviewRepPicker: View {
         }
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Rep scheme")
+        .watchScreenTitle("Rep scheme")
     }
 }
 
@@ -148,7 +148,7 @@ struct WatchPreviewPartnerPicker: View {
         }
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Partners")
+        .watchScreenTitle("Partners")
     }
 
     private func startRow(title: String, isSelected: Bool, identifier: String,
@@ -220,6 +220,6 @@ struct WatchPreviewRestPicker: View {
         }
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Rest")
+        .watchScreenTitle("Rest")
     }
 }

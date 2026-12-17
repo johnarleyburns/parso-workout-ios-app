@@ -112,7 +112,7 @@ struct WatchPartnersView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Partners")
+        .watchScreenTitle("Partners")
     }
 
     @ViewBuilder

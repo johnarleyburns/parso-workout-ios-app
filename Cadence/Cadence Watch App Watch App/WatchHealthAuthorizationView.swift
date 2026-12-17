@@ -142,6 +142,6 @@ struct WatchHealthAccessView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Heart rate")
+        .watchScreenTitle("Heart rate")
     }
 }

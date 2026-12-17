@@ -5,6 +5,7 @@ import CadenceWorkoutFeatures
 /// Cladiron Watch v4 screens 018 / 028 / 036 — saved confirmation shown
 /// briefly before the rest view appears.
 struct WatchStrengthSavedMomentView: View {
+    var header: String = "Saved"
     let isPR: Bool
     let exerciseName: String
     let resultText: String
@@ -14,6 +15,13 @@ struct WatchStrengthSavedMomentView: View {
 
     var body: some View {
         VStack(spacing: 8) {
+            HStack {
+                Text(header)
+                    .watchBodySemibold()
+                    .foregroundStyle(WatchTone.primary)
+                Spacer(minLength: 0)
+            }
+            Spacer(minLength: 0)
             Image(systemName: "checkmark")
                 .font(.system(size: 34, weight: .bold))
                 .foregroundStyle(WatchTone.accent)
@@ -29,8 +37,9 @@ struct WatchStrengthSavedMomentView: View {
                 .watchBodyBold()
                 .foregroundStyle(footerColor)
                 .multilineTextAlignment(.center)
+            Spacer(minLength: 0)
         }
-        .padding(.horizontal, 10)
+        .padding(.horizontal, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(WatchTone.canvas.ignoresSafeArea())
         .contentShape(Rectangle())

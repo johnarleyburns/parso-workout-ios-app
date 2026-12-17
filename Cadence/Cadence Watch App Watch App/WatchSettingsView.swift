@@ -66,7 +66,7 @@ struct WatchSettingsView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Settings")
+        .watchScreenTitle("Settings")
     }
 }
 
@@ -117,7 +117,7 @@ struct WatchCardioPickerView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Cardio")
+        .watchScreenTitle("Cardio")
         .navigationDestination(item: $selected) { type in destination(type).onAppear { Self.record(type) } }
     }
 

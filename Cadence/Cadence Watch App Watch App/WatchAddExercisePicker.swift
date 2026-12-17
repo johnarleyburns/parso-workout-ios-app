@@ -10,6 +10,7 @@ import CadenceWorkoutFeatures
 struct WatchAddExercisePicker: View {
     var mode: WatchAddExerciseMode = .find
     var initialQuery: String = ""
+    var initialFilter: WatchExerciseFilter? = nil
     /// True inside the live-workout pager, where the pager hides the system
     /// navigation bar and every page supplies one stable compact header.
     var embeddedInPager: Bool = false
@@ -35,6 +36,7 @@ struct WatchAddExercisePicker: View {
     @State private var customAttribution = WatchCustomExerciseMuscleAttribution()
     @State private var searchGeneration = 0
     @State private var didApplyInitialQuery = false
+    @State private var didApplyInitialFilter = false
     @State var feedback: String?
     @State var filter = WatchExerciseFilter()
     @State var showingFilters = false
@@ -63,7 +65,7 @@ struct WatchAddExercisePicker: View {
                 }
             }
         }
-        .navigationTitle(embeddedInPager ? "" : pageTitleText)
+        .watchScreenTitle(pageTitleText, enabled: !embeddedInPager)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .toolbar {
@@ -115,7 +117,7 @@ struct WatchAddExercisePicker: View {
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
                 .background(WatchTone.canvas.ignoresSafeArea())
-                .navigationTitle("Equipment")
+                .watchScreenTitle("Equipment")
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Done") { showingFilters = false }
@@ -146,6 +148,10 @@ struct WatchAddExercisePicker: View {
             if !didApplyInitialQuery, !initialQuery.isEmpty {
                 didApplyInitialQuery = true
                 query = initialQuery
+            }
+            if !didApplyInitialFilter, let initialFilter {
+                didApplyInitialFilter = true
+                filter = initialFilter
             }
             if !queryTrimmed.isEmpty {
                 scheduleSearch(immediate: true)
@@ -313,9 +319,10 @@ struct WatchAddExercisePicker: View {
         let muscles = WatchSuggestedExerciseCard.muscleChips(for: exercise, entry: entry).first
         let range = exercise.repRange
         let reps = range.lowerBound == range.upperBound
-            ? "\(range.lowerBound)" : "\(range.lowerBound)–\(range.upperBound)"
-        let prescription = "\(exercise.plannedSets) × \(reps)"
-        if let muscles, !muscles.isEmpty { return "\(muscles) · \(prescription)" }
+            ? String(range.lowerBound)
+            : String(localized: "\(range.lowerBound)–\(range.upperBound)")
+        let prescription = String(localized: "\(exercise.plannedSets) × \(reps)")
+        if let muscles, !muscles.isEmpty { return String(localized: "\(muscles) · \(prescription)") }
         return prescription
     }
 

@@ -100,7 +100,7 @@ struct WatchPhoneFieldTestRequirementsTests {
 
     @Test func watchSuggestionFlowUsesStrengthTerminology() throws {
         let suggested = try watch("WatchHomeSuggestedStrengthView.swift")
-        #expect(suggested.contains(".navigationTitle(\"Strength\")"))
+        #expect(suggested.contains(".watchScreenTitle(\"Strength\")"))
         #expect(suggested.contains("Preparing your Strength workout…"))
         #expect(suggested.contains("create your Strength workout"))
         #expect(!suggested.contains("navigationTitle(\"Lift\")"))

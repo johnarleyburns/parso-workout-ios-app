@@ -59,11 +59,15 @@ extension WatchScreenshotCatalogContent {
                 WatchIntervalPickerView(selectedID: "tabata", onSelect: { _ in })
             }
         case .watchIntervalInfoView:
-            WatchIntervalInfoView(option: IntervalProtocolCatalog.option(id: "tabata"))
+            NavigationStack {
+                WatchIntervalInfoView(option: IntervalProtocolCatalog.option(id: "tabata"))
+            }
         case .watchIntervalSetupView:
-            WatchIntervalSetupView(kind: "hiit",
-                                   model: fixtures.intervalSetupModel,
-                                   onStart: { _ in })
+            NavigationStack {
+                WatchIntervalSetupView(kind: "hiit",
+                                       model: fixtures.intervalSetupModel,
+                                       onStart: { _ in })
+            }
         case .watchCardioSuggestReviewView:
             NavigationStack { WatchCardioSuggestReviewView(onStart: { _ in }) }
         case .watchCardioSessionView:
@@ -93,6 +97,22 @@ extension WatchScreenshotCatalogContent {
             WatchIntervalView(plan: .tabata(warmup: 0, cooldown: 0),
                               kind: "HIIT", type: .hiit, spec: nil,
                               onDone: { })
+        case .watchIntervalRecoverView:
+            WatchIntervalView(plan: .tabata(warmup: 0, cooldown: 0),
+                              kind: "HIIT", type: .hiit, spec: nil,
+                              initialPhaseSkips: 1, onDone: { })
+        case .watchBoxingWorkView:
+            WatchIntervalView(plan: WatchScreenshotData.boxingPlan,
+                              kind: "Boxing", type: .boxing, spec: nil,
+                              onDone: { })
+        case .watchBoxingRestView:
+            WatchIntervalView(plan: WatchScreenshotData.boxingPlan,
+                              kind: "Boxing", type: .boxing, spec: nil,
+                              initialPhaseSkips: 1, onDone: { })
+        case .watchBoxingNextRoundView:
+            WatchIntervalView(plan: WatchScreenshotData.boxingPlan,
+                              kind: "Boxing", type: .boxing, spec: nil,
+                              initialPhaseSkips: 2, onDone: { })
         default:
             EmptyView()
         }

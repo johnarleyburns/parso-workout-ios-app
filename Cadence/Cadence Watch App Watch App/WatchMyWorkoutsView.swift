@@ -54,7 +54,7 @@ struct WatchMyWorkoutsView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Workouts")
+        .watchScreenTitle("Workouts")
         .accessibilityIdentifier("watch.myWorkouts")
         .navigationDestination(isPresented: Binding(
             get: { destinationRow != nil },

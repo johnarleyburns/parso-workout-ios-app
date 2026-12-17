@@ -16,6 +16,7 @@ struct WatchYogaHomeView: View {
     @State private var loaded = false
     @State private var isLoading = true
     var previewCustomPlans: [YogaRoutinePlan]? = nil
+    var previewPlans: [YogaRoutinePlan]? = nil
 
     var body: some View {
         ScrollView {
@@ -30,10 +31,10 @@ struct WatchYogaHomeView: View {
                     .frame(minHeight: 44)
                 } else if loaded {
                     ForEach(customPlans) { plan in
-                        routineLink(plan, subtitle: "\(durationMinutes(plan)) min · \(String(localized: "Saved"))")
+                        routineLink(plan, subtitle: String(localized: "\(durationMinutes(plan)) min · \(String(localized: "Saved"))"))
                     }
                     ForEach(plans) { plan in
-                        routineLink(plan, subtitle: "\(durationMinutes(plan)) min")
+                        routineLink(plan, subtitle: String(localized: "\(durationMinutes(plan)) min"))
                     }
                     if !featuredPoses.isEmpty {
                         Text("Asanas")
@@ -50,7 +51,7 @@ struct WatchYogaHomeView: View {
                             .accessibilityIdentifier("watch.yoga.pose.\(pose.id)")
                         }
                         NavigationLink {
-                            WatchYogaPoseBrowserView(poses: featuredPoses)
+                            WatchYogaPoseBrowserView(poses: allPoses)
                         } label: {
                             WatchTitleSubtitleCard(title: "All poses", showsChevron: true)
                         }
@@ -66,7 +67,7 @@ struct WatchYogaHomeView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Yoga")
+        .watchScreenTitle("Yoga")
         .task(id: locale.identifier) { await load() }
         .accessibilityIdentifier("watch.yoga.home")
     }
@@ -142,7 +143,7 @@ struct WatchYogaHomeView: View {
             let custom = ((try? CustomYogaRoutineStore.all(in: context)) ?? []).compactMap { routine in
                 try? CustomYogaRoutineStore.plan(for: routine, catalog: result.catalog)
             }
-            plans = result.builtIn
+            plans = previewPlans ?? result.builtIn
             customPlans = previewCustomPlans ?? custom
             let featuredIDs = ["mountain", "downward-facing-dog"]
             var picks = featuredIDs.compactMap { result.catalog.poses[$0] }
@@ -203,7 +204,7 @@ struct WatchYogaPoseBrowserView: View {
                     }
                     .buttonStyle(.plain)
                 }
-                if !showAll && poses.count > 2 {
+                if !showAll {
                     Button {
                         WatchHaptics.tap()
                         showAll = true
@@ -218,7 +219,7 @@ struct WatchYogaPoseBrowserView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Asanas")
+        .watchScreenTitle("Asanas")
         .accessibilityIdentifier("watch.yoga.poseBrowser")
     }
 }

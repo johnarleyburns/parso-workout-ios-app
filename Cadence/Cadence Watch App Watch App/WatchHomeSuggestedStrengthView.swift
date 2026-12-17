@@ -7,6 +7,7 @@ import CadenceWorkoutFeatures
 /// Generates the personalized strength workout locally from the phone-built
 /// 12-week mirror. No phone Coach snapshot is consumed here.
 struct WatchHomeSuggestedStrengthView: View {
+    var previewLaunch: WatchLiftLaunch? = nil
     @Environment(WatchWorkoutManager.self) private var manager
     @Environment(\.modelContext) private var context
     @State private var launch: WatchLiftLaunch?
@@ -18,7 +19,7 @@ struct WatchHomeSuggestedStrengthView: View {
 
     var body: some View {
         Group {
-            if let launch {
+            if let launch = previewLaunch ?? launch {
                 WatchSuggestedStrengthProposalView(launch: launch, citationIDs: citationIDs)
             } else if finished && needsSync {
                 ScrollView {
@@ -49,8 +50,11 @@ struct WatchHomeSuggestedStrengthView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Strength")
-        .task { await generateIfNeeded() }
+        .watchScreenTitle("Strength")
+        .task {
+            guard previewLaunch == nil else { return }
+            await generateIfNeeded()
+        }
         .onChange(of: manager.mesocycleMirrorRevision) { _, _ in
             Task { @MainActor in await generateIfNeeded() }
         }
@@ -148,7 +152,7 @@ struct WatchSuggestedStrengthProposalView: View {
             VStack(spacing: 6) {
                 WatchTitleSubtitleCard(
                     title: launch.title,
-                    subtitle: "\(launch.exerciseNames.count) \(String(localized: "lifts")) · \(totalSets) \(String(localized: "sets"))")
+                    subtitle: String(localized: "\(launch.exerciseNames.count) \(String(localized: "lifts")) · \(totalSets) \(String(localized: "sets"))"))
                     .accessibilityIdentifier("watchSuggest.proposal.summary")
                 if let why = WatchLiftWhyPresentation(rationale: launch.rationale) {
                     NavigationLink {
@@ -175,7 +179,7 @@ struct WatchSuggestedStrengthProposalView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Suggested")
+        .watchScreenTitle("Suggested")
         .navigationDestination(isPresented: $reviewLift) {
             WatchStrengthPreview(launch: launch, citationIDs: citationIDs)
         }

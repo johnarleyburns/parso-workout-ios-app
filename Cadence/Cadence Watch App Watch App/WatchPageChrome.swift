@@ -168,3 +168,50 @@ extension View {
         }
     }
 }
+
+/// Cladiron Watch v4 compact screen title: small white bold title at the top
+/// left under the wall clock, matching every mockup page header. Use instead of
+/// the system large grey navigation title on pushed Watch screens.
+private struct WatchCompactScreenTitleRow: View {
+    let title: Text
+
+    var body: some View {
+        HStack(spacing: 4) {
+            title
+                .watchBodySemibold()
+                .foregroundStyle(WatchTone.primary)
+                .lineLimit(1)
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 2)
+        .background(WatchTone.canvas)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+extension View {
+    func watchScreenTitle(_ title: LocalizedStringKey) -> some View {
+        navigationTitle("")
+            .safeAreaInset(edge: .top, spacing: 0) {
+                WatchCompactScreenTitleRow(title: Text(title))
+            }
+    }
+
+    func watchScreenTitle(_ title: String) -> some View {
+        navigationTitle("")
+            .safeAreaInset(edge: .top, spacing: 0) {
+                WatchCompactScreenTitleRow(title: Text(verbatim: title))
+            }
+    }
+
+    func watchScreenTitle(_ title: String, enabled: Bool) -> some View {
+        navigationTitle("")
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if enabled {
+                    WatchCompactScreenTitleRow(title: Text(verbatim: title))
+                }
+            }
+    }
+}

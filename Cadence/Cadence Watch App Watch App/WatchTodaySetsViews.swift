@@ -11,8 +11,21 @@ struct WatchTodaySetsView: View {
     @State private var editing: WatchSessionSetRow?
     @State private var undoing: WatchSessionSetRow?
     @State private var showingLastWorkout = false
+    @State private var selectedPerformer: String? = nil
+    @State private var showingFilter = false
 
-    private var rows: [WatchSessionSetRow] { model.sessionSetRows() }
+    private var allRows: [WatchSessionSetRow] { model.sessionSetRows() }
+
+    private var rows: [WatchSessionSetRow] {
+        guard let selectedPerformer else { return allRows }
+        return allRows.filter { $0.performerName == selectedPerformer }
+    }
+
+    private var performers: [String] {
+        model.performerOptions.map(\.name)
+    }
+
+    private var isShared: Bool { performers.count > 1 }
 
     private struct SetGroup: Identifiable {
         let name: String
@@ -42,7 +55,7 @@ struct WatchTodaySetsView: View {
                             WatchHaptics.tap()
                             editing = row
                         } label: {
-                            setRow(row)
+                            setRow(row, showsPerformer: isShared)
                         }
                         .buttonStyle(.plain)
                         .listRowBackground(Color.clear)
@@ -57,15 +70,27 @@ struct WatchTodaySetsView: View {
                         }
                     }
                 } header: {
-                    headerCard(group.name, first: group.rows.first)
+                    if isShared {
+                        Button {
+                            WatchHaptics.tap()
+                            showingFilter = true
+                        } label: {
+                            sharedHeaderCard(exercise: group.name)
+                        }
+                        .buttonStyle(.plain)
                         .textCase(nil)
+                        .accessibilityIdentifier("watchTodaySets.filter")
+                    } else {
+                        headerCard(group.name, first: group.rows.first)
+                            .textCase(nil)
+                    }
                 }
             }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Today's sets")
+        .watchScreenTitle("Today's sets")
         .navigationBarBackButtonHidden(true)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
@@ -80,6 +105,11 @@ struct WatchTodaySetsView: View {
                 WatchUndoSetView(model: model, row: row) {
                     undoing = nil
                 }
+            }
+        }
+        .sheet(isPresented: $showingFilter) {
+            NavigationStack {
+                WatchSetsFilterView(selection: $selectedPerformer, performers: performers)
             }
         }
         .accessibilityIdentifier("watchTodaySets")
@@ -125,21 +155,40 @@ struct WatchTodaySetsView: View {
             fill: WatchTone.surface)
     }
 
-    private func setRow(_ row: WatchSessionSetRow) -> some View {
+    private func sharedHeaderCard(exercise: String) -> some View {
+        WatchTitleSubtitleCard(
+            title: selectedPerformer ?? String(localized: "Everyone"),
+            subtitle: exercise.localizedExerciseName,
+            fill: WatchTone.accentSoft,
+            showsChevron: true,
+            titleColor: WatchTone.accent,
+            subtitleColor: WatchTone.primary)
+    }
+
+    private func setRow(_ row: WatchSessionSetRow, showsPerformer: Bool) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            HStack(spacing: 6) {
-                Text(row.isWarmup ? "W" : "\(row.number)")
+            if showsPerformer {
+                Text("\(row.performerName) · \(row.isWarmup ? "W" : "\(row.number)")")
                     .watchBodySemibold()
                     .foregroundStyle(WatchTone.primary)
                 Text("\(row.weightText) × \(row.reps)")
-                    .watchBodySemibold()
-                    .foregroundStyle(WatchTone.primary)
-                Spacer(minLength: 0)
-            }
-            if let rpe = row.rpe {
-                Text("RPE \(Int(rpe.rounded()))")
-                    .watchCaption()
+                    .watchCaptionSemibold()
                     .foregroundStyle(WatchTone.secondary)
+            } else {
+                HStack(spacing: 6) {
+                    Text(row.isWarmup ? "W" : "\(row.number)")
+                        .watchBodySemibold()
+                        .foregroundStyle(WatchTone.primary)
+                    Text("\(row.weightText) × \(row.reps)")
+                        .watchBodySemibold()
+                        .foregroundStyle(WatchTone.primary)
+                    Spacer(minLength: 0)
+                }
+                if let rpe = row.rpe {
+                    Text("RPE \(Int(rpe.rounded()))")
+                        .watchCaption()
+                        .foregroundStyle(WatchTone.secondary)
+                }
             }
         }
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -215,7 +264,7 @@ struct WatchEditSavedSetView: View {
                                   ? WatchSetCardMetricLayout.crownStep(weightFocused: true, nonWeighted: false)
                                   : 1,
                               sensitivity: .medium, isContinuous: false, isHapticFeedbackEnabled: true)
-        .navigationTitle("Edit set \(row.isWarmup ? "W" : "\(row.number)")")
+        .watchScreenTitle("Edit set \(row.isWarmup ? "W" : "\(row.number)")")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .toolbar {
@@ -291,7 +340,7 @@ struct WatchUndoSetView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Undo log")
+        .watchScreenTitle("Undo log")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {

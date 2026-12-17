@@ -217,7 +217,7 @@ struct WatchSetKeypadView: View {
                 .padding(.horizontal, 8)
             }
             .background(WatchTone.canvas.ignoresSafeArea())
-            .navigationTitle(card.exerciseName.localizedExerciseName)
+            .watchScreenTitle(card.exerciseName.localizedExerciseName)
             .navigationBarTitleDisplayMode(.inline)
         }
     }

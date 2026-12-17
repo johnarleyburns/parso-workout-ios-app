@@ -27,7 +27,7 @@ struct WatchPreviousListView: View {
                     } label: {
                         WatchTitleSubtitleCard(
                             title: workout.title,
-                            subtitle: "\(dateText(workout.completedAt)) · \(workout.workingSetCount) \(String(localized: "sets"))")
+                            subtitle: String(localized: "\(dateText(workout.completedAt)) · \(workout.workingSetCount) \(String(localized: "sets"))"))
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("watchStrength.previous.\(workout.id.uuidString)")
@@ -38,7 +38,7 @@ struct WatchPreviousListView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Previous")
+        .watchScreenTitle("Previous")
         .onAppear {
             workouts = WatchLiftSources.load(from: context)
             loaded = true
@@ -60,7 +60,7 @@ struct WatchPreviousDetailView: View {
             VStack(spacing: 6) {
                 WatchTitleSubtitleCard(
                     title: workout.title,
-                    subtitle: "\(workout.workingSetCount) \(String(localized: "sets"))")
+                    subtitle: String(localized: "\(workout.workingSetCount) \(String(localized: "sets"))"))
                 ForEach(workout.structureLines, id: \.self) { line in
                     let parts = line.components(separatedBy: " · ")
                     WatchTitleSubtitleCard(
@@ -83,7 +83,7 @@ struct WatchPreviousDetailView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Previous lift")
+        .watchScreenTitle("Previous lift")
         .navigationDestination(isPresented: $reuseWorkout) {
             WatchStrengthPreview(launch: workout.launch)
         }

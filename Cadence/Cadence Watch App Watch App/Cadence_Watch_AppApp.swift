@@ -191,10 +191,7 @@ struct WatchStoreRecoveryView: View {
                 WatchTitleSubtitleCard(
                     title: "Check storage",
                     subtitle: "Phone data is safe")
-                Text("The Watch is using a temporary store until it can try again. Your iPhone data is unaffected.")
-                    .watchCaption()
-                    .foregroundStyle(WatchTone.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityHint(Text("The Watch is using a temporary store until it can try again. Your iPhone data is unaffected."))
                 Button {
                     WatchHaptics.tap()
                     bootstrap.retry()

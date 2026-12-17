@@ -36,7 +36,6 @@ struct WatchCardioStartingView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle(Text(sport))
         .accessibilityIdentifier("watch.cardio.starting")
     }
 }

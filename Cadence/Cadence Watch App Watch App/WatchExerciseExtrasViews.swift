@@ -99,7 +99,7 @@ struct WatchExerciseNoteView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle(exerciseName.localizedExerciseName)
+        .watchScreenTitle(exerciseName.localizedExerciseName)
     }
 }
 
@@ -138,7 +138,7 @@ struct WatchExerciseProgressView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Top weight")
+        .watchScreenTitle("Top weight")
         .accessibilityIdentifier("watchExercise.progress")
         .task(id: exerciseName) { await load() }
     }

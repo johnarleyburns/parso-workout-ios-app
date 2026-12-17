@@ -48,7 +48,7 @@ struct WatchAboutView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("About")
+        .watchScreenTitle("About")
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("watch.about.screen")
     }

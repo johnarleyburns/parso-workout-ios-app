@@ -88,10 +88,11 @@ public enum WatchMyWorkouts {
     /// newest-first (ties by id), and one shared `historyLimit` applies to the merged list.
     public static func rows(plan: WatchSync.TodayPlan?, history: [HistoryInput],
                             cardio: [CardioInput] = [], historyLimit: Int = 20) -> [WatchMyWorkoutRow] {
+        let plannedDate = plan?.updatedAt
         let planned = (plan?.sessions ?? []).filter { $0.kind != .rest }.map {
             WatchMyWorkoutRow(id: "planned-\($0.id)", source: .planned($0.id), status: .planned,
                               title: $0.label.isEmpty ? ($0.kind == .strength ? "Strength" : "Cardio") : $0.label,
-                              date: nil, exerciseNames: $0.exerciseNames, setCount: 0,
+                              date: plannedDate, exerciseNames: $0.exerciseNames, setCount: 0,
                               isCardio: $0.kind == .cardio, cardioType: nil, durationSeconds: nil,
                               distanceMeters: nil, originLabel: nil)
         }

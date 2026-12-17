@@ -163,7 +163,7 @@ struct WatchBoxingSetupScreen: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Boxing")
+        .watchScreenTitle("Boxing")
         .sheet(isPresented: $showingRounds) {
             NavigationStack {
                 ScrollView {
@@ -189,7 +189,7 @@ struct WatchBoxingSetupScreen: View {
                     .padding(.vertical, 4)
                 }
                 .background(WatchTone.canvas.ignoresSafeArea())
-                .navigationTitle("Rounds")
+                .watchScreenTitle("Rounds")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Done") { showingRounds = false }

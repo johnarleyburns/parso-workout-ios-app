@@ -7,7 +7,7 @@ import CadenceWorkoutFeatures
 /// Deterministic content for the full-interface screenshot catalogue. Everything
 /// here feeds the real SwiftUI views; nothing is a mock image or snapshot.
 enum WatchScreenshotData {
-    static let strengthExercises = ["Bench Press", "Barbell Row"]
+    static let strengthExercises = ["Bench Press", "Barbell Row", "Barbell Curl"]
     static let repLadder = [8, 8, 8]
     static let citationIDs = ["hiitVo2max", "tabata1996"]
 
@@ -29,6 +29,7 @@ enum WatchScreenshotData {
         return [
             PlannedExercisePrescription(exerciseName: "Bench Press", sets: sets),
             PlannedExercisePrescription(exerciseName: "Barbell Row", sets: sets),
+            PlannedExercisePrescription(exerciseName: "Barbell Curl", sets: sets),
         ]
     }
 
@@ -40,33 +41,55 @@ enum WatchScreenshotData {
                 exerciseNames: strengthExercises,
                 repLadder: repLadder,
                 prescriptions: repsPrescriptions,
-                performers: [
-                    .owner(),
-                    .init(id: "alex", displayName: "Alex", isOwner: false),
-                ]))
+                performers: [.owner()]))
     }
 
     static var rationale: SuggestedWorkoutRationale {
         SuggestedWorkoutRationale(
-            whyWorkout: "Today balances a horizontal push with a horizontal pull so the upper body is trained evenly while the weekly chest and back sets stay within target.",
+            whyWorkout: "Balances a horizontal push with a pull today.",
             exercises: [
                 SuggestedExerciseRationale(
                     exerciseName: "Bench Press",
-                    whyExercise: "A compound press that covers the chest efficiently.",
-                    whySetRep: "Three sets of eight keeps the load challenging with clean reps."),
+                    whyExercise: "Covers the chest efficiently.",
+                    whySetRep: "Three sets of eight."),
                 SuggestedExerciseRationale(
                     exerciseName: "Barbell Row",
-                    whyExercise: "Pulls the back and balances the pressing volume today.",
-                    whySetRep: "Three sets of eight matches the press for balanced upper-body work."),
+                    whyExercise: "Pulls the back and balances pressing.",
+                    whySetRep: "Matches the press."),
             ])
     }
 
     static var launch: WatchLiftLaunch {
-        WatchLiftLaunch(title: "Upper Strength",
+        WatchLiftLaunch(title: "Strength",
                         exerciseNames: strengthExercises,
                         repLadder: repLadder,
                         planPayload: planPayload,
                         rationale: rationale)
+    }
+
+    static var partneredLaunch: WatchLiftLaunch {
+        let payload = WatchPlanPayload(
+            planSessionID: UUID(),
+            title: "Upper Strength",
+            strength: .init(
+                exerciseNames: strengthExercises,
+                repLadder: repLadder,
+                prescriptions: repsPrescriptions,
+                performers: [
+                    .owner(),
+                    .init(id: "alex", displayName: "Alex", isOwner: false),
+                ]))
+        return WatchLiftLaunch(title: "Upper Strength",
+                               exerciseNames: strengthExercises,
+                               repLadder: repLadder,
+                               planPayload: payload,
+                               rationale: rationale)
+    }
+
+    static var suggestedLaunch: WatchLiftLaunch {
+        var value = launch
+        value.title = "Upper Strength"
+        return value
     }
 
     static var whyPresentation: WatchLiftWhyPresentation? {
@@ -83,7 +106,7 @@ enum WatchScreenshotData {
             planPayload: planPayload,
             adviceNote: "Press and row balance today so the upper body is trained evenly.",
             adviceCitationIDs: ["volumeDoseResponse"])
-        return WatchSync.TodayPlan(sessions: [session], updatedAt: Date())
+        return WatchSync.TodayPlan(sessions: [session], updatedAt: Date().addingTimeInterval(86_400))
     }
 
     static var plannedRow: WatchMyWorkoutRow? {
@@ -157,8 +180,8 @@ enum WatchScreenshotData {
 
     static func cardioSavedSummary() -> WatchWorkoutManager.SavedWorkoutSummary {
         WatchWorkoutManager.SavedWorkoutSummary(
-            duration: 754, avgHR: 146, maxHR: 168, distanceMeters: 2140,
-            hrSamples: hrSamples(duration: 754, base: 146))
+            duration: 1800, avgHR: 142, maxHR: 168, distanceMeters: 5100,
+            hrSamples: hrSamples(duration: 1800, base: 142))
     }
 
     static func strengthHistorySummary(profile: CardioIntensityProfile) -> WatchWorkoutHistorySummary {
@@ -188,9 +211,104 @@ enum WatchScreenshotData {
             ])
     }
 
+    static var boxingPlan: IntervalPlan {
+        IntervalPlan.boxing(rounds: 6, round: 180, rest: 60)
+    }
+
+    static var yogaSunrisePlan: YogaRoutinePlan {
+        let base = yogaPlan
+        let pose = base.steps[0].pose
+        return YogaRoutinePlan(
+            id: "screenshot-sunrise-salute", title: "Sunrise Salute",
+            summary: "A gentle standing flow to wake up the body.",
+            level: "beginner",
+            steps: [
+                .init(id: 0, pose: pose, holdSeconds: 300, side: "none",
+                      cue: "Reach tall", section: "warmup"),
+                .init(id: 1, pose: base.steps[1].pose, holdSeconds: 300, side: "none",
+                      cue: "Fold and breathe", section: "main"),
+            ])
+    }
+
+    static var yogaChairPlan: YogaRoutinePlan {
+        let base = yogaPlan
+        let pose = base.steps[0].pose
+        return YogaRoutinePlan(
+            id: "screenshot-chair-yoga", title: "Chair Yoga",
+            summary: "Seated poses for mobility and breath.",
+            level: "beginner",
+            steps: [
+                .init(id: 0, pose: pose, holdSeconds: 900, side: "none",
+                      cue: "Sit tall and breathe", section: "warmup"),
+                .init(id: 1, pose: base.steps[1].pose, holdSeconds: 900, side: "none",
+                      cue: "Fold forward gently", section: "main"),
+            ])
+    }
+
+    static var routineUpperStrength: WorkoutPlan {
+        WorkoutPlan(
+            id: "screenshot-upper-strength", name: "Upper Strength",
+            source: .strengthPreset, scheme: .strength,
+            items: [
+                PlanItem(id: 0, movement: "Bench Press", reps: 8, targetSets: 3),
+                PlanItem(id: 1, movement: "Barbell Row", reps: 8, targetSets: 3),
+                PlanItem(id: 2, movement: "Barbell Curl", reps: 8, targetSets: 3),
+            ],
+            flexibleScheme: true)
+    }
+
+    static var routineFullBody: WorkoutPlan {
+        WorkoutPlan(
+            id: "screenshot-full-body", name: "Full Body",
+            source: .strengthPreset, scheme: .strength,
+            items: [
+                PlanItem(id: 0, movement: "Back Squat", reps: 8, targetSets: 3),
+                PlanItem(id: 1, movement: "Bench Press", reps: 8, targetSets: 3),
+                PlanItem(id: 2, movement: "Barbell Row", reps: 8, targetSets: 3),
+                PlanItem(id: 3, movement: "Overhead Press", reps: 8, targetSets: 3),
+                PlanItem(id: 4, movement: "Deadlift", reps: 5, targetSets: 3),
+            ],
+            flexibleScheme: true)
+    }
+
+    static var routineLegDay: WorkoutPlan {
+        WorkoutPlan(
+            id: "screenshot-leg-day", name: "Leg day",
+            source: .strengthPreset, scheme: .strength,
+            items: [
+                PlanItem(id: 0, movement: "Back Squat", reps: 8, targetSets: 3),
+                PlanItem(id: 1, movement: "Romanian Deadlift", reps: 8, targetSets: 3),
+                PlanItem(id: 2, movement: "Leg Press", reps: 10, targetSets: 3),
+                PlanItem(id: 3, movement: "Lying Leg Curl", reps: 12, targetSets: 3),
+            ],
+            flexibleScheme: true)
+    }
+
+    static var cardioRow: WatchMyWorkoutRow? {
+        let start = Calendar.current.startOfDay(for: Date().addingTimeInterval(-86_400))
+        let input = WatchMyWorkouts.CardioInput(
+            id: UUID(), title: "Morning Run", type: CardioType.run.rawValue,
+            start: start, end: start.addingTimeInterval(1800),
+            distanceMeters: 5100, importLabel: nil, hasRichSummary: true)
+        return WatchMyWorkouts.rows(plan: nil, history: [], cardio: [input]).first
+    }
+
+    static func cardioHistorySummary(profile: CardioIntensityProfile) -> WatchWorkoutHistorySummary {
+        let start = Calendar.current.startOfDay(for: Date().addingTimeInterval(-86_400))
+        let samples = hrSamples(duration: 1800, base: 146)
+        return WatchWorkoutHistorySummary(
+            id: UUID(), kind: .cardio, title: "Morning Run",
+            start: start, end: start.addingTimeInterval(1800),
+            hrSamples: samples, averageBPM: 146, maximumBPM: 168,
+            minuteSummary: WatchStrengthHRCoverage.summary(
+                samples: WatchWorkoutHistorySummary.normalized(samples),
+                duration: 1800, profile: profile),
+            cardioType: CardioType.run.rawValue, distanceMeters: 5100)
+    }
+
     static var yogaPlan: YogaRoutinePlan {
         let mountainText = YogaPoseText(
-            name: "Mountain Pose", aliases: [],
+            name: "Mountain", aliases: [],
             instructions: "Stand with feet parallel, hip-width or together, weight even on both feet. Soften the knees slightly and lengthen the spine as if a string lifts the crown. Roll the shoulders back and down; arms rest by the sides with palms open. To exit, simply step into your next shape or bend the knees and fold.",
             cues: ["Root through all four corners of the feet", "Soften knees and lift the crown"],
             modifications: ["Feet hip-width if balance feels unsteady"],
@@ -202,12 +320,12 @@ enum WatchScreenshotData {
             filePageURL: "https://commons.wikimedia.org/wiki/File:Tadasana_Yoga-Asana_Nina-Mel.jpg",
             attribution: "\"File:Tadasana Yoga-Asana Nina-Mel.jpg\" by Kennguru, CC-BY-3.0, via Wikimedia Commons.")
         let mountain = YogaPose(
-            id: "mountain", englishName: "Mountain Pose",
+            id: "mountain", englishName: "Mountain",
             sanskritName: "Tadasana", category: "standing", defaultHoldSeconds: 45,
             media: mountainMedia, text: ["en": mountainText], locales: ["en"])
         let dogText = YogaPoseText(
-            name: "Downward-Facing Dog", aliases: [],
-            instructions: "From hands and knees, tuck the toes and lift the hips high into an inverted V. Walk the hands forward and stretch the arms long, letting the chest melt down. Straighten the legs and press the thighs back, feet hip-width apart. To exit, drop the knees.",
+            name: "Downward Dog", aliases: [],
+            instructions: "Start on hands and knees. Tuck your toes, lift your hips, and reach through both arms while letting your head relax. To exit, lower both knees to the mat and return to hands and knees.",
             cues: ["Hands shoulder-width", "Hips reach up and back"],
             modifications: ["Bend knees", "Widen stance"],
             avoidIf: ["Uncontrolled high blood pressure — keep head higher"],
@@ -220,7 +338,7 @@ enum WatchScreenshotData {
             filePageURL: "https://commons.wikimedia.org/wiki/File:Downward-Facing-Dog.JPG",
             attribution: "\"File:Downward-Facing-Dog.JPG\" by Iveto, CC-BY-3.0, via Wikimedia Commons.")
         let dog = YogaPose(
-            id: "downward-facing-dog", englishName: "Downward-Facing Dog",
+            id: "downward-facing-dog", englishName: "Downward Dog",
             sanskritName: "Adho Mukha Shvanasana", category: "floor", defaultHoldSeconds: 60,
             media: dogMedia, text: ["en": dogText], locales: ["en"])
         return YogaRoutinePlan(

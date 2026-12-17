@@ -184,7 +184,7 @@ struct WatchRootView: View {
             .tabViewStyle(.page(indexDisplayMode: .never))
             .watchPageIndex(current: launcherPage, count: 4)
             .environment(\.watchPagePosition, WatchPagePosition(current: launcherPage, count: 4))
-            .navigationTitle(launcherPageTitle)
+            .navigationTitle("")
             .background(WatchTone.canvas.ignoresSafeArea())
             .task(id: sessionOwnership) {
                 if case .endNow(let startedAt) = sessionOwnership {
@@ -254,6 +254,7 @@ struct WatchRootView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle("Today")
         .modifier(WatchCompactHomeList())
         .modifier(WatchHomeStartNavigation(
             selection: $homeSelection,

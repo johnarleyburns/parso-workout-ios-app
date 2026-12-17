@@ -34,7 +34,7 @@ struct WatchSuggestedExerciseInfoView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle(exercise?.name.localizedExerciseName ?? name)
+        .watchScreenTitle(exercise?.name.localizedExerciseName ?? name)
         .task(id: name) {
             var descriptor = FetchDescriptor<Exercise>(predicate: #Predicate { $0.name == name })
             descriptor.fetchLimit = 1
@@ -67,7 +67,7 @@ struct WatchSuggestedExerciseInfoView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(maxWidth: .infinity)
-                .frame(maxHeight: 120)
+                .frame(height: 92)
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         } else {
             RoundedRectangle(cornerRadius: 10, style: .continuous)

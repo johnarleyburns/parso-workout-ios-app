@@ -38,7 +38,7 @@ struct WatchCompletedRouteView: View {
                 .accessibilityIdentifier("watchCompleted.details")
             }
         }
-        .navigationTitle("Completed")
+        .watchScreenTitle("Completed")
         .accessibilityIdentifier("watchCompleted.route")
         .navigationDestination(isPresented: $showDetails) {
             if let summary {
@@ -57,8 +57,8 @@ struct WatchCompletedRouteView: View {
         let duration = Self.formatDuration(durationSeconds)
         if row.showsSetCount || presentation?.kind == .strength {
             let sets = presentation?.workingSetCount ?? row.setCount
-            return (duration.isEmpty ? "\(sets) \(String(localized: "sets"))" : duration,
-                    duration.isEmpty ? "" : "\(sets) \(String(localized: "sets"))")
+            return (duration.isEmpty ? String(localized: "\(sets) \(String(localized: "sets"))") : duration,
+                    duration.isEmpty ? "" : String(localized: "\(sets) \(String(localized: "sets"))"))
         }
         let distance = distanceText
         if duration.isEmpty && distance.isEmpty { return nil }

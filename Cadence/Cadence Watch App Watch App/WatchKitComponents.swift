@@ -224,7 +224,7 @@ struct WatchCitationCard: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Sources")
+        .watchScreenTitle("Sources")
     }
 }
 

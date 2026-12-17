@@ -87,7 +87,7 @@ struct WatchStrengthReviewView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Review")
+        .watchScreenTitle("Review")
         .sheet(isPresented: $showingMuscles) {
             NavigationStack { WatchWorkoutMusclesView(model: model) }
         }
@@ -100,12 +100,7 @@ struct WatchStrengthReviewView: View {
     }
 
     private var muscleSummary: String {
-        let summary = WatchStrengthHomeView.muscleSummary(for: model)
-        let supporting = WatchWorkoutMusclesView(model: model).supporting
-        let primaryNames = WatchWorkoutMusclesView(model: model).primary.prefix(2).map(\.displayName)
-        let supportingNames = supporting.prefix(2).map(\.displayName)
-        let names = primaryNames + supportingNames
-        return names.isEmpty ? summary : names.joined(separator: " · ")
+        WatchStrengthHomeView.muscleSummary(for: model)
     }
 
     private var prCount: Int { model.personalRecordCount }

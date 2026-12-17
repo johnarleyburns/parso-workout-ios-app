@@ -53,7 +53,7 @@ struct WatchFieldTestLayoutGuardTests {
         let phase = try watch("WatchPhaseTimerView.swift")
         #expect(phase.contains("circleButton"))
         #expect(phase.contains("WatchHeartRateZoneText.code"))
-        #expect(phase.contains(".navigationTitle"))
+        #expect(phase.contains(".watchScreenTitle"))
         #expect(!phase.contains("WARM-UP"))
         #expect(!phase.contains("COOL-DOWN"))
 
@@ -144,7 +144,7 @@ struct WatchFieldTestLayoutGuardTests {
     @Test func addExerciseUsesANavTitleBackBarAndSearchFirstList() throws {
         let add = try addExerciseSource()
         #expect(add.contains("mode.pageTitle"))
-        #expect(add.contains(".navigationTitle"))
+        #expect(add.contains(".watchScreenTitle"))
         #expect(add.contains("WatchBackButton"))
         #expect(add.contains("Create exercise"))
         #expect(add.contains("WatchAddExerciseSuggestionPresentation.rowIdentifierPrefix"))

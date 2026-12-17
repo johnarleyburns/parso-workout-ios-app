@@ -58,13 +58,15 @@ struct WatchRoutinesLibraryView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Routines")
+        .watchScreenTitle("Routines")
         .accessibilityIdentifier("watchRoutines.library")
     }
 }
 
 /// Saved personal routines from both Strength and Yoga.
 struct WatchSavedRoutinesView: View {
+    var previewStrength: [WatchStrengthRoutine]? = nil
+    var previewYoga: [YogaRoutinePlan]? = nil
     @Query(filter: #Predicate<CustomRoutine> { $0.deletedAt == nil },
            sort: \CustomRoutine.name) private var customRoutines: [CustomRoutine]
     @Environment(\.modelContext) private var context
@@ -72,15 +74,18 @@ struct WatchSavedRoutinesView: View {
     @State private var customYoga: [YogaRoutinePlan] = []
 
     private var customStrength: [WatchStrengthRoutine] {
-        customRoutines.compactMap { routine in
+        if let previewStrength { return previewStrength }
+        return customRoutines.compactMap { routine in
             guard let plan = try? routine.decodedPlan() else { return nil }
             return WatchStrengthRoutines.custom(plan: plan, id: routine.id)
         }
     }
 
+    private var visibleYoga: [YogaRoutinePlan] { previewYoga ?? customYoga }
+
     var body: some View {
         List {
-            if customStrength.isEmpty && customYoga.isEmpty {
+            if customStrength.isEmpty && visibleYoga.isEmpty {
                 Text("No saved routines yet.")
                     .watchBody()
                     .foregroundStyle(WatchTone.secondary)
@@ -95,7 +100,7 @@ struct WatchSavedRoutinesView: View {
                         } label: {
                             WatchTitleSubtitleCard(
                                 title: routine.name,
-                                subtitle: "Strength · \(routine.exerciseCount) lifts")
+                                subtitle: String(localized: "Strength · \(routine.exerciseCount) lifts"))
                         }
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
@@ -103,15 +108,15 @@ struct WatchSavedRoutinesView: View {
                     }
                 }
             }
-            if !customYoga.isEmpty {
+            if !visibleYoga.isEmpty {
                 Section("Custom Routines") {
-                    ForEach(customYoga) { plan in
+                    ForEach(visibleYoga) { plan in
                         NavigationLink {
                             WatchYogaRoutineDetailView(plan: plan)
                         } label: {
                             WatchTitleSubtitleCard(
                                 title: plan.title,
-                                subtitle: "Yoga · \(plan.poseCount) poses")
+                                subtitle: String(localized: "Yoga · \(plan.poseCount) poses"))
                         }
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
@@ -123,11 +128,12 @@ struct WatchSavedRoutinesView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Saved")
+        .watchScreenTitle("Saved")
         .task(id: locale.identifier) { await loadYoga() }
     }
 
     private func loadYoga() async {
+        if previewYoga != nil { return }
         let catalog: YogaCatalog? = await Task.detached(priority: .userInitiated) {
             try? await YogaCatalogCache.shared.catalog()
         }.value

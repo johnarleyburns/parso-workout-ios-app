@@ -66,7 +66,7 @@ struct WatchStrengthHubView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Strength")
+        .watchScreenTitle("Strength")
         .accessibilityIdentifier("watchStrength.hub")
     }
 }

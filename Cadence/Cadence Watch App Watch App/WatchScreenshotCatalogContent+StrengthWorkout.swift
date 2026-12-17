@@ -26,7 +26,7 @@ extension WatchScreenshotCatalogContent {
             }
         case .watchSetKeypadView:
             if let model = fixtures.flowKeypad {
-                WatchSetKeypadView(model: model)
+                NavigationStack { WatchSetKeypadView(model: model) }
             } else {
                 ProgressView()
             }
@@ -37,14 +37,16 @@ extension WatchScreenshotCatalogContent {
                 ProgressView()
             }
         case .watchStrengthHomeView:
-            if let model = fixtures.flowHome {
-                WatchStrengthHomeView(model: model, onSelect: { }, isVisible: true)
+            if let model = fixtures.flowStrengthHome {
+                NavigationStack {
+                    WatchStrengthHomeView(model: model, onSelect: { }, isVisible: true)
+                }
             } else {
                 ProgressView()
             }
         case .watchHeartPage:
             WatchHeartPage()
-        case .watchPartnersView:
+        case .watchPartnersView, .watchPartnersManualSwitchView:
             NavigationStack {
                 if let model = fixtures.flowPartners {
                     WatchPartnersView(model: model)
@@ -68,6 +70,33 @@ extension WatchScreenshotCatalogContent {
                     ProgressView()
                 }
             }
+        case .watchStrengthSavedFeedbackView:
+            WatchStrengthSavedMomentView(
+                header: String(localized: "Saved"),
+                isPR: false,
+                exerciseName: "Bench Press",
+                resultText: "185 lb × 9",
+                footer: String(localized: "Rest · \(WatchStrengthPreviewDefaults.restText(60))"),
+                footerColor: WatchTone.accent,
+                onTap: {})
+        case .watchStrengthPassWatchView:
+            WatchStrengthSavedMomentView(
+                header: String(localized: "Me · Saved"),
+                isPR: false,
+                exerciseName: "Bench Press",
+                resultText: "185 lb × 9",
+                footer: String(localized: "Alex is next"),
+                footerColor: WatchTone.cardio,
+                onTap: {})
+        case .watchStrengthPRMomentView:
+            WatchStrengthSavedMomentView(
+                header: String(localized: "Saved"),
+                isPR: true,
+                exerciseName: "Barbell Row",
+                resultText: "140 lb × 8",
+                footer: String(localized: "New record"),
+                footerColor: WatchTone.accent,
+                onTap: {})
         case .watchStrengthSummaryView:
             NavigationStack {
                 if let model = fixtures.flowSummary {
@@ -78,13 +107,15 @@ extension WatchScreenshotCatalogContent {
             }
         case .watchStrengthReviewView:
             if let model = fixtures.flowReview {
-                WatchStrengthReviewView(model: model, onSave: { }, onKeepGoing: { }, onDiscard: { })
+                NavigationStack {
+                    WatchStrengthReviewView(model: model, onSave: { }, onKeepGoing: { }, onDiscard: { })
+                }
             } else {
                 ProgressView()
             }
         case .watchAddExerciseView:
             if let model = fixtures.flowAdd {
-                WatchAddExerciseView(model: model, mode: .find)
+                WatchAddExerciseView(model: model, mode: .find, initialQuery: "Bench")
             } else {
                 ProgressView()
             }
@@ -100,16 +131,18 @@ extension WatchScreenshotCatalogContent {
                     onAdded: { })
             }
         case .watchCustomExerciseForm:
-            WatchCustomExerciseForm(name: $customName,
-                                    attribution: $customAttribution,
-                                    feedback: nil,
-                                    onCreate: { },
-                                    onBack: { })
+            NavigationStack {
+                WatchCustomExerciseForm(name: $customName,
+                                        attribution: $customAttribution,
+                                        feedback: nil,
+                                        onCreate: { },
+                                        onBack: { })
+            }
         case .watchAddExercisePreview:
             if let entry = fixtures.benchEntry {
                 NavigationStack {
                     WatchAddExercisePreview(entry: entry, feedback: nil,
-                                            showingDetail: .constant(true),
+                                            showingDetail: .constant(false),
                                             onBack: { }, onAdd: { })
                 }
             } else {
@@ -128,7 +161,7 @@ extension WatchScreenshotCatalogContent {
         case .watchSuggestedExerciseInfoView:
             NavigationStack { WatchSuggestedExerciseInfoView(name: "Bench Press") }
         case .watchRPEPickerSheet:
-            WatchRPEPickerSheet { _ in }
+            WatchRPEPickerSheet(onSelect: { _ in }, selected: 8)
         case .watchCitationCard:
             NavigationStack {
                 WatchCitationCard(claim: WatchScreenshotData.citationClaim,

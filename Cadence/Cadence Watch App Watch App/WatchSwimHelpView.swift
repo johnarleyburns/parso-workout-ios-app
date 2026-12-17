@@ -39,7 +39,7 @@ struct WatchSwimHelpView: View {
                 .padding(.vertical, 6)
             }
             .background(WatchTone.canvas.ignoresSafeArea())
-            .navigationTitle("Swim help")
+            .watchScreenTitle("Swim help")
         }
     }
 }

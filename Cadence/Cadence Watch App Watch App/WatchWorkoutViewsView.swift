@@ -19,7 +19,7 @@ enum WatchWorkoutViewPreferences {
     }
 
     static func defaultFirstFace(for kind: WorkoutConfigurationSpec.CardioKind) -> WatchCardioFace {
-        kind == .swim ? .overview : .performance
+        .overview
     }
 
     static func enabledFaces(for kind: WorkoutConfigurationSpec.CardioKind) -> Set<WatchCardioFace> {
@@ -74,7 +74,7 @@ struct WatchWorkoutViewsView: View {
     let kind: WorkoutConfigurationSpec.CardioKind
     @State private var revision = 0
 
-    private let editableFaces: [WatchCardioFace] = [.performance, .overview, .time, .laps, .heart]
+    private let editableFaces: [WatchCardioFace] = [.performance, .heart, .laps, .overview, .time]
 
     var body: some View {
         List {
@@ -107,7 +107,7 @@ struct WatchWorkoutViewsView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle(Text("\(sportTitle) views"))
+        .watchScreenTitle(String(localized: "\(sportTitle) views"))
         .id(revision)
     }
 

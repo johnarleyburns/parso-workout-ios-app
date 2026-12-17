@@ -225,18 +225,6 @@ struct WatchStrengthPreview: View {
     }
 }
 
-struct WatchPrimaryStartButton: View {
-    var title: LocalizedStringKey = "Start"
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            Label(title, systemImage: "play.fill").frame(maxWidth: .infinity)
-        }
-        .buttonStyle(WatchPillStyle(kind: .primary))
-        .accessibilityIdentifier("watchStrength.primaryStart")
-    }
-}
-
 struct WatchPreviewRepPicker: View {
     @Binding var reps: [Int]
     @Environment(\.dismiss) private var dismiss
@@ -275,8 +263,15 @@ struct WatchPreviewPartnerPicker: View {
     var body: some View {
         List {
             Button { setup.partnerNames = []; dismiss() } label: {
-                HStack { Text("No partner"); Spacer() }
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                HStack {
+                    Text("No partner")
+                    Spacer(minLength: 4)
+                    if setup.normalizedPartnerNames.isEmpty {
+                        Image(systemName: "checkmark").foregroundStyle(WatchTone.accent)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("watchStrength.partner.none")

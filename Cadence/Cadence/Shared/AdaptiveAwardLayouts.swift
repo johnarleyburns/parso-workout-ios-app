@@ -11,30 +11,6 @@ struct AdaptiveProgressRoot: View {
     }
 }
 
-struct AdaptiveSettingsRoot: View {
-    @Environment(\.horizontalSizeClass) private var sizeClass
-
-    var body: some View {
-        if sizeClass == .regular {
-            NavigationSplitView {
-                List {
-                    Label("Settings", systemImage: "gearshape")
-                        .cadenceFont(.bodySemibold)
-                    Label("Workout", systemImage: "figure.strengthtraining.traditional")
-                    Label("Health & Sensors", systemImage: "heart.text.square")
-                    Label("Watch Sync", systemImage: "applewatch")
-                    Label("Data & Privacy", systemImage: "lock.shield")
-                }
-                .navigationTitle("Settings")
-            } detail: {
-                SettingsView()
-            }
-        } else {
-            SettingsView()
-        }
-    }
-}
-
 /// P003: SessionView owns the adaptive phone/tablet split and keeps its
 /// active/inspected exercise state in one mounted instance. The shell keeps a
 /// single stable NavigationStack slot at every width so resizing cannot

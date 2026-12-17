@@ -69,7 +69,8 @@ struct RecommendationScheduleCalendarGuardTests {
         #expect(card.contains("home.recommendedForYou.start"))
         #expect(card.contains("home.recommendedForYou.another"))
         #expect(card.contains("home.recommendedForYou.exercises"))
-        #expect(card.contains("lineLimit(2)"))
+        #expect(!card.contains("lineLimit(2)"))
+        #expect(card.contains("fixedSize(horizontal: false, vertical: true)"))
         let loadingCard = try source("Cadence/Cadence/Features/Home/HomeRecommendedForYouCard.swift")
         #expect(loadingCard.contains("home.recommendedForYou.loading"))
     }
@@ -89,8 +90,9 @@ struct RecommendationScheduleCalendarGuardTests {
         #expect(scheduleCard.contains("Reschedule"))
         let anotherCard = try source("Cadence/Cadence/Features/Home/HomeRecommendAnotherWorkoutCard.swift")
         #expect(anotherCard.contains("Recommend another workout"))
-        #expect(anotherCard.contains("home.recommendAnotherWorkout.start"))
-        #expect(anotherCard.contains("home.recommendAnotherWorkout.another"))
+        #expect(anotherCard.contains("Opens the recommendation details"))
+        #expect(!anotherCard.contains("home.recommendAnotherWorkout.start"))
+        #expect(!anotherCard.contains("home.recommendAnotherWorkout.another"))
     }
 
     // MARK: Coach says

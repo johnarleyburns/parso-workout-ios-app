@@ -7,18 +7,41 @@ import CadencePhoneFeatures
 /// The pre-workout rep-scheme step. Reps are chosen here, before the first set,
 /// so the live workout no longer carries a rep-scheme setting.
 struct RepSchemePicker: View {
-    let plan: WorkoutPlan
+    let plan: WorkoutPlan?
     let onStart: (WorkoutPlan, [Int]) -> Void
+    var onSelect: (([Int]) -> Void)? = nil
     var current: [Int]? = nil
 
     private let presets = RepSchemePreset.all
+
+    init(plan: WorkoutPlan, onStart: @escaping (WorkoutPlan, [Int]) -> Void) {
+        self.plan = plan
+        self.onStart = onStart
+    }
+
+    /// Selection mode used by the plan editor: choose a ladder without
+    /// starting a workout.
+    init(current: [Int], onSelect: @escaping ([Int]) -> Void) {
+        self.plan = nil
+        self.onStart = { _, _ in }
+        self.onSelect = onSelect
+        self.current = current
+    }
+
+    private func choose(_ ladder: [Int]) {
+        if let onSelect {
+            onSelect(ladder)
+        } else if let plan {
+            onStart(plan, ladder)
+        }
+    }
 
     var body: some View {
         List {
             Section {
                 ForEach(presets) { preset in
                     Button {
-                        onStart(plan, preset.ladder)
+                        choose(preset.ladder)
                     } label: {
                         HStack(spacing: CadenceTheme.rowGap) {
                             Image(systemName: "list.number")
@@ -46,10 +69,16 @@ struct RepSchemePicker: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier(preset.accessibilityID)
                     .accessibilityAddTraits(preset.ladder == current ? .isSelected : [])
-                    .accessibilityHint("Starts the workout with this set and rep scheme")
+                    .accessibilityHint(onSelect == nil
+                        ? "Starts the workout with this set and rep scheme"
+                        : "Applies this set and rep scheme")
                 }
                 NavigationLink {
-                    CustomRepEditor(plan: plan, onStart: onStart)
+                    if let onSelect {
+                        CustomRepEditor(initial: current ?? [], onSelect: onSelect)
+                    } else if let plan {
+                        CustomRepEditor(plan: plan, onStart: onStart)
+                    }
                 } label: {
                     Label("Custom…", systemImage: "slider.horizontal.3")
                         .frame(minHeight: CadenceTheme.rowMinHeight)
@@ -58,23 +87,47 @@ struct RepSchemePicker: View {
             } header: {
                 CadenceSectionHeader("Choose a set & rep scheme")
             } footer: {
-                Text("The scheme applies to every movement in \(plan.name).")
-                    .cadenceFont(.caption)
-                    .foregroundStyle(CadenceTheme.textSecondary)
+                if let plan {
+                    Text("The scheme applies to every movement in \(plan.name).")
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                }
             }
         }
         .listStyle(.insetGrouped)
         .background(CadenceTheme.groupedSurface.ignoresSafeArea())
-        .navigationTitle(plan.name)
+        .navigationTitle(plan?.name ?? String(localized: "Rep structure"))
         .navigationBarTitleDisplayMode(.inline)
     }
 }
 
 struct CustomRepEditor: View {
-    let plan: WorkoutPlan
+    let plan: WorkoutPlan?
     let onStart: (WorkoutPlan, [Int]) -> Void
+    var onSelect: (([Int]) -> Void)? = nil
 
     @State private var reps: [Int] = [12, 10, 8]
+
+    init(plan: WorkoutPlan, onStart: @escaping (WorkoutPlan, [Int]) -> Void) {
+        self.plan = plan
+        self.onStart = onStart
+        _reps = State(initialValue: [12, 10, 8])
+    }
+
+    init(initial: [Int], onSelect: @escaping ([Int]) -> Void) {
+        self.plan = nil
+        self.onStart = { _, _ in }
+        self.onSelect = onSelect
+        _reps = State(initialValue: initial.isEmpty ? [12, 10, 8] : initial)
+    }
+
+    private func save() {
+        if let onSelect {
+            onSelect(reps)
+        } else if let plan {
+            onStart(plan, reps)
+        }
+    }
 
     var body: some View {
         List {
@@ -124,17 +177,19 @@ struct CustomRepEditor: View {
             }
             Section {
                 Button {
-                    onStart(plan, reps)
+                    save()
                 } label: {
-                    Label("Start", systemImage: "play.fill")
+                    Label(onSelect == nil ? "Start" : "Save", systemImage: onSelect == nil ? "play.fill" : "checkmark")
                         .frame(maxWidth: .infinity, minHeight: CadenceTheme.actionMinHeight)
                 }
                 .buttonStyle(CadencePrimaryButtonStyle())
                 .accessibilityIdentifier("customRep.start")
             } footer: {
-                Text("The scheme applies to every movement in \(plan.name).")
-                    .cadenceFont(.caption)
-                    .foregroundStyle(CadenceTheme.textSecondary)
+                if let plan {
+                    Text("The scheme applies to every movement in \(plan.name).")
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                }
             }
         }
         .listStyle(.insetGrouped)

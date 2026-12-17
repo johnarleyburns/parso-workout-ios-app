@@ -91,4 +91,16 @@ extension WatchRootView {
         activeCardioKind = spec.kind
         activeCardioSpec = spec
     }
+    /// Quick Cardio launch from Today: return the existing recovery copy when
+    /// another workout already owns the watch instead of starting a second one.
+    func startQuickCardioFromHome() -> String? {
+        guard !watchManager.isActive, !watchManager.isPhoneOwnedWorkoutActive else {
+            return String(localized: "Finish your current workout first.")
+        }
+        startConfiguredCardio(.other, spec: WorkoutConfigurationSpec(for: "other"))
+        guard activeCardioKind != nil else {
+            return cardioStartError ?? String(localized: "Finish your current workout first.")
+        }
+        return nil
+    }
 }

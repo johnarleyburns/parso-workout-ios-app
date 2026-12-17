@@ -35,7 +35,7 @@ struct HomeTodayHeroCard: View {
                     } label: {
                         Text("≈ \(estimatedMinutes) min")
                             .font(CadenceType.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Estimated duration, \(estimatedMinutes) minutes")
@@ -45,7 +45,7 @@ struct HomeTodayHeroCard: View {
                             .padding(.top)
                         Text("Based on the planned sets and your recent pace. Actual time varies with rest and transitions.")
                             .font(CadenceType.body)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                             .multilineTextAlignment(.center)
                             .padding()
                             .presentationDetents([.height(180)])
@@ -60,17 +60,15 @@ struct HomeTodayHeroCard: View {
                     if title != tag && tag != String(localized: "Recovery day") {
                         Text(title)
                             .font(CadenceType.title)
-                            .lineLimit(2)
-                            .truncationMode(.tail)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
 
                     if let reason {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(reason)
                                 .font(CadenceType.caption)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(2)
-                                .truncationMode(.tail)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
                             if !citationIDs.isEmpty {
                                 CoachSourcesLink(
                                     citationIds: citationIDs,
@@ -120,8 +118,8 @@ struct HomeTodayHeroCard: View {
                         .buttonStyle(CadenceSecondaryButtonStyle())
                 } else {
                     Button(action: onStart) {
-                        Label(tag == "In progress" ? "Resume" : "Start Workout",
-                              systemImage: tag == String(localized: "In progress") ? "play.fill" : "play.fill")
+                        Label(tag == String(localized: "In progress") ? "Resume" : "Start Workout",
+                              systemImage: "play.fill")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(CadencePrimaryButtonStyle())
@@ -183,7 +181,7 @@ struct HomeTodayHeroCard: View {
     private func fact(_ value: String, _ label: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value).font(CadenceType.bodySemibold.monospacedDigit())
-            Text(label).font(CadenceType.caption).foregroundStyle(.secondary)
+            Text(label).font(CadenceType.caption).foregroundStyle(CadenceTheme.textSecondary)
         }
     }
 }

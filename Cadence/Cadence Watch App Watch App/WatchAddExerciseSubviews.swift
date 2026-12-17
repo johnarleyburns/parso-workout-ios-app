@@ -218,3 +218,9 @@ struct WatchAddConfirmationModifier: ViewModifier {
             }
     }
 }
+
+struct WatchAddExerciseSearchRow: Identifiable, Sendable {
+    let id: UUID
+    let name: String
+    let displayName: String
+}

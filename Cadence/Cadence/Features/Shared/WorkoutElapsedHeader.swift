@@ -32,7 +32,7 @@ struct WorkoutElapsedHeader: View {
                         .allowsTightening(true)
                         .foregroundStyle(isPaused ? .secondary : .primary)
                         .accessibilityIdentifier("session.elapsed")
-                        .accessibilityLabel("Elapsed time \(time)\(isPaused ? ", paused" : "")")
+                        .accessibilityLabel(Text("Elapsed time \(time)\(isPaused ? String(localized: "Paused") : "")"))
 
                     Spacer(minLength: 0)
 
@@ -83,7 +83,7 @@ struct WorkoutElapsedHeader: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("session.timer.interval")
-        .accessibilityLabel("\(label) interval \(value)\(timers.isRunning ? ", running" : ", paused")")
+        .accessibilityLabel(Text("\(label) interval \(value)\(timers.isRunning ? "" : String(localized: "Paused"))"))
         .accessibilityHint("Switches to the \(nextLabel) interval")
     }
 }

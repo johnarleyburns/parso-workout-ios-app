@@ -241,12 +241,11 @@ extension SessionView {
     @ViewBuilder
     var sessionTopOverlay: some View {
         if isActiveSession, active.isPaused {
-            // Pause is a whole-surface state, not a tiny header label. The
-            // blurred backdrop makes it unmistakable and keeps Resume one tap
-            // away even when the dock is below the fold.
+            // Pause is a whole-surface state, not a tiny header label. An
+            // opaque semantic surface keeps Resume legible with Reduce
+            // Transparency enabled and as a single clear layer.
             ZStack {
-                Rectangle()
-                    .fill(.ultraThinMaterial)
+                CadenceTheme.surface
                     .ignoresSafeArea()
                 VStack(spacing: 18) {
                     Image(systemName: "pause.fill")
@@ -305,7 +304,7 @@ extension SessionView {
         if reduceMotion {
             proxy.scrollTo(target, anchor: .top)
         } else {
-            withAnimation(.easeInOut(duration: 0.25)) {
+            withAnimation(CadenceMotion.emphasis) {
                 proxy.scrollTo(target, anchor: .top)
             }
         }

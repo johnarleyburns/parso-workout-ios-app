@@ -42,6 +42,12 @@ struct SessionStatusGroup: View {
                         heartRate
                     }
                 }
+                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                    titleText
+                    elapsedText(now: now)
+                    intervalButton(now: now)
+                    heartRate
+                }
             }
         }
         .padding(.horizontal, CadenceTheme.cardInset)
@@ -57,7 +63,6 @@ struct SessionStatusGroup: View {
         Text(verbatim: title)
             .font(CadenceType.title)
             .foregroundStyle(CadenceTheme.textPrimary)
-            .lineLimit(2)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -67,12 +72,11 @@ struct SessionStatusGroup: View {
             .font(CadenceType.bodySemibold.monospacedDigit())
             .foregroundStyle(isPaused ? CadenceTheme.textSecondary : CadenceTheme.textPrimary)
             .accessibilityIdentifier("session.elapsed")
-            .accessibilityLabel(Text("Elapsed time \(time)\(isPaused ? ", paused" : "")"))
+            .accessibilityLabel(Text("Elapsed time \(time)\(isPaused ? String(localized: "Paused") : "")"))
     }
 
     private var heartRate: some View {
         SessionLiveHRInline()
-            .fixedSize(horizontal: true, vertical: false)
             .accessibilityIdentifier("session.hr.center")
     }
 
@@ -104,7 +108,7 @@ struct SessionStatusGroup: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("session.timer.interval")
-        .accessibilityLabel("\(label) interval \(value)\(timers.isRunning ? ", running" : ", paused")")
+        .accessibilityLabel(Text("\(label) interval \(value)\(timers.isRunning ? "" : String(localized: "Paused"))"))
         .accessibilityHint("Switches to the \(nextLabel) interval")
     }
 }

@@ -36,6 +36,7 @@ struct HomeView: View {
     @Environment(\.scenePhase) var scenePhase
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
     @Environment(\.rootTabSelection) var rootTabSelection
     @Environment(WarmupCoverController.self) var warmupCover
     @Environment(WeekSurfacePresenter.self) var weekSurface: WeekSurfacePresenter?
@@ -327,20 +328,6 @@ struct HomeView: View {
         coachSnapshotReady = true
         liveVolumeDelta = [:]
         publishCachedDashboard()
-    }
-    func handleInsightAction(_ action: Insight.Action) {
-        switch action {
-        case .addGapsToPlan(let deficits):
-            pendingAddGapsDeficits = deficits
-        case .revertToSafePlan:
-            settings.coachPlanOverrideWeekKey = nil
-            Haptics.selection()
-        }
-    }
-    func confirmAddGaps() {
-        Haptics.selection()
-        settings.coachPlanOverrideWeekKey = AppSettings.weekKey(for: Date())
-        pendingAddGapsDeficits = nil
     }
     @ViewBuilder
     var testRecommendationCard: some View {

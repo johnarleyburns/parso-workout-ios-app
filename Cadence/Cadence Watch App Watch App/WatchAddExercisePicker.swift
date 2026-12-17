@@ -25,6 +25,7 @@ struct WatchAddExercisePicker: View {
     @Query(ExerciseCatalogSnapshot.changeSignalDescriptor) private var newestExercise: [Exercise]
     @State private var catalog = ExerciseCatalogSnapshot.empty
     @State var query = ""
+    @State private var filter = WatchExerciseFilter()
     @FocusState var isSearchFocused: Bool
     @State private var searchResults: [WatchAddExerciseSearchRow] = []
     @State private var isSearching = false
@@ -125,6 +126,11 @@ struct WatchAddExercisePicker: View {
         .onChange(of: query) { _, _ in
             scheduleSearch()
         }
+        .onChange(of: filter) { _, _ in
+            if mode == .find, !queryTrimmed.isEmpty {
+                scheduleSearch(immediate: true)
+            }
+        }
         .onAppear {
             if mode == .find && !hasSubmittedSearch { focusFindEntry() }
         }
@@ -167,6 +173,7 @@ struct WatchAddExercisePicker: View {
                     .accessibilityIdentifier("watchAddExercise.feedback")
             }
             if mode == .find {
+                WatchExerciseFilterSection(filter: $filter, entries: catalog.entries)
                 Text("Matches")
                     .font(WatchType.captionBold)
                     .foregroundStyle(WatchTone.accent)
@@ -362,13 +369,14 @@ struct WatchAddExercisePicker: View {
         searchResults = []
         guard catalog.isLoaded else { return }
         let snapshot = catalog
+        let activeFilter = filter
         searchTask = Task { @MainActor in
             if !immediate {
                 try? await Task.sleep(for: .milliseconds(120))
             }
             guard !Task.isCancelled else { return }
             let matches = await Task.detached(priority: .userInitiated) {
-                snapshot.search(trimmed, limit: WatchExerciseSearchPresenter.resultLimit).map {
+                activeFilter.apply(to: snapshot.search(trimmed, limit: WatchExerciseSearchPresenter.resultLimit)).map {
                     WatchAddExerciseSearchRow(id: $0.id, name: $0.name,
                                               displayName: $0.name.localizedExerciseName)
                 }
@@ -386,10 +394,4 @@ struct WatchAddExercisePicker: View {
         query.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-}
-
-struct WatchAddExerciseSearchRow: Identifiable, Sendable {
-    let id: UUID
-    let name: String
-    let displayName: String
 }

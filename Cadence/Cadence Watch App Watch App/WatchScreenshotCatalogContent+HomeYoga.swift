@@ -54,7 +54,7 @@ extension WatchScreenshotCatalogContent {
             WatchStoreRecoveryView(bootstrap: fixtures.storeBootstrap,
                                    watchManager: manager)
         case .watchQuickCardioStartView:
-            WatchQuickCardioStartView { }
+            WatchQuickCardioStartView { nil }
         default:
             EmptyView()
         }

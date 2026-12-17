@@ -22,6 +22,7 @@ struct RootTabView: View {
     @Environment(ContributionCoordinator.self) private var contributions
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selection: Tab = .home
     @State private var watchSyncToast: WatchSyncToast?
     @State private var warmupCover = WarmupCoverController()
@@ -358,12 +359,12 @@ struct RootTabView: View {
         if case .upToDate = state { return }
         guard let text = state.toastText else { return }
         let toast = WatchSyncToast(text: text, isFailure: state.isFailure)
-        withAnimation(.easeInOut(duration: 0.18)) {
+        withAnimation(reduceMotion ? nil : CadenceMotion.emphasis) {
             watchSyncToast = toast
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
             guard watchSyncToast?.id == toast.id else { return }
-            withAnimation(.easeInOut(duration: 0.18)) {
+            withAnimation(reduceMotion ? nil : CadenceMotion.emphasis) {
                 watchSyncToast = nil
             }
         }

@@ -95,7 +95,7 @@ extension WatchRootView {
                 title: LocalizedStringKey(option.title),
                 symbol: option.symbol,
                 tint: tint(for: option),
-                showsDisclosure: false)
+                showsDisclosure: option.opensConfiguration)
         }
         .buttonStyle(.plain)
         .listRowBackground(Color.clear)
@@ -140,15 +140,19 @@ extension WatchRootView {
 
     private func tint(for option: HomeWorkoutStartChoice) -> Color {
         switch option {
-        case .strength, .cardio(.weights): return WatchTone.accent
-        case .quickCardio: return WatchTone.cardio
-        case .suggestedCardio: return WatchTone.gold
-        case .cardio(.hiit), .cardio(.boxing): return WatchTone.heart
-        case .cardio(.swim): return .teal
-        case .cardio(.rowing): return WatchTone.cardio
-        case .cardio(.cycle), .cardio(.elliptical), .cardio(.stairClimber): return .indigo
-        case .cardio(.run), .cardio(.walk): return .orange
-        case .cardio(.other): return .pink
+        case .strength: return WatchTone.accent
+        case .quickCardio, .cardio, .suggestedCardio: return WatchTone.cardio
+        }
+    }
+}
+
+private extension HomeWorkoutStartChoice {
+    /// Only destinations that open a configuration or picker screen show a
+    /// disclosure; immediate starts keep just the icon and label.
+    var opensConfiguration: Bool {
+        switch self {
+        case .strength, .quickCardio: false
+        case .cardio, .suggestedCardio: true
         }
     }
 }
@@ -181,8 +185,8 @@ struct WatchLauncherRowLabel: View {
             Text(title)
                 .font(WatchType.bodySemibold)
                 .foregroundStyle(WatchTone.primary)
-                .lineLimit(2)
                 .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if showsDisclosure {
                 Image(systemName: "chevron.right")
@@ -191,7 +195,8 @@ struct WatchLauncherRowLabel: View {
             }
         }
         .frame(minHeight: 44, alignment: .leading)
-        .padding(.horizontal, 5)
+        .padding(.horizontal, 4)
+        .padding(.vertical, 4)
         .contentShape(Rectangle())
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(WatchTone.surface))
     }

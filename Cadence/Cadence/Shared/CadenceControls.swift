@@ -184,15 +184,25 @@ struct CadenceSheetHeader: View {
 /// 12 pt vertical padding and page gutters, 8 pt gap.
 struct CadenceBottomBar<Content: View>: View {
     @ViewBuilder let content: () -> Content
+    @State private var availableWidth: CGFloat = 0
+
+    private var gutter: CGFloat {
+        availableWidth >= 600 ? CadenceTheme.pagePaddingRegular : CadenceTheme.pagePaddingCompact
+    }
 
     var body: some View {
         VStack(spacing: CadenceTheme.bottomBarGap) {
             Divider()
             content()
                 .padding(.vertical, CadenceTheme.bottomBarVerticalPadding)
-                .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+                .padding(.horizontal, gutter)
         }
         .background(CadenceTheme.surface)
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.width
+        } action: { width in
+            availableWidth = width
+        }
     }
 }
 

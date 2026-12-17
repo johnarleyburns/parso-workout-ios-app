@@ -16,6 +16,7 @@ struct WatchRestView: View {
     @Environment(WatchWorkoutManager.self) private var watchManager
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var timer: Timer?
     @State private var cues = WatchIntervalCuePlayer()
     @State private var total: Int = 1
@@ -198,7 +199,7 @@ struct WatchRestView: View {
         Label(WorkoutLayoutPolicy.pulseText(watchManager.currentBPM), systemImage: "heart.fill")
             .font(WatchType.captionSemibold)
             .foregroundStyle(WatchTone.heart)
-            .accessibilityLabel(Text("Heart rate \(watchManager.currentBPM.map { "\(Int($0))" } ?? "unknown")"))
+            .accessibilityLabel(Text("Heart rate \(WorkoutLayoutPolicy.pulseText(watchManager.currentBPM))"))
     }
 
     private var ring: some View {
@@ -208,7 +209,7 @@ struct WatchRestView: View {
                 .trim(from: 0, to: ringFraction)
                 .stroke(ringColor, style: StrokeStyle(lineWidth: 6, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-                .animation(.linear(duration: 1), value: remaining)
+                .animation(reduceMotion ? nil : .linear(duration: 1), value: remaining)
             ViewThatFits(in: .vertical) {
                 VStack(spacing: 1) {
                     timeLabel

@@ -26,7 +26,7 @@ extension SessionView {
         .accessibilityRotor("Exercises", entries: cache.state.contexts, entryID: \.exerciseID, entryLabel: \.name)
         .accessibilityRotor("Unlogged sets", entries: pendingRotorEntries, entryID: \.id, entryLabel: \.label)
         .sensoryFeedback(.success, trigger: setLoggedRevision)
-        .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: setLoggedRevision)
+        .animation(reduceMotion ? nil : CadenceMotion.emphasis, value: setLoggedRevision)
     }
 
     @ViewBuilder

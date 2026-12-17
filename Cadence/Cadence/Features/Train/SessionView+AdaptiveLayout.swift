@@ -16,7 +16,6 @@ extension SessionView {
                 if layout.columns == 2, let leadingWidth = layout.leadingWidth {
                     VStack(alignment: .leading, spacing: 0) {
                         sessionStatusGroup
-                            .padding(.horizontal, layout.pagePadding)
                             .padding(.top, CadenceTheme.pageTopInset)
                             .frame(maxWidth: layout.insideWidth, alignment: .leading)
                         HStack(alignment: .top, spacing: layout.columnGap) {
@@ -29,16 +28,15 @@ extension SessionView {
                             }
                             .frame(maxWidth: .infinity, alignment: .topLeading)
                         }
-                        .padding(.horizontal, layout.pagePadding)
-                        .frame(maxWidth: layout.insideWidth, alignment: .leading)
                     }
+                    .frame(width: layout.insideWidth, alignment: .leading)
                     .frame(maxWidth: .infinity)
+                    .padding(.horizontal, layout.pagePadding)
                 } else {
                     ScrollView { scrollContent }
-                        .padding(.horizontal, layout.pagePadding)
-                        .frame(maxWidth: layout.mode == .centered ?
-                               DashboardLayoutPolicy.centeredMaxWidth : .infinity)
+                        .frame(maxWidth: layout.insideWidth, alignment: .leading)
                         .frame(maxWidth: .infinity)
+                        .padding(.horizontal, layout.pagePadding)
                 }
             }
         }
@@ -131,8 +129,12 @@ extension SessionView {
     @ViewBuilder
     var sessionTabletDetailColumn: some View {
         VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-            if let ctx = cache.state.contexts.first(where: { $0.exerciseID == expandedExerciseID })
-                ?? cache.state.contexts.first {
+            let availableIDs = cache.state.contexts.map(\.exerciseID)
+            if let activeID = DashboardLayoutPolicy.activeDetail(
+                selected: expandedExerciseID,
+                available: availableIDs,
+                nonDestructive: Set(availableIDs)),
+               let ctx = cache.state.contexts.first(where: { $0.exerciseID == activeID }) {
                 exerciseCardView(for: ctx, forcedExpansion: true)
             } else {
                 ContentUnavailableView("Empty workout",

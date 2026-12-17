@@ -18,9 +18,9 @@ struct CadenceAdaptivePage<Content: View>: View {
                 availableWidth: proxy.size.width,
                 isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
             content(layout)
-                .padding(.horizontal, layout.pagePadding)
-                .frame(maxWidth: layout.mode == .centered ? DashboardLayoutPolicy.centeredMaxWidth : .infinity)
+                .frame(maxWidth: layout.insideWidth, alignment: .leading)
                 .frame(maxWidth: .infinity)
+                .padding(.horizontal, layout.pagePadding)
         }
         .background(CadenceTheme.groupedSurface.ignoresSafeArea())
     }
@@ -49,11 +49,17 @@ struct CadenceAdaptiveSplit<Leading: View, Detail: View>: View {
                     leading().frame(width: leadingWidth)
                     detail().frame(maxWidth: .infinity, alignment: .topLeading)
                 }
-                .padding(.horizontal, layout.pagePadding)
-                .frame(maxWidth: layout.insideWidth)
+                .frame(width: layout.insideWidth, alignment: .leading)
                 .frame(maxWidth: .infinity)
+                .padding(.horizontal, layout.pagePadding)
             } else {
-                leading()
+                VStack(alignment: .leading, spacing: 20) {
+                    leading()
+                    detail()
+                }
+                .frame(maxWidth: layout.insideWidth, alignment: .leading)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, layout.pagePadding)
             }
         }
         .background(CadenceTheme.groupedSurface.ignoresSafeArea())

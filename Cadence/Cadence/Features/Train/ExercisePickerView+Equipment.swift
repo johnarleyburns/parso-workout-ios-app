@@ -72,7 +72,7 @@ extension ExercisePickerView {
                     browseControls
                 }
 
-                if isFind && catalog.isLoaded {
+                if isFind && catalog.isLoaded && trimmedQuery.isEmpty {
                     Section {
                         Button {
                             creator = .exercise(initialName: "")
@@ -85,7 +85,7 @@ extension ExercisePickerView {
                     }
                 }
 
-                if catalog.isLoaded, !photoEntries.isEmpty {
+                if catalog.isLoaded, trimmedQuery.isEmpty, !photoEntries.isEmpty {
                     Section {
                         HStack {
                             Spacer(minLength: 0)
@@ -107,32 +107,7 @@ extension ExercisePickerView {
                     }
                 }
 
-                if !trimmedQuery.isEmpty, let match = bestLibraryMatch {
-                    Section {
-                        HStack {
-                            Image(systemName: "sparkle.magnifyingglass")
-                                .foregroundStyle(.blue)
-                            VStack(alignment: .leading) {
-                                Text("Found a good match")
-                                    .cadenceFont(.bodyMedium)
-                                Text(match.localizedDisplayName)
-                                    .cadenceFont(.caption)
-                                    .foregroundStyle(CadenceTheme.textSecondary)
-                            }
-                            Spacer()
-                            Button(isFind ? String(localized: "View")
-                                   : ExerciseSelectionPolicy.nearMatchTitle(isBrowse: false)) {
-                                if isFind {
-                                    path.append(.exercise(match.id))
-                                } else {
-                                    pick(match)
-                                }
-                            }
-                            .accessibilityIdentifier(isFind ? "find.viewMatch" : "picker.useMatch")
-                            .buttonStyle(.bordered).controlSize(.small)
-                        }
-                    }
-                }
+                if trimmedQuery.isEmpty, let match = bestLibraryMatch {
 
                 if usesFindLayout && trimmedQuery.isEmpty && selectedTab == .browse && catalog.isLoaded
                     && selectedGroup == nil && selectedEquipment == nil {
@@ -305,9 +280,9 @@ extension ExercisePickerView {
         }
     }
 
-    /// Entries currently visible in the main list, limited to rows that have
-    /// bundled demonstration photos. The expand-all control never promises a
-    /// photo for a custom or unknown exercise.
+    /// Entries currently visible in the main list that have expandable detail:
+    /// demonstration photos and/or muscle-group coverage. A row with muscles
+    /// but no bundled photo must still expand under Expand all.
     var photoEntries: [ExerciseCatalogEntry] {
         let entries: [ExerciseCatalogEntry]
         if usesFindLayout && trimmedQuery.isEmpty && selectedTab == .browse && catalog.isLoaded
@@ -318,11 +293,11 @@ extension ExercisePickerView {
         } else {
             entries = filtered
         }
-        return entries.filter(hasPhoto)
+        return entries.filter(hasExpandableDetail)
     }
 
     var allSheetPhotoEntries: [ExerciseCatalogEntry] {
-        catalog.entries.filter(hasPhoto)
+        catalog.entries.filter(hasExpandableDetail)
     }
 
     var allPhotosExpanded: Bool {
@@ -337,6 +312,12 @@ extension ExercisePickerView {
         if entry.customPhotoCount > 0 { return true }
         guard let imageName = entry.imageName else { return false }
         return ExerciseImageCatalog.hasImages(forImageName: imageName)
+    }
+
+    func hasExpandableDetail(_ entry: ExerciseCatalogEntry) -> Bool {
+        hasPhoto(entry)
+            || !entry.directMuscleGroups.isEmpty
+            || !entry.indirectMuscleGroups.isEmpty
     }
 
     func togglePhoto(_ id: UUID) {

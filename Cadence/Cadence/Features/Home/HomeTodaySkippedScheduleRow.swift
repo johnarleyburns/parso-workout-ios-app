@@ -21,7 +21,7 @@ struct HomeTodaySkippedScheduleRow: View {
                 Text(item.title)
                     .cadenceFont(.bodyMedium)
                     .foregroundStyle(CadenceTheme.textSecondary)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
             Button("Restore", action: onRestore)

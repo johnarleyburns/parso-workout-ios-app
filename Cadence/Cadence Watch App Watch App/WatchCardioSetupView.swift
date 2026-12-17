@@ -18,6 +18,7 @@ struct WatchCardioSetupView: View {
     @State private var mode: CardioTrainingMode = .steady
     @State private var interval = CardioIntervalSelection(storedID: nil)
     @State private var showingIntervalPicker = false
+    @State private var showingModePicker = false
 
     private var gpsOn: Bool {
         switch location {
@@ -96,28 +97,18 @@ struct WatchCardioSetupView: View {
                 }
             }
         }
+        .sheet(isPresented: $showingModePicker) {
+            modePickerSheet
+        }
     }
 
-    /// Single full-width mode card; tapping opens the Steady state / Intervals menu.
+    /// Single full-width mode card; tapping opens the Steady state / Intervals chooser.
     private var workoutStyleButtons: some View {
-        Menu {
-            ForEach(CardioTrainingMode.allCases) { style in
-                Button {
-                    mode = style
-                    if style == .intervals {
-                        watchSettings.lastIntervalProtocolID = interval.protocolID
-                    }
-                } label: {
-                    if mode == style {
-                        Label(style.title, systemImage: "checkmark")
-                    } else {
-                        Text(style.title)
-                    }
-                }
-                .accessibilityIdentifier("watch.cardio.mode.\(style.rawValue)")
-            }
+        Button {
+            WatchHaptics.tap()
+            showingModePicker = true
         } label: {
-            WatchConceptAccentTitleText(text: mode.title)
+            WatchConceptAccentTitleText(text: modeTitle(mode))
                 .frame(maxWidth: .infinity, minHeight: 64)
                 .background(RoundedRectangle(cornerRadius: 24, style: .continuous)
                     .fill(WatchTone.accentSoft))
@@ -125,9 +116,58 @@ struct WatchCardioSetupView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Training mode"))
-        .accessibilityValue(Text(mode.title))
+        .accessibilityValue(Text(modeTitle(mode)))
         .accessibilityIdentifier("watch.cardio.mode")
         .accessibilityAddTraits(mode == .intervals ? [] : .isSelected)
+    }
+
+    private var modePickerSheet: some View {
+        NavigationStack {
+            List {
+                ForEach(CardioTrainingMode.allCases) { style in
+                    Button {
+                        WatchHaptics.tap()
+                        mode = style
+                        if style == .intervals {
+                            watchSettings.lastIntervalProtocolID = interval.protocolID
+                        }
+                        showingModePicker = false
+                    } label: {
+                        HStack {
+                            Text(modeTitle(style))
+                            Spacer()
+                            if mode == style {
+                                Image(systemName: "checkmark")
+                                    .foregroundStyle(WatchTone.accent)
+                            }
+                        }
+                    }
+                    .buttonStyle(WatchMenuCardButtonStyle(
+                        fill: mode == style ? WatchTone.accentSoft : WatchTone.surface,
+                        foreground: mode == style ? WatchTone.accent : WatchTone.primary))
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+                    .accessibilityIdentifier("watch.cardio.mode.\(style.rawValue)")
+                    .accessibilityAddTraits(mode == style ? .isSelected : [])
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .background(WatchTone.canvas.ignoresSafeArea())
+            .navigationTitle("Training mode")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { showingModePicker = false }
+                        .accessibilityIdentifier("watch.cardio.mode.done")
+                }
+            }
+        }
+    }
+
+    private func modeTitle(_ style: CardioTrainingMode) -> String {
+        switch style {
+        case .steady: return String(localized: "Steady state")
+        case .intervals: return String(localized: "Intervals")
+        }
     }
 
     private var intervalRow: some View {

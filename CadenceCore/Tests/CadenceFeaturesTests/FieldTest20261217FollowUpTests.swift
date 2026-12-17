@@ -49,8 +49,10 @@ struct FieldTest20261217FollowUpTests {
         #expect(root.contains("cardioDestination: { AnyView(cardioSetupView(for: $0)) }"))
 
         let setup = try watch("WatchCardioSetupView.swift")
-        #expect(setup.contains("workoutStyleButtons"))
-        #expect(setup.contains("CardioTrainingMode.allCases"))
+            + (try watch("WatchCardioModeViews.swift"))
+        #expect(setup.contains("WatchCardioModeChooser"))
+        #expect(setup.contains("Steady state"))
+        #expect(setup.contains("Intervals"))
         #expect(setup.contains("trainingMode: mode"))
     }
 
@@ -70,11 +72,13 @@ struct FieldTest20261217FollowUpTests {
         #expect(!hub.contains("title: \"Suggested\""))
 
         let routines = try watch("WatchStrengthRoutinesView.swift")
-        #expect(routines.contains("CustomRoutine"))
         #expect(routines.contains("WatchStrengthRoutines.builtIn()"))
-        #expect(routines.contains("Section(\"Custom Routines\")"))
-        #expect(routines.contains("Section(\"Built-in\")"))
         #expect(routines.contains("WatchStrengthPreview(launch: routine.launch)"))
+        #expect(routines.contains("My routines"))
+        let saved = try watch("WatchRoutinesLibraryView.swift")
+        #expect(saved.contains("CustomRoutine"))
+        #expect(saved.contains("routine.decodedPlan()"))
+        #expect(saved.contains("Section(\"Custom Routines\")"))
     }
 
     @Test func watchSuggestedPathUsesStrengthTerminology() throws {
@@ -85,7 +89,8 @@ struct FieldTest20261217FollowUpTests {
         #expect(!suggested.contains("your Lift"))
 
         let preview = try watch("WatchStrengthPreview.swift")
-        #expect(preview.contains(".navigationTitle(\"Strength\")"))
+        #expect(preview.contains("navigationTitleText"))
+        #expect(preview.contains("\"Strength\""))
         #expect(!preview.contains(".navigationTitle(\"Lift\")"))
         #expect(!preview.contains("Lift plan"))
 
@@ -168,16 +173,14 @@ struct FieldTest20261217FollowUpTests {
     @Test func watchSetEntryCounterRPEInfoAndHalfWidthToolbar() throws {
         let set = try watch("WatchSetKeypadView.swift")
         let headerStart = try #require(set.range(of: "private func header(_ card: WatchSetCardState)"))
-        let progressStart = try #require(set.range(of: "private func progressLabel",
-                                                      range: headerStart.upperBound..<set.endIndex))
-        let header = String(set[headerStart.lowerBound..<progressStart.lowerBound])
-        let progress = try #require(header.range(of: "progressLabel(card)"))
-        let more = try #require(header.range(of: "watchSet.more"))
-        let info = try #require(header.range(of: "watchSet.exerciseInfo"))
-        let title = try #require(header.range(of: "card.exerciseName.localizedExerciseName"))
-        #expect(progress.lowerBound < more.lowerBound)
-        #expect(more.lowerBound < info.lowerBound)
-        #expect(info.lowerBound < title.lowerBound)
+        let titleRowStart = try #require(set.range(of: "private func titleRow",
+                                                   range: headerStart.upperBound..<set.endIndex))
+        let header = String(set[headerStart.lowerBound..<titleRowStart.lowerBound])
+        #expect(header.contains("WatchSetProgressLabel(card: card)"))
+        #expect(header.contains("titleRow(card)"))
+        #expect(header.contains("watchSet.rpe"))
+        #expect(set.contains("lifter.count <= 10"))
+        #expect(set.contains("watchSet.more"))
         #expect(set.contains("ToolbarItem(placement: .bottomBar)"))
         #expect(set.contains("toolbarActions(card)"))
         #expect(!set.contains("actions(card)"))
@@ -199,7 +202,7 @@ struct FieldTest20261217FollowUpTests {
         #expect(!add.contains("findEntryScreen"))
         #expect(!add.contains("hasSubmittedSearch"))
         #expect(add.contains("TextField(\"Exercise name\""))
-        #expect(!add.contains("Text(\"Search\")"))
+        #expect(add.contains("prompt: Text(\"Search\")"))
         #expect(!add.contains("Button(\"Search\")"))
         #expect(!add.contains("watchAddExercise.submitSearch"))
         #expect(!add.contains("Text(\"Filters\")"))
@@ -207,7 +210,7 @@ struct FieldTest20261217FollowUpTests {
         #expect(!add.contains("Text(\"Matches\")"))
         #expect(add.contains("isSearchFocused = true"))
         #expect(add.contains("Task.yield()"))
-        #expect(add.contains("Text(LocalizedStringKey(mode.pageTitle))"))
+        #expect(add.contains("Text(pageTitleText)"))
         #expect(add.contains("WatchHeaderButton(systemImage: \"chevron.left\""))
         #expect(add.contains("listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))"))
     }

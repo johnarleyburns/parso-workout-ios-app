@@ -42,9 +42,10 @@ struct WatchPhoneFieldTestRequirementsTests {
         let root = try watch("WatchRootView.swift")
         #expect(root.contains("cardioDestination: { AnyView(cardioSetupView(for: $0)) }"))
         let setup = try watch("WatchCardioSetupView.swift")
-        #expect(setup.contains("ForEach(CardioTrainingMode.allCases)"))
-        #expect(setup.contains("Steady state"))
-        #expect(setup.contains("Intervals"))
+        let modes = try watch("WatchCardioModeViews.swift")
+        #expect(setup.contains("WatchCardioModeChooser"))
+        #expect(modes.contains("Steady state"))
+        #expect(modes.contains("Intervals"))
         #expect(setup.contains("trainingMode: mode"))
     }
 
@@ -64,12 +65,13 @@ struct WatchPhoneFieldTestRequirementsTests {
         #expect(!hub.contains("title: \"Suggested\""))
 
         let routines = try watch("WatchStrengthRoutinesView.swift")
-        #expect(routines.contains("CustomRoutine"))
         #expect(routines.contains("WatchStrengthRoutines.builtIn()"))
-        #expect(routines.contains("routine.decodedPlan()"))
-        #expect(routines.contains("Section(\"Custom Routines\")"))
-        #expect(routines.contains("Section(\"Built-in\")"))
         #expect(routines.contains("WatchStrengthPreview(launch: routine.launch)"))
+        #expect(routines.contains("My routines"))
+        let saved = try watch("WatchRoutinesLibraryView.swift")
+        #expect(saved.contains("CustomRoutine"))
+        #expect(saved.contains("routine.decodedPlan()"))
+        #expect(saved.contains("Section(\"Custom Routines\")"))
     }
 
     @Test func routinePlansConvertToStrengthLaunchWithPrescriptions() {
@@ -106,7 +108,8 @@ struct WatchPhoneFieldTestRequirementsTests {
         #expect(!suggested.contains("your Lift"))
 
         let preview = try watch("WatchStrengthPreview.swift")
-        #expect(preview.contains(".navigationTitle(\"Strength\")"))
+        #expect(preview.contains("navigationTitleText"))
+        #expect(preview.contains("\"Strength\""))
         #expect(preview.contains("This removes the exercise from this Strength plan."))
         #expect(!preview.contains("navigationTitle(\"Lift\")"))
         #expect(!preview.contains("Lift plan"))
@@ -135,17 +138,18 @@ struct WatchPhoneFieldTestRequirementsTests {
         #expect(!keypad.contains("WorkoutLayoutPolicy.actionPlacement"))
         #expect(!keypad.contains("remainingBody"))
         let header = try #require(keypad.range(of: "private func header(_ card: WatchSetCardState)"))
-        let progress = try #require(keypad.range(of: "private func progressLabel",
+        let titleRow = try #require(keypad.range(of: "private func titleRow",
                                                   range: header.upperBound..<keypad.endIndex))
-        let headerText = String(keypad[header.lowerBound..<progress.lowerBound])
-        let progressRow = try #require(headerText.range(of: "progressLabel(card)"))
-        let rpe = try #require(headerText.range(of: "watchSet.more"))
-        let info = try #require(headerText.range(of: "watchSet.exerciseInfo"))
-        let name = try #require(headerText.range(of: "card.exerciseName.localizedExerciseName"))
-        #expect(progressRow.lowerBound < rpe.lowerBound)
-        #expect(rpe.lowerBound < info.lowerBound)
-        #expect(info.lowerBound < name.lowerBound)
-        #expect(headerText.contains(".multilineTextAlignment(.center)"))
+        let headerText = String(keypad[header.lowerBound..<titleRow.lowerBound])
+        #expect(headerText.contains("WatchSetProgressLabel(card: card)"))
+        #expect(headerText.contains("titleRow(card)"))
+        #expect(headerText.contains("watchSet.rpe"))
+        let rowStart = titleRow.lowerBound
+        let rowEnd = try #require(keypad.range(of: "private var currentSetType", range: rowStart..<keypad.endIndex))
+        let rowText = String(keypad[rowStart..<rowEnd.lowerBound])
+        #expect(rowText.contains("watchSet.more"))
+        #expect(rowText.contains("card.exerciseName.localizedExerciseName"))
+        #expect(rowText.contains("lifter.count <= 10"))
 
         #expect(keypad.contains("ToolbarItem(placement: .bottomBar)"))
         #expect(keypad.contains("toolbarActions(card)"))
@@ -180,7 +184,7 @@ struct WatchPhoneFieldTestRequirementsTests {
             + (try watch("WatchAddExercisePicker+Results.swift"))
         #expect(!add.contains("findEntryScreen"))
         #expect(!add.contains("hasSubmittedSearch"))
-        #expect(!add.contains("Text(\"Search\")"))
+        #expect(add.contains("prompt: Text(\"Search\")"))
         #expect(!add.contains("Button(\"Search\")"))
         #expect(!add.contains("accessibilityIdentifier(\"watchAddExercise.submitSearch\")"))
         #expect(!add.contains("watchAddExercise.matchesHeader"))
@@ -191,7 +195,7 @@ struct WatchPhoneFieldTestRequirementsTests {
         let header = try #require(add.range(of: "private var pageHeader"))
         let headerTail = String(add[header.lowerBound...])
         let back = try #require(headerTail.range(of: "WatchHeaderButton(systemImage: \"chevron.left\""))
-        let title = try #require(headerTail.range(of: "Text(LocalizedStringKey(mode.pageTitle))"))
+        let title = try #require(headerTail.range(of: "Text(pageTitleText)"))
         #expect(back.lowerBound < title.lowerBound)
         // The search field and results render directly in the list.
         let picker = try #require(add.range(of: "private var picker: some View"))

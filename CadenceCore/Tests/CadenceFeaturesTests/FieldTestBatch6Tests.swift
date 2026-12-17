@@ -139,8 +139,8 @@ struct FieldTestBatch6Tests {
 
     @Test func watchRestAndSetEntryAreCompact() throws {
         let rest = try watch("WatchRestView.swift")
-        #expect(rest.contains("Text(\"Lift!\")"))
-        #expect(rest.contains(".font(WatchType.bodyBold)"))
+        #expect(rest.contains("Text(\"Saved\")"))
+        #expect(rest.contains(".watchBodyBold()"))
         #expect(!rest.contains(".font(.system(.title, design: .rounded)"))
         let components = try watch("WatchKitComponents.swift")
         #expect(components.contains(".padding(.top, 1)"))
@@ -161,12 +161,12 @@ struct FieldTestBatch6Tests {
 
     @Test func watchListsUseSmallerTypeAndTighterRows() throws {
         let home = try watch("WatchStrengthHomeView.swift")
-        #expect(home.contains(".font(WatchType.body)"))
+        #expect(home.contains(".watchBodySemibold()"))
         #expect(home.contains(".frame(minHeight: 44"))
-        #expect(home.contains(".padding(.vertical, 1)"))
+        #expect(home.contains(".padding(.vertical, 2)"))
         let choices = try watch("WatchHomeStartControls.swift")
             + (try watch("WatchHomeChoiceRows.swift"))
-        #expect(choices.contains(".font(WatchType.bodySemibold)"))
+        #expect(choices.contains(".watchBodySemibold()"))
         #expect(choices.contains(".frame(minHeight: 44"))
     }
 

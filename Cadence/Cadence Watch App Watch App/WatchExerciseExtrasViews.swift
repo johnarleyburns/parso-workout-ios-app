@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import CadenceCore
+import CadenceFeatures
 import CadenceWorkoutFeatures
 
 /// Owner setup note and cue kept out of the live set card and shown in the
@@ -165,9 +166,9 @@ struct WatchExerciseProgressView: View {
                     best[session.id] = (session.date, weight)
                 }
             }
-            return best.map { WatchExerciseTopWeightRow(id: $0.key, date: $0.value.date, weightKg: $0.value.weight) }
+            return Array(best.map { WatchExerciseTopWeightRow(id: $0.key, date: $0.value.date, weightKg: $0.value.weight) }
                 .sorted { $0.date > $1.date }
-                .prefix(3)
+                .prefix(3))
         }.value
         guard !Task.isCancelled else { return }
         rows = Array(value)

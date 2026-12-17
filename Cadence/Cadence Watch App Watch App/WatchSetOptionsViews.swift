@@ -86,9 +86,10 @@ struct WatchSetTypeView: View {
                         WatchTitleSubtitleCard(
                             title: choice.title,
                             fill: choice == selected ? WatchTone.accentSoft : WatchTone.surface,
-                            titleColor: choice == selected ? WatchTone.accent : WatchTone.primary,
                             showsChevron: choice != selected,
-                            showsCheck: choice == selected)
+                            showsCheck: choice == selected,
+                            titleColor: choice == selected ? WatchTone.accent : WatchTone.primary
+)
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(choice == selected ? .isSelected : [])

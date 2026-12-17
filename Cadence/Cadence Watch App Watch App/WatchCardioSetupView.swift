@@ -193,8 +193,9 @@ struct WatchCardioSetupView: View {
                                 title: option.title,
                                 subtitle: option.subtitle,
                                 fill: option.id == selectedProtocolID ? WatchTone.accentSoft : WatchTone.surface,
-                                titleColor: option.id == selectedProtocolID ? WatchTone.accent : WatchTone.primary,
-                                showsChevron: option.id != selectedProtocolID)
+                                showsChevron: option.id != selectedProtocolID,
+                                titleColor: option.id == selectedProtocolID ? WatchTone.accent : WatchTone.primary
+)
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("watch.interval.preset.\(option.id)")

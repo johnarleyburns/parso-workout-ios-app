@@ -93,8 +93,9 @@ struct HRSettingsView: View {
                         WatchTitleSubtitleCard(
                             title: source.displayName,
                             fill: selected ? WatchTone.accentSoft : WatchTone.surface,
-                            titleColor: selected ? WatchTone.accent : WatchTone.primary,
-                            showsCheck: selected)
+                            showsCheck: selected,
+                            titleColor: selected ? WatchTone.accent : WatchTone.primary
+)
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(selected ? .isSelected : [])

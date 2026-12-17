@@ -77,8 +77,10 @@ struct WatchStrengthControlsPage: View {
                 VStack(spacing: 6) {
                     WatchTitleSubtitleCard(title: "Elapsed", subtitle: time.elapsedText)
                         .frame(maxWidth: .infinity)
+                        .accessibilityIdentifier("watchStrength.elapsed")
                     if let remaining = time.remainingText {
                         WatchTitleSubtitleCard(title: "Time remaining", subtitle: remaining)
+                            .accessibilityIdentifier("watchStrength.remaining")
                     }
                     Button("Resume") {
                         WatchHaptics.tap()

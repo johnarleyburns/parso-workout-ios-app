@@ -49,7 +49,6 @@ struct WatchMyWorkoutsView: View {
                 workoutRow(row)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
-                    .listRowSeparator(.hidden)
             }
         }
         .listStyle(.plain)

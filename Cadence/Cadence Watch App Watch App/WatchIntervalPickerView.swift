@@ -24,9 +24,10 @@ struct WatchIntervalPickerView: View {
                                 title: option.title,
                                 subtitle: option.subtitle,
                                 fill: option.id == selectedID ? WatchTone.accentSoft : WatchTone.surface,
-                                titleColor: option.id == selectedID ? WatchTone.accent : WatchTone.primary,
+                                showsChevron: option.id != selectedID,
                                 showsCheck: option.id == selectedID,
-                                showsChevron: option.id != selectedID)
+                                titleColor: option.id == selectedID ? WatchTone.accent : WatchTone.primary
+)
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("watch.interval.preset.\(option.id)")

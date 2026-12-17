@@ -23,8 +23,9 @@ struct WatchUnitsView: View {
                             title: selected ? unit.displayName : String(localized: "Weight"),
                             subtitle: selected ? String(localized: "Selected") : unit.displayName,
                             fill: selected ? WatchTone.accentSoft : WatchTone.surface,
-                            titleColor: selected ? WatchTone.accent : WatchTone.primary,
-                            showsCheck: selected)
+                            showsCheck: selected,
+                            titleColor: selected ? WatchTone.accent : WatchTone.primary
+)
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(selected ? .isSelected : [])
@@ -42,8 +43,9 @@ struct WatchUnitsView: View {
                             title: selected ? du.displayName : String(localized: "Distance"),
                             subtitle: selected ? String(localized: "Selected") : du.displayName,
                             fill: selected ? WatchTone.accentSoft : WatchTone.surface,
-                            titleColor: selected ? WatchTone.accent : WatchTone.primary,
-                            showsCheck: selected)
+                            showsCheck: selected,
+                            titleColor: selected ? WatchTone.accent : WatchTone.primary
+)
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(selected ? .isSelected : [])

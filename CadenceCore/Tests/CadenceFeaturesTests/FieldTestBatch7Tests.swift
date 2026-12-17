@@ -101,9 +101,9 @@ struct FieldTestBatch7Tests {
 
     @Test func watchWorkoutPageShowsTimeAndDropsDuplicateTimerAndHR() throws {
         let pages = try watch("WatchStrengthPages.swift")
-        let heartStart = try #require(pages.range(of: "/// P4 — Heart"))
+        let heartStart = try #require(pages.range(of: "struct WatchHeartPage"))
         let controls = String(pages[..<heartStart.lowerBound])
-        #expect(controls.contains("WatchPageHeader(title: \"Workout\")"))
+        #expect(controls.contains("Text(watchManager.isPaused ? \"Paused\" : \"Controls\")"))
         #expect(controls.contains("WatchStrengthControlsTimePresentation"))
         #expect(!controls.contains("Text(Duration.seconds(watchManager.effectiveElapsed)"))
         #expect(!controls.contains("Label(watchManager.currentBPM"))

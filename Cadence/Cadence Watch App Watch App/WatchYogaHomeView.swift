@@ -70,20 +70,20 @@ struct WatchYogaHomeView: View {
         let localeID = locale.identifier
         // The actor decodes the bundled catalog off the main actor, and plan
         // expansion happens there too so body evaluation only renders values.
-        let container = context.container
-        let result: (builtIn: [YogaRoutinePlan], custom: [YogaRoutinePlan])? = await Task.detached(priority: .userInitiated) {
+        // Custom routine rows come from SwiftData, whose store boundary stays
+        // on the main actor; their small payload is expanded here afterward.
+        let result: (catalog: YogaCatalog, builtIn: [YogaRoutinePlan])? = await Task.detached(priority: .userInitiated) {
             guard let catalog = try? await YogaCatalogCache.shared.catalog() else { return nil }
             let builtIn = YogaRoutinePlanBuilder.plans(catalog: catalog, locale: localeID)
-            let bg = ModelContext(container)
-            let custom = ((try? CustomYogaRoutineStore.all(in: bg)) ?? []).compactMap { routine in
-                try? CustomYogaRoutineStore.plan(for: routine, catalog: catalog)
-            }
-            return (builtIn, custom)
+            return (catalog, builtIn)
         }.value
         guard !Task.isCancelled else { return }
         if let result {
+            let custom = ((try? CustomYogaRoutineStore.all(in: context)) ?? []).compactMap { routine in
+                try? CustomYogaRoutineStore.plan(for: routine, catalog: result.catalog)
+            }
             plans = result.builtIn
-            customPlans = result.custom
+            customPlans = custom
             loaded = true
         } else {
             loaded = false

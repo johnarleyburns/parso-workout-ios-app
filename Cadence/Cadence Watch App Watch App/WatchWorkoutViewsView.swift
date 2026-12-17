@@ -102,19 +102,6 @@ struct WatchWorkoutViewsView: View {
                             }
                         }
                     }
-                    .contextMenu {
-                        if enabled(face) && face != firstFace && editableFaces.filter(enabled).count > 1 {
-                            Button("Turn off") {
-                                WatchWorkoutViewPreferences.setEnabled(false, face: face, for: kind)
-                                revision += 1
-                            }
-                        } else if !enabled(face) {
-                            Button("Turn on") {
-                                WatchWorkoutViewPreferences.setEnabled(true, face: face, for: kind)
-                                revision += 1
-                            }
-                        }
-                    }
             }
         }
         .listStyle(.plain)

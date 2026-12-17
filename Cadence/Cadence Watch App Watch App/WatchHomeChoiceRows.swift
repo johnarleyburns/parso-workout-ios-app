@@ -81,7 +81,7 @@ extension WatchRootView {
                 switch option {
                 case .strength(.quick), .cardio:
                     continue
-                case .cardio(.hiit), .quickCardio, .suggestedCardio, .strength:
+                case .quickCardio, .suggestedCardio, .strength:
                     // Coach's Pick lives inside the Strength chooser; Cardio
                     // and Intervals are modes inside each concrete cardio row.
                     continue

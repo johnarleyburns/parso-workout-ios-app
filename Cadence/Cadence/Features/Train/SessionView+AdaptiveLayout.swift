@@ -129,12 +129,17 @@ extension SessionView {
     @ViewBuilder
     var sessionTabletDetailColumn: some View {
         VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-            let availableIDs = cache.state.contexts.map(\.exerciseID)
-            if let activeID = DashboardLayoutPolicy.activeDetail(
-                selected: expandedExerciseID,
-                available: availableIDs,
-                nonDestructive: Set(availableIDs)),
-               let ctx = cache.state.contexts.first(where: { $0.exerciseID == activeID }) {
+            let contexts = cache.state.contexts
+            let idsByKey = Dictionary(uniqueKeysWithValues: contexts.map {
+                ($0.exerciseID.uuidString, $0.exerciseID)
+            })
+            let availableKeys = contexts.map(\.exerciseID.uuidString)
+            if let activeKey = DashboardLayoutPolicy.activeDetail(
+                selected: expandedExerciseID?.uuidString,
+                available: availableKeys,
+                nonDestructive: Set(availableKeys)),
+               let activeID = idsByKey[activeKey],
+               let ctx = contexts.first(where: { $0.exerciseID == activeID }) {
                 exerciseCardView(for: ctx, forcedExpansion: true)
             } else {
                 ContentUnavailableView("Empty workout",

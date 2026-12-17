@@ -1,3 +1,4 @@
+import CadenceFeatures
 import CadenceCore
 import Foundation
 

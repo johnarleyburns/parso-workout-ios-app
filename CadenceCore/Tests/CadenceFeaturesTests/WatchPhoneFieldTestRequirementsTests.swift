@@ -116,11 +116,12 @@ struct WatchPhoneFieldTestRequirementsTests {
         let preview = try watch("WatchStrengthPreview.swift")
         #expect(preview.contains("Image(systemName: \"chevron.right\")"))
         #expect(!preview.contains("Image(systemName: \"info.circle\")"))
-        #expect(preview.contains(".onLongPressGesture(minimumDuration: 0.6)"))
+        #expect(preview.contains("simultaneousGesture(LongPressGesture(minimumDuration: 0.6)"))
         #expect(preview.contains("Button(\"Swap Exercise\")"))
         #expect(preview.contains("Button(\"Delete Exercise\""))
         #expect(preview.contains("WatchPreviewSwapExerciseView("))
         #expect(preview.contains("private func swapExercise(named name: String, to replacement: String)"))
+        #expect(preview.contains("WatchStrengthPreviewExerciseEdits"))
 
         let swap = try watch("WatchPreviewSwapExerciseView.swift")
         #expect(swap.contains("WatchAddExercisePicker("))
@@ -146,17 +147,13 @@ struct WatchPhoneFieldTestRequirementsTests {
         #expect(info.lowerBound < name.lowerBound)
         #expect(headerText.contains(".multilineTextAlignment(.center)"))
 
-        let pageStart = try #require(keypad.range(of: "private func page(_ card: WatchSetCardState)"))
-        let pageEnd = try #require(keypad.range(of: "private func pinnedColumn",
-                                                 range: pageStart.upperBound..<keypad.endIndex))
-        let page = String(keypad[pageStart.lowerBound..<pageEnd.lowerBound])
-        let scroll = try #require(page.range(of: "ScrollView"))
-        let actions = try #require(page.range(of: "actions(card)"))
-        #expect(scroll.lowerBound < actions.lowerBound)
-        // actions(card) is outside the ScrollView block: the scroll closes before it.
-        let between = String(page[scroll.lowerBound..<actions.lowerBound])
-        #expect(between.contains("bodyContent(card, isCompact: true)"))
-        #expect(between.contains("}"))
+        #expect(keypad.contains("ToolbarItem(placement: .bottomBar)"))
+        #expect(keypad.contains("toolbarActions(card)"))
+        #expect(!keypad.contains("pinnedColumn"))
+        #expect(!keypad.contains("private func actions("))
+        #expect(keypad.contains("bodyContent(card, isCompact: false)"))
+        #expect(keypad.contains("bodyContent(card, isCompact: true)"))
+        #expect(keypad.contains("ScrollView"))
     }
 
     @Test func weightAndRepsShareEqualHalvesOnOneRow() throws {

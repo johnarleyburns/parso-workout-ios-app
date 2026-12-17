@@ -86,7 +86,7 @@ struct CalendarCardioPickerView: View {
                             scheduleOnly: scheduleOnly,
                             initialScheduleDate: initialDate,
                             onScheduled: finishSheet) { _, _, _, _ in }
-        } else if type == .hiit || type == .boxing {
+        } else if type == .hiit {
             IntervalSetupView(type: type,
                               scheduleOnly: scheduleOnly,
                               initialScheduleDate: initialDate,

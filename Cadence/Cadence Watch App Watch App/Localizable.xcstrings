@@ -27640,6 +27640,65 @@
           }
         }
       }
+    },
+    "Opens exercise info. Long press to delete or swap." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Opens exercise info. Long press to delete or swap."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Opens exercise info. Long press to delete or swap."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Öffnet Übungsinfos. Lange drücken zum Löschen oder Tauschen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre la información del ejercicio. Mantén pulsado para eliminar o cambiar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvre les infos de l'exercice. Appui long pour supprimer ou échanger."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Opent oefeningsinfo. Houd ingedrukt om te verwijderen of wisselen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre as informações do exercício. Pressione e segure para excluir ou trocar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打开动作信息。长按可删除或替换。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "開啟動作資訊。長按可刪除或替換。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

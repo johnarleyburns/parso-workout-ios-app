@@ -74,7 +74,7 @@ struct WatchSetActionButtonStyle: ButtonStyle {
         configuration.label
             .font(WatchType.title)
             .foregroundStyle(foreground)
-            .frame(maxWidth: .infinity, minHeight: 48, maxHeight: .infinity)
+            .frame(maxWidth: .infinity, minHeight: 44)
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(fill))
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .opacity(configuration.isPressed ? 0.8 : 1)

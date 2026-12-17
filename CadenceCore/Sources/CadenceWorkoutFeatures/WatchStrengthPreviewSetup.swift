@@ -8,6 +8,9 @@ public struct WatchStrengthPreviewSetup: Equatable, Sendable {
     public var repOverride: [Int]?
     public var partnerNames: [String]
     public var restSeconds: Int?
+    /// Optional partner who takes the first set instead of the device owner.
+    /// `nil` keeps the owner first. Always validated against the selected roster.
+    public var startingLifterName: String?
     private let originalPartners: [String]
 
     public init(launch: WatchLiftLaunch) {
@@ -18,6 +21,27 @@ public struct WatchStrengthPreviewSetup: Equatable, Sendable {
 
     public var normalizedPartnerNames: [String] { WatchCustomStrengthDefaults.unique(partnerNames) }
 
+    /// The confirmed first lifter for Start: a selected partner name, or nil for Me.
+    public var normalizedStartingLifterName: String? {
+        guard let raw = startingLifterName?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !raw.isEmpty,
+              raw.caseInsensitiveCompare("Me") != .orderedSame,
+              normalizedPartnerNames.contains(where: { $0.caseInsensitiveCompare(raw) == .orderedSame })
+        else { return nil }
+        return normalizedPartnerNames.first { $0.caseInsensitiveCompare(raw) == .orderedSame } ?? raw
+    }
+
+    public mutating func reorderPartner(_ name: String, by delta: Int) {
+        let names = normalizedPartnerNames
+        guard let index = names.firstIndex(where: { $0.caseInsensitiveCompare(name) == .orderedSame }) else { return }
+        let destination = index + delta
+        guard names.indices.contains(destination) else { return }
+        var next = names
+        let moved = next.remove(at: index)
+        next.insert(moved, at: destination)
+        partnerNames = next
+    }
+
     public func partnerOptions(recentNames: [String]) -> [String] {
         WatchCustomStrengthDefaults.unique(partnerNames + recentNames)
     }
@@ -27,6 +51,10 @@ public struct WatchStrengthPreviewSetup: Equatable, Sendable {
             partnerNames.remove(at: index)
         } else {
             partnerNames = WatchCustomStrengthDefaults.unique(partnerNames + [name])
+        }
+        if let starter = normalizedStartingLifterName,
+           !normalizedPartnerNames.contains(where: { $0.caseInsensitiveCompare(starter) == .orderedSame }) {
+            startingLifterName = nil
         }
     }
 

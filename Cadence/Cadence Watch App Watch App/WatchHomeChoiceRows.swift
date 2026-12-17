@@ -93,13 +93,14 @@ extension WatchRootView {
         } label: {
             WatchLauncherRowLabel(
                 title: LocalizedStringKey(option.title),
-                symbol: option.symbol,
+                symbol: launcherSymbol(for: option),
                 tint: tint(for: option),
-                showsDisclosure: option.opensConfiguration)
+                fill: launcherFill(for: option),
+                showsDisclosure: true)
         }
         .buttonStyle(.plain)
         .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 2, trailing: 4))
+        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
         .accessibilityIdentifier("watch.workoutChoice.\(option.id)")
         .accessibilityHint(Text("Starts or opens \(option.title)"))
     }
@@ -113,11 +114,12 @@ extension WatchRootView {
                 title: "All Cardio",
                 symbol: "ellipsis.circle",
                 tint: WatchTone.secondary,
+                fill: WatchTone.surface,
                 showsDisclosure: true)
         }
         .buttonStyle(.plain)
         .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))
+        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
         .accessibilityIdentifier("watch.workoutChoice.moreCardio")
         .accessibilityHint("Shows every cardio workout")
     }
@@ -127,32 +129,47 @@ extension WatchRootView {
             cardioSetupView(for: .hiit)
         } label: {
             WatchLauncherRowLabel(
-                title: "Interval",
-                symbol: "figure.highintensity.intervaltraining",
-                tint: WatchTone.heart,
+                title: "Intervals",
+                symbol: "clock",
+                tint: WatchTone.intervals,
+                fill: WatchTone.intervalsDeep,
                 showsDisclosure: true)
         }
         .buttonStyle(.plain)
         .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))
+        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
         .accessibilityIdentifier("watch.workoutChoice.intervals")
+    }
+
+    private func launcherSymbol(for option: HomeWorkoutStartChoice) -> String {
+        switch option {
+        case .strength: return "arrow.left.arrow.right"
+        case .quickCardio: return "heart.fill"
+        case .cardio(.hiit), .cardio(.boxing): return "clock"
+        default: return option.symbol
+        }
+    }
+
+    private func launcherFill(for option: HomeWorkoutStartChoice) -> Color {
+        switch option {
+        case .strength, .cardio(.weights): return WatchTone.accentSoft
+        case .quickCardio: return WatchTone.cardioDeep
+        case .cardio(.hiit), .cardio(.boxing): return WatchTone.intervalsDeep
+        default: return WatchTone.surface
+        }
     }
 
     private func tint(for option: HomeWorkoutStartChoice) -> Color {
         switch option {
-        case .strength: return WatchTone.accent
-        case .quickCardio, .cardio, .suggestedCardio: return WatchTone.cardio
-        }
-    }
-}
-
-private extension HomeWorkoutStartChoice {
-    /// Only destinations that open a configuration or picker screen show a
-    /// disclosure; immediate starts keep just the icon and label.
-    var opensConfiguration: Bool {
-        switch self {
-        case .strength, .quickCardio: false
-        case .cardio, .suggestedCardio: true
+        case .strength, .cardio(.weights): return WatchTone.accent
+        case .quickCardio: return WatchTone.cardio
+        case .suggestedCardio: return WatchTone.gold
+        case .cardio(.hiit), .cardio(.boxing): return WatchTone.intervals
+        case .cardio(.swim): return .teal
+        case .cardio(.rowing): return WatchTone.cardio
+        case .cardio(.cycle), .cardio(.elliptical), .cardio(.stairClimber): return .indigo
+        case .cardio(.run), .cardio(.walk): return .orange
+        case .cardio(.other): return .pink
         }
     }
 }
@@ -174,6 +191,7 @@ struct WatchLauncherRowLabel: View {
     let title: LocalizedStringKey
     let symbol: String
     let tint: Color
+    var fill: Color = WatchTone.surface
     var showsDisclosure = false
 
     var body: some View {
@@ -194,11 +212,11 @@ struct WatchLauncherRowLabel: View {
                     .foregroundStyle(WatchTone.secondary)
             }
         }
-        .frame(minHeight: 44, alignment: .leading)
-        .padding(.horizontal, 4)
-        .padding(.vertical, 4)
+        .frame(minHeight: 48, alignment: .leading)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 2)
         .contentShape(Rectangle())
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(WatchTone.surface))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(fill))
     }
 }
 
@@ -211,11 +229,12 @@ struct WatchYogaLauncherRow: View {
                 title: "Yoga",
                 symbol: "figure.yoga",
                 tint: WatchTone.yoga,
+                fill: WatchTone.yogaDeep,
                 showsDisclosure: true)
         }
         .buttonStyle(.plain)
         .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))
+        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
     }
 }
 

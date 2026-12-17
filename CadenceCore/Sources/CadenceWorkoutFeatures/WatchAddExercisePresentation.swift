@@ -41,6 +41,13 @@ public enum WatchAddExercisePresentation {
     public static func rowAccessibilityLabel(for name: String) -> String { name }
 
     public static func detailToggleTitle(isExpanded: Bool) -> String {
-        isExpanded ? "Hide detail" : "Show detail"
+        #if os(Linux)
+        isExpanded ? "Hide details" : "Show details"
+        #else
+        if isExpanded {
+            return String(localized: "Hide details", bundle: FeatureLocalization.bundle)
+        }
+        return String(localized: "Show details", bundle: FeatureLocalization.bundle)
+        #endif
     }
 }

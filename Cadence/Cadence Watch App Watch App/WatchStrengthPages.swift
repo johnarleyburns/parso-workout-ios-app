@@ -150,23 +150,41 @@ struct WatchStrengthControlsPage: View {
     }
 }
 
-/// P4 — Heart: live BPM, zone, elapsed, and which sensor it comes from.
+/// P4 — Heart: live BPM, zone and which sensor it comes from.
 struct WatchHeartPage: View {
     @Environment(WatchWorkoutManager.self) private var watchManager
+    @Environment(AppSettings.self) private var watchSettings
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+
+    private var bpmText: String {
+        LiveHeartRateDisplay(bpm: watchManager.currentBPM).valueText
+    }
+
+    private var heartZone: Int? {
+        guard let bpm = watchManager.currentBPM, bpm > 0 else { return nil }
+        return CardioMath.hrZone(bpm: bpm, maxHR: CardioMath.defaultMaxHR(age: watchSettings.userAge))
+    }
 
     var body: some View {
         VStack(spacing: 8) {
-            WatchPageHeader(title: "BPM")
+            WatchPageHeader(title: "Heart Rate")
             VStack(spacing: 4) {
-                WatchMetricText(text: LiveHeartRateDisplay(bpm: watchManager.currentBPM).valueText)
-                    .foregroundStyle(WatchTone.heart)
-                    .accessibilityLabel(Text("Heart rate \(LiveHeartRateDisplay(bpm: watchManager.currentBPM).valueText) beats per minute"))
+                WatchMetricText(text: bpmText)
+                    .foregroundStyle(WatchTone.primary)
+                    .accessibilityLabel(Text("Heart rate \(bpmText) beats per minute"))
+                HStack(spacing: 4) {
+                    Image(systemName: "heart.fill")
+                    WatchConceptBodyBoldText(text: "BPM")
+                }
+                .foregroundStyle(WatchTone.heart)
                 if !isLuminanceReduced {
-                    TimelineView(.periodic(from: .now, by: 1)) { _ in
-                        Text(Duration.seconds(watchManager.effectiveElapsed).formatted(.time(pattern: .hourMinuteSecond)))
-                            .font(WatchType.body.monospacedDigit())
+                    if let zone = heartZone {
+                        WatchConceptBodyBoldText(text: String(localized: "Zone \(zone)"))
+                            .foregroundStyle(WatchTone.accent)
+                            .accessibilityIdentifier("watchHeart.zone")
                     }
+                    WatchZoneSegmentsBar(zone: heartZone)
+                        .padding(.horizontal, 12)
                     (watchManager.hrSource == .bluetooth ? Text("Chest strap") : Text("Wrist sensor"))
                         .font(WatchType.caption).foregroundStyle(WatchTone.secondary)
                 }

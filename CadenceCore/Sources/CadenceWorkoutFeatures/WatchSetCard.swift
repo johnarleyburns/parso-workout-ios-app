@@ -230,7 +230,9 @@ extension WatchStrengthFlowModel {
         // order); ad-hoc exercises keep plain round-robin.
         let pendingNext = isLast || !plannedWorkingSets(for: exercise).isEmpty
             ? nextPendingTurn(afterLoggedBy: currentPerformerIndex, on: exercise) : nil
-        let nextIndex = pendingNext?.performerIndex ?? (currentPerformerIndex + 1) % max(options.count, 1)
+        let nextIndex = pendingNext?.performerIndex
+            ?? nextPerformerIndex(after: currentPerformerIndex)
+            ?? currentPerformerIndex
         let nextLifter = options.isEmpty || nextIndex == currentPerformerIndex ? nil
             : options.first { $0.index == nextIndex }?.name
         let effort = effortValue.map { "\(effortMode.displayName) \(Int($0.rounded()))" }

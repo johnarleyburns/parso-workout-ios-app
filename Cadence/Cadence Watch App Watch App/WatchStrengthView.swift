@@ -24,6 +24,7 @@ struct WatchStrengthView: View {
     private let planKey: String?
     private let planPayload: WatchPlanPayload?
     private let initialPartnerNames: [String]
+    private let startingPerformerName: String?
     private let restSecondsOverride: Int?
     private let skipsWarmup: Bool
     private let plannedDurationSeconds: TimeInterval?
@@ -37,6 +38,7 @@ struct WatchStrengthView: View {
          planKey: String? = nil,
          planPayload: WatchPlanPayload? = nil,
          initialPartnerNames: [String] = [],
+         startingPerformerName: String? = nil,
          restSeconds: Int? = nil,
          skipsWarmup: Bool = false,
          plannedDurationSeconds: TimeInterval? = nil,
@@ -49,6 +51,7 @@ struct WatchStrengthView: View {
         self.planKey = planKey
         self.planPayload = planPayload
         self.initialPartnerNames = initialPartnerNames
+        self.startingPerformerName = startingPerformerName
         self.restSecondsOverride = restSeconds
         self.skipsWarmup = skipsWarmup
         self.plannedDurationSeconds = plannedDurationSeconds
@@ -353,6 +356,9 @@ struct WatchStrengthView: View {
             scheduledWorkoutID: scheduledWorkoutID,
             occurrenceDayKey: occurrenceDayKey
         )
+        if resumingSession == nil, let startingPerformerName {
+            _ = m.startWithPerformer(named: startingPerformerName)
+        }
         flowModel = m
         watchManager.strengthModelContainer = modelContext.container
         if !WatchScreenshotSupport.isScreenshotLaunch, let id = m.session?.id {

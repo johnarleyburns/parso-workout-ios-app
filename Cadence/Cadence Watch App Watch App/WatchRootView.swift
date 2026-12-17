@@ -253,7 +253,7 @@ struct WatchRootView: View {
         .modifier(WatchCompactHomeList())
         .modifier(WatchHomeStartNavigation(
             selection: $homeSelection,
-            quickLiftDestination: { AnyView(WatchStrengthView(title: "Strength", skipsWarmup: true)) },
+            quickLiftDestination: { AnyView(WatchStrengthHubView()) },
             quickCardioDestination: { AnyView(WatchQuickCardioStartView { startQuickCardioFromHome() }) },
             cardioDestination: { AnyView(cardioSetupView(for: $0)) },
             suggestedCardioDestination: { AnyView(WatchCardioSuggestReviewView(onStart: { startSuggestedCardio($0) })) }))

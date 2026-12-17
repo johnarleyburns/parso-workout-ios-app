@@ -40,6 +40,7 @@ struct WatchYogaRoutinePlayerView: View {
                 content
             }
         }
+        .navigationTitle("Yoga")
         .navigationBarBackButtonHidden(!showingSummary)
         .confirmationDialog("End session?", isPresented: $confirmEnd, titleVisibility: .visible) {
             Button("End session", role: .destructive) { finishSession() }
@@ -76,28 +77,24 @@ struct WatchYogaRoutinePlayerView: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text("Time remaining"))
                     .accessibilityValue(Text(timeText(runner.remainingSeconds)))
-                ProgressView(value: runner.progress)
-                    .tint(WatchTone.yoga)
+                WatchLinearProgressBar(progress: runner.progress, tint: WatchTone.yoga)
+                    .padding(.horizontal, 4)
                 if let step = runner.currentStep {
-                    HStack(spacing: 6) {
-                        if step.side != "none", !step.side.isEmpty {
-                            Text(sideLabel(step.side))
-                                .fixedSize(horizontal: false, vertical: true)
+                    VStack(spacing: 2) {
+                        let side = sideLabel(step.side)
+                        if !side.isEmpty {
+                            WatchConceptCaptionText(text: side, color: WatchTone.yoga)
                         }
                         if !step.cue.isEmpty {
-                            Text(step.cue)
-                                .fixedSize(horizontal: false, vertical: true)
+                            WatchConceptBodyText(text: step.cue)
                         }
                     }
-                    .font(WatchType.caption)
-                    .foregroundStyle(WatchTone.secondary)
+                    .frame(maxWidth: .infinity)
                     .multilineTextAlignment(.center)
                     if let next = runner.nextStep, !runner.isFinished {
-                        Text("Next pose: \(next.pose.text(for: locale.identifier).name)")
-                            .font(WatchType.caption)
-                            .foregroundStyle(WatchTone.secondary)
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
+                        WatchConceptNextPoseView(name: next.pose.text(for: locale.identifier).name)
+                            .accessibilityElement(children: .combine)
+                            .accessibilityIdentifier("watchYoga.nextPose")
                     }
                 }
                 HStack(spacing: 8) {
@@ -229,13 +226,13 @@ struct WatchYogaRoutinePlayerView: View {
         lastTick = Date()
     }
 
-
-    private func sideLabel(_ raw: String) -> String {
-        switch raw.lowercased() {
+    private func sideLabel(_ side: String) -> String {
+        switch side.lowercased() {
         case "left": return String(localized: "Left")
         case "right": return String(localized: "Right")
-        case "both": return String(localized: "Both")
-        default: return raw
+        case "both", "alternating": return String(localized: "Both")
+        case "none", "": return ""
+        default: return side.capitalized
         }
     }
 

@@ -18,6 +18,7 @@ struct WatchCardioSetupView: View {
     @State private var mode: CardioTrainingMode = .steady
     @State private var interval = CardioIntervalSelection(storedID: nil)
     @State private var showingIntervalPicker = false
+    @State private var showingModePicker = false
     @State private var goalDurationSeconds: Int?
     @State private var goalZone: Int?
     @State private var didLoadGoals = false
@@ -35,11 +36,7 @@ struct WatchCardioSetupView: View {
 
     var body: some View {
         ScrollView {
-          VStack(alignment: .leading, spacing: 6) {
-            Text(displayName)
-                .font(WatchType.bodyBold)
-                .fixedSize(horizontal: false, vertical: true)
-
+          VStack(alignment: .leading, spacing: 10) {
             workoutStyleButtons
             if mode == .intervals {
                 intervalRow
@@ -50,14 +47,16 @@ struct WatchCardioSetupView: View {
                 swimOptions
             case .run, .walk, .cycle, .rowing:
                 HStack {
-                    Text("GPS").font(WatchType.bodySemibold)
+                    Text("GPS").font(WatchType.bodyBold)
                     Spacer()
                     Toggle("", isOn: Binding(get: { gpsOn }, set: { setGpsOn($0) }))
                         .labelsHidden()
                         .tint(WatchTone.accent)
                 }
-                .frame(minHeight: 44)
-                .padding(.horizontal, 4)
+                .frame(minHeight: 56)
+                .padding(.horizontal, 14)
+                .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(WatchTone.surface))
             default:
                 EmptyView()
             }
@@ -77,15 +76,20 @@ struct WatchCardioSetupView: View {
                 onStart(spec)
                 dismiss()
             } label: {
-                Label(buttonTitle, systemImage: "play.fill")
+                Text(buttonTitle)
+                    .font(WatchType.bodyBold)
+                    .frame(maxWidth: .infinity, minHeight: 48)
             }
             .buttonStyle(WatchPillStyle(kind: .primary))
+            .accessibilityLabel(Text(buttonTitle))
+            .accessibilityIdentifier("watch.cardio.start")
           }
           .padding(.horizontal, 8)
           .padding(.vertical, 6)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
+        .navigationTitle(displayName)
         .onAppear {
             interval = watchSettings.cardioIntervalSelection
             normalizeLocationForKind()
@@ -103,27 +107,76 @@ struct WatchCardioSetupView: View {
                 }
             }
         }
+        .sheet(isPresented: $showingModePicker) {
+            modePickerSheet
+        }
     }
 
+    /// Single full-width mode card; tapping opens the Steady state / Intervals chooser.
     private var workoutStyleButtons: some View {
-        HStack(spacing: 4) {
-            ForEach(CardioTrainingMode.allCases) { style in
-                Button {
-                    mode = style
-                } label: {
-                    Text(style.title)
-                        .font(WatchType.bodySemibold)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(mode == style ? WatchTone.accentSoft : WatchTone.surface,
-                                    in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .stroke(mode == style ? WatchTone.accent : Color.clear, lineWidth: 2))
-                        .contentShape(Rectangle())
+        Button {
+            WatchHaptics.tap()
+            showingModePicker = true
+        } label: {
+            WatchConceptAccentTitleText(text: modeTitle(mode))
+                .frame(maxWidth: .infinity, minHeight: 64)
+                .background(RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .fill(WatchTone.accentSoft))
+                .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Training mode"))
+        .accessibilityValue(Text(modeTitle(mode)))
+        .accessibilityIdentifier("watch.cardio.mode")
+        .accessibilityAddTraits(mode == .intervals ? [] : .isSelected)
+    }
+
+    private var modePickerSheet: some View {
+        NavigationStack {
+            List {
+                ForEach(CardioTrainingMode.allCases) { style in
+                    Button {
+                        WatchHaptics.tap()
+                        mode = style
+                        if style == .intervals {
+                            watchSettings.lastIntervalProtocolID = interval.protocolID
+                        }
+                        showingModePicker = false
+                    } label: {
+                        HStack {
+                            Text(modeTitle(style))
+                            Spacer()
+                            if mode == style {
+                                Image(systemName: "checkmark")
+                                    .foregroundStyle(WatchTone.accent)
+                            }
+                        }
+                    }
+                    .buttonStyle(WatchMenuCardButtonStyle(
+                        fill: mode == style ? WatchTone.accentSoft : WatchTone.surface,
+                        foreground: mode == style ? WatchTone.accent : WatchTone.primary))
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+                    .accessibilityIdentifier("watch.cardio.mode.\(style.rawValue)")
+                    .accessibilityAddTraits(mode == style ? .isSelected : [])
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("watch.cardio.mode.\(style.rawValue)")
-                .accessibilityAddTraits(mode == style ? .isSelected : [])
             }
+            .scrollContentBackground(.hidden)
+            .background(WatchTone.canvas.ignoresSafeArea())
+            .navigationTitle("Training mode")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { showingModePicker = false }
+                        .accessibilityIdentifier("watch.cardio.mode.done")
+                }
+            }
+        }
+    }
+
+    private func modeTitle(_ style: CardioTrainingMode) -> String {
+        switch style {
+        case .steady: return String(localized: "Steady state")
+        case .intervals: return String(localized: "Intervals")
         }
     }
 

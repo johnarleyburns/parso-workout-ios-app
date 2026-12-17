@@ -8,32 +8,35 @@ import CadenceWorkoutFeatures
 // component vocabulary as the Platterhead/Voxglass Watch Listening Kit, tuned for training.
 
 enum WatchTone {
-    /// Existing Cladiron accent for active selection.
-    static let accent = Color(red: 0x3D / 255, green: 0xDC / 255, blue: 0x83 / 255)
+    /// Cladiron green accent (cards, selected rows, primary actions).
+    static let accent = Color(red: 66 / 255, green: 223 / 255, blue: 137 / 255)
     static let accentInk = Color.black
-    static let accentSoft = Color(red: 0x0F / 255, green: 0x2E / 255, blue: 0x1D / 255)
+    static let accentSoft = Color(red: 15 / 255, green: 45 / 255, blue: 33 / 255)
     /// Filled confirmation action: green fill with black glyph.
-    static let confirmation = Color(red: 0x30 / 255, green: 0xD1 / 255, blue: 0x58 / 255)
+    static let confirmation = Color(red: 66 / 255, green: 223 / 255, blue: 137 / 255)
     /// `CadenceTheme.achievement` — PRs only.
     static let gold = Color(red: 0.95, green: 0.66, blue: 0.23)
-    static let heart = Color(red: 0xFF / 255, green: 0x4F / 255, blue: 0x5E / 255)
+    static let heart = Color(red: 255 / 255, green: 82 / 255, blue: 102 / 255)
     static let attention = Color.orange
-    /// Black canvas; custom buttons use #252529.
+    /// Black canvas; custom cards/buttons use #212126.
     static let canvas = Color.black
-    static let buttonBackground = Color(red: 0x25 / 255, green: 0x25 / 255, blue: 0x29 / 255)
+    static let buttonBackground = Color(red: 33 / 255, green: 33 / 255, blue: 38 / 255)
     static let surface = buttonBackground
-    static let surfaceRaised = Color(red: 0x2F / 255, green: 0x2F / 255, blue: 0x34 / 255)
+    static let surfaceRaised = Color(red: 43 / 255, green: 43 / 255, blue: 49 / 255)
     static let primary = Color.white
-    static let secondary = Color(red: 0xBE / 255, green: 0xBE / 255, blue: 0xC4 / 255)
+    static let secondary = Color(red: 184 / 255, green: 186 / 255, blue: 193 / 255)
     /// Phase accents are icons/rules only (warm-up, cool-down, yoga).
-    static let warmUp = Color(red: 0xFF / 255, green: 0x9F / 255, blue: 0x0A / 255)
-    static let coolDown = Color(red: 0x64 / 255, green: 0xD2 / 255, blue: 0xFF / 255)
-    static let yoga = Color(red: 0xBF / 255, green: 0x5A / 255, blue: 0xF2 / 255)
+    static let warmUp = Color(red: 255 / 255, green: 159 / 255, blue: 10 / 255)
+    static let coolDown = Color(red: 100 / 255, green: 210 / 255, blue: 255 / 255)
+    static let yoga = Color(red: 207 / 255, green: 149 / 255, blue: 255 / 255)
+    static let yogaDeep = Color(red: 35 / 255, green: 21 / 255, blue: 55 / 255)
     static let accentBright = accent
     static let accentGradient = LinearGradient(colors: [accent, accent], startPoint: .top, endPoint: .bottom)
     /// Cool secondary treatment for cardio actions (never PR gold / attention orange).
-    static let cardio = Color(red: 0x3F / 255, green: 0xB7 / 255, blue: 0xE0 / 255)
-    static let cardioDeep = Color(red: 0x0B / 255, green: 0x3A / 255, blue: 0x4D / 255)
+    static let cardio = Color(red: 86 / 255, green: 200 / 255, blue: 255 / 255)
+    static let cardioDeep = Color(red: 10 / 255, green: 33 / 255, blue: 45 / 255)
+    static let intervals = Color(red: 255 / 255, green: 172 / 255, blue: 63 / 255)
+    static let intervalsDeep = Color(red: 43 / 255, green: 31 / 255, blue: 14 / 255)
     static let readyGradient = LinearGradient(colors: [buttonBackground, buttonBackground], startPoint: .top, endPoint: .bottom)
     static let restGradient = LinearGradient(colors: [buttonBackground, buttonBackground], startPoint: .top, endPoint: .bottom)
     static let ringGradient = AngularGradient(colors: [accent, accent], center: .center)
@@ -76,9 +79,9 @@ struct WatchMetricField: View {
             .padding(.top, 1)
             .padding(.bottom, 0)
             .frame(maxWidth: .infinity, minHeight: 44)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(isFocused ? WatchTone.accentSoft : WatchTone.buttonBackground))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .stroke(isFocused ? WatchTone.accent : Color.clear, lineWidth: 2))
             .contentShape(Rectangle())
         }
@@ -288,7 +291,7 @@ struct WatchPrimaryStartButton: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            Label(title, systemImage: "play.fill").frame(maxWidth: .infinity)
+            Text(title).frame(maxWidth: .infinity)
         }
         .buttonStyle(WatchPillStyle(kind: .primary))
         .accessibilityIdentifier("watchStrength.primaryStart")

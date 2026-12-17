@@ -22,6 +22,7 @@ struct WatchFieldTestLayoutGuardTests {
     private func addExerciseSource() throws -> String {
         try watch("WatchAddExercisePicker.swift")
             + (try watch("WatchAddExercisePicker+Entry.swift"))
+            + (try watch("WatchAddExercisePicker+Results.swift"))
     }
 
     @Test func homeRowsUseCompactInsetsInsteadOfListDefaultSpacing() throws {
@@ -31,7 +32,7 @@ struct WatchFieldTestLayoutGuardTests {
             + (try watch("WatchHomeChoiceRows.swift"))
         #expect(rows.contains("defaultMinListRowHeight"))
         #expect(rows.contains(".listRowInsets("))
-        #expect(rows.contains("bottom: 1"))
+        #expect(rows.contains("bottom: 3"))
         #expect(rows.contains("minHeight: 44"))
         #expect(rows.contains(".font(WatchType.bodySemibold)"))
     }
@@ -432,11 +433,11 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(controls.contains("controlButton(\"Lap\""))
     }
 
-    @Test func watchFindAndCoachPickAreLeftAlignedFullWidth() throws {
+    @Test func watchFindAndCoachPickAreConceptCards() throws {
         let home = try watch("WatchStrengthHomeView.swift")
-        #expect(home.contains("Label(\"Find Exercise\", systemImage: \"magnifyingglass\")"))
-        #expect(home.contains("Label(\"Coach's Pick\", systemImage: \"wand.and.stars\")"))
-        #expect(home.components(separatedBy: "alignment: .leading").count - 1 >= 2)
+        #expect(home.contains("WatchConceptRow(title: \"Find Exercise\", icon: \"magnifyingglass\""))
+        #expect(home.contains("WatchConceptRow(title: \"Coach's Pick\", icon: \"sparkles\""))
+        #expect(home.contains("fill: WatchTone.accentSoft"))
     }
 
     @Test func watchFindExerciseOpensTheEntrySurfaceImmediately() throws {
@@ -447,10 +448,10 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(!add.contains("milliseconds(250)"))
     }
 
-    @Test func watchRestRingAndTimerAreCompact() throws {
+    @Test func watchRestUsesALinearCountdownLayout() throws {
         let rest = try watch("WatchRestView.swift")
-        #expect(rest.contains(".frame(width: 72, height: 72)"))
-        // Countdown and the "Lift!" end state both fit inside the ring.
+        #expect(rest.contains("WatchLinearProgressBar"))
+        #expect(!rest.contains(".frame(width: 72, height: 72)"))
         #expect(rest.contains("WatchType.title"))
         #expect(rest.contains("Text(\"Lift!\")"))
         #expect(rest.contains(".font(WatchType.bodyBold)"))

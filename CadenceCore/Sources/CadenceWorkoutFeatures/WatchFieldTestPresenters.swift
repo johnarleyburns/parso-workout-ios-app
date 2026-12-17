@@ -121,8 +121,8 @@ public enum WatchWarmUpControlPresentation {
 }
 
 public enum WatchSetEntryPresentation {
-    /// The Log action is a green checkbox with no surrounding button box.
-    public static let logButtonSystemImage = "checkmark.square.fill"
+    /// The Log action is a black checkmark on the green action tile.
+    public static let logButtonSystemImage = "checkmark"
     public static let repsUnit = String(localized: "reps", bundle: FeatureLocalization.bundle)
     /// Tight spacing between the small header rows.
     public static let headerSpacing: Double = 4

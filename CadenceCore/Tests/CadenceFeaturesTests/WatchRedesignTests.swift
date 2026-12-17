@@ -251,8 +251,8 @@ struct WatchCardioRedesignTests {
     @Test func planTargetShowsOnlyWhatWasPlanned() {
         #expect(WatchCardioPlanTarget.text(durationSeconds: nil, zone: nil) == nil)
         #expect(WatchCardioPlanTarget.text(durationSeconds: 0, zone: 9) == nil)
-        #expect(WatchCardioPlanTarget.text(durationSeconds: 1800, zone: 2) == "Planned: 30 min · Zone 2")
-        #expect(WatchCardioPlanTarget.text(durationSeconds: nil, zone: 3) == "Planned: Zone 3")
+        #expect(WatchCardioPlanTarget.text(durationSeconds: 1800, zone: 2) == "30 min · Zone 2")
+        #expect(WatchCardioPlanTarget.text(durationSeconds: nil, zone: 3) == "Zone 3")
         #expect(WatchCardioPlanTarget.progress(elapsed: 900, durationSeconds: 1800) == 0.5)
         #expect(WatchCardioPlanTarget.progress(elapsed: 4000, durationSeconds: 1800) == 1)
         #expect(WatchCardioPlanTarget.progress(elapsed: 10, durationSeconds: nil) == nil)

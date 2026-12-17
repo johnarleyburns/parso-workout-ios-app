@@ -59,7 +59,6 @@ extension HomeView {
     var workoutStartControls: some View {
         HomeWorkoutStartControls(
             onQuickLift: startQuickLift,
-            onQuickCardio: startQuickCardio,
             onYoga: { yogaHomePresented = true },
             onSuggested: { openTodaySuggestion() },
             onCardio: { start($0) },

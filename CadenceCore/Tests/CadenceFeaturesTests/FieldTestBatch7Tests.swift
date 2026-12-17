@@ -116,10 +116,12 @@ struct FieldTestBatch7Tests {
         for name in ["WatchStrengthPages.swift", "WatchStrengthHomeView.swift",
                      "WatchSetKeypadView.swift", "WatchRestView.swift"] {
             let source = try watch(name)
-            for placement in [".topBarLeading", ".topBarTrailing", ".bottomBar"] {
+            for placement in [".topBarLeading", ".topBarTrailing"] {
                 #expect(!source.contains("ToolbarItem(placement: \(placement)"), "\(name) \(placement)")
             }
         }
+        #expect(try watch("WatchSetKeypadView.swift")
+            .contains("ToolbarItem(placement: .bottomBar)"))
         #expect(try watch("WatchAddExercisePicker.swift").contains("WatchPageHeader"))
     }
 

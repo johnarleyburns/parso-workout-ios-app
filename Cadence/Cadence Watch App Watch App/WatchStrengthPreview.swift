@@ -26,6 +26,8 @@ struct WatchStrengthPreview: View {
     @State private var startedRest: Int?
     @State private var exerciseAction: String?
     @State private var swapTarget: WatchExerciseSwapTarget?
+    @State private var infoExercise: String?
+    @State private var longPressHandled = false
 
     init(launch: WatchLiftLaunch, citationIDs: [String] = []) {
         self.launch = launch
@@ -106,41 +108,7 @@ struct WatchStrengthPreview: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 ForEach(exerciseNames, id: \.self) { name in
-                    HStack(spacing: 4) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(name.localizedExerciseName)
-                                .font(WatchType.bodySemibold)
-                                .fixedSize(horizontal: false, vertical: true)
-                            setLines(for: name)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        NavigationLink {
-                            WatchSuggestedExerciseInfoView(name: name)
-                        } label: {
-                            Image(systemName: "chevron.right")
-                                .font(WatchType.captionSemibold)
-                                .foregroundStyle(WatchTone.secondary)
-                                .frame(minWidth: 44, minHeight: 44)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("\(name) details")
-                    }
-                    .frame(minHeight: 48)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 3)
-                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))
-                    .contentShape(Rectangle())
-                    .onLongPressGesture(minimumDuration: 0.6) {
-                        WatchHaptics.tap()
-                        exerciseAction = name
-                    }
-                    .accessibilityAction(named: Text("Delete Exercise")) {
-                        removeExercise(named: name)
-                    }
-                    .accessibilityAction(named: Text("Swap Exercise")) {
-                        swapTarget = WatchExerciseSwapTarget(name: name)
-                    }
+                    exerciseRow(name)
                 }
                 NavigationLink {
                     WatchPreviewAddExerciseView(
@@ -207,6 +175,11 @@ struct WatchStrengthPreview: View {
                     onBack: { swapTarget = nil })
             }
         }
+        .navigationDestination(isPresented: infoDestinationBinding) {
+            if let infoExercise {
+                WatchSuggestedExerciseInfoView(name: infoExercise)
+            }
+        }
         .navigationDestination(isPresented: Binding(get: { startedLaunch != nil },
             set: { if !$0 { startedLaunch = nil } })) {
                 if let started = startedLaunch {
@@ -217,6 +190,56 @@ struct WatchStrengthPreview: View {
                         restSeconds: startedRest)
                 }
             }
+    }
+
+    private var infoDestinationBinding: Binding<Bool> {
+        Binding(get: { infoExercise != nil },
+                set: { if !$0 { infoExercise = nil } })
+    }
+
+    private func exerciseRow(_ name: String) -> some View {
+        Button {
+            if longPressHandled {
+                longPressHandled = false
+                return
+            }
+            WatchHaptics.tap()
+            infoExercise = name
+        } label: {
+            HStack(spacing: 6) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(name.localizedExerciseName)
+                        .font(WatchType.bodySemibold)
+                        .fixedSize(horizontal: false, vertical: true)
+                    setLines(for: name)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right")
+                    .font(WatchType.captionSemibold)
+                    .foregroundStyle(WatchTone.secondary)
+            }
+            .frame(minHeight: 48)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 3)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .simultaneousGesture(LongPressGesture(minimumDuration: 0.6).onEnded { _ in
+            WatchHaptics.tap()
+            longPressHandled = true
+            exerciseAction = name
+            // If no tap follows the long-press, don't swallow the next real tap.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { longPressHandled = false }
+        })
+        .accessibilityLabel(Text(name.localizedExerciseName))
+        .accessibilityHint(Text("Opens exercise info. Long press to delete or swap."))
+        .accessibilityAction(named: Text("Delete Exercise")) {
+            removeExercise(named: name)
+        }
+        .accessibilityAction(named: Text("Swap Exercise")) {
+            swapTarget = WatchExerciseSwapTarget(name: name)
+        }
     }
 
     private func applyStoredDefaults() {
@@ -232,34 +255,31 @@ struct WatchStrengthPreview: View {
 
     private func removeExercise(named name: String) {
         WatchHaptics.delete()
-        exerciseNames.removeAll { $0.caseInsensitiveCompare(name) == .orderedSame }
-        addedPrescriptions = addedPrescriptions.filter { $0.key.caseInsensitiveCompare(name) != .orderedSame }
+        let result = WatchStrengthPreviewExerciseEdits.removing(
+            name, from: exerciseNames, addedPrescriptions: addedPrescriptions)
+        exerciseNames = result.exerciseNames
+        addedPrescriptions = result.addedPrescriptions
         exerciseAction = nil
     }
 
     private func swapExercise(named name: String, to replacement: String) -> WatchExerciseAddResult {
-        let trimmed = replacement.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty,
-              let index = exerciseNames.firstIndex(where: { $0.caseInsensitiveCompare(name) == .orderedSame })
-        else { return .unavailable(name: trimmed) }
-        let duplicate = exerciseNames.enumerated().contains { offset, existing in
-            offset != index && existing.caseInsensitiveCompare(trimmed) == .orderedSame
+        let result = WatchStrengthPreviewExerciseEdits.swapping(
+            name, with: replacement, launch: launch,
+            names: exerciseNames, addedPrescriptions: addedPrescriptions)
+        guard result.didChange else {
+            let trimmed = replacement.trimmingCharacters(in: .whitespacesAndNewlines)
+            if trimmed.isEmpty { return .unavailable(name: trimmed) }
+            if exerciseNames.contains(where: { $0.caseInsensitiveCompare(name) == .orderedSame }) {
+                return .alreadyPresent(name: trimmed)
+            }
+            return .unavailable(name: trimmed)
         }
-        guard !duplicate else { return .alreadyPresent(name: trimmed) }
-        let oldPrescription = addedPrescriptions[name]
-            ?? launch.planPayload?.strength?.prescriptions.first(where: {
-                $0.exerciseName.caseInsensitiveCompare(name) == .orderedSame
-            })
-        exerciseNames[index] = trimmed
-        addedPrescriptions.removeValue(forKey: name)
-        if var oldPrescription {
-            oldPrescription.exerciseName = trimmed
-            addedPrescriptions[trimmed] = oldPrescription
-        }
-        swapTarget = nil
         WatchHaptics.success()
-        AccessibilityNotification.Announcement("Swapped to \(trimmed)").post()
-        return .added(name: trimmed)
+        exerciseNames = result.exerciseNames
+        addedPrescriptions = result.addedPrescriptions
+        swapTarget = nil
+        AccessibilityNotification.Announcement("Swapped to \(replacement)").post()
+        return .added(name: replacement)
     }
 
     private func rememberDefaults() {
@@ -290,17 +310,6 @@ struct WatchStrengthPreview: View {
         return prepared
     }
 
-    private var repDefaults: some View {
-        WatchPreviewRepPicker(reps: Binding(get: { setup.repOverride ?? WatchStrengthPreviewDefaults.fallbackReps },
-                                            set: { setup.repOverride = $0 }))
-    }
-
-    private var partnerPicker: some View { WatchPreviewPartnerPicker(setup: $setup) }
-
-    private var restPicker: some View {
-        WatchPreviewRestPicker(seconds: Binding(get: { setup.restSeconds ?? WatchStrengthPreviewDefaults.fallbackRestSeconds },
-                                                set: { setup.restSeconds = $0 }))
-    }
 }
 
 /// Pre-start Add Exercise; reuses the search-first picker and appends on tap.

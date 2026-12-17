@@ -19,7 +19,6 @@ struct WatchCompactHomeList: ViewModifier {
 struct WatchHomeStartNavigation: ViewModifier {
     @Binding var selection: WatchHomeWorkoutSelection
     let quickLiftDestination: () -> AnyView
-    let quickCardioDestination: () -> AnyView
     let cardioDestination: (CardioType) -> AnyView
     let suggestedCardioDestination: () -> AnyView
 
@@ -40,7 +39,7 @@ struct WatchHomeStartNavigation: ViewModifier {
         case .strength(.suggested):
             WatchHomeSuggestedStrengthView()
         case .quickCardio:
-            quickCardioDestination()
+            cardioDestination(.other)
         case .cardio(let type):
             if let cardio = type.cardioType { cardioDestination(cardio) }
         case .suggestedCardio:

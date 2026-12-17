@@ -58,7 +58,12 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
 
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
         #expect(controls.contains("onQuickLift"))
-        #expect(controls.contains("onQuickCardio"))
+        #expect(controls.contains("onCardio"))
+        #expect(controls.contains("case strength, run, walk, yoga"))
+        #expect(controls.contains("case .run: return \"Run\""))
+        #expect(controls.contains("case .walk: return \"Walk\""))
+        #expect(!controls.contains("return \"Cardio\""))
+        #expect(!controls.contains("return \"Intervals\""))
         #expect(controls.contains("LazyVGrid"))
     }
 

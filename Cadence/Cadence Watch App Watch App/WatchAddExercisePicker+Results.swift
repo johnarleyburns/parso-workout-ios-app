@@ -52,7 +52,7 @@ extension WatchAddExercisePicker {
         }
         .buttonStyle(.plain)
         .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+        .listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))
         .accessibilityIdentifier("watchAddExercise.custom")
     }
 
@@ -111,13 +111,13 @@ extension WatchAddExercisePicker {
                     .foregroundStyle(WatchTone.secondary)
             }
             .padding(.horizontal, 10)
-            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+        .listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))
         .accessibilityLabel(WatchAddExercisePresentation.rowAccessibilityLabel(for: row.name))
         .accessibilityHint(WatchAddExercisePresentation.rowAccessibilityHint)
         .accessibilityIdentifier("watchAddExercise.row.\(row.id.uuidString)")

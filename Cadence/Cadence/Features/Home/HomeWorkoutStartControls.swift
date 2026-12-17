@@ -15,10 +15,9 @@ private struct HomeStartWidthKey: PreferenceKey {
 /// P054 launch shortcuts: Strength, Run, Walk and Yoga in a 2 × 2 equal tile
 /// grid (one column below 320 pt usable content width or at accessibility
 /// Dynamic Type sizes). Every tile opens its existing selection or setup flow
-/// (including Steady state vs Intervals for cardio) and never starts directly.
+/// and never starts a workout directly.
 struct HomeWorkoutStartControls: View {
     let onQuickLift: () -> Void
-    let onQuickCardio: () -> Void
     let onYoga: () -> Void
     let onSuggested: () -> Void
     let onCardio: (WorkoutType) -> Void
@@ -257,7 +256,7 @@ struct HomeWorkoutStartControls: View {
         case .strength(.suggested):
             onSuggested()
         case .quickCardio:
-            onQuickCardio()
+            break
         case .cardio(.other):
             showingCustomCardio = true
         case .cardio(let type):

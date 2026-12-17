@@ -136,9 +136,8 @@ public enum WatchSetEntryPolicy {
     public static func ordinal(completedWorkingSets: Int, plannedWorkingSets: Int,
                                hasKnownTarget: Bool) -> Ordinal? {
         let completed = max(0, completedWorkingSets)
-        if hasKnownTarget, plannedWorkingSets > 0 {
-            return .planned(current: min(plannedWorkingSets, completed + 1),
-                            total: plannedWorkingSets)
+        if hasKnownTarget, plannedWorkingSets > 0, completed < plannedWorkingSets {
+            return .planned(current: completed + 1, total: plannedWorkingSets)
         }
         return completed > 0 ? .completed(completed) : nil
     }

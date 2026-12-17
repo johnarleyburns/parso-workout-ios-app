@@ -1,3 +1,4 @@
+import CadenceFeatures
 import CadenceCore
 import Foundation
 
@@ -122,7 +123,7 @@ public enum WatchWarmUpControlPresentation {
 public enum WatchSetEntryPresentation {
     /// The Log action is a green checkbox with no surrounding button box.
     public static let logButtonSystemImage = "checkmark.square.fill"
-    public static let repsUnit = "rps"
+    public static let repsUnit = String(localized: "reps", bundle: FeatureLocalization.bundle)
     /// Tight spacing between the small header rows.
     public static let headerSpacing: Double = 4
     /// Small separation below the header and above the weight/reps row; the

@@ -125,8 +125,8 @@ struct WatchIntervalView: View {
             }
             WatchMetricText(text: formatTime(runner.phaseRemaining))
                 .accessibilityIdentifier("intervalCountdown")
-            heartLine
             if !isLuminanceReduced {
+                heartLine
                 WatchSegmentProgressBar(
                     totalSegments: plan.phases.count,
                     currentSegment: currentPhaseIndex,
@@ -147,7 +147,22 @@ struct WatchIntervalView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(WatchTone.canvas.ignoresSafeArea())
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("\(runner.phaseLabel), \(formatTime(runner.phaseRemaining)) left, \(titleLine), \(roundLabel)"))
+        .accessibilityLabel(intervalAccessibilityLabel)
+    }
+
+
+    private var intervalAccessibilityLabel: Text {
+        let base = Text("\(runner.phaseLabel), \(formatTime(runner.phaseRemaining)) left, \(titleLine), \(roundLabel)")
+        let pulse: Text
+        if let bpm = watchManager.currentBPM, bpm > 0 {
+            pulse = Text("Heart rate \(Int(bpm)) beats per minute")
+        } else {
+            pulse = Text("Heart rate unavailable")
+        }
+        if let zone = heartZone {
+            return base + Text(verbatim: ", ") + pulse + Text(verbatim: " · ") + Text(verbatim: "Z\(zone)")
+        }
+        return base + Text(verbatim: ", ") + pulse
     }
 
     private var currentPhaseIndex: Int {

@@ -252,7 +252,7 @@ extension HomeView {
     func applyThisWeekSectionIfNeeded() {
         guard surface != .today,
               let destination = CadencePlatformRequestStore.consumeThisWeekSection() else { return }
-        withAnimation(.easeInOut(duration: 0.18)) {
+        withAnimation(reduceMotion ? nil : CadenceMotion.emphasis) {
             weeklyDetailSelection.select(destination.detailMode)
         }
         weekScrollTarget = destination.detailMode

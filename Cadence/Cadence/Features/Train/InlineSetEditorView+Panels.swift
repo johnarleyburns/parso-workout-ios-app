@@ -28,7 +28,7 @@ extension InlineSetEditorView {
 
     var effortInlineSection: some View {
         VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
-            Text("RPE")
+            Text(verbatim: draft.effortMode == .rir ? String(localized: "RIR") : String(localized: "RPE"))
                 .cadenceFont(.bodySemibold)
             HStack(spacing: 12) {
                 adjustmentButton("−") { adjustEffort(by: -1) }
@@ -142,7 +142,7 @@ extension InlineSetEditorView {
                     Text(selectedPerformerName)
                         .cadenceFont(.bodySemibold)
                         .foregroundStyle(CadenceTheme.textPrimary)
-                        .lineLimit(1)
+                        .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Text("Change")
                         .cadenceFont(.bodySemibold)

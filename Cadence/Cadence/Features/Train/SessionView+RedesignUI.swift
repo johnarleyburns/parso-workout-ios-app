@@ -26,7 +26,7 @@ extension SessionView {
         if reduceMotion {
             inspectedExerciseID = next
         } else {
-            withAnimation(.easeInOut(duration: 0.16)) { inspectedExerciseID = next }
+            withAnimation(CadenceMotion.emphasis) { inspectedExerciseID = next }
         }
         Haptics.selection()
     }

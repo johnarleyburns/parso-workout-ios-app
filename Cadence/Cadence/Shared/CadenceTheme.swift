@@ -164,6 +164,12 @@ enum CadenceCardRole {
     case hero
 }
 
+/// Shared motion token: emphasis is ease-out 0.16 s and is removed when the
+/// caller observes Reduce Motion.
+enum CadenceMotion {
+    static let emphasis: Animation = .easeOut(duration: 0.16)
+}
+
 extension View {
     /// One card contract: continuous 16 pt radius, 16 pt inset, 8 pt content
     /// gap. Cards never sit on nested card backgrounds.

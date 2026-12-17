@@ -41,14 +41,13 @@ struct HomeRecommendedForYouPresentationTests {
 
     @Test func recommendedForYouSitsBetweenCoachSaysAndStartAWorkout() throws {
         let scroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
-        let top = try #require(scroll.range(of: "dashboardTopContent"))
+        let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
+        #expect(!scroll.contains("dashboardTopContent"))
         let card = try #require(scroll.range(of: "homeTodayScheduleOrRecommendationContent"))
         let start = try #require(scroll.range(of: "workoutStartControls"))
-        #expect(top.lowerBound < card.lowerBound)
         #expect(card.lowerBound < start.lowerBound)
-
-        let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
-        #expect(content.contains("coachSaysPanel"))
+        #expect(!content.contains("coachSaysPanel"))
+        #expect(content.contains("homeWeeklyCoachHistory"))
         let cardView = try source("Cadence/Cadence/Features/Home/HomeRecommendedForYouCard.swift")
         #expect(cardView.contains("Recommended for You"))
         #expect(cardView.contains("home.recommendedForYou"))
@@ -86,9 +85,10 @@ struct HomeRecommendedForYouPresentationTests {
         let another = try source("Cadence/Cadence/Features/Home/HomeRecommendAnotherWorkoutCard.swift")
         #expect(another.contains("Recommend another workout"))
         #expect(another.contains("home.recommendAnotherWorkout"))
-        #expect(another.contains("home.recommendAnotherWorkout.start"))
-        #expect(another.contains("home.recommendAnotherWorkout.another"))
-        #expect(another.contains("onShowAnother"))
+        #expect(another.contains("Opens the recommendation details"))
+        #expect(another.contains("HomeRecommendationDetailSheet"))
+        #expect(!another.contains("home.recommendAnotherWorkout.start"))
+        #expect(!another.contains("home.recommendAnotherWorkout.another"))
 
         let lifecycle = try source("Cadence/Cadence/Features/Home/HomeView+DashboardLifecycle.swift")
         #expect(lifecycle.contains("OccurrenceRescheduleView"))

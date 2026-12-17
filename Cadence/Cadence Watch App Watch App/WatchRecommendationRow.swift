@@ -27,14 +27,20 @@ struct WatchRecommendationRow: View {
                     Text(session.isUserScheduled
                          ? LocalizedStringKey("Scheduled")
                          : LocalizedStringKey("Today"))
-                        .font(WatchType.captionBold).foregroundStyle(isStrength ? WatchTone.accent : .teal)
+                        .font(WatchType.captionBold).foregroundStyle(isStrength ? WatchTone.accent : WatchTone.cardio)
                 }
                 Label(title, systemImage: isStrength ? "dumbbell.fill" : "figure.run")
                     .font(WatchType.bodySemibold)
-                    .foregroundStyle(WatchTone.primary)
-                    .lineLimit(2)
-                if !detail.isEmpty { Text(detail).font(WatchType.caption).foregroundStyle(WatchTone.secondary).lineLimit(2) }
-                if let note = session.adviceNote { Text(note).font(WatchType.caption).foregroundStyle(WatchTone.secondary).lineLimit(2) }
+                    .foregroundStyle(isStrength ? WatchTone.accent : WatchTone.cardio)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !detail.isEmpty {
+                    Text(detail).font(WatchType.caption).foregroundStyle(WatchTone.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let note = session.adviceNote {
+                    Text(note).font(WatchType.caption).foregroundStyle(WatchTone.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)

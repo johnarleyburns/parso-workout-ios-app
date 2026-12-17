@@ -37,15 +37,10 @@ struct HomeTodayScheduleCard: View {
                         .cadenceFont(.caption)
                         .foregroundStyle(CadenceTheme.accentText)
                         .accessibilityIdentifier("home.scheduleToday.time")
-                    Text("Scheduled on your calendar for today.")
-                        .cadenceFont(.body)
-                        .foregroundStyle(CadenceTheme.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("home.scheduleToday.reason")
                 }
             }
 
-            HStack(spacing: 10) {
+            HStack(spacing: CadenceTheme.cardSpacing) {
                 Button(action: onStart) {
                     Label(startLabel, systemImage: "play.fill")
                         .frame(maxWidth: .infinity)
@@ -59,15 +54,17 @@ struct HomeTodayScheduleCard: View {
                 }
                 .buttonStyle(CadenceSecondaryButtonStyle())
                 .accessibilityIdentifier("home.scheduleToday.reschedule")
-
-                Button(action: onSkip) {
-                    Label("Skip", systemImage: "minus.circle")
-                }
-                .font(CadenceType.captionSemibold)
-                .buttonStyle(.bordered)
-                .controlSize(.small)
-                .accessibilityIdentifier("home.scheduleToday.skip")
             }
+
+            Button(action: onSkip) {
+                Label("Skip", systemImage: "minus.circle")
+                    .frame(maxWidth: .infinity, minHeight: CadenceTheme.hitTarget)
+                    .contentShape(Rectangle())
+            }
+            .cadenceFont(.bodySemibold)
+            .foregroundStyle(CadenceTheme.accentText)
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("home.scheduleToday.skip")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(minHeight: CGFloat(LayoutMetrics.recommendedCardHeight), alignment: .topLeading)

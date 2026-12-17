@@ -27,6 +27,14 @@ extension WatchRootView {
 
     var needsHealthAccess: Bool { !watchManager.workoutShareAuthorized && !watchManager.isActive }
 
+    /// Avoids an empty ownership row occupying vertical space in the launcher.
+    var hasOwnershipCard: Bool {
+        if case .unowned = sessionOwnership { return true }
+        return watchManager.strengthInactivityNotice != nil
+            || watchManager.cardioInactivityNotice != nil
+            || watchManager.abandonedSessionNotice != nil
+    }
+
     var hero: WatchTodayHero {
         let resume = resumableStrengthSession.map { session in
             WatchTodayHeroBuilder.ResumeInput(
@@ -58,5 +66,41 @@ extension WatchRootView {
         let syncedWarmup = isHIITOrBoxing ? nil : (watchManager.lastPhoneSyncAt == nil ? nil : watchAppSettings.warmupMinutes * 60)
         let syncedCooldown = isHIITOrBoxing ? nil : (watchManager.lastPhoneSyncAt == nil ? nil : watchAppSettings.cooldownMinutes * 60)
         return IntervalSetupModel(kind: kind, warmupSeconds: syncedWarmup, cooldownSeconds: syncedCooldown)
+    }
+
+    func handleStartRequest(_ style: CladironWorkoutStyle) {
+        if let resume = resumableStrengthSession {
+            resumingSession = resume
+            return
+        }
+        if style == .todaysPlan {
+            switch WatchTodayRecommendations.startDecision(for: watchManager.todayPlan) {
+            case .launch(let row):
+                startRecommendation(row)
+                return
+            case .choose:
+                // Both are planned: Today shows both rows; the user picks one deliberately.
+                return
+            case .none:
+                break
+            }
+        }
+        startingQuickLift = true
+    }
+
+    var launcherPageTitle: LocalizedStringKey {
+        switch launcherPage {
+        case 1: return "This Week"
+        case 2: return "Muscle Groups"
+        case 3: return "My Workouts"
+        default: return LocalizedStringKey(WatchHomeChrome.navigationTitle)
+        }
+    }
+
+    func startRecommendation(_ row: WatchTodayRecommendations.Row) {
+        switch row.modality {
+        case .strength: plannedStrengthSession = row.session
+        case .cardio: startPlannedCardio(row.session)
+        }
     }
 }

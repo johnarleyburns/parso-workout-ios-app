@@ -21,17 +21,27 @@ struct WatchCardioSuggestReviewView: View {
                             Text(suggestion.protocolName ?? suggestion.type.displayName)
                                 .font(WatchType.bodyBold)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Text("\(suggestion.durationMinutes) min · \(suggestion.intensity.rawValue.capitalized)")
+                            Text("\(suggestion.durationMinutes) min · \(suggestion.intensity.displayName)")
                                 .font(WatchType.bodySemibold)
+                                .fixedSize(horizontal: false, vertical: true)
                             if let observation = suggestion.observation {
                                 Text(observation)
                                     .font(WatchType.body)
                                     .foregroundStyle(WatchTone.secondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
+                            if !suggestion.rationale.isEmpty {
+                                WatchCoachLineView(line: WatchCoachLine(
+                                    text: suggestion.rationale,
+                                    citationIDs: suggestion.citationIDs))
+                            } else if !suggestion.citationIDs.isEmpty {
+                                WatchCoachLineView(line: WatchCoachLine(
+                                    text: "Workout sources",
+                                    citationIDs: suggestion.citationIDs))
+                            }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .accessibilityElement(children: .combine)
+                        .accessibilityElement(children: .contain)
                         .accessibilityIdentifier("watchCardio.suggest.ready")
                         if watchManager.isActive {
                             Text("Finish your current workout first.")

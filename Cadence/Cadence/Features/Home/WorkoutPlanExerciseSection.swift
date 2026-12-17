@@ -327,60 +327,18 @@ struct RepSchemeSheet: View {
     let current: [Int]
     let onSelect: ([Int]) -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var custom = ""
-    private var common: [[Int]] { WorkoutPlanRepSchemeOptions.common }
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    ForEach(common, id: \.self) { reps in
-                        Button {
-                            onSelect(reps); dismiss()
-                        } label: {
-                            HStack(spacing: CadenceTheme.rowGap) {
-                                Image(systemName: "list.number")
-                                    .frame(width: CadenceTheme.rowIconColumn)
-                                    .accessibilityHidden(true)
-                                Text("\(reps.count) sets · \(reps.map(String.init).joined(separator: "-")) reps")
-                                    .cadenceFont(.body)
-                                    .foregroundStyle(CadenceTheme.textPrimary)
-                                Spacer(minLength: 0)
-                                if reps == current {
-                                    Image(systemName: "checkmark")
-                                        .cadenceFont(.captionSemibold)
-                                        .foregroundStyle(CadenceTheme.accentText)
-                                }
-                            }
-                            .frame(minHeight: CadenceTheme.rowMinHeight)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(reps == current ? .isSelected : [])
-                    }
-                } header: {
-                    CadenceSectionHeader("Common")
-                }
-                Section {
-                    TextField("Example: 12, 10, 8", text: $custom)
-                        .keyboardType(.numbersAndPunctuation)
-                        .cadenceFont(.body)
-                    Button("Use custom structure") {
-                        let reps = custom.split(separator: ",").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }
-                        if !reps.isEmpty { onSelect(reps); dismiss() }
-                    }
-                    .buttonStyle(CadencePrimaryButtonStyle())
-                    .disabled(custom.isEmpty)
-                } header: {
-                    CadenceSectionHeader("Custom")
+            RepSchemePicker(current: current) { reps in
+                onSelect(reps)
+                dismiss()
+            }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }
                 }
             }
-            .listStyle(.insetGrouped)
-            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
-            .navigationTitle("Rep structure")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() } } }
-            .onAppear { custom = current.map(String.init).joined(separator: ", ") }
         }
     }
 }

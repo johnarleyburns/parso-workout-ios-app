@@ -6,24 +6,24 @@ import CadencePhoneFeatures
 
 /// Secondary recommendation shown below Your Schedule Today. The engine has
 /// already accounted for the day's scheduled activities and prefers a
-/// different modality, so this card is lighter than the primary scheduled hero.
+/// different modality, so this is a secondary row that opens the existing
+/// recommendation detail instead of competing with the primary hero's Start.
 struct HomeRecommendAnotherWorkoutLoadingCard: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
-            Label("Recommend another workout", systemImage: "sparkles")
-                .cadenceFont(.captionSemibold)
+        HStack(spacing: CadenceTheme.rowGap) {
+            Image(systemName: "sparkles")
                 .foregroundStyle(CadenceTheme.accentText)
-            HStack {
-                Spacer(minLength: 0)
-                ProgressView()
-                    .controlSize(.regular)
-                Spacer(minLength: 0)
-            }
-            .frame(maxWidth: .infinity, minHeight: 88)
+                .frame(width: CadenceTheme.rowIconColumn)
+                .accessibilityHidden(true)
+            Text("Recommend another workout")
+                .cadenceFont(.bodySemibold)
+                .foregroundStyle(CadenceTheme.textPrimary)
+            Spacer(minLength: 0)
+            ProgressView()
+                .controlSize(.regular)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(minHeight: CGFloat(LayoutMetrics.recommendedCardHeight), alignment: .topLeading)
-        .cadenceCard()
+        .padding(.horizontal, CadenceTheme.cardInset)
+        .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text("Recommend another workout"))
         .accessibilityValue(Text("Loading..."))
@@ -40,76 +40,43 @@ struct HomeRecommendAnotherWorkoutCard: View {
     @State private var showInfo = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
-            HStack(alignment: .center, spacing: 8) {
-                Label("Recommend another workout", systemImage: "sparkles")
-                    .cadenceFont(.captionSemibold)
-                    .foregroundStyle(CadenceTheme.accentText)
-                Spacer(minLength: 0)
-                Button {
-                    showInfo = true
-                } label: {
-                    Image(systemName: "info.circle")
-                        .cadenceFont(.bodySemibold)
-                        .foregroundStyle(CadenceTheme.accentText)
-                        .frame(minWidth: CadenceTheme.hitTarget,
-                               minHeight: CadenceTheme.hitTarget)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("Info"))
-                .accessibilityIdentifier("home.recommendAnotherWorkout.info")
-            }
-
-            HStack(alignment: .top, spacing: CadenceTheme.cardSpacing) {
+        Button {
+            showInfo = true
+        } label: {
+            HStack(spacing: CadenceTheme.rowGap) {
                 Image(systemName: recommendation.symbol)
-                    .cadenceFont(.title)
+                    .cadenceFont(.bodySemibold)
                     .foregroundStyle(CadenceTheme.accentText)
-                    .frame(minWidth: CadenceTheme.hitTarget, minHeight: CadenceTheme.hitTarget)
-                    .background(CadenceTheme.accent.opacity(0.14), in: Circle())
+                    .frame(width: CadenceTheme.rowIconColumn)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                    Text("Recommend another workout")
+                        .cadenceFont(.captionSemibold)
+                        .foregroundStyle(CadenceTheme.accentText)
                     Text(recommendation.title)
-                        .cadenceFont(.title)
+                        .cadenceFont(.bodySemibold)
                         .foregroundStyle(CadenceTheme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("home.recommendAnotherWorkout.title")
-                    Label(timeText, systemImage: "clock")
+                    Text(timeText)
                         .cadenceFont(.caption)
-                        .foregroundStyle(CadenceTheme.accentText)
-                        .accessibilityIdentifier("home.recommendAnotherWorkout.time")
-                    Text(recommendation.reason)
-                        .cadenceFont(.body)
                         .foregroundStyle(CadenceTheme.textSecondary)
-                        .lineLimit(2)
-                        .truncationMode(.tail)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .layoutPriority(1)
-                        .accessibilityIdentifier("home.recommendAnotherWorkout.reason")
+                        .accessibilityIdentifier("home.recommendAnotherWorkout.time")
                 }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .accessibilityHidden(true)
             }
-
-            HStack(spacing: 10) {
-                Button(action: onStart) {
-                    Label("Start", systemImage: "play.fill")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(CadenceSecondaryButtonStyle())
-                .accessibilityIdentifier("home.recommendAnotherWorkout.start")
-
-                Button(action: onShowAnother) {
-                    Label("Another", systemImage: "arrow.triangle.2.circlepath")
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(CadenceTheme.accentText)
-                .frame(minHeight: CadenceTheme.hitTarget)
-                .accessibilityIdentifier("home.recommendAnotherWorkout.another")
-            }
+            .padding(.vertical, CadenceTheme.rowVerticalPadding)
+            .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
+            .contentShape(Rectangle())
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(minHeight: CGFloat(LayoutMetrics.recommendedCardHeight), alignment: .topLeading)
-        .cadenceCard()
-        .accessibilityElement(children: .contain)
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text("Recommend another workout, \(recommendation.title), \(timeText)"))
+        .accessibilityHint(Text("Opens the recommendation details"))
         .accessibilityIdentifier("home.recommendAnotherWorkout")
         .sheet(isPresented: $showInfo) {
             HomeRecommendationDetailSheet(

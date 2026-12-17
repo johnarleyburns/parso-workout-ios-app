@@ -356,4 +356,18 @@ extension HomeView {
         }
         .buttonStyle(.plain).accessibilityIdentifier("home.resume")
     }
+    func handleInsightAction(_ action: Insight.Action) {
+        switch action {
+        case .addGapsToPlan(let deficits):
+            pendingAddGapsDeficits = deficits
+        case .revertToSafePlan:
+            settings.coachPlanOverrideWeekKey = nil
+            Haptics.selection()
+        }
+    }
+    func confirmAddGaps() {
+        Haptics.selection()
+        settings.coachPlanOverrideWeekKey = AppSettings.weekKey(for: Date())
+        pendingAddGapsDeficits = nil
+    }
 }

@@ -50,20 +50,40 @@ struct WatchHomeStartNavigation: ViewModifier {
 }
 
 /// Starts the generic indoor cardio recorder on appear, with no setup,
-/// warm-up, or countdown screen in between.
+/// warm-up, or countdown screen in between. A failed launch exposes the
+/// existing recovery message and a manual Try Again action instead of
+/// auto-restarting in a loop.
 struct WatchQuickCardioStartView: View {
-    let onStart: () -> Void
+    let onStart: () -> String?
     @State private var started = false
+    @State private var failure: String?
+
+    init(_ onStart: @escaping () -> String?) {
+        self.onStart = onStart
+    }
 
     var body: some View {
         ScrollView {
             VStack(spacing: 8) {
-                ProgressView()
-                Text("Starting cardio…")
-                    .font(WatchType.bodySemibold)
-                    .foregroundStyle(WatchTone.secondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let failure {
+                    Text(LocalizedStringKey(failure))
+                        .font(WatchType.body)
+                        .foregroundStyle(WatchTone.secondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button("Try Again") {
+                        attemptStart()
+                    }
+                    .buttonStyle(WatchPillStyle(kind: .primary))
+                    .accessibilityIdentifier("watch.quickCardio.retry")
+                } else {
+                    ProgressView()
+                    Text("Starting cardio…")
+                        .font(WatchType.bodySemibold)
+                        .foregroundStyle(WatchTone.secondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 8)
@@ -73,9 +93,13 @@ struct WatchQuickCardioStartView: View {
         .background(WatchTone.canvas.ignoresSafeArea())
         .onAppear {
             guard !started else { return }
-            started = true
-            onStart()
+            attemptStart()
         }
         .accessibilityIdentifier("watch.quickCardio")
+    }
+
+    private func attemptStart() {
+        started = true
+        failure = onStart()
     }
 }

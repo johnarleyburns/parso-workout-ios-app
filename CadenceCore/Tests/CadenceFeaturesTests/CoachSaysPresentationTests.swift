@@ -15,9 +15,11 @@ struct CoachSaysPresentationTests {
 
     @Test func coachSaysAppearsOnEveryRequestedPhoneSurface() throws {
         let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
-        #expect(home.contains("CoachSaysView(context: CoachSaysContexts.weeklyHistory(history)"))
+        // Cladiron §5: Home Today no longer repeats Coach says above the hero.
+        #expect(!home.contains("coachSaysPanel"))
+        #expect(!home.contains("CoachSaysView("))
         #expect(!home.contains("CoachSaysContexts.observations"))
-        #expect(home.contains("placeholderText: history.fallbackText"))
+        #expect(home.contains("homeWeeklyCoachHistory"))
         #expect(!home.contains("sessionsRemaining"))
         // Field test 2026-12-05: Workout Plan and the live Workout page no
         // longer calculate or show Coach says.
@@ -104,8 +106,10 @@ struct CoachSaysPresentationTests {
 
     @Test func homeAndProgressCacheDailyAndWaitForTheirData() throws {
         let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
-        #expect(home.contains("cachePolicy: .daily"))
-        #expect(home.contains("placeholderText: history.fallbackText"))
+        // Home Today's Coach says panel was removed by the Cladiron redesign;
+        // Progress keeps its daily-cached Coach says surface.
+        #expect(!home.contains("coachSaysPanel"))
+        #expect(home.contains("homeWeeklyCoachHistory"))
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()

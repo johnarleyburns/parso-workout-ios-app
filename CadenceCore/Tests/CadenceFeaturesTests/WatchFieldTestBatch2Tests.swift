@@ -46,7 +46,7 @@ struct WatchFieldTestBatch2Tests {
     }
 
     @Test func setEntryUsesTheRequestedAbbreviations() {
-        #expect(WatchSetEntryPresentation.repsUnit == "rps")
+        #expect(WatchSetEntryPresentation.repsUnit == "reps")
         #expect(WatchSetEntryPresentation.logButtonSystemImage == "checkmark.square.fill")
     }
 

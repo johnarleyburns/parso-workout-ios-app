@@ -31,7 +31,10 @@ struct WatchStrengthSummaryView: View {
                     + Text(verbatim: " · \(model.weightValue(model.volume)) \(model.unit.abbreviation)"))
                     .font(WatchType.bodySemibold).foregroundStyle(WatchTone.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityLabel(Text("Duration \(model.durationText)") + Text(verbatim: ", ") + Text("\(model.setCount) sets"))
+                    .accessibilityLabel(Text("Duration \(model.durationText)")
+                        + Text(verbatim: ", ") + Text("\(model.setCount) sets")
+                        + Text(verbatim: ", ")
+                        + Text(verbatim: "\(model.weightValue(model.volume)) \(model.unit.abbreviation)"))
                 if let presentation {
                 WatchSummaryHeartRateBlock(presentation: presentation, profile: intensityProfile,
                                            pending: watchManager.strengthCompletionOutbox.failedRecoverably
@@ -54,6 +57,10 @@ struct WatchStrengthSummaryView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(Text(exercise.name.localizedExerciseName)
+                            + Text(verbatim: ", ")
+                            + Text(verbatim: exercise.setTexts.joined(separator: " · ")))
                     }
                 }
                 if case .failed = receipt.iPhone {

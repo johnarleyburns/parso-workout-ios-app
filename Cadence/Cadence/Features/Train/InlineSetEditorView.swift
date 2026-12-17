@@ -33,6 +33,7 @@ struct InlineSetEditorView: View {
     @State var partnersPresented = false
     @State var effortPresented = false
     @State private var discardPresented = false
+    @State private var pageGutter: CGFloat = 16
 
     init(config: InlineEditorConfig, wouldBePR: ((Double, Int) -> Bool)?,
          onSave: @escaping (SetDraft) -> Void, onDelete: (() -> Void)?,
@@ -93,20 +94,29 @@ struct InlineSetEditorView: View {
                         weightSection
                     }
                     repsSection
-                    if config.effortMode == .rpe { effortInlineSection }
+                    if config.effortMode == .rpe || config.effortMode == .rir { effortInlineSection }
                     if isPR {
                         Label("Would be a PR", systemImage: "trophy.fill")
                             .foregroundStyle(CadenceTheme.achievementText)
                             .cadenceFont(.bodySemibold)
                     }
                 }
-                .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+                .padding(.horizontal, pageGutter)
                 .padding(.top, CadenceTheme.pageTopInset)
                 .padding(.bottom, CGFloat(LayoutMetrics.setEditorFooterGap))
+                .frame(maxWidth: DashboardLayoutPolicy.centeredMaxWidth, alignment: .leading)
+                .frame(maxWidth: .infinity)
+            }
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.width
+            } action: { width in
+                pageGutter = width >= 600 ? 24 : 16
             }
             .safeAreaInset(edge: .bottom) { footer }
             .background(CadenceTheme.groupedSurface.ignoresSafeArea())
+            .navigationTitle(Text("\(config.exerciseName.localizedExerciseName) · \(config.setNumberText)"))
             .navigationBarTitleDisplayMode(.inline)
+            .interactiveDismissDisabled(hasUnsavedChanges)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel",
@@ -162,7 +172,7 @@ struct InlineSetEditorView: View {
                 }
                 Text(config.exerciseName.localizedExerciseName)
                     .cadenceFont(.bodySemibold)
-                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityIdentifier("setEditor.exerciseName")
                 Menu {
@@ -185,7 +195,7 @@ struct InlineSetEditorView: View {
                     Image(systemName: "ellipsis")
                         .cadenceFont(.bodySemibold)
                         .foregroundStyle(CadenceTheme.textSecondary)
-                        .frame(width: 36, height: 36)
+                        .frame(width: 44, height: 44)
                 }
                 .accessibilityIdentifier("setEditor.menu")
                 .accessibilityLabel("Set options")
@@ -203,25 +213,17 @@ struct InlineSetEditorView: View {
                 Text(config.bodyweight ? "Added weight" : "Weight")
                     .cadenceFont(.bodySemibold)
                     .fixedSize()
-                // Plate/increment buttons live on the Weight title row so they
-                // no longer take a whole extra row above the number.
-                ScrollViewReader { proxy in
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
-                            ForEach(ExpandedSetDraftModel.increments(for: config.unit), id: \.self) { value in
-                                CadenceFilterPill(
-                                    title: incrementLabel(value),
-                                    isSelected: increment == value) {
-                                    increment = value
-                                }
-                                .accessibilityIdentifier("setEditor.weight.increment.\(displayID(value))")
-                                .id(value)
-                            }
+                // Plate/increment chips wrap in source order instead of
+                // clipping inside a horizontal scroller.
+                CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
+                    ForEach(ExpandedSetDraftModel.increments(for: config.unit), id: \.self) { value in
+                        CadenceFilterPill(
+                            title: incrementLabel(value),
+                            isSelected: increment == value) {
+                            increment = value
                         }
-                        .padding(.horizontal, 1)
+                        .accessibilityIdentifier("setEditor.weight.increment.\(displayID(value))")
                     }
-                    .contentMargins(.horizontal, 1, for: .scrollContent)
-                    .onAppear { proxy.scrollTo(increment, anchor: .center) }
                 }
                 .frame(minHeight: CGFloat(LayoutMetrics.chipMinHeight))
             }
@@ -239,9 +241,9 @@ struct InlineSetEditorView: View {
                             Text(weightText)
                                 .scaledSystemFont(32, relativeTo: .title2, weight: .bold, design: .rounded)
                                 .monospacedDigit()
-                                .lineLimit(1)
-                                .allowsTightening(true)
+                                .fixedSize(horizontal: false, vertical: true)
                             Text(config.unit.abbreviation).cadenceFont(.title)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         .frame(maxWidth: .infinity)
                     }
@@ -285,9 +287,9 @@ struct InlineSetEditorView: View {
                 Text(weightText)
                     .scaledSystemFont(32, relativeTo: .title2, weight: .bold, design: .rounded)
                     .monospacedDigit()
-                    .lineLimit(1)
-                    .allowsTightening(true)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(config.unit.abbreviation).cadenceFont(.title)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity)
         }

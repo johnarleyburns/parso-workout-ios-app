@@ -39,7 +39,6 @@ struct WorkoutSummaryView: View {
     @State var expandedExerciseIDs: Set<String> = []
     @State private var summaryVolumeExpanded = false
     @State private var intensityExpanded = false
-    @State var exercisesExpanded = false
     @State private var didFinish = false
 
     var body: some View {
@@ -198,7 +197,6 @@ struct WorkoutSummaryView: View {
             Text(data.title)
                 .cadenceFont(.title)
                 .foregroundStyle(CadenceTheme.textPrimary)
-                .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("summary.title")
             Text(data.date.formatted(date: .abbreviated, time: .shortened))
@@ -211,27 +209,19 @@ struct WorkoutSummaryView: View {
     // MARK: Metrics
 
     private var metricsGrid: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-            metric(String(localized: "Duration"), Format.duration(data.durationSec), id: "summary.duration")
-            if data.kind == .strength {
-                // The volume and rep totals were removed from the summary;
-                // Sets now occupies that first metric slot.
-                metric(String(localized: "Sets"), Format.integer(data.setCount), id: "summary.metric.sets")
-            } else {
-                // Swimming (round4b feedback #3): laps, not distance/pace.
-                if let laps = data.laps {
-                    let value = data.targetLaps.map { "\(laps)/\($0)" } ?? "\(laps)"
-                    metric(String(localized: "Laps"), value, id: "summary.metric.laps")
-                } else if let d = data.distanceM {
-                    metric(String(localized: "Distance"), Format.distance(d), id: "summary.metric.distance")
-                    metric(String(localized: "Pace"), CardioMath.formatPace(secPerKm: data.paceSecPerKm),
-                           id: "summary.metric.pace")
+        let metrics = summaryMetrics
+        return ViewThatFits(in: .horizontal) {
+            // Equal columns when every value fits on two lines in the
+            // available width; otherwise the single-column fallback wraps.
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                ForEach(Array(metrics.enumerated()), id: \.offset) { _, item in
+                    metric(item.title, item.value, id: item.id)
                 }
-                if let avg = data.avgHR {
-                    metric(String(localized: "Avg HR"), Format.heartRate(avg), id: "summary.metric.avgHR")
-                }
-                if let mx = data.maxHR {
-                    metric(String(localized: "Max HR"), Format.heartRate(mx), id: "summary.metric.maxHR")
+            }
+            .fixedSize(horizontal: true, vertical: false)
+            VStack(spacing: 12) {
+                ForEach(Array(metrics.enumerated()), id: \.offset) { _, item in
+                    metric(item.title, item.value, id: item.id)
                 }
             }
         }
@@ -347,10 +337,19 @@ struct WorkoutSummaryView: View {
     }
 
     private func summaryRow(_ title: String, _ value: String) -> some View {
-        HStack {
-            Text(title).cadenceFont(.body).foregroundStyle(CadenceTheme.textSecondary)
-            Spacer()
-            Text(value).cadenceFont(.bodySemibold).monospacedDigit()
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(title).cadenceFont(.body).foregroundStyle(CadenceTheme.textSecondary)
+                Spacer(minLength: 4)
+                Text(value).cadenceFont(.bodySemibold).monospacedDigit()
+                    .fixedSize(horizontal: false, vertical: true)
+                    .multilineTextAlignment(.trailing)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
+                Text(value).cadenceFont(.bodySemibold).monospacedDigit()
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -361,12 +360,15 @@ struct WorkoutSummaryView: View {
     private func metric(_ title: String, _ value: String, id: String) -> some View {
         VStack(spacing: 4) {
             Text(title).cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
             Text(value).cadenceFont(.title).monospacedDigit()
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier(id)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 14)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
+        .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight)
+        .padding(CadenceTheme.cardInset)
+        .background(CadenceTheme.raisedSurface,
+                    in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
     }
 
 }

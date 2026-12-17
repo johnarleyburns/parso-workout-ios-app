@@ -81,11 +81,11 @@ struct WatchYogaRoutinePlayerView: View {
                 if let step = runner.currentStep {
                     HStack(spacing: 6) {
                         if step.side != "none", !step.side.isEmpty {
-                            Text(step.side.capitalized)
+                            Text(sideLabel(step.side))
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         if !step.cue.isEmpty {
                             Text(step.cue)
-                                .lineLimit(2)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -96,7 +96,6 @@ struct WatchYogaRoutinePlayerView: View {
                         Text("Next pose: \(next.pose.text(for: locale.identifier).name)")
                             .font(WatchType.caption)
                             .foregroundStyle(WatchTone.secondary)
-                            .lineLimit(2)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -228,6 +227,16 @@ struct WatchYogaRoutinePlayerView: View {
             runner.togglePause()
         }
         lastTick = Date()
+    }
+
+
+    private func sideLabel(_ raw: String) -> String {
+        switch raw.lowercased() {
+        case "left": return String(localized: "Left")
+        case "right": return String(localized: "Right")
+        case "both": return String(localized: "Both")
+        default: return raw
+        }
     }
 
     private func timeText(_ seconds: Int) -> String {

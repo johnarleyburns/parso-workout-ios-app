@@ -169,8 +169,8 @@ struct WatchFlowLayout: Layout {
     }
 }
 
-/// Two Watch metric fields share 56:44 of the available width when both keep
-/// their intrinsic content; otherwise they stack vertically.
+/// Two Watch metric fields share the row equally (weight left, reps right)
+/// whenever side-by-side; only accessibility type sizes stack vertically.
 struct WatchSetFieldsLayout: Layout {
     var spacing: CGFloat = 4
     var stacked = false
@@ -181,7 +181,6 @@ struct WatchSetFieldsLayout: Layout {
         }
         let width = proposal.width ?? 0
         let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
-        let stacked = stacked || stackedFallback(width: width, sizes: sizes)
         if stacked {
             let height = sizes[0].height + spacing + sizes[1].height
             return CGSize(width: width > 0 ? width : max(sizes[0].width, sizes[1].width), height: height)
@@ -195,7 +194,7 @@ struct WatchSetFieldsLayout: Layout {
             return
         }
         let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
-        if stacked || stackedFallback(width: bounds.width, sizes: sizes) {
+        if stacked {
             let firstHeight = max(sizes[0].height, 44)
             let secondHeight = max(sizes[1].height, 44)
             subviews[0].place(at: bounds.origin, anchor: .topLeading,
@@ -206,20 +205,14 @@ struct WatchSetFieldsLayout: Layout {
             return
         }
         let usable = max(0, bounds.width - spacing)
-        let weightWidth = usable * 0.56
-        let repsWidth = usable - weightWidth
+        let halfWidth = usable * 0.5
+        let repsWidth = usable - halfWidth
         let height = max(sizes[0].height, sizes[1].height, 44)
         subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.minY), anchor: .topLeading,
-                          proposal: ProposedViewSize(width: weightWidth, height: height))
-        subviews[1].place(at: CGPoint(x: bounds.minX + weightWidth + spacing, y: bounds.minY),
+                          proposal: ProposedViewSize(width: halfWidth, height: height))
+        subviews[1].place(at: CGPoint(x: bounds.minX + halfWidth + spacing, y: bounds.minY),
                           anchor: .topLeading,
                           proposal: ProposedViewSize(width: repsWidth, height: height))
-    }
-
-    private func stackedFallback(width: CGFloat, sizes: [CGSize]) -> Bool {
-        guard width > 0, sizes.count >= 2 else { return false }
-        let usable = max(0, width - spacing)
-        return sizes[0].width > usable * 0.56 || sizes[1].width > usable * 0.44
     }
 }
 

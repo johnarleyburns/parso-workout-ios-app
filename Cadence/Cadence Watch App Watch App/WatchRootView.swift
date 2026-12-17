@@ -92,6 +92,7 @@ struct WatchRootView: View {
             WatchMindfulnessSync.shared.flush()
             applyScreenshotRoute(in: context)
             watchManager.applyCustomExercisesInBackground(container: context.container)
+            watchManager.applyCustomRoutinesInBackground(container: context.container)
             #if DEBUG
             await runScreenshotCatalogIfNeeded()
             #endif
@@ -99,6 +100,9 @@ struct WatchRootView: View {
         .onChange(of: watchManager.customExercisesUpdatedAt) { _, _ in
             // Stored in the background; skipped when the phone replays an unchanged list.
             watchManager.applyCustomExercisesInBackground(container: context.container)
+        }
+        .onChange(of: watchManager.customRoutinesUpdatedAt) { _, _ in
+            watchManager.applyCustomRoutinesInBackground(container: context.container)
         }
         .onChange(of: watchManager.activeSwimSpec, initial: true) { _, spec in
             guard let spec, activeCardioKind == nil, watchManager.phoneRequestID == nil,

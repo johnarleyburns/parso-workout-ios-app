@@ -114,4 +114,33 @@ extension WatchWorkoutManager {
     }
 
     static let appliedCustomExercisesKey = "watch.customExercises.appliedFingerprint"
+
+    /// Stores the phone's custom routines off the main actor so the Watch
+    /// Routines list includes them. Unchanged replays are skipped by fingerprint.
+    func applyCustomRoutinesInBackground(container: ModelContainer) {
+        syncModelContainer = container
+        let incoming = pendingCustomRoutines
+        let fingerprint = WatchSync.CustomRoutine.fingerprint(incoming)
+        guard fingerprint != UserDefaults.standard.string(forKey: Self.appliedCustomRoutinesKey),
+              fingerprint != customRoutineApplyingFingerprint else { return }
+        customRoutineApplyingFingerprint = fingerprint
+        let previous = customRoutineApplyTask
+        customRoutineApplyTask = Task.detached(priority: .utility) { [weak self] in
+            await previous?.value
+            let context = ModelContext(container)
+            let applied = (try? WatchCustomRoutineStore.apply(incoming, in: context)) != nil
+            await self?.finishCustomRoutineApply(fingerprint: fingerprint, applied: applied)
+        }
+    }
+
+    func finishCustomRoutineApply(fingerprint: String, applied: Bool) {
+        if applied {
+            UserDefaults.standard.set(fingerprint, forKey: Self.appliedCustomRoutinesKey)
+        }
+        if customRoutineApplyingFingerprint == fingerprint {
+            customRoutineApplyingFingerprint = nil
+        }
+    }
+
+    static let appliedCustomRoutinesKey = "watch.customRoutines.appliedFingerprint"
 }

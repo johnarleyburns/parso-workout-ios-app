@@ -60,13 +60,6 @@ extension HomeView {
         HomeWorkoutStartControls(
             onQuickLift: startQuickLift,
             onQuickCardio: startQuickCardio,
-            onIntervals: {
-                guard active.liveWorkout.active == nil else {
-                    showWorkoutConflict = true
-                    return
-                }
-                intervalType = .hiit
-            },
             onYoga: { yogaHomePresented = true },
             onSuggested: { openTodaySuggestion() },
             onCardio: { start($0) },

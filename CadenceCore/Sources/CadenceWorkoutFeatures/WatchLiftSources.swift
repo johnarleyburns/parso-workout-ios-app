@@ -12,7 +12,7 @@ public enum WatchLiftSources {
         case suggest
         public var title: String {
             switch self {
-            case .suggest: "Lift"
+            case .suggest: "Strength"
             }
         }
         public var systemImage: String {
@@ -23,7 +23,7 @@ public enum WatchLiftSources {
         public var accessibilityIdentifier: String { "watchStrength.\(rawValue)" }
         public var accessibilityLabel: String {
             switch self {
-            case .suggest: "Lift, the strength workout synced from iPhone"
+            case .suggest: "Strength, the workout suggested from your training history"
             }
         }
         public var accessibilityHint: String {
@@ -35,7 +35,7 @@ public enum WatchLiftSources {
 
     /// Rows shown before Prescriptions, in order.
     public static let menuOrder: [Source] = [.suggest]
-    public static let menuTitle = "Lift"
+    public static let menuTitle = "Strength"
     public static let previousLimit = 5
     public static let previewExerciseLimit = 3
 }

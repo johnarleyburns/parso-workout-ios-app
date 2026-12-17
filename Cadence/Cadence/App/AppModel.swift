@@ -330,6 +330,7 @@ final class AppModel: NSObject, @unchecked Sendable {
 
     private struct WatchPayloadSnapshot: Sendable {
         let customExercises: [WatchSync.CustomExercise]
+        let customRoutines: [WatchSync.CustomRoutine]
         let recentPartnerNames: [String]
         let cardioHistory: WatchSync.CardioHistorySnapshot?
         let setDefaultSnapshot: WatchSetDefaultSnapshot?
@@ -566,7 +567,8 @@ final class AppModel: NSObject, @unchecked Sendable {
             os_signpost(.begin, log: Self.performanceLog, name: "watchPayloadBuild", signpostID: signpostID)
             let basePayload = await Task.detached(priority: .utility) {
                 guard let container else {
-                    return WatchPayloadSnapshot(customExercises: [], recentPartnerNames: [], cardioHistory: nil,
+                    return WatchPayloadSnapshot(customExercises: [], customRoutines: [],
+                                               recentPartnerNames: [], cardioHistory: nil,
                                                setDefaultSnapshot: nil, mesocycleMirror: nil)
                 }
                 let context = ModelContext(container)
@@ -582,8 +584,21 @@ final class AppModel: NSObject, @unchecked Sendable {
                     .filter { !$0.isMe && !$0.isArchived
                         && !$0.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
                     .map(\.name)
+                let routineDescriptor = FetchDescriptor<CustomRoutine>(
+                    predicate: #Predicate { $0.deletedAt == nil },
+                    sortBy: [SortDescriptor(\CustomRoutine.name), SortDescriptor(\CustomRoutine.createdAt)])
+                let routines = ((try? context.fetch(routineDescriptor)) ?? []).map { routine in
+                    WatchSync.CustomRoutine(
+                        id: routine.id,
+                        name: routine.name,
+                        exerciseCount: routine.exerciseCount,
+                        payloadData: routine.payloadData,
+                        payloadVersion: routine.payloadVersion,
+                        updatedAt: routine.updatedAt)
+                }
                 return WatchPayloadSnapshot(
                     customExercises: exercises.filter(\.isCustom).map(WatchSync.CustomExercise.init),
+                    customRoutines: routines,
                     recentPartnerNames: names,
                     cardioHistory: Self.buildCardioHistory(container: container, previous: previousCardioIDs, now: now),
                     setDefaultSnapshot: try? WatchSetDefaultSnapshotBuilder.make(context: context, now: now),
@@ -622,6 +637,7 @@ final class AppModel: NSObject, @unchecked Sendable {
         prefs.cardioIntensityProfile = cachedCardioIntensityProfile
         var context = WatchSync.Preferences.contextDict(prefs, updatedAt: date)
         context[WatchSync.Key.customExercises] = payload.customExercises.map(\.propertyList)
+        context[WatchSync.Key.customRoutines] = payload.customRoutines.map(\.propertyList)
         if let fresh = payload.setDefaultSnapshot {
             if let cached = cachedSetDefaultSnapshot,
                cached.version == fresh.version, cached.performers == fresh.performers {

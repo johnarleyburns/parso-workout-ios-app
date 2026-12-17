@@ -59,6 +59,7 @@ public enum WatchSync {
         public static let intervalProtocolID = "settings.lastIntervalProtocolID"
         public static let recentPartners = "partners.recent"
         public static let customExercises = "exercises.custom"
+        public static let customRoutines = "routines.custom"
         /// JSON `Data` of the phone-resolved `CardioIntensityProfile`; absent/malformed = unavailable.
         public static let cardioIntensityProfile = "cardio.intensityProfile"
 
@@ -164,6 +165,55 @@ public enum WatchSync {
 
     public static func customExercisesContext(_ exercises: [Exercise]) -> [[String: Any]] {
         exercises.filter(\.isCustom).map { CustomExercise(exercise: $0).propertyList }
+    }
+
+    /// Property-list-safe snapshot of one phone-authored custom routine sent
+    /// to the Watch so the Watch Routines list can include it.
+    public struct CustomRoutine: Equatable, Sendable {
+        public var id: UUID
+        public var name: String
+        public var exerciseCount: Int
+        public var payloadData: Data
+        public var payloadVersion: Int
+        public var updatedAt: Date
+
+        public init(id: UUID, name: String, exerciseCount: Int, payloadData: Data,
+                    payloadVersion: Int = CadenceCore.CustomRoutinePayload.currentVersion,
+                    updatedAt: Date = Date()) {
+            self.id = id
+            self.name = name
+            self.exerciseCount = exerciseCount
+            self.payloadData = payloadData
+            self.payloadVersion = payloadVersion
+            self.updatedAt = updatedAt
+        }
+
+        public var propertyList: [String: Any] {
+            [
+                "id": id.uuidString,
+                "name": name,
+                "exerciseCount": exerciseCount,
+                "payloadData": payloadData,
+                "payloadVersion": payloadVersion,
+                "updatedAt": updatedAt,
+            ]
+        }
+
+        public init?(propertyList: [String: Any]) {
+            guard let rawID = propertyList["id"] as? String,
+                  let id = UUID(uuidString: rawID),
+                  let name = propertyList["name"] as? String,
+                  let payloadData = propertyList["payloadData"] as? Data else {
+                return nil
+            }
+            self.init(id: id,
+                      name: name,
+                      exerciseCount: propertyList["exerciseCount"] as? Int ?? 0,
+                      payloadData: payloadData,
+                      payloadVersion: propertyList["payloadVersion"] as? Int
+                          ?? CadenceCore.CustomRoutinePayload.currentVersion,
+                      updatedAt: propertyList["updatedAt"] as? Date ?? Date())
+        }
     }
 
     public struct TodayPlan: Equatable, Sendable {
@@ -574,6 +624,7 @@ public enum WatchSync {
         public let preferences: Preferences
         public let todayPlan: TodayPlan?
         public let customExercises: [CustomExercise]?
+        public let customRoutines: [CustomRoutine]?
         public let updatedAt: Date
         public let weekSummary: WeekSummary?
         /// Workouts sent from the iPhone; nil when the context carries no such key.
@@ -589,6 +640,7 @@ public enum WatchSync {
 
         public init(preferences: Preferences, todayPlan: TodayPlan?,
                     customExercises: [CustomExercise]?, updatedAt: Date,
+                    customRoutines: [CustomRoutine]? = nil,
                     weekSummary: WeekSummary? = nil,
                     sentWorkouts: [TodayPlan.Session]? = nil,
                     coachSuggestion: WatchCoachSuggestionPayload = .absent,
@@ -603,6 +655,7 @@ public enum WatchSync {
             self.preferences = preferences
             self.todayPlan = todayPlan
             self.customExercises = customExercises
+            self.customRoutines = customRoutines
             self.updatedAt = updatedAt
             self.weekSummary = weekSummary
         }
@@ -615,11 +668,18 @@ public enum WatchSync {
             } else {
                 customExercises = nil
             }
+            let customRoutines: [CustomRoutine]?
+            if let rows = context[Key.customRoutines] as? [[String: Any]] {
+                customRoutines = rows.compactMap(CustomRoutine.init(propertyList:))
+            } else {
+                customRoutines = nil
+            }
             return IncomingContext(
                 preferences: base.applying(context: context),
                 todayPlan: TodayPlan.from(context: context),
                 customExercises: customExercises,
                 updatedAt: (context[Key.contextUpdatedAt] as? Date) ?? Date(),
+                customRoutines: customRoutines,
                 weekSummary: WeekSummary.from(context: context),
                 sentWorkouts: context[Key.sentWorkouts] == nil ? nil : WatchSentWorkouts.sessions(from: context),
                 coachSuggestion: WatchCoachSuggestionPayload(context: context),

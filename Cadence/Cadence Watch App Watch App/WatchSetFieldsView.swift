@@ -20,28 +20,15 @@ struct WatchSetMetricFields: View {
     let onFocusReps: () -> Void
 
     var body: some View {
-        if isNonWeighted {
-            Group {
-                if isAccessibilitySize {
-                    VStack(spacing: 4) {
-                        nonWeightedLabel
-                        repsField
-                    }
-                } else {
-                    HStack(spacing: 4) {
-                        nonWeightedLabel
-                        repsField
-                    }
-                }
-            }
-            .accessibilityElement(children: .contain)
-        } else {
-            WatchSetFieldsLayout(spacing: 4,
-                                 stacked: WatchSetCardMetricLayout.fields(
-                                    isAccessibilitySize: isAccessibilitySize) == .stacked) {
+        WatchSetFieldsLayout(spacing: 4,
+                             stacked: WatchSetCardMetricLayout.fields(
+                                isAccessibilitySize: isAccessibilitySize) == .stacked) {
+            if isNonWeighted {
+                nonWeightedLabel
+            } else {
                 weightField
-                repsField
             }
+            repsField
         }
     }
 

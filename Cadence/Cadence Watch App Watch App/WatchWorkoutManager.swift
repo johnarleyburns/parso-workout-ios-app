@@ -69,19 +69,19 @@ final class WatchWorkoutManager: NSObject {
     }
 
     func resetFinalizedStrengthCapture() { finalizedStrengthCapture = nil }
-    var phoneSyncState: WatchSync.Status = .idle
+    var phoneSyncState: WatchSync.Status = .idle; var lastPhoneSyncError: String?
     var lastPhoneSyncAt: Date? = UserDefaults.standard.object(forKey: "watch.lastPhoneSyncAt") as? Date
-    var lastPhoneSyncError: String?
     var todayPlan: WatchSync.TodayPlan?
     var weekSummary: WatchSync.WeekSummary?  // This Week page, from the phone
     var recentPartnerNames: [String] = []
-    var pendingCustomExercises: [WatchSync.CustomExercise] = []
+    var pendingCustomExercises: [WatchSync.CustomExercise] = []; var pendingCustomRoutines: [WatchSync.CustomRoutine] = []
     var cardioHistoryRevision = 0 // bumped only after durable persistence
-    var customExercisesUpdatedAt = Date.distantPast
+    var customExercisesUpdatedAt = Date.distantPast; var customRoutinesUpdatedAt = Date.distantPast
     /// Background custom-exercise writes run one at a time, so two quick
     /// replays of a new list can't both insert the same exercise.
     @ObservationIgnored var customExerciseApplyTask: Task<Void, Never>?
     @ObservationIgnored var customExerciseApplyingFingerprint: String?
+    @ObservationIgnored var customRoutineApplyTask: Task<Void, Never>?; @ObservationIgnored var customRoutineApplyingFingerprint: String?
     var pendingCardioCompletions: [WatchCardioCompletion] = []
     var weekLocalOverlays: [WatchWeekLocalOverlay] = []; @ObservationIgnored let weekOverlayStore = WatchWeekLocalOverlayStore()
     struct SavedWorkoutSummary {

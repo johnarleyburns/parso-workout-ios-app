@@ -33,7 +33,6 @@ struct WatchAddExercisePicker: View {
     @State var customName = ""
     @State private var customAttribution = WatchCustomExerciseMuscleAttribution()
     @State private var searchGeneration = 0
-    @State var hasSubmittedSearch = false
     @State var feedback: String?
     @State var filter = WatchExerciseFilter()
     @State var showingFilters = false
@@ -56,8 +55,6 @@ struct WatchAddExercisePicker: View {
                         onBack: { showingCustomExercise = false })
                 } else if let entry = previewEntry {
                     previewScreen(entry)
-                } else if mode == .find && !hasSubmittedSearch {
-                    findEntryScreen
                 } else {
                     picker
                 }
@@ -71,16 +68,15 @@ struct WatchAddExercisePicker: View {
                 ToolbarItem(placement: .topBarLeading) {
                     WatchBackButton { onBack() }
                 }
-                if mode == .find && hasSubmittedSearch {
+                if mode == .find {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
-                            hasSubmittedSearch = false
-                            focusFindEntry()
+                            showingFilters = true
                         } label: {
-                            Image(systemName: "magnifyingglass")
+                            Image(systemName: "line.3.horizontal.decrease.circle")
                         }
-                        .accessibilityIdentifier("watchAddExercise.editSearch")
-                        .accessibilityLabel("Edit search")
+                        .accessibilityIdentifier("watchAddExercise.filters")
+                        .accessibilityLabel("Filters")
                     }
                 } else if mode.showsSuggestAnother {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -97,13 +93,24 @@ struct WatchAddExercisePicker: View {
                 }
             }
         }
+        .sheet(isPresented: $showingFilters) {
+            NavigationStack {
+                List {
+                    WatchExerciseFilterSection(filter: $filter, entries: catalog.entries)
+                }
+                .scrollContentBackground(.hidden)
+                .background(WatchTone.canvas.ignoresSafeArea())
+                .navigationTitle("Filters")
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { showingFilters = false }
+                            .accessibilityIdentifier("watchAddExercise.filters.done")
+                    }
+                }
+            }
+        }
         .task {
-            if embeddedInPager, mode == .find, !hasSubmittedSearch {
-                // Give the page transition a beat, then present text entry
-                // without a tap. The old one-run-loop yield was too early on
-                // watch hardware.
-                try? await Task.sleep(for: .milliseconds(400))
-                guard !Task.isCancelled else { return }
+            if embeddedInPager, mode == .find {
                 focusFindEntry()
             }
             guard mode == .coach else { return }
@@ -132,10 +139,10 @@ struct WatchAddExercisePicker: View {
             scheduleSearch()
         }
         .onChange(of: filter) { _, _ in
-            if mode == .find, hasSubmittedSearch { scheduleSearch(immediate: true) }
+            if mode == .find { scheduleSearch(immediate: true) }
         }
         .onAppear {
-            if mode == .find && !hasSubmittedSearch { focusFindEntry() }
+            if mode == .find { focusFindEntry() }
         }
         .onDisappear {
             searchTask?.cancel()
@@ -143,25 +150,40 @@ struct WatchAddExercisePicker: View {
         }
     }
 
-    /// The title is the first thing on the page, not a navigation-bar row that
-    /// shifts with the previous page's toolbar.
+    /// Find opens directly on search: back arrow + "Find" upper left, and the
+    /// focused text/dictation field result list below with no extra entry step.
+    @ViewBuilder
     private var pageHeader: some View {
-        WatchPageHeader(title: LocalizedStringKey(mode.pageTitle)) {
-            WatchHeaderButton(systemImage: "chevron.left", label: "Back",
-                              identifier: "watch.back") { onBack() }
-        } trailing: {
-            if mode == .find && hasSubmittedSearch {
-                WatchHeaderButton(systemImage: "magnifyingglass", label: "Edit search",
-                                  identifier: "watchAddExercise.editSearch") {
-                    hasSubmittedSearch = false
-                    focusFindEntry()
+        if mode == .find {
+            HStack(spacing: 2) {
+                WatchHeaderButton(systemImage: "chevron.left", label: "Back",
+                                  identifier: "watch.back") { onBack() }
+                Text(LocalizedStringKey(mode.pageTitle))
+                    .font(WatchType.bodySemibold)
+                    .foregroundStyle(WatchTone.primary)
+                    .lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                WatchHeaderButton(systemImage: "line.3.horizontal.decrease.circle",
+                                  label: "Filters",
+                                  identifier: "watchAddExercise.filters") {
+                    showingFilters = true
                 }
-            } else if mode.showsSuggestAnother {
-                WatchHeaderButton(systemImage: "arrow.clockwise", label: "Suggest another",
-                                  identifier: "watchAddExercise.another") {
-                    WatchHaptics.tap()
-                    suggestionShell.suggestAnother(activeNames: existingNames,
-                                                   activeWorkingSets: activeWorkingSets)
+            }
+            .frame(minHeight: 44)
+            .padding(.horizontal, 2)
+        } else {
+            WatchPageHeader(title: LocalizedStringKey(mode.pageTitle)) {
+                WatchHeaderButton(systemImage: "chevron.left", label: "Back",
+                                  identifier: "watch.back") { onBack() }
+            } trailing: {
+                if mode.showsSuggestAnother {
+                    WatchHeaderButton(systemImage: "arrow.clockwise", label: "Suggest another",
+                                      identifier: "watchAddExercise.another") {
+                        WatchHaptics.tap()
+                        suggestionShell.suggestAnother(activeNames: existingNames,
+                                                       activeWorkingSets: activeWorkingSets)
+                    }
                 }
             }
         }
@@ -177,18 +199,13 @@ struct WatchAddExercisePicker: View {
             }
             if mode == .find {
                 searchFieldRow
-                Text("Matches")
-                    .font(WatchType.captionBold)
-                    .foregroundStyle(WatchTone.accent)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 2, trailing: 0))
-                    .listRowBackground(Color.clear)
-                    .accessibilityIdentifier("watchAddExercise.matchesHeader")
                 searchPhaseContent
                 if mode.showsCustomExercise { addCustomRow }
             } else {
                 coachSuggestionContent
             }
         }
+        .listStyle(.plain)
         .listSectionSpacing(.compact)
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())

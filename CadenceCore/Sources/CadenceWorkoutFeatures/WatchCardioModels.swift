@@ -161,7 +161,7 @@ public final class CardioMetricsModel {
 
     let unit: MeasurementUnitPreference
     public let distanceUnit: DistanceUnitPreference
-    let kind: WorkoutConfigurationSpec.CardioKind
+    public let kind: WorkoutConfigurationSpec.CardioKind
 
     private var lastDistance: Double = 0
     private var lastDistanceTime: Date?

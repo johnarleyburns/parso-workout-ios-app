@@ -1,5 +1,6 @@
 import SwiftUI
 import CadenceCore
+import CadenceFeatures
 import CadenceWorkoutFeatures
 
 /// Cladiron Watch v4 screens 022–024: today's saved sets, in-place edit, and

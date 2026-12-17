@@ -152,7 +152,7 @@ struct WatchCladironConceptGuardTests {
             + (try watch("WatchCardioDetailFaces.swift"))
         #expect(live.contains("WatchLinearProgressBar(progress: progress, tint: WatchTone.accent)"))
         #expect(live.contains("WatchTone.heart"))
-        #expect(live.contains("Text(\"\(lapCount) laps\")"))
+        #expect(live.contains("Text(\"\\(lapCount) laps\")"))
         #expect(live.contains("WatchCardioPlanTarget"))
         #expect(live.contains("initialFace"))
 

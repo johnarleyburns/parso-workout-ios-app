@@ -257,6 +257,11 @@ struct CatalogLocalizationTests {
                 "en-GB": "Skip", "de": "Überspringen", "es": "Omitir", "fr": "Passer",
                 "nl": "Overslaan", "pt-BR": "Pular", "zh-Hans": "跳过", "zh-Hant": "略過"
             ],
+            "Log set": [
+                "en-GB": "Log set", "de": "Satz erfassen", "es": "Registrar serie",
+                "fr": "Enregistrer la série", "nl": "Set vastleggen",
+                "pt-BR": "Registrar série", "zh-Hans": "记录本组", "zh-Hant": "記錄本組"
+            ],
             "Training preferences": [
                 "en-GB": "Training preferences", "de": "Trainingsoptionen",
                 "es": "Preferencias de entrenamiento", "fr": "Préférences d’entraînement",

@@ -64,7 +64,7 @@ struct WorkoutLayoutPolicyTests {
         #expect(WatchSetEntryPolicy.ordinal(completedWorkingSets: 0, plannedWorkingSets: 3,
                                             hasKnownTarget: true) == .planned(current: 1, total: 3))
         #expect(WatchSetEntryPolicy.ordinal(completedWorkingSets: 3, plannedWorkingSets: 3,
-                                            hasKnownTarget: true) == .planned(current: 3, total: 3))
+                                            hasKnownTarget: true) == .completed(3))
         #expect(WatchSetEntryPolicy.ordinal(completedWorkingSets: 2, plannedWorkingSets: 0,
                                             hasKnownTarget: false) == .completed(2))
         #expect(WatchSetEntryPolicy.ordinal(completedWorkingSets: 0, plannedWorkingSets: 0,

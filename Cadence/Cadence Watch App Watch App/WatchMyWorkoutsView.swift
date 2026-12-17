@@ -17,6 +17,7 @@ struct WatchMyWorkoutsView: View {
     /// may run its SwiftData load, so scrolling Today stays smooth.
     var isActive: Bool = true
     let onStartSentCardio: (WatchSync.TodayPlan.Session) -> Void
+    var onStartPlanned: ((WatchSync.TodayPlan.Session) -> Void)? = nil
     @Environment(\.modelContext) private var context
     @Environment(WatchWorkoutManager.self) private var watchManager
     @State private var history: [WatchMyWorkouts.HistoryInput] = []
@@ -72,7 +73,8 @@ struct WatchMyWorkoutsView: View {
         )) {
             if let destinationRow {
                 WatchMyWorkoutDestination(row: destinationRow,
-                                          pendingCardioCompletions: pendingCardioCompletions)
+                                          pendingCardioCompletions: pendingCardioCompletions,
+                                          onStartPlanned: onStartPlanned)
             }
         }
         .alert("Delete workout?", isPresented: Binding(

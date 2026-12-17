@@ -338,11 +338,3 @@ struct WatchAddExercisePicker: View {
     }
 
 }
-
-struct WatchAddExerciseSearchRow: Identifiable, Sendable {
-    let id: UUID
-    let name: String
-    let displayName: String
-    let subtitle: String
-    let entry: ExerciseCatalogEntry
-}

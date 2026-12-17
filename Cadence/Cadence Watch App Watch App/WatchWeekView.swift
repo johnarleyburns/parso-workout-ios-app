@@ -66,6 +66,7 @@ struct WatchWeekView: View {
 
     private func legend(_ ring: WatchWeekRing, unit: String, title: String) -> some View {
         let tint = Self.color(ring.tone, cardio: ring.kind == .cardio)
+        let remaining = Int(max(0, ring.target - ring.value).rounded())
         return VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Circle().fill(tint).frame(width: 7, height: 7)
@@ -83,12 +84,17 @@ struct WatchWeekView: View {
             Text(Self.toneText(ring.tone))
                 .foregroundStyle(WatchTone.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+            Text("\(remaining) \(unit) remaining")
+                .foregroundStyle(WatchTone.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("watch.week.remaining.\(ring.kind.rawValue)")
         }
         .font(WatchType.caption)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("\(title): \(ring.displayValue) \(unit) this week"))
-        .accessibilityValue(Text(Self.toneText(ring.tone)))
+        .accessibilityValue(Text(Self.toneText(ring.tone))
+            + Text(verbatim: " · ") + Text("\(remaining) \(unit) remaining"))
     }
 
     static func color(_ tone: WatchWeekRingTone, cardio: Bool = false) -> Color {

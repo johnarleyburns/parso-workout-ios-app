@@ -154,6 +154,7 @@ struct WatchHistoricalWorkoutSummaryView: View {
 struct WatchMyWorkoutDestination: View {
     let row: WatchMyWorkoutRow
     let pendingCardioCompletions: [WatchCardioCompletion]
+    var onStartPlanned: ((WatchSync.TodayPlan.Session) -> Void)? = nil
     @Environment(\.modelContext) private var context
     @Environment(AppSettings.self) private var watchSettings
     @State private var summary: WatchWorkoutHistorySummary?
@@ -165,7 +166,7 @@ struct WatchMyWorkoutDestination: View {
         Group {
             switch route {
             case .plannedDetail:
-                WatchPlannedWorkoutDetailView(row: row)
+                WatchPlannedWorkoutDetailView(row: row, onStart: onStartPlanned)
             case .strengthSummary, .cardioSummary:
                 if let summary {
                     WatchHistoricalWorkoutSummaryView(summary: summary)
@@ -228,6 +229,15 @@ struct WatchMyWorkoutDestination: View {
 /// Lightweight planned-workout detail; never presented as a completed summary.
 struct WatchPlannedWorkoutDetailView: View {
     let row: WatchMyWorkoutRow
+    var onStart: ((WatchSync.TodayPlan.Session) -> Void)? = nil
+    @Environment(WatchWorkoutManager.self) private var watchManager
+    @Environment(AppSettings.self) private var watchSettings
+
+    private var session: WatchSync.TodayPlan.Session? {
+        guard case .planned(let id) = row.source else { return nil }
+        return watchManager.todayPlan?.sessions.first { $0.id == id }
+    }
+
     var body: some View {
         WatchSummaryScrollView {
             VStack(alignment: .leading, spacing: 6) {
@@ -239,16 +249,63 @@ struct WatchPlannedWorkoutDetailView: View {
                         .font(WatchType.caption)
                         .foregroundStyle(WatchTone.secondary)
                 }
-                ForEach(Array(row.exerciseNames.enumerated()), id: \.offset) { _, name in
-                    Text(name.localizedExerciseName)
-                        .font(WatchType.body)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                let prescriptions = session?.planPayload?.strength?.prescriptions ?? []
+                if prescriptions.isEmpty {
+                    ForEach(Array(row.exerciseNames.enumerated()), id: \.offset) { _, name in
+                        exerciseRow(name: name, sets: [])
+                    }
+                } else {
+                    ForEach(Array(prescriptions.enumerated()), id: \.offset) { _, prescription in
+                        exerciseRow(name: prescription.exerciseName, sets: prescription.sets)
+                    }
+                }
+                if let session, let onStart {
+                    if watchManager.isActive {
+                        Text("Finish your current workout first.")
+                            .font(WatchType.caption)
+                            .foregroundStyle(WatchTone.attention)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Button {
+                        WatchHaptics.tap()
+                        onStart(session)
+                    } label: {
+                        Label("Start", systemImage: "play.fill")
+                    }
+                    .buttonStyle(WatchPillStyle(kind: .primary))
+                    .disabled(watchManager.isActive)
+                    .accessibilityIdentifier("watch.plannedDetail.start")
                 }
             }
         }
         .navigationTitle(row.title)
         .accessibilityIdentifier("watch.plannedDetail")
+    }
+
+    @ViewBuilder
+    private func exerciseRow(name: String, sets: [PlannedSetPrescription]) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(name.localizedExerciseName)
+                .font(WatchType.body)
+                .fixedSize(horizontal: false, vertical: true)
+            if !sets.isEmpty {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(sets.count) sets")
+                        .foregroundStyle(WatchTone.secondary)
+                    let reps = sets.map { "\($0.targetReps)" }.joined(separator: " · ")
+                    Text(verbatim: loadLine(reps: reps, sets: sets))
+                        .foregroundStyle(WatchTone.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .font(WatchType.caption)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+    }
+
+    private func loadLine(reps: String, sets: [PlannedSetPrescription]) -> String {
+        guard let weight = sets.compactMap(\.targetWeightKg).first else { return reps }
+        return "\(reps) · \(Format.weight(weight, unit: watchSettings.unit))"
     }
 }
 
@@ -261,7 +318,6 @@ struct WatchBasicWorkoutFallbackView: View {
             VStack(alignment: .leading, spacing: 6) {
                 if let date = row.date {
                     Text(date, format: .dateTime.month().day().year())
-                        .font(WatchType.caption)
                         .foregroundStyle(WatchTone.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -273,13 +329,14 @@ struct WatchBasicWorkoutFallbackView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let origin = row.originLabel {
-                    Text(origin).font(WatchType.caption).foregroundStyle(WatchTone.secondary)
+                    Text(origin).foregroundStyle(WatchTone.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Text("Heart rate and detail were not saved for this workout.")
-                    .font(WatchType.caption).foregroundStyle(WatchTone.secondary)
+                    .foregroundStyle(WatchTone.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            .font(WatchType.caption)
         }
         .navigationTitle(row.title)
         .accessibilityIdentifier("watch.basicSummary")

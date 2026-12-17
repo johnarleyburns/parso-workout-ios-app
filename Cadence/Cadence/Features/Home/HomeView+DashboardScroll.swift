@@ -113,7 +113,6 @@ extension HomeView {
 
     private var todayPrimaryColumn: some View {
         VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-            dashboardTopContent
             homeTodayScheduleOrRecommendationContent
             if !homeSuppressStarts {
                 workoutStartControls
@@ -166,11 +165,11 @@ extension HomeView {
             }
             .onReceive(NotificationCenter.default.publisher(for: .cadenceShowThisWeek)) { _ in
                 guard surface != .today else { return }
-                withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("week.top", anchor: .top) }
+                withAnimation(reduceMotion ? nil : CadenceMotion.emphasis) { proxy.scrollTo("week.top", anchor: .top) }
             }
             .onChange(of: weekScrollTarget) { _, target in
                 guard let target else { return }
-                withAnimation(.easeInOut(duration: 0.25)) {
+                withAnimation(reduceMotion ? nil : CadenceMotion.emphasis) {
                     proxy.scrollTo(target, anchor: .top)
                 }
                 weekScrollTarget = nil

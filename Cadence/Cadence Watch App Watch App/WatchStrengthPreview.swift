@@ -243,18 +243,6 @@ struct WatchStrengthPreview: View {
     }
 }
 
-struct WatchPrimaryStartButton: View {
-    var title: LocalizedStringKey = "Start"
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            Text(title).frame(maxWidth: .infinity)
-        }
-        .buttonStyle(WatchPillStyle(kind: .primary))
-        .accessibilityIdentifier("watchStrength.primaryStart")
-    }
-}
-
 /// Pre-start Add Exercise; reuses the search-first picker and appends on tap.
 struct WatchPreviewAddExerciseView: View {
     @Binding var existingNames: [String]

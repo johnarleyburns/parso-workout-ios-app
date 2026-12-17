@@ -124,7 +124,6 @@ public enum DashboardLayoutPolicy {
         if let selected, available.contains(selected) { return selected }
         if let nonDestructive {
             return available.first { nonDestructive.contains($0) }
-                ?? available.first
         }
         return available.first
     }

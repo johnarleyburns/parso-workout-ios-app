@@ -4,10 +4,8 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// Watch redesign §5 S1–S5 — the Set Card. Replaces the 12-control scrolling keypad: two big
-/// pre-filled numbers, exercise progress, one button. The Crown adjusts the outlined number (weight by
-/// default, D-W4); Double Tap logs. The "…" at the top opens RPE entry directly; the bottom bar's
-/// − / + step the focused number by the same amount the Crown does.
+/// Watch concept Set Card: pre-filled weight/reps numbers, progress, RPE/info
+/// access, and − / log / + action tiles. Crown adjusts the focused field and Double Tap logs.
 struct WatchSetKeypadView: View {
     @Bindable var bindableModel: WatchStrengthFlowModel
     var model: WatchStrengthFlowModel { bindableModel }
@@ -20,47 +18,44 @@ struct WatchSetKeypadView: View {
     @State private var isLogging = false
     @State private var submissionGate = SetSubmissionGate()
     @State private var showingExerciseInfo = false
-
-    init(model: WatchStrengthFlowModel) {
-        self.bindableModel = model
-    }
+    init(model: WatchStrengthFlowModel) { self.bindableModel = model }
 
     private var increment: WeightIncrement { WeightIncrement(unit: model.unit) }
 
     var body: some View {
         if let card = model.setCardState {
             GeometryReader { proxy in
-                let isCompact = proxy.size.height < 215 || proxy.size.width < 190
                 let innerWidth = max(0, proxy.size.width - 24)
                 let row = WorkoutLayoutPolicy.actionRowLayout(innerWidth: Double(innerWidth))
                 let actionHeight: CGFloat = row == .single ? 48 : 92
                 let remainingBody = max(0, proxy.size.height - actionHeight - 6)
                 let placement = WorkoutLayoutPolicy.actionPlacement(remainingBodyHeight: Double(remainingBody))
-                page(card, isCompact: isCompact, placement: placement)
+                page(card, placement: placement)
             }
         }
     }
 
-    private func page(_ card: WatchSetCardState, isCompact: Bool,
+    private func page(_ card: WatchSetCardState,
                       placement: WorkoutLayoutPolicy.ActionPlacement) -> some View {
         Group {
             if placement == .scroll {
                 ScrollView {
                     VStack(spacing: 0) {
-                        bodyContent(card, isCompact: isCompact)
+                        bodyContent(card, isCompact: true)
                         actions(card)
                     }
                 }
             } else {
+                // Height algorithm §2: full content, then compact content,
+                // then vertical scroll. Trying compact before scrolling keeps
+                // the default entry visible on shorter watches while still
+                // moving last-time copy to the info sheet.
                 ViewThatFits(in: .vertical) {
-                    VStack(spacing: 0) {
-                        bodyContent(card, isCompact: isCompact)
-                        Spacer(minLength: 0)
-                        actions(card)
-                    }
+                    pinnedColumn(card, compact: false)
+                    pinnedColumn(card, compact: true)
                     ScrollView {
                         VStack(spacing: 0) {
-                            bodyContent(card, isCompact: isCompact)
+                            bodyContent(card, isCompact: true)
                             actions(card)
                         }
                     }
@@ -90,7 +85,7 @@ struct WatchSetKeypadView: View {
             NavigationStack {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 8) {
-                        if isCompact, let last = card.lastTimeText {
+                        if let last = card.lastTimeText {
                             Text(last)
                                 .foregroundStyle(WatchTone.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -112,6 +107,14 @@ struct WatchSetKeypadView: View {
         }
         .accessibilityAction(named: Text("Log set")) { log() }
         .accessibilityAction(named: Text("RPE")) { showingMore = true }
+    }
+
+    private func pinnedColumn(_ card: WatchSetCardState, compact: Bool) -> some View {
+        VStack(spacing: 0) {
+            bodyContent(card, isCompact: compact)
+            Spacer(minLength: 0)
+            actions(card)
+        }
     }
 
     private func header(_ card: WatchSetCardState) -> some View {
@@ -288,6 +291,7 @@ struct WatchSetKeypadView: View {
     private func actions(_ card: WatchSetCardState) -> some View {
         let isWeight = focus == .weight && !card.isNonWeighted
         let amount = isWeight ? WatchSetCardMetricLayout.buttonWeightStep(unit: model.unit) : 1
+        let unitLabel = isWeight ? card.unitText : String(localized: "reps")
         return WatchTripleActionLayout(gap: 6) {
             Button {
                 adjustFocusedValue(by: -amount)
@@ -296,7 +300,7 @@ struct WatchSetKeypadView: View {
             }
             .buttonStyle(WatchSetActionButtonStyle())
             .disabled(isLogging)
-            .accessibilityLabel("Subtract \(stepText(amount)) \(isWeight ? card.unitText : "reps")")
+            .accessibilityLabel(Text("Subtract \(stepText(amount)) \(unitLabel)"))
             .accessibilityIdentifier(isWeight ? "watchWeight.minus" : "watchReps.minus")
 
             logButton(card)
@@ -308,7 +312,7 @@ struct WatchSetKeypadView: View {
             }
             .buttonStyle(WatchSetActionButtonStyle())
             .disabled(isLogging)
-            .accessibilityLabel("Add \(stepText(amount)) \(isWeight ? card.unitText : "reps")")
+            .accessibilityLabel(Text("Add \(stepText(amount)) \(unitLabel)"))
             .accessibilityIdentifier(isWeight ? "watchWeight.plus" : "watchReps.plus")
         }
         .padding(.horizontal, 12)

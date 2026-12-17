@@ -20,6 +20,7 @@ struct WatchStrengthControlsPage: View {
             WatchTone.canvas.ignoresSafeArea()
             VStack(spacing: 8) {
                 WatchPageHeader(title: "Workout")
+                Spacer(minLength: 0)
                 TimelineView(.periodic(from: .now, by: 1)) { _ in
                     let time = WatchStrengthControlsTimePresentation.make(
                         elapsed: watchManager.effectiveElapsed,
@@ -51,10 +52,10 @@ struct WatchStrengthControlsPage: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                Spacer(minLength: 0)
                 if !showingEndConfirmation {
                     controlsBar
                 }
+                Spacer(minLength: 0)
             }
             .padding(.horizontal, 8)
             if showingEndConfirmation {
@@ -105,7 +106,6 @@ struct WatchStrengthControlsPage: View {
             .accessibilityIdentifier("watchStrength.partners")
         }
         .frame(maxWidth: .infinity)
-        .padding(.bottom, 6)
     }
 
     private var endConfirmationOverlay: some View {

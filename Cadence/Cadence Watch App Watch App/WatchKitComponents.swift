@@ -192,16 +192,30 @@ struct WatchCitationCard: View {
             Text(claim).font(WatchType.body).listRowBackground(Color.clear)
             ForEach(citations) { citation in
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(verbatim: "\(citation.authors) · \(citation.year)").font(WatchType.captionSemibold)
-                    Text(citation.title).font(WatchType.caption).foregroundStyle(.secondary)
-                    Text(citation.source).font(WatchType.caption).foregroundStyle(.secondary)
+                    Text(citation.title)
+                        .font(WatchType.captionSemibold)
+                        .foregroundStyle(WatchTone.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(verbatim: citation.authors)
+                        .foregroundStyle(WatchTone.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(verbatim: "\(citation.year) · \(citation.source)")
+                        .foregroundStyle(WatchTone.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let url = URL(string: citation.url) {
+                        Link(destination: url) {
+                            Label("Open source", systemImage: "safari")
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
                 }
+                .font(WatchType.caption)
                 .padding(.vertical, 2)
                 .userActivity("guru.parso.cladiron.citation") { activity in
                     activity.isEligibleForHandoff = true
                     activity.webpageURL = URL(string: citation.url)
                 }
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .contain)
             }
             Text("Open on iPhone from the App Switcher to read the paper.")
                 .font(WatchType.caption).foregroundStyle(.secondary)
@@ -269,5 +283,17 @@ struct WatchExerciseProgressRing: View {
         }
         .frame(width: 32, height: 32)
         .accessibilityHidden(true)
+    }
+}
+
+struct WatchPrimaryStartButton: View {
+    var title: LocalizedStringKey = "Start"
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Text(title).frame(maxWidth: .infinity)
+        }
+        .buttonStyle(WatchPillStyle(kind: .primary))
+        .accessibilityIdentifier("watchStrength.primaryStart")
     }
 }

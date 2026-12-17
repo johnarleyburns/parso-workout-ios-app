@@ -23,6 +23,7 @@ struct HistoryView: View {
     @State private var cardioToDelete: CardioWorkout?
     @State private var paging: HistoryPagingState?
     @State private var showExport = false
+    @State private var saveRefreshTask: Task<Void, Never>?
 
     private var showDeleted: Bool { paging?.visibility == .deleted }
 
@@ -91,8 +92,16 @@ struct HistoryView: View {
             if paging == nil { paging = HistoryPagingState(fetcher: WorkoutHistoryPageFetcher(context: context)) }
             refresh()
         }
-        // Any save (new, restored, soft-deleted record) resets to the first page.
-        .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in refresh() }
+        // Any save (new, restored, soft-deleted record) resets to the first
+        // page. Coalesce bursts (watch sync, heartbeats, background writes) so
+        // a save storm does not refetch history on every notification.
+        .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in
+            scheduleRefresh()
+        }
+        .onDisappear {
+            saveRefreshTask?.cancel()
+            saveRefreshTask = nil
+        }
         .confirmationDialog("Delete this workout?",
                             isPresented: Binding(get: { sessionToDelete != nil },
                                                  set: { if !$0 { sessionToDelete = nil } }),
@@ -233,6 +242,15 @@ struct HistoryView: View {
             }
             .buttonStyle(CadenceSecondaryButtonStyle(minHeight: 44))
             .accessibilityIdentifier("history.showMore")
+        }
+    }
+
+    private func scheduleRefresh() {
+        saveRefreshTask?.cancel()
+        saveRefreshTask = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(150))
+            guard !Task.isCancelled else { return }
+            refresh()
         }
     }
 

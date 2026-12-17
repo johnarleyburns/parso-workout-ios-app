@@ -19,6 +19,9 @@ struct WatchCardioSetupView: View {
     @State private var interval = CardioIntervalSelection(storedID: nil)
     @State private var showingIntervalPicker = false
     @State private var showingModePicker = false
+    @State private var goalDurationSeconds: Int?
+    @State private var goalZone: Int?
+    @State private var didLoadGoals = false
 
     private var gpsOn: Bool {
         switch location {
@@ -58,11 +61,13 @@ struct WatchCardioSetupView: View {
                 EmptyView()
             }
 
+            goalOptions
+
             Button {
                 let spec = WorkoutConfigurationSpec(
                     kind: kind, location: resolvedLocation,
-                    plannedDurationSeconds: plannedDurationSeconds,
-                    targetZone: targetZone,
+                    plannedDurationSeconds: goalDurationSeconds,
+                    targetZone: goalZone,
                     trainingMode: mode,
                     intervalProtocolID: mode == .intervals ? interval.protocolID : nil)
                 if mode == .intervals {
@@ -88,6 +93,11 @@ struct WatchCardioSetupView: View {
         .onAppear {
             interval = watchSettings.cardioIntervalSelection
             normalizeLocationForKind()
+            if !didLoadGoals {
+                goalDurationSeconds = plannedDurationSeconds
+                goalZone = targetZone
+                didLoadGoals = true
+            }
         }
         .sheet(isPresented: $showingIntervalPicker) {
             NavigationStack {
@@ -202,22 +212,83 @@ struct WatchCardioSetupView: View {
             }
             .accessibilityIdentifier("watch.swim.mode")
             if !gpsOn {
-                Text("Pool length").font(WatchType.caption)
+                Text("Pool length")
                 HStack(spacing: 4) {
                     poolLengthButton(25)
                     poolLengthButton(50)
                 }
                 Text("Laps and distance track automatically. One lap is one pool length; updates can arrive shortly after a turn.")
-                    .font(WatchType.caption).foregroundStyle(.secondary)
+                    .foregroundStyle(.secondary)
             }
             Text("Water lock starts automatically. Hold the Digital Crown to unlock.")
-                .font(WatchType.caption).foregroundStyle(WatchTone.secondary)
+                .foregroundStyle(WatchTone.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button("Water lock & screen help") { helpPresented = true }
                 .font(WatchType.captionSemibold)
                 .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
                 .sheet(isPresented: $helpPresented) { WatchSwimHelpView() }
         }
+        .font(WatchType.caption)
+    }
+
+    private var goalOptions: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Goal")
+            Text("Duration")
+                .foregroundStyle(WatchTone.secondary)
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 4) {
+                goalButton(Text("None"),
+                           selected: goalDurationSeconds == nil,
+                           identifier: "watch.cardio.goal.duration.none") {
+                    goalDurationSeconds = nil
+                }
+                ForEach(goalDurationChoices, id: \.self) { minutes in
+                    goalButton(Text("\(minutes) min"),
+                               selected: goalDurationSeconds == minutes * 60,
+                               identifier: "watch.cardio.goal.duration.\(minutes)") {
+                        goalDurationSeconds = minutes * 60
+                    }
+                }
+            }
+            Text("Zone")
+                .foregroundStyle(WatchTone.secondary)
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 4) {
+                goalButton(Text("None"),
+                           selected: goalZone == nil,
+                           identifier: "watch.cardio.goal.zone.none") {
+                    goalZone = nil
+                }
+                ForEach(1...5, id: \.self) { zone in
+                    goalButton(Text("Zone \(zone)"),
+                               selected: goalZone == zone,
+                               identifier: "watch.cardio.goal.zone.\(zone)") {
+                        goalZone = zone
+                    }
+                }
+            }
+        }
+        .font(WatchType.captionSemibold)
+    }
+
+    private let goalDurationChoices = [15, 30, 45, 60]
+
+    private func goalButton(_ text: Text, selected: Bool,
+                            identifier: String,
+                            action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            text
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 36)
+                .background(selected ? WatchTone.accentSoft : WatchTone.surface,
+                            in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .stroke(selected ? WatchTone.accent : Color.clear, lineWidth: 2))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(identifier)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private func swimModeButton(_ label: LocalizedStringKey, mode: WatchSwimMode) -> some View {

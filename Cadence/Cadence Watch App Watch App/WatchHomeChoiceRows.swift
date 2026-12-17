@@ -203,8 +203,8 @@ struct WatchLauncherRowLabel: View {
             Text(title)
                 .font(WatchType.bodySemibold)
                 .foregroundStyle(WatchTone.primary)
-                .lineLimit(2)
                 .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if showsDisclosure {
                 Image(systemName: "chevron.right")

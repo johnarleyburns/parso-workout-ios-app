@@ -186,10 +186,11 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(row.contains(".foregroundStyle(.red)"))
     }
 
-    @Test func pauseIsABigBlurredSurfaceWithResume() throws {
+    @Test func pauseIsAnOpaqueWholeSurfaceStateWithResume() throws {
         let rendering = try source("Cadence/Cadence/Features/Train/SessionView+RenderingSupport.swift")
         #expect(rendering.contains("active.isPaused"))
-        #expect(rendering.contains(".ultraThinMaterial"))
+        #expect(rendering.contains("CadenceTheme.surface"))
+        #expect(!rendering.contains(".ultraThinMaterial"))
         #expect(rendering.contains("CadenceMetricText(text: String(localized: \"PAUSED\""))
         #expect(rendering.contains("session.paused.resume"))
         #expect(!rendering.contains("Text(\"Paused\").font(.caption2"))
@@ -280,8 +281,8 @@ struct PhoneFieldTestLayoutGuardTests {
         let value = try #require(editor.range(of: "setEditor.weightValue"))
         let plus = try #require(editor.range(of: "weightStepButton(\"+\""))
         #expect(minus.lowerBound < value.lowerBound && value.lowerBound < plus.lowerBound)
-        #expect(editor.contains("ScrollViewReader"))
-        #expect(editor.contains("proxy.scrollTo(increment, anchor: .center)"))
+        #expect(editor.contains("CadenceFlowLayout"))
+        #expect(!editor.contains("ScrollViewReader"))
         #expect(editor.contains("config.unit == .pounds ? 5 : 2.5"))
         #expect(!editor.contains("scaledSystemFont(52"))
         #expect(editor.contains("scaledSystemFont(32"))
@@ -318,7 +319,8 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(quick.contains("isGhost || isCurrentPending"))
         #expect(quick.contains("dash: isGhost ? [4, 3] : [5, 4]"))
 
-        #expect(card.contains("ghostPulse"))
+        #expect(!card.contains("ghostPulse"))
+        #expect(!card.contains("repeatForever"))
 
         let redesign = try source("Cadence/Cadence/Features/Train/SessionView+RedesignUI.swift")
         #expect(!redesign.contains("onLogPending"))

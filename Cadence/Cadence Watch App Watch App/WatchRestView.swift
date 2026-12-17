@@ -182,7 +182,7 @@ struct WatchRestView: View {
         Label(WorkoutLayoutPolicy.pulseText(watchManager.currentBPM), systemImage: "heart.fill")
             .font(WatchType.bodySemibold)
             .foregroundStyle(WatchTone.heart)
-            .accessibilityLabel(Text("Heart rate \(watchManager.currentBPM.map { "\(Int($0))" } ?? "unknown")"))
+            .accessibilityLabel(Text("Heart rate \(WorkoutLayoutPolicy.pulseText(watchManager.currentBPM))"))
     }
 
     private var ringColor: Color {

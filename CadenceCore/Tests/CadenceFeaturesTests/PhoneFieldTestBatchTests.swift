@@ -128,15 +128,17 @@ struct PhoneFieldTestBatchTests {
         #expect(!summary.contains("Total Volume"))
         #expect(!summary.contains("Total Reps"))
         #expect(summary.contains("intensityExpanded = false"))
-        #expect(summary.contains("exercisesExpanded = false"))
+        #expect(!summary.contains("exercisesExpanded"))
         #expect(summary.contains("DisclosureGroup(isExpanded: $intensityExpanded)"))
         #expect(summary.contains("showsHeader: false"))
 
         let exercises = try source("Cadence/Cadence/Features/Workout/WorkoutSummaryView+Strength.swift")
-        #expect(exercises.contains("DisclosureGroup(isExpanded: $exercisesExpanded)"))
+        #expect(!exercises.contains("DisclosureGroup"))
+        #expect(exercises.contains("ForEach(data.exercises"))
 
-        let duration = try position(of: "metric(String(localized: \"Duration\")", in: summary)
-        let sets = try position(of: "metric(String(localized: \"Sets\")", in: summary)
+        #expect(summary.contains("ViewThatFits(in: .horizontal)"))
+        let duration = try position(of: "String(localized: \"Duration\")", in: exercises)
+        let sets = try position(of: "String(localized: \"Sets\")", in: exercises)
         #expect(duration < sets, "Sets takes the old Total Volume slot")
     }
 }

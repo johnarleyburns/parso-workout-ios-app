@@ -85,8 +85,6 @@ struct HomeRecommendedForYouCard: View {
                     Text(recommendation.reason)
                         .cadenceFont(.body)
                         .foregroundStyle(CadenceTheme.textSecondary)
-                        .lineLimit(2)
-                        .truncationMode(.tail)
                         .fixedSize(horizontal: false, vertical: true)
                         .layoutPriority(1)
                         .accessibilityIdentifier("home.recommendedForYou.reason")

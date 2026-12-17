@@ -67,19 +67,24 @@ struct WatchPreviousDetailView: View {
                         title: parts.first ?? line,
                         subtitle: parts.count > 1 ? parts.dropFirst().joined(separator: " · ") : "")
                 }
-                Button {
-                    WatchHaptics.tap()
-                    reuseWorkout = true
-                } label: {
-                    Text("Use workout")
-                        .watchBodyBold()
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(WatchPillStyle(kind: .primary))
-                .accessibilityIdentifier("watchStrength.previous.reuse")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button {
+                WatchHaptics.tap()
+                reuseWorkout = true
+            } label: {
+                Text("Use workout")
+                    .watchBodyBold()
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(WatchPillStyle(kind: .primary))
+            .accessibilityIdentifier("watchStrength.previous.reuse")
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(WatchTone.canvas)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())

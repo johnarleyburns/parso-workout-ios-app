@@ -20,17 +20,10 @@ struct WatchLiftWhyView: View {
                     subtitle: presentation.whyWorkout)
                     .accessibilityIdentifier("watchLift.why.workout")
                 ForEach(presentation.exercises) { exercise in
-                    VStack(alignment: .leading, spacing: 4) {
-                        WatchTitleSubtitleCard(
-                            title: exercise.exerciseName.localizedExerciseName,
-                            subtitle: exercise.whyExercise)
-                        Text(exercise.whySetRep)
-                            .watchCaption()
-                            .foregroundStyle(WatchTone.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, 4)
-                    }
-                    .accessibilityElement(children: .combine)
+                    WatchTitleSubtitleCard(
+                        title: exercise.exerciseName.localizedExerciseName,
+                        subtitle: exercise.whyExercise)
+                        .accessibilityElement(children: .combine)
                 }
                 if !citations.isEmpty {
                     NavigationLink {

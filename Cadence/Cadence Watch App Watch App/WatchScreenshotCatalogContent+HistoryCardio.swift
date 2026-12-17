@@ -18,7 +18,7 @@ extension WatchScreenshotCatalogContent {
             }
         case .watchPlannedWorkoutDetailView:
             if let row = WatchScreenshotData.plannedRow {
-                NavigationStack { WatchPlannedWorkoutDetailView(row: row) }
+                NavigationStack { WatchPlannedWorkoutDetailView(row: row, onStart: { _ in }) }
             } else {
                 ProgressView()
             }

@@ -77,7 +77,7 @@ struct WatchIntervalSummaryView: View {
     private func heroLine(_ summary: WatchWorkoutManager.SavedWorkoutSummary) -> String {
         let duration = WatchIntervalTint.formatTime(summary.duration)
         guard summary.distanceMeters > 0 else { return duration }
-        return "\(duration) · \(distanceText(summary.distanceMeters))"
+        return String(localized: "\(duration) · \(distanceText(summary.distanceMeters))")
     }
 
     private func distanceText(_ meters: Double) -> String {

@@ -28,7 +28,7 @@ extension WatchScreenshotSupport {
                 prior.hrSamplePoints = strengthSamples
             }
             let cardioSamples = WatchScreenshotData.hrSamples(duration: 1800, base: 146)
-            let start = now.addingTimeInterval(-7200)
+            let start = Calendar.current.startOfDay(for: now.addingTimeInterval(-86_400))
             let summary = WatchWorkoutHistorySummary(
                 id: UUID(), kind: .cardio, title: "Morning Run",
                 start: start, end: start.addingTimeInterval(1800),
@@ -38,12 +38,12 @@ extension WatchScreenshotSupport {
                     samples: WatchWorkoutHistorySummary.normalized(cardioSamples),
                     duration: 1800, profile: profile),
                 cardioType: CardioType.run.rawValue,
-                distanceMeters: 5200)
+                distanceMeters: 5100)
             let record = WatchCardioHistoryRecord(
                 id: UUID(), typeRaw: CardioType.run.rawValue,
                 title: "Morning Run", start: start,
                 end: start.addingTimeInterval(1800),
-                distanceMeters: 5200,
+                distanceMeters: 5100,
                 summaryData: try summary.encoded())
             context.insert(record)
             try context.save()

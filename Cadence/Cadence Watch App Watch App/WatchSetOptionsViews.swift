@@ -64,7 +64,7 @@ struct WatchSetOptionsView: View {
             .padding(.vertical, 4)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Set options")
+        .watchScreenTitle("Set options")
     }
 }
 
@@ -100,6 +100,6 @@ struct WatchSetTypeView: View {
             .padding(.vertical, 4)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Set type")
+        .watchScreenTitle("Set type")
     }
 }

@@ -20,7 +20,7 @@ struct WatchSuggestedExerciseView: View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background(WatchTone.canvas.ignoresSafeArea())
-            .navigationTitle("")
+            .watchScreenTitle("Suggestion")
             .task { shell.start(activeNames: activeNames, activeWorkingSets: activeSets) }
             .modifier(WatchAddConfirmationModifier(
                 confirmation: $confirmation,

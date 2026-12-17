@@ -37,6 +37,7 @@ struct WatchIntervalView: View {
     init(plan: IntervalPlan, kind: String, type: CardioType? = nil,
          spec: WorkoutConfigurationSpec? = nil,
          scheduledOccurrence: WatchScheduledOccurrenceProvenance? = nil,
+         initialPhaseSkips: Int = 0,
          onDone: @escaping () -> Void = {}) {
         self.plan = plan
         self.kind = kind
@@ -44,7 +45,9 @@ struct WatchIntervalView: View {
         self.spec = spec
         self.scheduledOccurrence = scheduledOccurrence
         self.onDone = onDone
-        _runner = State(initialValue: IntervalRunner(plan: plan))
+        let initialRunner = IntervalRunner(plan: plan)
+        for _ in 0..<max(0, initialPhaseSkips) { initialRunner.skipPhase() }
+        _runner = State(initialValue: initialRunner)
         _haptics = State(initialValue: WatchIntervalHaptics())
     }
 

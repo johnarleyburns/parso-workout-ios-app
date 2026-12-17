@@ -221,7 +221,7 @@ struct WatchStrengthHomeView: View {
                     .accessibilityIdentifier("watchStrength.repScheme.\(preset.accessibilityID)")
                 }
             }
-            .navigationTitle("Rep Scheme")
+            .watchScreenTitle("Rep Scheme")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Done") { showingRepScheme = false }

@@ -83,7 +83,7 @@ struct WatchCustomExerciseForm: View {
             .padding(.vertical, 4)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Custom")
+        .watchScreenTitle("Custom")
         .sheet(isPresented: $showingMusclePicker) {
             NavigationStack {
                 ScrollView {
@@ -95,7 +95,7 @@ struct WatchCustomExerciseForm: View {
                     .padding(.vertical, 6)
                 }
                 .background(WatchTone.canvas.ignoresSafeArea())
-                .navigationTitle("Muscle groups")
+                .watchScreenTitle("Muscle groups")
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Done") { showingMusclePicker = false }
@@ -215,7 +215,7 @@ struct WatchAddExercisePreview: View {
                 .resizable()
                 .scaledToFit()
                 .frame(maxWidth: .infinity)
-                .frame(maxHeight: 128)
+                .frame(height: 96)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         } else {
             RoundedRectangle(cornerRadius: 12, style: .continuous)

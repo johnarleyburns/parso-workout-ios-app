@@ -69,7 +69,6 @@ struct WatchCardioView: View {
                 let resolved = faces.contains(wanted) ? wanted : .overview
                 selectFace(faces.firstIndex(of: resolved) ?? 0)
             }
-            .navigationTitle(Text(faceTitle))
             .accessibilityIdentifier("watch.cardio.live")
     }
 

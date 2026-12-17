@@ -26,10 +26,17 @@ struct WatchYogaRoutinePlayerView: View {
     @State private var confirmEnd = false
     @State private var didSave = false
 
-    init(plan: YogaRoutinePlan, onDone: (() -> Void)? = nil) {
+    init(plan: YogaRoutinePlan, initialStepIndex: Int = 0, initialPaused: Bool = false,
+         initialRemaining: Int? = nil, onDone: (() -> Void)? = nil) {
         self.plan = plan
         self.onDone = onDone
-        _runner = State(initialValue: YogaRoutineRunner(plan: plan))
+        var initial = YogaRoutineRunner(plan: plan)
+        for _ in 0..<max(0, initialStepIndex) { initial.advance() }
+        if let initialRemaining, initialRemaining < initial.remainingSeconds {
+            initial.tick(by: initial.remainingSeconds - max(0, initialRemaining))
+        }
+        if initialPaused { initial.pause() }
+        _runner = State(initialValue: initial)
     }
 
     var body: some View {
@@ -46,7 +53,7 @@ struct WatchYogaRoutinePlayerView: View {
                 runningContent
             }
         }
-        .navigationTitle(navigationTitleText)
+        .watchScreenTitle(navigationTitleText)
         .navigationBarBackButtonHidden(!showingSummary)
         .confirmationDialog("End practice?", isPresented: $confirmEnd, titleVisibility: .visible) {
             Button("End practice", role: .destructive) { finishSession() }
@@ -87,8 +94,8 @@ struct WatchYogaRoutinePlayerView: View {
                         openGuide()
                     } label: {
                         WatchYogaMediaView(media: step.pose.media, contentMode: .fit, cornerRadius: 10)
-                            .frame(maxWidth: .infinity, maxHeight: 124)
-                            .frame(minHeight: 88)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 92)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text("Open pose guide"))

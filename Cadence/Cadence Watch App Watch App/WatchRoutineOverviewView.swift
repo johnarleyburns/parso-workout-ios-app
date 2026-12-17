@@ -61,7 +61,7 @@ struct WatchRoutineOverviewView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle(routine.name)
+        .watchScreenTitle(routine.name)
         .navigationDestination(isPresented: $reviewRoutine) {
             WatchStrengthPreview(launch: routine.launch)
         }

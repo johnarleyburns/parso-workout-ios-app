@@ -74,7 +74,8 @@ extension WatchScreenshotFixtures {
             manager.workoutType = "strength"
             manager.sessionStart = Date().addingTimeInterval(-300)
             manager.currentBPM = 118
-        case .watchIntervalView:
+        case .watchIntervalView, .watchIntervalRecoverView,
+             .watchBoxingWorkView, .watchBoxingRestView, .watchBoxingNextRoundView:
             manager.isActive = true
             manager.workoutType = "strength"
             manager.sessionStart = Date().addingTimeInterval(-120)
@@ -83,6 +84,8 @@ extension WatchScreenshotFixtures {
             manager.currentBPM = 142
         case .watchCardioView:
             manager.currentBPM = 142
+        case .watchWorkoutViewsView:
+            WatchWorkoutViewPreferences.setFirstFace(.performance, for: .run)
         case .watchHealthAuthorizationView:
             manager.hrAuthorized = false
             manager.workoutShareAuthorized = false

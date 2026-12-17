@@ -141,7 +141,7 @@ struct WatchCladironConceptGuardTests {
 
     @Test func cardioSetupLiveAndControlsMatchTheConcept() throws {
         let setup = try watch("WatchCardioSetupView.swift")
-        #expect(setup.contains(".navigationTitle(displayName)"))
+        #expect(setup.contains(".watchScreenTitle(displayName)"))
         #expect(setup.contains("WatchCardioModeChooser"))
         #expect(setup.contains("WatchTitleSubtitleCard(title: \"GPS\""))
         #expect(setup.contains("watch.cardio.start"))

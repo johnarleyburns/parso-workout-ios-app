@@ -1,56 +1,81 @@
 import SwiftUI
+import Foundation
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// RPE choices presented from More; `onSelect(nil)` clears the rating.
+/// Cladiron Watch v4 screen 017 — Effort picker. Each RPE row shows the
+/// approximate repetitions left in reserve; `onSelect(nil)` clears the rating.
 struct WatchRPEPickerSheet: View {
     let onSelect: (Int?) -> Void
     var selected: Int? = nil
     @Environment(\.dismiss) private var dismiss
 
+    private static let noneID = "none"
+
     var body: some View {
         NavigationStack {
-            List {
-                choiceRow(title: Text("None"), isSelected: selected == nil, identifier: "watchEffort.none") {
-                    onSelect(nil)
-                    dismiss()
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(spacing: 4) {
+                        choiceRow(title: Text("None"), subtitle: nil,
+                                  isSelected: selected == nil,
+                                  identifier: "watchEffort.none") {
+                            onSelect(nil)
+                            dismiss()
+                        }
+                        .id(Self.noneID)
+                        ForEach(WatchRPESelection.options, id: \.self) { value in
+                            choiceRow(title: Text("RPE \(value)"),
+                                      subtitle: Text("\(max(0, 10 - value)) reps left"),
+                                      isSelected: selected == value,
+                                      identifier: "watchEffort.\(value)") {
+                                onSelect(value)
+                                dismiss()
+                            }
+                            .id(value)
+                        }
+                    }
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 6)
                 }
-                ForEach(WatchRPESelection.options, id: \.self) { value in
-                    choiceRow(title: Text("RPE \(value)"), isSelected: selected == value,
-                              identifier: "watchEffort.\(value)") {
-                        onSelect(value)
-                        dismiss()
+                .background(WatchTone.canvas.ignoresSafeArea())
+                .onAppear {
+                    let target: Int? = selected ?? 8
+                    DispatchQueue.main.async {
+                        proxy.scrollTo(target ?? Self.noneID, anchor: .center)
                     }
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(WatchTone.canvas.ignoresSafeArea())
-            .navigationTitle("RPE")
+            .watchScreenTitle("Effort")
         }
     }
 
-    private func choiceRow(title: Text, isSelected: Bool, identifier: String,
+    private func choiceRow(title: Text, subtitle: Text?, isSelected: Bool,
+                           identifier: String,
                            action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                title
-                    .fontWeight(isSelected ? .semibold : .regular)
-                    .foregroundStyle(isSelected ? WatchTone.accent : WatchTone.primary)
+                VStack(alignment: .leading, spacing: 1) {
+                    title
+                        .foregroundStyle(isSelected ? WatchTone.accent : WatchTone.primary)
+                    if let subtitle {
+                        subtitle
+                            .watchCaption()
+                            .foregroundStyle(isSelected ? WatchTone.accent : WatchTone.secondary)
+                    }
+                }
                 Spacer(minLength: 4)
                 if isSelected {
                     Image(systemName: "checkmark")
-                        .fontWeight(.bold)
                         .foregroundStyle(WatchTone.accent)
                 }
             }
-            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(WatchMenuCardButtonStyle(fill: isSelected ? WatchTone.accentSoft : WatchTone.surface,
                                               foreground: isSelected ? WatchTone.accent : WatchTone.primary))
-        .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier(identifier)
     }

@@ -56,7 +56,7 @@ struct WatchPlannedWorkoutDetailView: View {
                 }
             }
         }
-        .navigationTitle("Planned")
+        .watchScreenTitle("Planned")
         .accessibilityIdentifier("watch.plannedDetail")
         .task(id: row.id) { loadMuscles() }
     }
@@ -112,7 +112,7 @@ struct WatchBasicWorkoutFallbackView: View {
                     .padding(.top, 2)
             }
         }
-        .navigationTitle("Imported")
+        .watchScreenTitle("Imported")
         .accessibilityIdentifier("watch.basicSummary")
     }
 
@@ -122,7 +122,7 @@ struct WatchBasicWorkoutFallbackView: View {
 
     private var metricCard: (String, String)? {
         if row.showsSetCount {
-            return ("\(row.setCount) \(String(localized: "sets"))", "")
+            return (String(localized: "\(row.setCount) \(String(localized: "sets"))"), "")
         }
         var titleParts: [String] = []
         var subtitle = ""

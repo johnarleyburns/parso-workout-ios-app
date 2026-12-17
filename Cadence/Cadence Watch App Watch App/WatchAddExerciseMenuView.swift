@@ -64,7 +64,7 @@ struct WatchAddExerciseMenuView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Add exercise")
+        .watchScreenTitle("Add exercise")
         .sheet(isPresented: $showingCustom) {
             NavigationStack {
                 WatchCustomExerciseForm(

@@ -11,10 +11,31 @@ extension WatchScreenshotCatalogContent {
         // MARK: Routines and history
         case .watchRoutinesLibraryView:
             NavigationStack { WatchRoutinesLibraryView() }
+        case .watchRoutineOverviewView:
+            if let routine = WatchStrengthRoutines.builtIn(
+                plans: [WatchScreenshotData.routineUpperStrength]).first {
+                NavigationStack { WatchRoutineOverviewView(routine: routine) }
+            } else {
+                ProgressView()
+            }
         case .watchStrengthRoutinesView:
-            NavigationStack { WatchStrengthRoutinesView() }
+            NavigationStack {
+                WatchStrengthRoutinesView(
+                    previewBuiltIn: WatchStrengthRoutines.builtIn(
+                        plans: [WatchScreenshotData.routineUpperStrength,
+                                WatchScreenshotData.routineFullBody]))
+            }
         case .watchSavedRoutinesView:
-            NavigationStack { WatchSavedRoutinesView() }
+            NavigationStack {
+                WatchSavedRoutinesView(
+                    previewStrength: [
+                        WatchStrengthRoutines.custom(plan: WatchScreenshotData.routineUpperStrength,
+                                                     id: UUID(uuidString: "00000000-0000-0000-0000-000000000108")!),
+                        WatchStrengthRoutines.custom(plan: WatchScreenshotData.routineLegDay,
+                                                     id: UUID(uuidString: "00000000-0000-0000-0000-000000000109")!),
+                    ],
+                    previewYoga: [fixtures.yogaPlan])
+            }
         case .watchCompletedRouteView:
             if let row = fixtures.myWorkoutRow, let summary = fixtures.historySummary {
                 NavigationStack { WatchCompletedRouteView(row: row, summary: summary) }
@@ -63,6 +84,16 @@ extension WatchScreenshotCatalogContent {
             } else {
                 ProgressView()
             }
+        case .watchTodaySetsSharedView:
+            if let model = fixtures.flowShared {
+                NavigationStack { WatchTodaySetsView(model: model) }
+            } else {
+                ProgressView()
+            }
+        case .watchSetsFilterView:
+            NavigationStack {
+                WatchSetsFilterView(selection: .constant(nil), performers: ["Me", "Alex"])
+            }
         case .watchTodaySetsEmptyView:
             if let model = fixtures.flowKeypad {
                 NavigationStack { WatchTodaySetsView(model: model) }
@@ -100,6 +131,7 @@ extension WatchScreenshotCatalogContent {
             NavigationStack {
                 WatchAddExercisePicker(
                     initialQuery: "Cable fly",
+                    initialFilter: WatchExerciseFilter(equipment: .barbell),
                     existingNames: [],
                     activeWorkingSets: [],
                     onAddCatalog: { entry in .added(name: entry.name) },
@@ -126,7 +158,7 @@ extension WatchScreenshotCatalogContent {
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
                 .background(WatchTone.canvas.ignoresSafeArea())
-                .navigationTitle("Equipment")
+                .watchScreenTitle("Equipment")
             }
         case .watchHealthAccessView:
             NavigationStack { WatchHealthAccessView() }

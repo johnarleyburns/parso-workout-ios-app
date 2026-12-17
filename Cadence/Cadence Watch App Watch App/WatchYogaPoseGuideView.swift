@@ -1,4 +1,5 @@
 import SwiftUI
+import Foundation
 import CadenceCore
 import CadenceFeatures
 
@@ -24,51 +25,61 @@ struct WatchYogaPoseGuideView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
-                hero
-                ForEach(Array(numberedSections.enumerated()), id: \.offset) { index, section in
-                    VStack(alignment: .leading, spacing: 3) {
-                        HStack(spacing: 6) {
-                            Text(String(format: "%02d", index + 1))
-                                .monospacedDigit()
-                            Text(LocalizedStringKey(section.title))
-                        }
-                        .watchBodyBold()
-                        .foregroundStyle(WatchTone.yoga)
-                        Text(section.body)
-                            .watchBody()
-                            .foregroundStyle(WatchTone.primary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("watch.yoga.guide.step.\(index)")
-                }
-                if let onResume {
-                    Button {
-                        WatchHaptics.tap()
-                        onResume()
-                        dismiss()
-                    } label: {
-                        Text("Resume")
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
+                    hero
+                    ForEach(Array(numberedSections.enumerated()), id: \.offset) { index, section in
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack(spacing: 6) {
+                                Text(String(format: "%02d", index + 1))
+                                    .monospacedDigit()
+                                Text(LocalizedStringKey(section.title))
+                            }
                             .watchBodyBold()
-                            .foregroundStyle(.black)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(Capsule().fill(WatchTone.yoga))
+                            .foregroundStyle(WatchTone.yoga)
+                            Text(section.body)
+                                .watchBody()
+                                .foregroundStyle(WatchTone.primary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("watch.yoga.guide.step.\(index)")
+                        .id("step-\(index)")
                     }
-                    .buttonStyle(.plain)
-                    .handGestureShortcut(.primaryAction)
-                    .accessibilityIdentifier("watch.yoga.guide.resume")
+                    if let onResume {
+                        Button {
+                            WatchHaptics.tap()
+                            onResume()
+                            dismiss()
+                        } label: {
+                            Text("Resume")
+                                .watchBodyBold()
+                                .foregroundStyle(.black)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .background(Capsule().fill(WatchTone.yoga))
+                        }
+                        .buttonStyle(.plain)
+                        .handGestureShortcut(.primaryAction)
+                        .accessibilityIdentifier("watch.yoga.guide.resume")
+                        .id("resume")
+                    }
+                    notes
                 }
-                notes
+                .padding(.horizontal, 6)
+                .padding(.vertical, 6)
             }
-            .padding(.horizontal, 6)
-            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .background(WatchTone.canvas.ignoresSafeArea())
+            .onAppear {
+                guard pausedRemaining != nil, let last = numberedSections.indices.last else { return }
+                DispatchQueue.main.async {
+                    proxy.scrollTo("step-\(last)", anchor: .top)
+                }
+            }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle(navigationTitleText)
+        .watchScreenTitle(navigationTitleText)
         .navigationBarTitleDisplayMode(.inline)
         .fullScreenCover(isPresented: $showingPhoto) {
             enlargedPhoto
@@ -130,23 +141,9 @@ struct WatchYogaPoseGuideView: View {
             main = String(raw[..<range.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines)
             exitText = String(raw[range.lowerBound...]).trimmingCharacters(in: .whitespacesAndNewlines)
         }
-        let sentences = Self.sentences(in: main)
-        var result: [(String, String)] = []
-        let startTitle = firstSectionTitle(for: main)
-        let middleTitles = [
-            String(localized: "Align"), String(localized: "Refine"),
-            String(localized: "Breathe"), String(localized: "Settle")
-        ]
-        for (index, sentence) in sentences.enumerated() {
-            let title = index == 0
-                ? startTitle
-                : middleTitles[min(index - 1, middleTitles.count - 1)]
-            result.append((title, sentence))
-        }
+        var result: [(String, String)] = [(firstSectionTitle(for: main), main)]
         if let exitText {
             result.append((String(localized: "Exit"), exitText))
-        } else if result.isEmpty {
-            result.append((startTitle, raw))
         }
         return result
     }
@@ -215,13 +212,4 @@ struct WatchYogaPoseGuideView: View {
         return String(format: "%d:%02d", total / 60, total % 60)
     }
 
-    private static func sentences(in text: String) -> [String] {
-        var result: [String] = []
-        text.enumerateSubstrings(in: text.startIndex..<text.endIndex,
-                                 options: [.bySentences, .substringNotRequired]) { _, range, _, _ in
-            let sentence = text[range].trimmingCharacters(in: .whitespacesAndNewlines)
-            if !sentence.isEmpty { result.append(sentence) }
-        }
-        return result
-    }
 }

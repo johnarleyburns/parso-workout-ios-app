@@ -46,7 +46,7 @@ struct WatchLiftWhyView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Why this lift")
+        .watchScreenTitle("Why this lift")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

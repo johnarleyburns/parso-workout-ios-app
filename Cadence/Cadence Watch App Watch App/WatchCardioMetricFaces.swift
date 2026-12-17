@@ -166,7 +166,7 @@ struct WatchCardioOverviewFace: View {
     private var paceLabel: some View {
         Text(metrics.kind == .rowing ? metrics.formatSplit()
              : metrics.kind == .cycle ? metrics.formatSpeed()
-             : "Pace \(metrics.formatPace())")
+             : metrics.formatPace())
             .watchBodySemibold()
             .monospacedDigit()
             .fixedSize(horizontal: false, vertical: true)
@@ -199,7 +199,7 @@ struct WatchCardioOverviewFace: View {
                         .foregroundStyle(WatchTone.heart)
                     Text(bpm).monospacedDigit()
                     if let zone = presentation.hrZone ?? (metrics.hrZone > 0 ? metrics.hrZone : nil) {
-                        Text(verbatim: "Z\(zone)")
+                        Text(verbatim: " · Z\(zone)")
                     }
                 }
                 .watchBodySemibold()

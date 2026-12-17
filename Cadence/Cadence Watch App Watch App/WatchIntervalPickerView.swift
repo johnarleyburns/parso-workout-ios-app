@@ -48,7 +48,7 @@ struct WatchIntervalPickerView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Intervals")
+        .watchScreenTitle("Intervals")
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel") { dismiss() }
@@ -107,7 +107,7 @@ struct WatchIntervalInfoView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle(option.title)
+        .watchScreenTitle(option.title)
         .accessibilityIdentifier("watch.interval.info")
     }
 }

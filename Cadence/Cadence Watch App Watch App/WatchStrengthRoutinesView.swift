@@ -8,6 +8,7 @@ import CadenceWorkoutFeatures
 /// routines live behind the My routines row and are also available from
 /// Routines > Saved.
 struct WatchStrengthRoutinesView: View {
+    var previewBuiltIn: [WatchStrengthRoutine]? = nil
     @State private var builtIn: [WatchStrengthRoutine] = []
 
     var body: some View {
@@ -39,7 +40,7 @@ struct WatchStrengthRoutinesView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Strength")
+        .watchScreenTitle("Strength")
         .accessibilityIdentifier("watchStrength.routines")
         .task { await loadBuiltIn() }
     }
@@ -48,10 +49,14 @@ struct WatchStrengthRoutinesView: View {
         let lifts = String(localized: "\(routine.exerciseCount) lifts")
         let sets = routine.launch.planPayload?.strength?.prescriptions
             .reduce(0) { $0 + $1.sets.count } ?? 0
-        return sets > 0 ? "\(lifts) · \(sets) sets" : lifts
+        return sets > 0 ? String(localized: "\(lifts) · \(sets) \(String(localized: "sets"))") : lifts
     }
 
     private func loadBuiltIn() async {
+        if let previewBuiltIn {
+            builtIn = previewBuiltIn
+            return
+        }
         let loaded = await Task.detached(priority: .userInitiated) {
             WatchStrengthRoutines.builtIn()
         }.value

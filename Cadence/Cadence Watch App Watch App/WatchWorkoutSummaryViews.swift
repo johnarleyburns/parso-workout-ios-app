@@ -171,17 +171,17 @@ struct WatchHistoricalWorkoutSummaryView: View {
                 }
             }
         }
-        .navigationTitle("History")
+        .watchScreenTitle("History")
         .accessibilityIdentifier("watch.historySummary")
     }
 
     private func heroLine(_ p: WatchWorkoutSummaryPresentation) -> String {
         let duration = Self.format(p.durationSeconds)
         if p.kind == .strength {
-            return "\(duration) · \(p.workingSetCount ?? 0) \(String(localized: "sets"))"
+            return String(localized: "\(duration) · \(p.workingSetCount ?? 0) \(String(localized: "sets"))")
         }
         if let meters = p.distanceMeters, meters > 0 {
-            return "\(duration) · \(distanceText(meters))"
+            return String(localized: "\(duration) · \(distanceText(meters))")
         }
         return duration
     }

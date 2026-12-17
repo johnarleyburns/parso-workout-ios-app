@@ -49,7 +49,7 @@ struct WatchExerciseBrowseView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Browse")
+        .watchScreenTitle("Browse")
         .accessibilityIdentifier("watchExerciseBrowse")
     }
 
@@ -101,6 +101,6 @@ struct WatchExerciseBrowseView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle(Text(title))
+        .watchScreenTitle(title)
     }
 }

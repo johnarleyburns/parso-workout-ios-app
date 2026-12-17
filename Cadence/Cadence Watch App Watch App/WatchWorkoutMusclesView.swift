@@ -41,10 +41,8 @@ struct WatchWorkoutMusclesView: View {
             }
         }
         self.title = "Planned"
-        self.primary = MuscleGroup.canonicalOrder.filter { primary.contains($0) }
-        self.supporting = MuscleGroup.canonicalOrder.filter {
-            supporting.contains($0) && !primary.contains($0)
-        }
+        self.primary = primary
+        self.supporting = supporting.filter { !primary.contains($0) }
         self.showsSupportingNames = false
     }
 
@@ -68,7 +66,7 @@ struct WatchWorkoutMusclesView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle(title)
+        .watchScreenTitle(title)
         .accessibilityIdentifier("watchWorkoutMuscles")
         .sheet(isPresented: $showingAllGroups) {
             WatchMuscleGroupsBreakdownView(primary: primary, supporting: supporting)
@@ -111,7 +109,7 @@ struct WatchWorkoutMusclesView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(maxWidth: .infinity)
-        .frame(height: 150)
+        .frame(height: 118)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(panel == .front ? "Front" : "Back"))
         .accessibilityIdentifier("watchWorkoutMuscles.\(panel.rawValue)")
@@ -170,11 +168,11 @@ struct WatchMuscleGroupsBreakdownView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
-                groupCard(title: "Primary · \(primary.count)",
+                groupCard(title: String(localized: "Primary · \(primary.count)"),
                           names: primary.map(\.displayName),
                           fill: WatchTone.accentSoft,
                           titleColor: WatchTone.accent)
-                groupCard(title: "Supporting · \(supporting.count)",
+                groupCard(title: String(localized: "Supporting · \(supporting.count)"),
                           names: supporting.map(\.displayName),
                           fill: WatchTone.cardioDeep,
                           titleColor: WatchTone.cardio)
@@ -183,7 +181,7 @@ struct WatchMuscleGroupsBreakdownView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Planned")
+        .watchScreenTitle("Planned")
         .navigationBarBackButtonHidden(true)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {

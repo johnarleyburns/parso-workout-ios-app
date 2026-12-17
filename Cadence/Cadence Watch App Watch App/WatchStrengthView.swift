@@ -288,9 +288,9 @@ struct WatchStrengthView: View {
             if isPR { return ("New record", WatchTone.accent) }
             guard let flow = flowModel, flow.performerOptions.count > 1 else {
                 let seconds = max(60, flowModel?.restTimer.remaining ?? 60)
-                return ("Rest · \(WatchStrengthPreviewDefaults.restText(seconds))", WatchTone.accent)
+                return (String(localized: "Rest · \(WatchStrengthPreviewDefaults.restText(seconds))"), WatchTone.accent)
             }
-            return ("\(flow.currentPerformerName) is next", WatchTone.cardio)
+            return (String(localized: "\(flow.currentPerformerName) is next"), WatchTone.cardio)
         }()
         return WatchStrengthSavedMomentView(
             isPR: isPR,

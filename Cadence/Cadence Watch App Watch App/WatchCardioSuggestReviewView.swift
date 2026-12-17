@@ -71,7 +71,7 @@ struct WatchCardioSuggestReviewView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Cardio plan")
+        .watchScreenTitle("Cardio plan")
         .sheet(isPresented: $showingWhy) {
             NavigationStack {
                 whySheet
@@ -111,7 +111,7 @@ struct WatchCardioSuggestReviewView: View {
                 .padding(.vertical, 6)
             }
             .background(WatchTone.canvas.ignoresSafeArea())
-            .navigationTitle("Why this plan")
+            .watchScreenTitle("Why this plan")
         }
     }
 

@@ -53,7 +53,7 @@ struct WatchYogaRoutineDetailView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle(plan.title)
+        .watchScreenTitle(plan.title)
         .navigationDestination(isPresented: $startRoutine) {
             WatchYogaRoutinePlayerView(plan: plan, onDone: {
                 startRoutine = false

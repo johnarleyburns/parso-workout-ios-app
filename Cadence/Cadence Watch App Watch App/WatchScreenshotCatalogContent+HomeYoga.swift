@@ -64,16 +64,29 @@ extension WatchScreenshotCatalogContent {
     func routeYoga() -> some View {
         switch screen {
         case .watchYogaHomeView:
-            NavigationStack { WatchYogaHomeView(previewCustomPlans: [fixtures.yogaPlan]) }
+            NavigationStack {
+                WatchYogaHomeView(previewCustomPlans: [fixtures.yogaPlan],
+                                  previewPlans: [WatchScreenshotData.yogaSunrisePlan,
+                                                 WatchScreenshotData.yogaChairPlan])
+            }
         case .watchYogaRoutineDetailView:
             NavigationStack { WatchYogaRoutineDetailView(plan: fixtures.yogaPlan) }
         case .watchYogaRoutinePlayerView:
             NavigationStack { WatchYogaRoutinePlayerView(plan: fixtures.yogaPlan) }
+        case .watchYogaPausedView:
+            NavigationStack {
+                WatchYogaRoutinePlayerView(plan: fixtures.yogaPlan,
+                                           initialStepIndex: 1,
+                                           initialPaused: true,
+                                           initialRemaining: 38)
+            }
         case .watchYogaSummaryView:
-            WatchYogaSummaryView(plan: fixtures.yogaPlan,
-                                 practiceSeconds: 620,
-                                 completedSteps: 2,
-                                 onDone: { })
+            NavigationStack {
+                WatchYogaSummaryView(plan: fixtures.yogaPlan,
+                                     practiceSeconds: 120,
+                                     completedSteps: 2,
+                                     onDone: { })
+            }
         default:
             EmptyView()
         }

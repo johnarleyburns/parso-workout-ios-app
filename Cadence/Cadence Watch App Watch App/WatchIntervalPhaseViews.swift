@@ -139,6 +139,9 @@ struct WatchIntervalWorkRestFace: View {
 
     private var tint: Color { WatchIntervalTint.tint(for: runner) }
     private var titleLine: String { plan.name.isEmpty ? kind : plan.name }
+    private var isBoxing: Bool {
+        kind.localizedCaseInsensitiveContains("boxing") || plan.name.localizedCaseInsensitiveContains("boxing")
+    }
 
     private var heartZone: Int? {
         guard let bpm = watchManager.currentBPM, bpm > 0 else { return nil }
@@ -156,8 +159,14 @@ struct WatchIntervalWorkRestFace: View {
         let rounds = plan.workRounds
         let round = max(1, plan.currentWorkRound(atElapsed: runner.elapsed))
         switch phaseKind {
-        case .work: return String(localized: "Work · Round \(round)/\(rounds)")
-        case .rest: return String(localized: "Rest · Round \(round)/\(rounds)")
+        case .work:
+            return isBoxing
+                ? String(localized: "Round \(round) of \(rounds)")
+                : String(localized: "Work · Round \(round)/\(rounds)")
+        case .rest:
+            return isBoxing
+                ? String(localized: "Rest · \(round) of \(rounds)")
+                : String(localized: "Rest · Round \(round)/\(rounds)")
         case .warmup: return String(localized: "Warm-up")
         case .cooldown: return String(localized: "Cool-down")
         }
@@ -177,7 +186,9 @@ struct WatchIntervalWorkRestFace: View {
         switch phase.kind {
         case .work:
             let round = plan.phases[0...index].filter { $0.kind == .work }.count
-            label = String(localized: "Work \(max(1, round))/\(plan.workRounds)")
+            label = isBoxing
+                ? String(localized: "Round \(max(1, round))")
+                : String(localized: "Work \(max(1, round))/\(plan.workRounds)")
         case .rest: label = String(localized: "Rest")
         case .warmup: label = String(localized: "Warm-up")
         case .cooldown: label = String(localized: "Cool-down")
@@ -221,6 +232,7 @@ struct WatchIntervalWorkRestFace: View {
             }
             Spacer(minLength: 0)
         }
+        .padding(.bottom, 18)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabel)
     }

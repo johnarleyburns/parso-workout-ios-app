@@ -9,10 +9,17 @@ extension WatchScreenshotCatalogContent {
     func routeStrengthSetup() -> some View {
         switch screen {
         case .watchHomeSuggestedStrengthView:
-            NavigationStack { WatchHomeSuggestedStrengthView() }
+            NavigationStack {
+                WatchHomeSuggestedStrengthView(previewLaunch: WatchScreenshotData.suggestedLaunch)
+            }
         case .watchStrengthPreview:
             NavigationStack {
                 WatchStrengthPreview(launch: fixtures.launch,
+                                     citationIDs: WatchScreenshotData.citationIDs)
+            }
+        case .watchStrengthSessionOnlyView:
+            NavigationStack {
+                WatchStrengthPreview(launch: WatchScreenshotData.partneredLaunch,
                                      citationIDs: WatchScreenshotData.citationIDs)
             }
         case .watchPreviewRepPicker:

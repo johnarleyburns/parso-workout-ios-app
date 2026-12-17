@@ -54,7 +54,7 @@ struct WatchCardioSetupView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle(displayName)
+        .watchScreenTitle(displayName)
         .onAppear {
             if !didConfigureStage {
                 didConfigureStage = true

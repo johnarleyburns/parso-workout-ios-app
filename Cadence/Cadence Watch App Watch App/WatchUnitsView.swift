@@ -20,8 +20,8 @@ struct WatchUnitsView: View {
                         dismiss()
                     } label: {
                         WatchTitleSubtitleCard(
-                            title: selected ? unit.displayName : String(localized: "Weight"),
-                            subtitle: selected ? String(localized: "Selected") : unit.displayName,
+                            title: selected ? shortName(for: unit) : String(localized: "Weight"),
+                            subtitle: selected ? String(localized: "Selected") : shortName(for: unit),
                             fill: selected ? WatchTone.accentSoft : WatchTone.surface,
                             showsCheck: selected,
                             titleColor: selected ? WatchTone.accent : WatchTone.primary
@@ -31,7 +31,7 @@ struct WatchUnitsView: View {
                     .accessibilityAddTraits(selected ? .isSelected : [])
                     .accessibilityIdentifier("watchUnits.weight.\(unit.rawValue)")
                 }
-                ForEach(DistanceUnitPreference.allCases) { du in
+                ForEach([DistanceUnitPreference.miles, .kilometers]) { du in
                     let selected = appSettings.distanceUnit == du
                     Button {
                         WatchHaptics.tap()
@@ -40,8 +40,8 @@ struct WatchUnitsView: View {
                         dismiss()
                     } label: {
                         WatchTitleSubtitleCard(
-                            title: selected ? du.displayName : String(localized: "Distance"),
-                            subtitle: selected ? String(localized: "Selected") : du.displayName,
+                            title: selected ? shortName(for: du) : String(localized: "Distance"),
+                            subtitle: selected ? String(localized: "Selected") : shortName(for: du),
                             fill: selected ? WatchTone.accentSoft : WatchTone.surface,
                             showsCheck: selected,
                             titleColor: selected ? WatchTone.accent : WatchTone.primary
@@ -57,7 +57,21 @@ struct WatchUnitsView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Units")
+        .watchScreenTitle("Units")
+    }
+
+    private func shortName(for unit: MeasurementUnitPreference) -> String {
+        switch unit {
+        case .kilograms: return String(localized: "Kilograms")
+        case .pounds: return String(localized: "Pounds")
+        }
+    }
+
+    private func shortName(for unit: DistanceUnitPreference) -> String {
+        switch unit {
+        case .kilometers: return String(localized: "Kilometers")
+        case .miles: return String(localized: "Miles")
+        }
     }
 
     private func sendSetUnit(_ unit: MeasurementUnitPreference) {

@@ -80,7 +80,7 @@ struct WatchCladironConceptGuardTests {
         #expect(set.contains("WatchSetProgressLabel(card: card)"))
         #expect(set.contains("watchSet.more"))
         #expect(set.contains("WatchSetOptionsView("))
-        let options = try watch("WatchSetOptionsView.swift")
+        let options = try watch("WatchSetOptionsViews.swift")
         #expect(options.contains("watchSet.exerciseInfo"))
         #expect(set.contains("WatchSetActionButtonStyle()"))
         #expect(set.contains("WatchSetActionButtonStyle(fill: WatchTone.confirmation, foreground: .black)"))

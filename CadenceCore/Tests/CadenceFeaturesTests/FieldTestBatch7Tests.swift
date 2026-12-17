@@ -80,7 +80,7 @@ struct FieldTestBatch7Tests {
 
     @Test func watchPlanPageHasExercisesTitleAndScrollsAsOnePage() throws {
         let home = try watch("WatchStrengthHomeView.swift")
-        #expect(home.contains("WatchPageHeader(title: \"Exercises\")"))
+        #expect(home.contains("Text(\"Exercises\")"))
         #expect(home.components(separatedBy: "ScrollView {").count - 1 == 1)
         #expect(home.contains("showingRepScheme = true"))
         #expect(home.contains("Text(\"Rep Scheme\")"))

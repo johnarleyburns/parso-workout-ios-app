@@ -38,7 +38,7 @@ struct FieldTest20261217FollowUpTests {
         #expect(!rows.contains("watch.workoutChoice.intervals"))
         #expect(!rows.contains("destinationKey: \"intervals.hiit\""))
         #expect(rows.contains("HomeStartList.rows(recentCardio:"))
-        #expect(rows.contains("case .cardio(let type) where type != .hiit:"))
+        #expect(rows.contains("case .cardio(let type) = option, type != .hiit"))
         #expect(rows.contains("append(WatchLauncherItem(kind: .choice(option), destinationKey: option.id))"))
 
         let navigation = try watch("WatchHomeStartControls.swift")

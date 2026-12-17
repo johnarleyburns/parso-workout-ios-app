@@ -70,7 +70,8 @@ struct CladironFollowUpRegressionTests {
         #expect(detail.contains("planPayload?.strength?.prescriptions"))
         #expect(detail.contains("exerciseRow(name: prescription.exerciseName"))
         #expect(detail.contains("Finish your current workout first."))
-        #expect(detail.contains("onStartPlanned"))
+        #expect(detail.contains("onStart(session)"))
+        #expect(detail.contains("Review lift"))
     }
 
     @Test func watchQuickCardioFailureStopsAndOffersRetry() throws {

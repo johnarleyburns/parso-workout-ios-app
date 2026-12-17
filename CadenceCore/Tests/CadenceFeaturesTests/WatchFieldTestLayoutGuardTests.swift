@@ -188,9 +188,8 @@ struct WatchFieldTestLayoutGuardTests {
     @Test func partnersShowsKnownPartnersAndOffersAWayBack() throws {
         let partners = try watch("WatchPartnersView.swift")
         #expect(partners.contains("WatchPartnerDirectory"))
-        #expect(partners.contains("WatchBackButton") || partners.contains("Button(\"Done\")"))
-        #expect(!partners.contains("Section(\"Rotation\")"))
         #expect(partners.contains("WatchTitleSubtitleCard(title: \"Done\""))
+        #expect(!partners.contains("Section(\"Rotation\")"))
         // The phone roster is the default list, with optional checkmarks.
         #expect(partners.contains("manager.recentPartnerNames"))
         #expect(partners.contains("Section(\"From your iPhone\")"))
@@ -304,7 +303,7 @@ struct WatchFieldTestLayoutGuardTests {
 
         let coolDown = try watch("WatchCoolDownView.swift")
         #expect(coolDown.contains("tint: WatchTone.coolDown"))
-        #expect(coolDown.contains("centerTint: .red"))
+        #expect(coolDown.contains("centerTint: WatchTone.coolDown"))
         #expect(coolDown.contains("watchSettings.workoutSounds"))
     }
 

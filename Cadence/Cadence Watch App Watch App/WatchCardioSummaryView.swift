@@ -81,12 +81,12 @@ struct WatchCardioSummaryView: View {
                     metricRow(String(localized: "Laps"), laps)
                 }
 
-                if hasZoneData(intensitySummary) {
+                if let stored = intensitySummary, hasZoneData(stored) {
                     Text("Time in zones")
                         .watchCaptionSemibold()
                         .foregroundStyle(WatchTone.secondary)
                         .padding(.top, 2)
-                    WatchZoneBreakdownView(summary: intensitySummary)
+                    WatchZoneBreakdownView(summary: stored)
                         .accessibilityIdentifier("watchCardio.summary.zones")
                 }
                 minutesDetail
@@ -137,7 +137,7 @@ struct WatchCardioSummaryView: View {
         watchSettings.resolvedCardioIntensityProfile
     }
 
-    private var intensitySummary: CardioMinuteSummary {
+    private var intensitySummary: CardioMinuteSummary? {
         WatchStrengthHRCoverage.summary(
             samples: WatchWorkoutHistorySummary.normalized(summary.hrSamples),
             duration: summary.duration,
@@ -146,8 +146,8 @@ struct WatchCardioSummaryView: View {
 
     @ViewBuilder
     private var minutesDetail: some View {
-        let stored = intensitySummary
-        if let minutes = WatchCardioMinutesSummary.make(summary: stored) {
+        if let stored = intensitySummary,
+           let minutes = WatchCardioMinutesSummary.make(summary: stored) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Intensity")
                     .watchCaptionSemibold()
@@ -162,8 +162,7 @@ struct WatchCardioSummaryView: View {
 
     @ViewBuilder
     private var coverageDetail: some View {
-        let stored = intensitySummary
-        if let note = WatchStrengthHRCoverage.unclassifiedNote(summary: stored) {
+        if let note = WatchStrengthHRCoverage.unclassifiedNote(summary: intensitySummary) {
             Text(note)
                 .watchCaption()
                 .foregroundStyle(WatchTone.secondary)

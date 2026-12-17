@@ -206,7 +206,7 @@ struct WatchCardioSetupView: View {
                             Image(systemName: "info.circle")
                                 .watchBodySemibold()
                                 .foregroundStyle(WatchTone.secondary)
-                                .frame(width: 32, minHeight: 48)
+                                .frame(width: 32, height: 48)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(Text("About \(option.title)"))

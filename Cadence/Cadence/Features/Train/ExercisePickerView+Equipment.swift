@@ -107,7 +107,32 @@ extension ExercisePickerView {
                     }
                 }
 
-                if trimmedQuery.isEmpty, let match = bestLibraryMatch {
+                if !trimmedQuery.isEmpty, let match = bestLibraryMatch {
+                    Section {
+                        HStack {
+                            Image(systemName: "sparkle.magnifyingglass")
+                                .foregroundStyle(.blue)
+                            VStack(alignment: .leading) {
+                                Text("Found a good match")
+                                    .cadenceFont(.bodyMedium)
+                                Text(match.localizedDisplayName)
+                                    .cadenceFont(.caption)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
+                            }
+                            Spacer()
+                            Button(isFind ? String(localized: "View")
+                                   : ExerciseSelectionPolicy.nearMatchTitle(isBrowse: false)) {
+                                if isFind {
+                                    path.append(.exercise(match.id))
+                                } else {
+                                    pick(match)
+                                }
+                            }
+                            .accessibilityIdentifier(isFind ? "find.viewMatch" : "picker.useMatch")
+                            .buttonStyle(.bordered).controlSize(.small)
+                        }
+                    }
+                }
 
                 if usesFindLayout && trimmedQuery.isEmpty && selectedTab == .browse && catalog.isLoaded
                     && selectedGroup == nil && selectedEquipment == nil {

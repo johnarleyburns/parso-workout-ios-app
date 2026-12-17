@@ -11,8 +11,6 @@ struct WatchRPEPickerSheet: View {
     var selected: Int? = nil
     @Environment(\.dismiss) private var dismiss
 
-    private static let noneID = "none"
-
     var body: some View {
         NavigationStack {
             ScrollViewReader { proxy in
@@ -24,7 +22,6 @@ struct WatchRPEPickerSheet: View {
                             onSelect(nil)
                             dismiss()
                         }
-                        .id(Self.noneID)
                         ForEach(WatchRPESelection.options, id: \.self) { value in
                             choiceRow(title: Text("RPE \(value)"),
                                       subtitle: Text("\(max(0, 10 - value)) reps left"),
@@ -41,9 +38,9 @@ struct WatchRPEPickerSheet: View {
                 }
                 .background(WatchTone.canvas.ignoresSafeArea())
                 .onAppear {
-                    let target: Int? = selected ?? 8
+                    let target = selected ?? 8
                     DispatchQueue.main.async {
-                        proxy.scrollTo(target ?? Self.noneID, anchor: .center)
+                        proxy.scrollTo(target, anchor: .center)
                     }
                 }
             }

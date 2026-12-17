@@ -7,11 +7,11 @@ extension WatchAddExercisePicker {
     var searchFieldRow: some View {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass")
-                .font(WatchType.bodySemibold)
+                .watchBodySemibold()
                 .foregroundStyle(WatchTone.secondary)
-            TextField("Exercise name", text: $query)
+            TextField("Exercise name", text: $query, prompt: Text("Search"))
                 .focused($isSearchFocused)
-                .font(WatchType.bodySemibold)
+                .watchBodySemibold()
                 .foregroundStyle(WatchTone.primary)
                 .submitLabel(.search)
                 .onSubmit(submitSearch)
@@ -45,14 +45,11 @@ extension WatchAddExercisePicker {
             customName = queryTrimmed
             showingCustomExercise = true
         } label: {
-            Label(LocalizedStringKey(WatchAddExerciseSuggestionPresentation.customRowTitle),
-                  systemImage: "plus.circle")
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
+            WatchTitleSubtitleCard(title: "Create exercise", showsChevron: true)
         }
         .buttonStyle(.plain)
         .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))
+        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
         .accessibilityIdentifier("watchAddExercise.custom")
     }
 
@@ -65,24 +62,55 @@ extension WatchAddExercisePicker {
             HStack {
                 ProgressView().controlSize(.mini)
                 Text("Searching")
-                    .font(WatchType.caption)
+                    .watchCaption()
                     .foregroundStyle(.secondary)
             }
             .listRowBackground(Color.clear)
             .accessibilityIdentifier("watchAddExercise.searching")
         case .noMatches:
-            Text("No matches")
-                .font(WatchType.caption)
-                .foregroundStyle(.secondary)
-                .listRowBackground(Color.clear)
-                .accessibilityIdentifier("watchAddExercise.noMatches")
+            Button {
+                WatchHaptics.tap()
+                filter = WatchExerciseFilter()
+                scheduleSearch(immediate: true)
+            } label: {
+                WatchTitleSubtitleCard(title: "Clear filters", showsChevron: true)
+            }
+            .buttonStyle(.plain)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+            .accessibilityIdentifier("watchAddExercise.noMatches")
         case .matches:
             ForEach(searchResults) { row in
                 exerciseButton(row)
             }
         case .empty:
-            EmptyView()
+            ForEach(browseEntries) { entry in
+                exerciseButton(searchRow(for: entry))
+            }
+            Button {
+                WatchHaptics.tap()
+                showingBrowse = true
+            } label: {
+                WatchTitleSubtitleCard(title: "Browse", subtitle: "Frequent · Favorites · Coach's Pick",
+                                       showsChevron: true)
+            }
+            .buttonStyle(.plain)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+            .accessibilityIdentifier("watchAddExercise.browse")
         }
+    }
+
+    private var browseEntries: [ExerciseCatalogEntry] {
+        if !catalog.recent.isEmpty { return Array(catalog.recent.prefix(2)) }
+        return Array(catalog.popular.prefix(2))
+    }
+
+    private func searchRow(for entry: ExerciseCatalogEntry) -> WatchAddExerciseSearchRow {
+        WatchAddExerciseSearchRow(id: entry.id, name: entry.name,
+                                  displayName: entry.name.localizedExerciseName,
+                                  subtitle: WatchExerciseMuscleText.primary(for: entry),
+                                  entry: entry)
     }
 
     private func exerciseButton(_ row: WatchAddExerciseSearchRow) -> some View {
@@ -91,27 +119,27 @@ extension WatchAddExercisePicker {
             previewShowingDetail = false
             previewEntry = row.entry
         } label: {
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
+                WatchExerciseThumbnail(imageName: row.entry.imageName, size: 42)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(row.displayName)
-                        .font(WatchType.bodySemibold)
+                        .watchBodySemibold()
                         .lineLimit(WatchAddExercisePresentation.exerciseNameMaxLines)
                         .multilineTextAlignment(.leading)
                         .foregroundStyle(WatchTone.primary)
-                    if !row.subtitle.isEmpty {
-                        Text(row.subtitle)
-                            .font(WatchType.caption)
+                    let muscle = WatchExerciseMuscleText.primary(for: row.entry)
+                    if !muscle.isEmpty {
+                        Text(muscle)
+                            .watchCaption()
                             .lineLimit(1)
-                            .foregroundStyle(WatchTone.secondary)
+                            .foregroundStyle(WatchTone.accent)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right")
-                    .font(WatchType.captionSemibold)
-                    .foregroundStyle(WatchTone.secondary)
             }
-            .padding(.horizontal, 10)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))
             .contentShape(Rectangle())
         }

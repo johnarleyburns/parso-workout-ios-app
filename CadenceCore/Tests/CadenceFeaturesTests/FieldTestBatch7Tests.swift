@@ -80,7 +80,7 @@ struct FieldTestBatch7Tests {
 
     @Test func watchPlanPageHasExercisesTitleAndScrollsAsOnePage() throws {
         let home = try watch("WatchStrengthHomeView.swift")
-        #expect(home.contains("WatchPageHeader(title: \"Exercises\")"))
+        #expect(home.contains("Text(\"Exercises\")"))
         #expect(home.components(separatedBy: "ScrollView {").count - 1 == 1)
         #expect(home.contains("showingRepScheme = true"))
         #expect(home.contains("Text(\"Rep Scheme\")"))
@@ -101,9 +101,9 @@ struct FieldTestBatch7Tests {
 
     @Test func watchWorkoutPageShowsTimeAndDropsDuplicateTimerAndHR() throws {
         let pages = try watch("WatchStrengthPages.swift")
-        let heartStart = try #require(pages.range(of: "/// P4 — Heart"))
+        let heartStart = try #require(pages.range(of: "struct WatchHeartPage"))
         let controls = String(pages[..<heartStart.lowerBound])
-        #expect(controls.contains("WatchPageHeader(title: \"Workout\")"))
+        #expect(controls.contains("Text(watchManager.isPaused ? \"Paused\" : \"Controls\")"))
         #expect(controls.contains("WatchStrengthControlsTimePresentation"))
         #expect(!controls.contains("Text(Duration.seconds(watchManager.effectiveElapsed)"))
         #expect(!controls.contains("Label(watchManager.currentBPM"))

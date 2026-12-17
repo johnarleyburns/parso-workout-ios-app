@@ -62,6 +62,7 @@ struct WatchScreenshotCatalogContent: View {
             routeStrengthWorkout()
             routeHistory()
             routeCardio()
+            routeV4()
         }
     }
 }

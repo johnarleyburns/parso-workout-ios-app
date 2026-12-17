@@ -21,7 +21,7 @@ struct WatchPreviewSwapExerciseView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Swap \(targetName.localizedExerciseName)")
-                .font(WatchType.captionSemibold)
+                .watchCaptionSemibold()
                 .foregroundStyle(WatchTone.secondary)
                 .padding(.horizontal, 8)
             WatchAddExercisePicker(

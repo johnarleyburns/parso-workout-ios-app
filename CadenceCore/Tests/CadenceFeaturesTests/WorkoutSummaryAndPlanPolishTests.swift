@@ -92,6 +92,7 @@ struct WorkoutSummaryAndPlanPolishTests {
         #expect(cardio.contains("onDone"))
 
         let interval = try source("Cadence/Cadence Watch App Watch App/WatchIntervalView.swift")
+            + (try source("Cadence/Cadence Watch App Watch App/WatchIntervalSummaryView.swift"))
         #expect(interval.contains("Button(\"Done\")"))
         #expect(!interval.contains("Discard"))
         #expect(interval.contains("finishCardioSession(save: true)"))

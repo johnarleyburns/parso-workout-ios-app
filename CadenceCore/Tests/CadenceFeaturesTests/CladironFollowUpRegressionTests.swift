@@ -30,8 +30,9 @@ struct CladironFollowUpRegressionTests {
         let bodyStart = try #require(keypad.range(of: "private func bodyContent"))
         let actionsStart = try #require(keypad.range(of: "private func toolbarActions"))
         let body = String(keypad[bodyStart.lowerBound..<actionsStart.lowerBound])
-        #expect(body.contains("if !isCompact, let last = card.lastTimeText"))
-        let sheetStart = try #require(keypad.range(of: ".sheet(isPresented: $showingExerciseInfo)"))
+        #expect(body.contains("header(card)"))
+        #expect(body.contains("fields(card)"))
+        let sheetStart = try #require(keypad.range(of: "private func exerciseInfoSheet"))
         let tail = String(keypad[sheetStart.lowerBound...])
         #expect(tail.contains("watchSet.info.lastTime"))
         #expect(tail.contains("if let last = card.lastTimeText"))
@@ -48,27 +49,29 @@ struct CladironFollowUpRegressionTests {
 
     @Test func watchCardioSetupOffersGoalOptionsAndKeepsStartLabels() throws {
         let setup = try watch("WatchCardioSetupView.swift")
-        #expect(setup.contains("goalOptions"))
-        #expect(setup.contains("watch.cardio.goal.duration.none"))
-        #expect(setup.contains("watch.cardio.goal.duration."))
-        #expect(setup.contains("watch.cardio.goal.zone.none"))
-        #expect(setup.contains("watch.cardio.goal.zone."))
+        let goals = try watch("WatchCardioGoalOptions.swift")
+        #expect(setup.contains("WatchCardioGoalOptions("))
+        #expect(goals.contains("watch.cardio.goal.duration.none"))
+        #expect(goals.contains("watch.cardio.goal.duration."))
+        #expect(goals.contains("watch.cardio.goal.zone.none"))
+        #expect(goals.contains("watch.cardio.goal.zone."))
         #expect(setup.contains("plannedDurationSeconds: goalDurationSeconds"))
         #expect(setup.contains("targetZone: goalZone"))
         #expect(setup.contains("goalDurationSeconds = plannedDurationSeconds"))
         #expect(setup.contains("goalZone = targetZone"))
-        #expect(setup.contains("Text(\"Goal\")"))
-        #expect(setup.contains("Text(\"Duration\")"))
-        #expect(setup.contains("Text(\"Zone\")"))
+        #expect(goals.contains("Text(\"Goal\")"))
+        #expect(goals.contains("Text(\"Duration\")"))
+        #expect(goals.contains("Text(\"Zone\")"))
     }
 
     @Test func watchPlannedWorkoutDetailShowsPrescriptionAndStart() throws {
-        let detail = try watch("WatchWorkoutSummaryViews.swift")
+        let detail = try watch("WatchPlannedAndBasicViews.swift")
         #expect(detail.contains("watch.plannedDetail.start"))
         #expect(detail.contains("planPayload?.strength?.prescriptions"))
         #expect(detail.contains("exerciseRow(name: prescription.exerciseName"))
         #expect(detail.contains("Finish your current workout first."))
-        #expect(detail.contains("onStartPlanned"))
+        #expect(detail.contains("onStart(session)"))
+        #expect(detail.contains("Review lift"))
     }
 
     @Test func watchQuickCardioFailureStopsAndOffersRetry() throws {
@@ -87,13 +90,11 @@ struct CladironFollowUpRegressionTests {
 
     @Test func watchCitationCardUsesReadableOrderAndAccessibleLink() throws {
         let kit = try watch("WatchKitComponents.swift")
-        let title = try #require(kit.range(of: "Text(citation.title)"))
-        let authors = try #require(kit.range(of: "Text(verbatim: citation.authors)"))
-        let year = try #require(kit.range(of: "Text(verbatim: \"\\(citation.year) · \\(citation.source)\")"))
+        let card = try #require(kit.range(of: "WatchTitleSubtitleCard("))
+        let authors = try #require(kit.range(of: "citation.authors"))
         let link = try #require(kit.range(of: "Link(destination: url)"))
-        #expect(title.lowerBound < authors.lowerBound)
-        #expect(authors.lowerBound < year.lowerBound)
-        #expect(year.lowerBound < link.lowerBound)
+        #expect(card.lowerBound < authors.lowerBound)
+        #expect(authors.lowerBound < link.lowerBound)
         #expect(kit.contains("Label(\"Open source\", systemImage: \"safari\")"))
         #expect(kit.contains(".accessibilityElement(children: .contain)"))
     }

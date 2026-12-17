@@ -19,13 +19,13 @@ struct WatchHomeSuggestedStrengthView: View {
     var body: some View {
         Group {
             if let launch {
-                WatchStrengthPreview(launch: launch, citationIDs: citationIDs)
+                WatchSuggestedStrengthProposalView(launch: launch, citationIDs: citationIDs)
             } else if finished && needsSync {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Sync with iPhone").font(WatchType.bodySemibold)
+                        Text("Sync with iPhone").watchBodySemibold()
                         Text("Open Cladiron on your iPhone once to send your 12-week training history.")
-                            .font(WatchType.caption)
+                            .watchCaption()
                             .foregroundStyle(WatchTone.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -125,5 +125,59 @@ struct WatchHomeSuggestedStrengthView: View {
                 return .init(lastSets: local.map { .init(weightKg: $0.weight, reps: $0.reps) })
             }
         }.value
+    }
+}
+
+
+/// Cladiron Watch v4 screen 079 — proposal summary before opening the full
+/// exercise order and start flow.
+struct WatchSuggestedStrengthProposalView: View {
+    let launch: WatchLiftLaunch
+    var citationIDs: [String] = []
+    @State private var reviewLift = false
+
+    private var totalSets: Int {
+        if let prescriptions = launch.planPayload?.strength?.prescriptions, !prescriptions.isEmpty {
+            return prescriptions.reduce(0) { $0 + $1.sets.count }
+        }
+        return launch.repLadder.count
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 6) {
+                WatchTitleSubtitleCard(
+                    title: launch.title,
+                    subtitle: "\(launch.exerciseNames.count) \(String(localized: "lifts")) · \(totalSets) \(String(localized: "sets"))")
+                    .accessibilityIdentifier("watchSuggest.proposal.summary")
+                if let why = WatchLiftWhyPresentation(rationale: launch.rationale) {
+                    NavigationLink {
+                        WatchLiftWhyView(presentation: why, citationIDs: citationIDs)
+                    } label: {
+                        WatchTitleSubtitleCard(title: "Why this lift", showsChevron: true)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("watchSuggest.proposal.why")
+                }
+                Button {
+                    WatchHaptics.tap()
+                    reviewLift = true
+                } label: {
+                    Text("Review lift")
+                        .watchBodyBold()
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(WatchPillStyle(kind: .primary))
+                .accessibilityIdentifier("watchSuggest.proposal.review")
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(WatchTone.canvas.ignoresSafeArea())
+        .navigationTitle("Suggested")
+        .navigationDestination(isPresented: $reviewLift) {
+            WatchStrengthPreview(launch: launch, citationIDs: citationIDs)
+        }
     }
 }

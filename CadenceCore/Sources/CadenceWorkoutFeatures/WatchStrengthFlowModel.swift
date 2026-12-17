@@ -111,6 +111,32 @@ public struct WatchPendingTurn: Equatable {
     public let performerIndex: Int
 }
 
+/// One logged set row for the Watch Today's sets / edit set screens (v4 022–024).
+public struct WatchSessionSetRow: Identifiable, Hashable, Sendable {
+    public let id: UUID
+    public let exerciseName: String
+    public let performerName: String
+    public let number: Int
+    public let weightText: String
+    public let reps: Int
+    public let rpe: Double?
+    public let isWarmup: Bool
+    public let weightKg: Double
+
+    public init(id: UUID, exerciseName: String, performerName: String, number: Int,
+                weightText: String, reps: Int, rpe: Double?, isWarmup: Bool, weightKg: Double) {
+        self.id = id
+        self.exerciseName = exerciseName
+        self.performerName = performerName
+        self.number = number
+        self.weightText = weightText
+        self.reps = reps
+        self.rpe = rpe
+        self.isWarmup = isWarmup
+        self.weightKg = weightKg
+    }
+}
+
 /// Immutable identity of the set that just completed. Rest and achievement UI must
 /// use this rather than the mutable next-set state, which may already have advanced.
 public struct WatchLoggedSetContext: Equatable, Sendable {
@@ -232,6 +258,8 @@ public final class WatchStrengthFlowModel {
     public var effortMode: WatchEffortMode = .rpe
     public var effortValue: Double?
     public var isWarmupSet: Bool = false
+    /// A drop set carries kindRaw = drop but stays outside warm-up accounting.
+    public var isDropSet: Bool = false
     public private(set) var partners: [Person] = []
     /// Watch-local `Person.id` → phone identity (`owner` or phone UUID string).
     /// Partners absent here came from name-only starts and get a legacy identity.
@@ -604,6 +632,7 @@ public final class WatchStrengthFlowModel {
 
     public func startLogSet(for exercise: Exercise) {
         isWarmupSet = false
+        isDropSet = false
         effortMode = .rpe
         effortValue = nil
         prepareLogSet(for: exercise)
@@ -709,12 +738,21 @@ public final class WatchStrengthFlowModel {
     /// weight edit made on the rest screen.
     private func beginPreparedSet(_ exercise: Exercise) {
         isWarmupSet = false
+        isDropSet = false
         effortMode = .rpe
         effortValue = nil
         stage = .keypad(exercise)
     }
 
-    public func toggleWarmup() { isWarmupSet.toggle() }
+    public func toggleWarmup() {
+        isWarmupSet.toggle()
+        if isWarmupSet { isDropSet = false }
+    }
+
+    public func toggleDropSet() {
+        isDropSet.toggle()
+        if isDropSet { isWarmupSet = false }
+    }
 
     public func goToPartners() { stage = .partners }
 
@@ -843,6 +881,10 @@ public final class WatchStrengthFlowModel {
                 usesBodyweight: entry.usesBodyweight,
                 performedBy: performer?.isMe == true ? nil : performer
             )
+            if isDropSet, !isWarmupSet {
+                set.kindRaw = SetKind.drop.rawValue
+                try? context.save()
+            }
 
             let isOwner = set.isOwnerSet
             lastLoggedSetID = set.id
@@ -985,6 +1027,67 @@ public final class WatchStrengthFlowModel {
         } catch {
             return nil
         }
+    }
+
+    /// Chronological rows for today's logged sets, with independent working
+    /// numbering per exercise and performer.
+    public func sessionSetRows() -> [WatchSessionSetRow] {
+        guard let session else { return [] }
+        var counters: [String: Int] = [:]
+        return session.orderedSets.sorted { $0.order < $1.order }.map { set in
+            let name = set.exercise?.name ?? set.exerciseNameSnapshot ?? ""
+            let performer = set.performedBy?.name ?? String(localized: "Me")
+            let key = name.lowercased() + "|" + performer.lowercased()
+            let number: Int
+            if set.isWarmup {
+                number = 0
+            } else {
+                counters[key, default: 0] += 1
+                number = counters[key] ?? 1
+            }
+            return WatchSessionSetRow(
+                id: set.id, exerciseName: name, performerName: performer,
+                number: number,
+                weightText: Format.weightValue(set.effectiveLoadKg, unit: unit, decimals: 1),
+                reps: set.reps, rpe: set.rpe, isWarmup: set.isWarmup,
+                weightKg: set.effectiveLoadKg)
+        }
+    }
+
+    /// Update one already-logged set in place, keeping its identity and order.
+    public func updateSet(id setID: UUID, weightKg: Double, reps: Int) -> [String: Any]? {
+        guard let session,
+              let set = session.orderedSets.first(where: { $0.id == setID }),
+              reps > 0 else { return nil }
+        set.weight = weightKg
+        set.reps = reps
+        set.updatedAt = Date()
+        session.updatedAt = Date()
+        try? context.save()
+        refreshExerciseList()
+        recomputeTotals()
+        let payload: [String: Any] = [
+            "action": "update_set",
+            "session_id": session.id.uuidString,
+            "set_id": setID.uuidString,
+            "weight": weightKg,
+            "reps": reps,
+            "timestamp": Date().timeIntervalSince1970,
+        ]
+        lastSyncPayload = payload
+        return payload
+    }
+
+    /// Undo the most recently logged set and reopen its exercise card.
+    public func undoLastLoggedSet() -> [String: Any]? {
+        guard let setID = lastLoggedSetID,
+              let payload = deleteSet(id: setID) else { return nil }
+        if let name = lastLoggedSetContext?.exerciseName,
+           let exercise = plannedExercise(named: name) {
+            exercisePendingAfterRest = nil
+            startLogSet(for: exercise)
+        }
+        return payload
     }
 
     public func finish() {

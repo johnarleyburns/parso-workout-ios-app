@@ -13,17 +13,25 @@ struct WatchSetKeypadView: View {
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var focus: WatchSetCardField = .weight
-    @State private var showingMore = false
-    @State private var showingLifters = false
+    @State private var activeSheet: ActiveSheet?
     @State private var isLogging = false
+    @State private var notSaved: WatchSetNotSavedDraft?
     @State private var submissionGate = SetSubmissionGate()
-    @State private var showingExerciseInfo = false
+
+    enum ActiveSheet: String, Identifiable {
+        case effort, lifters, options, setType, info
+        var id: String { rawValue }
+    }
+
     init(model: WatchStrengthFlowModel) { self.bindableModel = model }
 
     private var increment: WeightIncrement { WeightIncrement(unit: model.unit) }
 
     var body: some View {
-        if let card = model.setCardState {
+        if let notSaved {
+            WatchSetNotSavedView(draft: notSaved, isRetrying: isLogging, onRetry: log,
+                                 onBack: { self.notSaved = nil })
+        } else if let card = model.setCardState {
             page(card)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .focusable()
@@ -34,42 +42,45 @@ struct WatchSetKeypadView: View {
             .onAppear {
                 focus = WatchSetEntryPolicy.initialFocus(isLoadAvailable: !isCurrentExerciseNonWeighted)
             }
-            .sheet(isPresented: $showingMore) {
-                NavigationStack {
-                    WatchRPEPickerSheet(
-                        onSelect: selectRPE,
-                        selected: model.effortMode.rpeValue(from: model.effortValue).map { Int($0) })
-                }
-            }
-            .sheet(isPresented: $showingLifters) {
-                NavigationStack { WatchPartnersView(model: model) }
-            }
-            .sheet(isPresented: $showingExerciseInfo) {
-                NavigationStack {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 8) {
-                            if let last = card.lastTimeText {
-                                Text(last)
-                                    .foregroundStyle(WatchTone.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                    .accessibilityIdentifier("watchSet.info.lastTime")
-                            }
-                            if let exercise = currentExercise {
-                                WatchExerciseDetailContent(exercise: exercise)
-                            } else {
-                                Text("No exercise details available")
-                                    .foregroundStyle(.secondary)
+            .sheet(item: $activeSheet) { sheet in
+                switch sheet {
+                case .effort:
+                    NavigationStack {
+                        WatchRPEPickerSheet(
+                            onSelect: selectRPE,
+                            selected: model.effortMode.rpeValue(from: model.effortValue).map { Int($0) })
+                    }
+                case .lifters:
+                    NavigationStack { WatchPartnersView(model: model) }
+                case .options:
+                    NavigationStack {
+                        WatchSetOptionsView(
+                            effortText: card.effortText,
+                            setTypeTitle: setTypeTitle(card),
+                            onEffort: { activeSheet = .effort },
+                            onSetType: { activeSheet = .setType },
+                            onExerciseInfo: { activeSheet = .info })
+                    }
+                case .setType:
+                    NavigationStack {
+                        WatchSetTypeView(selected: currentSetType) { choice in
+                            switch choice {
+                            case .warmup:
+                                if !model.isWarmupSet { model.toggleWarmup() }
+                            case .working:
+                                model.isWarmupSet = false
+                                model.isDropSet = false
+                            case .drop:
+                                if !model.isDropSet { model.toggleDropSet() }
                             }
                         }
-                        .font(WatchType.caption)
-                        .padding(.horizontal, 8)
                     }
-                    .navigationTitle(card.exerciseName.localizedExerciseName)
-                    .navigationBarTitleDisplayMode(.inline)
+                case .info:
+                    exerciseInfoSheet(card)
                 }
             }
             .accessibilityAction(named: Text("Log set")) { log() }
-            .accessibilityAction(named: Text("RPE")) { showingMore = true }
+            .accessibilityAction(named: Text("RPE")) { activeSheet = .effort }
             .toolbar {
                 ToolbarItem(placement: .bottomBar) {
                     toolbarActions(card)
@@ -92,126 +103,137 @@ struct WatchSetKeypadView: View {
     }
 
     private func header(_ card: WatchSetCardState) -> some View {
-        VStack(spacing: 1) {
-            progressLabel(card)
-                .font(WatchType.captionSemibold)
-                .foregroundStyle(WatchTone.secondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, alignment: .center)
-            HStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 2) {
+            WatchSetProgressLabel(card: card)
+            titleRow(card)
+                .frame(maxWidth: .infinity)
+            HStack(alignment: .center, spacing: 4) {
+                if let last = WatchSetHeaderFormat.shortLastTime(card) {
+                    Text(last)
+                        .watchCaptionSemibold()
+                        .foregroundStyle(WatchTone.secondary)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("watchSet.lastTime")
+                }
+                Spacer(minLength: 2)
                 Button {
-                    showingMore = true
+                    WatchHaptics.tap()
+                    activeSheet = .effort
                 } label: {
-                    Group {
-                        if let effort = card.effortText {
-                            Text(effort)
-                        } else {
-                            Text("RPE")
-                        }
+                    HStack(spacing: 2) {
+                        Text(card.effortText ?? String(localized: "RPE"))
+                        Image(systemName: "chevron.right")
+                            .watchCaptionSemibold()
                     }
+                    .watchCaptionSemibold()
                     .foregroundStyle(WatchTone.accent)
-                    .frame(minWidth: 44, minHeight: 28, alignment: .leading)
+                    .frame(minHeight: 28)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text("RPE"))
-                .accessibilityIdentifier("watchSet.more")
-                Spacer(minLength: 0)
-                Button {
-                    showingExerciseInfo = true
-                } label: {
-                    Image(systemName: "info.circle")
-                        .frame(minWidth: 44, minHeight: 28, alignment: .trailing)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("Exercise info"))
-                .accessibilityIdentifier("watchSet.exerciseInfo")
+                .accessibilityLabel(Text(card.effortText ?? String(localized: "RPE")))
+                .accessibilityIdentifier("watchSet.rpe")
             }
             .frame(maxWidth: .infinity)
-            if card.lifterText != nil {
-                nameRow(card)
-            } else {
-                Text(card.exerciseName.localizedExerciseName)
-                    .font(WatchType.title)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityLabel(card.exerciseProgress.accessibilityLabel)
-                    .accessibilityAddTraits(.isHeader)
-            }
         }
-        .font(WatchType.captionSemibold)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 8)
     }
 
     @ViewBuilder
-    private func progressLabel(_ card: WatchSetCardState) -> some View {
-        if let ordinal = WatchSetEntryPolicy.ordinal(
-            completedWorkingSets: card.exerciseProgress.completedSetCount,
-            plannedWorkingSets: card.exerciseProgress.plannedSetCount,
-            hasKnownTarget: card.exerciseProgress.plannedSetCount > 0) {
-            switch ordinal {
-            case .planned(let current, let total):
-                Text(verbatim: "\(current)/\(total)")
-                    .monospacedDigit()
-                    .accessibilityLabel(Text("Set \(current) of \(total)"))
-            case .completed(let completed):
-                Text("\(completed) sets")
-                    .monospacedDigit()
+    private func titleRow(_ card: WatchSetCardState) -> some View {
+        let titleButton = Button {
+            WatchHaptics.tap()
+            activeSheet = .options
+        } label: {
+            Text(card.exerciseName.localizedExerciseName)
+                .watchTitle()
+                .multilineTextAlignment(.leading)
+                .lineLimit(3)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityLabel(card.exerciseProgress.accessibilityLabel)
+                .accessibilityAddTraits(.isHeader)
+        }
+        .buttonStyle(.plain)
+        if let lifter = card.lifterText, lifter.count <= 10 {
+            HStack(alignment: .center, spacing: 6) {
+                titleButton
+                lifterChip(lifter)
             }
         } else {
-            Text("\(0) sets")
-                .monospacedDigit()
+            VStack(alignment: .leading, spacing: 4) {
+                titleButton
+                if let lifter = card.lifterText {
+                    lifterChip(lifter)
+                } else {
+                    Button {
+                        WatchHaptics.tap()
+                        activeSheet = .options
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .watchBodyBold()
+                            .frame(minWidth: 44, minHeight: 32, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Set options"))
+                    .accessibilityIdentifier("watchSet.more")
+                }
+            }
         }
     }
 
-    private func nameRow(_ card: WatchSetCardState) -> some View {
-        let name = Text(card.exerciseName.localizedExerciseName)
-            .font(WatchType.bodyBold)
-            .multilineTextAlignment(.leading)
-            .lineLimit(2)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityLabel(card.exerciseProgress.accessibilityLabel)
-            .accessibilityAddTraits(.isHeader)
-        return Group {
-            if let lifter = card.lifterText,
-               WatchSetEntryPolicy.lifterChipBesideName(performerCount: model.performerOptions.count,
-                                                        fits: true) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .center, spacing: 6) {
-                        name
-                        lifterChip(lifter)
+    private var currentSetType: WatchSetTypeChoice {
+        if model.isWarmupSet { return .warmup }
+        if model.isDropSet { return .drop }
+        return .working
+    }
+
+    private func setTypeTitle(_ card: WatchSetCardState) -> String {
+        currentSetType.title
+    }
+
+    @ViewBuilder
+    private func exerciseInfoSheet(_ card: WatchSetCardState) -> some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
+                    if let last = card.lastTimeText {
+                        Text(last)
+                            .foregroundStyle(WatchTone.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("watchSet.info.lastTime")
                     }
-                    VStack(alignment: .leading, spacing: 2) {
-                        name
-                        lifterChip(lifter)
+                    if let exercise = currentExercise {
+                        WatchExerciseDetailContent(exercise: exercise)
+                    } else {
+                        Text("No exercise details available")
+                            .foregroundStyle(.secondary)
                     }
                 }
-            } else if let lifter = card.lifterText {
-                VStack(alignment: .leading, spacing: 2) {
-                    name
-                    lifterChip(lifter)
-                }
-            } else {
-                name
+                .watchCaption()
+                .padding(.horizontal, 8)
             }
+            .background(WatchTone.canvas.ignoresSafeArea())
+            .navigationTitle(card.exerciseName.localizedExerciseName)
+            .navigationBarTitleDisplayMode(.inline)
         }
     }
 
     private func lifterChip(_ lifter: String) -> some View {
         let isOwner = model.currentPerformerIsOwner
         return Button {
-            showingLifters = true
+            activeSheet = .lifters
         } label: {
             HStack(spacing: 2) {
                 Text(lifter)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
                 Image(systemName: "chevron.right")
             }
-            .font(WatchType.captionSemibold)
-            .lineLimit(1)
+            .watchCaptionSemibold()
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
             .frame(minHeight: CGFloat(WatchSetEntryPresentation.lifterChipMinHeight))
@@ -227,17 +249,8 @@ struct WatchSetKeypadView: View {
 
     private func bodyContent(_ card: WatchSetCardState, isCompact: Bool) -> some View {
         VStack(alignment: .leading, spacing: CGFloat(WatchSetEntryPresentation.headerSpacing)) {
-            header(card)
-            if !isCompact, let last = card.lastTimeText {
-                Text(last)
-                    .font(WatchType.caption)
-                    .foregroundStyle(WatchTone.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("watchSet.lastTimeToast")
-            }
-            fields(card)
-        }
-        .padding(.top, 2)
+            header(card); fields(card)
+        }.padding(.top, 2)
     }
 
     private func fields(_ card: WatchSetCardState) -> some View {
@@ -331,7 +344,7 @@ struct WatchSetKeypadView: View {
         WatchRPESelection.apply(choice, mode: &mode, value: &value)
         model.effortMode = mode
         model.effortValue = value
-        showingMore = false
+        activeSheet = nil
     }
 
     private var crownBinding: Binding<Double> {
@@ -359,11 +372,19 @@ struct WatchSetKeypadView: View {
         guard !isLogging else { return }
         guard submissionGate.begin() else { return }
         isLogging = true
-        WatchHaptics.success()
+        WatchHaptics.tap()
         Task { @MainActor in
             await Task.yield()
             if model.logSet() != nil, let payload = model.lastSyncPayload {
                 WatchSyncSender.send(payload)
+                WatchHaptics.success()
+                notSaved = nil
+            } else if let current = model.setCardState {
+                notSaved = WatchSetNotSavedDraft(
+                    exerciseName: current.exerciseName,
+                    loadText: current.isNonWeighted ? "BW" : "\(current.weightText) \(current.unitText)",
+                    reps: current.reps)
+                WatchHaptics.failure()
             }
             isLogging = false
             submissionGate.finish()

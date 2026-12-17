@@ -4,74 +4,134 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// Watch-first list of the pinned fydb++ routines. The catalog is read-only and
-/// identical to the phone; the Watch renders text only.
+/// Cladiron Watch v4 screen 067 — Yoga library: saved flows and built-in
+/// routines with photos, then individual asanas and the full pose browser.
 struct WatchYogaHomeView: View {
     @Environment(\.locale) private var locale
     @Environment(\.modelContext) private var context
     @State private var plans: [YogaRoutinePlan] = []
     @State private var customPlans: [YogaRoutinePlan] = []
+    @State private var featuredPoses: [YogaPose] = []
+    @State private var allPoses: [YogaPose] = []
     @State private var loaded = false
     @State private var isLoading = true
+    var previewCustomPlans: [YogaRoutinePlan]? = nil
 
     var body: some View {
-        List {
-            if isLoading {
-                HStack(spacing: 8) {
-                    ProgressView()
-                    Text("Loading...")
-                        .font(WatchType.caption)
-                        .foregroundStyle(WatchTone.secondary)
-                }
-                .frame(minHeight: 44)
-            } else if loaded {
-                if !customPlans.isEmpty {
-                    Section("Custom Routines") {
-                        ForEach(customPlans) { plan in routineRow(plan) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 6) {
+                if isLoading {
+                    HStack(spacing: 8) {
+                        ProgressView()
+                        Text("Loading...")
+                            .watchCaption()
+                            .foregroundStyle(WatchTone.secondary)
                     }
+                    .frame(minHeight: 44)
+                } else if loaded {
+                    ForEach(customPlans) { plan in
+                        routineLink(plan, subtitle: "\(durationMinutes(plan)) min · \(String(localized: "Saved"))")
+                    }
+                    ForEach(plans) { plan in
+                        routineLink(plan, subtitle: "\(durationMinutes(plan)) min")
+                    }
+                    if !featuredPoses.isEmpty {
+                        Text("Asanas")
+                            .watchCaptionSemibold()
+                            .foregroundStyle(WatchTone.secondary)
+                            .padding(.top, 2)
+                        ForEach(featuredPoses, id: \.id) { pose in
+                            NavigationLink {
+                                WatchYogaPoseGuideView(pose: pose)
+                            } label: {
+                                poseRow(pose)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("watch.yoga.pose.\(pose.id)")
+                        }
+                        NavigationLink {
+                            WatchYogaPoseBrowserView(poses: featuredPoses)
+                        } label: {
+                            WatchTitleSubtitleCard(title: "All poses", showsChevron: true)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("watch.yoga.allPoses")
+                    }
+                } else {
+                    Button("Try Again") { Task { await load() } }
+                        .buttonStyle(WatchPillStyle(kind: .secondary))
                 }
-                Section("Routines") {
-                    ForEach(plans) { plan in routineRow(plan) }
-                }
-            } else {
-                Button("Try Again") { Task { await load() } }
-                    .buttonStyle(WatchPillStyle(kind: .secondary))
             }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
         }
-        .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
         .navigationTitle("Yoga")
         .task(id: locale.identifier) { await load() }
         .accessibilityIdentifier("watch.yoga.home")
     }
 
-
-    private func routineRow(_ plan: YogaRoutinePlan) -> some View {
+    private func routineLink(_ plan: YogaRoutinePlan, subtitle: String) -> some View {
         NavigationLink {
             WatchYogaRoutineDetailView(plan: plan)
         } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(plan.title)
-                    .font(WatchType.bodySemibold)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("\(plan.plannedDurationSeconds / 60) min")
-                    .font(WatchType.caption)
-                    .foregroundStyle(WatchTone.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 8) {
+                WatchYogaMediaView(media: plan.coverMedia, cornerRadius: 10)
+                    .frame(width: 62, height: 44)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(plan.title)
+                        .watchBodySemibold()
+                        .foregroundStyle(WatchTone.primary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(subtitle)
+                        .watchCaption()
+                        .foregroundStyle(WatchTone.secondary)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))
             .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
         .accessibilityIdentifier("watch.yoga.routine.\(plan.id)")
+    }
+
+    private func poseRow(_ pose: YogaPose) -> some View {
+        HStack(spacing: 8) {
+            WatchYogaMediaView(media: pose.media, cornerRadius: 8)
+                .frame(width: 52, height: 44)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(pose.text(for: locale.identifier).name)
+                    .watchBodySemibold()
+                    .foregroundStyle(WatchTone.primary)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(pose.sanskritName)
+                    .watchCaption()
+                    .foregroundStyle(WatchTone.secondary)
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))
+        .contentShape(Rectangle())
+    }
+
+    private func durationMinutes(_ plan: YogaRoutinePlan) -> Int {
+        max(1, Int((Double(plan.plannedDurationSeconds) / 60).rounded(.up)))
     }
 
     private func load() async {
         isLoading = true
         let localeID = locale.identifier
-        // The actor decodes the bundled catalog off the main actor, and plan
-        // expansion happens there too so body evaluation only renders values.
-        // Custom routine rows come from SwiftData, whose store boundary stays
-        // on the main actor; their small payload is expanded here afterward.
         let result: (catalog: YogaCatalog, builtIn: [YogaRoutinePlan])? = await Task.detached(priority: .userInitiated) {
             guard let catalog = try? await YogaCatalogCache.shared.catalog() else { return nil }
             let builtIn = YogaRoutinePlanBuilder.plans(catalog: catalog, locale: localeID)
@@ -83,11 +143,82 @@ struct WatchYogaHomeView: View {
                 try? CustomYogaRoutineStore.plan(for: routine, catalog: result.catalog)
             }
             plans = result.builtIn
-            customPlans = custom
+            customPlans = previewCustomPlans ?? custom
+            let featuredIDs = ["mountain", "downward-facing-dog"]
+            var picks = featuredIDs.compactMap { result.catalog.poses[$0] }
+            let remaining = result.catalog.poses.values
+                .filter { pose in !picks.contains(where: { $0.id == pose.id }) }
+                .sorted { $0.englishName < $1.englishName }
+            if picks.count < 2 {
+                picks.append(contentsOf: remaining.prefix(2 - picks.count))
+            }
+            featuredPoses = picks
+            allPoses = picks + remaining.filter { pose in !picks.contains(where: { $0.id == pose.id }) }
             loaded = true
         } else {
             loaded = false
         }
         isLoading = false
+    }
+}
+
+/// Screen 115 — pose browser by photo and name, with an All poses reveal.
+struct WatchYogaPoseBrowserView: View {
+    let poses: [YogaPose]
+    @State private var showAll = false
+    @Environment(\.locale) private var locale
+
+    private var visiblePoses: [YogaPose] {
+        showAll ? poses : Array(poses.prefix(2))
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 6) {
+                ForEach(visiblePoses, id: \.id) { pose in
+                    NavigationLink {
+                        WatchYogaPoseGuideView(pose: pose)
+                    } label: {
+                        HStack(spacing: 8) {
+                            WatchYogaMediaView(media: pose.media, cornerRadius: 8)
+                                .frame(width: 52, height: 44)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(pose.text(for: locale.identifier).name)
+                                    .watchBodySemibold()
+                                    .foregroundStyle(WatchTone.primary)
+                                    .lineLimit(2)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Text(pose.sanskritName)
+                                    .watchCaption()
+                                    .foregroundStyle(WatchTone.secondary)
+                                    .lineLimit(1)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+                if !showAll && poses.count > 2 {
+                    Button {
+                        WatchHaptics.tap()
+                        showAll = true
+                    } label: {
+                        WatchTitleSubtitleCard(title: "All poses", showsChevron: true)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("watch.yoga.poseBrowser.all")
+                }
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
+        }
+        .background(WatchTone.canvas.ignoresSafeArea())
+        .navigationTitle("Asanas")
+        .accessibilityIdentifier("watch.yoga.poseBrowser")
     }
 }

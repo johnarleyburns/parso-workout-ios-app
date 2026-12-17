@@ -66,7 +66,7 @@ struct WatchQuickCardioStartView: View {
             VStack(spacing: 8) {
                 if let failure {
                     Text(LocalizedStringKey(failure))
-                        .font(WatchType.body)
+                        .watchBody()
                         .foregroundStyle(WatchTone.secondary)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
@@ -78,7 +78,7 @@ struct WatchQuickCardioStartView: View {
                 } else {
                     ProgressView()
                     Text("Starting cardio…")
-                        .font(WatchType.bodySemibold)
+                        .watchBodySemibold()
                         .foregroundStyle(WatchTone.secondary)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)

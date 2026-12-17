@@ -58,26 +58,23 @@ struct WatchSuggestedExerciseView: View {
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(exercise.name.localizedExerciseName)
-                        .font(WatchType.bodyBold)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
+                    WatchTitleSubtitleCard(
+                        title: exercise.name.localizedExerciseName,
+                        subtitle: suggestionSubtitle(exercise, entry: entry),
+                        icon: "sparkles",
+                        iconColor: WatchTone.accent,
+                        fill: WatchTone.surface)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(Text(exercise.name.localizedExerciseName))
                         .accessibilityIdentifier("watchSuggest.name")
                     Text(WatchSuggestedExerciseCard.prescriptionText(exercise))
-                        .font(WatchType.bodySemibold)
+                        .watchCaption()
+                        .foregroundStyle(WatchTone.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("watchSuggest.prescription")
-                    let chips = WatchSuggestedExerciseCard.muscleChips(for: exercise, entry: entry)
-                    if !chips.isEmpty {
-                        Text(chips.joined(separator: " · "))
-                            .font(WatchType.caption)
-                            .foregroundStyle(WatchTone.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityIdentifier("watchSuggest.why")
-                    }
                     if entry == nil {
                         Text(WatchSuggestedExerciseCard.unavailableMessage)
-                            .font(WatchType.captionBold)
+                            .watchCaptionBold()
                             .foregroundStyle(WatchTone.attention)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("watchSuggest.catalogUnavailable")
@@ -93,7 +90,7 @@ struct WatchSuggestedExerciseView: View {
                     Button {
                         if let entry { requestAdd(exercise, entry) }
                     } label: {
-                        Label("Add to workout", systemImage: "plus.circle.fill")
+                        Text("Add to workout").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(WatchPillStyle(kind: .primary))
                     .disabled(entry == nil)
@@ -102,15 +99,14 @@ struct WatchSuggestedExerciseView: View {
                         WatchHaptics.tap()
                         shell.suggestAnother(activeNames: activeNames, activeWorkingSets: activeSets)
                     } label: {
-                        Text("Suggest another")
+                        WatchTitleSubtitleCard(title: "Suggest another", showsChevron: true)
                     }
-                    .buttonStyle(WatchPillStyle(kind: .secondary))
+                    .buttonStyle(.plain)
                     .accessibilityIdentifier("watchSuggest.another")
                     NavigationLink {
                         WatchSuggestedExerciseInfoView(name: exercise.name)
                     } label: {
-                        Label("Details", systemImage: "info.circle")
-                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        WatchTitleSubtitleCard(title: "Details", showsChevron: true)
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("watchSuggest.details")
@@ -123,11 +119,22 @@ struct WatchSuggestedExerciseView: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("watchSuggest.cancel")
                 }
-                .padding(.horizontal, 8)
-                .padding(.vertical, 6)
+                .padding(.horizontal, 4)
+                .padding(.vertical, 4)
             }
             .accessibilityIdentifier("watchSuggest.ready")
         }
+    }
+
+    private func suggestionSubtitle(_ exercise: SuggestedWorkoutExercise,
+                                    entry: ExerciseCatalogEntry?) -> String {
+        let muscle = entry.flatMap { WatchExerciseMuscleText.primary(for: $0) }
+        let range = exercise.repRange
+        let reps = range.lowerBound == range.upperBound
+            ? "\(range.lowerBound)" : "\(range.lowerBound)–\(range.upperBound)"
+        let prescription = "\(exercise.plannedSets) × \(reps)"
+        if let muscle, !muscle.isEmpty { return "\(muscle) · \(prescription)" }
+        return prescription
     }
 
     private func requestAdd(_ exercise: SuggestedWorkoutExercise, _ entry: ExerciseCatalogEntry) {
@@ -157,7 +164,7 @@ struct WatchSuggestedExerciseView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
                 Text(text)
-                    .font(WatchType.body)
+                    .watchBody()
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier(id)
                 if retry {

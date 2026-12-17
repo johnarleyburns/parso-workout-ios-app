@@ -30,7 +30,7 @@ struct CadenceWatchApp: App {
                     VStack(spacing: 0) {
                         if let message = bootstrap.recoveryMessage {
                             Label(message, systemImage: "externaldrive.badge.checkmark")
-                                .font(WatchType.caption).foregroundStyle(.secondary)
+                                .watchCaption().foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center).padding(.horizontal, 8).padding(.top, 4)
                         }
                         WatchRootView()
@@ -184,33 +184,41 @@ struct WatchStoreRecoveryView: View {
     let watchManager: WatchWorkoutManager
     var body: some View {
         ScrollView {
-            VStack(spacing: 8) {
-                Image(systemName: "externaldrive.badge.exclamationmark")
-                    .font(WatchType.title)
-                    .foregroundStyle(WatchTone.attention)
-                Text("Watch storage needs attention")
-                    .font(WatchType.bodyBold)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("Your iPhone data is unaffected. The Watch is using a temporary store until it can try again.")
-                    .font(WatchType.caption)
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Storage")
+                    .watchBodySemibold()
+                    .accessibilityAddTraits(.isHeader)
+                WatchTitleSubtitleCard(
+                    title: "Check storage",
+                    subtitle: "Phone data is safe")
+                Text("The Watch is using a temporary store until it can try again. Your iPhone data is unaffected.")
+                    .watchCaption()
                     .foregroundStyle(WatchTone.secondary)
-                    .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                Button("Try Again") { bootstrap.retry() }
-                    .buttonStyle(WatchPillStyle(kind: .primary))
-                    .accessibilityIdentifier("watch.storeRecovery.retry")
-                Button("Sync from iPhone") {
+                Button {
+                    WatchHaptics.tap()
+                    bootstrap.retry()
+                } label: {
+                    Text("Try again")
+                        .watchBodyBold()
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(WatchPillStyle(kind: .primary))
+                .accessibilityIdentifier("watch.storeRecovery.retry")
+                Button {
+                    WatchHaptics.tap()
                     watchManager.requestSettingsSync()
                     bootstrap.retry()
+                } label: {
+                    WatchTitleSubtitleCard(title: "Sync from iPhone", showsChevron: true)
                 }
-                .buttonStyle(WatchPillStyle(kind: .secondary))
+                .buttonStyle(.plain)
                 .accessibilityIdentifier("watch.storeRecovery.syncPhone")
             }
-            .padding(.horizontal, 8)
+            .padding(.horizontal, 6)
             .padding(.vertical, 6)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
         .accessibilityIdentifier("watch.storeRecovery")
     }

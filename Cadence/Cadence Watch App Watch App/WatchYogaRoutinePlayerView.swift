@@ -4,10 +4,12 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// Active yoga session on the Watch. The HealthKit workout keeps the app alive
-/// wrist-down, and the runner reconciles wall-clock time when it returns.
+/// Cladiron Watch v4 screens 069–072 — active yoga session. The photo, timer,
+/// progress and next pose stay at the top; the cue and controls follow below
+/// the fold. Tapping the photo pauses the hold while the pose guide is open.
 struct WatchYogaRoutinePlayerView: View {
     let plan: YogaRoutinePlan
+    var onDone: (() -> Void)? = nil
 
     @Environment(WatchWorkoutManager.self) private var watchManager
     @Environment(AppSettings.self) private var watchSettings
@@ -20,11 +22,13 @@ struct WatchYogaRoutinePlayerView: View {
     @State private var lastTick = Date()
     @State private var activeSeconds = 0
     @State private var showingSummary = false
+    @State private var showingGuide = false
     @State private var confirmEnd = false
     @State private var didSave = false
 
-    init(plan: YogaRoutinePlan) {
+    init(plan: YogaRoutinePlan, onDone: (() -> Void)? = nil) {
         self.plan = plan
+        self.onDone = onDone
         _runner = State(initialValue: YogaRoutineRunner(plan: plan))
     }
 
@@ -35,16 +39,26 @@ struct WatchYogaRoutinePlayerView: View {
                     plan: plan,
                     practiceSeconds: activeSeconds,
                     completedSteps: runner.completedSteps,
-                    onDone: returnToHome)
+                    onDone: returnFromSummary)
+            } else if runner.isPaused {
+                pausedContent
             } else {
-                content
+                runningContent
             }
         }
-        .navigationTitle("Yoga")
+        .navigationTitle(navigationTitleText)
         .navigationBarBackButtonHidden(!showingSummary)
-        .confirmationDialog("End session?", isPresented: $confirmEnd, titleVisibility: .visible) {
-            Button("End session", role: .destructive) { finishSession() }
+        .confirmationDialog("End practice?", isPresented: $confirmEnd, titleVisibility: .visible) {
+            Button("End practice", role: .destructive) { finishSession() }
             Button("Resume", role: .cancel) { resumeAfterMenu() }
+        }
+        .navigationDestination(isPresented: $showingGuide) {
+            if let step = runner.currentStep {
+                WatchYogaPoseGuideView(
+                    pose: step.pose,
+                    pausedRemaining: runner.remainingSeconds,
+                    onResume: resumeAfterGuide)
+            }
         }
         .task { await runClock() }
         .onAppear { beginSession() }
@@ -56,80 +70,164 @@ struct WatchYogaRoutinePlayerView: View {
         .ownsWatchWorkoutSession()
     }
 
-    private var content: some View {
+    private var navigationTitleText: String {
+        if showingSummary { return String(localized: "Complete") }
+        if runner.isPaused { return String(localized: "Paused") }
+        if let step = runner.currentStep {
+            return step.pose.text(for: locale.identifier).name
+        }
+        return String(localized: "Yoga")
+    }
+
+    private var runningContent: some View {
         ScrollView {
             VStack(spacing: 6) {
                 if let step = runner.currentStep {
-                    Text(step.pose.text(for: locale.identifier).name)
-                        .font(WatchType.title)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if !step.pose.sanskritName.isEmpty {
-                        Text(step.pose.sanskritName)
-                            .font(WatchType.caption)
-                            .italic()
-                            .foregroundStyle(WatchTone.secondary)
-                            .multilineTextAlignment(.center)
-                    }
-                }
-                WatchFittedMetric(text: timeText(runner.remainingSeconds))
-                    .contentTransition(.numericText())
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text("Time remaining"))
-                    .accessibilityValue(Text(timeText(runner.remainingSeconds)))
-                WatchLinearProgressBar(progress: runner.progress, tint: WatchTone.yoga)
-                    .padding(.horizontal, 4)
-                if let step = runner.currentStep {
-                    VStack(spacing: 2) {
-                        let side = sideLabel(step.side)
-                        if !side.isEmpty {
-                            WatchConceptCaptionText(text: side, color: WatchTone.yoga)
-                        }
-                        if !step.cue.isEmpty {
-                            WatchConceptBodyText(text: step.cue)
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                    .multilineTextAlignment(.center)
-                    if let next = runner.nextStep, !runner.isFinished {
-                        WatchConceptNextPoseView(name: next.pose.text(for: locale.identifier).name)
-                            .accessibilityElement(children: .combine)
-                            .accessibilityIdentifier("watchYoga.nextPose")
-                    }
-                }
-                HStack(spacing: 8) {
                     Button {
-                        WatchHaptics.tap()
-                        runner.togglePause()
-                        lastTick = Date()
+                        openGuide()
                     } label: {
-                        Image(systemName: runner.isPaused ? "play.fill" : "pause.fill")
-                            .frame(maxWidth: .infinity)
+                        WatchYogaMediaView(media: step.pose.media, contentMode: .fit, cornerRadius: 10)
+                            .frame(maxWidth: .infinity, maxHeight: 124)
+                            .frame(minHeight: 88)
                     }
-                    .buttonStyle(WatchPillStyle(kind: .primary))
-                    .accessibilityLabel(Text(runner.isPaused ? LocalizedStringKey("Resume") : LocalizedStringKey("Pause")))
-                    Button("End") { confirmEnd = true }
-                        .buttonStyle(WatchPillStyle(kind: .destructive))
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Open pose guide"))
+                    .accessibilityHint(Text("Pauses the timer while the guide is open"))
+                    .accessibilityIdentifier("watchYoga.photo")
+                    .padding(.horizontal, 12)
+
+                    WatchMetricText(text: timeText(runner.remainingSeconds), baseSize: 42)
+                        .contentTransition(.numericText())
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(Text("Time remaining"))
+                        .accessibilityValue(Text(timeText(runner.remainingSeconds)))
+                    WatchLinearProgressBar(progress: runner.progress, tint: WatchTone.yoga)
+                        .padding(.horizontal, 4)
+                    statusLine(step)
+                    cueBlock(step)
                 }
-                HStack(spacing: 8) {
-                    Button("+30s") { runner.addTime(30) }
-                        .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
-                    Button("Skip") {
-                        runner.advance()
-                        lastTick = Date()
-                        if runner.isFinished { finishSession() }
-                    }
-                    .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
+                controls
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+        }
+        .background(WatchTone.canvas.ignoresSafeArea())
+    }
+
+    @ViewBuilder
+    private func statusLine(_ step: YogaRoutinePlan.Step) -> some View {
+        if let next = runner.nextStep, !runner.isFinished {
+            WatchConceptNextPoseView(name: next.pose.text(for: locale.identifier).name)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("watchYoga.nextPose")
+        } else {
+            Text("Final pose · \(runner.stepIndex + 1)/\(plan.steps.count)")
+                .watchBodyBold()
+                .foregroundStyle(WatchTone.yoga)
+                .multilineTextAlignment(.center)
+                .accessibilityIdentifier("watchYoga.finalPose")
+        }
+    }
+
+    @ViewBuilder
+    private func cueBlock(_ step: YogaRoutinePlan.Step) -> some View {
+        VStack(spacing: 2) {
+            let side = sideLabel(step.side)
+            if !side.isEmpty {
+                WatchConceptCaptionText(text: side, color: WatchTone.yoga)
+            }
+            if !step.cue.isEmpty {
+                WatchConceptBodyText(text: step.cue)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .multilineTextAlignment(.center)
+        .padding(.top, 2)
+    }
+
+    private var controls: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 6) {
+                Button {
+                    WatchHaptics.tap()
+                    runner.togglePause()
+                    lastTick = Date()
+                } label: {
+                    Text("Pause")
                 }
+                .buttonStyle(WatchPillStyle(kind: .secondary))
+                .accessibilityLabel(Text("Pause"))
+                .accessibilityIdentifier("watchYoga.pause")
+                Button {
+                    WatchHaptics.tap()
+                    confirmEnd = true
+                } label: {
+                    Text("End practice")
+                }
+                .buttonStyle(WatchPillStyle(kind: .destructive))
+                .accessibilityIdentifier("watchYoga.end")
+            }
+            HStack(spacing: 6) {
+                Button("+30s") {
+                    WatchHaptics.tap()
+                    runner.addTime(30)
+                }
+                .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
+                Button("Skip") {
+                    WatchHaptics.tap()
+                    runner.advance()
+                    lastTick = Date()
+                    if runner.isFinished { finishSession() }
+                }
+                .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
                 Button("Back") {
+                    WatchHaptics.tap()
                     runner.goBack()
                     lastTick = Date()
                 }
                 .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
                 .disabled(runner.stepIndex == 0)
             }
+        }
+        .padding(.top, 4)
+    }
+
+    private var pausedContent: some View {
+        ScrollView {
+            VStack(spacing: 8) {
+                if let step = runner.currentStep {
+                    WatchTitleSubtitleCard(
+                        title: step.pose.text(for: locale.identifier).name,
+                        subtitle: "\(timeText(runner.remainingSeconds)) \(String(localized: "left"))")
+                        .accessibilityIdentifier("watchYoga.paused.pose")
+                }
+                Button {
+                    WatchHaptics.tap()
+                    resumeAfterMenu()
+                } label: {
+                    Text("Resume")
+                        .watchBodyBold()
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(WatchPillStyle(kind: .primary))
+                .handGestureShortcut(.primaryAction)
+                .accessibilityIdentifier("watchYoga.resume")
+
+                Button {
+                    WatchHaptics.tap()
+                    confirmEnd = true
+                } label: {
+                    Text("End practice")
+                        .watchBodyBold()
+                        .foregroundStyle(.red)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(Capsule().fill(WatchTone.surface))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("watchYoga.paused.end")
+            }
             .padding(.horizontal, 8)
-            .padding(.vertical, 6)
+            .padding(.vertical, 8)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
     }
@@ -171,6 +269,18 @@ struct WatchYogaRoutinePlayerView: View {
         if runner.isFinished {
             finishSession()
         }
+    }
+
+    private func openGuide() {
+        WatchHaptics.tap()
+        runner.pause()
+        lastTick = Date()
+        showingGuide = true
+    }
+
+    private func resumeAfterGuide() {
+        if runner.isPaused { runner.togglePause() }
+        lastTick = Date()
     }
 
     private func finishSession() {
@@ -217,6 +327,10 @@ struct WatchYogaRoutinePlayerView: View {
         WatchTripleCue.play(soundsEnabled: watchSettings.workoutSounds,
                             spokenCuesEnabled: watchSettings.spokenCues)
         showingSummary = true
+    }
+
+    private func returnFromSummary() {
+        if let onDone { onDone() } else { returnToHome() }
     }
 
     private func resumeAfterMenu() {

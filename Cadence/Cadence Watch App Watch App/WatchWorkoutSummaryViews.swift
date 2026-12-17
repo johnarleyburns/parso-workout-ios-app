@@ -46,11 +46,11 @@ struct WatchSummaryMetricRow: View {
     }
 
     private var caption: some View {
-        Text(label).font(WatchType.caption).foregroundStyle(.secondary)
+        Text(label).watchCaption().foregroundStyle(.secondary)
     }
 
     private var metric: some View {
-        Text(value).font(WatchType.captionBold.monospaced()).monospacedDigit()
+        Text(value).watchCaptionBoldMonospaced().monospacedDigit()
     }
 }
 
@@ -74,7 +74,7 @@ struct WatchSummaryHeartRateBlock: View {
                     // Silence on success: only say something when there's a
                     // problem (partial/missing coverage) worth acting on.
                     if shown.kind != .complete {
-                        Text(shown.text).font(WatchType.caption).foregroundStyle(.secondary)
+                        Text(shown.text).watchCaption().foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityLabel(shown.accessibilityLabel)
@@ -86,7 +86,8 @@ struct WatchSummaryHeartRateBlock: View {
     }
 }
 
-/// Read-only summary of a completed workout from history. No receipts or completion actions.
+/// Cladiron Watch v4 screen 078 — read-only past workout with the heart-rate
+/// trace, average pulse, volume and completed exercises.
 struct WatchHistoricalWorkoutSummaryView: View {
     let summary: WatchWorkoutHistorySummary
     @Environment(AppSettings.self) private var watchSettings
@@ -99,51 +100,138 @@ struct WatchHistoricalWorkoutSummaryView: View {
         let p = presentation
         WatchSummaryScrollView {
             VStack(alignment: .leading, spacing: 6) {
-                (Text(p.start, format: .dateTime.month().day()) + Text(verbatim: " · \(Self.format(p.durationSeconds))"))
-                    .font(WatchType.bodySemibold)
+                Text(heroLine(p))
+                    .watchBodyBold()
+                    .foregroundStyle(WatchTone.accent)
                     .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("watchHistory.hero")
+                if p.showsHeartRateChart {
+                    WatchLiveHeartChart(
+                        samples: p.hrSamples,
+                        profile: watchSettings.resolvedCardioIntensityProfile,
+                        height: 90)
+                } else {
+                    Text("No heart rate was recorded for this workout.")
+                        .watchCaption()
+                        .foregroundStyle(WatchTone.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let avg = p.averageBPM, avg > 0 {
+                    metricRow(String(localized: "Avg HR"),
+                              "\(Int(avg.rounded())) \(String(localized: "bpm"))")
+                }
                 if p.kind == .strength {
-                    if let sets = p.workingSetCount {
-                        (Text("\(sets) sets") + Text(verbatim: p.volumeText.map { " · \($0)" } ?? ""))
-                            .font(WatchType.caption).foregroundStyle(WatchTone.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                    if let volume = p.volumeText {
+                        metricRow(String(localized: "Volume"), volume)
                     }
                 } else {
-                    if let meters = p.distanceMeters, meters > 0 {
-                        let unit = watchSettings.distanceUnit
-                        let value = unit == .miles ? meters / 1609.344 : meters / 1000
-                        Text(verbatim: String(format: "%.2f %@", value, unit.abbreviation))
-                            .font(WatchType.caption).foregroundStyle(WatchTone.secondary)
+                    if let pace = paceText(p) {
+                        metricRow(String(localized: "Pace"), pace)
                     }
                     if let laps = p.laps {
-                        Text("Laps \(laps)").font(WatchType.caption).foregroundStyle(WatchTone.secondary)
+                        metricRow(String(localized: "Laps"), "\(laps)")
                     }
                 }
-                WatchSummaryHeartRateBlock(presentation: p, profile: watchSettings.resolvedCardioIntensityProfile,
-                                           storedSummary: summary.minuteSummary)
-                if p.omissions.contains(.heartRate) {
-                    Text("No heart rate was recorded for this workout.")
-                        .font(WatchType.caption).foregroundStyle(WatchTone.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                if let max = p.maximumBPM, max > 0 {
+                    metricRow(String(localized: "Max HR"),
+                              "\(Int(max.rounded())) \(String(localized: "bpm"))")
                 }
                 if p.kind == .strength {
                     ForEach(Array(p.exercises.enumerated()), id: \.offset) { _, exercise in
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(exercise.name.localizedExerciseName).font(WatchType.bodySemibold)
+                            Text(exercise.name.localizedExerciseName)
+                                .watchBodySemibold()
                                 .fixedSize(horizontal: false, vertical: true)
-                            Text(exercise.setTexts.joined(separator: " · ")).font(WatchType.caption).foregroundStyle(WatchTone.secondary)
+                            Text(exercise.setTexts.joined(separator: " · "))
+                                .watchCaption()
+                                .foregroundStyle(WatchTone.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }
+                if let summaryMinute = summary.minuteSummary,
+                   summaryMinute.zoneDurations.values.contains(where: { $0 > 0 }) {
+                    Text("Time in zones")
+                        .watchCaptionSemibold()
+                        .foregroundStyle(WatchTone.secondary)
+                        .padding(.top, 2)
+                    WatchZoneBreakdownView(summary: summaryMinute)
+                }
+                if let minutes = p.minutes {
+                    detailRow(String(localized: "Light"), CardioMinutesDisplay.zone(minutes.belowModerateMinutes))
+                    detailRow(String(localized: "Moderate"), CardioMinutesDisplay.zone(minutes.moderateMinutes))
+                    detailRow(String(localized: "Vigorous"), CardioMinutesDisplay.zone(minutes.vigorousMinutes))
+                    detailRow(String(localized: "Cardio attr"), CardioMinutesDisplay.zone(minutes.attributedMinutes))
+                }
+                if let note = p.unclassifiedNote {
+                    Text(note)
+                        .watchCaption()
+                        .foregroundStyle(WatchTone.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
-        .navigationTitle(p.title)
+        .navigationTitle("History")
         .accessibilityIdentifier("watch.historySummary")
     }
 
+    private func heroLine(_ p: WatchWorkoutSummaryPresentation) -> String {
+        let duration = Self.format(p.durationSeconds)
+        if p.kind == .strength {
+            return "\(duration) · \(p.workingSetCount ?? 0) \(String(localized: "sets"))"
+        }
+        if let meters = p.distanceMeters, meters > 0 {
+            return "\(duration) · \(distanceText(meters))"
+        }
+        return duration
+    }
+
+    private func distanceText(_ meters: Double) -> String {
+        let unit = watchSettings.distanceUnit
+        let value = unit == .miles ? meters / 1609.344 : meters / 1000
+        return String(format: "%.2f %@", value, unit.abbreviation)
+    }
+
+    private func paceText(_ p: WatchWorkoutSummaryPresentation) -> String? {
+        guard let meters = p.distanceMeters, meters > 0, p.durationSeconds > 0 else { return nil }
+        let unit = watchSettings.distanceUnit
+        let unitMeters = unit == .miles ? 1609.344 : 1000
+        let seconds = p.durationSeconds / (meters / unitMeters)
+        let total = max(0, Int(seconds.rounded()))
+        return String(format: "%d:%02d /%@", total / 60, total % 60, unit.abbreviation)
+    }
+
+    private func metricRow(_ label: String, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text(label)
+                .watchBodySemibold()
+                .foregroundStyle(WatchTone.primary)
+            Spacer(minLength: 4)
+            Text(value)
+                .watchBodySemibold()
+                .monospacedDigit()
+                .foregroundStyle(WatchTone.primary)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(label))
+        .accessibilityValue(Text(value))
+    }
+
+    private func detailRow(_ label: String, _ value: String) -> some View {
+        HStack(spacing: 4) {
+            Text(label)
+                .watchCaption()
+                .foregroundStyle(WatchTone.secondary)
+            Spacer(minLength: 4)
+            Text(value)
+                .watchCaptionSemibold()
+                .monospacedDigit()
+                .foregroundStyle(WatchTone.secondary)
+        }
+    }
+
     private static func format(_ interval: TimeInterval) -> String {
-        let total = max(0, Int(interval))
+        let total = max(0, Int(interval.rounded(.down)))
         return total >= 3600
             ? String(format: "%d:%02d:%02d", total / 3600, (total % 3600) / 60, total % 60)
             : String(format: "%d:%02d", total / 60, total % 60)
@@ -169,19 +257,17 @@ struct WatchMyWorkoutDestination: View {
                 WatchPlannedWorkoutDetailView(row: row, onStart: onStartPlanned)
             case .strengthSummary, .cardioSummary:
                 if let summary {
-                    WatchHistoricalWorkoutSummaryView(summary: summary)
+                    WatchCompletedRouteView(row: row, summary: summary)
                 } else if loaded {
-                    WatchBasicWorkoutFallbackView(row: row)
+                    WatchCompletedRouteView(row: row, summary: nil)
                 } else {
                     ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             case .cardioFallback:
-                WatchBasicWorkoutFallbackView(row: row)
+                WatchCompletedRouteView(row: row, summary: nil)
             }
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        // Never fetch a session, decode its HR, or build the summary inside
-        // body: the push transition used to hitch on exactly that work.
         .task(id: row.id) { await load() }
     }
 
@@ -223,122 +309,5 @@ struct WatchMyWorkoutDestination: View {
         guard !Task.isCancelled else { return }
         summary = value
         loaded = true
-    }
-}
-
-/// Lightweight planned-workout detail; never presented as a completed summary.
-struct WatchPlannedWorkoutDetailView: View {
-    let row: WatchMyWorkoutRow
-    var onStart: ((WatchSync.TodayPlan.Session) -> Void)? = nil
-    @Environment(WatchWorkoutManager.self) private var watchManager
-    @Environment(AppSettings.self) private var watchSettings
-
-    private var session: WatchSync.TodayPlan.Session? {
-        guard case .planned(let id) = row.source else { return nil }
-        return watchManager.todayPlan?.sessions.first { $0.id == id }
-    }
-
-    var body: some View {
-        WatchSummaryScrollView {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Planned")
-                    .font(WatchType.bodySemibold)
-                    .foregroundStyle(WatchTone.accent)
-                if let date = row.date {
-                    Text(date, format: .dateTime.month().day().year())
-                        .font(WatchType.caption)
-                        .foregroundStyle(WatchTone.secondary)
-                }
-                let prescriptions = session?.planPayload?.strength?.prescriptions ?? []
-                if prescriptions.isEmpty {
-                    ForEach(Array(row.exerciseNames.enumerated()), id: \.offset) { _, name in
-                        exerciseRow(name: name, sets: [])
-                    }
-                } else {
-                    ForEach(Array(prescriptions.enumerated()), id: \.offset) { _, prescription in
-                        exerciseRow(name: prescription.exerciseName, sets: prescription.sets)
-                    }
-                }
-                if let session, let onStart {
-                    if watchManager.isActive {
-                        Text("Finish your current workout first.")
-                            .font(WatchType.caption)
-                            .foregroundStyle(WatchTone.attention)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Button {
-                        WatchHaptics.tap()
-                        onStart(session)
-                    } label: {
-                        Label("Start", systemImage: "play.fill")
-                    }
-                    .buttonStyle(WatchPillStyle(kind: .primary))
-                    .disabled(watchManager.isActive)
-                    .accessibilityIdentifier("watch.plannedDetail.start")
-                }
-            }
-        }
-        .navigationTitle(row.title)
-        .accessibilityIdentifier("watch.plannedDetail")
-    }
-
-    @ViewBuilder
-    private func exerciseRow(name: String, sets: [PlannedSetPrescription]) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(name.localizedExerciseName)
-                .font(WatchType.body)
-                .fixedSize(horizontal: false, vertical: true)
-            if !sets.isEmpty {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("\(sets.count) sets")
-                        .foregroundStyle(WatchTone.secondary)
-                    let reps = sets.map { "\($0.targetReps)" }.joined(separator: " · ")
-                    Text(verbatim: loadLine(reps: reps, sets: sets))
-                        .foregroundStyle(WatchTone.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .font(WatchType.caption)
-            }
-        }
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-    }
-
-    private func loadLine(reps: String, sets: [PlannedSetPrescription]) -> String {
-        guard let weight = sets.compactMap(\.targetWeightKg).first else { return reps }
-        return "\(reps) · \(Format.weight(weight, unit: watchSettings.unit))"
-    }
-}
-
-/// Honest compact fallback for legacy rows with no rich snapshot: only the recorded basics.
-struct WatchBasicWorkoutFallbackView: View {
-    let row: WatchMyWorkoutRow
-    @Environment(AppSettings.self) private var watchSettings
-    var body: some View {
-        WatchSummaryScrollView {
-            VStack(alignment: .leading, spacing: 6) {
-                if let date = row.date {
-                    Text(date, format: .dateTime.month().day().year())
-                        .foregroundStyle(WatchTone.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if row.showsSetCount {
-                    Text("\(row.setCount) sets").font(WatchType.bodySemibold)
-                }
-                if let summary = row.cardioSummary(distanceUnit: watchSettings.distanceUnit) {
-                    Text(summary).font(WatchType.bodySemibold)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if let origin = row.originLabel {
-                    Text(origin).foregroundStyle(WatchTone.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Text("Heart rate and detail were not saved for this workout.")
-                    .foregroundStyle(WatchTone.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .font(WatchType.caption)
-        }
-        .navigationTitle(row.title)
-        .accessibilityIdentifier("watch.basicSummary")
     }
 }

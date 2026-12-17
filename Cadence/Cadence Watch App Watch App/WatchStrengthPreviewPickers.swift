@@ -14,11 +14,15 @@ struct WatchPreviewRepPicker: View {
                     reps = pattern.reps
                     dismiss()
                 } label: {
-                    HStack {
+                    HStack(spacing: 4) {
                         Text(pattern.title)
                         Spacer(minLength: 4)
                         if pattern.reps == reps {
                             Image(systemName: "checkmark").foregroundStyle(WatchTone.accent)
+                        } else {
+                            Image(systemName: "chevron.right")
+                                .watchCaptionSemibold()
+                                .foregroundStyle(WatchTone.secondary)
                         }
                     }
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -34,7 +38,7 @@ struct WatchPreviewRepPicker: View {
         }
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Rep default")
+        .navigationTitle("Rep scheme")
     }
 }
 
@@ -54,11 +58,15 @@ struct WatchPreviewPartnerPicker: View {
                 setup.partnerNames = []
                 setup.startingLifterName = nil
             } label: {
-                HStack {
+                HStack(spacing: 4) {
                     Text("No partner")
                     Spacer()
                     if selectedPartners.isEmpty {
                         Image(systemName: "checkmark").foregroundStyle(WatchTone.accent)
+                    } else {
+                        Image(systemName: "chevron.right")
+                            .watchCaptionSemibold()
+                            .foregroundStyle(WatchTone.secondary)
                     }
                 }
             }
@@ -75,11 +83,15 @@ struct WatchPreviewPartnerPicker: View {
                     WatchHaptics.tap()
                     setup.togglePartner(name)
                 } label: {
-                    HStack {
+                    HStack(spacing: 4) {
                         Text(name)
                         Spacer()
                         if selected {
                             Image(systemName: "checkmark").foregroundStyle(WatchTone.accent)
+                        } else {
+                            Image(systemName: "chevron.right")
+                                .watchCaptionSemibold()
+                                .foregroundStyle(WatchTone.secondary)
                         }
                     }
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -184,11 +196,15 @@ struct WatchPreviewRestPicker: View {
                     seconds = value
                     dismiss()
                 } label: {
-                    HStack {
+                    HStack(spacing: 4) {
                         Text(WatchStrengthPreviewDefaults.restText(value))
                         Spacer(minLength: 4)
                         if value == seconds {
                             Image(systemName: "checkmark").foregroundStyle(WatchTone.accent)
+                        } else {
+                            Image(systemName: "chevron.right")
+                                .watchCaptionSemibold()
+                                .foregroundStyle(WatchTone.secondary)
                         }
                     }
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)

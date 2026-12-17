@@ -9,6 +9,7 @@ import CadenceWorkoutFeatures
 /// this view only owns search, the local suggestion, and feedback.
 struct WatchAddExercisePicker: View {
     var mode: WatchAddExerciseMode = .find
+    var initialQuery: String = ""
     /// True inside the live-workout pager, where the pager hides the system
     /// navigation bar and every page supplies one stable compact header.
     var embeddedInPager: Bool = false
@@ -33,11 +34,13 @@ struct WatchAddExercisePicker: View {
     @State var customName = ""
     @State private var customAttribution = WatchCustomExerciseMuscleAttribution()
     @State private var searchGeneration = 0
+    @State private var didApplyInitialQuery = false
     @State var feedback: String?
     @State var filter = WatchExerciseFilter()
     @State var showingFilters = false
     @State var previewEntry: ExerciseCatalogEntry?
     @State var previewShowingDetail = false
+    @State var showingBrowse = false
     @State private var suggestionShell = WatchSuggestedExerciseShell()
     @State private var suggestedExercise: SuggestedWorkoutExercise?
     @State private var suggestedEntry: ExerciseCatalogEntry?
@@ -60,7 +63,7 @@ struct WatchAddExercisePicker: View {
                 }
             }
         }
-        .navigationTitle(embeddedInPager ? "" : mode.pageTitle)
+        .navigationTitle(embeddedInPager ? "" : pageTitleText)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .toolbar {
@@ -93,14 +96,26 @@ struct WatchAddExercisePicker: View {
                 }
             }
         }
+        .sheet(isPresented: $showingBrowse) {
+            NavigationStack {
+                WatchExerciseBrowseView(catalog: catalog) { entry in
+                    showingBrowse = false
+                    previewShowingDetail = false
+                    previewEntry = entry
+                }
+            }
+        }
         .sheet(isPresented: $showingFilters) {
             NavigationStack {
                 List {
                     WatchExerciseFilterSection(filter: $filter, entries: catalog.entries)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
                 }
+                .listStyle(.plain)
                 .scrollContentBackground(.hidden)
                 .background(WatchTone.canvas.ignoresSafeArea())
-                .navigationTitle("Filters")
+                .navigationTitle("Equipment")
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Done") { showingFilters = false }
@@ -110,9 +125,6 @@ struct WatchAddExercisePicker: View {
             }
         }
         .task {
-            if embeddedInPager, mode == .find {
-                focusFindEntry()
-            }
             guard mode == .coach else { return }
             suggestionShell.start(activeNames: existingNames,
                                   activeWorkingSets: activeWorkingSets)
@@ -130,7 +142,11 @@ struct WatchAddExercisePicker: View {
             updateSuggestion(suggestionShell.phase)
         }
         .task(id: newestExercise.first?.updatedAt) {
-            catalog = await ExerciseCatalogSnapshot.load(from: context.container, recentLimit: 0)
+            catalog = await ExerciseCatalogSnapshot.load(from: context.container, recentLimit: 8)
+            if !didApplyInitialQuery, !initialQuery.isEmpty {
+                didApplyInitialQuery = true
+                query = initialQuery
+            }
             if !queryTrimmed.isEmpty {
                 scheduleSearch(immediate: true)
             }
@@ -141,13 +157,17 @@ struct WatchAddExercisePicker: View {
         .onChange(of: filter) { _, _ in
             if mode == .find { scheduleSearch(immediate: true) }
         }
-        .onAppear {
-            if mode == .find { focusFindEntry() }
-        }
         .onDisappear {
             searchTask?.cancel()
             suggestionShell.cancel()
         }
+    }
+
+    var pageTitleText: String {
+        if mode == .find, !queryTrimmed.isEmpty, !isSearching, searchResults.isEmpty {
+            return String(localized: "No matches")
+        }
+        return mode.pageTitle
     }
 
     /// Find opens directly on search: back arrow + "Find" upper left, and the
@@ -158,8 +178,8 @@ struct WatchAddExercisePicker: View {
             HStack(spacing: 2) {
                 WatchHeaderButton(systemImage: "chevron.left", label: "Back",
                                   identifier: "watch.back") { onBack() }
-                Text(LocalizedStringKey(mode.pageTitle))
-                    .font(WatchType.bodySemibold)
+                Text(pageTitleText)
+                    .watchBodySemibold()
                     .foregroundStyle(WatchTone.primary)
                     .lineLimit(1)
                     .accessibilityAddTraits(.isHeader)
@@ -193,7 +213,7 @@ struct WatchAddExercisePicker: View {
         List {
             if let feedback {
                 Text(feedback)
-                    .font(WatchType.captionBold)
+                    .watchCaptionBold()
                     .foregroundStyle(.orange)
                     .accessibilityIdentifier("watchAddExercise.feedback")
             }
@@ -223,7 +243,7 @@ struct WatchAddExercisePicker: View {
                 ProgressView()
                     .controlSize(.small)
                 Text("Finding an exercise…")
-                    .font(WatchType.caption)
+                    .watchCaption()
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -232,7 +252,7 @@ struct WatchAddExercisePicker: View {
         case .unavailable:
             VStack(alignment: .leading, spacing: 4) {
                 Text(WatchSuggestedExerciseShell.unavailableMessage)
-                    .font(WatchType.caption)
+                    .watchCaption()
                     .foregroundStyle(.secondary)
                 Button("Try again") {
                     suggestionShell.retry(activeNames: existingNames,
@@ -243,7 +263,7 @@ struct WatchAddExercisePicker: View {
         case .noEligibleResult:
             VStack(alignment: .leading, spacing: 4) {
                 Text(WatchSuggestedExerciseShell.noResultMessage)
-                    .font(WatchType.caption)
+                    .watchCaption()
                     .foregroundStyle(.secondary)
                 Button("Try again") {
                     suggestionShell.retry(activeNames: existingNames,
@@ -257,32 +277,46 @@ struct WatchAddExercisePicker: View {
     @ViewBuilder
     private var suggestedExerciseSection: some View {
         if let exercise = suggestedExercise, let entry = suggestedEntry {
-            Section {
+            VStack(alignment: .leading, spacing: 6) {
+                WatchTitleSubtitleCard(
+                    title: exercise.name.localizedExerciseName,
+                    subtitle: suggestionSubtitle(exercise, entry: entry))
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier(
+                        WatchAddExerciseSuggestionPresentation.rowIdentifierPrefix + exercise.candidateID)
                 Button {
                     WatchHaptics.tap()
                     report(onAddSuggested(exercise, entry))
                 } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(exercise.name.localizedExerciseName)
-                            .font(WatchType.body)
-                            .lineLimit(2)
-                            .multilineTextAlignment(.leading)
-                        Text(WatchSuggestedExerciseCard.prescriptionText(exercise))
-                            .font(WatchType.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
+                    Text("Add to workout").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(WatchPillStyle(kind: .primary))
                 .accessibilityLabel(Text(exercise.name.localizedExerciseName))
                 .accessibilityHint(Text(LocalizedStringKey(WatchAddExerciseSuggestionPresentation.rowAccessibilityHint)))
-                .accessibilityIdentifier(
-                    WatchAddExerciseSuggestionPresentation.rowIdentifierPrefix + exercise.candidateID)
-            } header: {
-                Text(LocalizedStringKey(WatchAddExerciseSuggestionPresentation.sectionTitle))
+                Button {
+                    WatchHaptics.tap()
+                    suggestionShell.suggestAnother(activeNames: existingNames,
+                                                   activeWorkingSets: activeWorkingSets)
+                } label: {
+                    WatchTitleSubtitleCard(title: "Suggest another", showsChevron: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("watchAddExercise.another")
             }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 2, leading: 4, bottom: 2, trailing: 4))
         }
+    }
+
+    private func suggestionSubtitle(_ exercise: SuggestedWorkoutExercise,
+                                    entry: ExerciseCatalogEntry) -> String {
+        let muscles = WatchSuggestedExerciseCard.muscleChips(for: exercise, entry: entry).first
+        let range = exercise.repRange
+        let reps = range.lowerBound == range.upperBound
+            ? "\(range.lowerBound)" : "\(range.lowerBound)–\(range.upperBound)"
+        let prescription = "\(exercise.plannedSets) × \(reps)"
+        if let muscles, !muscles.isEmpty { return "\(muscles) · \(prescription)" }
+        return prescription
     }
 
     private func updateSuggestion(_ phase: WatchSuggestedExerciseShell.Phase) {

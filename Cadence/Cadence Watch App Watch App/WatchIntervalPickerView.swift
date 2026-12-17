@@ -12,89 +12,89 @@ struct WatchIntervalPickerView: View {
     @State private var infoOption: IntervalProtocolOption?
 
     var body: some View {
-        List {
-            ForEach(IntervalProtocolCatalog.all) { option in
-                HStack(spacing: 4) {
-                    Button {
-                        onSelect(option.id)
-                        dismiss()
-                    } label: {
-                        HStack(spacing: 6) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(option.title).font(WatchType.bodySemibold)
-                                Text(option.subtitle)
-                                    .font(WatchType.caption)
-                                    .foregroundStyle(WatchTone.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            Spacer(minLength: 2)
-                            if option.id == selectedID {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .font(WatchType.caption)
-                                    .foregroundStyle(WatchTone.accent)
-                            }
+        ScrollView {
+            VStack(spacing: 6) {
+                ForEach(IntervalProtocolCatalog.all) { option in
+                    let selected = option.id == selectedID
+                    HStack(spacing: 4) {
+                        Button {
+                            onSelect(option.id)
+                            dismiss()
+                        } label: {
+                            WatchTitleSubtitleCard(
+                                title: option.title,
+                                subtitle: option.subtitle,
+                                fill: selected ? WatchTone.accentSoft : WatchTone.surface,
+                                showsChevron: !selected,
+                                showsCheck: selected,
+                                titleColor: selected ? WatchTone.accent : WatchTone.primary)
                         }
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("watch.interval.preset.\(option.id)")
+                        Button {
+                            infoOption = option
+                        } label: {
+                            Image(systemName: "info.circle")
+                                .watchBodySemibold()
+                                .foregroundStyle(WatchTone.secondary)
+                                .frame(width: 32, height: 48)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("About \(option.title)"))
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("watch.interval.preset.\(option.id)")
-                    Button {
-                        infoOption = option
-                    } label: {
-                        Image(systemName: "info.circle")
-                            .font(WatchType.bodySemibold)
-                            .foregroundStyle(WatchTone.secondary)
-                            .frame(minWidth: 44, minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("About \(option.title)")
                 }
             }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
         }
-        .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Interval")
+        .navigationTitle("Intervals")
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel") { dismiss() }
             }
         }
         .sheet(item: $infoOption) { option in
-            WatchIntervalInfoView(option: option)
+            NavigationStack { WatchIntervalInfoView(option: option) }
         }
     }
 }
 
+/// Cladiron Watch v4 screen 056 — understand timing before starting.
 struct WatchIntervalInfoView: View {
     let option: IntervalProtocolOption
     @Environment(\.dismiss) private var dismiss
 
+    private var rounds: Int { max(1, option.plan.workRounds) }
+
+    private var workSeconds: Int {
+        Int(option.plan.phases.first(where: { $0.kind == .work })?.duration.rounded() ?? 0)
+    }
+
+    private var restSeconds: Int {
+        Int(option.plan.phases.first(where: { $0.kind == .rest })?.duration.rounded() ?? 0)
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(option.title)
-                    .font(WatchType.bodySemibold)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(option.subtitle)
-                    .font(WatchType.bodySemibold)
-                    .foregroundStyle(WatchTone.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("Outline")
-                    .font(WatchType.captionBold)
-                    .foregroundStyle(WatchTone.secondary)
-                ForEach(option.plan.phases) { phase in
-                    HStack {
-                        Text(phase.label).font(WatchType.caption)
-                        Spacer(minLength: 4)
-                        Text(formatTime(phase.duration))
-                            .font(WatchType.caption.monospacedDigit())
-                            .foregroundStyle(WatchTone.secondary)
-                    }
+            VStack(alignment: .leading, spacing: 8) {
+                WatchTitleSubtitleCard(
+                    title: "\(rounds) rounds",
+                    showsChevron: true)
+                    .accessibilityIdentifier("watch.interval.info.rounds")
+                WatchTitleSubtitleCard(
+                    title: "Work",
+                    subtitle: "\(workSeconds) seconds")
+                    .accessibilityIdentifier("watch.interval.info.work")
+                if restSeconds > 0 {
+                    WatchTitleSubtitleCard(
+                        title: "Rest",
+                        subtitle: "\(restSeconds) seconds")
+                        .accessibilityIdentifier("watch.interval.info.rest")
                 }
                 Text(option.detail)
-                    .font(WatchType.bodySemibold)
+                    .watchCaption()
+                    .foregroundStyle(WatchTone.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if !option.citationIDs.isEmpty {
                     WatchCoachLineView(line: WatchCoachLine(text: "Workout sources",
@@ -103,15 +103,11 @@ struct WatchIntervalInfoView: View {
                 Button("Done") { dismiss() }
                     .buttonStyle(WatchPillStyle(kind: .primary))
             }
-            .padding(.horizontal, 8)
+            .padding(.horizontal, 6)
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
+        .navigationTitle(option.title)
         .accessibilityIdentifier("watch.interval.info")
-    }
-
-    private func formatTime(_ interval: TimeInterval) -> String {
-        let total = max(0, Int(interval.rounded()))
-        return String(format: "%d:%02d", total / 60, total % 60)
     }
 }

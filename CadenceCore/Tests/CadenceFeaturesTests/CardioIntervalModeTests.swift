@@ -172,16 +172,21 @@ struct CardioIntervalModeTests {
 
     @Test func everyWatchCardioSetupOffersSteadyStateOrIntervals() throws {
         let setup = try source("Cadence/Cadence Watch App Watch App/WatchCardioSetupView.swift")
-        #expect(setup.contains("workoutStyleButtons"))
-        #expect(setup.contains("WatchIntervalPickerView"))
+        let modes = try source("Cadence/Cadence Watch App Watch App/WatchCardioModeViews.swift")
+        #expect(setup.contains("WatchCardioModeChooser"))
+        #expect(setup.contains("IntervalProtocolCatalog.all"))
         #expect(setup.contains("trainingMode: mode"))
         #expect(setup.contains("lastIntervalProtocolID"))
+        #expect(modes.contains("Steady state"))
+        #expect(modes.contains("Intervals"))
 
         let root = try source("Cadence/Cadence Watch App Watch App/WatchRootView+CardioStart.swift")
         #expect(root.contains("spec.trainingMode == .intervals"))
         #expect(root.contains("IntervalProtocolCatalog.option"))
 
         let interval = try source("Cadence/Cadence Watch App Watch App/WatchIntervalView.swift")
+            + (try source("Cadence/Cadence Watch App Watch App/WatchIntervalSummaryView.swift"))
+            + (try source("Cadence/Cadence Watch App Watch App/WatchIntervalPhaseViews.swift"))
         #expect(interval.contains("spec: spec"))
         #expect(interval.contains("enqueueCardioCompletion(type: type"))
         #expect(interval.contains("watchInterval.distance"))

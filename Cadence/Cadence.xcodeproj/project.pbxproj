@@ -14,6 +14,7 @@
 		CAFEF1180000000000000001 /* CadenceFixtures in Frameworks */ = {isa = PBXBuildFile; productRef = CAFEF1180000000000000000 /* CadenceFixtures */; };
 		CAFEFEA70000000000000001 /* CadenceFeatures in Frameworks */ = {isa = PBXBuildFile; productRef = CAFEFEA70000000000000000 /* CadenceFeatures */; };
 		WA0000020000000000000001 /* CadenceFeatures in Frameworks */ = {isa = PBXBuildFile; productRef = WA0000060000000000000001 /* CadenceFeatures */; };
+		WA0000080000000000000001 /* CadenceYogaMedia in Frameworks */ = {isa = PBXBuildFile; productRef = WA0000070000000000000001 /* CadenceYogaMedia */; };
 		WA0000040000000000000001 /* Cadence Watch App Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 8D78A5262FD286E200AE7C2F /* Cadence Watch App Watch App.app */; };
 		WW0000010000000000000001 /* CadenceWatchWidgets.appex in Embed Watch App Extensions */ = {isa = PBXBuildFile; fileRef = WW0000020000000000000001 /* CadenceWatchWidgets.appex */; };
 		WW0000030000000000000001 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = WW0000040000000000000001 /* WidgetKit.framework */; };
@@ -220,6 +221,7 @@
 				913CAA0F1FE6ECCE19AE77FF /* CadenceWorkoutFeatures in Frameworks */,
 				8D78A55F2FD28A7C00AE7C2F /* CadenceCore in Frameworks */,
 				WA0000020000000000000001 /* CadenceFeatures in Frameworks */,
+				WA0000080000000000000001 /* CadenceYogaMedia in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -368,6 +370,7 @@
 				C0EB814A816767E25BE7BAB7 /* CadenceWorkoutFeatures */,
 				8D78A55E2FD28A7C00AE7C2F /* CadenceCore */,
 				WA0000060000000000000001 /* CadenceFeatures */,
+				WA0000070000000000000001 /* CadenceYogaMedia */,
 			);
 			productName = "Cadence Watch App Watch App";
 			productReference = 8D78A5262FD286E200AE7C2F /* Cadence Watch App Watch App.app */;
@@ -1166,6 +1169,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 8D78A55A2FD28A6200AE7C2F /* XCLocalSwiftPackageReference "../CadenceCore" */;
 			productName = CadenceFeatures;
+		};
+		WA0000070000000000000001 /* CadenceYogaMedia */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8D78A55A2FD28A6200AE7C2F /* XCLocalSwiftPackageReference "../CadenceCore" */;
+			productName = CadenceYogaMedia;
 		};
 		PW0000060000000000000001 /* CadenceFeatures */ = {
 			isa = XCSwiftPackageProductDependency;

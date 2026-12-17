@@ -189,6 +189,7 @@ struct WatchStrengthPreview: View {
                 removeExercise(named: name)
                 exerciseAction = nil
             }
+            .accessibilityHint(Text("This removes the exercise from this Strength plan."))
             Button("Cancel", role: .cancel) { exerciseAction = nil }
         } message: { name in
             Text(name)

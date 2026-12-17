@@ -14,9 +14,9 @@ struct WatchLiftSourcesTests {
     }
 
     @Test func menuOrder() {
-        #expect(WatchLiftSources.menuOrder.map(\.title) == ["Lift"])
+        #expect(WatchLiftSources.menuOrder.map(\.title) == ["Strength"])
         #expect(WatchLiftSources.Source.suggest.accessibilityIdentifier == "watchStrength.suggest")
-        #expect(WatchLiftSources.menuTitle == "Lift")
+        #expect(WatchLiftSources.menuTitle == "Strength")
     }
 
     @discardableResult

@@ -343,10 +343,8 @@ extension WatchWorkoutManager: WCSessionDelegate {
         todayPlan = incoming.todayPlan
         if let week = incoming.weekSummary { weekSummary = week }
         if let sent = incoming.sentWorkouts { WatchSentWorkoutStore.shared.sentWorkouts = sent }
-        if let customExercises = incoming.customExercises {
-            pendingCustomExercises = customExercises
-            customExercisesUpdatedAt = incoming.updatedAt
-        }
+        if let customExercises = incoming.customExercises { pendingCustomExercises = customExercises; customExercisesUpdatedAt = incoming.updatedAt }
+        if let customRoutines = incoming.customRoutines { pendingCustomRoutines = customRoutines; customRoutinesUpdatedAt = incoming.updatedAt }
 
         if envelope == nil, let cardioSnapshot { applyCardioHistoryInBackground(cardioSnapshot) }
         if let envelope {

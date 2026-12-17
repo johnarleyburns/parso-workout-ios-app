@@ -83,7 +83,9 @@ public enum WatchSyncHandshake {
             preferences = suggestion.map {
                 WatchSyncFingerprint.canonicalHash([baseSettings, WatchSyncFingerprint.canonicalHash($0)])
             } ?? baseSettings
-            customExercises = part { $0 == WatchSync.Key.customExercises }
+            customExercises = part {
+                $0 == WatchSync.Key.customExercises || $0 == WatchSync.Key.customRoutines
+            }
             todayPlan = part { $0.hasPrefix("todayPlan.") || $0 == WatchSync.Key.sentWorkouts }
             weekSummary = part { $0.hasPrefix("week.") }
             // Hash the envelope bytes (not Data's weak checksum); no key means removal ("").

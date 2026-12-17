@@ -24,43 +24,24 @@ struct WatchSetKeypadView: View {
 
     var body: some View {
         if let card = model.setCardState {
-            GeometryReader { proxy in
-                let innerWidth = max(0, proxy.size.width - 24)
-                let row = WorkoutLayoutPolicy.actionRowLayout(innerWidth: Double(innerWidth))
-                let actionHeight: CGFloat = row == .single ? 48 : 92
-                let remainingBody = max(0, proxy.size.height - actionHeight - 6)
-                let placement = WorkoutLayoutPolicy.actionPlacement(remainingBodyHeight: Double(remainingBody))
-                page(card, placement: placement)
-            }
+            page(card)
         }
     }
 
-    private func page(_ card: WatchSetCardState,
-                      placement: WorkoutLayoutPolicy.ActionPlacement) -> some View {
-        Group {
-            if placement == .scroll {
+    private func page(_ card: WatchSetCardState) -> some View {
+        // Actions are a pinned bottom toolbar: only the body content may
+        // scroll when a watch is too short, so − / log / + never leave the face.
+        VStack(spacing: 0) {
+            // Full content, then compact content, then a body-only scroll.
+            ViewThatFits(in: .vertical) {
+                pinnedColumn(card, compact: false)
+                pinnedColumn(card, compact: true)
                 ScrollView {
-                    VStack(spacing: 0) {
-                        bodyContent(card, isCompact: true)
-                        actions(card)
-                    }
-                }
-            } else {
-                // Height algorithm §2: full content, then compact content,
-                // then vertical scroll. Trying compact before scrolling keeps
-                // the default entry visible on shorter watches while still
-                // moving last-time copy to the info sheet.
-                ViewThatFits(in: .vertical) {
-                    pinnedColumn(card, compact: false)
-                    pinnedColumn(card, compact: true)
-                    ScrollView {
-                        VStack(spacing: 0) {
-                            bodyContent(card, isCompact: true)
-                            actions(card)
-                        }
-                    }
+                    bodyContent(card, isCompact: true)
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            actions(card)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .focusable()
@@ -110,22 +91,18 @@ struct WatchSetKeypadView: View {
     }
 
     private func pinnedColumn(_ card: WatchSetCardState, compact: Bool) -> some View {
-        VStack(spacing: 0) {
-            bodyContent(card, isCompact: compact)
-            Spacer(minLength: 0)
-            actions(card)
-        }
+        bodyContent(card, isCompact: compact)
     }
 
     private func header(_ card: WatchSetCardState) -> some View {
         VStack(spacing: 1) {
+            // Top row: the set counter sits at the top center of the face.
             progressLabel(card)
                 .font(WatchType.captionSemibold)
                 .foregroundStyle(WatchTone.secondary)
-                .frame(maxWidth: .infinity)
-            if card.lifterText != nil {
-                nameRow(card)
-            }
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, alignment: .center)
+            // Second row: RPE on the left and exercise info on the right.
             ZStack {
                 HStack(spacing: 0) {
                     Button {
@@ -158,7 +135,9 @@ struct WatchSetKeypadView: View {
                     .accessibilityIdentifier("watchSet.exerciseInfo")
                 }
             }
-            if card.lifterText == nil {
+            if card.lifterText != nil {
+                nameRow(card)
+            } else {
                 Text(card.exerciseName.localizedExerciseName)
                     .font(WatchType.title)
                     .multilineTextAlignment(.center)

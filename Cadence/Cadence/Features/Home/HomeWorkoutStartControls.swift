@@ -12,14 +12,13 @@ private struct HomeStartWidthKey: PreferenceKey {
     }
 }
 
-/// P054 launch shortcuts: Strength, Cardio, Intervals and Yoga in a 2 × 2
-/// equal tile grid (one column below 320 pt usable content width or at
-/// accessibility Dynamic Type sizes). Every tile opens its existing selection
-/// or setup flow and never starts a workout directly.
+/// P054 launch shortcuts: Strength, Run, Walk and Yoga in a 2 × 2 equal tile
+/// grid (one column below 320 pt usable content width or at accessibility
+/// Dynamic Type sizes). Every tile opens its existing selection or setup flow
+/// (including Steady state vs Intervals for cardio) and never starts directly.
 struct HomeWorkoutStartControls: View {
     let onQuickLift: () -> Void
     let onQuickCardio: () -> Void
-    let onIntervals: () -> Void
     let onYoga: () -> Void
     let onSuggested: () -> Void
     let onCardio: (WorkoutType) -> Void
@@ -32,15 +31,15 @@ struct HomeWorkoutStartControls: View {
     @Query(sort: \CardioWorkout.start, order: .reverse) private var cardioWorkouts: [CardioWorkout]
 
     private enum LaunchTile: String, CaseIterable, Identifiable {
-        case strength, cardio, intervals, yoga
+        case strength, run, walk, yoga
 
         var id: String { rawValue }
 
         var title: LocalizedStringKey {
             switch self {
             case .strength: return "Strength"
-            case .cardio: return "Cardio"
-            case .intervals: return "Intervals"
+            case .run: return "Run"
+            case .walk: return "Walk"
             case .yoga: return "Yoga"
             }
         }
@@ -48,8 +47,8 @@ struct HomeWorkoutStartControls: View {
         var symbol: String {
             switch self {
             case .strength: return "dumbbell.fill"
-            case .cardio: return "bolt.heart.fill"
-            case .intervals: return "timer"
+            case .run: return "figure.run"
+            case .walk: return "figure.walk"
             case .yoga: return "figure.yoga"
             }
         }
@@ -57,8 +56,8 @@ struct HomeWorkoutStartControls: View {
         var accessibilityIdentifier: String {
             switch self {
             case .strength: return "home.start.strength.quick"
-            case .cardio: return "home.start.cardio.quick"
-            case .intervals: return "home.start.intervals"
+            case .run: return "home.start.run"
+            case .walk: return "home.start.walk"
             case .yoga: return "home.start.yoga"
             }
         }
@@ -148,8 +147,8 @@ struct HomeWorkoutStartControls: View {
             Haptics.selection()
             switch tile {
             case .strength: onQuickLift()
-            case .cardio: onQuickCardio()
-            case .intervals: onIntervals()
+            case .run: onCardio(.run)
+            case .walk: onCardio(.walk)
             case .yoga: onYoga()
             }
         } label: {

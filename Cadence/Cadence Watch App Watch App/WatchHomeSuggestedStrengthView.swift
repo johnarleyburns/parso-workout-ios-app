@@ -36,20 +36,20 @@ struct WatchHomeSuggestedStrengthView: View {
                 .accessibilityIdentifier("watchStrength.personalized.needsSync")
             } else if finished {
                 ScrollView {
-                    Text("Couldn't create your Lift. Try again after syncing with iPhone.")
+                    Text("Couldn't create your Strength workout. Try again after syncing with iPhone.")
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 6)
                         .accessibilityIdentifier("watchStrength.personalized.failed")
                 }
             } else {
-                ProgressView("Preparing your Lift…")
+                ProgressView("Preparing your Strength workout…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Lift")
+        .navigationTitle("Strength")
         .task { await generateIfNeeded() }
         .onChange(of: manager.mesocycleMirrorRevision) { _, _ in
             Task { @MainActor in await generateIfNeeded() }

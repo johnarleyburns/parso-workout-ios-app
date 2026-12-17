@@ -20,7 +20,6 @@ extension WatchAddExercisePicker {
                 Button {
                     WatchHaptics.tap()
                     query = ""
-                    hasSubmittedSearch = false
                     previewEntry = nil
                     focusFindEntry()
                 } label: {

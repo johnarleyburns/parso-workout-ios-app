@@ -22,7 +22,7 @@ struct WatchCladironConceptGuardTests {
 
     @Test func todayLauncherUsesColouredConceptCardsAndStrengthHub() throws {
         let rows = try watch("WatchHomeChoiceRows.swift")
-        #expect(rows.contains("case .strength: return \"arrow.left.arrow.right\""))
+        #expect(rows.contains("case .strength: return \"dumbbell.fill\""))
         #expect(rows.contains("case .quickCardio: return \"heart.fill\""))
         #expect(rows.contains("WatchTone.accentSoft"))
         #expect(rows.contains("WatchTone.cardioDeep"))
@@ -33,9 +33,11 @@ struct WatchCladironConceptGuardTests {
         #expect(root.contains("quickLiftDestination: { AnyView(WatchStrengthHubView()) }"))
 
         let hub = try watch("WatchStrengthHubView.swift")
-        #expect(hub.contains("title: \"Quick Lift\""))
-        #expect(hub.contains("title: \"Suggested\""))
+        #expect(hub.contains("title: \"Routines\""))
+        #expect(hub.contains("title: \"Coach's Pick\""))
         #expect(hub.contains("title: \"Previous\""))
+        #expect(hub.contains("title: \"Empty\""))
+        #expect(hub.contains("WatchStrengthRoutinesView()"))
         #expect(hub.contains("WatchStrengthView(title: \"Strength\", skipsWarmup: true)"))
         #expect(hub.contains("WatchTone.accentSoft"))
     }
@@ -49,20 +51,20 @@ struct WatchCladironConceptGuardTests {
         #expect(home.contains("WatchConceptRow(title: \"Coach's Pick\", icon: \"sparkles\""))
 
         let entry = try watch("WatchAddExercisePicker+Entry.swift")
-        #expect(entry.contains("TextField(\"Exercise name\""))
-        #expect(entry.contains("Text(\"Search\")"))
-        #expect(entry.contains("WatchPillStyle(kind: .primary)"))
-        #expect(entry.contains("Text(\"Filters\")"))
-        #expect(entry.contains("WatchPillStyle(kind: .secondary)"))
-        #expect(entry.contains("WatchExerciseFilterSection(filter: $filter"))
-        #expect(entry.contains("showingFilters = true"))
+        #expect(entry.contains("func focusFindEntry()"))
+        #expect(entry.contains("isSearchFocused = true"))
+        #expect(!entry.contains("findEntryScreen"))
 
         let results = try watch("WatchAddExercisePicker+Results.swift")
         #expect(results.contains("previewEntry = row.entry"))
         #expect(results.contains("WatchAddExercisePreview("))
         #expect(results.contains("row.subtitle"))
+        #expect(results.contains("TextField(\"Exercise name\""))
         let picker = try watch("WatchAddExercisePicker.swift")
         #expect(picker.contains("WatchExerciseSubtitlePresenter.text(for: $0)"))
+        #expect(picker.contains("WatchExerciseFilterSection(filter: $filter"))
+        #expect(picker.contains("showingFilters = true"))
+        #expect(picker.contains("searchFieldRow"))
 
         let preview = try watch("WatchAddExerciseSubviews.swift")
         #expect(preview.contains("WatchConceptTitleText(text: entry.name.localizedExerciseName)"))
@@ -130,7 +132,7 @@ struct WatchCladironConceptGuardTests {
         #expect(preview.contains("WatchStrengthPreviewDefaults.startingLifter("))
         #expect(preview.contains("startingPerformerName: startedStartingLifter"))
         #expect(preview.contains("WatchPrimaryStartButton"))
-        #expect(preview.contains(".navigationTitle(\"Lift\")"))
+        #expect(preview.contains(".navigationTitle(\"Strength\")"))
 
         let strength = try watch("WatchStrengthView.swift")
         #expect(strength.contains("m.startWithPerformer(named: startingPerformerName)"))

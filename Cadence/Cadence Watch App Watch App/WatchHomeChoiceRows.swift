@@ -19,9 +19,11 @@ extension WatchRootView {
         return recent
     }
 
-    /// Strength, Cardio, Intervals, Yoga, current recent activity rows, then
-    /// the remaining presentation rows (including More). Only presentation is
-    /// reordered; destinations, payloads and callbacks stay in the root.
+    /// Strength, concrete recent cardio rows, Yoga, then More. The generic
+    /// "Cardio" and top-level "Intervals" shortcuts are intentionally absent:
+    /// every concrete cardio row opens its setup screen where Steady state or
+    /// Intervals is chosen. Only presentation is reordered; destinations,
+    /// payloads and callbacks stay in the root.
     @ViewBuilder
     func homeWorkoutChoiceRows<Yoga: View>(
         selection: Binding<WatchHomeWorkoutSelection>,
@@ -35,8 +37,6 @@ extension WatchRootView {
                 choiceRow(option, selection: selection)
             case .more:
                 moreCardioRow
-            case .intervals:
-                intervalsRow
             case .yoga:
                 yogaRow()
             }
@@ -52,31 +52,20 @@ extension WatchRootView {
             items.append(item)
         }
         for row in base {
-            guard case .choice(let option) = row else { continue }
-            if case .strength(_) = option { append(WatchLauncherItem(kind: .choice(option), destinationKey: option.id)) }
-        }
-        for row in base {
-            guard case .choice(let option) = row, option == .quickCardio else { continue }
-            append(WatchLauncherItem(kind: .choice(option), destinationKey: option.id))
-        }
-        append(WatchLauncherItem(kind: .intervals, destinationKey: "intervals.hiit"))
-        append(WatchLauncherItem(kind: .yoga, destinationKey: "yoga.navigation"))
-        for row in base {
-            guard case .choice(let option) = row else { continue }
-            switch option {
-            case .strength(_), .quickCardio, .suggestedCardio:
-                continue
-            case .cardio(let type):
-                if type == .hiit { continue }
-                append(WatchLauncherItem(kind: .choice(option), destinationKey: option.id))
-            }
-        }
-        for row in base {
             switch row {
             case .choice(let option):
-                let key = option == .cardio(.hiit) ? "intervals.hiit" : option.id
-                append(WatchLauncherItem(kind: .choice(option), destinationKey: key))
+                switch option {
+                case .strength(.quick):
+                    append(WatchLauncherItem(kind: .choice(option), destinationKey: option.id))
+                case .cardio(let type) where type != .hiit:
+                    append(WatchLauncherItem(kind: .choice(option), destinationKey: option.id))
+                case .cardio, .quickCardio, .suggestedCardio, .strength:
+                    // Coach's Pick lives inside the Strength chooser; Cardio
+                    // and Intervals are modes inside each concrete cardio row.
+                    continue
+                }
             case .more:
+                append(WatchLauncherItem(kind: .yoga, destinationKey: "yoga.navigation"))
                 append(WatchLauncherItem(kind: .more, destinationKey: "more.cardio"))
             }
         }
@@ -124,26 +113,9 @@ extension WatchRootView {
         .accessibilityHint("Shows every cardio workout")
     }
 
-    private var intervalsRow: some View {
-        NavigationLink {
-            cardioSetupView(for: .hiit)
-        } label: {
-            WatchLauncherRowLabel(
-                title: "Intervals",
-                symbol: "clock",
-                tint: WatchTone.intervals,
-                fill: WatchTone.intervalsDeep,
-                showsDisclosure: true)
-        }
-        .buttonStyle(.plain)
-        .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
-        .accessibilityIdentifier("watch.workoutChoice.intervals")
-    }
-
     private func launcherSymbol(for option: HomeWorkoutStartChoice) -> String {
         switch option {
-        case .strength: return "arrow.left.arrow.right"
+        case .strength: return "dumbbell.fill"
         case .quickCardio: return "heart.fill"
         case .cardio(.hiit), .cardio(.boxing): return "clock"
         default: return option.symbol
@@ -178,7 +150,6 @@ struct WatchLauncherItem: Identifiable {
     enum Kind {
         case choice(HomeWorkoutStartChoice)
         case more
-        case intervals
         case yoga
     }
 

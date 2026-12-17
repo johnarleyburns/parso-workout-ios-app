@@ -4,7 +4,8 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// Shared setup for Lift; values shown here are exactly what Start uses.
+/// Shared setup for Strength plans (Coach's Pick, Routines, Previous); values
+/// shown here are exactly what Start uses.
 struct WatchStrengthPreview: View {
     let launch: WatchLiftLaunch
     var citationIDs: [String] = []
@@ -23,7 +24,8 @@ struct WatchStrengthPreview: View {
     @State private var startedPartners: [String] = []
     @State private var startedStartingLifter: String?
     @State private var startedRest: Int?
-    @State private var exerciseToRemove: String?
+    @State private var exerciseAction: String?
+    @State private var swapTarget: WatchExerciseSwapTarget?
 
     init(launch: WatchLiftLaunch, citationIDs: [String] = []) {
         self.launch = launch
@@ -111,10 +113,17 @@ struct WatchStrengthPreview: View {
                                 .fixedSize(horizontal: false, vertical: true)
                             setLines(for: name)
                         }
-                        Spacer(minLength: 4)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         NavigationLink {
                             WatchSuggestedExerciseInfoView(name: name)
-                        } label: { Image(systemName: "info.circle").frame(minWidth: 44, minHeight: 44) }
+                        } label: {
+                            Image(systemName: "chevron.right")
+                                .font(WatchType.captionSemibold)
+                                .foregroundStyle(WatchTone.secondary)
+                                .frame(minWidth: 44, minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                         .accessibilityLabel("\(name) details")
                     }
                     .frame(minHeight: 48)
@@ -124,10 +133,13 @@ struct WatchStrengthPreview: View {
                     .contentShape(Rectangle())
                     .onLongPressGesture(minimumDuration: 0.6) {
                         WatchHaptics.tap()
-                        exerciseToRemove = name
+                        exerciseAction = name
                     }
-                    .accessibilityAction(named: Text("Remove exercise")) {
-                        exerciseToRemove = name
+                    .accessibilityAction(named: Text("Delete Exercise")) {
+                        removeExercise(named: name)
+                    }
+                    .accessibilityAction(named: Text("Swap Exercise")) {
+                        swapTarget = WatchExerciseSwapTarget(name: name)
                     }
                 }
                 NavigationLink {
@@ -160,17 +172,40 @@ struct WatchStrengthPreview: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle("Lift")
+        .navigationTitle("Strength")
         .onAppear(perform: applyStoredDefaults)
-        .alert("Remove \(exerciseToRemove ?? "exercise")?",
-               isPresented: Binding(get: { exerciseToRemove != nil },
-                                    set: { if !$0 { exerciseToRemove = nil } })) {
-            Button("Remove exercise", role: .destructive) {
-                if let name = exerciseToRemove { removeExercise(named: name) }
+        .confirmationDialog(
+            "Exercise options",
+            isPresented: Binding(get: { exerciseAction != nil },
+                                 set: { if !$0 { exerciseAction = nil } }),
+            titleVisibility: .visible,
+            presenting: exerciseAction
+        ) { name in
+            Button("Swap Exercise") {
+                swapTarget = WatchExerciseSwapTarget(name: name)
+                exerciseAction = nil
             }
-            Button("Keep", role: .cancel) { exerciseToRemove = nil }
-        } message: {
-            Text("This removes the exercise from this Lift plan.")
+            Button("Delete Exercise", role: .destructive) {
+                removeExercise(named: name)
+                exerciseAction = nil
+            }
+            .accessibilityHint(Text("This removes the exercise from this Strength plan."))
+            Button("Cancel", role: .cancel) { exerciseAction = nil }
+        } message: { name in
+            Text(name)
+        }
+        .sheet(item: $swapTarget) { target in
+            NavigationStack {
+                WatchPreviewSwapExerciseView(
+                    targetName: target.name,
+                    existingNames: exerciseNames.filter {
+                        $0.caseInsensitiveCompare(target.name) != .orderedSame
+                    },
+                    onSwap: { replacement in
+                        swapExercise(named: target.name, to: replacement)
+                    },
+                    onBack: { swapTarget = nil })
+            }
         }
         .navigationDestination(isPresented: Binding(get: { startedLaunch != nil },
             set: { if !$0 { startedLaunch = nil } })) {
@@ -199,7 +234,32 @@ struct WatchStrengthPreview: View {
         WatchHaptics.delete()
         exerciseNames.removeAll { $0.caseInsensitiveCompare(name) == .orderedSame }
         addedPrescriptions = addedPrescriptions.filter { $0.key.caseInsensitiveCompare(name) != .orderedSame }
-        exerciseToRemove = nil
+        exerciseAction = nil
+    }
+
+    private func swapExercise(named name: String, to replacement: String) -> WatchExerciseAddResult {
+        let trimmed = replacement.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty,
+              let index = exerciseNames.firstIndex(where: { $0.caseInsensitiveCompare(name) == .orderedSame })
+        else { return .unavailable(name: trimmed) }
+        let duplicate = exerciseNames.enumerated().contains { offset, existing in
+            offset != index && existing.caseInsensitiveCompare(trimmed) == .orderedSame
+        }
+        guard !duplicate else { return .alreadyPresent(name: trimmed) }
+        let oldPrescription = addedPrescriptions[name]
+            ?? launch.planPayload?.strength?.prescriptions.first(where: {
+                $0.exerciseName.caseInsensitiveCompare(name) == .orderedSame
+            })
+        exerciseNames[index] = trimmed
+        addedPrescriptions.removeValue(forKey: name)
+        if var oldPrescription {
+            oldPrescription.exerciseName = trimmed
+            addedPrescriptions[trimmed] = oldPrescription
+        }
+        swapTarget = nil
+        WatchHaptics.success()
+        AccessibilityNotification.Announcement("Swapped to \(trimmed)").post()
+        return .added(name: trimmed)
     }
 
     private func rememberDefaults() {

@@ -155,10 +155,10 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(add.contains("WatchAddExerciseSuggestionPresentation.rowIdentifierPrefix"))
         #expect(add.contains("WatchExerciseSuggestionGuard"))
         #expect(!add.contains("watchAddExercise.cancel"))
-        #expect(add.contains("findEntryScreen"))
+        #expect(!add.contains("findEntryScreen"))
         #expect(add.contains("TextField(\"Exercise name\""))
-        #expect(add.contains("hasSubmittedSearch"))
-        #expect(add.contains("watchAddExercise.matchesHeader"))
+        #expect(!add.contains("hasSubmittedSearch"))
+        #expect(!add.contains("watchAddExercise.matchesHeader"))
         #expect(add.contains("listSectionSpacing(.compact)"))
         #expect(!add.contains("customExerciseButton"))
     }
@@ -172,20 +172,21 @@ struct WatchFieldTestLayoutGuardTests {
 
     @Test func addCustomIsTheLastRowInAddExercise() throws {
         let add = try watch("WatchAddExercisePicker.swift")
-        let matches = try #require(add.range(of: "watchAddExercise.matchesHeader"))
+        let results = try #require(add.range(of: "searchPhaseContent"))
         let custom = try #require(add.range(of: "if mode.showsCustomExercise { addCustomRow }"))
-        #expect(matches.lowerBound < custom.lowerBound)
+        #expect(results.lowerBound < custom.lowerBound)
         #expect(!add.contains("queryIsEmpty"))
     }
 
     @Test func liftPreviewUsesTheBriefTitleAndLongPressDelete() throws {
         let preview = try watch("WatchStrengthPreview.swift")
-        #expect(preview.contains(".navigationTitle(\"Lift\")"))
+        #expect(preview.contains(".navigationTitle(\"Strength\")"))
         #expect(!preview.contains(".navigationTitle(launch.title)"))
         #expect(preview.contains("onLongPressGesture"))
-        #expect(preview.contains("exerciseToRemove"))
-        #expect(preview.contains("Remove exercise"))
-        #expect(preview.contains("This removes the exercise from this Lift plan."))
+        #expect(preview.contains("exerciseAction"))
+        #expect(preview.contains("Swap Exercise"))
+        #expect(preview.contains("Delete Exercise"))
+        #expect(preview.contains("This removes the exercise from this Strength plan."))
     }
 
     @Test func partnersShowsKnownPartnersAndOffersAWayBack() throws {

@@ -94,7 +94,8 @@ struct FieldTestBatch7Tests {
             + (try watch("WatchAddExercisePicker+Entry.swift"))
         #expect(add.contains("embeddedInPager"))
         #expect(add.contains("WatchPageHeader(title: LocalizedStringKey(mode.pageTitle))"))
-        #expect(add.contains("Task.sleep(for: .milliseconds(400))"))
+        #expect(!add.contains("Task.sleep(for: .milliseconds(400))"))
+        #expect(add.contains("Task.yield()"))
         #expect(add.contains("isSearchFocused = true"))
     }
 

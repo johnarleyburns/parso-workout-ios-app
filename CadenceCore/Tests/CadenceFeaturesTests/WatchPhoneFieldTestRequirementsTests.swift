@@ -66,7 +66,7 @@ struct WatchPhoneFieldTestRequirementsTests {
 
         let routines = try watch("WatchStrengthRoutinesView.swift")
         #expect(routines.contains("WatchStrengthRoutines.builtIn()"))
-        #expect(routines.contains("WatchStrengthPreview(launch: routine.launch)"))
+        #expect(routines.contains("WatchRoutineOverviewView(routine: routine)"))
         #expect(routines.contains("My routines"))
         let saved = try watch("WatchRoutinesLibraryView.swift")
         #expect(saved.contains("CustomRoutine"))

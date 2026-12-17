@@ -89,6 +89,24 @@ struct WatchStrengthPreview: View {
                 if !citationIDs.isEmpty {
                     WatchCoachLineView(line: WatchCoachLine(text: "Workout sources", citationIDs: citationIDs))
                 }
+                if !plannedMuscles.primary.isEmpty {
+                    NavigationLink {
+                        WatchWorkoutMusclesView(
+                            title: "Muscles",
+                            primary: plannedMuscles.primary,
+                            supporting: plannedMuscles.supporting,
+                            showsSupportingNames: true)
+                    } label: {
+                        WatchTitleSubtitleCard(
+                            title: "Muscles",
+                            subtitle: plannedMuscles.primary.prefix(3).map(\.displayName).joined(separator: " · "),
+                            fill: WatchTone.accentSoft,
+                            showsChevron: true,
+                            subtitleColor: WatchTone.primary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("watchStrength.preview.muscles")
+                }
 
                 if exerciseNames.isEmpty {
                     Text("No exercises yet. Add one with Add exercise, or start and add during the workout.")
@@ -216,6 +234,27 @@ struct WatchStrengthPreview: View {
             }
         }
         exerciseDetails = next
+    }
+
+    private var plannedMuscles: (primary: [MuscleGroup], supporting: [MuscleGroup]) {
+        var direct: [MuscleGroup] = []
+        var indirect: [MuscleGroup] = []
+        for name in exerciseNames {
+            guard let exercise = exerciseDetails[name] else { continue }
+            let primaryGroups = exercise.directMuscles.isEmpty
+                ? MuscleGroup.canonicalize(exercise.primaryMuscles.isEmpty
+                    ? exercise.muscleGroups : exercise.primaryMuscles)
+                : exercise.directMuscles
+            let secondaryGroups = exercise.indirectMuscles.isEmpty
+                ? MuscleGroup.canonicalize(exercise.secondaryMuscles)
+                : exercise.indirectMuscles
+            for group in primaryGroups where !direct.contains(group) { direct.append(group) }
+            for group in secondaryGroups where !indirect.contains(group) && !direct.contains(group) {
+                indirect.append(group)
+            }
+        }
+        return (MuscleGroup.canonicalOrder.filter { direct.contains($0) },
+                MuscleGroup.canonicalOrder.filter { indirect.contains($0) && !direct.contains($0) })
     }
 
     private func exerciseRow(_ name: String) -> some View {

@@ -14,7 +14,7 @@ struct WatchStrengthRoutinesView: View {
         List {
             ForEach(builtIn) { routine in
                 NavigationLink {
-                    WatchStrengthPreview(launch: routine.launch)
+                    WatchRoutineOverviewView(routine: routine)
                 } label: {
                     WatchTitleSubtitleCard(
                         title: routine.name,

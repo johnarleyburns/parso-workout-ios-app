@@ -26,6 +26,7 @@ struct WatchCardioControlsView: View {
     /// I2 — Controls page, the same tiles as strength and intervals (red End, surface others).
     var body: some View {
         VStack(spacing: 6) {
+            WatchPageHeader(title: "Controls")
             pair(
                 controlButton(isPaused ? "Resume" : "Pause", isPaused ? "play.fill" : "pause.fill",
                               iconTint: WatchTone.intervals,
@@ -69,7 +70,7 @@ struct WatchCardioControlsView: View {
 
     private func infoLabel(_ label: LocalizedStringKey, systemImage: String) -> some View {
         Label(label, systemImage: systemImage)
-            .font(WatchType.bodyBold)
+            .watchBodyBold()
             .foregroundStyle(WatchTone.secondary)
             .frame(maxWidth: .infinity, minHeight: 62)
     }
@@ -83,10 +84,10 @@ struct WatchCardioControlsView: View {
         } label: {
             VStack(spacing: 5) {
                 Image(systemName: icon)
-                    .font(WatchType.title)
+                    .watchTitle()
                     .foregroundStyle(iconTint)
                 Text(label)
-                    .font(WatchType.bodyBold)
+                    .watchBodyBold()
                     .foregroundStyle(WatchTone.primary)
                     .multilineTextAlignment(.center)
             }

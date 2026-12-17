@@ -67,15 +67,24 @@ extension WatchRootView {
     @ViewBuilder
     func cardioSetupView(for ct: CardioType) -> some View {
         let kind = ct.toCardioKind()
-        WatchCardioSetupView(kind: kind, location: $cardioLocation,
-                             lapLength: $cardioLapLength,
-                             unit: watchAppSettings.unit) { spec in
-            if spec.trainingMode == .intervals {
-                let plan = IntervalProtocolCatalog.option(id: spec.intervalProtocolID).plan
+        if ct == .boxing {
+            // Cladiron Watch v4 screen 139–141: Boxing skips the mode/protocol
+            // picker and opens its dedicated round timer setup directly.
+            WatchBoxingSetupScreen { plan in
                 activeIntervalSession = ActiveIntervalSession(
-                    plan: plan, kind: ct.displayName, type: ct, spec: spec)
-            } else {
-                startConfiguredCardio(ct, spec: spec)
+                    plan: plan, kind: ct.displayName, type: .boxing)
+            }
+        } else {
+            WatchCardioSetupView(kind: kind, location: $cardioLocation,
+                                 lapLength: $cardioLapLength,
+                                 unit: watchAppSettings.unit) { spec in
+                if spec.trainingMode == .intervals {
+                    let plan = IntervalProtocolCatalog.option(id: spec.intervalProtocolID).plan
+                    activeIntervalSession = ActiveIntervalSession(
+                        plan: plan, kind: ct.displayName, type: ct, spec: spec)
+                } else {
+                    startConfiguredCardio(ct, spec: spec)
+                }
             }
         }
     }

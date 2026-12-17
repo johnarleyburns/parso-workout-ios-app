@@ -15,13 +15,15 @@ struct WatchCardioSetupView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppSettings.self) private var watchSettings
     @State private var helpPresented = false
+    @State private var stage: Stage = .chooser
     @State private var mode: CardioTrainingMode = .steady
-    @State private var interval = CardioIntervalSelection(storedID: nil)
-    @State private var showingIntervalPicker = false
-    @State private var showingModePicker = false
+    @State private var selectedProtocolID = IntervalProtocolCatalog.fallbackID
+    @State private var showingIntervalInfo = false
     @State private var goalDurationSeconds: Int?
     @State private var goalZone: Int?
     @State private var didLoadGoals = false
+
+    enum Stage { case chooser, setup, protocols, intervalReview }
 
     private var gpsOn: Bool {
         switch location {
@@ -34,143 +36,245 @@ struct WatchCardioSetupView: View {
         location = on ? .outdoor : .indoor
     }
 
+    private var selectedOption: IntervalProtocolOption {
+        IntervalProtocolCatalog.option(id: selectedProtocolID)
+    }
+
     var body: some View {
-        ScrollView {
-          VStack(alignment: .leading, spacing: 10) {
-            workoutStyleButtons
-            if mode == .intervals {
-                intervalRow
+        Group {
+            switch stage {
+            case .chooser: chooserContent
+            case .setup: steadySetupContent
+            case .protocols: protocolListContent
+            case .intervalReview: intervalReviewContent
             }
-
-            switch kind {
-            case .swim:
-                swimOptions
-            case .run, .walk, .cycle, .rowing:
-                HStack {
-                    Text("GPS").font(WatchType.bodyBold)
-                    Spacer()
-                    Toggle("", isOn: Binding(get: { gpsOn }, set: { setGpsOn($0) }))
-                        .labelsHidden()
-                        .tint(WatchTone.accent)
-                }
-                .frame(minHeight: 56)
-                .padding(.horizontal, 14)
-                .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(WatchTone.surface))
-            default:
-                EmptyView()
-            }
-
-            goalOptions
-
-            Button {
-                let spec = WorkoutConfigurationSpec(
-                    kind: kind, location: resolvedLocation,
-                    plannedDurationSeconds: goalDurationSeconds,
-                    targetZone: goalZone,
-                    trainingMode: mode,
-                    intervalProtocolID: mode == .intervals ? interval.protocolID : nil)
-                if mode == .intervals {
-                    watchSettings.lastIntervalProtocolID = interval.protocolID
-                }
-                onStart(spec)
-                dismiss()
-            } label: {
-                Text(buttonTitle)
-                    .font(WatchType.bodyBold)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-            }
-            .buttonStyle(WatchPillStyle(kind: .primary))
-            .accessibilityLabel(Text(buttonTitle))
-            .accessibilityIdentifier("watch.cardio.start")
-          }
-          .padding(.horizontal, 8)
-          .padding(.vertical, 6)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
         .navigationTitle(displayName)
         .onAppear {
-            interval = watchSettings.cardioIntervalSelection
-            normalizeLocationForKind()
             if !didLoadGoals {
                 goalDurationSeconds = plannedDurationSeconds
                 goalZone = targetZone
                 didLoadGoals = true
             }
+            normalizeLocationForKind()
         }
-        .sheet(isPresented: $showingIntervalPicker) {
-            NavigationStack {
-                WatchIntervalPickerView(selectedID: interval.protocolID) { id in
-                    interval.select(id)
-                    watchSettings.lastIntervalProtocolID = id
-                }
-            }
-        }
-        .sheet(isPresented: $showingModePicker) {
-            modePickerSheet
+        .sheet(isPresented: $helpPresented) { WatchSwimHelpView() }
+        .sheet(isPresented: $showingIntervalInfo) {
+            NavigationStack { WatchIntervalInfoView(option: selectedOption) }
         }
     }
 
-    /// Single full-width mode card; tapping opens the Steady state / Intervals chooser.
-    private var workoutStyleButtons: some View {
-        Button {
-            WatchHaptics.tap()
-            showingModePicker = true
-        } label: {
-            WatchConceptAccentTitleText(text: modeTitle(mode))
-                .frame(maxWidth: .infinity, minHeight: 64)
-                .background(RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .fill(WatchTone.accentSoft))
-                .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("Training mode"))
-        .accessibilityValue(Text(modeTitle(mode)))
-        .accessibilityIdentifier("watch.cardio.mode")
-        .accessibilityAddTraits(mode == .intervals ? [] : .isSelected)
-    }
+    // MARK: Mode chooser
 
-    private var modePickerSheet: some View {
-        NavigationStack {
-            List {
-                ForEach(CardioTrainingMode.allCases) { style in
-                    Button {
-                        WatchHaptics.tap()
-                        mode = style
-                        if style == .intervals {
-                            watchSettings.lastIntervalProtocolID = interval.protocolID
-                        }
-                        showingModePicker = false
-                    } label: {
-                        HStack {
-                            Text(modeTitle(style))
-                            Spacer()
-                            if mode == style {
-                                Image(systemName: "checkmark")
-                                    .foregroundStyle(WatchTone.accent)
-                            }
+    private var chooserContent: some View {
+        ScrollView {
+            VStack(spacing: 8) {
+                WatchCardioModeChooser(
+                    onSteady: {
+                        mode = .steady
+                        stage = .setup
+                    },
+                    onIntervals: {
+                        mode = .intervals
+                        stage = .protocols
+                    })
+                if kind == .swim {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Pool length")
+                            .watchCaptionSemibold()
+                            .foregroundStyle(WatchTone.secondary)
+                        HStack(spacing: 4) {
+                            poolLengthButton(25)
+                            poolLengthButton(50)
                         }
                     }
-                    .buttonStyle(WatchMenuCardButtonStyle(
-                        fill: mode == style ? WatchTone.accentSoft : WatchTone.surface,
-                        foreground: mode == style ? WatchTone.accent : WatchTone.primary))
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
-                    .accessibilityIdentifier("watch.cardio.mode.\(style.rawValue)")
-                    .accessibilityAddTraits(mode == style ? .isSelected : [])
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(WatchTone.canvas.ignoresSafeArea())
-            .navigationTitle("Training mode")
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { showingModePicker = false }
-                        .accessibilityIdentifier("watch.cardio.mode.done")
-                }
-            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
         }
+    }
+
+    // MARK: Steady setup
+
+    private var steadySetupContent: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+                Button {
+                    WatchHaptics.tap()
+                    stage = .chooser
+                } label: {
+                    WatchTitleSubtitleCard(title: modeTitle(mode), showsChevron: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Training mode"))
+                .accessibilityValue(Text(modeTitle(mode)))
+                .accessibilityIdentifier("watch.cardio.mode")
+
+                if kind == .swim {
+                    swimOptions
+                } else if usesGPSOption {
+                    Button {
+                        WatchHaptics.tap()
+                        setGpsOn(!gpsOn)
+                    } label: {
+                        WatchTitleSubtitleCard(title: "GPS", subtitle: gpsOn ? "On" : "Off")
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("GPS"))
+                    .accessibilityValue(Text(gpsOn ? "On" : "Off"))
+                    .accessibilityIdentifier("watch.cardio.gps")
+                }
+
+                startButton(title: buttonTitle) { start(mode: .steady) }
+                    .accessibilityIdentifier("watch.cardio.start")
+                NavigationLink {
+                    WatchWorkoutViewsView(kind: kind)
+                } label: {
+                    WatchTitleSubtitleCard(title: "\(displayName) views", showsChevron: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("watch.cardio.workoutViews")
+                if kind == .cycle {
+                    NavigationLink {
+                        WatchCardioSuggestReviewView(onStart: { suggestion in
+                            start(suggestion: suggestion)
+                        })
+                    } label: {
+                        WatchTitleSubtitleCard(title: "Personalized", subtitle: "Cardio plan", showsChevron: true)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("watch.cardio.personalized")
+                }
+                WatchCardioGoalOptions(
+                    goalDurationSeconds: $goalDurationSeconds,
+                    goalZone: $goalZone)
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
+        }
+    }
+
+    private var usesGPSOption: Bool {
+        switch kind {
+        case .run, .walk, .cycle, .rowing: return true
+        default: return false
+        }
+    }
+
+    // MARK: Interval protocol list + review
+
+    private var protocolListContent: some View {
+        ScrollView {
+            VStack(spacing: 6) {
+                ForEach(IntervalProtocolCatalog.all) { option in
+                    HStack(spacing: 4) {
+                        Button {
+                            WatchHaptics.tap()
+                            selectedProtocolID = option.id
+                            watchSettings.lastIntervalProtocolID = option.id
+                            stage = .intervalReview
+                        } label: {
+                            WatchTitleSubtitleCard(
+                                title: option.title,
+                                subtitle: option.subtitle,
+                                fill: option.id == selectedProtocolID ? WatchTone.accentSoft : WatchTone.surface,
+                                titleColor: option.id == selectedProtocolID ? WatchTone.accent : WatchTone.primary,
+                                showsChevron: option.id != selectedProtocolID)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("watch.interval.preset.\(option.id)")
+                        Button {
+                            selectedProtocolID = option.id
+                            showingIntervalInfo = true
+                        } label: {
+                            Image(systemName: "info.circle")
+                                .watchBodySemibold()
+                                .foregroundStyle(WatchTone.secondary)
+                                .frame(width: 32, minHeight: 48)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("About \(option.title)"))
+                        .accessibilityIdentifier("watch.interval.info.\(option.id)")
+                    }
+                }
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
+        }
+    }
+
+    private var intervalReviewContent: some View {
+        ScrollView {
+            VStack(spacing: 8) {
+                Button {
+                    WatchHaptics.tap()
+                    stage = .protocols
+                } label: {
+                    WatchTitleSubtitleCard(
+                        title: selectedOption.title,
+                        subtitle: "\(selectedOption.plan.workRounds) rounds",
+                        showsChevron: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("watch.cardio.interval.change")
+
+                WatchTitleSubtitleCard(
+                    title: "Warm-up",
+                    subtitle: "\(watchSettings.warmupMinutes) min")
+                    .accessibilityIdentifier("watch.cardio.interval.warmup")
+
+                startButton(title: "Start") { start(mode: .intervals) }
+                    .accessibilityIdentifier("watch.cardio.start")
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
+        }
+    }
+
+    private func startButton(title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .watchBodyBold()
+                .frame(maxWidth: .infinity, minHeight: 48)
+        }
+        .buttonStyle(WatchPillStyle(kind: .primary))
+        .accessibilityLabel(Text(title))
+    }
+
+    private func start(suggestion: CardioSuggestion) {
+        let spec: WorkoutConfigurationSpec
+        if let protocolID = suggestion.protocolID {
+            spec = WorkoutConfigurationSpec(
+                kind: kind, location: resolvedLocation,
+                plannedDurationSeconds: suggestion.durationMinutes * 60,
+                trainingMode: .intervals, intervalProtocolID: protocolID)
+        } else {
+            let zone: Int? = suggestion.intensity == .easy ? 2
+                : (suggestion.intensity == .moderate ? 3 : nil)
+            spec = WorkoutConfigurationSpec(
+                kind: kind, location: resolvedLocation,
+                plannedDurationSeconds: suggestion.durationMinutes * 60,
+                targetZone: zone, trainingMode: .steady)
+        }
+        onStart(spec)
+        dismiss()
+    }
+
+    private func start(mode: CardioTrainingMode) {
+        let spec = WorkoutConfigurationSpec(
+            kind: kind, location: resolvedLocation,
+            plannedDurationSeconds: goalDurationSeconds,
+            targetZone: goalZone,
+            trainingMode: mode,
+            intervalProtocolID: mode == .intervals ? selectedProtocolID : nil)
+        if mode == .intervals {
+            watchSettings.lastIntervalProtocolID = selectedProtocolID
+        }
+        onStart(spec)
+        dismiss()
     }
 
     private func modeTitle(_ style: CardioTrainingMode) -> String {
@@ -180,131 +284,26 @@ struct WatchCardioSetupView: View {
         }
     }
 
-    private var intervalRow: some View {
-        Button {
-            showingIntervalPicker = true
-        } label: {
-            VStack(alignment: .leading, spacing: 1) {
-                HStack {
-                    Text(interval.title).font(WatchType.captionSemibold)
-                    Spacer()
-                    Text("Change").font(WatchType.captionSemibold).foregroundStyle(.tint)
-                }
-                Text(interval.subtitle)
-                    .font(WatchType.caption)
-                    .foregroundStyle(WatchTone.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 4)
-            .background(WatchTone.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("watch.cardio.interval.change")
-    }
+    // MARK: Swim + goals
 
     private var swimOptions: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 4) {
-                swimModeButton("Lap Pool", mode: .lapPool)
-                swimModeButton("Open Water w/GPS", mode: .openWater)
-            }
-            .accessibilityIdentifier("watch.swim.mode")
+        VStack(alignment: .leading, spacing: 6) {
             if !gpsOn {
                 Text("Pool length")
+                    .watchCaptionSemibold()
                 HStack(spacing: 4) {
                     poolLengthButton(25)
                     poolLengthButton(50)
                 }
-                Text("Laps and distance track automatically. One lap is one pool length; updates can arrive shortly after a turn.")
-                    .foregroundStyle(.secondary)
             }
             Text("Water lock starts automatically. Hold the Digital Crown to unlock.")
+                .watchCaption()
                 .foregroundStyle(WatchTone.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button("Water lock & screen help") { helpPresented = true }
-                .font(WatchType.captionSemibold)
+                .watchCaptionSemibold()
                 .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
-                .sheet(isPresented: $helpPresented) { WatchSwimHelpView() }
         }
-        .font(WatchType.caption)
-    }
-
-    private var goalOptions: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Goal")
-            Text("Duration")
-                .foregroundStyle(WatchTone.secondary)
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 4) {
-                goalButton(Text("None"),
-                           selected: goalDurationSeconds == nil,
-                           identifier: "watch.cardio.goal.duration.none") {
-                    goalDurationSeconds = nil
-                }
-                ForEach(goalDurationChoices, id: \.self) { minutes in
-                    goalButton(Text("\(minutes) min"),
-                               selected: goalDurationSeconds == minutes * 60,
-                               identifier: "watch.cardio.goal.duration.\(minutes)") {
-                        goalDurationSeconds = minutes * 60
-                    }
-                }
-            }
-            Text("Zone")
-                .foregroundStyle(WatchTone.secondary)
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 4) {
-                goalButton(Text("None"),
-                           selected: goalZone == nil,
-                           identifier: "watch.cardio.goal.zone.none") {
-                    goalZone = nil
-                }
-                ForEach(1...5, id: \.self) { zone in
-                    goalButton(Text("Zone \(zone)"),
-                               selected: goalZone == zone,
-                               identifier: "watch.cardio.goal.zone.\(zone)") {
-                        goalZone = zone
-                    }
-                }
-            }
-        }
-        .font(WatchType.captionSemibold)
-    }
-
-    private let goalDurationChoices = [15, 30, 45, 60]
-
-    private func goalButton(_ text: Text, selected: Bool,
-                            identifier: String,
-                            action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            text
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, minHeight: 36)
-                .background(selected ? WatchTone.accentSoft : WatchTone.surface,
-                            in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(selected ? WatchTone.accent : Color.clear, lineWidth: 2))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier(identifier)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-
-    private func swimModeButton(_ label: LocalizedStringKey, mode: WatchSwimMode) -> some View {
-        let selected = (gpsOn ? WatchSwimMode.openWater : .lapPool) == mode
-        return Button {
-            location = WatchSwimSetup.configuration(mode: mode, poolLength: lapLength).location
-        } label: {
-            Text(label).font(WatchType.captionSemibold)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .background(selected ? WatchTone.accentSoft : WatchTone.surface,
-                            in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .stroke(selected ? WatchTone.accent : Color.clear, lineWidth: 2))
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private func poolLengthButton(_ meters: Double) -> some View {
@@ -312,7 +311,8 @@ struct WatchCardioSetupView: View {
             lapLength = meters
             location = .pool(lapLength: meters)
         } label: {
-            Text("\(Int(meters)) m").font(WatchType.captionSemibold)
+            Text("\(Int(meters)) m")
+                .watchCaptionSemibold()
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(lapLength == meters ? WatchTone.accentSoft : WatchTone.surface,
                             in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -330,7 +330,7 @@ struct WatchCardioSetupView: View {
         case .walk: return String(localized: "Walk")
         case .cycle: return String(localized: "Cycle")
         case .swim: return String(localized: "Swim")
-        case .rowing: return String(localized: "Rowing")
+        case .rowing: return String(localized: "Row")
         case .boxing: return String(localized: "Boxing")
         case .hiit: return String(localized: "Intervals")
         case .elliptical: return String(localized: "Elliptical")
@@ -340,16 +340,15 @@ struct WatchCardioSetupView: View {
         }
     }
 
-    private var buttonTitle: String {
+    private var buttonTitle: LocalizedStringKey {
         switch kind {
-        case .run: return String(localized: "Start run")
-        case .walk: return String(localized: "Start walk")
-        case .cycle: return String(localized: "Start cycle")
-        case .swim: return String(localized: "Start swim")
-        case .rowing: return String(localized: "Start row")
-        case .boxing: return String(localized: "Start boxing")
-        case .elliptical, .stairClimber, .other: return String(localized: "Start")
-        default: return String(localized: "Start")
+        case .run: return "Start run"
+        case .walk: return "Start walk"
+        case .cycle: return "Start cycle"
+        case .swim: return "Start swim"
+        case .rowing: return "Start row"
+        case .boxing: return "Start boxing"
+        default: return "Start"
         }
     }
 

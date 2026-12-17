@@ -31,7 +31,7 @@ struct WatchIntervalSetupView: View {
                         dismiss()
                     } label: {
                         Label("Start", systemImage: "play.fill")
-                            .font(WatchType.bodySemibold)
+                            .watchBodySemibold()
                     }
                     .buttonStyle(WatchPillStyle(kind: .primary))
                     .accessibilityIdentifier("intervalSetup.start")
@@ -49,7 +49,7 @@ struct WatchIntervalSetupView: View {
     private func hiitSetup(compact: Bool) -> some View {
         VStack(spacing: 4) {
             Text(model.hiitProtocol.subtitle)
-                .font(WatchType.bodySemibold)
+                .watchBodySemibold()
                 .foregroundStyle(WatchTone.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -71,7 +71,7 @@ struct WatchIntervalSetupView: View {
             HStack {
                 Spacer()
                 Text("Boxing")
-                    .font(WatchType.captionBold)
+                    .watchCaptionBold()
                     .foregroundStyle(.secondary)
             }
             boxingPickerRow("#Rnds", value: $model.rounds, range: 1...20, step: 1, format: { "\($0)" })
@@ -84,7 +84,7 @@ struct WatchIntervalSetupView: View {
         let rowHeight: CGFloat = 44
         return HStack(spacing: 3) {
             Text(label)
-                .font(WatchType.captionSemibold)
+                .watchCaptionSemibold()
                 .foregroundStyle(WatchTone.secondary)
                 .frame(width: 40, alignment: .leading)
 
@@ -93,7 +93,7 @@ struct WatchIntervalSetupView: View {
                     selection.wrappedValue = option.value
                 } label: {
                     Text(option.label)
-                        .font(WatchType.bodySemibold)
+                        .watchBodySemibold()
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background(selection.wrappedValue == option.value ? WatchTone.accentSoft : WatchTone.surface)
                         .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -114,7 +114,7 @@ struct WatchIntervalSetupView: View {
         let rowHeight: CGFloat = 44
         return HStack(spacing: 3) {
             Text(label)
-                .font(WatchType.captionSemibold)
+                .watchCaptionSemibold()
                 .foregroundStyle(WatchTone.secondary)
                 .frame(width: 40, alignment: .leading)
 
@@ -124,7 +124,7 @@ struct WatchIntervalSetupView: View {
             .accessibilityLabel("Decrease \(label)")
 
             Text(format(value.wrappedValue))
-                .font(WatchType.bodySemibold.monospacedDigit())
+                .watchBodySemiboldMonospaced()
                 .monospacedDigit()
                 .frame(width: 56)
 
@@ -162,7 +162,7 @@ struct WatchIntervalSetupView: View {
                           rowHeight: CGFloat) -> some View {
         HStack(spacing: 3) {
             Text(label)
-                .font(WatchType.captionSemibold)
+                .watchCaptionSemibold()
                 .foregroundStyle(WatchTone.secondary)
                 .frame(width: 54, alignment: .leading)
 
@@ -172,7 +172,7 @@ struct WatchIntervalSetupView: View {
             .accessibilityLabel("Decrease \(label)")
 
             Text(format(value.wrappedValue))
-                .font(WatchType.bodySemibold.monospacedDigit())
+                .watchBodySemiboldMonospaced()
                 .monospacedDigit()
                 .frame(width: 48)
 
@@ -192,7 +192,7 @@ struct WatchIntervalSetupView: View {
                             action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(WatchType.bodySemibold)
+                .watchBodySemibold()
                 .frame(minWidth: 44, minHeight: 44)
         }
         .buttonStyle(.plain)

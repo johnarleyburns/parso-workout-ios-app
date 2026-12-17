@@ -15,13 +15,13 @@ struct WatchSentWorkoutsSection: View {
         Group {
             if !store.pending.isEmpty {
                 Text("Workout sent from your phone")
-                    .font(WatchType.captionBold).foregroundStyle(WatchTone.accent)
+                    .watchCaptionBold().foregroundStyle(WatchTone.accent)
                     .listRowBackground(Color.clear)
                 ForEach(store.pending) { session in
                     Button { start(session) } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(title(session)).font(WatchType.bodySemibold)
-                            Text(detail(session)).font(WatchType.caption).foregroundStyle(.secondary).lineLimit(2)
+                            Text(title(session)).watchBodySemibold()
+                            Text(detail(session)).watchCaption().foregroundStyle(.secondary).lineLimit(2)
                         }
                         .accessibilityElement(children: .combine)
                     }

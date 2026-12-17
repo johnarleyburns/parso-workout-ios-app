@@ -86,9 +86,8 @@ struct WatchRestView: View {
         VStack(spacing: 4) {
             HStack(spacing: 0) {
                 Text(nextExerciseTitle)
-                    .font(WatchType.bodySemibold)
+                    .watchBodySemibold()
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
             }
@@ -105,7 +104,7 @@ struct WatchRestView: View {
                 .padding(.horizontal, 8)
             if model.plannedRestApplied && !isOver {
                 Text("Planned rest")
-                    .font(WatchType.caption)
+                    .watchCaption()
                     .foregroundStyle(WatchTone.accent)
                     .accessibilityIdentifier("watchRest.planned")
             }
@@ -124,29 +123,26 @@ struct WatchRestView: View {
         return VStack(alignment: .leading, spacing: 1) {
             if hasPartners {
                 Text("\(model.lastPerformedByName ?? String(localized: "Me")) \(result)")
-                    .font(WatchType.captionSemibold)
+                    .watchCaptionSemibold()
                     .foregroundStyle(WatchTone.secondary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.75)
                 Text("\(model.currentPerformerName) next")
-                    .font(WatchType.bodyBold)
+                    .watchBodyBold()
                     .foregroundStyle(model.currentPerformerIsOwner ? WatchTone.accent : WatchTone.cardio)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.75)
             } else {
                 Text("Saved")
-                    .font(WatchType.captionSemibold)
+                    .watchCaptionSemibold()
                     .foregroundStyle(WatchTone.secondary)
                 Text(result)
-                    .font(WatchType.title)
+                    .watchTitle()
                     .lineLimit(1)
-                    .minimumScaleFactor(0.75)
             }
             Button("Edit set ›") {
                 WatchHaptics.tap()
                 showingSets = true
             }
-            .font(WatchType.captionSemibold)
+            .watchCaptionSemibold()
             .foregroundStyle(WatchTone.cardio)
             .buttonStyle(.plain)
             .accessibilityIdentifier("watchRest.editSet")
@@ -165,30 +161,28 @@ struct WatchRestView: View {
             VStack(spacing: 0) {
                 if isOver {
                     Text("Ready")
-                        .font(WatchType.bodySemibold)
+                        .watchBodySemibold()
                         .foregroundStyle(WatchTone.accent)
                 } else if let ends = model.restTimer.endsAt {
                     Text(timerInterval: Date()...max(Date(), ends), countsDown: true)
-                        .font(WatchType.bodyBold)
+                        .watchBodyBold()
                         .monospacedDigit()
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
                 } else {
                     Text(format(remaining))
-                        .font(WatchType.bodyBold)
+                        .watchBodyBold()
                         .monospacedDigit()
                 }
                 if !isLuminanceReduced {
                     HStack(spacing: 2) {
                         Image(systemName: "heart.fill")
-                            .font(WatchType.caption)
+                            .watchCaption()
                             .foregroundStyle(WatchTone.heart)
                         Text(WorkoutLayoutPolicy.pulseText(watchManager.currentBPM))
-                            .font(WatchType.captionSemibold.monospacedDigit())
+                            .watchCaptionSemiboldMonospaced()
                             .foregroundStyle(WatchTone.primary)
                     }
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
                     .accessibilityLabel(Text("Heart rate \(WorkoutLayoutPolicy.pulseText(watchManager.currentBPM))"))
                 }
             }
@@ -231,7 +225,7 @@ struct WatchRestView: View {
 
     private var nonWeightedLabel: some View {
         Text("BW")
-            .font(WatchType.captionBold)
+            .watchCaptionBold()
             .frame(maxWidth: .infinity, minHeight: 44)
             .accessibilityLabel(Text("Bodyweight, no external load"))
     }

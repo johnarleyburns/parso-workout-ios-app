@@ -2,6 +2,7 @@ import SwiftUI
 import Charts
 import CadenceCore
 import CadenceFeatures
+import CadenceWorkoutFeatures
 
 /// Compact live heart-rate trace with the same zone bands used by summaries.
 struct WatchLiveHeartChart: View {
@@ -71,7 +72,7 @@ struct WatchZoneBreakdownView: View {
             ForEach(Array(zones.enumerated()), id: \.offset) { _, zone in
                 HStack(spacing: 5) {
                     Text(zone.0)
-                        .font(WatchType.captionBold)
+                        .watchCaptionBold()
                         .foregroundStyle(zone.2)
                         .frame(width: 20, alignment: .leading)
                     GeometryReader { proxy in
@@ -83,7 +84,7 @@ struct WatchZoneBreakdownView: View {
                     }
                     .frame(height: 5)
                     Text(format(zone.1))
-                        .font(WatchType.captionSemibold.monospacedDigit())
+                        .watchCaptionSemiboldMonospaced()
                         .foregroundStyle(WatchTone.primary)
                         .frame(width: 34, alignment: .trailing)
                 }

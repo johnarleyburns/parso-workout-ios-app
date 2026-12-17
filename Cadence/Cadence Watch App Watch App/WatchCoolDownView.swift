@@ -14,7 +14,7 @@ struct WatchCoolDownView: View {
         WatchPhaseTimerView(
             title: WatchPhasePresentation.coolDownTitle,
             tint: WatchTone.coolDown,
-            centerTint: .red,
+            centerTint: WatchTone.coolDown,
             remaining: model.cooldownTimerModel.remaining,
             isPaused: model.cooldownTimerModel.isPaused,
             bpm: watchManager.currentBPM,

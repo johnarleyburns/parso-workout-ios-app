@@ -19,7 +19,7 @@ struct WatchPartnersView: View {
         List {
             if performers.isEmpty {
                 Text("No partner selected")
-                    .font(WatchType.body)
+                    .watchBody()
                     .foregroundStyle(WatchTone.secondary)
                     .accessibilityIdentifier("watchPartners.empty")
             } else {
@@ -70,7 +70,7 @@ struct WatchPartnersView: View {
             Section("From your iPhone") {
                 if phonePartnerNames.isEmpty {
                     Text("No partners on your iPhone yet.")
-                        .font(WatchType.body)
+                        .watchBody()
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("watchPartners.phone.empty")
                 } else {
@@ -79,11 +79,11 @@ struct WatchPartnersView: View {
                             togglePartner(name)
                         } label: {
                             HStack {
-                                Text(name).font(WatchType.body)
+                                Text(name).watchBody()
                                 Spacer()
                                 if isPartnerSelected(name) {
                                     Image(systemName: "checkmark")
-                                        .font(WatchType.captionBold)
+                                        .watchCaptionBold()
                                         .foregroundStyle(WatchTone.accent)
                                 }
                             }
@@ -126,12 +126,12 @@ struct WatchPartnersView: View {
         let content = HStack(spacing: 6) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(option.name)
-                    .font(WatchType.bodySemibold)
+                    .watchBodySemibold()
                     .foregroundStyle(titleColor)
                     .fixedSize(horizontal: false, vertical: true)
                 if let status {
                     Text(status)
-                        .font(WatchType.caption)
+                        .watchCaption()
                         .foregroundStyle(isCurrent ? titleColor : WatchTone.secondary)
                 }
             }

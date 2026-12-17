@@ -81,11 +81,11 @@ struct WatchSuggestedExerciseInfoView: View {
         let steps = exercise.localizedInstructions
         VStack(spacing: 3) {
             Text("1 \(WatchExerciseDetailContent.stepLabel(index: 0, total: max(1, steps.count), exerciseName: exercise.name))")
-                .font(WatchType.bodySemibold)
+                .watchBodySemibold()
                 .foregroundStyle(WatchTone.accent)
             if let first = steps.first {
                 Text(WatchExerciseDetailContent.cue(from: first))
-                    .font(WatchType.bodySemibold)
+                    .watchBodySemibold()
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -98,9 +98,9 @@ struct WatchSuggestedExerciseInfoView: View {
             HStack(spacing: 3) {
                 Text("See the lift")
                 Image(systemName: "chevron.right")
-                    .font(WatchType.captionSemibold)
+                    .watchCaptionSemibold()
             }
-            .font(WatchType.bodySemibold)
+            .watchBodySemibold()
             .frame(maxWidth: .infinity, minHeight: 44)
             .contentShape(Rectangle())
         }
@@ -117,7 +117,7 @@ struct WatchSuggestedExerciseInfoView: View {
             Link("free-exercise-db++ (annotations)", destination: ExerciseLibrary.exerciseAnnotationRepoURL)
                 .foregroundStyle(WatchTone.accent)
         }
-        .font(WatchType.caption)
+        .watchCaption()
         .fixedSize(horizontal: false, vertical: true)
     }
 }

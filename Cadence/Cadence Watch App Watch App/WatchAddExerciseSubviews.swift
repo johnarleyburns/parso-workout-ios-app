@@ -23,11 +23,11 @@ struct WatchCustomExerciseForm: View {
             VStack(alignment: .leading, spacing: 6) {
                 VStack(alignment: .leading, spacing: 1) {
                     TextField("Exercise name", text: $name, prompt: Text("Exercise name"))
-                        .font(WatchType.bodySemibold)
+                        .watchBodySemibold()
                         .foregroundStyle(WatchTone.primary)
                         .accessibilityIdentifier("watchCustom.name")
                     Text("Exercise name")
-                        .font(WatchType.caption)
+                        .watchCaption()
                         .foregroundStyle(WatchTone.secondary)
                         .accessibilityHidden(true)
                 }
@@ -42,10 +42,10 @@ struct WatchCustomExerciseForm: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(primaryTitle)
-                            .font(WatchType.bodySemibold)
+                            .watchBodySemibold()
                             .foregroundStyle(attribution.hasPrimaryMuscle ? WatchTone.primary : WatchTone.secondary)
                         Text("Primary muscle")
-                            .font(WatchType.caption)
+                            .watchCaption()
                             .foregroundStyle(WatchTone.secondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -59,7 +59,7 @@ struct WatchCustomExerciseForm: View {
 
                 if let feedback {
                     Text(feedback)
-                        .font(WatchType.captionBold)
+                        .watchCaptionBold()
                         .foregroundStyle(.orange)
                         .accessibilityIdentifier("watchAddExercise.feedback")
                 }
@@ -113,7 +113,7 @@ extension WatchCustomExerciseForm {
                                    idPrefix: String) -> some View {
         let roleName = role == .primary ? "primary" : "secondary"
         Text(title)
-            .font(WatchType.captionBold)
+            .watchCaptionBold()
             .foregroundStyle(.secondary)
 
         WatchFlowLayout(spacing: 6) {
@@ -124,7 +124,7 @@ extension WatchCustomExerciseForm {
                     attribution.toggle(group, as: role)
                 } label: {
                     Text(group.displayName)
-                        .font(WatchType.captionBold)
+                        .watchCaptionBold()
                         .padding(.horizontal, 10)
                         .frame(minHeight: 32)
                         .background(selected ? WatchTone.accent.opacity(0.32) : WatchTone.surface, in: Capsule())
@@ -161,7 +161,7 @@ struct WatchAddExercisePreview: View {
                 VStack(spacing: 2) {
                     if !subtitle.isEmpty {
                         Text(subtitle)
-                            .font(WatchType.bodySemibold)
+                            .watchBodySemibold()
                             .foregroundStyle(WatchTone.accent)
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
@@ -174,10 +174,10 @@ struct WatchAddExercisePreview: View {
                             Text(WatchAddExercisePresentation.detailToggleTitle(isExpanded: showingDetail))
                             if !showingDetail {
                                 Image(systemName: "chevron.right")
-                                    .font(WatchType.captionSemibold)
+                                    .watchCaptionSemibold()
                             }
                         }
-                        .font(WatchType.bodySemibold)
+                        .watchBodySemibold()
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .center)
                         .contentShape(Rectangle())
                     }
@@ -187,7 +187,7 @@ struct WatchAddExercisePreview: View {
                 }
                 if let feedback {
                     Text(feedback)
-                        .font(WatchType.captionBold)
+                        .watchCaptionBold()
                         .foregroundStyle(.orange)
                         .accessibilityIdentifier("watchAddExercise.feedback")
                 }
@@ -223,7 +223,7 @@ struct WatchAddExercisePreview: View {
                 .frame(height: 108)
                 .overlay {
                     Image(systemName: "figure.strengthtraining.traditional")
-                        .font(WatchType.title)
+                        .watchTitle()
                         .foregroundStyle(WatchTone.secondary)
                 }
         }
@@ -237,7 +237,7 @@ struct WatchAddExercisePreview: View {
                 onBack()
             } label: {
                 Image(systemName: "chevron.left")
-                    .font(WatchType.captionSemibold)
+                    .watchCaptionSemibold()
                     .frame(minWidth: 44,
                            minHeight: WatchAddExercisePresentation.minimumTouchHeight,
                            alignment: .leading)
@@ -248,7 +248,7 @@ struct WatchAddExercisePreview: View {
             .accessibilityLabel(WatchAddExercisePresentation.backAccessibilityLabel)
             .accessibilityIdentifier("watchAddExercise.previewChevron")
             Text(entry.name.localizedExerciseName)
-                .font(WatchType.bodySemibold)
+                .watchBodySemibold()
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)

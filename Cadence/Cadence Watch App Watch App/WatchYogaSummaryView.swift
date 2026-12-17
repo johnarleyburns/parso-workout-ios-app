@@ -1,8 +1,8 @@
 import SwiftUI
 import CadenceCore
 
-/// Watch receipt after a yoga routine. The local SwiftData row is already saved
-/// so the summary is also available from history.
+/// Cladiron Watch v4 screen 072 — practice complete: routine duration, counted
+/// poses, and Done returning to the library.
 struct WatchYogaSummaryView: View {
     let plan: YogaRoutinePlan
     let practiceSeconds: Int
@@ -11,25 +11,24 @@ struct WatchYogaSummaryView: View {
 
     var body: some View {
         WatchSummaryScrollView {
-            VStack(alignment: .leading, spacing: 6) {
-                Label("Session complete", systemImage: "checkmark.circle.fill")
-                    .font(WatchType.title)
-                    .foregroundStyle(WatchTone.accent)
-                Text(plan.title)
-                    .font(WatchType.bodySemibold)
-                    .foregroundStyle(WatchTone.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                WatchSummaryMetricRow(label: String(localized: "Practice"),
-                                      value: timeText(practiceSeconds))
-                WatchSummaryMetricRow(label: String(localized: "Poses"),
-                                      value: "\(completedSteps)/\(plan.steps.count)")
+            VStack(spacing: 8) {
+                WatchTitleSubtitleCard(
+                    title: plan.title,
+                    subtitle: timeText(practiceSeconds))
+                    .accessibilityIdentifier("watchYoga.summary.routine")
+                WatchTitleSubtitleCard(
+                    title: "Poses",
+                    subtitle: "\(min(completedSteps, plan.steps.count)) of \(plan.steps.count)")
+                    .accessibilityIdentifier("watchYoga.summary.poses")
                 Button("Done") { onDone() }
                     .buttonStyle(WatchPillStyle(kind: .primary))
+                    .handGestureShortcut(.primaryAction)
                     .accessibilityIdentifier("watch.yoga.summary.done")
             }
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
+        .navigationTitle("Complete")
     }
 
     private func timeText(_ seconds: Int) -> String {

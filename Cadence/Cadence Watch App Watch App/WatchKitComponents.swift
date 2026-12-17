@@ -54,7 +54,7 @@ struct WatchMetricField: View {
 
     private var metricValue: some View {
         Text(value)
-            .font(WatchType.title)
+            .watchTitle()
             .monospacedDigit()
             .lineLimit(1)
             .layoutPriority(2)
@@ -62,7 +62,7 @@ struct WatchMetricField: View {
 
     private var metricUnit: some View {
         Text(unit)
-            .font(WatchType.captionSemibold)
+            .watchCaptionSemibold()
             .foregroundStyle(WatchTone.secondary)
             .lineLimit(1)
             .fixedSize(horizontal: true, vertical: false)
@@ -143,7 +143,7 @@ struct WatchBackButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: "chevron.left")
-                .font(WatchType.bodySemibold)
+                .watchBodySemibold()
                 .frame(minWidth: 44, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
         }
@@ -161,13 +161,13 @@ struct WatchCoachLineView: View {
     var body: some View {
         VStack(spacing: 2) {
             Text(line.text)
-                .font(WatchType.caption)
+                .watchCaption()
                 .foregroundStyle(WatchTone.accent)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             if !citations.isEmpty {
                 Button { showingCitation = true } label: {
-                    Label("The science", systemImage: "info.circle").font(WatchType.captionSemibold)
+                    Label("The science", systemImage: "info.circle").watchCaptionSemibold()
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(WatchTone.accent)
@@ -188,40 +188,43 @@ struct WatchCitationCard: View {
     let citations: [Citation]
 
     var body: some View {
-        List {
-            Text(claim).font(WatchType.body).listRowBackground(Color.clear)
-            ForEach(citations) { citation in
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(citation.title)
-                        .font(WatchType.captionSemibold)
-                        .foregroundStyle(WatchTone.primary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(verbatim: citation.authors)
-                        .foregroundStyle(WatchTone.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(verbatim: "\(citation.year) · \(citation.source)")
-                        .foregroundStyle(WatchTone.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let url = URL(string: citation.url) {
-                        Link(destination: url) {
-                            Label("Open source", systemImage: "safari")
-                                .fixedSize(horizontal: false, vertical: true)
+        ScrollView {
+            VStack(spacing: 6) {
+                ForEach(citations) { citation in
+                    VStack(alignment: .leading, spacing: 4) {
+                        WatchTitleSubtitleCard(
+                            title: citation.title,
+                            subtitle: "\(citation.authors) · \(citation.year) · \(citation.source)")
+                        if let url = URL(string: citation.url) {
+                            Link(destination: url) {
+                                Label("Open source", systemImage: "safari")
+                                    .watchCaptionSemibold()
+                                    .foregroundStyle(WatchTone.cardio)
+                                    .frame(maxWidth: .infinity, minHeight: 32)
+                            }
                         }
                     }
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("watchCitation.\(citation.id)")
+                    .userActivity("guru.parso.cladiron.citation") { activity in
+                        activity.isEligibleForHandoff = true
+                        activity.webpageURL = URL(string: citation.url)
+                    }
                 }
-                .font(WatchType.caption)
-                .padding(.vertical, 2)
-                .userActivity("guru.parso.cladiron.citation") { activity in
-                    activity.isEligibleForHandoff = true
-                    activity.webpageURL = URL(string: citation.url)
-                }
-                .accessibilityElement(children: .contain)
+                Text(claim)
+                    .watchCaption()
+                    .foregroundStyle(WatchTone.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Open on iPhone from the App Switcher to read the paper.")
+                    .watchCaption()
+                    .foregroundStyle(WatchTone.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Text("Open on iPhone from the App Switcher to read the paper.")
-                .font(WatchType.caption).foregroundStyle(.secondary)
-                .listRowBackground(Color.clear)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
         }
-        .navigationTitle("The science")
+        .background(WatchTone.canvas.ignoresSafeArea())
+        .navigationTitle("Sources")
     }
 }
 
@@ -234,10 +237,10 @@ struct WatchReceiptRow: View {
         HStack(spacing: 8) {
             icon.frame(width: 22)
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(WatchType.bodySemibold)
+                Text(title).watchBodySemibold()
                     .fixedSize(horizontal: false, vertical: true)
                 if let detail {
-                    Text(detail).font(WatchType.caption).foregroundStyle(.secondary)
+                    Text(detail).watchCaption().foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -277,7 +280,7 @@ struct WatchExerciseProgressRing: View {
                     .rotationEffect(.degrees(-90))
             }
             Text("\(presentation.completedSetCount)")
-                .font(WatchType.captionSemibold.monospacedDigit())
+                .watchCaptionSemiboldMonospaced()
                 .lineLimit(1)
                 .foregroundStyle(presentation.isPlanned ? WatchTone.accent : Color.secondary)
         }

@@ -17,25 +17,25 @@ struct WatchConceptRow: View {
         HStack(spacing: 8) {
             if let icon {
                 Image(systemName: icon)
-                    .font(WatchType.bodySemibold)
+                    .watchBodySemibold()
                     .foregroundStyle(iconColor)
                     .frame(width: 22)
             }
             Text(title)
-                .font(WatchType.bodySemibold)
+                .watchBodySemibold()
                 .foregroundStyle(WatchTone.primary)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let trailingText {
                 Text(trailingText)
-                    .font(WatchType.bodySemibold)
+                    .watchBodySemibold()
                     .foregroundStyle(trailingColor)
                     .lineLimit(1)
             }
             if showsChevron {
                 Image(systemName: "chevron.right")
-                    .font(WatchType.captionSemibold)
+                    .watchCaptionSemibold()
                     .foregroundStyle(WatchTone.secondary)
             }
         }
@@ -72,7 +72,7 @@ struct WatchSetActionButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(WatchType.title)
+            .watchTitle()
             .foregroundStyle(foreground)
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(fill))
@@ -88,7 +88,7 @@ struct WatchMenuCardButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(WatchType.bodySemibold)
+            .watchBodySemibold()
             .foregroundStyle(foreground)
             .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
             .padding(.horizontal, 12)
@@ -105,28 +105,26 @@ struct WatchConceptBodyText: View {
 
     var body: some View {
         Text(text)
-            .font(WatchType.body)
+            .watchBody()
             .foregroundStyle(WatchTone.primary)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
     }
 }
 
-/// Purple "Next pose" label above the following pose name.
+/// Purple "Next · <pose>" line under the yoga timer.
 struct WatchConceptNextPoseView: View {
     let name: String
 
     var body: some View {
-        VStack(spacing: 1) {
-            Text("Next pose")
-                .font(WatchType.captionSemibold)
-                .foregroundStyle(WatchTone.yoga)
-            Text(name)
-                .font(WatchType.bodyBold)
-                .foregroundStyle(WatchTone.primary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+        HStack(spacing: 0) {
+            Text("Next")
+            Text(verbatim: " · \(name)")
         }
+        .watchBodyBold()
+        .foregroundStyle(WatchTone.yoga)
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity)
     }
 }
@@ -153,7 +151,7 @@ struct WatchConceptTitleText: View {
 
     var body: some View {
         Text(text)
-            .font(WatchType.title)
+            .watchTitle()
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -165,7 +163,7 @@ struct WatchConceptLabelText: View {
 
     var body: some View {
         Text(text)
-            .font(WatchType.bodySemibold)
+            .watchBodySemibold()
     }
 }
 
@@ -176,7 +174,7 @@ struct WatchConceptCaptionText: View {
 
     var body: some View {
         Text(text)
-            .font(WatchType.caption)
+            .watchCaption()
             .foregroundStyle(color)
     }
 }
@@ -186,7 +184,7 @@ struct WatchConceptBodyBoldText: View {
 
     var body: some View {
         Text(text)
-            .font(WatchType.bodyBold)
+            .watchBodyBold()
     }
 }
 
@@ -200,7 +198,7 @@ struct WatchConceptNextPhaseLine: View {
             Text("Next")
             Text(verbatim: " · \(label) \(duration)")
         }
-        .font(WatchType.caption)
+        .watchCaption()
         .foregroundStyle(WatchTone.secondary)
         .lineLimit(1)
     }
@@ -212,7 +210,7 @@ struct WatchConceptAccentTitleText: View {
 
     var body: some View {
         Text(text)
-            .font(WatchType.title)
+            .watchTitle()
             .foregroundStyle(WatchTone.accent)
     }
 }

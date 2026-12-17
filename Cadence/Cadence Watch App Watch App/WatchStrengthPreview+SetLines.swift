@@ -17,12 +17,12 @@ extension WatchStrengthPreview {
         }) {
             ForEach(Array(prescription.sets.enumerated()), id: \.offset) { _, set in
                 Text(verbatim: "\(set.targetReps) × \(loadLabel(targetWeightKg: set.targetWeightKg, name: name))")
-                    .font(WatchType.caption)
+                    .watchCaption()
                     .foregroundStyle(.secondary)
             }
         } else if !prepared.repLadder.isEmpty {
             Text(verbatim: prepared.repLadder.map(String.init).joined(separator: "-"))
-                .font(WatchType.caption)
+                .watchCaption()
                 .foregroundStyle(.secondary)
         }
     }

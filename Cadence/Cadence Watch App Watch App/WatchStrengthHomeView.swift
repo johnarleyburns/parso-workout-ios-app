@@ -41,7 +41,7 @@ struct WatchStrengthHomeView: View {
         VStack(spacing: 2) {
             HStack(spacing: 0) {
                 Text("Exercises")
-                    .font(WatchType.bodySemibold)
+                    .watchBodySemibold()
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
             }
@@ -69,7 +69,7 @@ struct WatchStrengthHomeView: View {
                     withAnimation { self.toastAddedName = nil }
                 } label: {
                     Label("Added \(toastAddedName)", systemImage: "checkmark.circle.fill")
-                        .font(WatchType.captionBold)
+                        .watchCaptionBold()
                         .foregroundStyle(.green)
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(Capsule().fill(.regularMaterial))
@@ -163,12 +163,12 @@ struct WatchStrengthHomeView: View {
         } label: {
             HStack(spacing: 4) {
                 Text("Rep Scheme")
-                    .font(WatchType.bodySemibold)
+                    .watchBodySemibold()
                     .foregroundStyle(WatchTone.primary)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 Text(repSchemeTitle)
-                    .font(WatchType.bodySemibold)
+                    .watchBodySemibold()
                     .foregroundStyle(WatchTone.accent)
                     .lineLimit(1)
             }
@@ -207,11 +207,11 @@ struct WatchStrengthHomeView: View {
                         showingRepScheme = false
                     } label: {
                         HStack {
-                            Text(preset.title).font(WatchType.body)
+                            Text(preset.title).watchBody()
                             Spacer(minLength: 4)
                             if preset.ladder == model.currentRepScheme {
                                 Image(systemName: "checkmark")
-                                    .font(WatchType.captionBold)
+                                    .watchCaptionBold()
                                     .foregroundStyle(WatchTone.accent)
                             }
                         }
@@ -299,19 +299,19 @@ struct WatchStrengthHomeView: View {
             WatchExerciseThumbnail(imageName: exercise.imageName, size: 42)
             VStack(alignment: .leading, spacing: 1) {
                 Text(exercise.name.localizedExerciseName)
-                    .font(WatchType.bodySemibold)
+                    .watchBodySemibold()
                     .lineLimit(presentation.exerciseNameMaxLines, reservesSpace: true)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if !muscle.isEmpty {
                     Text(muscle)
-                        .font(WatchType.caption)
+                        .watchCaption()
                         .foregroundStyle(WatchTone.accent)
                 }
                 if pendingExerciseID == exercise.id { ProgressView().controlSize(.mini) }
             }
             Text(progressText)
-                .font(WatchType.captionSemibold.monospacedDigit())
+                .watchCaptionSemiboldMonospaced()
                 .foregroundStyle(WatchTone.secondary)
         }
         .frame(minHeight: 52, alignment: .leading)

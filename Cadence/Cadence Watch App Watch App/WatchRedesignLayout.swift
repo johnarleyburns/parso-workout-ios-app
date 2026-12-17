@@ -104,7 +104,7 @@ struct WatchFittedMetric: View {
 
     private func titleText(_ value: String) -> some View {
         Text(verbatim: value)
-            .font(WatchType.title)
+            .watchTitle()
             .monospacedDigit()
             .lineLimit(1)
     }
@@ -117,7 +117,7 @@ struct WatchFittedMetric: View {
                     .lineLimit(1)
             }
         }
-        .font(WatchType.title)
+        .watchTitle()
         .multilineTextAlignment(.center)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(parts.text))

@@ -40,7 +40,7 @@ private struct WatchPageTitle: View {
 
     var body: some View {
         Text(title)
-            .font(WatchType.bodySemibold)
+            .watchBodySemibold()
             .lineLimit(1)
             .frame(maxWidth: .infinity, alignment: alignment)
             .accessibilityLabel(pageHeadingLabel)
@@ -125,7 +125,7 @@ struct WatchHeaderButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(WatchType.captionSemibold)
+                .watchCaptionSemibold()
                 .frame(minWidth: 44, minHeight: minimumHeight)
                 .contentShape(Rectangle())
         }

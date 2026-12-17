@@ -31,10 +31,10 @@ struct WatchExerciseDetailContent: View {
                     ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                         VStack(alignment: .leading, spacing: 3) {
                             Text(verbatim: String(format: "%02d", index + 1) + " " + Self.stepLabel(index: index, total: steps.count, exerciseName: exercise.name))
-                                .font(WatchType.bodySemibold)
+                                .watchBodySemibold()
                                 .foregroundStyle(WatchTone.accent)
                             Text(step)
-                                .font(WatchType.body)
+                                .watchBody()
                                 .foregroundStyle(WatchTone.primary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -43,13 +43,59 @@ struct WatchExerciseDetailContent: View {
                 }
             } else {
                 Text(exercise.displayFacetTags.prefix(3).joined(separator: " "))
-                    .font(WatchType.caption)
+                    .watchCaption()
                     .foregroundStyle(.secondary)
             }
 
+            detailLinks
             musclesAndSources
         }
         .watchEnlargedExerciseImage($enlarged)
+    }
+
+    private var detailLinks: some View {
+        let primary = MuscleGroup.canonicalize(
+            exercise.primaryMuscles.isEmpty ? exercise.muscleGroups : exercise.primaryMuscles)
+        let supporting = MuscleGroup.canonicalize(
+            exercise.secondaryMuscles.isEmpty
+                ? exercise.indirectMuscles.map(\.rawValue) : exercise.secondaryMuscles)
+        let note = WatchExerciseNoteStore.note(for: exercise.name)
+        let firstCue = exercise.localizedInstructions.first.map(Self.cue(from:)) ?? ""
+        return VStack(spacing: 6) {
+            NavigationLink {
+                WatchExerciseNoteView(exerciseName: exercise.name, suggestedCue: firstCue)
+            } label: {
+                WatchTitleSubtitleCard(
+                    title: "Pinned note",
+                    subtitle: note.isEmpty ? String(localized: "Add setup note") : note,
+                    showsChevron: true)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("watchExercise.noteLink")
+            if !primary.isEmpty {
+                NavigationLink {
+                    WatchWorkoutMusclesView(
+                        exerciseNamed: exercise.name.localizedExerciseName,
+                        primary: primary,
+                        supporting: supporting,
+                        showsSupportingNames: true)
+                } label: {
+                    WatchTitleSubtitleCard(
+                        title: "Muscles",
+                        subtitle: (primary + supporting).prefix(3).map(\.displayName).joined(separator: " · "),
+                        showsChevron: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("watchExercise.musclesLink")
+            }
+            NavigationLink {
+                WatchExerciseProgressView(exerciseName: exercise.name)
+            } label: {
+                WatchTitleSubtitleCard(title: "Progress", subtitle: "Top weight", showsChevron: true)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("watchExercise.progressLink")
+        }
     }
 
     private var musclesAndSources: some View {
@@ -61,30 +107,30 @@ struct WatchExerciseDetailContent: View {
                     ? exercise.indirectMuscles.map(\.rawValue) : exercise.secondaryMuscles)
             if !primary.isEmpty {
                 Text("Muscles")
-                    .font(WatchType.captionBold)
+                    .watchCaptionBold()
                     .foregroundStyle(WatchTone.secondary)
                 Text(primary.map(\.displayName).joined(separator: " · "))
-                    .font(WatchType.bodySemibold)
+                    .watchBodySemibold()
                     .foregroundStyle(WatchTone.accent)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !supporting.isEmpty {
                 Text(supporting.map(\.displayName).joined(separator: " · "))
-                    .font(WatchType.bodySemibold)
+                    .watchBodySemibold()
                     .foregroundStyle(WatchTone.cardio)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let equipment = exercise.equipmentValue?.displayName, !equipment.isEmpty {
                 Text("Equipment")
-                    .font(WatchType.captionBold)
+                    .watchCaptionBold()
                     .foregroundStyle(WatchTone.secondary)
                     .padding(.top, 2)
                 Text(equipment)
-                    .font(WatchType.body)
+                    .watchBody()
                     .fixedSize(horizontal: false, vertical: true)
             }
             Text("Exercise data: free-exercise-db (source data and imagery) · free-exercise-db++ (annotations)")
-                .font(WatchType.caption)
+                .watchCaption()
                 .foregroundStyle(WatchTone.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 2)
@@ -111,12 +157,12 @@ struct WatchExerciseDetailContent: View {
                     .accessibilityAddTraits(.isButton)
                     .accessibilityLabel(Text("Enlarge photo"))
                 Text("\(index + 1)/\(total)  \(Self.stepLabel(index: index, total: max(total, steps.count), exerciseName: exercise.name))")
-                    .font(WatchType.bodySemibold)
+                    .watchBodySemibold()
                     .foregroundStyle(WatchTone.accent)
                     .frame(maxWidth: .infinity)
                 if index < steps.count {
                     Text(Self.cue(from: steps[index]))
-                        .font(WatchType.bodySemibold)
+                        .watchBodySemibold()
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity)

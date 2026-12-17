@@ -82,7 +82,7 @@ struct WatchSavedRoutinesView: View {
         List {
             if customStrength.isEmpty && customYoga.isEmpty {
                 Text("No saved routines yet.")
-                    .font(WatchType.body)
+                    .watchBody()
                     .foregroundStyle(WatchTone.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("watchRoutines.saved.empty")

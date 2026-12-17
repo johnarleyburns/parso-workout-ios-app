@@ -22,23 +22,23 @@ struct WatchRecommendationRow: View {
         return Button(action: onStart) {
             VStack(alignment: .leading, spacing: 2) {
                 if row.isAlsoPlanned {
-                    Text("Also planned today").font(WatchType.captionBold).foregroundStyle(WatchTone.gold)
+                    Text("Also planned today").watchCaptionBold().foregroundStyle(WatchTone.gold)
                 } else {
                     Text(session.isUserScheduled
                          ? LocalizedStringKey("Scheduled")
                          : LocalizedStringKey("Today"))
-                        .font(WatchType.captionBold).foregroundStyle(isStrength ? WatchTone.accent : WatchTone.cardio)
+                        .watchCaptionBold().foregroundStyle(isStrength ? WatchTone.accent : WatchTone.cardio)
                 }
                 Label(title, systemImage: isStrength ? "dumbbell.fill" : "figure.run")
-                    .font(WatchType.bodySemibold)
+                    .watchBodySemibold()
                     .foregroundStyle(isStrength ? WatchTone.accent : WatchTone.cardio)
                     .fixedSize(horizontal: false, vertical: true)
                 if !detail.isEmpty {
-                    Text(detail).font(WatchType.caption).foregroundStyle(WatchTone.secondary)
+                    Text(detail).watchCaption().foregroundStyle(WatchTone.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let note = session.adviceNote {
-                    Text(note).font(WatchType.caption).foregroundStyle(WatchTone.secondary)
+                    Text(note).watchCaption().foregroundStyle(WatchTone.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

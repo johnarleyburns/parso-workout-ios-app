@@ -9,6 +9,7 @@ struct WatchTodaySetsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var editing: WatchSessionSetRow?
     @State private var undoing: WatchSessionSetRow?
+    @State private var showingLastWorkout = false
 
     private var rows: [WatchSessionSetRow] { model.sessionSetRows() }
 
@@ -31,9 +32,7 @@ struct WatchTodaySetsView: View {
     var body: some View {
         List {
             if rows.isEmpty {
-                Text("No sets logged yet.")
-                    .font(WatchType.caption)
-                    .foregroundStyle(WatchTone.secondary)
+                emptyState
             }
             ForEach(groups) { group in
                 Section {
@@ -85,6 +84,39 @@ struct WatchTodaySetsView: View {
         .accessibilityIdentifier("watchTodaySets")
     }
 
+    private var emptyState: some View {
+        Group {
+            WatchTitleSubtitleCard(
+                title: (model.currentExerciseName ?? model.exerciseList.first?.exercise.name ?? String(localized: "Workout"))
+                    .localizedExerciseName,
+                subtitle: String(localized: "No sets logged"))
+            Button {
+                WatchHaptics.tap()
+                if let exercise = model.exerciseList.first?.exercise {
+                    model.startLogSet(for: exercise)
+                }
+                dismiss()
+            } label: {
+                Text("Enter first set")
+                    .watchBodyBold()
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(WatchPillStyle(kind: .primary))
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+            .accessibilityIdentifier("watchTodaySets.enterFirstSet")
+            NavigationLink {
+                WatchPreviousListView()
+            } label: {
+                WatchTitleSubtitleCard(title: "Last workout", showsChevron: true)
+            }
+            .buttonStyle(.plain)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+            .accessibilityIdentifier("watchTodaySets.lastWorkout")
+        }
+    }
+
     private func headerCard(_ name: String, first: WatchSessionSetRow?) -> some View {
         WatchTitleSubtitleCard(
             title: name.localizedExerciseName,
@@ -96,16 +128,16 @@ struct WatchTodaySetsView: View {
         VStack(alignment: .leading, spacing: 1) {
             HStack(spacing: 6) {
                 Text(row.isWarmup ? "W" : "\(row.number)")
-                    .font(WatchType.bodySemibold)
+                    .watchBodySemibold()
                     .foregroundStyle(WatchTone.primary)
                 Text("\(row.weightText) × \(row.reps)")
-                    .font(WatchType.bodySemibold)
+                    .watchBodySemibold()
                     .foregroundStyle(WatchTone.primary)
                 Spacer(minLength: 0)
             }
             if let rpe = row.rpe {
                 Text("RPE \(Int(rpe.rounded()))")
-                    .font(WatchType.caption)
+                    .watchCaption()
                     .foregroundStyle(WatchTone.secondary)
             }
         }
@@ -140,7 +172,7 @@ struct WatchEditSavedSetView: View {
         ScrollView {
             VStack(spacing: 6) {
                 Text(row.exerciseName.localizedExerciseName)
-                    .font(WatchType.bodyBold)
+                    .watchBodyBold()
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                 WatchSetFieldsLayout(spacing: 4) {
@@ -245,7 +277,7 @@ struct WatchUndoSetView: View {
                     onFinish()
                 } label: {
                     Text("Undo set")
-                        .font(WatchType.bodyBold)
+                        .watchBodyBold()
                         .foregroundStyle(.red)
                         .frame(maxWidth: .infinity, minHeight: 48)
                         .background(RoundedRectangle(cornerRadius: 16, style: .continuous)

@@ -68,13 +68,13 @@ struct WatchSuggestedExerciseView: View {
                         .accessibilityLabel(Text(exercise.name.localizedExerciseName))
                         .accessibilityIdentifier("watchSuggest.name")
                     Text(WatchSuggestedExerciseCard.prescriptionText(exercise))
-                        .font(WatchType.caption)
+                        .watchCaption()
                         .foregroundStyle(WatchTone.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("watchSuggest.prescription")
                     if entry == nil {
                         Text(WatchSuggestedExerciseCard.unavailableMessage)
-                            .font(WatchType.captionBold)
+                            .watchCaptionBold()
                             .foregroundStyle(WatchTone.attention)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("watchSuggest.catalogUnavailable")
@@ -164,7 +164,7 @@ struct WatchSuggestedExerciseView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
                 Text(text)
-                    .font(WatchType.body)
+                    .watchBody()
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier(id)
                 if retry {

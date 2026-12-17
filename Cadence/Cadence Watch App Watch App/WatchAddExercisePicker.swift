@@ -38,6 +38,7 @@ struct WatchAddExercisePicker: View {
     @State var showingFilters = false
     @State var previewEntry: ExerciseCatalogEntry?
     @State var previewShowingDetail = false
+    @State var showingBrowse = false
     @State private var suggestionShell = WatchSuggestedExerciseShell()
     @State private var suggestedExercise: SuggestedWorkoutExercise?
     @State private var suggestedEntry: ExerciseCatalogEntry?
@@ -60,7 +61,7 @@ struct WatchAddExercisePicker: View {
                 }
             }
         }
-        .navigationTitle(embeddedInPager ? "" : mode.pageTitle)
+        .navigationTitle(embeddedInPager ? "" : pageTitleText)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .toolbar {
@@ -93,14 +94,26 @@ struct WatchAddExercisePicker: View {
                 }
             }
         }
+        .sheet(isPresented: $showingBrowse) {
+            NavigationStack {
+                WatchExerciseBrowseView(catalog: catalog) { entry in
+                    showingBrowse = false
+                    previewShowingDetail = false
+                    previewEntry = entry
+                }
+            }
+        }
         .sheet(isPresented: $showingFilters) {
             NavigationStack {
                 List {
                     WatchExerciseFilterSection(filter: $filter, entries: catalog.entries)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
                 }
+                .listStyle(.plain)
                 .scrollContentBackground(.hidden)
                 .background(WatchTone.canvas.ignoresSafeArea())
-                .navigationTitle("Filters")
+                .navigationTitle("Equipment")
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Done") { showingFilters = false }
@@ -110,9 +123,6 @@ struct WatchAddExercisePicker: View {
             }
         }
         .task {
-            if embeddedInPager, mode == .find {
-                focusFindEntry()
-            }
             guard mode == .coach else { return }
             suggestionShell.start(activeNames: existingNames,
                                   activeWorkingSets: activeWorkingSets)
@@ -141,13 +151,17 @@ struct WatchAddExercisePicker: View {
         .onChange(of: filter) { _, _ in
             if mode == .find { scheduleSearch(immediate: true) }
         }
-        .onAppear {
-            if mode == .find { focusFindEntry() }
-        }
         .onDisappear {
             searchTask?.cancel()
             suggestionShell.cancel()
         }
+    }
+
+    var pageTitleText: String {
+        if mode == .find, !queryTrimmed.isEmpty, !isSearching, searchResults.isEmpty {
+            return String(localized: "No matches")
+        }
+        return mode.pageTitle
     }
 
     /// Find opens directly on search: back arrow + "Find" upper left, and the
@@ -158,8 +172,8 @@ struct WatchAddExercisePicker: View {
             HStack(spacing: 2) {
                 WatchHeaderButton(systemImage: "chevron.left", label: "Back",
                                   identifier: "watch.back") { onBack() }
-                Text(LocalizedStringKey(mode.pageTitle))
-                    .font(WatchType.bodySemibold)
+                Text(pageTitleText)
+                    .watchBodySemibold()
                     .foregroundStyle(WatchTone.primary)
                     .lineLimit(1)
                     .accessibilityAddTraits(.isHeader)
@@ -193,7 +207,7 @@ struct WatchAddExercisePicker: View {
         List {
             if let feedback {
                 Text(feedback)
-                    .font(WatchType.captionBold)
+                    .watchCaptionBold()
                     .foregroundStyle(.orange)
                     .accessibilityIdentifier("watchAddExercise.feedback")
             }
@@ -223,7 +237,7 @@ struct WatchAddExercisePicker: View {
                 ProgressView()
                     .controlSize(.small)
                 Text("Finding an exercise…")
-                    .font(WatchType.caption)
+                    .watchCaption()
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -232,7 +246,7 @@ struct WatchAddExercisePicker: View {
         case .unavailable:
             VStack(alignment: .leading, spacing: 4) {
                 Text(WatchSuggestedExerciseShell.unavailableMessage)
-                    .font(WatchType.caption)
+                    .watchCaption()
                     .foregroundStyle(.secondary)
                 Button("Try again") {
                     suggestionShell.retry(activeNames: existingNames,
@@ -243,7 +257,7 @@ struct WatchAddExercisePicker: View {
         case .noEligibleResult:
             VStack(alignment: .leading, spacing: 4) {
                 Text(WatchSuggestedExerciseShell.noResultMessage)
-                    .font(WatchType.caption)
+                    .watchCaption()
                     .foregroundStyle(.secondary)
                 Button("Try again") {
                     suggestionShell.retry(activeNames: existingNames,

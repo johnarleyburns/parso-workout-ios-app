@@ -18,7 +18,7 @@ struct WatchStrengthReviewView: View {
                     Image(systemName: "clock")
                     Text("Unsaved")
                 }
-                .font(WatchType.caption)
+                .watchCaption()
                 .foregroundStyle(WatchTone.attention)
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("watchStrength.review.unsaved")
@@ -28,7 +28,7 @@ struct WatchStrengthReviewView: View {
                     Image(systemName: "square.and.pencil")
                         .foregroundStyle(WatchTone.attention)
                 }
-                .font(WatchType.bodySemibold)
+                .watchBodySemibold()
                 .fixedSize(horizontal: false, vertical: true)
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
                     stat(model.durationText, label: "time")
@@ -65,9 +65,9 @@ struct WatchStrengthReviewView: View {
 
     private func stat(_ value: String, label: LocalizedStringKey, highlight: Bool = false) -> some View {
         VStack(spacing: 1) {
-            Text(value).font(WatchType.title).monospacedDigit()
+            Text(value).watchTitle().monospacedDigit()
                 .foregroundStyle(highlight ? WatchTone.gold : WatchTone.primary)
-            Text(label).font(WatchType.caption).foregroundStyle(WatchTone.secondary)
+            Text(label).watchCaption().foregroundStyle(WatchTone.secondary)
         }
         .frame(maxWidth: .infinity, minHeight: 50)
         .background(RoundedRectangle(cornerRadius: 12).fill(highlight ? WatchTone.gold.opacity(0.15) : WatchTone.surface))

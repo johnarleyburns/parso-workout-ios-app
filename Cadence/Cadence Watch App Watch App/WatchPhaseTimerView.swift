@@ -27,76 +27,72 @@ struct WatchPhaseTimerView: View {
     var body: some View {
         ZStack {
             WatchTone.canvas.ignoresSafeArea()
-            VStack(spacing: 8) {
-                Text(LocalizedStringKey(title))
-                    .font(WatchType.bodySemibold)
-                    .foregroundStyle(tint)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 6) {
+                Spacer(minLength: 0)
                 WatchMetricText(text: formatTime(remaining))
                     .foregroundStyle(WatchTone.primary)
                 WatchLiveHeartRateBadge(bpm: bpm, zoneCode: zoneCode)
+                    .watchBodySemibold()
                 if let progress {
-                    ProgressView(value: min(1, max(0, progress)))
-                        .tint(tint)
-                        .padding(.horizontal, 12)
+                    WatchLinearProgressBar(progress: min(1, max(0, progress)), tint: progressTint)
+                        .padding(.horizontal, 8)
                 }
                 if isPaused {
                     Text("PAUSED")
-                        .font(WatchType.title)
-                        .foregroundStyle(.yellow)
+                        .watchBodyBold()
+                        .foregroundStyle(WatchTone.intervals)
                         .accessibilityIdentifier("\(identifierPrefix).paused")
-                    Button(action: onPause) {
-                        Image(systemName: "play.fill")
-                            .foregroundStyle(.green)
-                            .frame(minWidth: 48, minHeight: 48)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text("Resume"))
-                    .accessibilityIdentifier("\(identifierPrefix).resume")
                 }
+                Spacer(minLength: 0)
+                HStack(spacing: 10) {
+                    circleButton(systemImage: WatchWarmUpControlPresentation.pauseSystemImage(isPaused: isPaused),
+                                 tint: progressTint,
+                                 accessibilityLabel: isPaused ? Text("Resume") : Text("Pause"),
+                                 identifier: "\(identifierPrefix).pause",
+                                 action: onPause)
+                    circleButton(systemImage: centerSystemImage,
+                                 tint: centerTint,
+                                 accessibilityLabel: centerAccessibilityLabel,
+                                 identifier: centerAccessibilityIdentifier,
+                                 action: onCenter)
+                    circleButton(text: WatchWarmUpControlPresentation.addOneMinuteLabel,
+                                 tint: progressTint,
+                                 accessibilityLabel: Text("Add one minute"),
+                                 identifier: "\(identifierPrefix).add",
+                                 action: onAddOneMinute)
+                }
+                .padding(.bottom, 4)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             .padding(.horizontal, 8)
         }
-        .navigationTitle(LocalizedStringKey(isPaused ? "" : title))
+        .navigationTitle(LocalizedStringKey(title))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if !isPaused {
-                ToolbarItem(placement: .bottomBar) {
-                    HStack(spacing: 8) {
-                        Button(action: onPause) {
-                            Image(systemName: WatchWarmUpControlPresentation.pauseSystemImage(isPaused: isPaused))
-                                .foregroundStyle(.yellow)
-                                .frame(minWidth: 44, minHeight: 44)
-                        }
-                        .accessibilityLabel(isPaused ? Text("Resume") : Text("Pause"))
-                        .accessibilityIdentifier("\(identifierPrefix).pause")
+    }
 
-                        Spacer(minLength: 0)
+    private var progressTint: Color {
+        tint
+    }
 
-                        Button(action: onCenter) {
-                            Image(systemName: centerSystemImage)
-                                .foregroundStyle(centerTint)
-                                .frame(minWidth: 44, minHeight: 44)
-                        }
-                        .accessibilityLabel(centerAccessibilityLabel)
-                        .accessibilityIdentifier(centerAccessibilityIdentifier)
-
-                        Spacer(minLength: 0)
-
-                        Button(action: onAddOneMinute) {
-                            Text(verbatim: WatchWarmUpControlPresentation.addOneMinuteLabel)
-                                .font(WatchType.bodyBold)
-                                .frame(minWidth: 44, minHeight: 44)
-                        }
-                        .accessibilityLabel(Text("Add one minute"))
-                        .accessibilityIdentifier("\(identifierPrefix).add")
-                    }
-                    .frame(maxWidth: .infinity)
+    private func circleButton(systemImage: String? = nil, text: String? = nil,
+                              tint: Color, accessibilityLabel: Text,
+                              identifier: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Group {
+                if let systemImage {
+                    Image(systemName: systemImage).watchTitle()
+                } else if let text {
+                    Text(verbatim: text).watchBodyBold()
                 }
             }
+            .foregroundStyle(tint)
+            .frame(width: 48, height: 48)
+            .background(Circle().fill(WatchTone.surface))
+            .contentShape(Circle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(accessibilityLabel)
+        .accessibilityIdentifier(identifier)
     }
 
     private var maxHR: Double {

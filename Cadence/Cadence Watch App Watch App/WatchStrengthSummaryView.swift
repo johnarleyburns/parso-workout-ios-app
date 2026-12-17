@@ -24,12 +24,12 @@ struct WatchStrengthSummaryView: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(WatchTone.accent)
-                    Text("Saved").font(WatchType.bodyBold)
+                    Text("Saved").watchBodyBold()
                         .accessibilityIdentifier("watchSummary.saved")
                 }
                 (Text(verbatim: "\(model.durationText) · ") + Text("\(model.setCount) sets")
                     + Text(verbatim: " · \(model.weightValue(model.volume)) \(model.unit.abbreviation)"))
-                    .font(WatchType.bodySemibold).foregroundStyle(WatchTone.secondary)
+                    .watchBodySemibold().foregroundStyle(WatchTone.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel(Text("Duration \(model.durationText)")
                         + Text(verbatim: ", ") + Text("\(model.setCount) sets")
@@ -42,7 +42,7 @@ struct WatchStrengthSummaryView: View {
                 }
                 if watchManager.strengthCompletionOutbox.failedRecoverably || model.completionHeartRateOmitted {
                     Text("Heart rate is saved on this watch and will retry sending to iPhone.")
-                        .font(WatchType.caption).foregroundStyle(WatchTone.secondary)
+                        .watchCaption().foregroundStyle(WatchTone.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("watchSummary.hrRetained")
                 }

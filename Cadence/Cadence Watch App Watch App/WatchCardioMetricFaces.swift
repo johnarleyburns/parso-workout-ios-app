@@ -1,0 +1,254 @@
+import SwiftUI
+import CadenceCore
+import CadenceFeatures
+import CadenceWorkoutFeatures
+
+/// Cladiron Watch v4 screens 047 / 049–051 / 053 — the steady-cardio live
+/// page is a crown-driven stack of metric faces within one session.
+enum WatchCardioFace: String, CaseIterable, Hashable, Identifiable {
+    case overview
+    case performance
+    case time
+    case laps
+    case heart
+    case target
+
+    var id: String { rawValue }
+}
+
+enum WatchCardioMetricFormat {
+    static func shortElapsed(_ seconds: TimeInterval) -> String {
+        let total = max(0, Int(seconds.rounded(.down)))
+        if total >= 3600 {
+            return String(format: "%d:%02d:%02d", total / 3600, (total % 3600) / 60, total % 60)
+        }
+        return String(format: "%d:%02d", total / 60, total % 60)
+    }
+
+    static func splitMetric(_ text: String) -> (value: String, unit: String) {
+        let parts = text.split(separator: " ", maxSplits: 1).map(String.init)
+        return (parts.first ?? "--", parts.count > 1 ? parts[1] : "")
+    }
+
+    static func paceUnit(_ unit: DistanceUnitPreference) -> String {
+        unit == .kilometers ? "/km" : "/mi"
+    }
+}
+
+/// Screen 047 — full distance and unit with pace and laps on the next line.
+struct WatchCardioOverviewFace: View {
+    let metrics: CardioMetricsModel
+    let kind: WorkoutConfigurationSpec.CardioKind
+    let spec: WorkoutConfigurationSpec
+    let presentation: WatchCardioLivePresentation
+
+    private var lapCount: Int {
+        kind == .swim ? metrics.lapCount : metrics.manualLapCount
+    }
+
+    private var isQuickCardio: Bool { kind == .other }
+
+    var body: some View {
+        Group {
+            if kind == .swim {
+                swimLayout
+            } else {
+                generalLayout
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .top)
+    }
+
+    private var swimLayout: some View {
+        VStack(spacing: 5) {
+            WatchFittedMetric(text: metrics.formatDistance())
+                .accessibilityLabel(Text("Distance \(metrics.formatDistance())"))
+                .accessibilityIdentifier("watch.cardio.distance")
+            metricRow(Text("Lengths"), value: "\(metrics.lapCount)")
+            if let pool = spec.poolLengthMeters {
+                metricRow(Text("Pool"), value: "\(Int(pool)) m")
+            }
+            Text("\(Int(metrics.elapsed / 60)) min elapsed")
+                .watchBodySemibold()
+                .foregroundStyle(WatchTone.accent)
+                .accessibilityIdentifier("watch.cardio.elapsed")
+            if let progress = WatchCardioPlanTarget.progress(elapsed: metrics.elapsed,
+                                                             durationSeconds: spec.plannedDurationSeconds) {
+                WatchLinearProgressBar(progress: progress, tint: WatchTone.accent)
+                    .padding(.horizontal, 4)
+            }
+        }
+    }
+
+    private var generalLayout: some View {
+        VStack(spacing: 5) {
+            if let distance = presentation.distanceText {
+                WatchFittedMetric(text: distance)
+                    .accessibilityLabel(Text("Distance \(distance)"))
+                    .accessibilityIdentifier("watch.cardio.distance")
+            } else {
+                WatchFittedMetric(text: WatchCardioMetricFormat.shortElapsed(metrics.elapsed))
+                    .accessibilityLabel(Text("Elapsed \(presentation.elapsedText)"))
+                    .accessibilityIdentifier("watch.cardio.elapsed")
+            }
+
+            if presentation.distanceText != nil {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 4) {
+                        paceLabel
+                        Spacer(minLength: 4)
+                        lapCounter
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        paceLabel
+                        lapCounter
+                    }
+                }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 4) {
+                        heartRateLine
+                        Spacer(minLength: 4)
+                        elapsedLabel
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        heartRateLine
+                        elapsedLabel
+                    }
+                }
+            } else {
+                HStack(spacing: 4) {
+                    paceLabel
+                    Spacer(minLength: 4)
+                    lapCounter
+                }
+                if isQuickCardio {
+                    quickHeartRate
+                } else {
+                    HStack(spacing: 4) {
+                        heartRateLine
+                        Spacer(minLength: 4)
+                        elapsedLabel
+                    }
+                }
+            }
+
+            if isQuickCardio {
+                elapsedLabel
+                    .watchBody()
+                    .foregroundStyle(WatchTone.secondary)
+            }
+            targetLine
+        }
+    }
+
+    @ViewBuilder
+    private var targetLine: some View {
+        if let target = WatchCardioPlanTarget.text(durationSeconds: spec.plannedDurationSeconds,
+                                                   zone: spec.targetZone) {
+            VStack(spacing: 3) {
+                Text(target)
+                    .watchBodySemibold()
+                    .foregroundStyle(WatchTone.accent)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let progress = WatchCardioPlanTarget.progress(elapsed: metrics.elapsed,
+                                                                 durationSeconds: spec.plannedDurationSeconds) {
+                    WatchLinearProgressBar(progress: progress, tint: WatchTone.accent)
+                        .padding(.horizontal, 4)
+                        .accessibilityLabel(Text("Planned time"))
+                }
+            }
+            .padding(.top, 1)
+            .accessibilityIdentifier("watch.cardio.planTarget")
+        }
+    }
+
+    private var paceLabel: some View {
+        Text(metrics.kind == .rowing ? metrics.formatSplit()
+             : metrics.kind == .cycle ? metrics.formatSpeed()
+             : "Pace \(metrics.formatPace())")
+            .watchBodySemibold()
+            .monospacedDigit()
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel(Text("Pace \(metrics.formatPace())"))
+    }
+
+    private var elapsedLabel: some View {
+        Text(presentation.elapsedText)
+            .watchBodySemibold()
+            .monospacedDigit()
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel(Text("Elapsed \(presentation.elapsedText)"))
+    }
+
+    private var lapCounter: some View {
+        Text("\(lapCount) laps")
+            .watchBodySemibold()
+            .monospacedDigit()
+            .foregroundStyle(WatchTone.secondary)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("\(lapCount) laps"))
+            .accessibilityIdentifier("watch.cardio.laps")
+    }
+
+    private var heartRateLine: some View {
+        Group {
+            if let bpm = presentation.bpmText, bpm != "0" {
+                HStack(spacing: 3) {
+                    Image(systemName: "heart.fill")
+                        .foregroundStyle(WatchTone.heart)
+                    Text(bpm).monospacedDigit()
+                    if let zone = presentation.hrZone ?? (metrics.hrZone > 0 ? metrics.hrZone : nil) {
+                        Text(verbatim: "Z\(zone)")
+                    }
+                }
+                .watchBodySemibold()
+                .foregroundStyle(WatchTone.primary)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(Text("\(bpm) beats per minute"))
+                .accessibilityIdentifier("watch.cardio.bpm")
+            } else if !isQuickCardio {
+                HStack(spacing: 3) {
+                    Image(systemName: "heart.fill").foregroundStyle(WatchTone.heart)
+                    Text(verbatim: "—")
+                }
+                .watchBodySemibold()
+                .accessibilityIdentifier("watch.cardio.bpm")
+            }
+        }
+    }
+
+    private var quickHeartRate: some View {
+        VStack(spacing: 0) {
+            if let bpm = presentation.bpmText, bpm != "0" {
+                HStack(spacing: 5) {
+                    Image(systemName: "heart.fill").foregroundStyle(WatchTone.heart)
+                    WatchMetricText(text: bpm, baseSize: 40)
+                }
+                if let zone = presentation.hrZone ?? (metrics.hrZone > 0 ? metrics.hrZone : nil) {
+                    Text(verbatim: "Z\(zone) · \(CardioMath.zoneName(zone))")
+                        .watchCaptionSemibold()
+                        .foregroundStyle(WatchTone.heart)
+                }
+            } else {
+                WatchMetricText(text: "—", baseSize: 36)
+                    .foregroundStyle(WatchTone.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityIdentifier("watch.cardio.bpm")
+    }
+
+    private func metricRow(_ label: Text, value: String) -> some View {
+        HStack(spacing: 4) {
+            label
+                .watchBodySemibold()
+                .foregroundStyle(WatchTone.primary)
+            Spacer(minLength: 4)
+            Text(value)
+                .watchBodySemibold()
+                .monospacedDigit()
+                .foregroundStyle(WatchTone.primary)
+        }
+    }
+}

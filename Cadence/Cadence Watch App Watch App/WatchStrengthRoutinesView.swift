@@ -1,5 +1,4 @@
 import SwiftUI
-import SwiftUI
 import SwiftData
 import CadenceCore
 import CadenceFeatures
@@ -46,7 +45,7 @@ struct WatchStrengthRoutinesView: View {
     }
 
     private func routineSubtitle(_ routine: WatchStrengthRoutine) -> String {
-        let lifts = routine.exerciseCount == 1 ? "1 lift" : "\(routine.exerciseCount) lifts"
+        let lifts = String(localized: "\(routine.exerciseCount) lifts")
         let sets = routine.launch.planPayload?.strength?.prescriptions
             .reduce(0) { $0 + $1.sets.count } ?? 0
         return sets > 0 ? "\(lifts) · \(sets) sets" : lifts

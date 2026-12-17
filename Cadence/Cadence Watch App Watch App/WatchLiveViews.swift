@@ -7,139 +7,123 @@ import CadenceWorkoutFeatures
 
 struct LiveHRView: View {
     @Environment(WatchWorkoutManager.self) private var watchManager
+    @Environment(AppSettings.self) private var watchSettings
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+
+    private var bpmText: String {
+        LiveHeartRateDisplay(bpm: watchManager.currentBPM).valueText
+    }
+
+    private var zone: Int? {
+        guard let bpm = watchManager.currentBPM, bpm > 0 else { return nil }
+        return CardioMath.hrZone(bpm: bpm, maxHR: CardioMath.defaultMaxHR(age: watchSettings.userAge))
+    }
+
+    private var samples: [HRSamplePoint] {
+        #if DEBUG
+        if WatchScreenshotSupport.isCatalogAutoLaunch || WatchScreenshotSupport.isScreenshotLaunch {
+            let live = watchManager.currentHRSamplesForSummary
+            if !live.isEmpty { return live }
+            return WatchScreenshotData.hrSamples(duration: 120, base: 142)
+        }
+        #endif
+        return watchManager.currentHRSamplesForSummary
+    }
+
     var body: some View {
         ScrollView {
-            VStack(spacing: 8) {
-                WatchMetricText(text: bpmText)
-                    .foregroundStyle(zoneColor)
-                Text(zoneLabel)
-                    .font(WatchType.bodyBold)
-                    .foregroundStyle(zoneColor)
-                    .multilineTextAlignment(.center)
-                HStack(spacing: 3) {
-                    ForEach(1...5, id: \.self) { z in
-                        Capsule()
-                            .fill(z <= zone ? zoneColor : Color.white.opacity(0.2))
-                            .frame(maxWidth: .infinity, minHeight: 6)
-                    }
+            VStack(spacing: 4) {
+                WatchMetricText(text: bpmText, baseSize: 42)
+                    .foregroundStyle(zone == nil ? WatchTone.secondary : WatchTone.heart)
+                    .accessibilityLabel(Text("Heart rate \(bpmText) beats per minute"))
+                    .accessibilityIdentifier("watchLiveHR.bpm")
+                Text("BPM · Zone \(zone.map(String.init) ?? "—")")
+                    .watchBodyBold()
+                    .foregroundStyle(WatchTone.primary)
+                    .accessibilityIdentifier("watchLiveHR.zone")
+                if !isLuminanceReduced {
+                    WatchLiveHeartChart(
+                        samples: samples,
+                        profile: watchSettings.resolvedCardioIntensityProfile,
+                        height: 74)
+                        .padding(.horizontal, 2)
                 }
-                .frame(height: 6)
-                .accessibilityHidden(true)
                 if watchManager.isMonitoring || watchManager.isActive {
-                    Button("Stop") { watchManager.stopWorkout(save: false) }
-                        .buttonStyle(WatchPillStyle(kind: .secondary))
+                    Button {
+                        WatchHaptics.tap()
+                        watchManager.stopWorkout(save: false)
+                    } label: {
+                        Text("Stop")
+                            .watchBodyBold()
+                            .foregroundStyle(.red)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .background(Capsule().fill(WatchTone.surface))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("watchLiveHR.stop")
                 } else {
                     Button("Start monitoring") { watchManager.startMonitoringSession() }
                         .buttonStyle(WatchPillStyle(kind: .primary))
+                        .accessibilityIdentifier("watchLiveHR.start")
                 }
             }
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 8)
-            .padding(.top, 8)
+            .padding(.top, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
         .navigationTitle("Live HR")
     }
-
-    private var bpmText: String {
-        WorkoutLayoutPolicy.pulseText(watchManager.currentBPM)
-    }
-
-    private var zone: Int {
-        guard let bpm = watchManager.currentBPM, bpm > 0 else { return 0 }
-        let pct = bpm / (220.0 - 30)
-        switch pct {
-        case ..<0.60: return 1
-        case ..<0.70: return 2
-        case ..<0.80: return 3
-        case ..<0.90: return 4
-        default: return 5
-        }
-    }
-
-    private var zoneLabel: String {
-        switch zone {
-        case 1: "Z1 / Recovery"
-        case 2: "Z2 / Endurance"
-        case 3: "Z3 / Tempo"
-        case 4: "Z4 / Threshold"
-        case 5: "Z5 / Max"
-        default: "--"
-        }
-    }
-
-    private var zoneColor: Color {
-        switch zone {
-        case 1: .cyan
-        case 2: .green
-        case 3: .yellow
-        case 4: .orange
-        case 5: .red
-        default: .secondary
-        }
-    }
 }
 
+/// Cladiron Watch v4 screen 086 — heart-rate source selection and health access.
 struct HRSettingsView: View {
     @Environment(WatchWorkoutManager.self) private var watchManager
 
     var body: some View {
-        List {
-            Section("Heart Rate Source") {
+        ScrollView {
+            VStack(spacing: 6) {
                 ForEach(HRSource.allCases, id: \.self) { source in
+                    let selected = watchManager.hrSource == source
                     Button {
+                        WatchHaptics.tap()
                         watchManager.hrSource = source
                         watchManager.switchToSource(source)
                     } label: {
-                        HStack {
-                            Label(source.displayName, systemImage: source.symbol)
-                            Spacer()
-                            if watchManager.hrSource == source {
-                                Image(systemName: "checkmark").foregroundStyle(.green)
-                            }
-                        }
+                        WatchTitleSubtitleCard(
+                            title: source.displayName,
+                            fill: selected ? WatchTone.accentSoft : WatchTone.surface,
+                            titleColor: selected ? WatchTone.accent : WatchTone.primary,
+                            showsCheck: selected)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    .accessibilityIdentifier("watchHRSettings.source.\(source.rawValue)")
                 }
-            }
-            if watchManager.hrSource == .bluetooth {
-                Section("Chest Strap Status") {
-                    HStack {
-                        Circle().fill(bleColor).frame(width: 8, height: 8)
-                        Text(bleText).font(WatchType.caption)
-                    }
-                    if let b = watchManager.bleBattery {
-                        Label("Battery: \(b)%", systemImage: batterySymbol(for: b))
-                            .font(WatchType.caption)
-                    }
+                if watchManager.hrSource == .bluetooth {
+                    WatchTitleSubtitleCard(
+                        title: "Chest Strap Status",
+                        subtitle: batteryDetail.isEmpty ? bleText : "\(bleText) · \(batteryDetail)")
+                        .accessibilityIdentifier("watchHRSettings.bleStatus")
                 }
-            }
-            Section {
-                Button("Request HealthKit Access") {
-                    Task { _ = await watchManager.requestWorkoutAuthorization() }
+                NavigationLink {
+                    WatchHealthAccessView()
+                } label: {
+                    WatchTitleSubtitleCard(title: "Health access", showsChevron: true)
                 }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("watchHRSettings.healthAccess")
             }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
         }
-        .navigationTitle("Settings")
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(WatchTone.canvas.ignoresSafeArea())
+        .navigationTitle("Heart source")
     }
 
-    private func batterySymbol(for level: Int) -> String {
-        switch level {
-        case ..<20: "battery.0percent"
-        case ..<45: "battery.25percent"
-        case ..<70: "battery.50percent"
-        case ..<90: "battery.75percent"
-        default: "battery.100percent"
-        }
-    }
-
-    private var bleColor: Color {
-        guard let state = watchManager.bleState else { return .secondary }
-        switch state {
-        case .scanning: return .blue
-        case .connected: return .green
-        case .disconnected: return .orange
-        }
+    private var batteryDetail: String {
+        watchManager.bleBattery.map { "\($0)%" } ?? ""
     }
 
     private var bleText: String {
@@ -180,12 +164,17 @@ struct WatchLiveHeartRateBadge: View {
         let text = display.hasSample
             ? "\(display.valueText) BPM" + (zoneCode.map { " · \($0)" } ?? "")
             : "-- BPM"
-        Label(text, systemImage: "heart.fill")
-            .font(WatchType.body.monospacedDigit())
-            .foregroundStyle(.white)
-            .accessibilityLabel(display.hasSample
-                ? Text("Heart rate \(display.valueText) beats per minute" + (zoneCode.map { ", zone \($0)" } ?? ""))
-                : Text("Heart rate unavailable"))
-            .accessibilityIdentifier("watchLiveHeartRateBadge")
+        HStack(spacing: 4) {
+            Image(systemName: "heart.fill")
+                .foregroundStyle(WatchTone.heart)
+            Text(verbatim: text)
+                .foregroundStyle(WatchTone.primary)
+        }
+        .watchBodySemiboldMonospaced()
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(display.hasSample
+            ? Text("Heart rate \(display.valueText) beats per minute" + (zoneCode.map { ", zone \($0)" } ?? ""))
+            : Text("Heart rate unavailable"))
+        .accessibilityIdentifier("watchLiveHeartRateBadge")
     }
 }

@@ -272,10 +272,7 @@ struct WatchStrengthView: View {
         }
     }
 
-    @ViewBuilder
     private func momentView(_ moment: Moment) -> some View {
-        // Saved feedback (Cladiron Watch v4 screens 018 / 028 / 036): confirm
-        // the saved load and reps before the rest view appears.
         let context = flowModel?.lastLoggedSetContext
         let exerciseName = context?.exerciseName.localizedExerciseName
             ?? flowModel?.currentExerciseName?.localizedExerciseName ?? ""
@@ -295,31 +292,13 @@ struct WatchStrengthView: View {
             }
             return ("\(model.currentPerformerName) is next", WatchTone.cardio)
         }()
-        VStack(spacing: 8) {
-            Image(systemName: "checkmark")
-                .font(.system(size: 34, weight: .bold))
-                .foregroundStyle(WatchTone.accent)
-            Text(exerciseName)
-                .font(WatchType.title)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(resultText)
-                .font(WatchType.title)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(footer.0)
-                .font(WatchType.bodyBold)
-                .foregroundStyle(footer.1)
-                .multilineTextAlignment(.center)
-        }
-        .padding(.horizontal, 10)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(WatchTone.canvas.ignoresSafeArea())
-        .contentShape(Rectangle())
-        .onTapGesture { self.moment = nil }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isStaticText)
-        .accessibilityIdentifier(isPR ? "watchStrength.prMoment" : "watchStrength.savedFeedback")
+        return WatchStrengthSavedMomentView(
+            isPR: isPR,
+            exerciseName: exerciseName,
+            resultText: resultText,
+            footer: footer.0,
+            footerColor: footer.1,
+            onTap: { self.moment = nil })
     }
 
     // MARK: Start

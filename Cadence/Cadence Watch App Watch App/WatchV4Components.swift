@@ -22,20 +22,20 @@ struct WatchTitleSubtitleCard: View {
         HStack(spacing: 8) {
             if let icon {
                 Image(systemName: icon)
-                    .font(WatchType.bodySemibold)
+                    .watchBodySemibold()
                     .foregroundStyle(iconColor)
                     .frame(width: 24)
             }
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
-                    .font(WatchType.bodySemibold)
+                    .watchBodySemibold()
                     .foregroundStyle(titleColor)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 if !subtitle.isEmpty {
                     Text(subtitle)
-                        .font(WatchType.caption)
+                        .watchCaption()
                         .foregroundStyle(subtitleColor)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
@@ -45,19 +45,19 @@ struct WatchTitleSubtitleCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             if let trailingText {
                 Text(trailingText)
-                    .font(WatchType.captionSemibold)
+                    .watchCaptionSemibold()
                     .foregroundStyle(trailingColor)
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
             }
             if showsCheck {
                 Image(systemName: "checkmark")
-                    .font(WatchType.captionBold)
+                    .watchCaptionBold()
                     .foregroundStyle(WatchTone.accent)
             }
             if showsChevron {
                 Image(systemName: "chevron.right")
-                    .font(WatchType.captionSemibold)
+                    .watchCaptionSemibold()
                     .foregroundStyle(WatchTone.secondary)
             }
         }
@@ -86,7 +86,7 @@ struct WatchExerciseThumbnail: View {
                     .fill(WatchTone.surfaceRaised)
                     .overlay {
                         Image(systemName: "dumbbell.fill")
-                            .font(WatchType.caption)
+                            .watchCaption()
                             .foregroundStyle(WatchTone.secondary)
                     }
             }

@@ -21,7 +21,7 @@ struct WatchPreviewRepPicker: View {
                             Image(systemName: "checkmark").foregroundStyle(WatchTone.accent)
                         } else {
                             Image(systemName: "chevron.right")
-                                .font(WatchType.captionSemibold)
+                                .watchCaptionSemibold()
                                 .foregroundStyle(WatchTone.secondary)
                         }
                     }
@@ -65,7 +65,7 @@ struct WatchPreviewPartnerPicker: View {
                         Image(systemName: "checkmark").foregroundStyle(WatchTone.accent)
                     } else {
                         Image(systemName: "chevron.right")
-                            .font(WatchType.captionSemibold)
+                            .watchCaptionSemibold()
                             .foregroundStyle(WatchTone.secondary)
                     }
                 }
@@ -90,7 +90,7 @@ struct WatchPreviewPartnerPicker: View {
                             Image(systemName: "checkmark").foregroundStyle(WatchTone.accent)
                         } else {
                             Image(systemName: "chevron.right")
-                                .font(WatchType.captionSemibold)
+                                .watchCaptionSemibold()
                                 .foregroundStyle(WatchTone.secondary)
                         }
                     }
@@ -203,7 +203,7 @@ struct WatchPreviewRestPicker: View {
                             Image(systemName: "checkmark").foregroundStyle(WatchTone.accent)
                         } else {
                             Image(systemName: "chevron.right")
-                                .font(WatchType.captionSemibold)
+                                .watchCaptionSemibold()
                                 .foregroundStyle(WatchTone.secondary)
                         }
                     }

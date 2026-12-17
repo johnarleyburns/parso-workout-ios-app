@@ -148,6 +148,12 @@ public final class CardioMetricsModel {
     public var hrZone: Int = 0
     public var lapCount: Int = 0
     public var manualLapCount: Int = 0
+    /// Elapsed time at the start of the current lap and the last completed
+    /// split, used by the v4 Laps metric face. Defaulted so older callers and
+    /// screenshot fixtures need no changes.
+    public var lapStartElapsed: TimeInterval = 0
+    public var previousLapSeconds: TimeInterval?
+    private var trackedLapCount: Int = 0
     public var splitPer500m: Double?
     public var isAutoPaused: Bool = false
     public var heartRateEnabled: Bool = true
@@ -203,6 +209,31 @@ public final class CardioMetricsModel {
 
     public func resetAutoPause() { isAutoPaused = false }
     public func setAutoPaused(_ paused: Bool) { isAutoPaused = paused }
+
+    /// Current lap's elapsed time, derived from the time the lap began.
+    public var currentLapSeconds: TimeInterval {
+        max(0, elapsed - lapStartElapsed)
+    }
+
+    /// Records a newly completed lap whenever the active lap count advances.
+    /// Counts may jump when auto-lap and manual taps coincide; each new lap
+    /// closes the previous lap at the current elapsed time.
+    public func trackLapCount(_ count: Int) {
+        let clamped = max(0, count)
+        if clamped > trackedLapCount {
+            let completedAt = max(elapsed, lapStartElapsed)
+            let lapSeconds = max(0, completedAt - lapStartElapsed)
+            if lapSeconds > 0 { previousLapSeconds = lapSeconds }
+            lapStartElapsed = completedAt
+        }
+        trackedLapCount = clamped
+    }
+
+    public func resetLapTracking(count: Int = 0) {
+        trackedLapCount = max(0, count)
+        lapStartElapsed = 0
+        previousLapSeconds = nil
+    }
 
     public func formatDistance() -> String {
         let m = distanceMeters

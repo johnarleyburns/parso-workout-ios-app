@@ -56,7 +56,7 @@ struct WatchSetMetricFields: View {
 
     private var nonWeightedLabel: some View {
         Text(weightText == "BW" ? "BW" : "Non-\nWeighted")
-            .font(WatchType.captionSemibold)
+            .watchCaptionSemibold()
             .multilineTextAlignment(.center)
             .lineLimit(2)
             .foregroundStyle(.secondary)

@@ -9,53 +9,51 @@ struct WatchUnitsView: View {
     let appSettings: AppSettings
 
     var body: some View {
-        List {
-            Section("Weight") {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 6) {
                 ForEach(MeasurementUnitPreference.allCases) { unit in
+                    let selected = appSettings.unit == unit
                     Button {
+                        WatchHaptics.tap()
                         appSettings.unit = unit
                         sendSetUnit(unit)
                         dismiss()
                     } label: {
-                        HStack {
-                            Text(unit.displayName)
-                            Spacer()
-                            if appSettings.unit == unit {
-                                Image(systemName: "checkmark")
-                                    .foregroundStyle(WatchTone.accent)
-                            }
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
+                        WatchTitleSubtitleCard(
+                            title: selected ? unit.displayName : String(localized: "Weight"),
+                            subtitle: selected ? String(localized: "Selected") : unit.displayName,
+                            fill: selected ? WatchTone.accentSoft : WatchTone.surface,
+                            titleColor: selected ? WatchTone.accent : WatchTone.primary,
+                            showsCheck: selected)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityAddTraits(appSettings.unit == unit ? .isSelected : [])
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    .accessibilityIdentifier("watchUnits.weight.\(unit.rawValue)")
                 }
-            }
-            Section("Distance") {
                 ForEach(DistanceUnitPreference.allCases) { du in
+                    let selected = appSettings.distanceUnit == du
                     Button {
+                        WatchHaptics.tap()
                         appSettings.distanceUnit = du
                         sendSetDistanceUnit(du)
                         dismiss()
                     } label: {
-                        HStack {
-                            Text(du.displayName)
-                            Spacer()
-                            if appSettings.distanceUnit == du {
-                                Image(systemName: "checkmark")
-                                    .foregroundStyle(WatchTone.accent)
-                            }
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
+                        WatchTitleSubtitleCard(
+                            title: selected ? du.displayName : String(localized: "Distance"),
+                            subtitle: selected ? String(localized: "Selected") : du.displayName,
+                            fill: selected ? WatchTone.accentSoft : WatchTone.surface,
+                            titleColor: selected ? WatchTone.accent : WatchTone.primary,
+                            showsCheck: selected)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityAddTraits(appSettings.distanceUnit == du ? .isSelected : [])
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    .accessibilityIdentifier("watchUnits.distance.\(du.rawValue)")
                 }
             }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
         }
-        .scrollContentBackground(.hidden)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
         .navigationTitle("Units")
     }

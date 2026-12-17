@@ -92,7 +92,7 @@ struct WatchStrengthPreview: View {
 
                 if exerciseNames.isEmpty {
                     Text("No exercises yet. Add one with Add exercise, or start and add during the workout.")
-                        .font(WatchType.body)
+                        .watchBody()
                         .foregroundStyle(WatchTone.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -120,14 +120,14 @@ struct WatchStrengthPreview: View {
                         exerciseNames = []
                         addedPrescriptions = [:]
                     }
-                    .font(WatchType.captionSemibold)
+                    .watchCaptionSemibold()
                     .foregroundStyle(.red)
                     .accessibilityIdentifier("watchStrength.preview.clearExercises")
                 }
 
                 if manager.isActive {
                     Text("Finish or resume your current workout first.")
-                        .font(WatchType.body)
+                        .watchBody()
                 }
                 WatchPrimaryStartButton(title: "Start Strength") {
                     rememberDefaults()
@@ -232,23 +232,23 @@ struct WatchStrengthPreview: View {
                 WatchExerciseThumbnail(imageName: detail?.imageName, size: 42)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(name.localizedExerciseName)
-                        .font(WatchType.bodySemibold)
+                        .watchBodySemibold()
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                     if let detail {
                         Text(WatchExerciseMuscleText.primary(for: detail))
-                            .font(WatchType.caption)
+                            .watchCaption()
                             .foregroundStyle(WatchTone.accent)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if let count = setCount(for: name) {
-                    Text(count == 1 ? "1 set" : "\(count) sets")
-                        .font(WatchType.captionSemibold)
+                    Text(String(localized: "\(count) sets"))
+                        .watchCaptionSemibold()
                         .foregroundStyle(WatchTone.secondary)
                 }
                 Image(systemName: "chevron.right")
-                    .font(WatchType.captionSemibold)
+                    .watchCaptionSemibold()
                     .foregroundStyle(WatchTone.secondary)
             }
             .frame(minHeight: 52)
@@ -353,62 +353,4 @@ struct WatchStrengthPreview: View {
         return prepared
     }
 
-}
-
-/// Pre-start Add Exercise; reuses the search-first picker and appends on tap.
-struct WatchPreviewAddExerciseView: View {
-    @Binding var existingNames: [String]
-    @Binding var addedPrescriptions: [String: PlannedExercisePrescription]
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.modelContext) private var context
-
-    var body: some View {
-        WatchAddExercisePicker(
-            existingNames: existingNames,
-            activeWorkingSets: [],
-            onAddCatalog: { entry in
-                add(name: entry.name)
-            },
-            onAddSuggested: { exercise, entry in
-                let result = add(name: entry.name)
-                if case .added = result {
-                    addedPrescriptions[entry.name] = PlannedExercisePrescription(
-                        exerciseName: entry.name,
-                        sets: (0..<max(1, exercise.plannedSets)).map { _ in
-                            PlannedSetPrescription(targetReps: exercise.repRange.lowerBound)
-                        })
-                }
-                return result
-            },
-            onCreateCustom: { name, attribution in
-                addCustom(name: name, attribution: attribution)
-            },
-            onBack: { dismiss() },
-            onAdded: { dismiss() })
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(WatchTone.canvas.ignoresSafeArea())
-    }
-
-    private func add(name: String) -> WatchExerciseAddResult {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return .unavailable(name: trimmed) }
-        guard !existingNames.contains(where: { $0.caseInsensitiveCompare(trimmed) == .orderedSame })
-        else { return .alreadyPresent(name: trimmed) }
-        existingNames.append(trimmed)
-        return .added(name: trimmed)
-    }
-
-    private func addCustom(name: String,
-                           attribution: WatchCustomExerciseMuscleAttribution) -> WatchExerciseAddResult {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, attribution.hasPrimaryMuscle,
-              let exercise = try? context.findOrCreateExercise(named: trimmed,
-                category: WatchCustomExerciseDefinition.category(for: attribution.primary),
-                primaryMuscles: attribution.primaryIDs,
-                secondaryMuscles: attribution.secondaryIDs) else { return .unavailable(name: trimmed) }
-        guard !existingNames.contains(where: { $0.caseInsensitiveCompare(exercise.name) == .orderedSame })
-        else { return .alreadyPresent(name: exercise.name) }
-        existingNames.append(exercise.name)
-        return .added(name: exercise.name)
-    }
 }

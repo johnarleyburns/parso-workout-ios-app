@@ -205,18 +205,18 @@ struct WatchLauncherRowLabel: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: symbol)
-                .font(WatchType.body)
+                .watchBody()
                 .foregroundStyle(tint)
                 .frame(width: 22, height: 22)
             Text(title)
-                .font(WatchType.bodySemibold)
+                .watchBodySemibold()
                 .foregroundStyle(WatchTone.primary)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if showsDisclosure {
                 Image(systemName: "chevron.right")
-                    .font(WatchType.captionSemibold)
+                    .watchCaptionSemibold()
                     .foregroundStyle(WatchTone.secondary)
             }
         }
@@ -258,7 +258,7 @@ struct WatchAllCardioPicker: View {
                     dismiss()
                 } label: {
                     Label(LocalizedStringKey(option.title), systemImage: option.symbol)
-                        .font(WatchType.body)
+                        .watchBody()
                         .frame(minHeight: 44, alignment: .leading)
                 }
                 .buttonStyle(.plain)

@@ -12,13 +12,16 @@ struct WatchWorkoutMusclesView: View {
     /// When presented from the exercise list, the summary sits above the
     /// exercise rows; Models pass their own title for exercise detail.
     var showsBackNavigation = false
+    var showsSupportingNames = false
 
     @State private var showingAllGroups = false
 
-    init(title: String, primary: [MuscleGroup], supporting: [MuscleGroup]) {
+    init(title: String, primary: [MuscleGroup], supporting: [MuscleGroup],
+         showsSupportingNames: Bool = false) {
         self.title = title
         self.primary = primary
         self.supporting = supporting
+        self.showsSupportingNames = showsSupportingNames
     }
 
     init(model: WatchStrengthFlowModel) {
@@ -42,14 +45,17 @@ struct WatchWorkoutMusclesView: View {
         self.supporting = MuscleGroup.canonicalOrder.filter {
             supporting.contains($0) && !primary.contains($0)
         }
+        self.showsSupportingNames = false
     }
 
-    init(exerciseNamed name: String, primary: [MuscleGroup], supporting: [MuscleGroup]) {
+    init(exerciseNamed name: String, primary: [MuscleGroup], supporting: [MuscleGroup],
+         showsSupportingNames: Bool = false) {
         self.title = name
         self.primary = MuscleGroup.canonicalOrder.filter { primary.contains($0) }
         self.supporting = MuscleGroup.canonicalOrder.filter {
             supporting.contains($0) && !primary.contains($0)
         }
+        self.showsSupportingNames = showsSupportingNames
     }
 
     var body: some View {
@@ -115,32 +121,40 @@ struct WatchWorkoutMusclesView: View {
     private var summary: some View {
         if primary.isEmpty && supporting.isEmpty {
             Text("No planned muscles yet.")
-                .font(WatchType.caption)
+                .watchCaption()
                 .foregroundStyle(WatchTone.secondary)
         } else {
             VStack(spacing: 2) {
                 if !primary.isEmpty {
                     Text(primary.map(\.displayName).joined(separator: " · "))
-                        .font(WatchType.bodySemibold)
+                        .watchBodySemibold()
                         .foregroundStyle(WatchTone.accent)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if !supporting.isEmpty {
-                    Button {
-                        WatchHaptics.tap()
-                        showingAllGroups = true
-                    } label: {
-                        HStack(spacing: 3) {
-                            Text("\(supporting.count) supporting")
-                            Image(systemName: "chevron.right")
-                                .font(WatchType.captionSemibold)
+                    if showsSupportingNames {
+                        Text(supporting.map(\.displayName).joined(separator: " · "))
+                            .watchBodySemibold()
+                            .foregroundStyle(WatchTone.cardio)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Button {
+                            WatchHaptics.tap()
+                            showingAllGroups = true
+                        } label: {
+                            HStack(spacing: 3) {
+                                Text("\(supporting.count) supporting")
+                                Image(systemName: "chevron.right")
+                                    .watchCaptionSemibold()
+                            }
+                            .watchBodySemibold()
+                            .foregroundStyle(WatchTone.cardio)
+                            .frame(minHeight: 36)
                         }
-                        .font(WatchType.captionSemibold)
-                        .foregroundStyle(WatchTone.cardio)
-                        .frame(minHeight: 36)
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -182,10 +196,10 @@ struct WatchMuscleGroupsBreakdownView: View {
     private func groupCard(title: String, names: [String], fill: Color, titleColor: Color) -> some View {
         VStack(spacing: 2) {
             Text(title)
-                .font(WatchType.bodySemibold)
+                .watchBodySemibold()
                 .foregroundStyle(titleColor)
             Text(names.isEmpty ? "—" : names.joined(separator: " · "))
-                .font(WatchType.bodySemibold)
+                .watchBodySemibold()
                 .foregroundStyle(WatchTone.primary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)

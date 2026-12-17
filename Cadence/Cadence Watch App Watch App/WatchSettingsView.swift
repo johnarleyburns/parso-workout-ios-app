@@ -10,59 +10,61 @@ struct WatchSettingsView: View {
     @Environment(AppSettings.self) private var watchAppSettings
 
     var body: some View {
-        List {
-            Section {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 6) {
                 NavigationLink { HRSettingsView() } label: {
-                    Label("Heart-rate source", systemImage: "heart.fill")
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    WatchTitleSubtitleCard(title: "Heart rate", showsChevron: true)
                 }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("watch.settings.heartRate")
                 NavigationLink { WatchUnitsView(appSettings: watchAppSettings) } label: {
-                    Label("Units", systemImage: "scalemass")
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    WatchTitleSubtitleCard(title: "Units", showsChevron: true)
                 }
-                Toggle("Spoken workout cues", isOn: Binding(
-                    get: { watchAppSettings.spokenCues },
-                    set: { watchAppSettings.spokenCues = $0 }))
-                    .frame(minHeight: 44)
-                    .tint(WatchTone.accent)
-                    .accessibilityIdentifier("watch.settings.spokenCues")
-            }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("watch.settings.units")
+                Button {
+                    WatchHaptics.tap()
+                    watchAppSettings.spokenCues.toggle()
+                } label: {
+                    WatchTitleSubtitleCard(
+                        title: "Spoken cues",
+                        subtitle: watchAppSettings.spokenCues ? String(localized: "On") : String(localized: "Off"))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("watch.settings.spokenCues")
 
-            Section("Phone Sync") {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack {
-                        Image(systemName: "iphone.and.arrow.forward")
-                        Text("Status").fontWeight(.bold)
-                        Spacer()
-                        if watchManager.phoneSyncState.isInProgress { ProgressView().controlSize(.mini) }
-                    }
-                    Text(watchManager.phoneSyncState.settingsText(lastSyncAt: watchManager.lastPhoneSyncAt))
-                        .font(WatchType.caption).foregroundStyle(.secondary)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Label("Last sync", systemImage: "clock.arrow.2.circlepath").fontWeight(.bold)
-                    Text(WatchSync.Status.lastSyncText(watchManager.lastPhoneSyncAt))
-                        .font(WatchType.caption).foregroundStyle(.secondary)
-                }
+                Text("Phone sync")
+                    .watchCaptionSemibold()
+                    .foregroundStyle(WatchTone.secondary)
+                    .padding(.top, 2)
+                WatchTitleSubtitleCard(
+                    title: "Status",
+                    subtitle: watchManager.phoneSyncState.settingsText(lastSyncAt: watchManager.lastPhoneSyncAt))
+                WatchTitleSubtitleCard(
+                    title: "Last sync",
+                    subtitle: WatchSync.Status.lastSyncText(watchManager.lastPhoneSyncAt))
                 Button {
                     watchManager.requestSettingsSync()
                 } label: {
-                    Label(watchManager.phoneSyncState.isFailure ? "Retry sync" : "Sync now",
-                          systemImage: "arrow.triangle.2.circlepath")
+                    Text(watchManager.phoneSyncState.isFailure
+                         ? String(localized: "Retry sync") : String(localized: "Sync now"))
+                        .watchBodyBold()
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
+                .buttonStyle(WatchPillStyle(kind: .secondary))
                 .disabled(watchManager.phoneSyncState.isInProgress)
                 .accessibilityIdentifier("watch.phoneSync.retry")
-            }
 
-            Section {
                 NavigationLink { WatchAboutView() } label: {
-                    Label("About", systemImage: "info.circle")
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    WatchTitleSubtitleCard(title: "About", showsChevron: true)
                 }
+                .buttonStyle(.plain)
                 .accessibilityIdentifier("watch.about")
             }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
         }
-        .scrollContentBackground(.hidden)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
         .navigationTitle("Settings")
     }
@@ -136,10 +138,10 @@ struct WatchCardioPickerView: View {
         Button { selected = type } label: {
             VStack(spacing: 3) {
                 Image(systemName: type.symbol)
-                    .font(WatchType.title)
+                    .watchTitle()
                     .foregroundStyle(WatchTone.cardio)
                 Text(type.displayName)
-                    .font(WatchType.captionSemibold)
+                    .watchCaptionSemibold()
                     .foregroundStyle(WatchTone.primary)
                     .lineLimit(fillsWidth ? 2 : 1)
                     .fixedSize(horizontal: !fillsWidth, vertical: true)

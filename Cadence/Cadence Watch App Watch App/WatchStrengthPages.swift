@@ -23,7 +23,7 @@ struct WatchStrengthControlsPage: View {
             VStack(spacing: 6) {
                 HStack {
                     Text(watchManager.isPaused ? "Paused" : "Controls")
-                        .font(WatchType.bodySemibold)
+                        .watchBodySemibold()
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 0)
                 }
@@ -92,7 +92,7 @@ struct WatchStrengthControlsPage: View {
                         showingEndConfirmation = true
                     } label: {
                         Text("Finish")
-                            .font(WatchType.bodyBold)
+                            .watchBodyBold()
                             .foregroundStyle(WatchTone.heart)
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -115,10 +115,10 @@ struct WatchStrengthControlsPage: View {
         } label: {
             VStack(spacing: 4) {
                 Image(systemName: systemImage)
-                    .font(WatchType.title)
+                    .watchTitle()
                     .foregroundStyle(tint)
                 Text(title)
-                    .font(WatchType.bodyBold)
+                    .watchBodyBold()
                     .foregroundStyle(WatchTone.primary)
             }
             .frame(maxWidth: .infinity, minHeight: 62)
@@ -134,14 +134,14 @@ struct WatchStrengthControlsPage: View {
             Color.black.opacity(0.88).ignoresSafeArea()
             VStack(spacing: 8) {
                 Text(LocalizedStringKey(WatchStrengthControlsPresentation.finishConfirmationTitle))
-                    .font(WatchType.bodyBold)
+                    .watchBodyBold()
                     .multilineTextAlignment(.center)
                 Button {
                     showingEndConfirmation = false
                     onFinish()
                 } label: {
                     Text(LocalizedStringKey(WatchStrengthControlsPresentation.finishCoolDownTitle))
-                        .font(WatchType.captionBold)
+                        .watchCaptionBold()
                         .frame(maxWidth: .infinity, minHeight: 34)
                 }
                 .buttonStyle(.borderedProminent)
@@ -153,7 +153,7 @@ struct WatchStrengthControlsPage: View {
                     onEndNow()
                 } label: {
                     Text(LocalizedStringKey(WatchStrengthControlsPresentation.finishEndNowTitle))
-                        .font(WatchType.captionBold)
+                        .watchCaptionBold()
                         .frame(maxWidth: .infinity, minHeight: 34)
                 }
                 .buttonStyle(.borderedProminent)
@@ -163,7 +163,7 @@ struct WatchStrengthControlsPage: View {
                     showingEndConfirmation = false
                 }
                 .buttonStyle(.plain)
-                .font(WatchType.caption)
+                .watchCaption()
                 .foregroundStyle(.secondary)
                 .accessibilityIdentifier("watchStrength.finish.cancel")
             }
@@ -201,18 +201,18 @@ struct WatchHeartPage: View {
             VStack(spacing: 4) {
                 HStack {
                     Text("Heart rate")
-                        .font(WatchType.bodySemibold)
+                        .watchBodySemibold()
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 0)
                 }
                 .frame(minHeight: 44)
                 Text(bpmText)
-                    .font(WatchType.title)
+                    .watchTitle()
                     .monospacedDigit()
                     .foregroundStyle(heartZone == nil ? WatchTone.secondary : WatchTone.heart)
                     .accessibilityLabel(Text("Heart rate \(bpmText) beats per minute"))
                 Text("BPM · Zone \(heartZone.map(String.init) ?? "—")")
-                    .font(WatchType.bodyBold)
+                    .watchBodyBold()
                     .foregroundStyle(WatchTone.primary)
                     .accessibilityIdentifier("watchHeart.zone")
                 if !isLuminanceReduced {
@@ -221,7 +221,7 @@ struct WatchHeartPage: View {
                                         height: 72)
                         .padding(.horizontal, 2)
                     Text(watchManager.hrSource == .bluetooth ? "Chest strap" : "Wrist sensor")
-                        .font(WatchType.bodySemibold)
+                        .watchBodySemibold()
                         .foregroundStyle(WatchTone.secondary)
                         .accessibilityIdentifier("watchHeart.sensor")
 
@@ -232,6 +232,7 @@ struct WatchHeartPage: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(WatchTone.canvas.ignoresSafeArea())
+        .navigationTitle(Text("Heart rate"))
         .accessibilityIdentifier("watchStrength.heart")
     }
 }

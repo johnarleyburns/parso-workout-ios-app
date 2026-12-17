@@ -11,11 +11,11 @@ enum WatchWorkoutViewPreferences {
     ]
 
     private static func firstFaceKey(for kind: WorkoutConfigurationSpec.CardioKind) -> String {
-        "watch.cardio.firstFace.\(kind.rawValue)"
+        "watch.cardio.firstFace.\(String(describing: kind))"
     }
 
     private static func enabledKey(for kind: WorkoutConfigurationSpec.CardioKind) -> String {
-        "watch.cardio.enabledFaces.\(kind.rawValue)"
+        "watch.cardio.enabledFaces.\(String(describing: kind))"
     }
 
     static func defaultFirstFace(for kind: WorkoutConfigurationSpec.CardioKind) -> WatchCardioFace {
@@ -141,8 +141,8 @@ struct WatchWorkoutViewsView: View {
                 subtitle: isFirst ? String(localized: "First view")
                     : (isOn ? String(localized: "On") : String(localized: "Off")),
                 fill: isFirst ? WatchTone.accentSoft : WatchTone.surface,
-                titleColor: isFirst ? WatchTone.accent : WatchTone.primary,
-                showsCheck: isFirst)
+                showsCheck: isFirst,
+                titleColor: isFirst ? WatchTone.accent : WatchTone.primary)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(displayTitle(face)))

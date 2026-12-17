@@ -112,7 +112,7 @@ public struct WatchPendingTurn: Equatable {
 }
 
 /// One logged set row for the Watch Today's sets / edit set screens (v4 022–024).
-public struct WatchSessionSetRow: Identifiable, Equatable, Sendable {
+public struct WatchSessionSetRow: Identifiable, Hashable, Sendable {
     public let id: UUID
     public let exerciseName: String
     public let performerName: String

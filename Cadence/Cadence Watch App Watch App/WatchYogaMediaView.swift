@@ -30,6 +30,7 @@ struct WatchYogaMediaView: View {
     }
 }
 
+@MainActor
 enum WatchYogaImageCache {
     private static let cache: NSCache<NSString, UIImage> = {
         let cache = NSCache<NSString, UIImage>()

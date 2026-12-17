@@ -23,6 +23,7 @@ final class WatchScreenshotFixtures {
     var historySummary: WatchWorkoutHistorySummary?
     var cardioMetrics: CardioMetricsModel?
     var cardioSummary: WatchWorkoutManager.SavedWorkoutSummary?
+    var sessionSetRow: WatchSessionSetRow?
 
     var flowKeypad: WatchStrengthFlowModel?
     var flowRest: WatchStrengthFlowModel?
@@ -54,7 +55,7 @@ final class WatchScreenshotFixtures {
                 log(flow, exercise: first, sets: 1)
             }
             flowRest = flow
-        case .watchStrengthHomeView:
+        case .watchStrengthHomeView, .watchTodaySetsView, .watchEditSavedSetView, .watchUndoSetView:
             let flow = makeFlow(context: context, settings: settings)
             if let first = flow.exerciseList.first?.exercise {
                 log(flow, exercise: first, sets: 1)
@@ -64,6 +65,8 @@ final class WatchScreenshotFixtures {
                 flow.finishRest()
             }
             flowHome = flow
+            if case .watchEditSavedSetView = screen { sessionSetRow = flow.sessionSetRows().first }
+            if case .watchUndoSetView = screen { sessionSetRow = flow.sessionSetRows().first }
         case .watchPartnersView:
             let flow = makeFlow(context: context, settings: settings, partners: ["Alex", "Sam"])
             flow.goToPartners()
@@ -108,7 +111,7 @@ final class WatchScreenshotFixtures {
             }
         case .watchPreviousDetailView:
             previousWorkout = WatchLiftSources.load(from: context).last
-        case .watchHistoricalWorkoutSummaryView:
+        case .watchHistoricalWorkoutSummaryView, .watchCompletedRouteView:
             historySummary = WatchScreenshotData.strengthHistorySummary(
                 profile: settings.resolvedCardioIntensityProfile)
         case .watchCardioView, .watchCardioSummaryView:
@@ -116,7 +119,7 @@ final class WatchScreenshotFixtures {
             if case .watchCardioSummaryView = screen {
                 cardioSummary = WatchScreenshotData.cardioSavedSummary()
             }
-        case .watchMyWorkoutDestination:
+        case .watchMyWorkoutDestination, .watchCompletedRouteView:
             let sessions = (try? context.fetch(FetchDescriptor<WorkoutSession>())) ?? []
             if let seeded = sessions
                 .filter({ $0.endedAt != nil && $0.deletedAt == nil && $0.completedOwnerWorkingSetCount > 0 })
@@ -126,6 +129,10 @@ final class WatchScreenshotFixtures {
                     id: seeded.id, title: seeded.title, date: seeded.date,
                     setCount: seeded.completedOwnerWorkingSetCount)
                 myWorkoutRow = WatchMyWorkouts.rows(plan: nil, history: [input]).first
+            }
+        case .watchExerciseBrowseView:
+            if catalog == nil {
+                catalog = await ExerciseCatalogSnapshot.load(from: context.container, recentLimit: 0)
             }
         default:
             break

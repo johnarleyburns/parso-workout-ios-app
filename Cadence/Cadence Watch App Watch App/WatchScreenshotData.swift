@@ -134,6 +134,27 @@ enum WatchScreenshotData {
         return metrics
     }
 
+    static func cardioLapsMetrics(settings: AppSettings) -> CardioMetricsModel {
+        let metrics = cardioMetrics(settings: settings)
+        metrics.lapCount = 3
+        metrics.manualLapCount = 3
+        metrics.lapStartElapsed = 720
+        metrics.previousLapSeconds = 240
+        return metrics
+    }
+
+    static func cardioSwimMetrics(settings: AppSettings) -> CardioMetricsModel {
+        let metrics = CardioMetricsModel(kind: .swim, unit: settings.unit,
+                                         distanceUnit: settings.distanceUnit,
+                                         heartRateEnabled: true, gpsEnabled: false)
+        metrics.elapsed = 600
+        metrics.distanceMeters = 500
+        metrics.lapCount = 20
+        metrics.hrBPM = 128
+        metrics.hrZone = 2
+        return metrics
+    }
+
     static func cardioSavedSummary() -> WatchWorkoutManager.SavedWorkoutSummary {
         WatchWorkoutManager.SavedWorkoutSummary(
             duration: 754, avgHR: 146, maxHR: 168, distanceMeters: 2140,
@@ -169,21 +190,39 @@ enum WatchScreenshotData {
 
     static var yogaPlan: YogaRoutinePlan {
         let mountainText = YogaPoseText(
-            name: "Mountain Pose", aliases: [], instructions: "Stand tall with feet grounded.",
-            cues: ["Root down through all four corners of the feet", "Lengthen the spine"],
-            modifications: [], avoidIf: [], breathCue: "Breathe slowly through the nose.")
+            name: "Mountain Pose", aliases: [],
+            instructions: "Stand with feet parallel, hip-width or together, weight even on both feet. Soften the knees slightly and lengthen the spine as if a string lifts the crown. Roll the shoulders back and down; arms rest by the sides with palms open. To exit, simply step into your next shape or bend the knees and fold.",
+            cues: ["Root through all four corners of the feet", "Soften knees and lift the crown"],
+            modifications: ["Feet hip-width if balance feels unsteady"],
+            avoidIf: ["dizziness or unsteady balance"], breathCue: "Breathe steadily; lengthen on the inhale.")
+        let mountainMedia = YogaMedia(
+            mediaID: "wikimedia-mountain", file: "thumbs/wikimedia-mountain.jpg",
+            author: "Kennguru", license: "CC-BY-3.0",
+            licenseURL: "https://creativecommons.org/licenses/by/3.0/",
+            filePageURL: "https://commons.wikimedia.org/wiki/File:Tadasana_Yoga-Asana_Nina-Mel.jpg",
+            attribution: "\"File:Tadasana Yoga-Asana Nina-Mel.jpg\" by Kennguru, CC-BY-3.0, via Wikimedia Commons.")
         let mountain = YogaPose(
-            id: "screenshot-mountain", englishName: "Mountain Pose",
+            id: "mountain", englishName: "Mountain Pose",
             sanskritName: "Tadasana", category: "standing", defaultHoldSeconds: 45,
-            media: nil, text: ["en": mountainText], locales: ["en"])
+            media: mountainMedia, text: ["en": mountainText], locales: ["en"])
         let dogText = YogaPoseText(
-            name: "Downward-Facing Dog", aliases: [], instructions: "Lift the hips into an inverted V.",
-            cues: ["Lift your hips and lengthen your spine", "Relax the neck between the arms"],
-            modifications: [], avoidIf: [], breathCue: "Inhale to lengthen, exhale to soften.")
+            name: "Downward-Facing Dog", aliases: [],
+            instructions: "From hands and knees, tuck the toes and lift the hips high into an inverted V. Walk the hands forward and stretch the arms long, letting the chest melt down. Straighten the legs and press the thighs back, feet hip-width apart. To exit, drop the knees.",
+            cues: ["Hands shoulder-width", "Hips reach up and back"],
+            modifications: ["Bend knees", "Widen stance"],
+            avoidIf: ["Uncontrolled high blood pressure — keep head higher"],
+            breathCue: "Long soft breaths; jaw relaxed.")
+        let dogMedia = YogaMedia(
+            mediaID: "wikimedia-downward-facing-dog",
+            file: "thumbs/wikimedia-downward-facing-dog.jpg",
+            author: "Iveto", license: "CC-BY-3.0",
+            licenseURL: "https://creativecommons.org/licenses/by/3.0",
+            filePageURL: "https://commons.wikimedia.org/wiki/File:Downward-Facing-Dog.JPG",
+            attribution: "\"File:Downward-Facing-Dog.JPG\" by Iveto, CC-BY-3.0, via Wikimedia Commons.")
         let dog = YogaPose(
-            id: "screenshot-dog", englishName: "Downward-Facing Dog",
-            sanskritName: "Adho Mukha Svanasana", category: "standing", defaultHoldSeconds: 60,
-            media: nil, text: ["en": dogText], locales: ["en"])
+            id: "downward-facing-dog", englishName: "Downward-Facing Dog",
+            sanskritName: "Adho Mukha Shvanasana", category: "floor", defaultHoldSeconds: 60,
+            media: dogMedia, text: ["en": dogText], locales: ["en"])
         return YogaRoutinePlan(
             id: "screenshot-morning-flow", title: "Morning Flow",
             summary: "Gentle standing poses to wake up the body and breath.",

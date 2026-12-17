@@ -15,6 +15,7 @@ struct WatchYogaHomeView: View {
     @State private var allPoses: [YogaPose] = []
     @State private var loaded = false
     @State private var isLoading = true
+    var previewCustomPlans: [YogaRoutinePlan]? = nil
 
     var body: some View {
         ScrollView {
@@ -125,7 +126,7 @@ struct WatchYogaHomeView: View {
     }
 
     private func durationMinutes(_ plan: YogaRoutinePlan) -> Int {
-        max(1, plan.plannedDurationSeconds / 60)
+        max(1, Int((Double(plan.plannedDurationSeconds) / 60).rounded(.up)))
     }
 
     private func load() async {
@@ -142,7 +143,7 @@ struct WatchYogaHomeView: View {
                 try? CustomYogaRoutineStore.plan(for: routine, catalog: result.catalog)
             }
             plans = result.builtIn
-            customPlans = custom
+            customPlans = previewCustomPlans ?? custom
             let featuredIDs = ["mountain", "downward-facing-dog"]
             var picks = featuredIDs.compactMap { result.catalog.poses[$0] }
             let remaining = result.catalog.poses.values

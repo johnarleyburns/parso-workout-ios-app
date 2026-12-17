@@ -64,7 +64,7 @@ extension WatchScreenshotCatalogContent {
     func routeYoga() -> some View {
         switch screen {
         case .watchYogaHomeView:
-            NavigationStack { WatchYogaHomeView() }
+            NavigationStack { WatchYogaHomeView(previewCustomPlans: [fixtures.yogaPlan]) }
         case .watchYogaRoutineDetailView:
             NavigationStack { WatchYogaRoutineDetailView(plan: fixtures.yogaPlan) }
         case .watchYogaRoutinePlayerView:

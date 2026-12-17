@@ -12,7 +12,7 @@ struct WatchYogaRoutineDetailView: View {
     @Environment(\.locale) private var locale
     @State private var startRoutine = false
 
-    private var minutes: Int { max(1, plan.plannedDurationSeconds / 60) }
+    private var minutes: Int { max(1, Int((Double(plan.plannedDurationSeconds) / 60).rounded(.up))) }
 
     var body: some View {
         ScrollView {

@@ -10,6 +10,8 @@ struct WatchCardioSetupView: View {
     let unit: MeasurementUnitPreference
     var plannedDurationSeconds: Int? = nil
     var targetZone: Int? = nil
+    var initialStage: Stage = .chooser
+    var initialProtocolID: String = IntervalProtocolCatalog.fallbackID
     let onStart: (WorkoutConfigurationSpec) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -22,6 +24,7 @@ struct WatchCardioSetupView: View {
     @State private var goalDurationSeconds: Int?
     @State private var goalZone: Int?
     @State private var didLoadGoals = false
+    @State private var didConfigureStage = false
 
     enum Stage { case chooser, setup, protocols, intervalReview }
 
@@ -53,6 +56,15 @@ struct WatchCardioSetupView: View {
         .background(WatchTone.canvas.ignoresSafeArea())
         .navigationTitle(displayName)
         .onAppear {
+            if !didConfigureStage {
+                didConfigureStage = true
+                stage = initialStage
+                selectedProtocolID = initialProtocolID
+                if initialStage == .setup { mode = .steady }
+                if initialStage == .intervalReview || initialStage == .protocols {
+                    mode = .intervals
+                }
+            }
             if !didLoadGoals {
                 goalDurationSeconds = plannedDurationSeconds
                 goalZone = targetZone

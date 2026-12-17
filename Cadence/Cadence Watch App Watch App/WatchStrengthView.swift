@@ -286,11 +286,11 @@ struct WatchStrengthView: View {
         }()
         let footer: (String, Color) = {
             if isPR { return ("New record", WatchTone.accent) }
-            guard let model = flowModel, model.performerOptions.count > 1 else {
-                let seconds = max(60, model?.restTimer.remaining ?? 60)
+            guard let flow = flowModel, flow.performerOptions.count > 1 else {
+                let seconds = max(60, flowModel?.restTimer.remaining ?? 60)
                 return ("Rest · \(WatchStrengthPreviewDefaults.restText(seconds))", WatchTone.accent)
             }
-            return ("\(model.currentPerformerName) is next", WatchTone.cardio)
+            return ("\(flow.currentPerformerName) is next", WatchTone.cardio)
         }()
         return WatchStrengthSavedMomentView(
             isPR: isPR,

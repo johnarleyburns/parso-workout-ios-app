@@ -149,7 +149,7 @@ struct WatchHistoricalWorkoutSummaryView: View {
                         }
                     }
                 }
-                if let summaryMinute = summary.minuteSummary.zoneDurations.isEmpty ? nil : summary.minuteSummary,
+                if let summaryMinute = summary.minuteSummary,
                    summaryMinute.zoneDurations.values.contains(where: { $0 > 0 }) {
                     Text("Time in zones")
                         .watchCaptionSemibold()

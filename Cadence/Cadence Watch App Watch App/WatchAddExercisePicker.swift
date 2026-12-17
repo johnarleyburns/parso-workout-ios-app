@@ -9,6 +9,7 @@ import CadenceWorkoutFeatures
 /// this view only owns search, the local suggestion, and feedback.
 struct WatchAddExercisePicker: View {
     var mode: WatchAddExerciseMode = .find
+    var initialQuery: String = ""
     /// True inside the live-workout pager, where the pager hides the system
     /// navigation bar and every page supplies one stable compact header.
     var embeddedInPager: Bool = false
@@ -33,6 +34,7 @@ struct WatchAddExercisePicker: View {
     @State var customName = ""
     @State private var customAttribution = WatchCustomExerciseMuscleAttribution()
     @State private var searchGeneration = 0
+    @State private var didApplyInitialQuery = false
     @State var feedback: String?
     @State var filter = WatchExerciseFilter()
     @State var showingFilters = false
@@ -141,6 +143,10 @@ struct WatchAddExercisePicker: View {
         }
         .task(id: newestExercise.first?.updatedAt) {
             catalog = await ExerciseCatalogSnapshot.load(from: context.container, recentLimit: 8)
+            if !didApplyInitialQuery, !initialQuery.isEmpty {
+                didApplyInitialQuery = true
+                query = initialQuery
+            }
             if !queryTrimmed.isEmpty {
                 scheduleSearch(immediate: true)
             }

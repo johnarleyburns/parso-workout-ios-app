@@ -108,33 +108,25 @@ struct WatchIntervalView: View {
     private var intervalPage: some View {
         let tone = WatchIntervalPhaseTone.tone(for: runner.colorState)
         return VStack(spacing: 4) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(titleLine)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(roundLabel)
-            }
-            .font(WatchType.bodySemibold)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            Text(titleLine)
+                .font(WatchType.bodyBold)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
             Spacer(minLength: 2)
-            HStack(spacing: 4) {
-                Image(systemName: phaseSystemImage)
-                    .foregroundStyle(toneColor(tone))
-                Text(runner.phaseLabel)
-                    .font(WatchType.bodyBold)
-                    .foregroundStyle(toneInk(tone))
-            }
+            Text(phaseHeadline)
+                .font(WatchType.bodyBold)
+                .foregroundStyle(toneColor(tone))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             WatchMetricText(text: formatTime(runner.phaseRemaining))
                 .accessibilityIdentifier("intervalCountdown")
             heartLine
             if !isLuminanceReduced {
-                WatchSegmentProgressBar(
-                    totalSegments: plan.phases.count,
-                    currentSegment: currentPhaseIndex,
-                    segmentProgress: currentSegmentProgress,
-                    overallProgress: overallProgress,
-                    tint: toneColor(tone))
-                    .padding(.horizontal, 14)
+                WatchLinearProgressBar(progress: overallProgress, tint: toneColor(tone))
+                    .padding(.horizontal, 8)
                     .padding(.top, 4)
+                nextPhaseLine
             }
             if spec?.usesGPS == true {
                 Label(Format.distance(watchManager.distanceMeters), systemImage: "location.fill")
@@ -156,39 +148,54 @@ struct WatchIntervalView: View {
         return index
     }
 
-    private var currentSegmentProgress: Double {
-        guard runner.phaseDuration > 0 else { return 0 }
-        return min(1, max(0, 1 - runner.phaseRemaining / runner.phaseDuration))
-    }
-
     private var overallProgress: Double {
         guard plan.totalDuration > 0 else { return 0 }
         return min(1, max(0, runner.elapsed / plan.totalDuration))
     }
 
-    private var phaseSystemImage: String {
-        guard let kind = runner.phaseKind else { return "checkmark.circle.fill" }
-        switch kind {
-        case .work: return "flame.fill"
-        case .rest: return "pause.fill"
-        case .warmup: return "figure.walk"
-        case .cooldown: return "wind"
-        }
+    /// Stable header: the protocol being run ("Tabata"); never changes between phases.
+    private var titleLine: String {
+        plan.name.isEmpty ? kind : plan.name
     }
 
-    /// Stable header: the protocol being run ("HIIT · Tabata"); never changes between phases.
-    private var titleLine: String {
-        plan.name.caseInsensitiveCompare(kind) == .orderedSame ? kind : "\(kind) · \(plan.name)"
+    private var phaseHeadline: String {
+        guard let kind = runner.phaseKind else { return String(localized: "Complete") }
+        if kind == .work {
+            return "\(runner.phaseLabel) · \(roundLabel)"
+        }
+        return runner.phaseLabel.isEmpty ? roundLabel : "\(runner.phaseLabel) · \(roundLabel)"
     }
 
     private var heartLine: some View {
         HStack(spacing: 4) {
             Image(systemName: "heart.fill").foregroundStyle(WatchTone.heart)
-            Text(watchManager.currentBPM.map { "\(Int($0))" } ?? "--").monospacedDigit()
-            if let zone = heartZone { Text(verbatim: "· Z\(zone)") }
+            Text(verbatim: bpmLine).monospacedDigit()
         }
         .font(WatchType.bodySemibold)
+        .foregroundStyle(WatchTone.primary)
         .accessibilityElement(children: .combine)
+    }
+
+    private var bpmLine: String {
+        let bpm = watchManager.currentBPM.map { "\(Int($0)) BPM" } ?? "-- BPM"
+        guard let zone = heartZone else { return bpm }
+        return "\(bpm) · Z\(zone)"
+    }
+
+    @ViewBuilder
+    private var nextPhaseLine: some View {
+        if let next = nextPhase {
+            WatchConceptNextPhaseLine(label: next.label,
+                                      duration: formatTime(next.duration))
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("watchInterval.next")
+        }
+    }
+
+    private var nextPhase: IntervalPhase? {
+        let index = currentPhaseIndex + 1
+        guard runner.phaseKind != nil, plan.phases.indices.contains(index) else { return nil }
+        return plan.phases[index]
     }
 
     private var heartZone: Int? {
@@ -214,8 +221,10 @@ struct WatchIntervalView: View {
                                     destructive: true,
                                     identifier: "watchInterval.end") { isShowingConfirmEnd = true }
                         controlTile("Skip phase", systemImage: "forward.end.fill",
+                                    tint: WatchTone.intervals,
                                     identifier: "watchInterval.skip") { skipPhase(); page = .main }
                         controlTile("1 min", systemImage: "plus",
+                                    tint: WatchTone.accent,
                                     identifier: "watchInterval.addMinute") { addOneMinute(); page = .main }
                     }
                 }
@@ -234,13 +243,17 @@ struct WatchIntervalView: View {
             action()
         } label: {
             VStack(spacing: 4) {
-                Image(systemName: systemImage).font(WatchType.title)
-                Text(title).font(WatchType.captionSemibold).fixedSize(horizontal: false, vertical: true)
+                Image(systemName: systemImage)
+                    .font(WatchType.title)
+                    .foregroundStyle(destructive ? WatchTone.heart : tint)
+                Text(title)
+                    .font(WatchType.captionSemibold)
+                    .foregroundStyle(WatchTone.primary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .foregroundStyle(destructive ? Color.red : tint)
-            .frame(maxWidth: .infinity, minHeight: 62)
-            .background(RoundedRectangle(cornerRadius: 14)
-                .fill(destructive ? Color.red.opacity(0.18) : WatchTone.surface))
+            .frame(maxWidth: .infinity, minHeight: 64)
+            .background(RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(WatchTone.surface))
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier)
@@ -284,19 +297,10 @@ struct WatchIntervalView: View {
 
     private func toneColor(_ tone: WatchIntervalPhaseTone) -> Color {
         switch tone {
-        case .work: Color(red: 0.75, green: 0.16, blue: 0.11)
-        case .ending: Color(red: 0.85, green: 0.55, blue: 0.08)
-        case .rest: Color(red: 0.11, green: 0.6, blue: 0.3)
-        case .easy: Color(red: 0.12, green: 0.35, blue: 0.75)
-        }
-    }
-
-    private func toneInk(_ tone: WatchIntervalPhaseTone) -> Color {
-        switch tone {
-        case .work: Color(red: 1, green: 0.7, blue: 0.66)
-        case .ending: Color(red: 1, green: 0.85, blue: 0.5)
-        case .rest: Color(red: 0.62, green: 0.95, blue: 0.77)
-        case .easy: Color(red: 0.7, green: 0.82, blue: 1)
+        case .work: WatchTone.heart
+        case .ending: WatchTone.intervals
+        case .rest: WatchTone.accent
+        case .easy: WatchTone.cardio
         }
     }
 

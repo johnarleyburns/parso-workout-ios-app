@@ -40,13 +40,7 @@ public enum WatchCardioPlanTarget {
             #endif
         }()) }
         guard !parts.isEmpty else { return nil }
-        return {
-            #if os(Linux)
-            "Planned: \(parts.joined(separator: " · "))"
-            #else
-            String(localized: "Planned: \(parts.joined(separator: " · "))", bundle: FeatureLocalization.bundle)
-            #endif
-        }()
+        return parts.joined(separator: " · ")
     }
 
     /// 0...1 progress towards the planned duration, for the hairline under the target.

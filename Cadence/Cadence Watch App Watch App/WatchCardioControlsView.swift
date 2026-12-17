@@ -28,12 +28,13 @@ struct WatchCardioControlsView: View {
         VStack(spacing: 6) {
             pair(
                 controlButton(isPaused ? "Resume" : "Pause", isPaused ? "play.fill" : "pause.fill",
-                              tint: .yellow,
+                              iconTint: WatchTone.intervals,
                               identifier: "watchCardio.pause", action: onPause),
-                controlButton("End", "stop.fill", isDestructive: true,
+                controlButton("End", "stop.fill", isDestructive: true, iconTint: WatchTone.heart,
                               identifier: "watchCardio.end", action: onEnd))
             pair(
-                controlButton("Water Lock", "drop.fill", identifier: "watchCardio.lock", action: onLock),
+                controlButton("Water Lock", "drop.fill", iconTint: WatchTone.cardio,
+                              identifier: "watchCardio.lock", action: onLock),
                 fourthControl)
         }
         .padding(.horizontal, 8)
@@ -48,7 +49,8 @@ struct WatchCardioControlsView: View {
         } else if isSwim {
             infoLabel("GPS distance", systemImage: "location.fill")
         } else {
-            controlButton("Lap", "plus", identifier: "watchCardio.lap", action: onLap)
+            controlButton("Lap", "plus", iconTint: WatchTone.accent,
+                          identifier: "watchCardio.lap", action: onLap)
         }
     }
 
@@ -67,26 +69,30 @@ struct WatchCardioControlsView: View {
 
     private func infoLabel(_ label: LocalizedStringKey, systemImage: String) -> some View {
         Label(label, systemImage: systemImage)
-            .font(WatchType.caption)
+            .font(WatchType.bodyBold)
             .foregroundStyle(WatchTone.secondary)
             .frame(maxWidth: .infinity, minHeight: 62)
     }
 
     private func controlButton(_ label: LocalizedStringKey, _ icon: String, isDestructive: Bool = false,
-                               tint: Color = .primary,
+                               iconTint: Color = WatchTone.primary,
                                identifier: String, action: @escaping () -> Void) -> some View {
         Button(role: isDestructive ? .destructive : nil) {
             WatchHaptics.tap()
             action()
         } label: {
-            VStack(spacing: 4) {
-                Image(systemName: icon).font(WatchType.title)
-                Text(label).font(WatchType.captionSemibold).multilineTextAlignment(.center)
+            VStack(spacing: 5) {
+                Image(systemName: icon)
+                    .font(WatchType.title)
+                    .foregroundStyle(iconTint)
+                Text(label)
+                    .font(WatchType.bodyBold)
+                    .foregroundStyle(WatchTone.primary)
+                    .multilineTextAlignment(.center)
             }
-            .foregroundStyle(isDestructive ? Color.red : tint)
-            .frame(maxWidth: .infinity, minHeight: 62)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(isDestructive ? Color.red.opacity(0.18) : WatchTone.surface))
+            .frame(maxWidth: .infinity, minHeight: 64)
+            .background(RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(WatchTone.surface))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

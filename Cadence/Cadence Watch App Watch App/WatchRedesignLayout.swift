@@ -241,19 +241,15 @@ struct WatchTripleActionLayout: Layout {
         guard subviews.count >= 3 else { return }
         let row = WorkoutLayoutPolicy.actionRowLayout(innerWidth: Double(max(0, bounds.width)))
         if row == .single {
-            let centerWidth = min(68, max(44, bounds.width - gap * 2 - 88))
-            let outerWidth = max(44, (bounds.width - centerWidth - gap * 2) / 2)
-            let outerHeight = max(44, min(singleHeight, bounds.height))
-            let centerHeight = max(44, min(singleHeight, bounds.height))
-            subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.midY - outerHeight / 2),
-                              anchor: .topLeading,
-                              proposal: ProposedViewSize(width: outerWidth, height: outerHeight))
-            subviews[1].place(at: CGPoint(x: bounds.minX + outerWidth + gap, y: bounds.midY - centerHeight / 2),
-                              anchor: .topLeading,
-                              proposal: ProposedViewSize(width: centerWidth, height: centerHeight))
-            subviews[2].place(at: CGPoint(x: bounds.maxX - outerWidth, y: bounds.midY - outerHeight / 2),
-                              anchor: .topLeading,
-                              proposal: ProposedViewSize(width: outerWidth, height: outerHeight))
+            let columnWidth = max(44, (bounds.width - gap * 2) / 3)
+            let buttonHeight = max(44, min(singleHeight, bounds.height))
+            for index in 0..<3 {
+                subviews[index].place(
+                    at: CGPoint(x: bounds.minX + CGFloat(index) * (columnWidth + gap),
+                                y: bounds.midY - buttonHeight / 2),
+                    anchor: .topLeading,
+                    proposal: ProposedViewSize(width: columnWidth, height: buttonHeight))
+            }
             return
         }
         let sideWidth = max(44, (bounds.width - gap) / 2)

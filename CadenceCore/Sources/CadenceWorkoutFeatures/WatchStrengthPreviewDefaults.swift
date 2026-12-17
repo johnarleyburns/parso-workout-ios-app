@@ -11,6 +11,7 @@ public struct WatchStrengthPreviewDefaults: Equatable, Sendable {
     public static let partnersKey = "watch.strength.preview.lastPartners"
     public static let restSecondsKey = "watch.strength.preview.lastRestSeconds"
     public static let partnersChosenKey = "watch.strength.preview.partnersChosen"
+    public static let startingLifterKey = "watch.strength.preview.startingLifter"
 
     public static let fallbackReps = [8, 8, 8]
     public static let fallbackRestSeconds = 60
@@ -46,5 +47,18 @@ public struct WatchStrengthPreviewDefaults: Equatable, Sendable {
     public static func partnersText(_ names: [String]) -> String {
         let values = WatchCustomStrengthDefaults.unique(names)
         return values.isEmpty ? "No partner" : values.joined(separator: ", ")
+    }
+
+    public static func startingLifter(stored: String, partnerNames: [String]) -> String? {
+        let trimmed = stored.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed.caseInsensitiveCompare("Me") != .orderedSame else { return nil }
+        return WatchCustomStrengthDefaults.unique(partnerNames)
+            .first { $0.caseInsensitiveCompare(trimmed) == .orderedSame }
+    }
+
+    /// Rotation text for the Partners row ("Alex ›", "Alex, Sam ›", "None ›").
+    public static func partnersValueText(_ names: [String]) -> String {
+        let values = WatchCustomStrengthDefaults.unique(names)
+        return values.isEmpty ? "None" : values.joined(separator: ", ")
     }
 }

@@ -153,7 +153,7 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
     }
 
     @Test func watchHasFindExerciseAndCoachsExerciseModes() {
-        #expect(WatchAddExerciseMode.find.pageTitle == "Find Exercise")
+        #expect(WatchAddExerciseMode.find.pageTitle == "Find")
         #expect(WatchAddExerciseMode.coach.pageTitle == "Coach's Pick")
         #expect(WatchAddExerciseMode.find.showsSearch)
         #expect(!WatchAddExerciseMode.coach.showsSearch)

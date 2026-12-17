@@ -4,10 +4,9 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// Watch redesign §5 R1–R2, A1 — rest you can read from the bench: the next
-/// exercise, a draining ring (or compact countdown), heart rate, and the next
-/// set so the bar can be loaded. Double Tap starts the next set; rest never
-/// auto-advances. Wrist down, the ring and time stay; HR hides.
+/// Rest you can read from the bench: the next exercise/lifter, a linear
+/// countdown with heart rate, the next set so the bar can be loaded, and
+/// +30s / Skip. Double Tap starts the next set; rest never auto-advances.
 struct WatchRestView: View {
     @Bindable var bindableModel: WatchStrengthFlowModel
     var model: WatchStrengthFlowModel { bindableModel }
@@ -117,25 +116,31 @@ struct WatchRestView: View {
     @ViewBuilder
     private var restBody: some View {
         VStack(spacing: 4) {
-            WatchPageHeader(title: LocalizedStringKey(nextExerciseTitle)) {
-                if model.performerOptions.count > 1 {
-                    Text(model.currentPerformerName)
-                        .font(WatchType.captionSemibold)
-                        .foregroundStyle(WatchTone.accent)
-                        .lineLimit(1)
-                        .accessibilityIdentifier("watchRest.currentLifter")
+            if model.performerOptions.count > 1 {
+                WatchPageHeader(title: "Rest")
+                HStack(alignment: .center, spacing: 6) {
+                    WatchConceptBodyBoldText(text: nextExerciseTitle)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    lifterPill
                 }
+                .padding(.horizontal, 8)
+                .accessibilityIdentifier("watchRest.currentLifter")
+            } else {
+                WatchPageHeader(title: LocalizedStringKey(nextExerciseTitle))
             }
-            ViewThatFits(in: .vertical) {
-                VStack(spacing: 4) {
-                    ring
-                    nextSetCard
-                }
-                VStack(spacing: 4) {
-                    compactHeader
-                    nextSetCard
-                }
+            HStack(alignment: .center, spacing: 4) {
+                timeLabel
+                Spacer(minLength: 4)
+                if !isLuminanceReduced { pulseLabel }
             }
+            .padding(.horizontal, 8)
+            if model.performerOptions.count <= 1 {
+                WatchLinearProgressBar(progress: ringFraction, tint: ringColor)
+                    .padding(.horizontal, 8)
+                    .accessibilityIdentifier("watchRest.progress")
+            }
+            nextSetCard
             if model.plannedRestApplied && !isOver {
                 Text("Planned rest")
                     .font(WatchType.caption)
@@ -145,35 +150,14 @@ struct WatchRestView: View {
         }
     }
 
-    private var compactHeader: some View {
-        VStack(spacing: 4) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 6) {
-                    timeLabel
-                    if !isLuminanceReduced { pulseLabel }
-                }
-                VStack(spacing: 2) {
-                    timeLabel
-                    if !isLuminanceReduced { pulseLabel }
-                }
-            }
-            progressBar
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 2)
-    }
-
-    private var progressBar: some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .leading) {
-                Capsule().fill(Color.white.opacity(0.16))
-                Capsule()
-                    .fill(ringColor)
-                    .frame(width: max(0, min(1, ringFraction)) * proxy.size.width)
-            }
-        }
-        .frame(height: 4)
-        .accessibilityHidden(true)
+    private var lifterPill: some View {
+        Text(model.currentPerformerName)
+            .font(WatchType.captionSemibold)
+            .foregroundStyle(WatchTone.accent)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 3)
+            .background(Capsule().fill(WatchTone.accentSoft))
+            .accessibilityLabel(Text("Lifter \(model.currentPerformerName)"))
     }
 
     @ViewBuilder
@@ -196,30 +180,9 @@ struct WatchRestView: View {
 
     private var pulseLabel: some View {
         Label(WorkoutLayoutPolicy.pulseText(watchManager.currentBPM), systemImage: "heart.fill")
-            .font(WatchType.captionSemibold)
+            .font(WatchType.bodySemibold)
             .foregroundStyle(WatchTone.heart)
             .accessibilityLabel(Text("Heart rate \(watchManager.currentBPM.map { "\(Int($0))" } ?? "unknown")"))
-    }
-
-    private var ring: some View {
-        ZStack {
-            Circle().stroke(ringColor.opacity(0.2), lineWidth: 6)
-            Circle()
-                .trim(from: 0, to: ringFraction)
-                .stroke(ringColor, style: StrokeStyle(lineWidth: 6, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-                .animation(.linear(duration: 1), value: remaining)
-            ViewThatFits(in: .vertical) {
-                VStack(spacing: 1) {
-                    timeLabel
-                    if !isLuminanceReduced { pulseLabel }
-                }
-                timeLabel
-            }
-        }
-        .frame(width: 72, height: 72)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(isOver ? Text("Rest over") : Text("Rest, \(format(remaining)) left"))
     }
 
     private var ringColor: Color {
@@ -337,13 +300,13 @@ struct WatchRestView: View {
             publishWidgetState()
             reloadWidget()
         }
-        .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
+        .buttonStyle(WatchPillStyle(kind: .secondary))
         .accessibilityLabel(Text("Add 30 seconds"))
     }
 
     private var skipButton: some View {
         Button("Skip") { startNext() }
-            .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
+            .buttonStyle(WatchPillStyle(kind: .secondary))
             .handGestureShortcut(.primaryAction)
             .accessibilityLabel(Text("Next set"))
             .accessibilityIdentifier("watchRest.nextSet")

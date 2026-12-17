@@ -101,35 +101,31 @@ struct WatchStrengthHomeView: View {
     /// The workout-wide default. Once an exercise has started it keeps its own
     /// scheme; the picker only changes the ladder for exercises not yet begun.
     private var repSchemeSection: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text("Rep Scheme")
-                .font(WatchType.captionSemibold)
-                .foregroundStyle(.secondary)
-                .accessibilityAddTraits(.isHeader)
-            Button {
-                WatchHaptics.tap()
-                showingRepScheme = true
-            } label: {
-                HStack(spacing: 4) {
-                    Text(repSchemeTitle)
-                        .font(WatchType.bodySemibold)
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(WatchType.captionSemibold)
-                        .foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .padding(.horizontal, 8)
-                .background(RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(WatchTone.surface))
-                .contentShape(Rectangle())
+        Button {
+            WatchHaptics.tap()
+            showingRepScheme = true
+        } label: {
+            HStack(spacing: 4) {
+                Text("Rep Scheme")
+                    .font(WatchType.bodySemibold)
+                    .foregroundStyle(WatchTone.primary)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                Text(repSchemeTitle)
+                    .font(WatchType.bodySemibold)
+                    .foregroundStyle(WatchTone.accent)
+                    .lineLimit(1)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("Rep Scheme"))
-            .accessibilityValue(Text(repSchemeTitle))
-            .accessibilityIdentifier("watchStrength.repScheme")
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .padding(.horizontal, 10)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(WatchTone.surface))
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Rep Scheme"))
+        .accessibilityValue(Text(repSchemeTitle))
+        .accessibilityIdentifier("watchStrength.repScheme")
     }
 
     private var repSchemeTitle: String {
@@ -222,11 +218,10 @@ struct WatchStrengthHomeView: View {
             model.goToAddExercise(mode: .find)
             onSelect()
         } label: {
-            Label("Find Exercise", systemImage: "magnifyingglass")
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            WatchConceptRow(title: "Find Exercise", icon: "magnifyingglass",
+                            fill: WatchTone.accentSoft, showsChevron: true)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(WatchTone.primary)
         .accessibilityIdentifier("watchStrength.findExercise")
 
         Button {
@@ -234,11 +229,11 @@ struct WatchStrengthHomeView: View {
             model.goToAddExercise(mode: .coach)
             onSelect()
         } label: {
-            Label("Coach's Pick", systemImage: "wand.and.stars")
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            WatchConceptRow(title: "Coach's Pick", icon: "sparkles",
+                            iconColor: WatchTone.accent, fill: WatchTone.surface,
+                            showsChevron: true)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(WatchTone.primary)
         .accessibilityIdentifier("watchStrength.addExercise")
     }
 
@@ -266,9 +261,10 @@ struct WatchStrengthHomeView: View {
         .padding(.vertical, 1)
         .padding(.horizontal, 4)
         .contentShape(Rectangle())
-        .background(RoundedRectangle(cornerRadius: 12)
+        .padding(.horizontal, 4)
+        .background(RoundedRectangle(cornerRadius: 16)
             .fill(isCurrent(exercise) ? WatchTone.accentSoft : WatchTone.surface))
-        .overlay(RoundedRectangle(cornerRadius: 12)
+        .overlay(RoundedRectangle(cornerRadius: 16)
             .stroke(isCurrent(exercise) ? WatchTone.accent : Color.clear, lineWidth: 2))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(presentation.accessibilityLabel)

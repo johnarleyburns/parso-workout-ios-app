@@ -128,8 +128,8 @@ struct WatchCardioView: View {
                         .fixedSize(horizontal: false, vertical: true)
                     if let progress = WatchCardioPlanTarget.progress(elapsed: metrics.elapsed,
                                                                      durationSeconds: spec.plannedDurationSeconds) {
-                        ProgressView(value: progress)
-                            .tint(WatchTone.accent)
+                        WatchLinearProgressBar(progress: progress, tint: WatchTone.accent)
+                            .padding(.horizontal, 4)
                             .accessibilityLabel(Text("Planned time"))
                     }
                 }
@@ -145,12 +145,13 @@ struct WatchCardioView: View {
             if let bpm = presentation.bpmText, bpm != "0" {
                 HStack(spacing: 3) {
                     Image(systemName: "heart.fill")
+                        .foregroundStyle(WatchTone.heart)
                     Text(bpm).monospacedDigit()
                     if let zone = presentation.hrZone ?? (metrics.hrZone > 0 ? metrics.hrZone : nil) {
                         Text(verbatim: "Z\(zone)")
                     }
                 }
-                .foregroundStyle(zoneColor(presentation.hrTint))
+                .foregroundStyle(WatchTone.primary)
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel(Text("\(bpm) beats per minute"))
                 .accessibilityIdentifier("watch.cardio.bpm")
@@ -185,17 +186,13 @@ struct WatchCardioView: View {
     }
 
     private var lapCounter: some View {
-        VStack(spacing: 0) {
-            Text("\(lapCount)")
-                .font(WatchType.bodyBold)
-                .monospacedDigit()
-            Text("Laps")
-                .font(WatchType.caption)
-                .foregroundStyle(WatchTone.secondary)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(lapCount) laps"))
-        .accessibilityIdentifier("watch.cardio.laps")
+        Text("\(lapCount) laps")
+            .font(WatchType.bodySemibold)
+            .monospacedDigit()
+            .foregroundStyle(WatchTone.secondary)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("\(lapCount) laps"))
+            .accessibilityIdentifier("watch.cardio.laps")
     }
 
     private func zoneTint(_ presentation: WatchCardioLivePresentation) -> HRZoneTint {

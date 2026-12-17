@@ -29,8 +29,8 @@ struct WatchAddExercisePresentationTests {
     }
 
     @Test func previewDetailToggleAndLayout() {
-        #expect(WatchAddExercisePresentation.detailToggleTitle(isExpanded: false) == "Show detail")
-        #expect(WatchAddExercisePresentation.detailToggleTitle(isExpanded: true) == "Hide detail")
+        #expect(WatchAddExercisePresentation.detailToggleTitle(isExpanded: false) == "Show details")
+        #expect(WatchAddExercisePresentation.detailToggleTitle(isExpanded: true) == "Hide details")
         #expect(WatchAddExercisePresentation.detailPlacement == .belowActions)
         #expect(WatchAddExercisePresentation.backTreatment == .leadingChevronOnly)
         #expect(WatchAddExercisePresentation.backAccessibilityLabel == "Back to exercises")

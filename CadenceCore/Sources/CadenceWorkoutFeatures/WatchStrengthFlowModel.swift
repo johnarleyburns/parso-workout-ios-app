@@ -237,6 +237,10 @@ public final class WatchStrengthFlowModel {
     /// Partners absent here came from name-only starts and get a legacy identity.
     private var remoteIDsByLocalPersonID: [UUID: String] = [:]
     public private(set) var currentPerformerIndex: Int = 0
+    /// Roster identity indexes (0 = Me, 1... = partners) in rotation order.
+    /// Reordering here changes who lifts first and who follows without changing
+    /// any performer's stable identity.
+    public private(set) var performerRotation: [Int] = [0]
     public private(set) var restTimer: RestTimerModel
     public private(set) var cooldownTimerModel: RestTimerModel
     public private(set) var warmupTimerModel: RestTimerModel
@@ -792,18 +796,16 @@ public final class WatchStrengthFlowModel {
     }
 
     /// The next performer with planned work outstanding on `exercise`, following
-    /// `SetAlternation`'s roster-order rotation from the performer who just logged.
+    /// the user's rotation order from the performer who just logged.
     public func nextPendingTurn(afterLoggedBy performerIndex: Int, on exercise: Exercise) -> WatchPendingTurn? {
-        let order: [UUID?] = performerIndices.map { person(atPerformerIndex: $0)?.id }
-        var last = order.indices.contains(performerIndex) ? order[performerIndex] : nil
-        for _ in order {
-            let candidate = SetAlternation.nextPerformerID(
-                pendingSets: [], rosterOrder: order, lastLoggedPerformerID: last, hasLoggedWorkingSet: true)
-            guard let index = order.firstIndex(of: candidate) else { return nil }
+        let order = normalizedPerformerRotation()
+        guard !order.isEmpty else { return nil }
+        let start = order.firstIndex(of: performerIndex) ?? (order.count - 1)
+        for step in 1...order.count {
+            let index = order[(start + step) % order.count]
             if hasOutstandingWorkingSet(for: exercise, performerIndex: index) {
                 return WatchPendingTurn(exercise: exercise, performerIndex: index)
             }
-            last = candidate
         }
         return nil
     }
@@ -1054,20 +1056,27 @@ public final class WatchStrengthFlowModel {
     public func addPartner(named name: String) {
         do {
             let person = try context.findOrCreatePerson(named: name)
-            if !partners.contains(where: { $0.id == person.id }) {
+            let wasPresent = partners.contains(where: { $0.id == person.id })
+            if !wasPresent {
                 partners.append(person)
             }
             session?.activePartnerIDs = partners.map { $0.id.uuidString }
             try? context.save()
+            if !wasPresent {
+                performerRotation = normalizedPerformerRotation()
+            }
         } catch {}
     }
 
     public func removePartner(at index: Int) {
         guard index < partners.count else { return }
+        let removedPerformerIndex = index + 1
         partners.remove(at: index)
         session?.activePartnerIDs = partners.map { $0.id.uuidString }
         try? context.save()
-        let removedPerformerIndex = index + 1
+        performerRotation = performerRotation
+            .filter { $0 != removedPerformerIndex }
+            .map { $0 > removedPerformerIndex ? $0 - 1 : $0 }
         if currentPerformerIndex == removedPerformerIndex {
             currentPerformerIndex = 0
         } else if currentPerformerIndex > removedPerformerIndex {
@@ -1075,11 +1084,89 @@ public final class WatchStrengthFlowModel {
         } else if currentPerformerIndex > partners.count {
             currentPerformerIndex = 0
         }
+        performerRotation = normalizedPerformerRotation()
     }
 
     public func selectPerformer(at index: Int) {
         currentPerformerIndex = min(max(0, index), partners.count)
     }
+
+    /// Moves a performer within the rotation. Moving someone to the front also
+    /// makes them the current lifter; moving the first lifter later hands the
+    /// first turn to the new leader.
+    @discardableResult
+    public func movePerformerAtRotationOffset(_ offset: Int, to destination: Int) -> Bool {
+        var rotation = normalizedPerformerRotation()
+        guard rotation.indices.contains(offset), rotation.indices.contains(destination),
+              offset != destination else { return false }
+        let moved = rotation.remove(at: offset)
+        rotation.insert(moved, at: destination)
+        performerRotation = rotation
+        if destination == 0 {
+            currentPerformerIndex = moved
+        } else if currentPerformerIndex == moved, offset == 0 {
+            currentPerformerIndex = rotation[0]
+        }
+        return true
+    }
+
+    @discardableResult
+    public func movePerformerAtRotationOffset(_ offset: Int, by delta: Int) -> Bool {
+        movePerformerAtRotationOffset(offset, to: offset + delta)
+    }
+
+    /// Moves the named performer (or "Me") to the front and starts the rotation with them.
+    @discardableResult
+    public func startWithPerformer(named name: String) -> Bool {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty,
+              let option = performerOptions.first(where: {
+                  $0.isMe ? trimmed.caseInsensitiveCompare("Me") == .orderedSame
+                          : $0.name.caseInsensitiveCompare(trimmed) == .orderedSame
+              }) else { return false }
+        var rotation = normalizedPerformerRotation()
+        guard let offset = rotation.firstIndex(of: option.index) else { return false }
+        guard offset != 0 else {
+            currentPerformerIndex = option.index
+            return true
+        }
+        rotation.remove(at: offset)
+        rotation.insert(option.index, at: 0)
+        performerRotation = rotation
+        currentPerformerIndex = option.index
+        return true
+    }
+
+    /// Sets the rotation explicitly using roster identity indexes; ignores
+    /// duplicates or out-of-range entries and appends any missing performers.
+    public func setPerformerRotation(_ order: [Int]) {
+        let valid = Set(performerIndices)
+        var seen = Set<Int>()
+        var next = order.filter { valid.contains($0) && seen.insert($0).inserted }
+        next += performerIndices.filter { !seen.contains($0) }
+        performerRotation = next.isEmpty ? [0] : next
+        if !performerRotation.contains(currentPerformerIndex) {
+            currentPerformerIndex = performerRotation[0]
+        }
+    }
+
+    /// Performer options in user rotation order (each keeps its stable identity index).
+    public var performerOptionsInRotationOrder: [WatchPerformerOption] {
+        guard !partners.isEmpty else { return [] }
+        let options = performerOptions
+        let byIndex = Dictionary(uniqueKeysWithValues: options.map { ($0.index, $0) })
+        let ordered = normalizedPerformerRotation().compactMap { byIndex[$0] }
+        return ordered.isEmpty ? options : ordered
+    }
+
+    /// The next identity index in rotation after `index`, or nil for a solo roster.
+    public func nextPerformerIndex(after index: Int) -> Int? {
+        let rotation = normalizedPerformerRotation()
+        guard rotation.count > 1, let position = rotation.firstIndex(of: index) else { return nil }
+        return rotation[(position + 1) % rotation.count]
+    }
+
+    public var currentPerformerIsOwner: Bool { currentPerformer == nil }
 
     public func dismissSummary() {
         stage = .idle
@@ -1123,6 +1210,10 @@ public final class WatchStrengthFlowModel {
     private func loadInitialPartners(_ names: [String],
                                      performers: [WatchSync.PerformerReference]? = nil) {
         remoteIDsByLocalPersonID.removeAll()
+        defer {
+            currentPerformerIndex = 0
+            performerRotation = Array(0...partners.count)
+        }
         if let partnerRefs = performers?.filter({ !$0.isOwner && $0.id != WatchSync.PerformerReference.ownerID }),
            !partnerRefs.isEmpty {
             var seenRemote = Set<String>()
@@ -1163,6 +1254,9 @@ public final class WatchStrengthFlowModel {
         partners.removeAll()
         currentPerformerIndex = 0
         let ids = session.activePartnerIDs.compactMap(UUID.init(uuidString:))
+        defer {
+            performerRotation = Array(0...partners.count)
+        }
         guard !ids.isEmpty else { return }
         let people = (try? context.allPeople()) ?? []
         for id in ids {
@@ -1283,14 +1377,26 @@ public final class WatchStrengthFlowModel {
             }
     }
 
+    private func normalizedPerformerRotation() -> [Int] {
+        let valid = Array(0...partners.count)
+        var seen = Set<Int>()
+        var ordered = performerRotation.filter { valid.contains($0) && seen.insert($0).inserted }
+        ordered += valid.filter { !seen.contains($0) }
+        return ordered
+    }
+
     public var resolvedEffortRPE: Double? {
         effortMode.rpeValue(from: effortValue)
     }
 
     private func advancePerformer() {
-        let total = partners.count
-        guard total > 0 else { return }
-        currentPerformerIndex = (currentPerformerIndex + 1) % (total + 1)
+        let order = normalizedPerformerRotation()
+        guard order.count > 1 else {
+            if let only = order.first { currentPerformerIndex = only }
+            return
+        }
+        let position = order.firstIndex(of: currentPerformerIndex) ?? (order.count - 1)
+        currentPerformerIndex = order[(position + 1) % order.count]
     }
 
     public var previousSetHint: String? {

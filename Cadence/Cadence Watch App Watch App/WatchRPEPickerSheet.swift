@@ -36,7 +36,7 @@ struct WatchRPEPickerSheet: View {
             HStack(spacing: 6) {
                 title
                     .fontWeight(isSelected ? .semibold : .regular)
-                    .foregroundStyle(WatchTone.primary)
+                    .foregroundStyle(isSelected ? WatchTone.accent : WatchTone.primary)
                 Spacer(minLength: 4)
                 if isSelected {
                     Image(systemName: "checkmark")
@@ -44,10 +44,13 @@ struct WatchRPEPickerSheet: View {
                         .foregroundStyle(WatchTone.accent)
                 }
             }
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(WatchMenuCardButtonStyle(fill: isSelected ? WatchTone.accentSoft : WatchTone.surface,
+                                              foreground: isSelected ? WatchTone.accent : WatchTone.primary))
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier(identifier)
     }

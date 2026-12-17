@@ -93,10 +93,24 @@ struct WatchAddExercisePreview: View {
     let onAdd: () -> Void
     @Environment(\.modelContext) private var context
 
+    private var subtitle: String {
+        WatchExerciseSubtitlePresenter.text(for: entry)
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 10) {
                 header
+                VStack(spacing: 2) {
+                    WatchConceptTitleText(text: entry.name.localizedExerciseName)
+                        .lineLimit(WatchAddExercisePresentation.exerciseNameMaxLines)
+                        .frame(maxWidth: .infinity)
+                    if !subtitle.isEmpty {
+                        WatchConceptCaptionText(text: subtitle)
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
+                    }
+                }
                 if let feedback {
                     Text(feedback)
                         .font(WatchType.captionBold)
@@ -104,7 +118,7 @@ struct WatchAddExercisePreview: View {
                         .accessibilityIdentifier("watchAddExercise.feedback")
                 }
                 Button(action: onAdd) {
-                    Label("Add", systemImage: "plus.circle.fill")
+                    Label("Add", systemImage: "plus")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(WatchPillStyle(kind: .primary))
@@ -127,33 +141,32 @@ struct WatchAddExercisePreview: View {
                 }
             }
             .padding(.horizontal, 8)
+            .padding(.vertical, 4)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
     }
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 4) {
+        HStack(alignment: .center, spacing: 4) {
             Button {
                 WatchHaptics.tap()
                 showingDetail = false
                 onBack()
             } label: {
-                Image(systemName: "chevron.left")
-                    .frame(minWidth: WatchAddExercisePresentation.minimumTouchHeight,
-                           minHeight: WatchAddExercisePresentation.minimumTouchHeight,
-                           alignment: .leading)
-                    .contentShape(Rectangle())
+                HStack(spacing: 2) {
+                    Image(systemName: "chevron.left")
+                    WatchConceptLabelText(text: "Find")
+                }
+                .frame(minWidth: WatchAddExercisePresentation.minimumTouchHeight,
+                       minHeight: WatchAddExercisePresentation.minimumTouchHeight,
+                       alignment: .leading)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .foregroundStyle(WatchTone.primary)
             .accessibilityLabel(WatchAddExercisePresentation.backAccessibilityLabel)
             .accessibilityIdentifier("watchAddExercise.previewChevron")
-
-            Text(entry.name.localizedExerciseName)
-                .font(WatchType.bodyBold)
-                .lineLimit(WatchAddExercisePresentation.exerciseNameMaxLines)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .frame(minHeight: WatchAddExercisePresentation.minimumTouchHeight, alignment: .center)
+            Spacer(minLength: 0)
         }
     }
 }

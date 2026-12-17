@@ -23,25 +23,29 @@ struct WatchAddExercisePicker: View {
     @Environment(\.modelContext) private var context
     /// One row, used only to notice catalog changes.
     @Query(ExerciseCatalogSnapshot.changeSignalDescriptor) private var newestExercise: [Exercise]
-    @State private var catalog = ExerciseCatalogSnapshot.empty
+    @State var catalog = ExerciseCatalogSnapshot.empty
     @State var query = ""
     @FocusState var isSearchFocused: Bool
-    @State private var searchResults: [WatchAddExerciseSearchRow] = []
-    @State private var isSearching = false
+    @State var searchResults: [WatchAddExerciseSearchRow] = []
+    @State var isSearching = false
     @State private var searchTask: Task<Void, Never>?
-    @State private var showingCustomExercise = false
-    @State private var customName = ""
+    @State var showingCustomExercise = false
+    @State var customName = ""
     @State private var customAttribution = WatchCustomExerciseMuscleAttribution()
     @State private var searchGeneration = 0
     @State var hasSubmittedSearch = false
-    @State private var feedback: String?
+    @State var feedback: String?
+    @State var filter = WatchExerciseFilter()
+    @State var showingFilters = false
+    @State var previewEntry: ExerciseCatalogEntry?
+    @State var previewShowingDetail = false
     @State private var suggestionShell = WatchSuggestedExerciseShell()
     @State private var suggestedExercise: SuggestedWorkoutExercise?
     @State private var suggestedEntry: ExerciseCatalogEntry?
 
     var body: some View {
         VStack(spacing: 2) {
-            if embeddedInPager { pageHeader }
+            if embeddedInPager, previewEntry == nil { pageHeader }
             Group {
                 if showingCustomExercise {
                     WatchCustomExerciseForm(
@@ -50,6 +54,8 @@ struct WatchAddExercisePicker: View {
                         feedback: feedback,
                         onCreate: { report(onCreateCustom(customName, customAttribution)) },
                         onBack: { showingCustomExercise = false })
+                } else if let entry = previewEntry {
+                    previewScreen(entry)
                 } else if mode == .find && !hasSubmittedSearch {
                     findEntryScreen
                 } else {
@@ -125,6 +131,9 @@ struct WatchAddExercisePicker: View {
         .onChange(of: query) { _, _ in
             scheduleSearch()
         }
+        .onChange(of: filter) { _, _ in
+            if mode == .find, hasSubmittedSearch { scheduleSearch(immediate: true) }
+        }
         .onAppear {
             if mode == .find && !hasSubmittedSearch { focusFindEntry() }
         }
@@ -167,6 +176,7 @@ struct WatchAddExercisePicker: View {
                     .accessibilityIdentifier("watchAddExercise.feedback")
             }
             if mode == .find {
+                searchFieldRow
                 Text("Matches")
                     .font(WatchType.captionBold)
                     .foregroundStyle(WatchTone.accent)
@@ -258,68 +268,6 @@ struct WatchAddExercisePicker: View {
         }
     }
 
-    private var addCustomRow: some View {
-        Button {
-            WatchHaptics.tap()
-            customName = queryTrimmed
-            showingCustomExercise = true
-        } label: {
-            Label(LocalizedStringKey(WatchAddExerciseSuggestionPresentation.customRowTitle),
-                  systemImage: "plus.circle")
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("watchAddExercise.custom")
-    }
-
-    @ViewBuilder
-    private var searchPhaseContent: some View {
-        switch WatchExerciseSearchPresenter.phase(query: query,
-                                                  isSearching: isSearching,
-                                                  resultCount: searchResults.count) {
-        case .searching:
-            HStack {
-                ProgressView().controlSize(.mini)
-                Text("Searching")
-                    .font(WatchType.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .accessibilityIdentifier("watchAddExercise.searching")
-        case .noMatches:
-            Text("No matches")
-                .font(WatchType.caption)
-                .foregroundStyle(.secondary)
-                .accessibilityIdentifier("watchAddExercise.noMatches")
-        case .matches:
-            ForEach(searchResults) { row in
-                exerciseButton(row)
-            }
-        case .empty:
-            EmptyView()
-        }
-    }
-
-    private func exerciseButton(_ row: WatchAddExerciseSearchRow) -> some View {
-        Button {
-            WatchHaptics.tap()
-            report(onAddCatalog(ExerciseCatalogEntry(id: row.id, name: row.name)))
-        } label: {
-            Text(row.displayName)
-                .lineLimit(WatchAddExercisePresentation.exerciseNameMaxLines, reservesSpace: true)
-                .multilineTextAlignment(.leading)
-                .foregroundStyle(WatchTone.accent)
-                .frame(maxWidth: .infinity,
-                       minHeight: WatchAddExercisePresentation.minimumTouchHeight,
-                       alignment: .leading)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(WatchAddExercisePresentation.rowAccessibilityLabel(for: row.name))
-        .accessibilityHint(WatchAddExercisePresentation.rowAccessibilityHint)
-        .accessibilityIdentifier("watchAddExercise.row.\(row.id.uuidString)")
-    }
-
     private func updateSuggestion(_ phase: WatchSuggestedExerciseShell.Phase) {
         guard case .ready(let exercise) = phase,
               !WatchExerciseSuggestionGuard.isAlreadyInWorkout(exercise.name, activeNames: existingNames),
@@ -332,7 +280,7 @@ struct WatchAddExercisePicker: View {
         suggestedEntry = entry
     }
 
-    private func report(_ result: WatchExerciseAddResult) {
+    func report(_ result: WatchExerciseAddResult) {
         let outcome = WatchExerciseAddPresenter.outcome(for: result)
         switch outcome.feedback {
         case .success: WatchHaptics.success()
@@ -362,15 +310,18 @@ struct WatchAddExercisePicker: View {
         searchResults = []
         guard catalog.isLoaded else { return }
         let snapshot = catalog
+        let activeFilter = filter
         searchTask = Task { @MainActor in
             if !immediate {
                 try? await Task.sleep(for: .milliseconds(120))
             }
             guard !Task.isCancelled else { return }
             let matches = await Task.detached(priority: .userInitiated) {
-                snapshot.search(trimmed, limit: WatchExerciseSearchPresenter.resultLimit).map {
+                activeFilter.apply(to: snapshot.search(trimmed, limit: WatchExerciseSearchPresenter.resultLimit)).map {
                     WatchAddExerciseSearchRow(id: $0.id, name: $0.name,
-                                              displayName: $0.name.localizedExerciseName)
+                                              displayName: $0.name.localizedExerciseName,
+                                              subtitle: WatchExerciseSubtitlePresenter.text(for: $0),
+                                              entry: $0)
                 }
             }.value
             guard !Task.isCancelled,
@@ -392,4 +343,6 @@ struct WatchAddExerciseSearchRow: Identifiable, Sendable {
     let id: UUID
     let name: String
     let displayName: String
+    let subtitle: String
+    let entry: ExerciseCatalogEntry
 }

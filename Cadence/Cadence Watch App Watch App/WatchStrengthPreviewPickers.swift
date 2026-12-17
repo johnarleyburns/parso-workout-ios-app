@@ -99,7 +99,9 @@ struct WatchPreviewPartnerPicker: View {
                              identifier: "watchStrength.partner.first.me") {
                         setup.startingLifterName = nil
                     }
-                    ForEach(Array(selectedPartners.enumerated()), id: \.element) { offset, name in
+                    ForEach(Array(selectedPartners.enumerated()), id: \.element) { entry in
+                        let offset = entry.offset
+                        let name = entry.element
                         startRow(title: name,
                                  isSelected: setup.normalizedStartingLifterName?.caseInsensitiveCompare(name) == .orderedSame,
                                  identifier: "watchStrength.partner.first.\(name)") {

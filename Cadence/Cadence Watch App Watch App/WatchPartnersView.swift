@@ -24,7 +24,9 @@ struct WatchPartnersView: View {
                         .foregroundStyle(WatchTone.secondary)
                         .accessibilityIdentifier("watchPartners.empty")
                 } else {
-                    ForEach(Array(performers.enumerated()), id: \.element.id) { offset, option in
+                    ForEach(Array(performers.enumerated()), id: \.element.id) { entry in
+                        let offset = entry.offset
+                        let option = entry.element
                         performerRow(option, offset: offset, count: performers.count)
                             .listRowBackground(RoundedRectangle(cornerRadius: 16, style: .continuous)
                                 .fill(option.index == model.currentPerformerIndex ? WatchTone.accentSoft : WatchTone.surface))

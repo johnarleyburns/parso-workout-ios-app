@@ -15,6 +15,7 @@ struct WatchIntervalPickerView: View {
         ScrollView {
             VStack(spacing: 6) {
                 ForEach(IntervalProtocolCatalog.all) { option in
+                    let selected = option.id == selectedID
                     HStack(spacing: 4) {
                         Button {
                             onSelect(option.id)
@@ -23,11 +24,10 @@ struct WatchIntervalPickerView: View {
                             WatchTitleSubtitleCard(
                                 title: option.title,
                                 subtitle: option.subtitle,
-                                fill: option.id == selectedID ? WatchTone.accentSoft : WatchTone.surface,
-                                showsChevron: option.id != selectedID,
-                                showsCheck: option.id == selectedID,
-                                titleColor: option.id == selectedID ? WatchTone.accent : WatchTone.primary
-)
+                                fill: selected ? WatchTone.accentSoft : WatchTone.surface,
+                                showsChevron: !selected,
+                                showsCheck: selected,
+                                titleColor: selected ? WatchTone.accent : WatchTone.primary)
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("watch.interval.preset.\(option.id)")
@@ -37,7 +37,7 @@ struct WatchIntervalPickerView: View {
                             Image(systemName: "info.circle")
                                 .watchBodySemibold()
                                 .foregroundStyle(WatchTone.secondary)
-                                .frame(width: 32, minHeight: 48)
+                                .frame(width: 32, height: 48)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(Text("About \(option.title)"))

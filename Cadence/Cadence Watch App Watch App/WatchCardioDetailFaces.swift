@@ -99,7 +99,7 @@ struct WatchCardioTimeFace: View {
             WatchMetricText(text: WatchCardioMetricFormat.shortElapsed(metrics.elapsed), baseSize: 42)
                 .accessibilityLabel(Text("Elapsed \(WatchCardioMetricFormat.shortElapsed(metrics.elapsed))"))
                 .accessibilityIdentifier("watch.cardio.time.elapsed")
-            if spec.plannedDurationSeconds != nil {
+            if let planned = spec.plannedDurationSeconds, planned > 0 {
                 WatchCardioTimingRow(
                     elapsedText: WatchCardioMetricFormat.shortElapsed(metrics.elapsed),
                     remainingText: remaining,

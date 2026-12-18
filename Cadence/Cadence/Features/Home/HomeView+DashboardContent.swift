@@ -12,6 +12,30 @@ extension HomeView {
         horizontalSizeClass == .regular && !dynamicTypeSize.isAccessibilitySize
     }
 
+    @ViewBuilder
+    var dashboardTopContent: some View {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
+            coachSaysPanel
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    var coachSaysPanel: some View {
+        // Home's Coach says is intentionally one thing only: this week's
+        // completed history, or last week's history plus an invitation, or a
+        // generic invitation. Observations are no longer supplied here.
+        if !ScreenshotSupport.hidesCoachSays {
+            let history = homeWeeklyCoachHistory
+            CoachSaysView(context: CoachSaysContexts.weeklyHistory(history),
+                          cachePolicy: .daily,
+                          isReady: true,
+                          placeholderText: history.fallbackText,
+                          showsPlaceholderWhenEmpty: true)
+        }
+    }
+
     var homeWeeklyCoachHistory: HomeWeeklyCoachHistory {
         let now = Date()
         let scheduled = HomeTodaySchedulePresenter.coachItems(todayScheduledItems(now: now))

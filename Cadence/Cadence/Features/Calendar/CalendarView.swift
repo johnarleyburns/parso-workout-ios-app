@@ -5,11 +5,6 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
-struct CalendarAddTarget: Identifiable {
-    let id = UUID()
-    let date: Date
-}
-
 struct CalendarEditTarget: Identifiable {
     let id: UUID
 }
@@ -21,7 +16,7 @@ struct CalendarScheduleFlow: Identifiable {
 }
 
 /// Phone Calendar tab. Month view by default with back/forward month
-/// navigation, scheduled workout occurrences, an unscheduled-day add popup,
+/// navigation, scheduled workout occurrences, a toolbar add dropdown,
 /// a selected-day agenda, and edit/remove for any tapped scheduled item.
 struct CalendarView: View {
     @Environment(\.modelContext) private var context
@@ -35,7 +30,6 @@ struct CalendarView: View {
 
     @State var month = CalendarMonth(containing: Date())
     @State var selectedDate = Calendar.current.startOfDay(for: Date())
-    @State private var addTarget: CalendarAddTarget?
     @State private var scheduleFlow: CalendarScheduleFlow?
     @State var editTarget: CalendarEditTarget?
     @State private var rescheduleTarget: OccurrenceRescheduleTarget?
@@ -108,40 +102,27 @@ struct CalendarView: View {
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    CadenceToolbarIconButton(systemImage: "plus", label: "Add workout") {
-                        addTarget = CalendarAddTarget(date: displayedMonthDefaultDate())
+                    Menu {
+                        scheduleMenuButton("Strength routine", kind: .strength,
+                                           systemImage: "dumbbell.fill",
+                                           identifier: "calendar.add.strength")
+                        scheduleMenuButton("Yoga routine", kind: .yoga,
+                                           systemImage: "figure.yoga",
+                                           identifier: "calendar.add.yoga")
+                        scheduleMenuButton("Cardio workout", kind: .cardio,
+                                           systemImage: "heart.fill",
+                                           identifier: "calendar.add.cardio")
+                    } label: {
+                        Image(systemName: "plus")
+                            .font(CadenceType.bodySemibold)
+                            .foregroundStyle(CadenceTheme.accentText)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Circle())
                     }
+                    .cadenceStableMenu()
+                    .accessibilityLabel(Text("Add workout"))
                     .accessibilityIdentifier("calendar.addWorkout")
                 }
-            }
-            .confirmationDialog(
-                "Choose what to schedule",
-                isPresented: Binding(
-                    get: { addTarget != nil },
-                    set: { if !$0 { addTarget = nil } }),
-                presenting: addTarget
-            ) { target in
-                Button("Strength routine") {
-                    scheduleFlow = CalendarScheduleFlow(kind: .strength,
-                                                        initialDate: target.date)
-                    addTarget = nil
-                }
-                .accessibilityIdentifier("calendar.add.strength")
-                Button("Yoga routine") {
-                    scheduleFlow = CalendarScheduleFlow(kind: .yoga,
-                                                        initialDate: target.date)
-                    addTarget = nil
-                }
-                .accessibilityIdentifier("calendar.add.yoga")
-                Button("Cardio workout") {
-                    scheduleFlow = CalendarScheduleFlow(kind: .cardio,
-                                                        initialDate: target.date)
-                    addTarget = nil
-                }
-                .accessibilityIdentifier("calendar.add.cardio")
-                Button("Cancel", role: .cancel) { addTarget = nil }
-            } message: { _ in
-                Text("Pick a day and time for this workout.")
             }
             .sheet(item: $scheduleFlow) { flow in
                 CalendarScheduleFlowView(kind: flow.kind,
@@ -268,7 +249,6 @@ struct CalendarView: View {
         return VStack(alignment: .leading, spacing: 4) {
             Button {
                 selectedDate = dayStart
-                addTarget = CalendarAddTarget(date: scheduledDefaultDate(on: date))
             } label: {
                 Text(verbatim: "\(day)")
                     .cadenceFont(.bodyMedium)
@@ -280,7 +260,7 @@ struct CalendarView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(Text("Add workout on \(date.formatted(date: .abbreviated, time: .omitted))"))
+            .accessibilityLabel(Text(date.formatted(date: .complete, time: .omitted)))
             .accessibilityAddTraits(isSelected ? .isSelected : [])
             .accessibilityIdentifier("calendar.day.\(Int(dayStart.timeIntervalSince1970))")
 
@@ -310,15 +290,14 @@ struct CalendarView: View {
             if occurrences.isEmpty {
                 Button {
                     selectedDate = dayStart
-                    addTarget = CalendarAddTarget(date: scheduledDefaultDate(on: date))
                 } label: {
                     Color.clear
                         .frame(maxWidth: .infinity, minHeight: 8)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text("Add workout"))
-                .accessibilityIdentifier("calendar.add.\(Int(dayStart.timeIntervalSince1970))")
+                .accessibilityHidden(true)
+                .accessibilityIdentifier("calendar.dayBackground.\(Int(dayStart.timeIntervalSince1970))")
             }
         }
         .padding(6)
@@ -375,13 +354,26 @@ struct CalendarView: View {
         }
     }
 
-    /// Keeps the toolbar add flow in the month the user is viewing so the new
-    /// schedule appears immediately, including far-future race months.
-    private func displayedMonthDefaultDate() -> Date {
-        let now = ScheduledWorkoutDefaults.defaultDate(calendar: calendar)
-        if month.contains(now, calendar: calendar) { return now }
-        let start = month.monthStart(calendar: calendar)
-        return scheduledDefaultDate(on: start)
+    private func scheduleMenuButton(_ title: String,
+                                    kind: CalendarScheduleKind,
+                                    systemImage: String,
+                                    identifier: String) -> some View {
+        Button {
+            Haptics.selection()
+            scheduleFlow = CalendarScheduleFlow(
+                kind: kind,
+                initialDate: scheduleMenuDate())
+        } label: {
+            Label(LocalizedStringKey(title), systemImage: systemImage)
+        }
+        .accessibilityIdentifier(identifier)
+    }
+
+    private func scheduleMenuDate() -> Date {
+        if calendar.isDateInToday(selectedDate), month.contains(Date(), calendar: calendar) {
+            return ScheduledWorkoutDefaults.defaultDate(calendar: calendar)
+        }
+        return scheduledDefaultDate(on: selectedDate)
     }
 
     /// Keeps the tapped calendar day and the current local time of day.

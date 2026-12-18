@@ -22,7 +22,7 @@ struct HomeRecommendedForYouLoadingCard: View {
             .frame(maxWidth: .infinity, minHeight: 88)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(minHeight: CGFloat(LayoutMetrics.recommendedCardHeight), alignment: .topLeading)
+        .frame(height: CGFloat(LayoutMetrics.recommendedCardHeight), alignment: .topLeading)
         .cadenceCard()
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text("Recommended for You"))
@@ -108,7 +108,7 @@ struct HomeRecommendedForYouCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(minHeight: CGFloat(LayoutMetrics.recommendedCardHeight), alignment: .topLeading)
+        .frame(height: CGFloat(LayoutMetrics.recommendedCardHeight), alignment: .topLeading)
         .cadenceCard(.hero)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.recommendedForYou")

@@ -15,9 +15,11 @@ struct CoachSaysPresentationTests {
 
     @Test func coachSaysAppearsOnEveryRequestedPhoneSurface() throws {
         let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
-        // Cladiron §5: Home Today no longer repeats Coach says above the hero.
-        #expect(!home.contains("coachSaysPanel"))
-        #expect(!home.contains("CoachSaysView("))
+        // Field test 2026-12-18: Home Today restores the history-based Coach
+        // says panel above the Recommended for You hero.
+        #expect(home.contains("coachSaysPanel"))
+        #expect(home.contains("CoachSaysView("))
+        #expect(home.contains("CoachSaysContexts.weeklyHistory(history)"))
         #expect(!home.contains("CoachSaysContexts.observations"))
         #expect(home.contains("homeWeeklyCoachHistory"))
         #expect(!home.contains("sessionsRemaining"))
@@ -106,9 +108,10 @@ struct CoachSaysPresentationTests {
 
     @Test func homeAndProgressCacheDailyAndWaitForTheirData() throws {
         let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
-        // Home Today's Coach says panel was removed by the Cladiron redesign;
-        // Progress keeps its daily-cached Coach says surface.
-        #expect(!home.contains("coachSaysPanel"))
+        // Home Today and Progress both keep a daily-cached Coach says surface.
+        #expect(home.contains("coachSaysPanel"))
+        #expect(home.contains("CoachSaysView(context: CoachSaysContexts.weeklyHistory(history)"))
+        #expect(home.contains("cachePolicy: .daily"))
         #expect(home.contains("homeWeeklyCoachHistory"))
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()

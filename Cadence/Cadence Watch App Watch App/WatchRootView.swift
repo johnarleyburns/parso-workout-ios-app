@@ -379,7 +379,6 @@ struct WatchRootView: View {
             .accessibilityIdentifier("watch.todayHero")
     }
 
-
     @ViewBuilder
     private var plannedStrengthDestination: some View {
         if let session = plannedStrengthSession {
@@ -393,7 +392,6 @@ struct WatchRootView: View {
                 occurrenceDayKey: session.occurrenceDayKey)
         }
     }
-
 
     var resumableStrengthSession: WorkoutSession? {
         WatchScreenshotSupport.hidesResumableSessionsForCatalog ? nil : resumableSessions.first(where: \.isResumable)

@@ -78,7 +78,8 @@ struct FieldTest20261217FollowUpTests {
         let saved = try watch("WatchRoutinesLibraryView.swift")
         #expect(saved.contains("CustomRoutine"))
         #expect(saved.contains("routine.decodedPlan()"))
-        #expect(saved.contains("Section(\"Custom Routines\")"))
+        #expect(saved.contains("ForEach(customStrength)"))
+        #expect(!saved.contains("Section(\"Custom Routines\")"))
     }
 
     @Test func watchSuggestedPathUsesStrengthTerminology() throws {

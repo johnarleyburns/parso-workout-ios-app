@@ -395,6 +395,6 @@ struct WatchRootView: View {
 
 
     var resumableStrengthSession: WorkoutSession? {
-        resumableSessions.first(where: \.isResumable)
+        WatchScreenshotSupport.hidesResumableSessionsForCatalog ? nil : resumableSessions.first(where: \.isResumable)
     }
 }

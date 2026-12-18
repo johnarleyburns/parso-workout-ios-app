@@ -148,12 +148,16 @@ struct WatchStrengthSummaryView: View {
         let unit = model.unit
         let profile = intensityProfile
         return await Task.detached(priority: .userInitiated) {
+            let normalized = WatchWorkoutHistorySummary.normalized(hrSamples)
+            let average = normalized.isEmpty ? nil
+                : normalized.reduce(0.0) { $0 + $1.bpm } / Double(normalized.count)
+            let maximum = normalized.map(\.bpm).max()
             let summary = WatchWorkoutHistorySummary(
                 id: UUID(), kind: .strength, title: "", start: now.addingTimeInterval(-durationSeconds),
-                end: now, hrSamples: hrSamples,
+                end: now, hrSamples: normalized,
+                averageBPM: average, maximumBPM: maximum,
                 minuteSummary: WatchStrengthHRCoverage.summary(
-                    samples: WatchWorkoutHistorySummary.normalized(hrSamples),
-                    duration: durationSeconds, profile: profile),
+                    samples: normalized, duration: durationSeconds, profile: profile),
                 workingSetCount: setCount, totalVolumeKg: volume)
             return WatchWorkoutSummaryPresentation.make(summary: summary, unit: unit, isHistorical: false)
         }.value

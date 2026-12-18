@@ -6,6 +6,16 @@ import CadenceWorkoutFeatures
 /// Debug-only data for the App Screenshots workflow. Production launches never
 /// take this path.
 enum WatchScreenshotSupport {
+    /// The catalogue walk leaves debug workout fixtures behind; the Today
+    /// screen must still render the launcher rows instead of a resume card.
+    static var hidesResumableSessionsForCatalog: Bool {
+        #if DEBUG
+        isCatalogAutoLaunch
+        #else
+        false
+        #endif
+    }
+
     static var isScreenshotLaunch: Bool {
         #if DEBUG
         ProcessInfo.processInfo.arguments.contains("-CadenceWatchScreenshotSeed")
@@ -118,13 +128,13 @@ enum WatchScreenshotSupport {
                 session.endedAt = date.addingTimeInterval(duration)
                 session.isLogged = true
             }
-            try add("Upper Strength", daysAgo: 2, duration: 45 * 60, rows: [
+            try add("Upper Strength", daysAgo: 3, duration: 45 * 60, rows: [
                 ("Bench Press", 83.91, 3, 8), ("Barbell Row", 60, 3, 8), ("Barbell Curl", 20, 3, 8),
             ])
-            try add("Lower Strength", daysAgo: 4, duration: 50 * 60, rows: [
+            try add("Lower Strength", daysAgo: 5, duration: 50 * 60, rows: [
                 ("Back Squat", 80, 4, 8), ("Romanian Deadlift", 60, 4, 8), ("Leg Press", 100, 4, 10),
             ])
-            try add("Full Body", daysAgo: 7, duration: 55 * 60, rows: [
+            try add("Full Body", daysAgo: 8, duration: 55 * 60, rows: [
                 ("Back Squat", 60, 5, 8), ("Bench Press", 60, 5, 8), ("Barbell Row", 50, 5, 8),
             ])
             try context.save()

@@ -187,8 +187,12 @@ capture_interface() {
   state="$container/Documents/watch-screenshot-catalog.txt"
   rm -f "$state"
   xcrun simctl terminate "$watch_udid" "$bundle_id" >/dev/null 2>&1 || true
-  xcrun simctl launch "$watch_udid" "$bundle_id" -CadenceWatchScreenshotSeed \
-    -CadenceWatchScreenshotCatalog "${LAUNCH_LANGUAGE_ARGS[@]}" >/dev/null
+  local catalog_args=(-CadenceWatchScreenshotSeed -CadenceWatchScreenshotCatalog)
+  if [ -n "${CADENCE_WATCH_SCREENSHOT_FILTER:-}" ]; then
+    catalog_args+=(-CadenceWatchScreenshotFilter "$CADENCE_WATCH_SCREENSHOT_FILTER")
+  fi
+  xcrun simctl launch "$watch_udid" "$bundle_id" \
+    "${catalog_args[@]}" "${LAUNCH_LANGUAGE_ARGS[@]}" >/dev/null
   while IFS= read -r raw; do
     [ -z "$raw" ] && continue
     tries=0

@@ -25,8 +25,8 @@ extension WatchRootView {
             activeIntervalSession = ActiveIntervalSession(
                 plan: .tabata(warmup: 0, cooldown: 0), kind: "HIIT")
         } else if arguments.contains("-CadenceWatchScreenshotCardio") {
-            activeCardioKind = .other
-            activeCardioSpec = WorkoutConfigurationSpec(for: "other")
+            activeCardioKind = .run
+            activeCardioSpec = WatchScreenshotData.cardioSpec
         }
         #endif
     }
@@ -40,9 +40,16 @@ extension WatchRootView {
     @MainActor
     func runScreenshotCatalogIfNeeded() async {
         guard WatchScreenshotSupport.isCatalogAutoLaunch else { return }
+        let arguments = ProcessInfo.processInfo.arguments
+        let filter: String? = {
+            guard let index = arguments.firstIndex(of: "-CadenceWatchScreenshotFilter"),
+                  arguments.indices.contains(index + 1) else { return nil }
+            return arguments[index + 1]
+        }()
         for screen in WatchScreenshotScreen.allCases {
             guard !Task.isCancelled else { return }
             let raw = screen.rawValue
+            if let filter, raw.range(of: filter, options: .regularExpression) == nil { continue }
             WatchScreenshotSupport.publishCatalogState("PREPARING:\(raw)")
             WatchScreenshotFixtures.configureManager(screen, manager: watchManager, context: context)
             screenshotCatalogScreen = screen

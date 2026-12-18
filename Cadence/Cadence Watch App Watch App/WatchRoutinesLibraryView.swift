@@ -92,36 +92,30 @@ struct WatchSavedRoutinesView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("watchRoutines.saved.empty")
             }
-            if !customStrength.isEmpty {
-                Section("Custom Routines") {
-                    ForEach(customStrength) { routine in
-                        NavigationLink {
-                            WatchStrengthPreview(launch: routine.launch)
-                        } label: {
-                            WatchTitleSubtitleCard(
-                                title: routine.name,
-                                subtitle: String(localized: "Strength · \(routine.exerciseCount) lifts"))
-                        }
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
-                        .accessibilityIdentifier("watchRoutines.saved.\(routine.id)")
+            Section {
+                ForEach(customStrength) { routine in
+                    NavigationLink {
+                        WatchStrengthPreview(launch: routine.launch)
+                    } label: {
+                        WatchTitleSubtitleCard(
+                            title: routine.name,
+                            subtitle: String(localized: "Strength · \(routine.exerciseCount) lifts"))
                     }
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+                    .accessibilityIdentifier("watchRoutines.saved.\(routine.id)")
                 }
-            }
-            if !visibleYoga.isEmpty {
-                Section("Custom Routines") {
-                    ForEach(visibleYoga) { plan in
-                        NavigationLink {
-                            WatchYogaRoutineDetailView(plan: plan)
-                        } label: {
-                            WatchTitleSubtitleCard(
-                                title: plan.title,
-                                subtitle: String(localized: "Yoga · \(plan.poseCount) poses"))
-                        }
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
-                        .accessibilityIdentifier("watchRoutines.saved.yoga.\(plan.id)")
+                ForEach(visibleYoga) { plan in
+                    NavigationLink {
+                        WatchYogaRoutineDetailView(plan: plan)
+                    } label: {
+                        WatchTitleSubtitleCard(
+                            title: plan.title,
+                            subtitle: String(localized: "Yoga · \(plan.poseCount) poses"))
                     }
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+                    .accessibilityIdentifier("watchRoutines.saved.yoga.\(plan.id)")
                 }
             }
         }

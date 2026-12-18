@@ -99,7 +99,7 @@ struct WatchExerciseNoteView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle(exerciseName.localizedExerciseName)
+        .watchScreenTitle("Pinned note")
     }
 }
 

@@ -40,7 +40,7 @@ struct WatchCardioView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle(faceTitle, showsBack: false)
+        .watchScreenTitle(ticker: faceTitle, showsBack: false)
             .focusable()
             .digitalCrownRotation(
                 $faceSelection,

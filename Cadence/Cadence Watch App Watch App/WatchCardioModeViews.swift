@@ -158,7 +158,7 @@ struct WatchBoxingSetupScreen: View {
                 .buttonStyle(WatchPillStyle(kind: .primary))
                 .accessibilityIdentifier("intervalSetup.start")
             }
-            .padding(.horizontal, 6)
+            .padding(.horizontal, 2)
             .padding(.vertical, 6)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -198,10 +198,11 @@ struct WatchBoxingSetupScreen: View {
 
     private func boxingChoiceRow(title: LocalizedStringKey, options: [(Int, String)],
                                  selection: Binding<Int>, identifier: String) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 4) {
             Text(title)
                 .watchBodySemibold()
                 .foregroundStyle(WatchTone.primary)
+                .fixedSize(horizontal: true, vertical: false)
                 .frame(maxWidth: .infinity, alignment: .leading)
             ForEach(options, id: \.0) { option in
                 let selected = selection.wrappedValue == option.0
@@ -212,7 +213,7 @@ struct WatchBoxingSetupScreen: View {
                     Text(verbatim: option.1)
                         .watchBodyBold()
                         .foregroundStyle(selected ? WatchTone.accent : WatchTone.primary)
-                        .frame(width: 52, height: 52)
+                        .frame(width: 46, height: 46)
                         .background(Circle().fill(selected ? WatchTone.accentSoft : WatchTone.surface))
                 }
                 .buttonStyle(.plain)
@@ -221,6 +222,6 @@ struct WatchBoxingSetupScreen: View {
                 .accessibilityIdentifier("\(identifier).\(option.0)")
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 52)
+        .frame(maxWidth: .infinity, minHeight: 48)
     }
 }

@@ -108,6 +108,27 @@ struct WatchIntervalView: View {
         .tabViewStyle(.page(indexDisplayMode: .never))
         .watchPageIndex(current: pageIndex, count: 3)
         .environment(\.watchPagePosition, WatchPagePosition(current: pageIndex, count: 3))
+        .overlay(alignment: .bottomTrailing) {
+            if page != .controls {
+                Button {
+                    WatchHaptics.tap()
+                    skipPhase()
+                    page = .main
+                } label: {
+                    Image(systemName: "chevron.forward.2")
+                        .watchBodyBold()
+                        .frame(width: 38, height: 38)
+                        .background(Circle().fill(WatchTone.surface))
+                        .overlay(Circle().stroke(WatchTone.cardio.opacity(0.6), lineWidth: 1))
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Skip phase"))
+                .accessibilityIdentifier("watchInterval.skip.floating")
+                .padding(.trailing, 4)
+                .padding(.bottom, 18)
+            }
+        }
     }
 
     private var intervalPage: some View {

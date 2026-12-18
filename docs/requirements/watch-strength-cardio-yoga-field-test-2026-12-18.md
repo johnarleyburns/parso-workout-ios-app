@@ -68,20 +68,20 @@ Status legend: `[ ]` not done · `[x]` implemented and audited against this file
 
 ## Watch — Cardio
 
-- [ ] **C1 — Run Steady state / Intervals fit without scrolling.** Watch > Run:
+- [x] **C1 — Run Steady state / Intervals fit without scrolling.** Watch > Run:
   both "Steady state" and "Intervals" setup screens must fit the full watch
   screen with no scrolling.
-- [ ] **C2 — Boxing "Work" fits.** Watch > Boxing: the "Work" label does not
+- [x] **C2 — Boxing "Work" fits.** Watch > Boxing: the "Work" label does not
   fit; slightly reduce left/right margins of the text and buttons so everything
   fits.
-- [ ] **C3 — Long cardio titles ticker instead of overwriting the clock.** Watch >
+- [x] **C3 — Long cardio titles ticker instead of overwriting the clock.** Watch >
   any cardio: the activity name (for example an interval name) sometimes runs
   into the clock on the right. It must not overwrite the clock; when too long it
   scrolls/marquees ("tickertape").
-- [ ] **C4 — Intervals has a floating bottom-right ">>" skip button.** Watch >
+- [x] **C4 — Intervals has a floating bottom-right ">>" skip button.** Watch >
   any cardio > Intervals: add a bottom-right floating ">>" toolbar button to skip
   to the next rest/work item.
-- [ ] **C5 — Active cardio summary shows elapsed and remaining.** Watch > any
+- [x] **C5 — Active cardio summary shows elapsed and remaining.** Watch > any
   cardio > active workout summary: for any defined-time workout (including
   intervals), show elapsed time far left and remaining time far right on the same
   row.

@@ -29,7 +29,7 @@ struct WatchCardioStartingView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle(sport, showsBack: false)
+        .watchScreenTitle(ticker: sport, showsBack: false)
         .accessibilityIdentifier("watch.cardio.starting")
     }
 }

@@ -48,4 +48,10 @@ public enum WatchCardioPlanTarget {
         guard let durationSeconds, durationSeconds > 0 else { return nil }
         return min(1, max(0, elapsed / Double(durationSeconds)))
     }
+
+    /// Remaining time for a defined-duration workout, clamped at zero.
+    public static func remaining(elapsed: TimeInterval, durationSeconds: Int?) -> TimeInterval? {
+        guard let durationSeconds, durationSeconds > 0 else { return nil }
+        return max(0, Double(durationSeconds) - max(0, elapsed))
+    }
 }

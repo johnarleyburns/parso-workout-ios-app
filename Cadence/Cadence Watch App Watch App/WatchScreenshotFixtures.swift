@@ -39,7 +39,9 @@ final class WatchScreenshotFixtures {
     var flowSuggested: WatchStrengthFlowModel?
 
     init() {
-        previewSetup = WatchStrengthPreviewSetup(launch: WatchScreenshotData.launch)
+        var setup = WatchStrengthPreviewSetup(launch: WatchScreenshotData.launch)
+        setup.partnerNames = ["Alex"]
+        previewSetup = setup
     }
 
     func prepare(screen: WatchScreenshotScreen, context: ModelContext,

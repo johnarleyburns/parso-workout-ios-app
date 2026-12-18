@@ -48,7 +48,7 @@ struct WatchIntervalPickerView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle("Intervals")
+        .watchScreenTitle("Intervals", style: .belowLeadingControl)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel") { dismiss() }

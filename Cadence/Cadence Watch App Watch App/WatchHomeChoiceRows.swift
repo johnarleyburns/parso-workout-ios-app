@@ -264,7 +264,7 @@ struct WatchAllCardioPicker: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("watch.allCardio.\(option.id)")
             }
-            .watchScreenTitle("All Cardio")
+            .watchScreenTitle("All Cardio", style: .belowLeadingControl)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }

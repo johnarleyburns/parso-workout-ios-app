@@ -31,10 +31,9 @@ struct CladironFollowUpRegressionTests {
         let body = String(keypad[bodyStart.lowerBound..<actionsStart.lowerBound])
         #expect(body.contains("header(card)"))
         #expect(body.contains("fields(card)"))
-        let sheetStart = try #require(keypad.range(of: "private func exerciseInfoSheet"))
-        let tail = String(keypad[sheetStart.lowerBound...])
-        #expect(tail.contains("watchSet.info.lastTime"))
-        #expect(tail.contains("if let last = card.lastTimeText"))
+        let info = try watch("WatchSetKeypadView+Info.swift")
+        #expect(info.contains("watchSet.info.lastTime"))
+        #expect(info.contains("if let last = card.lastTimeText"))
     }
 
     @Test func watchSetEntryUsesLocalizedRepsUnitAndCompletedOrdinal() throws {

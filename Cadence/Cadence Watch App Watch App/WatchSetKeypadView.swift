@@ -187,33 +187,6 @@ struct WatchSetKeypadView: View {
         currentSetType.title
     }
 
-    @ViewBuilder
-    private func exerciseInfoSheet(_ card: WatchSetCardState) -> some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
-                    if let last = card.lastTimeText {
-                        Text(last)
-                            .foregroundStyle(WatchTone.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityIdentifier("watchSet.info.lastTime")
-                    }
-                    if let exercise = currentExercise {
-                        WatchExerciseDetailContent(exercise: exercise)
-                    } else {
-                        Text("No exercise details available")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .watchCaption()
-                .padding(.horizontal, 8)
-            }
-            .background(WatchTone.canvas.ignoresSafeArea())
-            .watchScreenTitle(card.exerciseName.localizedExerciseName)
-            .navigationBarTitleDisplayMode(.inline)
-        }
-    }
-
     private func lifterChip(_ lifter: String) -> some View {
         let isOwner = model.currentPerformerIsOwner
         return Button {
@@ -360,7 +333,7 @@ struct WatchSetKeypadView: View {
         return SessionViewModel.isNonWeighted(exercise)
     }
 
-    private var currentExercise: Exercise? {
+    var currentExercise: Exercise? {
         guard case .keypad(let exercise) = model.stage else { return nil }
         return exercise
     }

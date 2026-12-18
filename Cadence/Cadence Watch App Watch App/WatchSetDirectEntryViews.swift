@@ -19,8 +19,8 @@ enum WatchSetDirectEntry: String, Identifiable {
     var allowsDecimal: Bool { self == .weight }
 }
 
-/// Full-face numeric keypad opened by double-tapping weight or reps. Kept
-/// outside a ScrollView so every key and the confirm action stay on screen.
+/// Full-face numeric keypad opened by double-tapping weight or reps. Kept out
+/// of any scrolling container so every key and confirm stay on screen.
 struct WatchSetNumericEntrySheet: View {
     let target: WatchSetDirectEntry
     let initialText: String

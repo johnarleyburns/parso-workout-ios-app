@@ -149,7 +149,7 @@ struct WatchFieldTestLayoutGuardTests {
         let add = try addExerciseSource()
         #expect(add.contains("mode.pageTitle"))
         #expect(add.contains(".watchScreenTitleWithBack"))
-        #expect(add.contains("onBack: { onBack() }"))
+        #expect(add.contains("previewEntry = nil"))
         #expect(add.contains("Create exercise"))
         #expect(add.contains("WatchAddExerciseSuggestionPresentation.rowIdentifierPrefix"))
         #expect(add.contains("WatchExerciseSuggestionGuard"))

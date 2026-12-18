@@ -25,6 +25,14 @@ struct WatchCardioPerformanceFace: View {
         }
     }
 
+    private var timing: (elapsed: String, remaining: String)? {
+        guard let remaining = WatchCardioPlanTarget.remaining(
+            elapsed: metrics.elapsed,
+            durationSeconds: spec.plannedDurationSeconds) else { return nil }
+        return (WatchCardioMetricFormat.shortElapsed(metrics.elapsed),
+                WatchCardioMetricFormat.shortElapsed(remaining))
+    }
+
     var body: some View {
         VStack(spacing: 5) {
             WatchMetricText(text: metric.value, baseSize: 42)
@@ -48,10 +56,16 @@ struct WatchCardioPerformanceFace: View {
                     }
                 }
                 Spacer(minLength: 4)
-                Text(presentation.elapsedText).monospacedDigit()
+                if timing == nil {
+                    Text(presentation.elapsedText).monospacedDigit()
+                }
             }
             .watchBodySemibold()
             .accessibilityElement(children: .combine)
+            if let timing {
+                WatchCardioTimingRow(elapsedText: timing.elapsed,
+                                     remainingText: timing.remaining)
+            }
             Text(metric.caption)
                 .watchBodySemibold()
                 .foregroundStyle(WatchTone.accent)
@@ -85,7 +99,15 @@ struct WatchCardioTimeFace: View {
             WatchMetricText(text: WatchCardioMetricFormat.shortElapsed(metrics.elapsed), baseSize: 42)
                 .accessibilityLabel(Text("Elapsed \(WatchCardioMetricFormat.shortElapsed(metrics.elapsed))"))
                 .accessibilityIdentifier("watch.cardio.time.elapsed")
-            row(Text("Remaining"), value: remaining, identifier: "watch.cardio.time.remaining")
+            if let planned = spec.plannedDurationSeconds, planned > 0 {
+                WatchCardioTimingRow(
+                    elapsedText: WatchCardioMetricFormat.shortElapsed(metrics.elapsed),
+                    remainingText: remaining,
+                    elapsedIdentifier: "watch.cardio.time.elapsedRow",
+                    remainingIdentifier: "watch.cardio.time.remaining")
+            } else {
+                row(Text("Remaining"), value: remaining, identifier: "watch.cardio.time.remaining")
+            }
             row(Text("Goal"), value: goal, identifier: "watch.cardio.time.goal")
             Text("Elapsed time")
                 .watchBodySemibold()

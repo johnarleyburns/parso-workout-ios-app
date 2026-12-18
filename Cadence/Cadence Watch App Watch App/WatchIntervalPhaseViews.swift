@@ -75,6 +75,12 @@ struct WatchIntervalPhaseTimerFace: View {
             WatchLinearProgressBar(progress: WatchIntervalTint.phaseProgress(runner), tint: tint)
                 .padding(.horizontal, 4)
                 .padding(.top, 2)
+            WatchCardioTimingRow(
+                elapsedText: WatchIntervalTint.formatTime(runner.elapsed),
+                remainingText: WatchIntervalTint.formatTime(runner.overallRemaining),
+                elapsedIdentifier: "watchInterval.elapsed",
+                remainingIdentifier: "watchInterval.remaining")
+                .padding(.horizontal, 4)
             if !isLuminanceReduced && runner.isPaused {
                 Text("PAUSED")
                     .watchBodyBold()
@@ -100,7 +106,7 @@ struct WatchIntervalPhaseTimerFace: View {
             }
             .padding(.bottom, 4)
         }
-        .watchScreenTitle(pageTitle, showsBack: false)
+        .watchScreenTitle(ticker: pageTitle, showsBack: false)
         .accessibilityElement(children: .contain)
     }
 
@@ -218,6 +224,12 @@ struct WatchIntervalWorkRestFace: View {
                 WatchLinearProgressBar(progress: WatchIntervalTint.phaseProgress(runner), tint: tint)
                     .padding(.horizontal, 4)
                     .padding(.top, 4)
+                WatchCardioTimingRow(
+                    elapsedText: WatchIntervalTint.formatTime(runner.elapsed),
+                    remainingText: WatchIntervalTint.formatTime(runner.overallRemaining),
+                    elapsedIdentifier: "watchInterval.elapsed",
+                    remainingIdentifier: "watchInterval.remaining")
+                    .padding(.horizontal, 4)
                 if let nextSummary {
                     WatchConceptNextPhaseLine(label: nextSummary.label, duration: nextSummary.duration)
                         .accessibilityElement(children: .combine)
@@ -232,7 +244,7 @@ struct WatchIntervalWorkRestFace: View {
             Spacer(minLength: 0)
         }
         .padding(.bottom, 18)
-        .watchScreenTitle(titleLine, showsBack: false)
+        .watchScreenTitle(ticker: titleLine, showsBack: false)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabel)
     }
@@ -264,11 +276,11 @@ struct WatchIntervalControlsPage: View {
         VStack(spacing: 2) {
             ScrollView {
                 VStack(spacing: 6) {
-                    Text(WatchIntervalTint.formatTime(runner.overallRemaining))
-                        .watchBodyBold()
-                        .monospacedDigit()
-                        .foregroundStyle(WatchTone.accent)
-                        .accessibilityLabel(Text("\(WatchIntervalTint.formatTime(runner.overallRemaining)) left in the workout"))
+                    WatchCardioTimingRow(
+                        elapsedText: WatchIntervalTint.formatTime(runner.elapsed),
+                        remainingText: WatchIntervalTint.formatTime(runner.overallRemaining),
+                        elapsedIdentifier: "watchInterval.controls.elapsed",
+                        remainingIdentifier: "watchInterval.controls.remaining")
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
                         controlTile(runner.isPaused ? "Resume" : "Pause",
                                     systemImage: runner.isPaused ? "play.fill" : "pause.fill",

@@ -118,13 +118,13 @@ struct WatchSetEntryFieldTest20261218Tests {
         #expect(!interval.contains("WatchPageHeader"))
 
         let starting = try watch("WatchCardioStartingView.swift")
-        #expect(starting.contains(".watchScreenTitle(sport, showsBack: false)"))
+        #expect(starting.contains(".watchScreenTitle(ticker: sport, showsBack: false)"))
         let cardioLive = try watch("WatchCardioView.swift")
-        #expect(cardioLive.contains(".watchScreenTitle(faceTitle, showsBack: false)"))
+        #expect(cardioLive.contains(".watchScreenTitle(ticker: faceTitle, showsBack: false)"))
         #expect(!cardioLive.contains("Text(faceTitle)"))
-        #expect(interval.contains(".watchScreenTitle(titleLine, showsBack: false)"))
+        #expect(interval.contains(".watchScreenTitle(ticker: titleLine, showsBack: false)"))
         #expect(!interval.contains("Text(titleLine)"))
-        #expect(interval.contains(".watchScreenTitle(pageTitle, showsBack: false)"))
+        #expect(interval.contains(".watchScreenTitle(ticker: pageTitle, showsBack: false)"))
 
         let failure = try watch("WatchSetFailureViews.swift")
         #expect(failure.contains(".watchScreenTitle(\"Not saved\", showsBack: false)"))

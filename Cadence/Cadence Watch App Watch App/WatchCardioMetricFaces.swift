@@ -48,6 +48,14 @@ struct WatchCardioOverviewFace: View {
 
     private var isQuickCardio: Bool { kind == .other }
 
+    private var timing: (elapsed: String, remaining: String)? {
+        guard let remaining = WatchCardioPlanTarget.remaining(
+            elapsed: metrics.elapsed,
+            durationSeconds: spec.plannedDurationSeconds) else { return nil }
+        return (WatchCardioMetricFormat.shortElapsed(metrics.elapsed),
+                WatchCardioMetricFormat.shortElapsed(remaining))
+    }
+
     var body: some View {
         Group {
             if kind == .swim {
@@ -68,10 +76,15 @@ struct WatchCardioOverviewFace: View {
             if let pool = spec.poolLengthMeters {
                 metricRow(Text("Pool"), value: "\(Int(pool)) m")
             }
-            Text("\(Int(metrics.elapsed / 60)) min elapsed")
-                .watchBodySemibold()
-                .foregroundStyle(WatchTone.accent)
-                .accessibilityIdentifier("watch.cardio.elapsed")
+            if let timing {
+                WatchCardioTimingRow(elapsedText: timing.elapsed,
+                                     remainingText: timing.remaining)
+            } else {
+                Text("\(Int(metrics.elapsed / 60)) min elapsed")
+                    .watchBodySemibold()
+                    .foregroundStyle(WatchTone.accent)
+                    .accessibilityIdentifier("watch.cardio.elapsed")
+            }
             if let progress = WatchCardioPlanTarget.progress(elapsed: metrics.elapsed,
                                                              durationSeconds: spec.plannedDurationSeconds) {
                 WatchLinearProgressBar(progress: progress, tint: WatchTone.accent)
@@ -108,11 +121,11 @@ struct WatchCardioOverviewFace: View {
                     HStack(spacing: 4) {
                         heartRateLine
                         Spacer(minLength: 4)
-                        elapsedLabel
+                        if timing == nil { elapsedLabel }
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         heartRateLine
-                        elapsedLabel
+                        if timing == nil { elapsedLabel }
                     }
                 }
             } else {
@@ -127,12 +140,15 @@ struct WatchCardioOverviewFace: View {
                     HStack(spacing: 4) {
                         heartRateLine
                         Spacer(minLength: 4)
-                        elapsedLabel
+                        if timing == nil { elapsedLabel }
                     }
                 }
             }
 
-            if isQuickCardio {
+            if let timing {
+                WatchCardioTimingRow(elapsedText: timing.elapsed,
+                                     remainingText: timing.remaining)
+            } else if isQuickCardio {
                 elapsedLabel
                     .watchBody()
                     .foregroundStyle(WatchTone.secondary)

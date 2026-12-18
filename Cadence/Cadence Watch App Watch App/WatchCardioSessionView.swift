@@ -104,7 +104,7 @@ struct WatchCardioSessionView: View {
         // The pager is deliberately NOT wrapped in TimelineView: that rebuilt
         // every page (and its list) once a second while the user was scrolling.
         // The metrics model updates itself below; only its readers invalidate.
-        WatchPager(selection: $page) {
+        TabView(selection: $page) {
             WatchCardioControlsView(
                 isSwim: kind == .swim,
                 isPaused: watchManager.isPaused,
@@ -120,12 +120,13 @@ struct WatchCardioSessionView: View {
                 onLock: { watchManager.enableWaterLock() },
                 onLap: { watchManager.incrementManualLap(); update(metrics) }
             )
-            .watchPagerPage()
+            .tag(Page.controls)
             WatchCardioView(metrics: metrics, kind: kind, spec: spec)
-                .watchPagerPage()
+                .tag(Page.metrics)
             WatchHeartPage()
-                .watchPagerPage()
+                .tag(Page.heart)
         }
+        .tabViewStyle(.page(indexDisplayMode: .never))
         .safeAreaInset(edge: .bottom) {
             if watchManager.cardioAutoPaused {
                 VStack(spacing: 4) {

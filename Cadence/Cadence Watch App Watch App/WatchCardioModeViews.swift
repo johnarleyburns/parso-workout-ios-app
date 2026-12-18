@@ -190,10 +190,7 @@ struct WatchBoxingSetupScreen: View {
                 }
                 .background(WatchTone.canvas.ignoresSafeArea())
                 .watchScreenTitle("Rounds") {
-                    Button("Done") { showingRounds = false }
-                        .buttonStyle(.plain)
-                        .watchCaptionSemibold()
-                        .foregroundStyle(WatchTone.accent)
+                    WatchBackButton { showingRounds = false }
                 }
             }
         }

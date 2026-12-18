@@ -106,7 +106,7 @@ extension WatchRootView {
         }
         .buttonStyle(.plain)
         .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+        .listRowInsets(EdgeInsets(top: 2, leading: 4, bottom: 2, trailing: 4))
         .accessibilityIdentifier("watch.workoutChoice.routines")
         .accessibilityHint("Opens Strength, Yoga and saved routines")
     }
@@ -128,7 +128,7 @@ extension WatchRootView {
         }
         .buttonStyle(.plain)
         .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+        .listRowInsets(EdgeInsets(top: 2, leading: 4, bottom: 2, trailing: 4))
         .accessibilityIdentifier("watch.workoutChoice.\(option.id)")
         .accessibilityHint(Text("Starts or opens \(option.title)"))
     }
@@ -147,7 +147,7 @@ extension WatchRootView {
         }
         .buttonStyle(.plain)
         .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+        .listRowInsets(EdgeInsets(top: 2, leading: 4, bottom: 2, trailing: 4))
         .accessibilityIdentifier("watch.workoutChoice.moreCardio")
         .accessibilityHint("Shows every cardio workout")
     }
@@ -220,9 +220,9 @@ struct WatchLauncherRowLabel: View {
                     .foregroundStyle(WatchTone.secondary)
             }
         }
-        .frame(minHeight: 48, alignment: .leading)
+        .frame(minHeight: 40, alignment: .leading)
         .padding(.horizontal, 10)
-        .padding(.vertical, 2)
+        .padding(.vertical, 1)
         .contentShape(Rectangle())
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(fill))
     }
@@ -242,7 +242,7 @@ struct WatchYogaLauncherRow: View {
         }
         .buttonStyle(.plain)
         .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+        .listRowInsets(EdgeInsets(top: 2, leading: 4, bottom: 2, trailing: 4))
     }
 }
 
@@ -265,10 +265,7 @@ struct WatchAllCardioPicker: View {
                 .accessibilityIdentifier("watch.allCardio.\(option.id)")
             }
             .watchScreenTitle("All Cardio") {
-                Button("Cancel") { dismiss() }
-                    .buttonStyle(.plain)
-                    .watchCaptionSemibold()
-                    .foregroundStyle(WatchTone.accent)
+                WatchBackButton { dismiss() }
             }
         }
         .accessibilityIdentifier("watch.allCardio")

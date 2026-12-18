@@ -92,19 +92,18 @@ struct WatchIntervalView: View {
     }
 
     private var pager: some View {
-        WatchPager(selection: $page) {
+        TabView(selection: $page) {
             WatchIntervalControlsPage(
                 runner: runner,
                 onPause: togglePause,
                 onEnd: { isShowingConfirmEnd = true },
                 onSkip: { skipPhase(); page = .main },
                 onAddMinute: { addOneMinute(); page = .main })
-                .watchPagerPage()
-            intervalPage
-                .watchPagerPage()
-            WatchHeartPage()
-                .watchPagerPage()
+                .tag(Page.controls)
+            intervalPage.tag(Page.main)
+            WatchHeartPage().tag(Page.heart)
         }
+        .tabViewStyle(.page(indexDisplayMode: .never))
         .watchPageIndex(current: pageIndex, count: 3)
         .environment(\.watchPagePosition, WatchPagePosition(current: pageIndex, count: 3))
     }

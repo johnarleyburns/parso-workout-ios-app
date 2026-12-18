@@ -222,10 +222,7 @@ struct WatchStrengthHomeView: View {
                 }
             }
             .watchScreenTitle("Rep Scheme") {
-                Button("Done") { showingRepScheme = false }
-                    .buttonStyle(.plain)
-                    .watchCaptionSemibold()
-                    .foregroundStyle(WatchTone.accent)
+                WatchBackButton { showingRepScheme = false }
             }
         }
     }

@@ -63,7 +63,7 @@ struct WatchWorkoutMusclesView: View {
         if movedMiddleBack && !primary.contains(.middleBack) && !supporting.contains(.middleBack) {
             supporting.append(.middleBack)
         }
-        return (primary, supporting)
+        return (primary, supporting.filter { !primary.contains($0) })
     }
 
     init(exerciseNamed name: String, primary: [MuscleGroup], supporting: [MuscleGroup],

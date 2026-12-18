@@ -49,10 +49,7 @@ struct WatchIntervalPickerView: View {
         }
         .background(WatchTone.canvas.ignoresSafeArea())
         .watchScreenTitle("Intervals") {
-            Button("Cancel") { dismiss() }
-                .buttonStyle(.plain)
-                .watchCaptionSemibold()
-                .foregroundStyle(WatchTone.accent)
+            WatchBackButton { dismiss() }
         }
         .sheet(item: $infoOption) { option in
             NavigationStack { WatchIntervalInfoView(option: option) }

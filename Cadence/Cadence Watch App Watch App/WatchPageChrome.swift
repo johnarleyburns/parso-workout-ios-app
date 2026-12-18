@@ -158,8 +158,6 @@ struct WatchPageIndex: View {
     }
 }
 
-extension View {
-    
 /// Swipeable, full-height pager built on a horizontal ScrollView so no hidden
 /// page-indicator safe area steals vertical space from the pages.
 struct WatchPager<Selection: Hashable, Content: View>: View {
@@ -187,18 +185,17 @@ struct WatchPager<Selection: Hashable, Content: View>: View {
 }
 
 extension View {
-    func watchPagerPage() -> some View {
-        containerRelativeFrame([.horizontal, .vertical])
-    }
-}
-
-/// One noninteractive page index in the parent bottom safeAreaInset. Never
+    /// One noninteractive page index in the parent bottom safeAreaInset. Never
     /// mount a second index inside a child page.
     func watchPageIndex(current: Int, count: Int) -> some View {
         safeAreaInset(edge: .bottom) {
             WatchPageIndex(current: current, count: count)
                 .background(WatchTone.canvas)
         }
+    }
+
+    func watchPagerPage() -> some View {
+        containerRelativeFrame([.horizontal, .vertical])
     }
 }
 

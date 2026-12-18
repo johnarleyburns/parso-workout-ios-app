@@ -185,20 +185,56 @@ private struct WatchCompactScreenTitle: View {
     }
 }
 
+/// Fallback row for screens that supply their own leading back/cancel toolbar
+/// button, which shares the leading slot with the title on watchOS.
+private struct WatchCompactScreenTitleRow: View {
+    let title: Text
+
+    var body: some View {
+        HStack(spacing: 4) {
+            title
+                .watchBodySemibold()
+                .foregroundStyle(WatchTone.primary)
+                .lineLimit(1)
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 2)
+        .background(WatchTone.canvas)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+enum WatchScreenTitleStyle {
+    case topRow
+    case belowLeadingControl
+}
+
 private struct WatchScreenTitleModifier: ViewModifier {
     let title: Text
     let showsTitle: Bool
+    let style: WatchScreenTitleStyle
 
     @ViewBuilder
     func body(content: Content) -> some View {
         if showsTitle {
-            content
-                .navigationTitle("")
-                .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
-                        WatchCompactScreenTitle(title: title)
+            switch style {
+            case .topRow:
+                content
+                    .navigationTitle("")
+                    .toolbar {
+                        ToolbarItem(placement: .topBarLeading) {
+                            WatchCompactScreenTitle(title: title)
+                        }
                     }
-                }
+            case .belowLeadingControl:
+                content
+                    .navigationTitle("")
+                    .safeAreaInset(edge: .top, spacing: 0) {
+                        WatchCompactScreenTitleRow(title: title)
+                    }
+            }
         } else {
             content.navigationTitle("")
         }
@@ -206,15 +242,18 @@ private struct WatchScreenTitleModifier: ViewModifier {
 }
 
 extension View {
-    func watchScreenTitle(_ title: LocalizedStringKey) -> some View {
-        modifier(WatchScreenTitleModifier(title: Text(title), showsTitle: true))
+    func watchScreenTitle(_ title: LocalizedStringKey,
+                          style: WatchScreenTitleStyle = .topRow) -> some View {
+        modifier(WatchScreenTitleModifier(title: Text(title), showsTitle: true, style: style))
     }
 
-    func watchScreenTitle(_ title: String) -> some View {
-        modifier(WatchScreenTitleModifier(title: Text(verbatim: title), showsTitle: true))
+    func watchScreenTitle(_ title: String,
+                          style: WatchScreenTitleStyle = .topRow) -> some View {
+        modifier(WatchScreenTitleModifier(title: Text(verbatim: title), showsTitle: true, style: style))
     }
 
-    func watchScreenTitle(_ title: String, enabled: Bool) -> some View {
-        modifier(WatchScreenTitleModifier(title: Text(verbatim: title), showsTitle: enabled))
+    func watchScreenTitle(_ title: String, enabled: Bool,
+                          style: WatchScreenTitleStyle = .topRow) -> some View {
+        modifier(WatchScreenTitleModifier(title: Text(verbatim: title), showsTitle: enabled, style: style))
     }
 }

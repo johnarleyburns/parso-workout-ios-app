@@ -109,7 +109,7 @@ struct WatchWorkoutMusclesView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(maxWidth: .infinity)
-        .frame(height: 118)
+        .frame(height: 100)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(panel == .front ? "Front" : "Back"))
         .accessibilityIdentifier("watchWorkoutMuscles.\(panel.rawValue)")
@@ -181,7 +181,7 @@ struct WatchMuscleGroupsBreakdownView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle("Planned")
+        .watchScreenTitle("Planned", style: .belowLeadingControl)
         .navigationBarBackButtonHidden(true)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {

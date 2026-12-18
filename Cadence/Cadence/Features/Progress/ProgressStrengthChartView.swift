@@ -243,6 +243,7 @@ struct ProgressStrengthChartView: View {
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
+        .cadenceStableMenu()
         .accessibilityLabel("Choose lifts to chart")
         .accessibilityHint("Select one or more default or custom lifts")
         .accessibilityIdentifier("progress.strength.liftPicker")

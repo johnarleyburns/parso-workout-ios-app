@@ -289,8 +289,8 @@ extension HomeView {
             contextKey: recommendationState.contextKey,
             newContextKey: contextKey,
             activitySettled: dashboardActivityReady) {
-            generateHomeRecommendation(weather: recommendationState.weather, now: now,
-                                       excludingCurrent: false)
+            await generateHomeRecommendation(weather: recommendationState.weather, now: now,
+                                             excludingCurrent: false)
             recommendationState.contextKey = contextKey
         }
         // Weather is best-effort and arrives after the first card render so a
@@ -301,44 +301,59 @@ extension HomeView {
         recommendationState.weather = weather
         if let current = recommendationState.recommendation,
            current.isOutdoor, let weather, weather.isOutdoorUnsafe {
-            generateHomeRecommendation(weather: weather, now: Date(),
-                                       excludingCurrent: true)
+            await generateHomeRecommendation(weather: weather, now: Date(),
+                                             excludingCurrent: true)
         } else if recommendationState.recommendation == nil {
-            generateHomeRecommendation(weather: weather, now: Date(),
-                                       excludingCurrent: false)
+            await generateHomeRecommendation(weather: weather, now: Date(),
+                                             excludingCurrent: false)
         }
     }
 
     func generateHomeRecommendation(weather: WorkoutWeatherSnapshot?,
                                     now: Date,
-                                    excludingCurrent: Bool) {
-        var recent = HomeRecommendationHistoryStore.recentIDs(now: now)
+                                    excludingCurrent: Bool) async {
+        var recentIDs = HomeRecommendationHistoryStore.recentIDs(now: now)
         if excludingCurrent, let currentID = recommendationState.recommendation?.id {
-            recent.removeAll { $0 == currentID }
-            recent.insert(currentID, at: 0)
+            recentIDs.removeAll { $0 == currentID }
+            recentIDs.insert(currentID, at: 0)
         }
+        let recent = recentIDs
         let setsByMuscle = Dictionary(uniqueKeysWithValues: dashboard.volume.map {
             ($0.group, $0.sets)
         })
-        let input = HomeRecommendationInput.make(
-            weeklySetsByMuscle: setsByMuscle,
-            trackedMuscles: settings.coachSchedulePreferences.trackedMuscleGroups,
-            weeklySetsGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal,
-            cardioMinutes: dashboard.cardioDetail.moderateEquivalentMinutes,
-            cardioTargetMinutes: dashboard.cardioDetail.targetMinutes,
-            sessions: sessions,
-            cardio: cardio,
-            mindfulness: mindfulnessSessions,
-            excludedCardioTypes: settings.excludedCardioTypes,
-            recentRecommendationIDs: recent,
-            weather: weather,
-            now: now,
-            preferredSetsPerExercise: settings.coachSchedulePreferences.desiredSetsPerExercise,
-            trainingGoal: settings.trainingGoal,
-            preferredWorkoutStyle: settings.preferredWorkoutStyle,
-            scheduledToday: HomeTodaySchedulePresenter.recommendationContexts(
-                todayScheduledItems(now: now)))
-        let recommendation = HomeRecommendationEngine.recommend(input: input)
+        let trackedMuscles = settings.coachSchedulePreferences.trackedMuscleGroups
+        let weeklySetsGoal = settings.coachSchedulePreferences.weeklySetsPerMuscleGoal
+        let cardioMinutes = dashboard.cardioDetail.moderateEquivalentMinutes
+        let cardioTargetMinutes = dashboard.cardioDetail.targetMinutes
+        let excludedCardioTypes = settings.excludedCardioTypes
+        let preferredSetsPerExercise = settings.coachSchedulePreferences.desiredSetsPerExercise
+        let trainingGoal = settings.trainingGoal
+        let preferredWorkoutStyle = settings.preferredWorkoutStyle
+        let scheduledToday = HomeTodaySchedulePresenter.recommendationContexts(
+            todayScheduledItems(now: now))
+        let container = cadenceModelContainer
+        let token = UUID()
+        recommendationGenerationToken = token
+        let recommendation = await Task.detached(priority: .userInitiated) {
+            let history = HomeRecommendationInput.loadHistory(container: container, now: now)
+            let input = HomeRecommendationInput.make(
+                weeklySetsByMuscle: setsByMuscle,
+                trackedMuscles: trackedMuscles,
+                weeklySetsGoal: weeklySetsGoal,
+                cardioMinutes: cardioMinutes,
+                cardioTargetMinutes: cardioTargetMinutes,
+                history: history,
+                excludedCardioTypes: excludedCardioTypes,
+                recentRecommendationIDs: recent,
+                weather: weather,
+                now: now,
+                preferredSetsPerExercise: preferredSetsPerExercise,
+                trainingGoal: trainingGoal,
+                preferredWorkoutStyle: preferredWorkoutStyle,
+                scheduledToday: scheduledToday)
+            return HomeRecommendationEngine.recommend(input: input)
+        }.value
+        guard !Task.isCancelled, recommendationGenerationToken == token else { return }
         recommendationState.recommendation = recommendation
         HomeRecommendationHistoryStore.record(id: recommendation.id, now: now)
     }
@@ -346,8 +361,11 @@ extension HomeView {
     func showAnotherHomeRecommendation() {
         Haptics.selection()
         let now = Date()
-        generateHomeRecommendation(weather: recommendationState.weather, now: now,
-                                   excludingCurrent: true)
+        let weather = recommendationState.weather
+        Task { @MainActor in
+            await generateHomeRecommendation(weather: weather, now: now,
+                                             excludingCurrent: true)
+        }
     }
 
     func startHomeRecommendation(_ recommendation: HomeRecommendation) {

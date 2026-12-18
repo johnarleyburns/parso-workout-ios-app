@@ -288,6 +288,7 @@ struct ExerciseCardView: View {
                 .frame(width: SetCol.num, height: 44)
                 .contentShape(Rectangle())
         }
+        .cadenceStableMenu()
         .buttonStyle(.plain)
         .accessibilityLabel("Set type, \(set.kind.displayName)")
         .accessibilityHint("Choose normal, warm-up, or drop set.")

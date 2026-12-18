@@ -105,6 +105,13 @@ extension View {
         }
     }
 
+    /// Keeps a system menu presentation out of any inherited animation
+    /// transaction. A parent spring animation can otherwise re-transaction the
+    /// menu content and make it flash open/closed during dashboard updates.
+    func cadenceStableMenu() -> some View {
+        self.transaction { $0.animation = nil }
+    }
+
     @available(iOS 26.0, *)
     @ViewBuilder
     private func glassButtonStyled(prominent: Bool, tint: Color?, compact: Bool) -> some View {

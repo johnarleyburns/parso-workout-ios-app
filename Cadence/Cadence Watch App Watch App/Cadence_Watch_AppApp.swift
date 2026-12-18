@@ -215,7 +215,7 @@ struct WatchStoreRecoveryView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background(WatchTone.canvas.ignoresSafeArea())
-            .watchScreenTitle("Storage")
+            .watchScreenTitle("Storage", showsBack: false)
         }
         .accessibilityIdentifier("watch.storeRecovery")
     }

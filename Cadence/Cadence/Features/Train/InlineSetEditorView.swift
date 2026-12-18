@@ -197,6 +197,7 @@ struct InlineSetEditorView: View {
                         .foregroundStyle(CadenceTheme.textSecondary)
                         .frame(width: 44, height: 44)
                 }
+                .cadenceStableMenu()
                 .accessibilityIdentifier("setEditor.menu")
                 .accessibilityLabel("Set options")
             }

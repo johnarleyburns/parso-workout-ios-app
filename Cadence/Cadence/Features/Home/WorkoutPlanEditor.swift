@@ -209,6 +209,7 @@ struct WorkoutPlanEditor: View {
                 } label: {
                     Image(systemName: "ellipsis")
                 }
+                .cadenceStableMenu()
                 .accessibilityLabel("Workout plan options")
                 .accessibilityIdentifier("editor.menu")
             }

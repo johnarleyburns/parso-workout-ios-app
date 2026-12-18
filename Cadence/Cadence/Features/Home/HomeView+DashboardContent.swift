@@ -41,7 +41,9 @@ extension HomeView {
             rootTabSelection.wrappedValue = .search
         } else if arguments.contains("-CadenceScreenshotProgress") {
             rootTabSelection.wrappedValue = .progress
-        } else if arguments.contains("-CadenceScreenshotWorkout") {
+        } else if arguments.contains("-CadenceScreenshotWorkout")
+                    || arguments.contains("-CadenceScreenshotSetEntry")
+                    || arguments.contains("-CadenceScreenshotSuggestExercise") {
             if active.strengthSession == nil,
                let session = ScreenshotSupport.makeScreenshotWorkout(in: context) {
                 active.startStrength(session)
@@ -58,6 +60,7 @@ extension HomeView {
 
     var workoutStartControls: some View {
         HomeWorkoutStartControls(
+            recentCardioTypes: recentCardioTypes,
             onQuickLift: startQuickLift,
             onYoga: { yogaHomePresented = true },
             onSuggested: { openTodaySuggestion() },

@@ -29,7 +29,7 @@ struct WatchStrengthPreview: View {
     @State private var swapTarget: WatchExerciseSwapTarget?
     @State private var infoExercise: String?
     @State private var longPressHandled = false
-    @State private var exerciseDetails: [String: Exercise] = [:]
+    @State private var exerciseDetails: [String: WatchPreviewExerciseDetail] = [:]
 
     init(launch: WatchLiftLaunch, citationIDs: [String] = []) {
         self.launch = launch
@@ -164,9 +164,7 @@ struct WatchStrengthPreview: View {
         .background(WatchTone.canvas.ignoresSafeArea())
         .watchScreenTitle(navigationTitleText)
         .onAppear(perform: applyStoredDefaults)
-        .task(id: exerciseNames.joined(separator: "|")) {
-            loadExerciseDetails()
-        }
+        .task(id: exerciseNames.joined(separator: "|")) { await loadExerciseDetails() }
         .confirmationDialog(
             "Exercise options",
             isPresented: Binding(get: { exerciseAction != nil },
@@ -222,34 +220,36 @@ struct WatchStrengthPreview: View {
                 set: { if !$0 { infoExercise = nil } })
     }
 
-    private func loadExerciseDetails() {
-        var next: [String: Exercise] = [:]
-        for name in exerciseNames {
-            var descriptor = FetchDescriptor<Exercise>(predicate: #Predicate { $0.name == name })
-            descriptor.fetchLimit = 1
-            if let exercise = (try? context.fetch(descriptor))?.first {
-                next[name] = exercise
-            } else if let cached = exerciseDetails[name] {
-                next[name] = cached
+    private func loadExerciseDetails() async {
+        let names = exerciseNames
+        let container = context.container
+        let next = await Task.detached(priority: .userInitiated) {
+            let background = ModelContext(container)
+            var result: [String: WatchPreviewExerciseDetail] = [:]
+            for name in names {
+                var descriptor = FetchDescriptor<Exercise>(predicate: #Predicate { $0.name == name })
+                descriptor.fetchLimit = 1
+                if let exercise = (try? background.fetch(descriptor))?.first {
+                    result[name] = WatchPreviewExerciseDetail(exercise: exercise)
+                }
             }
+            return result
+        }.value
+        guard !Task.isCancelled else { return }
+        var merged = next
+        for (name, cached) in exerciseDetails where merged[name] == nil {
+            merged[name] = cached
         }
-        exerciseDetails = next
+        exerciseDetails = merged
     }
 
     private var plannedMuscles: (primary: [MuscleGroup], supporting: [MuscleGroup]) {
         var direct: [MuscleGroup] = []
         var indirect: [MuscleGroup] = []
         for name in exerciseNames {
-            guard let exercise = exerciseDetails[name] else { continue }
-            let primaryGroups = exercise.directMuscles.isEmpty
-                ? MuscleGroup.canonicalize(exercise.primaryMuscles.isEmpty
-                    ? exercise.muscleGroups : exercise.primaryMuscles)
-                : exercise.directMuscles
-            let secondaryGroups = exercise.indirectMuscles.isEmpty
-                ? MuscleGroup.canonicalize(exercise.secondaryMuscles)
-                : exercise.indirectMuscles
-            for group in primaryGroups where !direct.contains(group) { direct.append(group) }
-            for group in secondaryGroups where !indirect.contains(group) && !direct.contains(group) {
+            guard let detail = exerciseDetails[name] else { continue }
+            for group in detail.directMuscles where !direct.contains(group) { direct.append(group) }
+            for group in detail.indirectMuscles where !indirect.contains(group) && !direct.contains(group) {
                 indirect.append(group)
             }
         }
@@ -274,8 +274,8 @@ struct WatchStrengthPreview: View {
                         .watchBodySemibold()
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
-                    if let detail {
-                        Text(WatchExerciseMuscleText.primary(for: detail))
+                    if let detail, !detail.primaryMuscleText.isEmpty {
+                        Text(detail.primaryMuscleText)
                             .watchCaption()
                             .foregroundStyle(WatchTone.accent)
                     }

@@ -34,6 +34,7 @@ struct WorkoutPlanExerciseSection: View {
                     Label("Superset: \(exercise.supersetGroup?.raw ?? "None")", systemImage: "link")
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .cadenceStableMenu()
                 .buttonStyle(.bordered)
                 .tint(.secondary)
                     .accessibilityIdentifier("editor.supersetGroup.\(exercise.name)")
@@ -107,6 +108,7 @@ struct WorkoutPlanExerciseSection: View {
                     .foregroundStyle(.secondary)
                     .frame(width: 36, height: 36)
             }
+            .cadenceStableMenu()
             .accessibilityIdentifier("editor.exerciseMenu.\(exercise.name)")
             .accessibilityLabel("Exercise options")
         }

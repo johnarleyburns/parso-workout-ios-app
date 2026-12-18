@@ -157,6 +157,7 @@ extension InlineSetEditorView {
                 .background(CadenceTheme.raisedSurface, in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius))
                 .contentShape(Rectangle())
             }
+            .cadenceStableMenu()
             .buttonStyle(.plain)
             .accessibilityLabel("Performer, \(selectedPerformerName)")
             .accessibilityHint("Changes who this set is for")
@@ -205,6 +206,7 @@ extension InlineSetEditorView {
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
+            .cadenceStableMenu()
             .buttonStyle(.bordered)
             .accessibilityLabel("Performer, \(selectedPerformerName)")
             .accessibilityIdentifier("setEditor.performer")

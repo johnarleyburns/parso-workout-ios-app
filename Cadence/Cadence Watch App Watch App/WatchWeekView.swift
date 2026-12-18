@@ -53,7 +53,7 @@ struct WatchWeekView: View {
             }
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle("This Week")
+        .watchScreenTitle("This Week", showsBack: false)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("watch.thisWeek")
     }

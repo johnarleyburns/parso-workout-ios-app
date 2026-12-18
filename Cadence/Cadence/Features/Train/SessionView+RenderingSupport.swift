@@ -66,6 +66,7 @@ extension SessionView {
             }
         }
     }
+
     func handleExercisePickerSelection(_ exercise: Exercise) {
         let isAlreadyInWorkout = session.exercisesInOrder.contains { $0.id == exercise.id }
         let isAlreadyPlanned = session.plannedExerciseNames.contains(exercise.name)

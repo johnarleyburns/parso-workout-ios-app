@@ -53,7 +53,7 @@ struct WatchYogaRoutinePlayerView: View {
                 runningContent
             }
         }
-        .watchScreenTitle(navigationTitleText)
+        .watchScreenTitle(navigationTitleText, showsBack: showingSummary)
         .navigationBarBackButtonHidden(!showingSummary)
         .confirmationDialog("End practice?", isPresented: $confirmEnd, titleVisibility: .visible) {
             Button("End practice", role: .destructive) { finishSession() }

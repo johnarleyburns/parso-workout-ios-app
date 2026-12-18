@@ -65,19 +65,25 @@ struct WatchRoutineOverviewView: View {
         .navigationDestination(isPresented: $reviewRoutine) {
             WatchStrengthPreview(launch: routine.launch)
         }
-        .task(id: routine.id) { loadMuscles() }
+        .task(id: routine.id) { await loadMuscles() }
     }
 
-    private func loadMuscles() {
-        var exercises: [Exercise] = []
-        for name in routine.launch.exerciseNames {
-            var descriptor = FetchDescriptor<Exercise>(predicate: #Predicate { $0.name == name })
-            descriptor.fetchLimit = 1
-            if let exercise = (try? context.fetch(descriptor))?.first {
-                exercises.append(exercise)
+    private func loadMuscles() async {
+        let names = routine.launch.exerciseNames
+        let container = context.container
+        let combined = await Task.detached(priority: .userInitiated) {
+            let background = ModelContext(container)
+            var exercises: [Exercise] = []
+            for name in names {
+                var descriptor = FetchDescriptor<Exercise>(predicate: #Predicate { $0.name == name })
+                descriptor.fetchLimit = 1
+                if let exercise = (try? background.fetch(descriptor))?.first {
+                    exercises.append(exercise)
+                }
             }
-        }
-        let combined = WatchWorkoutMusclesView.combinedMuscles(from: exercises)
+            return WatchWorkoutMusclesView.combinedMuscles(from: exercises)
+        }.value
+        guard !Task.isCancelled else { return }
         primary = combined.primary
         supporting = combined.supporting
     }

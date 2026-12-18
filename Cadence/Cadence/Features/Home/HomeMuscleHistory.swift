@@ -4,7 +4,7 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-struct HomeMuscleHistorySet: Identifiable, Equatable {
+struct HomeMuscleHistorySet: Identifiable, Equatable, Sendable {
     let id: UUID
     let reps: Int
     let effectiveLoadKg: Double
@@ -13,14 +13,14 @@ struct HomeMuscleHistorySet: Identifiable, Equatable {
     let completedAt: Date
 }
 
-struct HomeMuscleHistoryExercise: Identifiable, Equatable {
+struct HomeMuscleHistoryExercise: Identifiable, Equatable, Sendable {
     let id: String
     let name: String
     let isDirect: Bool
     let sets: [HomeMuscleHistorySet]
 }
 
-struct HomeMuscleHistory: Identifiable, Equatable {
+struct HomeMuscleHistory: Identifiable, Equatable, Sendable {
     let group: MuscleGroup
     let displayName: String
     let creditedSets: Double

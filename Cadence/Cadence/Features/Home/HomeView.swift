@@ -191,6 +191,7 @@ struct HomeView: View {
     @State var weeklyIntent: HomeWeeklyIntentSnapshot?
     @State var dashboardActivityReady = false
     @State var recommendationState = HomeRecommendationViewState()
+    @State var recommendationGenerationToken = UUID()
 
     func savePlatformSnapshot(for dashboard: HomeDashboardState) {
         let todayScheduled = scheduledWorkouts.first {

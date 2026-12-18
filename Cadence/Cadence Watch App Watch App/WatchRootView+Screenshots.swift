@@ -27,7 +27,7 @@ extension WatchRootView {
             watchManager.workoutType = "strength"
             watchManager.sessionStart = Date().addingTimeInterval(-120)
             activeIntervalSession = ActiveIntervalSession(
-                plan: .tabata(warmup: 0, cooldown: 0, work: 30), kind: "HIIT")
+                plan: .tabata(warmup: 0, work: 30, cooldown: 0), kind: "HIIT")
         } else if arguments.contains("-CadenceWatchScreenshotCardio") {
             activeCardioKind = .run
             activeCardioSpec = WatchScreenshotData.cardioSpec

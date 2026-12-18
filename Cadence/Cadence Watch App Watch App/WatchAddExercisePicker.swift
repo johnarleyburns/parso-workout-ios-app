@@ -65,7 +65,7 @@ struct WatchAddExercisePicker: View {
                 }
             }
         }
-        .watchScreenTitle(pageTitleText, enabled: !embeddedInPager, style: .belowLeadingControl)
+        .watchScreenTitle(pageTitleText, enabled: !embeddedInPager)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .toolbar {

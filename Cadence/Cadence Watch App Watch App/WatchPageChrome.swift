@@ -206,35 +206,44 @@ private struct WatchCompactScreenTitleRow: View {
     }
 }
 
-enum WatchScreenTitleStyle {
-    case topRow
-    case belowLeadingControl
+private struct WatchScreenTitleTopModifier: ViewModifier {
+    let title: Text
+
+    func body(content: Content) -> some View {
+        content
+            .navigationTitle("")
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    WatchCompactScreenTitle(title: title)
+                }
+            }
+    }
 }
 
-private struct WatchScreenTitleModifier: ViewModifier {
+private struct WatchScreenTitleBelowModifier: ViewModifier {
     let title: Text
-    let showsTitle: Bool
-    let style: WatchScreenTitleStyle
+
+    func body(content: Content) -> some View {
+        content
+            .navigationTitle("")
+            .safeAreaInset(edge: .top, spacing: 0) {
+                WatchCompactScreenTitleRow(title: title)
+            }
+    }
+}
+
+private struct WatchOptionalScreenTitleModifier: ViewModifier {
+    let title: Text
+    let enabled: Bool
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        if showsTitle {
-            switch style {
-            case .topRow:
-                content
-                    .navigationTitle("")
-                    .toolbar {
-                        ToolbarItem(placement: .topBarLeading) {
-                            WatchCompactScreenTitle(title: title)
-                        }
-                    }
-            case .belowLeadingControl:
-                content
-                    .navigationTitle("")
-                    .safeAreaInset(edge: .top, spacing: 0) {
-                        WatchCompactScreenTitleRow(title: title)
-                    }
-            }
+        if enabled {
+            content
+                .navigationTitle("")
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    WatchCompactScreenTitleRow(title: title)
+                }
         } else {
             content.navigationTitle("")
         }
@@ -242,18 +251,23 @@ private struct WatchScreenTitleModifier: ViewModifier {
 }
 
 extension View {
-    func watchScreenTitle(_ title: LocalizedStringKey,
-                          style: WatchScreenTitleStyle = .topRow) -> some View {
-        modifier(WatchScreenTitleModifier(title: Text(title), showsTitle: true, style: style))
+    func watchScreenTitle(_ title: LocalizedStringKey) -> some View {
+        modifier(WatchScreenTitleTopModifier(title: Text(title)))
     }
 
-    func watchScreenTitle(_ title: String,
-                          style: WatchScreenTitleStyle = .topRow) -> some View {
-        modifier(WatchScreenTitleModifier(title: Text(verbatim: title), showsTitle: true, style: style))
+    func watchScreenTitle(_ title: String) -> some View {
+        modifier(WatchScreenTitleTopModifier(title: Text(verbatim: title)))
     }
 
-    func watchScreenTitle(_ title: String, enabled: Bool,
-                          style: WatchScreenTitleStyle = .topRow) -> some View {
-        modifier(WatchScreenTitleModifier(title: Text(verbatim: title), showsTitle: enabled, style: style))
+    func watchScreenTitle(_ title: String, enabled: Bool) -> some View {
+        modifier(WatchOptionalScreenTitleModifier(title: Text(verbatim: title), enabled: enabled))
+    }
+
+    func watchScreenTitleBelowLeading(_ title: LocalizedStringKey) -> some View {
+        modifier(WatchScreenTitleBelowModifier(title: Text(title)))
+    }
+
+    func watchScreenTitleBelowLeading(_ title: String) -> some View {
+        modifier(WatchScreenTitleBelowModifier(title: Text(verbatim: title)))
     }
 }

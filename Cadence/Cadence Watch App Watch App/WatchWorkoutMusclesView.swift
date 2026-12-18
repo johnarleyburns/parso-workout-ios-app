@@ -181,7 +181,7 @@ struct WatchMuscleGroupsBreakdownView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle("Planned", style: .belowLeadingControl)
+        .watchScreenTitleBelowLeading("Planned")
         .navigationBarBackButtonHidden(true)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {

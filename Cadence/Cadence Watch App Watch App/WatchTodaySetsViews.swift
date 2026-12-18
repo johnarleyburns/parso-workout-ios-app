@@ -90,7 +90,7 @@ struct WatchTodaySetsView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle("Today's sets", style: .belowLeadingControl)
+        .watchScreenTitleBelowLeading("Today's sets")
         .navigationBarBackButtonHidden(true)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
@@ -264,7 +264,7 @@ struct WatchEditSavedSetView: View {
                                   ? WatchSetCardMetricLayout.crownStep(weightFocused: true, nonWeighted: false)
                                   : 1,
                               sensitivity: .medium, isContinuous: false, isHapticFeedbackEnabled: true)
-        .watchScreenTitle("Edit set \(row.isWarmup ? "W" : "\(row.number)")", style: .belowLeadingControl)
+        .watchScreenTitleBelowLeading("Edit set \(row.isWarmup ? "W" : "\(row.number)")")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .toolbar {
@@ -340,7 +340,7 @@ struct WatchUndoSetView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle("Undo log", style: .belowLeadingControl)
+        .watchScreenTitleBelowLeading("Undo log")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {

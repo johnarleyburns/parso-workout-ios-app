@@ -189,7 +189,7 @@ struct WatchBoxingSetupScreen: View {
                     .padding(.vertical, 4)
                 }
                 .background(WatchTone.canvas.ignoresSafeArea())
-                .watchScreenTitle("Rounds", style: .belowLeadingControl)
+                .watchScreenTitleBelowLeading("Rounds")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Done") { showingRounds = false }

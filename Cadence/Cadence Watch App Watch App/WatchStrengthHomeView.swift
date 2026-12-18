@@ -45,7 +45,7 @@ struct WatchStrengthHomeView: View {
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
             }
-            .frame(minHeight: 44)
+            .frame(minHeight: 24)
             .padding(.horizontal, 8)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 4) {
@@ -221,11 +221,8 @@ struct WatchStrengthHomeView: View {
                     .accessibilityIdentifier("watchStrength.repScheme.\(preset.accessibilityID)")
                 }
             }
-            .watchScreenTitleBelowLeading("Rep Scheme")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { showingRepScheme = false }
-                }
+            .watchScreenTitle("Rep Scheme") {
+                WatchBackButton { showingRepScheme = false }
             }
         }
     }
@@ -290,7 +287,9 @@ struct WatchStrengthHomeView: View {
 
     private func row(_ exercise: Exercise) -> some View {
         let presentation = rowPresentations[exercise.id] ?? WatchWorkoutExerciseRowPresentation(
-            exerciseName: exercise.name, completedSetCount: 0, plannedSetCount: 0)
+            exerciseName: exercise.name,
+            completedSetCount: model.completedWorkingSets(for: exercise),
+            plannedSetCount: model.plannedWorkingSets(for: exercise).count)
         let progressText = presentation.plannedSetCount > 0
             ? "\(presentation.completedSetCount)/\(presentation.plannedSetCount)"
             : "\(presentation.completedSetCount)"

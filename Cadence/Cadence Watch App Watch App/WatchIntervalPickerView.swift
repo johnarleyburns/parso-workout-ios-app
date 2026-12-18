@@ -48,11 +48,8 @@ struct WatchIntervalPickerView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitleBelowLeading("Intervals")
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { dismiss() }
-            }
+        .watchScreenTitle("Intervals") {
+            WatchBackButton { dismiss() }
         }
         .sheet(item: $infoOption) { option in
             NavigationStack { WatchIntervalInfoView(option: option) }

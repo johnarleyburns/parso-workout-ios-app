@@ -255,6 +255,7 @@ struct WatchRootView: View {
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
         .watchScreenTitle("Today")
+        .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 14) }
         .modifier(WatchCompactHomeList())
         .modifier(WatchHomeStartNavigation(
             selection: $homeSelection,
@@ -378,7 +379,6 @@ struct WatchRootView: View {
             .accessibilityIdentifier("watch.todayHero")
     }
 
-
     @ViewBuilder
     private var plannedStrengthDestination: some View {
         if let session = plannedStrengthSession {
@@ -392,7 +392,6 @@ struct WatchRootView: View {
                 occurrenceDayKey: session.occurrenceDayKey)
         }
     }
-
 
     var resumableStrengthSession: WorkoutSession? {
         WatchScreenshotSupport.hidesResumableSessionsForCatalog ? nil : resumableSessions.first(where: \.isResumable)

@@ -36,6 +36,8 @@ struct WatchPreviewRepPicker: View {
                 .accessibilityIdentifier("watchStrength.repPattern.\(pattern.id)")
             }
         }
+        .listStyle(.plain)
+        .environment(\.defaultMinListRowHeight, 0)
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
         .watchScreenTitle("Rep scheme")
@@ -218,6 +220,8 @@ struct WatchPreviewRestPicker: View {
                 .accessibilityIdentifier("watchStrength.rest.\(value)")
             }
         }
+        .listStyle(.plain)
+        .environment(\.defaultMinListRowHeight, 0)
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
         .watchScreenTitle("Rest")

@@ -49,17 +49,17 @@ private struct WatchCardioModeCard<Glyph: View>: View {
     @ViewBuilder let glyph: () -> Glyph
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 8) {
             glyph()
-                .frame(height: 30)
+                .frame(height: 26)
             Text(title)
                 .watchTitle()
                 .foregroundStyle(titleColor)
                 .multilineTextAlignment(.center)
         }
-        .frame(maxWidth: .infinity, minHeight: 96)
+        .frame(maxWidth: .infinity, minHeight: 64)
         .padding(.horizontal, 8)
-        .padding(.vertical, 8)
+        .padding(.vertical, 6)
         .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(fill))
         .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
@@ -189,11 +189,8 @@ struct WatchBoxingSetupScreen: View {
                     .padding(.vertical, 4)
                 }
                 .background(WatchTone.canvas.ignoresSafeArea())
-                .watchScreenTitleBelowLeading("Rounds")
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Done") { showingRounds = false }
-                    }
+                .watchScreenTitle("Rounds") {
+                    WatchBackButton { showingRounds = false }
                 }
             }
         }

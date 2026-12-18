@@ -162,9 +162,10 @@ extension View {
     /// One noninteractive page index in the parent bottom safeAreaInset. Never
     /// mount a second index inside a child page.
     func watchPageIndex(current: Int, count: Int) -> some View {
-        safeAreaInset(edge: .bottom) {
+        overlay(alignment: .bottom) {
             WatchPageIndex(current: current, count: count)
-                .background(WatchTone.canvas)
+                .allowsHitTesting(false)
+                .ignoresSafeArea(edges: .bottom)
         }
     }
 }
@@ -185,27 +186,6 @@ private struct WatchCompactScreenTitle: View {
     }
 }
 
-/// Fallback row for screens that supply their own leading back/cancel toolbar
-/// button, which shares the leading slot with the title on watchOS.
-private struct WatchCompactScreenTitleRow: View {
-    let title: Text
-
-    var body: some View {
-        HStack(spacing: 4) {
-            title
-                .watchBodySemibold()
-                .foregroundStyle(WatchTone.primary)
-                .lineLimit(1)
-            Spacer(minLength: 0)
-        }
-        .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 2)
-        .background(WatchTone.canvas)
-        .accessibilityAddTraits(.isHeader)
-    }
-}
-
 private struct WatchScreenTitleTopModifier: ViewModifier {
     let title: Text
 
@@ -220,33 +200,47 @@ private struct WatchScreenTitleTopModifier: ViewModifier {
     }
 }
 
-private struct WatchScreenTitleBelowModifier: ViewModifier {
-    let title: Text
-
-    func body(content: Content) -> some View {
-        content
-            .navigationTitle("")
-            .safeAreaInset(edge: .top, spacing: 0) {
-                WatchCompactScreenTitleRow(title: title)
-            }
-    }
-}
-
-private struct WatchOptionalScreenTitleModifier: ViewModifier {
+private struct WatchScreenTitleWithBackModifier: ViewModifier {
     let title: Text
     let enabled: Bool
+    let onBack: () -> Void
 
     @ViewBuilder
     func body(content: Content) -> some View {
         if enabled {
             content
                 .navigationTitle("")
-                .safeAreaInset(edge: .top, spacing: 0) {
-                    WatchCompactScreenTitleRow(title: title)
+                .navigationBarBackButtonHidden(true)
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        HStack(spacing: 4) {
+                            WatchBackButton(action: onBack)
+                            WatchCompactScreenTitle(title: title)
+                        }
+                    }
                 }
         } else {
             content.navigationTitle("")
         }
+    }
+}
+
+private struct WatchScreenTitleWithLeadingModifier<Leading: View>: ViewModifier {
+    let title: Text
+    let leading: Leading
+
+    func body(content: Content) -> some View {
+        content
+            .navigationTitle("")
+            .navigationBarBackButtonHidden(true)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    HStack(spacing: 4) {
+                        leading
+                        WatchCompactScreenTitle(title: title)
+                    }
+                }
+            }
     }
 }
 
@@ -259,15 +253,15 @@ extension View {
         modifier(WatchScreenTitleTopModifier(title: Text(verbatim: title)))
     }
 
-    func watchScreenTitle(_ title: String, enabled: Bool) -> some View {
-        modifier(WatchOptionalScreenTitleModifier(title: Text(verbatim: title), enabled: enabled))
+    func watchScreenTitle<Leading: View>(_ title: String,
+                                         @ViewBuilder leading: () -> Leading) -> some View {
+        modifier(WatchScreenTitleWithLeadingModifier(title: Text(verbatim: title),
+                                                     leading: leading()))
     }
 
-    func watchScreenTitleBelowLeading(_ title: LocalizedStringKey) -> some View {
-        modifier(WatchScreenTitleBelowModifier(title: Text(title)))
-    }
-
-    func watchScreenTitleBelowLeading(_ title: String) -> some View {
-        modifier(WatchScreenTitleBelowModifier(title: Text(verbatim: title)))
+    func watchScreenTitleWithBack(_ title: String, enabled: Bool,
+                                  onBack: @escaping () -> Void) -> some View {
+        modifier(WatchScreenTitleWithBackModifier(title: Text(verbatim: title),
+                                                  enabled: enabled, onBack: onBack))
     }
 }

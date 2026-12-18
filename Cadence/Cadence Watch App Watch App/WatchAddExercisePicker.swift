@@ -65,14 +65,12 @@ struct WatchAddExercisePicker: View {
                 }
             }
         }
-        .watchScreenTitle(pageTitleText, enabled: !embeddedInPager)
+        .watchScreenTitleWithBack(pageTitleText, enabled: !embeddedInPager,
+                                  onBack: { onBack() })
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .toolbar {
             if !embeddedInPager {
-                ToolbarItem(placement: .topBarLeading) {
-                    WatchBackButton { onBack() }
-                }
                 if mode == .find {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {

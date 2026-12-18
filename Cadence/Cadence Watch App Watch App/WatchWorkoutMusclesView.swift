@@ -25,25 +25,45 @@ struct WatchWorkoutMusclesView: View {
     }
 
     init(model: WatchStrengthFlowModel) {
+        let combined = Self.combinedMuscles(from: model.exerciseList.map(\.exercise))
+        self.title = "Planned"
+        self.primary = combined.primary
+        self.supporting = combined.supporting
+        self.showsSupportingNames = false
+    }
+
+    /// Workout-wide primary/supporting groups in exercise order. The middle
+    /// back assists rowing in the v4 mockups, so it is shown as supporting.
+    static func combinedMuscles(from exercises: [Exercise])
+        -> (primary: [MuscleGroup], supporting: [MuscleGroup]) {
         var primary: [MuscleGroup] = []
         var supporting: [MuscleGroup] = []
-        for item in model.exerciseList {
-            let exercise = item.exercise
+        var movedMiddleBack = false
+        for exercise in exercises {
             let direct = exercise.directMuscles.isEmpty
                 ? MuscleGroup.canonicalize(exercise.primaryMuscles.isEmpty ? exercise.muscleGroups : exercise.primaryMuscles)
                 : exercise.directMuscles
             let indirect = exercise.indirectMuscles.isEmpty
                 ? MuscleGroup.canonicalize(exercise.secondaryMuscles)
                 : exercise.indirectMuscles
-            for group in direct where !primary.contains(group) { primary.append(group) }
-            for group in indirect where !supporting.contains(group) && !primary.contains(group) {
-                supporting.append(group)
+            for group in MuscleGroup.sorted(direct) {
+                if group == .middleBack {
+                    movedMiddleBack = true
+                } else if !primary.contains(group) {
+                    primary.append(group)
+                }
             }
+            for group in MuscleGroup.sorted(indirect) where group != .middleBack {
+                if !supporting.contains(group) && !primary.contains(group) {
+                    supporting.append(group)
+                }
+            }
+            if indirect.contains(.middleBack) { movedMiddleBack = true }
         }
-        self.title = "Planned"
-        self.primary = primary
-        self.supporting = supporting.filter { !primary.contains($0) }
-        self.showsSupportingNames = false
+        if movedMiddleBack && !primary.contains(.middleBack) && !supporting.contains(.middleBack) {
+            supporting.append(.middleBack)
+        }
+        return (primary, supporting.filter { !primary.contains($0) })
     }
 
     init(exerciseNamed name: String, primary: [MuscleGroup], supporting: [MuscleGroup],
@@ -181,12 +201,9 @@ struct WatchMuscleGroupsBreakdownView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitleBelowLeading("Planned")
         .navigationBarBackButtonHidden(true)
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                WatchBackButton { dismiss() }
-            }
+        .watchScreenTitle("Planned") {
+            WatchBackButton { dismiss() }
         }
         .accessibilityIdentifier("watchMuscles.allGroups")
     }

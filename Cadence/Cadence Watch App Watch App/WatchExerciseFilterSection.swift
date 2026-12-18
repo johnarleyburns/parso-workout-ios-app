@@ -11,18 +11,13 @@ struct WatchExerciseFilterSection: View {
 
     var body: some View {
         Section {
-            ForEach(equipmentChoices, id: \.self) { choice in
-                choiceButton(title: choice?.displayName ?? String(localized: "Any"),
+            ForEach(filter.availableEquipment, id: \.self) { choice in
+                choiceButton(title: choice.displayName,
                              selected: filter.equipment == choice,
-                             identifier: "watchAddExercise.filter.equipment.\(choice?.rawValue ?? "any")") {
-                    filter.equipment = choice
+                             identifier: "watchAddExercise.filter.equipment.\(choice.rawValue)") {
+                    filter.equipment = filter.equipment == choice ? nil : choice
                 }
             }
-        } header: {
-            Text("Equipment")
-                .watchCaptionSemibold()
-                .foregroundStyle(WatchTone.secondary)
-                .textCase(nil)
         }
         Section {
             mechanicsButton(nil, title: String(localized: "Any"))
@@ -34,10 +29,6 @@ struct WatchExerciseFilterSection: View {
                 .foregroundStyle(WatchTone.secondary)
                 .textCase(nil)
         }
-    }
-
-    private var equipmentChoices: [Equipment?] {
-        [nil] + filter.availableEquipment
     }
 
     private func mechanicsButton(_ choice: Mechanics?, title: String) -> some View {

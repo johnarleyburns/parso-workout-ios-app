@@ -69,25 +69,16 @@ struct WatchRoutineOverviewView: View {
     }
 
     private func loadMuscles() {
-        var directGroups: [MuscleGroup] = []
-        var indirectGroups: [MuscleGroup] = []
+        var exercises: [Exercise] = []
         for name in routine.launch.exerciseNames {
             var descriptor = FetchDescriptor<Exercise>(predicate: #Predicate { $0.name == name })
             descriptor.fetchLimit = 1
-            guard let exercise = (try? context.fetch(descriptor))?.first else { continue }
-            let direct = exercise.directMuscles.isEmpty
-                ? MuscleGroup.canonicalize(exercise.primaryMuscles.isEmpty
-                    ? exercise.muscleGroups : exercise.primaryMuscles)
-                : exercise.directMuscles
-            let indirect = exercise.indirectMuscles.isEmpty
-                ? MuscleGroup.canonicalize(exercise.secondaryMuscles)
-                : exercise.indirectMuscles
-            for group in direct where !directGroups.contains(group) { directGroups.append(group) }
-            for group in indirect where !indirectGroups.contains(group) && !directGroups.contains(group) {
-                indirectGroups.append(group)
+            if let exercise = (try? context.fetch(descriptor))?.first {
+                exercises.append(exercise)
             }
         }
-        primary = MuscleGroup.canonicalOrder.filter { directGroups.contains($0) }
-        supporting = MuscleGroup.canonicalOrder.filter { indirectGroups.contains($0) && !primary.contains($0) }
+        let combined = WatchWorkoutMusclesView.combinedMuscles(from: exercises)
+        primary = combined.primary
+        supporting = combined.supporting
     }
 }

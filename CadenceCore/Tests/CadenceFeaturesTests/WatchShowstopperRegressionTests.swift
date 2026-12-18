@@ -45,6 +45,7 @@ struct WatchShowstopperRegressionTests {
             ".watchScreenTitle(\"Today\", showsBack: false)",
             ".watchScreenTitle(\"This Week\", showsBack: false)",
             ".watchScreenTitle(\"Muscles\", showsBack: false)",
+            ".watchScreenTitle(\"Routines\", showsBack: false)",
             ".watchScreenTitle(\"Workouts\", showsBack: false)",
             ".watchScreenTitle(\"Review\", showsBack: false)",
             ".watchScreenTitle(navigationTitleText, showsBack: showingSummary)",

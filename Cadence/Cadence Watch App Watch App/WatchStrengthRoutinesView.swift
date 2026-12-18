@@ -13,6 +13,18 @@ struct WatchStrengthRoutinesView: View {
 
     var body: some View {
         List {
+            NavigationLink {
+                WatchSavedRoutinesView()
+            } label: {
+                WatchTitleSubtitleCard(
+                    title: "My routines",
+                    subtitle: "",
+                    showsChevron: true)
+            }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+            .accessibilityIdentifier("watchStrength.routines.my")
+
             ForEach(builtIn) { routine in
                 NavigationLink {
                     WatchRoutineOverviewView(routine: routine)
@@ -25,17 +37,6 @@ struct WatchStrengthRoutinesView: View {
                 .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
                 .accessibilityIdentifier("watchStrength.routine.\(routine.id)")
             }
-            NavigationLink {
-                WatchSavedRoutinesView()
-            } label: {
-                WatchTitleSubtitleCard(
-                    title: "My routines",
-                    subtitle: "",
-                    showsChevron: true)
-            }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
-            .accessibilityIdentifier("watchStrength.routines.my")
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)

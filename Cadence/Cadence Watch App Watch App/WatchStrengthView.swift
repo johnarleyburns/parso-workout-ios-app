@@ -224,8 +224,7 @@ struct WatchStrengthView: View {
         .tabViewStyle(.page(indexDisplayMode: .never))
         .watchPageIndex(current: pageIndex, count: 4)
         .environment(\.watchPagePosition, WatchPagePosition(current: pageIndex, count: 4))
-        // One stable header per page; no per-page toolbar-height jump.
-        .toolbar(.hidden, for: .navigationBar)
+        // Every page supplies its own leading toolbar title on the shared top row.
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .alert("Workout complete", isPresented: Binding(
             get: { model.allExercisesCompletePrompt },

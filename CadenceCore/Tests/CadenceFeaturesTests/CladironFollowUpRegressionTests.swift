@@ -18,12 +18,11 @@ struct CladironFollowUpRegressionTests {
         try source("Cadence/Cadence Watch App Watch App/\(name)")
     }
 
-    @Test func watchSetEntryTriesFullThenCompactThenScroll() throws {
+    @Test func watchSetEntryFitsWithoutScrolling() throws {
         let keypad = try watch("WatchSetKeypadView.swift")
-        #expect(keypad.contains("ViewThatFits(in: .vertical)"))
-        let full = try #require(keypad.range(of: "bodyContent(card, isCompact: false)"))
-        let compact = try #require(keypad.range(of: "bodyContent(card, isCompact: true)"))
-        #expect(full.lowerBound < compact.lowerBound)
+        #expect(!keypad.contains("ViewThatFits(in: .vertical)"))
+        #expect(!keypad.contains("ScrollView"))
+        #expect(!keypad.contains("isCompact"))
         #expect(!keypad.contains("pinnedColumn"))
         #expect(keypad.contains("ToolbarItem(placement: .bottomBar)"))
 
@@ -32,10 +31,9 @@ struct CladironFollowUpRegressionTests {
         let body = String(keypad[bodyStart.lowerBound..<actionsStart.lowerBound])
         #expect(body.contains("header(card)"))
         #expect(body.contains("fields(card)"))
-        let sheetStart = try #require(keypad.range(of: "private func exerciseInfoSheet"))
-        let tail = String(keypad[sheetStart.lowerBound...])
-        #expect(tail.contains("watchSet.info.lastTime"))
-        #expect(tail.contains("if let last = card.lastTimeText"))
+        let info = try watch("WatchSetKeypadView+Info.swift")
+        #expect(info.contains("watchSet.info.lastTime"))
+        #expect(info.contains("if let last = card.lastTimeText"))
     }
 
     @Test func watchSetEntryUsesLocalizedRepsUnitAndCompletedOrdinal() throws {

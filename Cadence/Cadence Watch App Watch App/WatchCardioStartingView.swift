@@ -8,13 +8,6 @@ struct WatchCardioStartingView: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            HStack {
-                Text(sport)
-                    .watchBodySemibold()
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 8)
             Spacer(minLength: 0)
             HStack(spacing: 7) {
                 ForEach(0..<3, id: \.self) { index in
@@ -36,6 +29,7 @@ struct WatchCardioStartingView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle(sport, showsBack: false)
         .accessibilityIdentifier("watch.cardio.starting")
     }
 }

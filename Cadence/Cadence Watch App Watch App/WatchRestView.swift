@@ -37,14 +37,10 @@ struct WatchRestView: View {
     }
 
     var body: some View {
-        Group {
-            ViewThatFits(in: .vertical) {
-                restContent
-                ScrollView { restContent.padding(.bottom, 6) }
-            }
-        }
+        restContent
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle(nextExerciseTitle, showsBack: false)
         .focusable()
         .digitalCrownRotation(crownBinding, from: crownRange.lowerBound, through: crownRange.upperBound,
                               by: crownStep, sensitivity: .medium, isContinuous: false,
@@ -84,14 +80,6 @@ struct WatchRestView: View {
 
     private var restContent: some View {
         VStack(spacing: 3) {
-            HStack(spacing: 0) {
-                Text(nextExerciseTitle)
-                    .watchBodySemibold()
-                    .lineLimit(1)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 8)
             Spacer(minLength: 0)
             HStack(alignment: .center, spacing: 6) {
                 savedBlock

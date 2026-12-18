@@ -17,18 +17,14 @@ struct WatchStrengthControlsPage: View {
     @State private var showingEndConfirmation = false
     @State private var showingPartners = false
 
+    private var pageTitle: String {
+        watchManager.isPaused ? "Paused" : "Controls"
+    }
+
     var body: some View {
         ZStack {
             WatchTone.canvas.ignoresSafeArea()
             VStack(spacing: 6) {
-                HStack {
-                    Text(watchManager.isPaused ? "Paused" : "Controls")
-                        .watchBodySemibold()
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: 0)
-                }
-                .frame(minHeight: 44)
-                .padding(.horizontal, 8)
                 if watchManager.isPaused {
                     pausedContent
                 } else {
@@ -39,6 +35,7 @@ struct WatchStrengthControlsPage: View {
                 endConfirmationOverlay
             }
         }
+        .watchScreenTitle(pageTitle, showsBack: false)
         .sheet(isPresented: $showingPartners) {
             NavigationStack { WatchPartnersView(model: model) }
         }
@@ -201,13 +198,6 @@ struct WatchHeartPage: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 4) {
-                HStack {
-                    Text("Heart rate")
-                        .watchBodySemibold()
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: 0)
-                }
-                .frame(minHeight: 44)
                 Text(bpmText)
                     .watchTitle()
                     .monospacedDigit()
@@ -230,11 +220,11 @@ struct WatchHeartPage: View {
                 }
             }
             .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .padding(.bottom, 4)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationTitle(Text("Heart rate"))
+        .watchScreenTitle("Heart rate", showsBack: false)
         .accessibilityIdentifier("watchStrength.heart")
     }
 }

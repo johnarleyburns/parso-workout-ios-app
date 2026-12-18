@@ -147,6 +147,7 @@ struct WatchAddExercisePreview: View {
     @Binding var showingDetail: Bool
     let onBack: () -> Void
     let onAdd: () -> Void
+    var showsInlineHeader: Bool = true
     @Environment(\.modelContext) private var context
 
     private var subtitle: String {
@@ -156,7 +157,7 @@ struct WatchAddExercisePreview: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
-                header
+                if showsInlineHeader { header }
                 heroPhoto
                 VStack(spacing: 2) {
                     if !subtitle.isEmpty {

@@ -4,33 +4,43 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// Cladiron Watch v4 screen 017 — Effort picker. Each RPE row shows the
-/// approximate repetitions left in reserve; `onSelect(nil)` clears the rating.
+/// Cladiron Watch v4 screen 017 — Effort picker. The user can switch between
+/// RIR (reps in reserve) and RPE (rate of perceived exertion); each row shows
+/// the correct meaning for its scale.
 struct WatchRPEPickerSheet: View {
-    let onSelect: (Int?) -> Void
-    var selected: Int? = nil
+    @Binding var mode: WatchEffortMode
+    @Binding var value: Double?
     @Environment(\.dismiss) private var dismiss
+
+    private var selectedOption: Int? {
+        value.map { Int($0.rounded()) }
+    }
 
     var body: some View {
         NavigationStack {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(spacing: 4) {
+                        modePicker
                         choiceRow(title: Text("None"), subtitle: nil,
-                                  isSelected: selected == nil,
+                                  isSelected: selectedOption == nil,
                                   identifier: "watchEffort.none") {
-                            onSelect(nil)
+                            WatchHaptics.tap()
+                            value = nil
                             dismiss()
                         }
-                        ForEach(WatchRPESelection.options, id: \.self) { value in
-                            choiceRow(title: Text("RPE \(value)"),
-                                      subtitle: Text("\(max(0, 10 - value)) reps left"),
-                                      isSelected: selected == value,
-                                      identifier: "watchEffort.\(value)") {
-                                onSelect(value)
+                        ForEach(WatchRPESelection.options, id: \.self) { option in
+                            choiceRow(title: Text(verbatim: WatchRPESelection.rowTitle(option, mode: mode)),
+                                      subtitle: Text(verbatim: WatchRPESelection.rowSubtitle(option, mode: mode)),
+                                      isSelected: selectedOption == option,
+                                      identifier: "watchEffort.\(option)") {
+                                WatchHaptics.tap()
+                                var next = value
+                                WatchRPESelection.apply(option, mode: mode, value: &next)
+                                value = next
                                 dismiss()
                             }
-                            .id(value)
+                            .id(option)
                         }
                     }
                     .padding(.horizontal, 6)
@@ -38,13 +48,38 @@ struct WatchRPEPickerSheet: View {
                 }
                 .background(WatchTone.canvas.ignoresSafeArea())
                 .onAppear {
-                    let target = selected ?? 8
+                    let target = selectedOption ?? 8
                     DispatchQueue.main.async {
                         proxy.scrollTo(target, anchor: .center)
                     }
                 }
             }
             .watchScreenTitle("Effort")
+        }
+    }
+
+    private var modePicker: some View {
+        HStack(spacing: 4) {
+            ForEach(WatchEffortMode.allCases) { option in
+                let isSelected = mode == option
+                Button {
+                    WatchHaptics.tap()
+                    var nextMode = mode
+                    var nextValue = value
+                    WatchRPESelection.switchMode(option, mode: &nextMode, value: &nextValue)
+                    mode = nextMode
+                    value = nextValue
+                } label: {
+                    Text(verbatim: option.displayName)
+                        .watchBodyBold()
+                        .frame(maxWidth: .infinity, minHeight: 34)
+                }
+                .buttonStyle(WatchMenuCardButtonStyle(
+                    fill: isSelected ? WatchTone.accentSoft : WatchTone.surface,
+                    foreground: isSelected ? WatchTone.accent : WatchTone.primary))
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                .accessibilityIdentifier("watchEffort.mode.\(option.rawValue)")
+            }
         }
     }
 

@@ -31,25 +31,27 @@ struct WatchCardioSessionView: View {
     }
 
     var body: some View {
-        Group {
-            if let summary = pendingSummary, let metrics {
-                WatchCardioSummaryView(
-                    summary: summary,
-                    metrics: metrics,
-                    lapText: lapSummaryText,
-                    isSwim: kind == .swim,
-                    onDone: save
-                )
-            } else if isPreparing {
-                WatchCardioStartingView(
-                    sport: kindTitle,
-                    mode: spec.trainingMode == .intervals
-                        ? String(localized: "Intervals")
-                        : String(localized: "Steady state"))
-            } else if let metrics {
-                activePages(metrics)
-            } else {
-                ProgressView()
+        NavigationStack {
+            Group {
+                if let summary = pendingSummary, let metrics {
+                    WatchCardioSummaryView(
+                        summary: summary,
+                        metrics: metrics,
+                        lapText: lapSummaryText,
+                        isSwim: kind == .swim,
+                        onDone: save
+                    )
+                } else if isPreparing {
+                    WatchCardioStartingView(
+                        sport: kindTitle,
+                        mode: spec.trainingMode == .intervals
+                            ? String(localized: "Intervals")
+                            : String(localized: "Steady state"))
+                } else if let metrics {
+                    activePages(metrics)
+                } else {
+                    ProgressView()
+                }
             }
         }
         .task {

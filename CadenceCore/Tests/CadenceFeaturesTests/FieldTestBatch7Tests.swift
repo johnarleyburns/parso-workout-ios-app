@@ -80,20 +80,20 @@ struct FieldTestBatch7Tests {
 
     @Test func watchPlanPageHasExercisesTitleAndScrollsAsOnePage() throws {
         let home = try watch("WatchStrengthHomeView.swift")
-        #expect(home.contains("Text(\"Exercises\")"))
+        #expect(home.contains(".watchScreenTitle(\"Exercises\", showsBack: false)"))
         #expect(home.components(separatedBy: "ScrollView {").count - 1 == 1)
         #expect(home.contains("showingRepScheme = true"))
         #expect(home.contains("Text(\"Rep Scheme\")"))
         #expect(!home.contains("Picker(\"Rep Scheme\""))
         #expect(home.contains("Text(repSchemeTitle)"))
-        #expect(home.contains("minHeight: 24"))
     }
 
     @Test func watchFindExerciseTitleIsAtTheTopAndFocusesOnOpen() throws {
         let add = try watch("WatchAddExercisePicker.swift")
             + (try watch("WatchAddExercisePicker+Entry.swift"))
         #expect(add.contains("embeddedInPager"))
-        #expect(add.contains("WatchPageHeader(title: LocalizedStringKey(mode.pageTitle))"))
+        #expect(add.contains(".watchScreenTitleWithBack(pageTitleText, enabled: true,"))
+        #expect(!add.contains("private var pageHeader"))
         #expect(!add.contains("Task.sleep(for: .milliseconds(400))"))
         #expect(add.contains("Task.yield()"))
         #expect(add.contains("isSearchFocused = true"))
@@ -103,26 +103,28 @@ struct FieldTestBatch7Tests {
         let pages = try watch("WatchStrengthPages.swift")
         let heartStart = try #require(pages.range(of: "struct WatchHeartPage"))
         let controls = String(pages[..<heartStart.lowerBound])
-        #expect(controls.contains("Text(watchManager.isPaused ? \"Paused\" : \"Controls\")"))
+        #expect(controls.contains("private var pageTitle: String"))
+        #expect(controls.contains("watchManager.isPaused ? \"Paused\" : \"Controls\""))
+        #expect(controls.contains(".watchScreenTitle(pageTitle, showsBack: false)"))
         #expect(controls.contains("WatchStrengthControlsTimePresentation"))
         #expect(!controls.contains("Text(Duration.seconds(watchManager.effectiveElapsed)"))
         #expect(!controls.contains("Label(watchManager.currentBPM"))
         #expect(!controls.contains("ToolbarItem("))
     }
 
-    @Test func watchPagerKeepsOneStableTopChrome() throws {
+    @Test func watchPagerUsesPageToolbarTitlesInsteadOfAHiddenNavigationBar() throws {
         let strength = try watch("WatchStrengthView.swift")
-        #expect(strength.contains(".toolbar(.hidden, for: .navigationBar)"))
+        #expect(!strength.contains(".toolbar(.hidden, for: .navigationBar)"))
         for name in ["WatchStrengthPages.swift", "WatchStrengthHomeView.swift",
                      "WatchSetKeypadView.swift", "WatchRestView.swift"] {
             let source = try watch(name)
-            for placement in [".topBarLeading", ".topBarTrailing"] {
-                #expect(!source.contains("ToolbarItem(placement: \(placement)"), "\(name) \(placement)")
-            }
+            #expect(source.contains(".watchScreenTitle("), "\(name)")
         }
         #expect(try watch("WatchSetKeypadView.swift")
             .contains("ToolbarItem(placement: .bottomBar)"))
-        #expect(try watch("WatchAddExercisePicker.swift").contains("WatchPageHeader"))
+        let add = try watch("WatchAddExercisePicker.swift")
+        #expect(!add.contains("WatchPageHeader"))
+        #expect(add.contains(".watchScreenTitleWithBack(pageTitleText, enabled: true,"))
     }
 
     @Test func watchTimerDrivenViewsDoNotInvalidateTheWholePager() throws {

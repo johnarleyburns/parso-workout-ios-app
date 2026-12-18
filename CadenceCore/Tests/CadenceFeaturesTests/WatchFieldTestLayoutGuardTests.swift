@@ -91,7 +91,8 @@ struct WatchFieldTestLayoutGuardTests {
 
     @Test func summaryPageIsTitledAndShowsRingsInsteadOfActionTiles() throws {
         let pages = try watch("WatchStrengthPages.swift")
-        #expect(pages.contains("Text(watchManager.isPaused ? \"Paused\" : \"Controls\")"))
+        #expect(pages.contains("watchManager.isPaused ? \"Paused\" : \"Controls\""))
+        #expect(pages.contains(".watchScreenTitle(pageTitle, showsBack: false)"))
         #expect(pages.contains("WatchStrengthControlsTimePresentation"))
         #expect(pages.contains("Time remaining"))
         #expect(pages.contains("watchStrength.pause"))
@@ -128,9 +129,12 @@ struct WatchFieldTestLayoutGuardTests {
         let nextExerciseTitle = try #require(rest.range(of: "private var nextExerciseTitle: String"))
         let titleChunk = String(rest[nextExerciseTitle.lowerBound...].prefix(200))
         #expect(titleChunk.contains("restExercise?.name.localizedExerciseName"))
-        #expect(rest.contains("Text(nextExerciseTitle)"))
+        #expect(rest.contains(".watchScreenTitle(nextExerciseTitle, showsBack: false)"))
+        #expect(!rest.contains("Text(nextExerciseTitle)"))
         #expect(!rest.contains("WatchPageHeader(title: \"Workout\")"))
         #expect(!rest.contains("ToolbarItem("))
+        #expect(!rest.contains("ScrollView"))
+        #expect(!rest.contains("ViewThatFits"))
     }
 
     @Test func liftPreviewOpensAddExerciseInsteadOfSuggest() throws {
@@ -145,7 +149,7 @@ struct WatchFieldTestLayoutGuardTests {
         let add = try addExerciseSource()
         #expect(add.contains("mode.pageTitle"))
         #expect(add.contains(".watchScreenTitleWithBack"))
-        #expect(add.contains("onBack: { onBack() }"))
+        #expect(add.contains("previewEntry = nil"))
         #expect(add.contains("Create exercise"))
         #expect(add.contains("WatchAddExerciseSuggestionPresentation.rowIdentifierPrefix"))
         #expect(add.contains("WatchExerciseSuggestionGuard"))
@@ -356,9 +360,11 @@ struct WatchFieldTestLayoutGuardTests {
         let titleRowStart = try #require(set.range(of: "private func titleRow",
                                                   range: headerStart.upperBound..<set.endIndex))
         let header = String(set[headerStart.lowerBound..<titleRowStart.lowerBound])
-        #expect(header.contains("WatchSetProgressLabel(card: card)"))
+        #expect(!header.contains("WatchSetProgressLabel(card: card)"))
         #expect(header.contains("titleRow(card)"))
+        #expect(header.contains("watchSet.lastTime"))
         #expect(header.contains("watchSet.rpe"))
+        #expect(set.contains(".watchScreenTitle(WatchSetHeaderFormat.progressTitle(card), showsBack: false)"))
         #expect(!set.contains("WatchStackedPageHeader(title: \"Workout\")"))
         #expect(set.contains("ToolbarItem(placement: .bottomBar)"))
         #expect(!set.contains("WatchToolbarClock"))
@@ -370,7 +376,8 @@ struct WatchFieldTestLayoutGuardTests {
 
     @Test func workoutTitleStaysCenteredOnTheStablePageHeader() throws {
         let pages = try watch("WatchStrengthPages.swift")
-        #expect(pages.contains("Text(watchManager.isPaused ? \"Paused\" : \"Controls\")"))
+        #expect(pages.contains("watchManager.isPaused ? \"Paused\" : \"Controls\""))
+        #expect(pages.contains(".watchScreenTitle(pageTitle, showsBack: false)"))
         #expect(!pages.contains("watchManager.isPaused || showingEndConfirmation"))
     }
 
@@ -379,7 +386,7 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(set.contains("private func titleRow"))
         #expect(set.contains("watchSet.more"))
         #expect(set.contains("watchSet.rpe"))
-        #expect(set.contains("WatchSetProgressLabel(card: card)"))
+        #expect(set.contains("WatchSetHeaderFormat.progressTitle(card)"))
         #expect(!set.contains("WatchPageHeader(title: \"Workout\")"))
 
         let chrome = try watch("WatchPageChrome.swift")
@@ -452,7 +459,7 @@ struct WatchFieldTestLayoutGuardTests {
     @Test func planPageKeepsAStableHeaderAndCarriesTheRepScheme() throws {
         let home = try watch("WatchStrengthHomeView.swift")
         #expect(!home.contains(".navigationBarHidden(true)"))
-        #expect(home.contains("Text(\"Exercises\")"))
+        #expect(home.contains(".watchScreenTitle(\"Exercises\", showsBack: false)"))
         #expect(home.contains("watchStrength.repScheme"))
         #expect(home.contains("RepSchemePreset.all"))
         #expect(!home.contains("WatchToolbarClock"))

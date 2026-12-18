@@ -52,21 +52,23 @@ struct WatchIntervalView: View {
     }
 
     var body: some View {
-        Group {
-            if showSummary {
-                WatchIntervalSummaryView(plan: plan, type: type, onDone: onDone)
-            } else {
-                pager
-                    .task {
-                        while !Task.isCancelled {
-                            advance(to: Date())
-                            try? await Task.sleep(for: .milliseconds(500))
+        NavigationStack {
+            Group {
+                if showSummary {
+                    WatchIntervalSummaryView(plan: plan, type: type, onDone: onDone)
+                } else {
+                    pager
+                        .task {
+                            while !Task.isCancelled {
+                                advance(to: Date())
+                                try? await Task.sleep(for: .milliseconds(500))
+                            }
                         }
-                    }
-                    .alert("End Workout?", isPresented: $isShowingConfirmEnd) {
-                        Button("End", role: .destructive) { endWorkout() }
-                        Button("Cancel", role: .cancel) {}
-                    }
+                        .alert("End Workout?", isPresented: $isShowingConfirmEnd) {
+                            Button("End", role: .destructive) { endWorkout() }
+                            Button("Cancel", role: .cancel) {}
+                        }
+                }
             }
         }
         .onAppear {

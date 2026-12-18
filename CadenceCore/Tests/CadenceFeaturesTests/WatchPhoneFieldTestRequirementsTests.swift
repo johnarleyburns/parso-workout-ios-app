@@ -142,8 +142,9 @@ struct WatchPhoneFieldTestRequirementsTests {
         let titleRow = try #require(keypad.range(of: "private func titleRow",
                                                   range: header.upperBound..<keypad.endIndex))
         let headerText = String(keypad[header.lowerBound..<titleRow.lowerBound])
-        #expect(headerText.contains("WatchSetProgressLabel(card: card)"))
+        #expect(!headerText.contains("WatchSetProgressLabel(card: card)"))
         #expect(headerText.contains("titleRow(card)"))
+        #expect(headerText.contains("watchSet.lastTime"))
         #expect(headerText.contains("watchSet.rpe"))
         let rowStart = titleRow.lowerBound
         let rowEnd = try #require(keypad.range(of: "private var currentSetType", range: rowStart..<keypad.endIndex))
@@ -151,14 +152,16 @@ struct WatchPhoneFieldTestRequirementsTests {
         #expect(rowText.contains("watchSet.more"))
         #expect(rowText.contains("card.exerciseName.localizedExerciseName"))
         #expect(rowText.contains("lifter.count <= 10"))
+        #expect(rowText.contains(".watchBodyBold()"))
 
+        #expect(keypad.contains(".watchScreenTitle(WatchSetHeaderFormat.progressTitle(card), showsBack: false)"))
         #expect(keypad.contains("ToolbarItem(placement: .bottomBar)"))
         #expect(keypad.contains("toolbarActions(card)"))
         #expect(!keypad.contains("pinnedColumn"))
         #expect(!keypad.contains("private func actions("))
-        #expect(keypad.contains("bodyContent(card, isCompact: false)"))
-        #expect(keypad.contains("bodyContent(card, isCompact: true)"))
-        #expect(keypad.contains("ScrollView"))
+        #expect(!keypad.contains("ScrollView"))
+        #expect(!keypad.contains("isCompact"))
+        #expect(keypad.contains("bodyContent(card)"))
     }
 
     @Test func weightAndRepsShareEqualHalvesOnOneRow() throws {
@@ -192,12 +195,9 @@ struct WatchPhoneFieldTestRequirementsTests {
         #expect(add.contains("TextField(\"Exercise name\""))
         #expect(add.contains("isSearchFocused = true"))
         #expect(add.contains("Task.yield()"))
-        // Find title sits upper left after the back arrow in the compact header.
-        let header = try #require(add.range(of: "private var pageHeader"))
-        let headerTail = String(add[header.lowerBound...])
-        let back = try #require(headerTail.range(of: "WatchHeaderButton(systemImage: \"chevron.left\""))
-        let title = try #require(headerTail.range(of: "Text(pageTitleText)"))
-        #expect(back.lowerBound < title.lowerBound)
+        // Find title sits upper left in the shared toolbar with the back button.
+        #expect(add.contains(".watchScreenTitleWithBack(pageTitleText, enabled: true,"))
+        #expect(!add.contains("private var pageHeader"))
         // The search field and results render directly in the list.
         let picker = try #require(add.range(of: "private var picker: some View"))
         let pickerTail = String(add[picker.lowerBound...])

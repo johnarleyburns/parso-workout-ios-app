@@ -194,7 +194,7 @@ private struct WatchScreenTitleTopModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .navigationTitle("")
-            .navigationBarBackButtonHidden(showsBack)
+            .navigationBarBackButtonHidden(true)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     HStack(spacing: 4) {

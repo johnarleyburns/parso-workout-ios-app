@@ -26,7 +26,6 @@ struct WatchCardioControlsView: View {
     /// I2 — Controls page, the same tiles as strength and intervals (red End, surface others).
     var body: some View {
         VStack(spacing: 6) {
-            WatchPageHeader(title: "Controls")
             pair(
                 controlButton(isPaused ? "Resume" : "Pause", isPaused ? "play.fill" : "pause.fill",
                               iconTint: WatchTone.intervals,
@@ -41,6 +40,7 @@ struct WatchCardioControlsView: View {
         .padding(.horizontal, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle("Controls", showsBack: false)
     }
 
     @ViewBuilder

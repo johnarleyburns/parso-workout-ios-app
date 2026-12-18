@@ -11,8 +11,8 @@ struct WatchAddExercisePicker: View {
     var mode: WatchAddExerciseMode = .find
     var initialQuery: String = ""
     var initialFilter: WatchExerciseFilter? = nil
-    /// True inside the live-workout pager, where the pager hides the system
-    /// navigation bar and every page supplies one stable compact header.
+    /// Retained for the live-workout pager call site; titles now render in the
+    /// shared top-left toolbar instead of a second in-content header row.
     var embeddedInPager: Bool = false
     let existingNames: [String]
     let activeWorkingSets: [WatchSuggestionSet]
@@ -49,7 +49,6 @@ struct WatchAddExercisePicker: View {
 
     var body: some View {
         VStack(spacing: 2) {
-            if embeddedInPager, previewEntry == nil { pageHeader }
             Group {
                 if showingCustomExercise {
                     WatchCustomExerciseForm(
@@ -65,34 +64,38 @@ struct WatchAddExercisePicker: View {
                 }
             }
         }
-        .watchScreenTitleWithBack(pageTitleText, enabled: !embeddedInPager,
-                                  onBack: { onBack() })
+        .watchScreenTitleWithBack(pageTitleText, enabled: true,
+                                  onBack: {
+                                      if previewEntry != nil {
+                                          previewEntry = nil
+                                      } else {
+                                          onBack()
+                                      }
+                                  })
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .toolbar {
-            if !embeddedInPager {
-                if mode == .find {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button {
-                            showingFilters = true
-                        } label: {
-                            Image(systemName: "line.3.horizontal.decrease.circle")
-                        }
-                        .accessibilityIdentifier("watchAddExercise.filters")
-                        .accessibilityLabel("Filters")
+            if previewEntry == nil, mode == .find {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showingFilters = true
+                    } label: {
+                        Image(systemName: "line.3.horizontal.decrease.circle")
                     }
-                } else if mode.showsSuggestAnother {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button {
-                            WatchHaptics.tap()
-                            suggestionShell.suggestAnother(activeNames: existingNames,
-                                                           activeWorkingSets: activeWorkingSets)
-                        } label: {
-                            Image(systemName: "arrow.clockwise")
-                        }
-                        .accessibilityIdentifier("watchAddExercise.another")
-                        .accessibilityLabel("Suggest another")
+                    .accessibilityIdentifier("watchAddExercise.filters")
+                    .accessibilityLabel("Filters")
+                }
+            } else if previewEntry == nil, mode.showsSuggestAnother {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        WatchHaptics.tap()
+                        suggestionShell.suggestAnother(activeNames: existingNames,
+                                                       activeWorkingSets: activeWorkingSets)
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
                     }
+                    .accessibilityIdentifier("watchAddExercise.another")
+                    .accessibilityLabel("Suggest another")
                 }
             }
         }
@@ -168,49 +171,11 @@ struct WatchAddExercisePicker: View {
     }
 
     var pageTitleText: String {
+        if let previewEntry { return previewEntry.name.localizedExerciseName }
         if mode == .find, !queryTrimmed.isEmpty, !isSearching, searchResults.isEmpty {
             return String(localized: "No matches")
         }
         return mode.pageTitle
-    }
-
-    /// Find opens directly on search: back arrow + "Find" upper left, and the
-    /// focused text/dictation field result list below with no extra entry step.
-    @ViewBuilder
-    private var pageHeader: some View {
-        if mode == .find {
-            HStack(spacing: 2) {
-                WatchHeaderButton(systemImage: "chevron.left", label: "Back",
-                                  identifier: "watch.back") { onBack() }
-                Text(pageTitleText)
-                    .watchBodySemibold()
-                    .foregroundStyle(WatchTone.primary)
-                    .lineLimit(1)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-                WatchHeaderButton(systemImage: "line.3.horizontal.decrease.circle",
-                                  label: "Filters",
-                                  identifier: "watchAddExercise.filters") {
-                    showingFilters = true
-                }
-            }
-            .frame(minHeight: 44)
-            .padding(.horizontal, 2)
-        } else {
-            WatchPageHeader(title: LocalizedStringKey(mode.pageTitle)) {
-                WatchHeaderButton(systemImage: "chevron.left", label: "Back",
-                                  identifier: "watch.back") { onBack() }
-            } trailing: {
-                if mode.showsSuggestAnother {
-                    WatchHeaderButton(systemImage: "arrow.clockwise", label: "Suggest another",
-                                      identifier: "watchAddExercise.another") {
-                        WatchHaptics.tap()
-                        suggestionShell.suggestAnother(activeNames: existingNames,
-                                                       activeWorkingSets: activeWorkingSets)
-                    }
-                }
-            }
-        }
     }
 
     private var picker: some View {

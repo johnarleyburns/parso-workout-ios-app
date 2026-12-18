@@ -177,9 +177,11 @@ struct FieldTest20261217FollowUpTests {
         let titleRowStart = try #require(set.range(of: "private func titleRow",
                                                    range: headerStart.upperBound..<set.endIndex))
         let header = String(set[headerStart.lowerBound..<titleRowStart.lowerBound])
-        #expect(header.contains("WatchSetProgressLabel(card: card)"))
+        #expect(!header.contains("WatchSetProgressLabel(card: card)"))
         #expect(header.contains("titleRow(card)"))
+        #expect(header.contains("watchSet.lastTime"))
         #expect(header.contains("watchSet.rpe"))
+        #expect(set.contains(".watchScreenTitle(WatchSetHeaderFormat.progressTitle(card), showsBack: false)"))
         #expect(set.contains("lifter.count <= 10"))
         #expect(set.contains("watchSet.more"))
         #expect(set.contains("ToolbarItem(placement: .bottomBar)"))
@@ -211,8 +213,8 @@ struct FieldTest20261217FollowUpTests {
         #expect(!add.contains("Text(\"Matches\")"))
         #expect(add.contains("isSearchFocused = true"))
         #expect(add.contains("Task.yield()"))
-        #expect(add.contains("Text(pageTitleText)"))
-        #expect(add.contains("WatchHeaderButton(systemImage: \"chevron.left\""))
+        #expect(add.contains(".watchScreenTitleWithBack(pageTitleText, enabled: true,"))
+        #expect(!add.contains("private var pageHeader"))
         #expect(add.contains("listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))"))
     }
 

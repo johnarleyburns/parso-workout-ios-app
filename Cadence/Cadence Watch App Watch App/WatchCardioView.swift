@@ -34,20 +34,13 @@ struct WatchCardioView: View {
             distanceUnit: metrics.distanceUnit,
             intensityProfile: watchSettings.resolvedCardioIntensityProfile)
         VStack(spacing: 3) {
-            HStack {
-                Text(faceTitle)
-                    .watchBodySemibold()
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-            }
-            .frame(minHeight: 26)
-            .padding(.horizontal, 8)
             faceContent(presentation)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .padding(.horizontal, 8)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle(faceTitle, showsBack: false)
             .focusable()
             .digitalCrownRotation(
                 $faceSelection,

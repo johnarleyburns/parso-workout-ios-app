@@ -79,6 +79,11 @@ public struct YogaRoutinePlan: Sendable, Identifiable {
         Set(steps.map(\.pose.id)).count
     }
 
+    /// Whole-minute display duration rounded up from the calculated hold total.
+    public var durationMinutes: Int {
+        max(1, Int((Double(plannedDurationSeconds) / 60).rounded(.up)))
+    }
+
     /// Cover for a routine. Built-in routines use their own practitioner
     /// photo; custom routines fall back to their first pose photo.
     public var coverMedia: YogaMedia? {
@@ -192,8 +197,51 @@ public enum YogaRoutinePlanBuilder {
         catalog: YogaCatalog,
         locale: String?
     ) -> [YogaRoutinePlan] {
-        catalog.routines.map {
-            YogaRoutinePlan(routine: $0, catalog: catalog, locale: locale)
+        catalog.routines.flatMap { routine -> [YogaRoutinePlan] in
+            let plan = YogaRoutinePlan(routine: routine, catalog: catalog, locale: locale)
+            guard routine.id == "hot-26" else { return [plan] }
+            return [plan] + hot26Variants(from: plan)
         }
+    }
+
+    /// Hot 26 Single runs every distinct pose once; Hot 26 Fast runs that same
+    /// single sequence at half the per-pose hold. Durations recalculate from
+    /// the resulting steps in `YogaRoutinePlan`.
+    static func hot26Variants(from base: YogaRoutinePlan) -> [YogaRoutinePlan] {
+        var seen = Set<String>()
+        var singleSteps: [YogaRoutinePlan.Step] = []
+        for step in base.steps where seen.insert(step.pose.id).inserted {
+            singleSteps.append(YogaRoutinePlan.Step(
+                id: singleSteps.count,
+                pose: step.pose,
+                holdSeconds: step.holdSeconds,
+                side: step.side,
+                cue: step.cue,
+                section: step.section))
+        }
+        let fastSteps = singleSteps.map { step in
+            YogaRoutinePlan.Step(
+                id: step.id,
+                pose: step.pose,
+                holdSeconds: max(1, step.holdSeconds / 2),
+                side: step.side,
+                cue: step.cue,
+                section: step.section)
+        }
+        let single = YogaRoutinePlan(
+            id: "\(base.id)-single",
+            title: "\(base.title) Single",
+            summary: "Each pose once.",
+            level: base.level,
+            steps: singleSteps,
+            media: base.media)
+        let fast = YogaRoutinePlan(
+            id: "\(base.id)-fast",
+            title: "\(base.title) Fast",
+            summary: "Each pose once at half time.",
+            level: base.level,
+            steps: fastSteps,
+            media: base.media)
+        return [single, fast]
     }
 }

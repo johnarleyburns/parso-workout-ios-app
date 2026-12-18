@@ -31,7 +31,7 @@ struct YogaSessionSummaryView: View {
                               alignment: .leading, spacing: 12) {
                         summaryMetric("Practice", value: timeText(practiceSeconds))
                         summaryMetric("Poses", value: "\(completedSteps)/\(plan.steps.count)")
-                        summaryMetric("Planned", value: "\(plan.plannedDurationSeconds / 60) min")
+                        summaryMetric("Planned", value: "\(plan.durationMinutes) min")
                     }
                     .cadenceFont(.bodySemibold)
                 }

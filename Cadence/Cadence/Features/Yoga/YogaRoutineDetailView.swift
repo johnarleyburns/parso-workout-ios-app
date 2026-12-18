@@ -25,6 +25,9 @@ struct YogaRoutineDetailView: View {
         CadenceAdaptivePage { _ in
             ScrollView {
                 VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                    if !scheduleOnly {
+                        startButton(identifier: "yoga.startRoutine.top")
+                    }
                     if let media = plan.media ?? plan.steps.first?.pose.media {
                         YogaPhotoView(media: media,
                                       height: min(CGFloat(LayoutMetrics.artworkHeroHeight), 280))
@@ -62,7 +65,7 @@ struct YogaRoutineDetailView: View {
         .safeAreaInset(edge: .bottom) {
             if !scheduleOnly {
                 CadenceBottomBar {
-                    startButton
+                    startButton(identifier: "yoga.startRoutine")
                 }
             }
         }
@@ -86,7 +89,7 @@ struct YogaRoutineDetailView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             CadenceFlowLayout(spacing: 12) {
-                Label("\(max(1, plan.plannedDurationSeconds / 60)) min", systemImage: "clock")
+                Label("\(plan.durationMinutes) min", systemImage: "clock")
                 Label("\(plan.poseCount) poses", systemImage: "figure.yoga")
                 Label(YogaLevelLabel.localized(plan.level), systemImage: "chart.bar")
             }
@@ -111,7 +114,7 @@ struct YogaRoutineDetailView: View {
         }
     }
 
-    private var startButton: some View {
+    private func startButton(identifier: String) -> some View {
         Button {
             startRoutine = true
         } label: {
@@ -119,7 +122,7 @@ struct YogaRoutineDetailView: View {
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(CadencePrimaryButtonStyle())
-        .accessibilityIdentifier("yoga.startRoutine")
+        .accessibilityIdentifier(identifier)
     }
 
     private var allExpanded: Bool {

@@ -88,27 +88,27 @@ Status legend: `[ ]` not done · `[x]` implemented and audited against this file
 
 ## Watch and Phone — Yoga and Hot 26
 
-- [ ] **Y1 — Hot 26 Single variant (Watch and Phone).** Add a "Hot 26 Single"
+- [x] **Y1 — Hot 26 Single variant (Watch and Phone).** Add a "Hot 26 Single"
   routine doing each pose only once, with the adjusted total time calculated.
-- [ ] **Y2 — Hot 26 Fast variant (Watch and Phone).** Add a "Hot 26 Fast" routine
+- [x] **Y2 — Hot 26 Fast variant (Watch and Phone).** Add a "Hot 26 Fast" routine
   doing each pose only once and for HALF the time per pose, with the adjusted
   total time calculated.
-- [ ] **Y3 — Watch yoga poses hide file URLs/info.** Watch > Yoga > Poses must not
+- [x] **Y3 — Watch yoga poses hide file URLs/info.** Watch > Yoga > Poses must not
   show file URLs/file info on Watch (not enough room); show that information on
   the phone instead.
-- [ ] **Y4 — Yoga routine detail has a second Start at the top.** Watch > Yoga >
+- [x] **Y4 — Yoga routine detail has a second Start at the top.** Watch > Yoga >
   routine must add a duplicate start button at the very top so the user can
   easily start the routine/exercise.
-- [ ] **Y5 — Active yoga has bottom-right ">>" advance control.** Watch > Yoga >
+- [x] **Y5 — Active yoga has bottom-right ">>" advance control.** Watch > Yoga >
   active workout: add a floating ">>" toolbar button at the bottom far right to
   advance to the next pose. Remove "tap to pause" behavior; pausing/resuming is
   done by scrolling left to the pause/resume summary face.
-- [ ] **Y6 — Active yoga has bottom-left "<info>" asana button.** Add an info
+- [x] **Y6 — Active yoga has bottom-left "<info>" asana button.** Add an info
   button at the bottom left to show the description of the current asana.
-- [ ] **Y7 — Active yoga shows Sanskrit name under English and smaller timer.**
+- [x] **Y7 — Active yoga shows Sanskrit name under English and smaller timer.**
   Show the Sanskrit name in smaller text below the English name, and make the
   large "remaining time" at the bottom a smaller font to leave more room.
-- [ ] **Y8 — Yoga routine and pose images scale consistently.** Watch > Yoga >
+- [x] **Y8 — Yoga routine and pose images scale consistently.** Watch > Yoga >
   routines: routine rows have varying image aspect ratios/heights. Scale the
   image width to be constant for the allowed space and vary only the image/row
   height to be just tall enough for the image plus margin. Do the same image

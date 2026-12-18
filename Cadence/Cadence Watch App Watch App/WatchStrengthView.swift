@@ -202,27 +202,25 @@ struct WatchStrengthView: View {
     }
 
     private func pager(_ model: WatchStrengthFlowModel) -> some View {
-        TabView(selection: $page) {
+        WatchPager(selection: $page) {
             WatchStrengthControlsPage(model: model, onFinish: { finishWorkout() },
                                       onEndNow: { endWorkoutNow() },
                                       onShowSets: { page = .plan },
                                       plannedDurationSeconds: plannedDurationSeconds)
-            .tag(Page.controls)
+                .watchPagerPage()
 
             ZStack {
                 mainPage(model)
                 if let moment { momentView(moment) }
             }
-            .tag(Page.main)
+            .watchPagerPage()
 
             WatchStrengthHomeView(model: model, onSelect: { page = .main }, isVisible: page == .plan)
-                .tag(Page.plan)
+                .watchPagerPage()
 
             WatchHeartPage()
-                .tag(Page.heart)
+                .watchPagerPage()
         }
-        .tabViewStyle(.page(indexDisplayMode: .never))
-        .ignoresSafeArea(edges: .bottom)
         .watchPageIndex(current: pageIndex, count: 4)
         .environment(\.watchPagePosition, WatchPagePosition(current: pageIndex, count: 4))
         // One stable header per page; no per-page toolbar-height jump.

@@ -159,13 +159,13 @@ struct WatchRootView: View {
     /// (Lift · Cardio), settings behind ⚙︎. Double Tap = the hero's primary action.
     private var launcher: some View {
         NavigationStack {
-            TabView(selection: $launcherPage) {
+            WatchPager(selection: $launcherPage) {
                 launcherList
-                    .tag(0)
+                    .watchPagerPage()
                 WatchWeekView(summary: watchManager.weekSummary, overlays: watchManager.weekLocalOverlays, currentWeekKey: WatchWorkoutManager.currentWeekKey(), isActive: launcherPage == 1)
-                    .tag(1)
+                    .watchPagerPage()
                 WatchMuscleCoverageView(summary: watchManager.weekSummary, isActive: launcherPage == 2)
-                    .tag(2)
+                    .watchPagerPage()
                 WatchMyWorkoutsView(plan: watchManager.todayPlan,
                                     pendingCardioCompletions: watchManager.pendingCardioCompletions,
                                     cardioHistoryRevision: watchManager.cardioHistoryRevision,
@@ -179,10 +179,8 @@ struct WatchRootView: View {
                                             startPlannedCardio(session)
                                         }
                                     })
-                    .tag(3)
+                    .watchPagerPage()
             }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-        .ignoresSafeArea(edges: .bottom)
             .watchPageIndex(current: launcherPage, count: 4)
             .environment(\.watchPagePosition, WatchPagePosition(current: launcherPage, count: 4))
             .navigationTitle("")

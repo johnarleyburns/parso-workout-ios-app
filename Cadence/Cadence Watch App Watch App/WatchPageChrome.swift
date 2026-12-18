@@ -159,7 +159,40 @@ struct WatchPageIndex: View {
 }
 
 extension View {
-    /// One noninteractive page index in the parent bottom safeAreaInset. Never
+    
+/// Swipeable, full-height pager built on a horizontal ScrollView so no hidden
+/// page-indicator safe area steals vertical space from the pages.
+struct WatchPager<Selection: Hashable, Content: View>: View {
+    @Binding var selection: Selection
+    let content: () -> Content
+
+    init(selection: Binding<Selection>, @ViewBuilder content: @escaping () -> Content) {
+        _selection = selection
+        self.content = content
+    }
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 0) {
+                content()
+            }
+            .scrollTargetLayout()
+        }
+        .scrollTargetBehavior(.paging)
+        .scrollPosition(id: Binding<Selection?>(
+            get: { selection },
+            set: { if let value = $0 { selection = value } }))
+        .scrollIndicators(.hidden)
+    }
+}
+
+extension View {
+    func watchPagerPage() -> some View {
+        containerRelativeFrame([.horizontal, .vertical])
+    }
+}
+
+/// One noninteractive page index in the parent bottom safeAreaInset. Never
     /// mount a second index inside a child page.
     func watchPageIndex(current: Int, count: Int) -> some View {
         safeAreaInset(edge: .bottom) {
@@ -212,10 +245,9 @@ private struct WatchScreenTitleWithBackModifier: ViewModifier {
                 .navigationBarBackButtonHidden(true)
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
-                        HStack(spacing: 2) {
+                        HStack(spacing: 4) {
                             WatchBackButton(action: onBack)
                             WatchCompactScreenTitle(title: title)
-                            Spacer(minLength: 0)
                         }
                     }
                 }
@@ -235,10 +267,9 @@ private struct WatchScreenTitleWithLeadingModifier<Leading: View>: ViewModifier 
             .navigationBarBackButtonHidden(true)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    HStack(spacing: 2) {
+                    HStack(spacing: 4) {
                         leading
                         WatchCompactScreenTitle(title: title)
-                        Spacer(minLength: 0)
                     }
                 }
             }

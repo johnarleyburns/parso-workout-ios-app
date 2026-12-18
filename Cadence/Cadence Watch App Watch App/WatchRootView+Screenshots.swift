@@ -20,10 +20,14 @@ extension WatchRootView {
         } else if arguments.contains("-CadenceWatchScreenshotHowTo") {
             screenshotHowTo = true
         } else if arguments.contains("-CadenceWatchScreenshotIntervals") {
-            // Start on the work interval so the capture shows the live HIIT UI,
-            // not the warm-up or a pre-roll frame.
+            // Start on a work interval that is still in its normal (red) phase
+            // window when the timed capture fires, with a deterministic pulse.
+            watchManager.currentBPM = 142
+            watchManager.isActive = true
+            watchManager.workoutType = "strength"
+            watchManager.sessionStart = Date().addingTimeInterval(-120)
             activeIntervalSession = ActiveIntervalSession(
-                plan: .tabata(warmup: 0, cooldown: 0), kind: "HIIT")
+                plan: .tabata(warmup: 0, cooldown: 0, work: 30), kind: "HIIT")
         } else if arguments.contains("-CadenceWatchScreenshotCardio") {
             activeCardioKind = .run
             activeCardioSpec = WatchScreenshotData.cardioSpec

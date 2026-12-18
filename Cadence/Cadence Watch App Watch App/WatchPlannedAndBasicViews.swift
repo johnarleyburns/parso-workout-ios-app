@@ -35,25 +35,30 @@ struct WatchPlannedWorkoutDetailView: View {
                         exerciseRow(name: prescription.exerciseName, sets: prescription.sets)
                     }
                 }
-                if let session, let onStart {
-                    if watchManager.isActive {
-                        Text("Finish your current workout first.")
-                            .watchCaption()
-                            .foregroundStyle(WatchTone.attention)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Button {
-                        WatchHaptics.tap()
-                        onStart(session)
-                    } label: {
-                        Text("Review lift")
-                            .watchBodyBold()
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .buttonStyle(WatchPillStyle(kind: .primary))
-                    .disabled(watchManager.isActive)
-                    .accessibilityIdentifier("watch.plannedDetail.start")
+                if onStart != nil, watchManager.isActive {
+                    Text("Finish your current workout first.")
+                        .watchCaption()
+                        .foregroundStyle(WatchTone.attention)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let session, let onStart {
+                Button {
+                    WatchHaptics.tap()
+                    onStart(session)
+                } label: {
+                    Text("Review lift")
+                        .watchBodyBold()
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(WatchPillStyle(kind: .primary))
+                .disabled(watchManager.isActive)
+                .accessibilityIdentifier("watch.plannedDetail.start")
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(WatchTone.canvas)
             }
         }
         .watchScreenTitle("Planned")

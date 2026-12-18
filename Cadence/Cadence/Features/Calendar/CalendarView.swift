@@ -362,11 +362,18 @@ struct CalendarView: View {
             Haptics.selection()
             scheduleFlow = CalendarScheduleFlow(
                 kind: kind,
-                initialDate: scheduledDefaultDate(on: selectedDate))
+                initialDate: scheduleMenuDate())
         } label: {
             Label(LocalizedStringKey(title), systemImage: systemImage)
         }
         .accessibilityIdentifier(identifier)
+    }
+
+    private func scheduleMenuDate() -> Date {
+        if calendar.isDateInToday(selectedDate), month.contains(Date(), calendar: calendar) {
+            return ScheduledWorkoutDefaults.defaultDate(calendar: calendar)
+        }
+        return scheduledDefaultDate(on: selectedDate)
     }
 
     /// Keeps the tapped calendar day and the current local time of day.

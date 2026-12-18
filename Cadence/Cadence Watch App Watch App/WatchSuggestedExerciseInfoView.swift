@@ -29,7 +29,7 @@ struct WatchSuggestedExerciseInfoView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle(exercise?.name.localizedExerciseName ?? name)
+        .watchScreenTitle(ticker: exercise?.name.localizedExerciseName ?? name)
         .task(id: name) {
             var descriptor = FetchDescriptor<Exercise>(predicate: #Predicate { $0.name == name })
             descriptor.fetchLimit = 1

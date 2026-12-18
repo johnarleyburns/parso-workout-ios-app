@@ -112,9 +112,12 @@ struct FieldTestBatch7Tests {
         #expect(!controls.contains("ToolbarItem("))
     }
 
-    @Test func watchPagerUsesPageToolbarTitlesInsteadOfAHiddenNavigationBar() throws {
-        let strength = try watch("WatchStrengthView.swift")
-        #expect(!strength.contains(".toolbar(.hidden, for: .navigationBar)"))
+    @Test func watchStatusRowTitlesLiveOnTheClockRowInsteadOfTheLowerNavigationBar() throws {
+        let chrome = try watch("WatchPageChrome.swift")
+        #expect(chrome.contains(".toolbar(.hidden, for: .navigationBar)"))
+        #expect(chrome.contains(".ignoresSafeArea(edges: .top)"))
+        #expect(chrome.contains("proxy.safeAreaInsets.top"))
+        #expect(chrome.contains("WatchBackButton(action: action)"))
         for name in ["WatchStrengthPages.swift", "WatchStrengthHomeView.swift",
                      "WatchSetKeypadView.swift", "WatchRestView.swift"] {
             let source = try watch(name)

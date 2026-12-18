@@ -6,7 +6,9 @@ public enum WatchTickerPresentation {
     public static let speed: Double = 28
     public static let gap: Double = 16
     public static let toolbarWidth: Double = 104
-    public static let toolbarBackWidth: Double = 64
+    public static let toolbarBackWidth: Double = 80
+    public static let toolbarTrailingWidth: Double = 74
+    public static let toolbarBackTrailingWidth: Double = 46
 
     public static func needsScroll(textWidth: Double, available: Double) -> Bool {
         textWidth > available + 0.5

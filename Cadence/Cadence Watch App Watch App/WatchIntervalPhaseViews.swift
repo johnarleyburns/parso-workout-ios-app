@@ -146,7 +146,9 @@ struct WatchIntervalWorkRestFace: View {
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 
     private var tint: Color { WatchIntervalTint.tint(for: runner) }
-    private var titleLine: String { plan.name.isEmpty ? kind : plan.name }
+    private var titleLine: String {
+        WatchIntervalTitlePresentation.title(cardioType: kind, intervalName: plan.name)
+    }
     private var isBoxing: Bool {
         kind.localizedCaseInsensitiveContains("boxing") || plan.name.localizedCaseInsensitiveContains("boxing")
     }
@@ -207,13 +209,21 @@ struct WatchIntervalWorkRestFace: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            Spacer(minLength: 2)
-            Text(phaseHeadline)
-                .watchBodyBold()
-                .foregroundStyle(tint)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            WatchMetricText(text: WatchIntervalTint.formatTime(runner.phaseRemaining))
+            Spacer(minLength: 6)
+            HStack(spacing: 4) {
+                Text(phaseHeadline)
+                    .watchBodyBold()
+                    .foregroundStyle(tint)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                Color.clear
+                    .frame(width: 38)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 4)
+            WatchMetricText(text: WatchIntervalTint.formatTime(runner.phaseRemaining),
+                            baseSize: 32)
                 .accessibilityIdentifier("intervalCountdown")
             if !isLuminanceReduced {
                 HStack(spacing: 4) {

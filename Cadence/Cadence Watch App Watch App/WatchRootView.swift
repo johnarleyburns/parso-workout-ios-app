@@ -10,7 +10,6 @@ struct WatchRootView: View {
     @Environment(AppSettings.self) var watchAppSettings
     @Environment(\.modelContext) var context
     /// Only unfinished Watch sessions; the launcher needs one resumable row.
-    /// Keep the predicate small so SwiftData's macro type-checks quickly.
     @Query(filter: #Predicate<WorkoutSession> { $0.endedAt == nil },
            sort: \WorkoutSession.date, order: .reverse)
     private var resumableSessions: [WorkoutSession]
@@ -42,10 +41,8 @@ struct WatchRootView: View {
     @State private var homeResetToken = 0
     private let launchRequests = WatchLaunchRequests.shared
 
-    /// Every strength-launch path that ends in a full return to Home calls
-    /// this instead of `@Environment(\.dismiss)`, whose destination otherwise
-    /// depends on launch depth (direct from Home vs. via a setup/preview
-    /// screen vs. via a previous-workout detail screen).
+    /// Every strength-launch path that ends in a full return to Home calls this
+    /// instead of `@Environment(\.dismiss)`, whose destination depends on depth.
     private func returnToHome() {
         activeIntervalSession = nil
         activeCardioKind = nil
@@ -184,16 +181,17 @@ struct WatchRootView: View {
             .tabViewStyle(.page(indexDisplayMode: .never))
             .watchPageIndex(current: launcherPage, count: 5)
             .environment(\.watchPagePosition, WatchPagePosition(current: launcherPage, count: 5))
-            .navigationTitle("")
+            .navigationTitle("").toolbar(.hidden, for: .navigationBar)
             .background(WatchTone.canvas.ignoresSafeArea())
             .task(id: sessionOwnership) {
                 if case .endNow(let startedAt) = sessionOwnership {
                     watchManager.endAbandonedSession(startedAt: startedAt)
                 }
             }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink { WatchSettingsView() } label: { Image(systemName: "gearshape") }
+            .overlay {
+                WatchStatusRowTrailingOverlay {
+                    NavigationLink { WatchSettingsView() } label: { Image(systemName: "gearshape").watchBodySemibold().frame(minWidth: 32, minHeight: 32) }
+                        .buttonStyle(.plain)
                         .accessibilityLabel(Text("Settings"))
                         .accessibilityIdentifier("watch.settings")
                 }

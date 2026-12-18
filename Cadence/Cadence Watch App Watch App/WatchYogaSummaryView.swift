@@ -8,8 +8,24 @@ struct WatchYogaSummaryView: View {
     let practiceSeconds: Int
     let completedSteps: Int
     let onDone: () -> Void
+    var showsTitle: Bool = true
 
     var body: some View {
+        Group {
+            if showsTitle {
+                titledContent
+            } else {
+                content
+            }
+        }
+    }
+
+    private var titledContent: some View {
+        content
+            .watchScreenTitle("Complete", showsBack: false)
+    }
+
+    private var content: some View {
         WatchSummaryScrollView {
             VStack(spacing: 8) {
                 WatchTitleSubtitleCard(
@@ -28,7 +44,6 @@ struct WatchYogaSummaryView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle("Complete", showsBack: false)
     }
 
     private func timeText(_ seconds: Int) -> String {

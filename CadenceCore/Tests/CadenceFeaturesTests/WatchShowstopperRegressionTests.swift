@@ -30,7 +30,8 @@ struct WatchShowstopperRegressionTests {
         #expect(chrome.contains("let showsBack: Bool"))
         #expect(chrome.contains("@Environment(\\.dismiss) private var dismiss"))
         #expect(chrome.contains("if showsBack"))
-        #expect(chrome.contains("WatchBackButton { dismiss() }"))
+        #expect(chrome.contains("WatchBackButton(action: action)"))
+        #expect(chrome.contains("action: { dismiss() }"))
         #expect(chrome.contains("navigationBarBackButtonHidden(true)"))
         #expect(chrome.contains("showsBack: Bool = true"))
         #expect(chrome.contains("func watchScreenTitleWithBack("))
@@ -57,7 +58,7 @@ struct WatchShowstopperRegressionTests {
             ".watchScreenTitle(pageTitle, showsBack: false)",
             ".watchScreenTitle(\"Heart rate\", showsBack: false)",
             ".watchScreenTitle(\"Exercises\", showsBack: false)",
-            ".watchScreenTitle(target.title, showsBack: false)",
+            ".watchScreenTitle(target.title, showsBack: false, trailing: {",
             ".watchScreenTitle(sport, showsBack: false)",
             ".watchScreenTitle(\"Controls\", showsBack: false)",
             ".watchScreenTitle(\"Not saved\", showsBack: false)",
@@ -93,6 +94,8 @@ struct WatchShowstopperRegressionTests {
                 } else if line.contains("showsBack: showingSummary") {
                     #expect(trimmed.contains("showsBack: showingSummary"),
                             "\(name):\(index + 1) unexpected conditional back opt-out")
+                } else if line.contains("trailing:") {
+                    continue
                 } else if line.hasSuffix("{") {
                     let tail = lines[index..<min(lines.count, index + 4)].joined(separator: "\n")
                     let isKnownCustom = customLeadingAllowed.contains { token in

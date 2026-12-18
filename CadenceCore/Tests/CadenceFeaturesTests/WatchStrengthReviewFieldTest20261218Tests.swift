@@ -77,13 +77,12 @@ struct WatchStrengthReviewFieldTest20261218Tests {
         let name = try #require(row.range(of: "Text(name.localizedExerciseName)"))
         let muscle = try #require(row.range(of: "Text(detail.primaryMuscleText)"))
         let sets = try #require(row.range(of: "Text(String(localized: \"\\(count) sets\"))"))
-        let chevron = try #require(row.range(of: "Image(systemName: \"chevron.right\")"))
         #expect(name.lowerBound < muscle.lowerBound)
         #expect(muscle.lowerBound < sets.lowerBound)
-        #expect(sets.lowerBound < chevron.lowerBound)
+        #expect(!row.contains("Image(systemName: \"chevron.right\")"))
         // Sets is inside the leading content VStack, not a trailing column.
-        let setsToChevron = String(row[sets.upperBound..<chevron.lowerBound])
-        #expect(setsToChevron.contains("}\n                .frame(maxWidth: .infinity, alignment: .leading)"))
+        let setsToEnd = String(row[sets.upperBound...])
+        #expect(setsToEnd.contains("}\n                .frame(maxWidth: .infinity, alignment: .leading)"))
     }
 
     @Test func routineOverviewCanStartAndReviewSupportsAutoStart() throws {

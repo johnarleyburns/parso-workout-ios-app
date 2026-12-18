@@ -20,27 +20,27 @@ Status legend: `[ ]` not done · `[x]` implemented and audited against this file
 
 ## Watch — Yoga
 
-- [ ] **YG1 — Routine preview shows two lines each for English and Sanskrit.**
+- [x] **YG1 — Routine preview shows two lines each for English and Sanskrit.**
   Watch > Yoga > routine (pick a routine) > preview: exercises currently show one
   line of English text and one line of Sanskrit; allow TWO lines of English and
   TWO lines of Sanskrit.
-- [ ] **YG2 — Active yoga removes duplicate pose names under the picture.** Watch >
+- [x] **YG2 — Active yoga removes duplicate pose names under the picture.** Watch >
   Yoga > active workout: remove the workout/pose English name and Sanskrit name
   under the picture because they duplicate what is already in the title.
-- [ ] **YG3 — Active yoga info button responds instantly.** Watch > Yoga > active
+- [x] **YG3 — Active yoga info button responds instantly.** Watch > Yoga > active
   workout: tapping the info button must open asana information immediately rather
   than lagging; investigate the cause and remove the slow path.
-- [ ] **YG4 — Completing/exiting early stops the yoga timer and poses.** Watch >
+- [x] **YG4 — Completing/exiting early stops the yoga timer and poses.** Watch >
   Yoga > Complete: after finishing, even when exiting early, the timer and pose
   progress must stop; nothing may keep ticking or incrementing on the Complete
   screen.
-- [ ] **YG5 — Leaving Yoga Complete returns to the Watch home face.** Watch > Yoga >
+- [x] **YG5 — Leaving Yoga Complete returns to the Watch home face.** Watch > Yoga >
   Complete: tapping Done/leaving the Complete screen must return to the Watch
   home face, not back to the yoga routine detail face.
 
 ## Watch — Cardio intervals
 
-- [ ] **C6 — Intervals work/rest header, name, timer and skip layout.** Watch >
+- [x] **C6 — Intervals work/rest header, name, timer and skip layout.** Watch >
   Cardio > Intervals: the work/rest "round m of n" text must not overwrite the
   interval name. The name must read "<cardio-type>: <interval-name>" (for example
   "Cycle: Tabata") and tickertape when long. Move the round text down below the
@@ -49,39 +49,39 @@ Status legend: `[ ]` not done · `[x]` implemented and audited against this file
 
 ## Watch — Boxing
 
-- [ ] **BX1 — Rounds row uses the Work/Rest layout.** Watch > Boxing setup: replace
+- [x] **BX1 — Rounds row uses the Work/Rest layout.** Watch > Boxing setup: replace
   the wide Rounds card with a row matching Work/Rest: label "Rounds", a white
   circle button named "Set", then a green selected circle button showing the
   current value (defaulting to "8") that is non-clickable. Tapping "Set" opens the
   Rounds picker face, whose title is "Rounds".
-- [ ] **BX2 — Boxing active workout shows the current clock time upper right.**
+- [x] **BX2 — Boxing active workout shows the current clock time upper right.**
   Watch > Boxing > active workout: the current wall-clock time must be visible in
   the upper-right corner at all times.
-- [ ] **BX3 — Remove the floating ">>" on Boxing active workout.** Watch > Boxing >
+- [x] **BX3 — Remove the floating ">>" on Boxing active workout.** Watch > Boxing >
   active workout: remove the floating `>>` skip control because skip is already
   available on the Controls page.
 
 ## Watch — General titles, toolbar alignment and clock
 
-- [ ] **WT1 — Top-left titles align with the upper-right clock.** Watch in general:
+- [x] **WT1 — Top-left titles align with the upper-right clock.** Watch in general:
   nearly every page (Controls, Boxing, Heart rate, etc.) puts the top-left title
   far below the clock with too much top margin. The title must sit on the same
   top line/font baseline as the system clock, and the clock must always remain
   visible in the upper right so the user does not lose track of time.
-- [ ] **WT2 — Exercise-detail toolbar title tickertapes.** Watch > routine >
+- [x] **WT2 — Exercise-detail toolbar title tickertapes.** Watch > routine >
   exercise details: when the exercise name in the top toolbar is too long and
   gets cut off, it must scroll as a tickertape so the full exercise name is
   readable.
-- [ ] **WT3 — Remove routine exercise-list chevrons.** Watch > routine > exercise
+- [x] **WT3 — Remove routine exercise-list chevrons.** Watch > routine > exercise
   list: remove the trailing `>` chevron because it cuts off too much of the row;
   the row remains directly tappable to open details.
-- [ ] **WT4 — Set-entry top margin and exercise name space.** Watch > set entry:
+- [x] **WT4 — Set-entry top margin and exercise name space.** Watch > set entry:
   reduce the excessive top margin above the exercise name, and stop cutting off
   the exercise name—give it enough room for two lines or tickertape.
 
 ## Watch — Cardio warm-up/cooldown
 
-- [ ] **CW1 — Remove floating ">>" from cardio warm-up/cooldown faces.** Watch >
+- [x] **CW1 — Remove floating ">>" from cardio warm-up/cooldown faces.** Watch >
   cardio > warm-up (and cool-down) intervals: remove the floating `>>` icon
   because the skip action already exists in the centered controls below.
 

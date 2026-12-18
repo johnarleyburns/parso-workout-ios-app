@@ -49,7 +49,7 @@ struct WatchCardioFieldTest20261218Tests {
         #expect(review.contains("startButton(title: \"Start\")"))
         #expect(review.contains(".frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)"))
 
-        #expect(setup.contains(".watchScreenTitle(ticker: displayName)"))
+        #expect(setup.contains(".watchScreenTitle(ticker: displayName, trailing: {"))
         #expect(setup.contains("watch.cardio.setup.options"))
         #expect(setup.contains("WatchCardioGoalOptions("))
     }
@@ -95,13 +95,17 @@ struct WatchCardioFieldTest20261218Tests {
         #expect(cardio.contains(".watchScreenTitle(ticker: titleLine, showsBack: false)"))
         #expect(cardio.contains(".watchScreenTitle(ticker: pageTitle, showsBack: false)"))
         #expect(cardio.contains(".watchScreenTitle(ticker: sport, showsBack: false)"))
-        #expect(cardio.contains(".watchScreenTitle(ticker: displayName)"))
+        #expect(cardio.contains(".watchScreenTitle(ticker: displayName, trailing: {"))
     }
 
-    @Test func intervalsHaveBottomRightFloatingSkipButton() throws {
+    @Test func intervalsHaveTopRightFloatingSkipExceptBoxingAndWarmup() throws {
         let interval = try watch("WatchIntervalView.swift")
-        #expect(interval.contains(".overlay(alignment: .bottomTrailing)"))
-        #expect(interval.contains("if page != .controls"))
+        #expect(interval.contains(".overlay(alignment: .topTrailing)"))
+        #expect(!interval.contains(".overlay(alignment: .bottomTrailing)"))
+        #expect(interval.contains("private var showsFloatingSkip: Bool"))
+        #expect(interval.contains("guard page != .controls else { return false }"))
+        #expect(interval.contains("if isBoxingInterval { return false }"))
+        #expect(interval.contains("runner.phaseKind == .warmup || runner.phaseKind == .cooldown"))
         #expect(interval.contains("watchInterval.skip.floating"))
         #expect(interval.contains("Image(systemName: \"chevron.forward.2\")"))
         #expect(interval.contains("skipPhase()"))

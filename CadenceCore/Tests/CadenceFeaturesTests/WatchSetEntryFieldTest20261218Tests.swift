@@ -97,13 +97,15 @@ struct WatchSetEntryFieldTest20261218Tests {
         #expect(!home.contains("Text(\"Exercises\")"))
 
         let partners = try watch("WatchPartnersView.swift")
-        #expect(partners.contains(".watchScreenTitle(\"Partners\")"))
+        #expect(partners.contains(".watchScreenTitle(\"Partners\", showsBack: true, trailing: {"))
 
         let add = try watch("WatchAddExercisePicker.swift")
         #expect(!add.contains("private var pageHeader"))
         #expect(!add.contains("WatchPageHeader"))
         #expect(add.contains(".watchScreenTitleWithBack(pageTitleText, enabled: true,"))
-        #expect(add.contains("ToolbarItem(placement: .topBarTrailing)"))
+        #expect(add.contains("watchAddExercise.filters"))
+        #expect(add.contains("trailing: {"))
+        #expect(!add.contains("ToolbarItem(placement: .topBarTrailing)"))
         let addResults = try watch("WatchAddExercisePicker+Results.swift")
         #expect(addResults.contains("showsInlineHeader: false"))
         let addSubviews = try watch("WatchAddExerciseSubviews.swift")
@@ -193,7 +195,7 @@ struct WatchSetEntryFieldTest20261218Tests {
         #expect(sheet.contains("watchDirectEntry.done"))
         #expect(sheet.contains("[\"1\", \"2\", \"3\"]"))
         #expect(sheet.contains("WatchKeypadKeyStyle"))
-        #expect(sheet.contains(".watchScreenTitle(target.title, showsBack: false)"))
+        #expect(sheet.contains(".watchScreenTitle(target.title, showsBack: false, trailing: {"))
         #expect(sheet.contains(".frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)"))
     }
 
@@ -207,6 +209,7 @@ struct WatchSetEntryFieldTest20261218Tests {
         #expect(partners.contains("model.movePerformerAtRotationOffset(offset, by: -1)"))
         #expect(partners.contains("model.movePerformerAtRotationOffset(offset, by: 1)"))
         #expect(partners.contains("isCurrent ? \"Lifting\""))
-        #expect(partners.contains("ToolbarItem(placement: .topBarTrailing)"))
+        #expect(!partners.contains("ToolbarItem(placement: .topBarTrailing)"))
+        #expect(partners.contains(".watchScreenTitle(\"Partners\", showsBack: true, trailing: {"))
     }
 }

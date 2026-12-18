@@ -148,6 +148,8 @@ struct WatchSetKeypadView: View {
                     .watchBodyBold()
                     .multilineTextAlignment(.leading)
                     .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .layoutPriority(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityLabel(card.exerciseProgress.accessibilityLabel)
                     .accessibilityAddTraits(.isHeader)

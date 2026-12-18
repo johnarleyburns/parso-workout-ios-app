@@ -10,6 +10,7 @@ struct WatchYogaPoseGuideView: View {
     let pose: YogaPose
     var pausedRemaining: Int? = nil
     var onResume: (() -> Void)? = nil
+    var onBack: (() -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
@@ -25,6 +26,25 @@ struct WatchYogaPoseGuideView: View {
     }
 
     var body: some View {
+        Group {
+            if let onBack {
+                guideContent
+                    .watchScreenTitle(navigationTitleText) {
+                        WatchBackButton(action: onBack)
+                    }
+            } else {
+                guideContent
+                    .watchScreenTitle(navigationTitleText)
+            }
+        }
+        .navigationBarTitleDisplayMode(.inline)
+        .fullScreenCover(isPresented: $showingPhoto) {
+            enlargedPhoto
+        }
+        .accessibilityIdentifier("watch.yoga.guide")
+    }
+
+    private var guideContent: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
@@ -79,12 +99,6 @@ struct WatchYogaPoseGuideView: View {
                 }
             }
         }
-        .watchScreenTitle(navigationTitleText)
-        .navigationBarTitleDisplayMode(.inline)
-        .fullScreenCover(isPresented: $showingPhoto) {
-            enlargedPhoto
-        }
-        .accessibilityIdentifier("watch.yoga.guide")
     }
 
     private var hero: some View {

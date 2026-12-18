@@ -28,7 +28,7 @@ extension WatchSetKeypadView {
                 .padding(.horizontal, 8)
             }
             .background(WatchTone.canvas.ignoresSafeArea())
-            .watchScreenTitle(card.exerciseName.localizedExerciseName)
+            .watchScreenTitle(ticker: card.exerciseName.localizedExerciseName)
             .navigationBarTitleDisplayMode(.inline)
         }
     }

@@ -288,9 +288,6 @@ struct WatchStrengthPreview: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right")
-                    .watchCaptionSemibold()
-                    .foregroundStyle(WatchTone.secondary)
             }
             .frame(minHeight: 52)
             .padding(.horizontal, 8)

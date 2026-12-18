@@ -11,6 +11,7 @@ struct WatchCustomExerciseForm: View {
     let feedback: String?
     let onCreate: () -> Void
     let onBack: () -> Void
+    var showsTitle: Bool = true
 
     @State private var showingMusclePicker = false
 
@@ -19,6 +20,32 @@ struct WatchCustomExerciseForm: View {
     }
 
     var body: some View {
+        Group {
+            if showsTitle {
+                formContent.watchScreenTitle("Custom")
+            } else {
+                formContent
+            }
+        }
+        .sheet(isPresented: $showingMusclePicker) {
+            NavigationStack {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 8) {
+                        muscleSection(title: "Primary Muscles", role: .primary, idPrefix: "primaryMuscleGroup")
+                        muscleSection(title: "Secondary Muscles", role: .secondary, idPrefix: "secondaryMuscleGroup")
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 6)
+                }
+                .background(WatchTone.canvas.ignoresSafeArea())
+                .watchScreenTitle("Muscle groups", showsBack: true, trailing: {
+                    Button("Done") { showingMusclePicker = false }
+                })
+            }
+        }
+    }
+
+    private var formContent: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
                 VStack(alignment: .leading, spacing: 1) {
@@ -83,26 +110,6 @@ struct WatchCustomExerciseForm: View {
             .padding(.vertical, 4)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle("Custom")
-        .sheet(isPresented: $showingMusclePicker) {
-            NavigationStack {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 8) {
-                        muscleSection(title: "Primary Muscles", role: .primary, idPrefix: "primaryMuscleGroup")
-                        muscleSection(title: "Secondary Muscles", role: .secondary, idPrefix: "secondaryMuscleGroup")
-                    }
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 6)
-                }
-                .background(WatchTone.canvas.ignoresSafeArea())
-                .watchScreenTitle("Muscle groups")
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { showingMusclePicker = false }
-                    }
-                }
-            }
-        }
     }
 }
 

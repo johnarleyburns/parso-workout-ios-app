@@ -170,111 +170,217 @@ extension View {
     }
 }
 
-/// Cladiron Watch v4 compact screen title: small white bold title at the top
-/// left on the same row as the wall clock, matching every mockup page header.
-/// Rendered as a leading toolbar item so it occupies the navigation bar row
-/// instead of reserving an extra header strip below it.
-private struct WatchCompactScreenTitle: View {
-    let title: Text
+/// Shared geometry for the Watch top row: every screen title is drawn in the
+/// status-bar row on the same horizontal line as the system wall clock. The
+/// trailing reserve keeps titles and controls clear of the clock on the right.
+enum WatchTopRowLayout {
+    static let clockReserve: CGFloat = 54
+    static let fallbackHeight: CGFloat = 44
+
+    static func topInset(_ reported: CGFloat) -> CGFloat {
+        reported > 0 ? reported : fallbackHeight
+    }
+}
+
+enum WatchScreenTitleContent {
+    case localized(LocalizedStringKey)
+    case plain(String)
+    case ticker(String, maxWidth: CGFloat)
+}
+
+struct WatchBackLeading: View {
+    let showsBack: Bool
+    let action: () -> Void
 
     var body: some View {
-        title
-            .watchBodySemibold()
-            .foregroundStyle(WatchTone.primary)
-            .lineLimit(1)
-            .accessibilityAddTraits(.isHeader)
-    }
-}
-
-private struct WatchScreenTitleTopModifier: ViewModifier {
-    let title: Text
-    let showsBack: Bool
-    @Environment(\.dismiss) private var dismiss
-
-    func body(content: Content) -> some View {
-        content
-            .navigationTitle("")
-            .navigationBarBackButtonHidden(true)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    HStack(spacing: 4) {
-                        if showsBack {
-                            WatchBackButton { dismiss() }
-                        }
-                        WatchCompactScreenTitle(title: title)
-                    }
-                }
-            }
-    }
-}
-
-private struct WatchScreenTitleWithBackModifier: ViewModifier {
-    let title: Text
-    let enabled: Bool
-    let onBack: () -> Void
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if enabled {
-            content
-                .navigationTitle("")
-                .navigationBarBackButtonHidden(true)
-                .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
-                        HStack(spacing: 4) {
-                            WatchBackButton(action: onBack)
-                            WatchCompactScreenTitle(title: title)
-                        }
-                    }
-                }
-        } else {
-            content.navigationTitle("")
+        if showsBack {
+            WatchBackButton(action: action)
         }
     }
 }
 
+struct WatchStatusRowHeader<Leading: View, Trailing: View>: View {
+    let title: WatchScreenTitleContent
+    let leading: Leading
+    let trailing: Trailing
+
+    var body: some View {
+        HStack(spacing: 4) {
+            leading
+            titleView
+                .frame(maxWidth: .infinity, alignment: .leading)
+            trailing
+        }
+        .padding(.leading, 8)
+        .padding(.trailing, WatchTopRowLayout.clockReserve)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    @ViewBuilder
+    private var titleView: some View {
+        switch title {
+        case .localized(let key):
+            Text(key)
+                .watchBodySemibold()
+                .foregroundStyle(WatchTone.primary)
+                .lineLimit(1)
+                .accessibilityAddTraits(.isHeader)
+        case .plain(let text):
+            Text(verbatim: text)
+                .watchBodySemibold()
+                .foregroundStyle(WatchTone.primary)
+                .lineLimit(1)
+                .accessibilityAddTraits(.isHeader)
+        case .ticker(let text, let maxWidth):
+            WatchTickerTitle(text: text, maxWidth: maxWidth)
+        }
+    }
+}
+
+/// Draws a screen's leading title in the status-bar row instead of the lower
+/// navigation-bar row, and removes the empty navigation-bar strip so content
+/// starts directly below the clock/title line.
+struct WatchStatusRowScreen<Content: View, Leading: View, Trailing: View>: View {
+    let content: Content
+    let title: WatchScreenTitleContent
+    let leading: Leading
+    let trailing: Trailing
+
+    var body: some View {
+        GeometryReader { proxy in
+            let topInset = WatchTopRowLayout.topInset(proxy.safeAreaInsets.top)
+            ZStack(alignment: .topLeading) {
+                content
+                    .padding(.top, topInset)
+                    .frame(width: proxy.size.width, height: proxy.size.height,
+                           alignment: .topLeading)
+                WatchStatusRowHeader(title: title, leading: leading, trailing: trailing)
+                    .frame(width: proxy.size.width, height: topInset, alignment: .center)
+            }
+        }
+        .ignoresSafeArea(edges: .top)
+        .navigationTitle("")
+        .navigationBarBackButtonHidden(true)
+        .toolbar(.hidden, for: .navigationBar)
+    }
+}
+
+/// Optional control shown at the top right of a root pager face, left of the
+/// system clock and aligned to the status-bar title row.
+struct WatchStatusRowTrailingOverlay<Content: View>: View {
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        GeometryReader { proxy in
+            let topInset = WatchTopRowLayout.topInset(proxy.safeAreaInsets.top)
+            HStack(spacing: 0) {
+                Spacer(minLength: 0)
+                content
+            }
+            .padding(.trailing, WatchTopRowLayout.clockReserve)
+            .frame(height: topInset)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        }
+        .ignoresSafeArea(edges: .top)
+    }
+}
+
+private struct WatchScreenTitleTopModifier: ViewModifier {
+    let title: WatchScreenTitleContent
+    let showsBack: Bool
+    @Environment(\.dismiss) private var dismiss
+
+    func body(content: Content) -> some View {
+        WatchStatusRowScreen(content: content, title: title,
+                             leading: WatchBackLeading(showsBack: showsBack,
+                                                       action: { dismiss() }),
+                             trailing: EmptyView())
+    }
+}
+
+private struct WatchScreenTitleWithTrailingModifier<Trailing: View>: ViewModifier {
+    let title: WatchScreenTitleContent
+    let showsBack: Bool
+    let trailing: Trailing
+    @Environment(\.dismiss) private var dismiss
+
+    func body(content: Content) -> some View {
+        WatchStatusRowScreen(content: content, title: title,
+                             leading: WatchBackLeading(showsBack: showsBack,
+                                                       action: { dismiss() }),
+                             trailing: trailing)
+    }
+}
+
+private struct WatchScreenTitleWithBackModifier<Trailing: View>: ViewModifier {
+    let title: WatchScreenTitleContent
+    let enabled: Bool
+    let onBack: () -> Void
+    let trailing: Trailing
+
+    func body(content: Content) -> some View {
+        WatchStatusRowScreen(content: content, title: title,
+                             leading: WatchBackLeading(showsBack: enabled,
+                                                       action: onBack),
+                             trailing: trailing)
+    }
+}
+
 private struct WatchScreenTitleWithLeadingModifier<Leading: View>: ViewModifier {
-    let title: Text
+    let title: WatchScreenTitleContent
     let leading: Leading
 
     func body(content: Content) -> some View {
-        content
-            .navigationTitle("")
-            .navigationBarBackButtonHidden(true)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    HStack(spacing: 4) {
-                        leading
-                        WatchCompactScreenTitle(title: title)
-                    }
-                }
-            }
+        WatchStatusRowScreen(content: content, title: title,
+                             leading: leading,
+                             trailing: EmptyView())
     }
 }
 
 extension View {
-    /// Compact Watch screen title with an explicit back button by default.
-    /// Root pager pages, the home screen, and active-session surfaces opt out
-    /// with `showsBack: false`; every pushed or sheet-presented screen gets a
-    /// dismiss control even though the leading title occupies the navigation
-    /// bar's leading slot.
+    /// Screen title drawn on the status-bar row, aligned with the system clock.
+    /// Root pager pages opt out of the automatic back with `showsBack: false`.
     func watchScreenTitle(_ title: LocalizedStringKey, showsBack: Bool = true) -> some View {
-        modifier(WatchScreenTitleTopModifier(title: Text(title), showsBack: showsBack))
+        modifier(WatchScreenTitleTopModifier(title: .localized(title), showsBack: showsBack))
     }
 
     func watchScreenTitle(_ title: String, showsBack: Bool = true) -> some View {
-        modifier(WatchScreenTitleTopModifier(title: Text(verbatim: title), showsBack: showsBack))
+        modifier(WatchScreenTitleTopModifier(title: .plain(title), showsBack: showsBack))
+    }
+
+    /// Requires the explicit `showsBack:` argument so trailing-closure calls
+    /// without it keep resolving to the custom-leading overload above.
+    func watchScreenTitle<Trailing: View>(_ title: String, showsBack: Bool,
+                                         @ViewBuilder trailing: () -> Trailing) -> some View {
+        modifier(WatchScreenTitleWithTrailingModifier(title: .plain(title),
+                                                      showsBack: showsBack,
+                                                      trailing: trailing()))
     }
 
     func watchScreenTitle<Leading: View>(_ title: String,
                                          @ViewBuilder leading: () -> Leading) -> some View {
-        modifier(WatchScreenTitleWithLeadingModifier(title: Text(verbatim: title),
+        modifier(WatchScreenTitleWithLeadingModifier(title: .plain(title),
                                                      leading: leading()))
     }
 
     func watchScreenTitleWithBack(_ title: String, enabled: Bool,
                                   onBack: @escaping () -> Void) -> some View {
-        modifier(WatchScreenTitleWithBackModifier(title: Text(verbatim: title),
-                                                  enabled: enabled, onBack: onBack))
+        modifier(WatchScreenTitleWithBackModifier(title: .plain(title),
+                                                  enabled: enabled,
+                                                  onBack: onBack,
+                                                  trailing: EmptyView()))
+    }
+
+    func watchScreenTitleWithBack<Trailing: View>(_ title: String, enabled: Bool,
+                                                  onBack: @escaping () -> Void,
+                                                  @ViewBuilder trailing: () -> Trailing) -> some View {
+        modifier(WatchScreenTitleWithBackModifier(title: .plain(title),
+                                                  enabled: enabled,
+                                                  onBack: onBack,
+                                                  trailing: trailing()))
     }
 }

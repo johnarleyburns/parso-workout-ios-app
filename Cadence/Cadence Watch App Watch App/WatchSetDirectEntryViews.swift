@@ -61,21 +61,18 @@ struct WatchSetNumericEntrySheet: View {
         .padding(.bottom, 2)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle(target.title, showsBack: false)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    commit()
-                } label: {
-                    Image(systemName: "checkmark")
-                        .watchBodyBold()
-                        .frame(minWidth: 32, minHeight: 32)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("Done"))
-                .accessibilityIdentifier("watchDirectEntry.done")
+        .watchScreenTitle(target.title, showsBack: false, trailing: {
+            Button {
+                commit()
+            } label: {
+                Image(systemName: "checkmark")
+                    .watchBodyBold()
+                    .frame(minWidth: 32, minHeight: 32)
             }
-        }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Done"))
+            .accessibilityIdentifier("watchDirectEntry.done")
+        })
     }
 
     private var rows: [[String]] {

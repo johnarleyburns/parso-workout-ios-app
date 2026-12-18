@@ -148,7 +148,7 @@ struct WatchBackButton: View {
         Button(action: action) {
             Image(systemName: "chevron.left")
                 .watchBodySemibold()
-                .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                .frame(minWidth: 24, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

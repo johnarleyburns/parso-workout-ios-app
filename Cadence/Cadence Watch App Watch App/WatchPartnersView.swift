@@ -112,24 +112,21 @@ struct WatchPartnersView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle("Partners")
-        .toolbar {
+        .watchScreenTitle("Partners", showsBack: true, trailing: {
             if performers.count > 1 {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        WatchHaptics.tap()
-                        isReordering.toggle()
-                    } label: {
-                        Image(systemName: isReordering ? "checkmark" : "arrow.up.arrow.down")
-                            .watchBodySemibold()
-                            .frame(minWidth: 32, minHeight: 32)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text(isReordering ? "Done reordering" : "Reorder"))
-                    .accessibilityIdentifier("watchPartners.reorder.toolbar")
+                Button {
+                    WatchHaptics.tap()
+                    isReordering.toggle()
+                } label: {
+                    Image(systemName: isReordering ? "checkmark" : "arrow.up.arrow.down")
+                        .watchBodySemibold()
+                        .frame(minWidth: 32, minHeight: 32)
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(isReordering ? "Done reordering" : "Reorder"))
+                .accessibilityIdentifier("watchPartners.reorder.toolbar")
             }
-        }
+        })
     }
 
     @ViewBuilder

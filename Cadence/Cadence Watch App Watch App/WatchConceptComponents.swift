@@ -196,7 +196,7 @@ struct WatchConceptNextPhaseLine: View {
     var body: some View {
         HStack(spacing: 0) {
             Text("Next")
-            Text(verbatim: " · \(label) \(duration)")
+            Text(verbatim: duration.isEmpty ? " · \(label)" : " · \(label) \(duration)")
         }
         .watchCaption()
         .foregroundStyle(WatchTone.secondary)

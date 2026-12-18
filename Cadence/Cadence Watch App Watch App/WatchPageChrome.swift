@@ -170,48 +170,51 @@ extension View {
 }
 
 /// Cladiron Watch v4 compact screen title: small white bold title at the top
-/// left under the wall clock, matching every mockup page header. Use instead of
-/// the system large grey navigation title on pushed Watch screens.
-private struct WatchCompactScreenTitleRow: View {
+/// left on the same row as the wall clock, matching every mockup page header.
+/// Rendered as a leading toolbar item so it occupies the navigation bar row
+/// instead of reserving an extra header strip below it.
+private struct WatchCompactScreenTitle: View {
     let title: Text
 
     var body: some View {
-        HStack(spacing: 4) {
-            title
-                .watchBodySemibold()
-                .foregroundStyle(WatchTone.primary)
-                .lineLimit(1)
-            Spacer(minLength: 0)
+        title
+            .watchBodySemibold()
+            .foregroundStyle(WatchTone.primary)
+            .lineLimit(1)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+private struct WatchScreenTitleModifier: ViewModifier {
+    let title: Text
+    let showsTitle: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if showsTitle {
+            content
+                .navigationTitle("")
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        WatchCompactScreenTitle(title: title)
+                    }
+                }
+        } else {
+            content.navigationTitle("")
         }
-        .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 2)
-        .background(WatchTone.canvas)
-        .accessibilityAddTraits(.isHeader)
     }
 }
 
 extension View {
     func watchScreenTitle(_ title: LocalizedStringKey) -> some View {
-        navigationTitle("")
-            .safeAreaInset(edge: .top, spacing: 0) {
-                WatchCompactScreenTitleRow(title: Text(title))
-            }
+        modifier(WatchScreenTitleModifier(title: Text(title), showsTitle: true))
     }
 
     func watchScreenTitle(_ title: String) -> some View {
-        navigationTitle("")
-            .safeAreaInset(edge: .top, spacing: 0) {
-                WatchCompactScreenTitleRow(title: Text(verbatim: title))
-            }
+        modifier(WatchScreenTitleModifier(title: Text(verbatim: title), showsTitle: true))
     }
 
     func watchScreenTitle(_ title: String, enabled: Bool) -> some View {
-        navigationTitle("")
-            .safeAreaInset(edge: .top, spacing: 0) {
-                if enabled {
-                    WatchCompactScreenTitleRow(title: Text(verbatim: title))
-                }
-            }
+        modifier(WatchScreenTitleModifier(title: Text(verbatim: title), showsTitle: enabled))
     }
 }

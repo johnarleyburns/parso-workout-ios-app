@@ -187,8 +187,12 @@ capture_interface() {
   state="$container/Documents/watch-screenshot-catalog.txt"
   rm -f "$state"
   xcrun simctl terminate "$watch_udid" "$bundle_id" >/dev/null 2>&1 || true
-  xcrun simctl launch "$watch_udid" "$bundle_id" -CadenceWatchScreenshotSeed \
-    -CadenceWatchScreenshotCatalog "${LAUNCH_LANGUAGE_ARGS[@]}" >/dev/null
+  local catalog_args=(-CadenceWatchScreenshotSeed -CadenceWatchScreenshotCatalog)
+  if [ -n "${CADENCE_WATCH_SCREENSHOT_FILTER:-}" ]; then
+    catalog_args+=(-CadenceWatchScreenshotFilter "$CADENCE_WATCH_SCREENSHOT_FILTER")
+  fi
+  xcrun simctl launch "$watch_udid" "$bundle_id" \
+    "${catalog_args[@]}" "${LAUNCH_LANGUAGE_ARGS[@]}" >/dev/null
   while IFS= read -r raw; do
     [ -z "$raw" ] && continue
     tries=0
@@ -211,7 +215,8 @@ capture_interface() {
     echo "Captured $dir/$raw.png"
     printf 'ACK:%s' "$raw" > "$state"
   done < <(grep -oE 'case [A-Za-z0-9]+ = "[A-Za-z0-9]+"' "$CATALOG_SWIFT" \
-    | sed -E 's/.*= "([^"]+)"/\1/')
+    | sed -E 's/.*= "([^"]+)"/\1/' \
+    | { if [ -n "${CADENCE_WATCH_SCREENSHOT_FILTER:-}" ]; then grep -E "$CADENCE_WATCH_SCREENSHOT_FILTER"; else cat; fi; })
   xcrun simctl terminate "$watch_udid" "$bundle_id" >/dev/null 2>&1 || true
 }
 
@@ -275,20 +280,22 @@ capture_last() {
 capture_appearance() {
   local appearance="$1"
   xcrun simctl ui "$watch_udid" appearance "$appearance" 2>/dev/null || true
-  capture_best "$appearance" home "6 9 12"
-  prewarm_route -CadenceWatchScreenshotHowTo
-  capture_last "$appearance" howto 10 -CadenceWatchScreenshotHowTo
-  capture_best "$appearance" cardio "8 12 16" -CadenceWatchScreenshotCardio
-  capture_best "$appearance" intervals "8 12 16" -CadenceWatchScreenshotIntervals
-  prewarm_route -CadenceWatchScreenshotStrength
-  # Strength starts a persisted workout that later launches recover. The
-  # workout keeps the screen awake, so the extra wait is safe on a cold
-  # light-appearance launch.
-  capture_best "$appearance" strength "12 20 30 45 60" -CadenceWatchScreenshotStrength
-  prewarm_route -CadenceWatchScreenshotRest
-  # Rest is the website's new frame: log the first set of a Quick Lift, then
-  # show the real draining-ring rest screen.
-  capture_best "$appearance" rest "12 20 30 45 60" -CadenceWatchScreenshotRest
+  if [ "${CADENCE_WATCH_SCREENSHOT_SKIP_MARKETING:-0}" != "1" ]; then
+    capture_best "$appearance" home "6 9 12"
+    prewarm_route -CadenceWatchScreenshotHowTo
+    capture_last "$appearance" howto 10 -CadenceWatchScreenshotHowTo
+    capture_best "$appearance" cardio "8 12 16" -CadenceWatchScreenshotCardio
+    capture_best "$appearance" intervals "8 12 16" -CadenceWatchScreenshotIntervals
+    prewarm_route -CadenceWatchScreenshotStrength
+    # Strength starts a persisted workout that later launches recover. The
+    # workout keeps the screen awake, so the extra wait is safe on a cold
+    # light-appearance launch.
+    capture_best "$appearance" strength "12 20 30 45 60" -CadenceWatchScreenshotStrength
+    prewarm_route -CadenceWatchScreenshotRest
+    # Rest is the website's new frame: log the first set of a Quick Lift, then
+    # show the real draining-ring rest screen.
+    capture_best "$appearance" rest "12 20 30 45 60" -CadenceWatchScreenshotRest
+  fi
   capture_interface "$appearance"
 }
 

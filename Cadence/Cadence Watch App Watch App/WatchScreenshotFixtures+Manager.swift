@@ -48,7 +48,7 @@ extension WatchScreenshotFixtures {
         case .liveHRView:
             manager.isMonitoring = true
             manager.workoutType = "monitoring"
-            manager.currentBPM = 138
+            manager.currentBPM = 142
             manager.sessionStart = Date().addingTimeInterval(-90)
         case .watchPhoneWorkoutView:
             manager.isActive = true
@@ -68,7 +68,7 @@ extension WatchScreenshotFixtures {
             manager.isActive = true
             manager.workoutType = "strength"
             manager.sessionStart = Date().addingTimeInterval(-754)
-            manager.currentBPM = 128
+            manager.currentBPM = 142
         case .watchYogaRoutinePlayerView:
             manager.isActive = true
             manager.workoutType = "strength"

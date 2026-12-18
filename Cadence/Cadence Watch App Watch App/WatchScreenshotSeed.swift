@@ -28,7 +28,7 @@ extension WatchScreenshotSupport {
                 prior.hrSamplePoints = strengthSamples
             }
             let cardioSamples = WatchScreenshotData.hrSamples(duration: 1800, base: 146)
-            let start = Calendar.current.startOfDay(for: now.addingTimeInterval(-86_400))
+            let start = Calendar.current.startOfDay(for: now.addingTimeInterval(-2 * 86_400))
             let summary = WatchWorkoutHistorySummary(
                 id: UUID(), kind: .cardio, title: "Morning Run",
                 start: start, end: start.addingTimeInterval(1800),

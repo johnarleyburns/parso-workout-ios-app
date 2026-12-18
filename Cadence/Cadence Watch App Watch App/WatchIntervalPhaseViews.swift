@@ -193,7 +193,8 @@ struct WatchIntervalWorkRestFace: View {
         case .warmup: label = String(localized: "Warm-up")
         case .cooldown: label = String(localized: "Cool-down")
         }
-        return (label, WatchIntervalTint.formatTime(phase.duration))
+        let duration = phase.kind == .work ? "" : WatchIntervalTint.formatTime(phase.duration)
+        return (label, duration)
     }
 
     var body: some View {

@@ -31,7 +31,7 @@ enum WatchCardioMetricFormat {
     }
 
     static func paceUnit(_ unit: DistanceUnitPreference) -> String {
-        unit == .kilometers ? "/km" : "/mi"
+        unit == .kilometers ? "min/km" : "min/mi"
     }
 }
 

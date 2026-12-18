@@ -106,7 +106,7 @@ enum WatchScreenshotData {
             planPayload: planPayload,
             adviceNote: "Press and row balance today so the upper body is trained evenly.",
             adviceCitationIDs: ["volumeDoseResponse"])
-        return WatchSync.TodayPlan(sessions: [session], updatedAt: Date().addingTimeInterval(86_400))
+        return WatchSync.TodayPlan(sessions: [session], updatedAt: Date())
     }
 
     static var plannedRow: WatchMyWorkoutRow? {
@@ -148,8 +148,8 @@ enum WatchScreenshotData {
                                          heartRateEnabled: true, gpsEnabled: true)
         metrics.elapsed = 754
         metrics.distanceMeters = 2140
-        metrics.currentPaceSecPerKm = 300
-        metrics.currentSpeedMPS = 3.33
+        metrics.currentPaceSecPerKm = 352
+        metrics.currentSpeedMPS = 2.84
         metrics.hrBPM = 142
         metrics.hrZone = 3
         metrics.lapCount = 4
@@ -285,7 +285,7 @@ enum WatchScreenshotData {
     }
 
     static var cardioRow: WatchMyWorkoutRow? {
-        let start = Calendar.current.startOfDay(for: Date().addingTimeInterval(-86_400))
+        let start = Calendar.current.startOfDay(for: Date().addingTimeInterval(-2 * 86_400))
         let input = WatchMyWorkouts.CardioInput(
             id: UUID(), title: "Morning Run", type: CardioType.run.rawValue,
             start: start, end: start.addingTimeInterval(1800),
@@ -294,7 +294,7 @@ enum WatchScreenshotData {
     }
 
     static func cardioHistorySummary(profile: CardioIntensityProfile) -> WatchWorkoutHistorySummary {
-        let start = Calendar.current.startOfDay(for: Date().addingTimeInterval(-86_400))
+        let start = Calendar.current.startOfDay(for: Date().addingTimeInterval(-2 * 86_400))
         let samples = hrSamples(duration: 1800, base: 146)
         return WatchWorkoutHistorySummary(
             id: UUID(), kind: .cardio, title: "Morning Run",
@@ -350,7 +350,13 @@ enum WatchScreenshotData {
                       cue: "Root down through all four corners of the feet", section: "warmup"),
                 .init(id: 1, pose: dog, holdSeconds: 60, side: "none",
                       cue: "Lift your hips and lengthen your spine", section: "main"),
-            ])
+            ],
+            media: YogaMedia(
+                mediaID: "wikimedia-downward-facing-dog",
+                file: "thumbs/wikimedia-downward-facing-dog.jpg",
+                author: dogMedia.author, license: dogMedia.license,
+                licenseURL: dogMedia.licenseURL, filePageURL: dogMedia.filePageURL,
+                attribution: dogMedia.attribution))
     }
 }
 #endif

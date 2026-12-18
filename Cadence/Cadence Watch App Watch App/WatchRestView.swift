@@ -83,7 +83,7 @@ struct WatchRestView: View {
     }
 
     private var restContent: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 3) {
             HStack(spacing: 0) {
                 Text(nextExerciseTitle)
                     .watchBodySemibold()
@@ -188,7 +188,7 @@ struct WatchRestView: View {
             }
             .padding(.horizontal, 4)
         }
-        .frame(width: 78, height: 78)
+        .frame(width: 66, height: 66)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("watchRest.progress")
     }

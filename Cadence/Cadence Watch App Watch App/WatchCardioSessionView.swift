@@ -169,10 +169,10 @@ struct WatchCardioSessionView: View {
             metrics.manualLapCount = 3
             metrics.lapStartElapsed = 720
             metrics.previousLapSeconds = 240
-            if isCatalog, spec.usesGPS {
+            if spec.usesGPS {
                 metrics.distanceMeters = 2140
-                metrics.currentPaceSecPerKm = 300
-                metrics.currentSpeedMPS = 3.33
+                metrics.currentPaceSecPerKm = 352
+                metrics.currentSpeedMPS = 2.84
             }
             metrics.setAutoPaused(false)
             return

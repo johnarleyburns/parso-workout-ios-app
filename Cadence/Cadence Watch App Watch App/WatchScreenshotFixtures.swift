@@ -44,6 +44,7 @@ final class WatchScreenshotFixtures {
 
     func prepare(screen: WatchScreenshotScreen, context: ModelContext,
                  settings: AppSettings) async {
+        if settings.userAge == nil { settings.userAge = 40 }
         switch screen {
         case .watchSetKeypadView, .watchStrengthControlsPage:
             let flow = makeFlow(context: context, settings: settings)
@@ -79,7 +80,7 @@ final class WatchScreenshotFixtures {
                 flow.finishRest()
             }
             flowShared = flow
-        case .watchTodaySetsView, .watchEditSavedSetView, .watchUndoSetView:
+        case .watchTodaySetsView, .watchEditSavedSetView, .watchUndoSetView, .watchWorkoutMusclesView:
             let flow = makeFlow(context: context, settings: settings)
             if let first = flow.exerciseList.first?.exercise {
                 log(flow, exercise: first, sets: 1, weight: 83.91, reps: 9, rpe: 8)
@@ -150,7 +151,10 @@ final class WatchScreenshotFixtures {
             myWorkoutRow = WatchScreenshotData.cardioRow
             historySummary = WatchScreenshotData.cardioHistorySummary(
                 profile: settings.resolvedCardioIntensityProfile)
-        case .watchCardioView, .watchCardioSummaryView:
+        case .watchCardioView, .watchCardioSummaryView,
+             .watchCardioLiveOverviewView, .watchCardioLivePerformanceView,
+             .watchCardioLiveTimeView, .watchCardioLiveLapsView,
+             .watchCardioLiveHeartView, .watchCardioLiveTargetView:
             cardioMetrics = WatchScreenshotData.cardioMetrics(settings: settings)
             if case .watchCardioSummaryView = screen {
                 cardioSummary = WatchScreenshotData.cardioSavedSummary()
@@ -161,6 +165,9 @@ final class WatchScreenshotFixtures {
             }
         case .watchMyWorkoutDestination:
             myWorkoutRow = WatchScreenshotData.cardioRow
+        case .watchExerciseNoteView:
+            WatchExerciseNoteStore.save(note: "Seat position 4",
+                                        cue: "at the chest", for: "Bench Press")
         case .watchExerciseProgressView:
             await seedExerciseProgress(context: context)
         case .watchExerciseBrowseView:
@@ -183,9 +190,9 @@ final class WatchScreenshotFixtures {
             }) else { return }
             let existing = (try? bg.fetch(FetchDescriptor<WorkoutSession>())) ?? []
             let samples: [(String, Int, Double)] = [
-                ("Progress 190", 0, 86.18),
-                ("Progress 180", 7, 81.65),
-                ("Progress 175", 14, 79.38),
+                ("Progress 190", 1, 86.18),
+                ("Progress 180", 8, 81.65),
+                ("Progress 175", 15, 79.38),
             ]
             for sample in samples where !existing.contains(where: { $0.title == sample.0 }) {
                 let date = Calendar.current.startOfDay(

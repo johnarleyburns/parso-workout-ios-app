@@ -182,6 +182,7 @@ struct WatchRootView: View {
                     .tag(3)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
+        .ignoresSafeArea(edges: .bottom)
             .watchPageIndex(current: launcherPage, count: 4)
             .environment(\.watchPagePosition, WatchPagePosition(current: launcherPage, count: 4))
             .navigationTitle("")
@@ -392,7 +393,6 @@ struct WatchRootView: View {
                 occurrenceDayKey: session.occurrenceDayKey)
         }
     }
-
 
     var resumableStrengthSession: WorkoutSession? {
         WatchScreenshotSupport.hidesResumableSessionsForCatalog ? nil : resumableSessions.first(where: \.isResumable)

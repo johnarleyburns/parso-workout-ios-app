@@ -183,11 +183,9 @@ struct WatchStoreRecoveryView: View {
     @ObservedObject var bootstrap: WatchStoreBootstrap
     let watchManager: WatchWorkoutManager
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Storage")
-                    .watchBodySemibold()
-                    .accessibilityAddTraits(.isHeader)
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
                 WatchTitleSubtitleCard(
                     title: "Check storage",
                     subtitle: "Phone data is safe")
@@ -211,12 +209,14 @@ struct WatchStoreRecoveryView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("watch.storeRecovery.syncPhone")
+                }
+                .padding(.horizontal, 6)
+                .padding(.vertical, 6)
             }
-            .padding(.horizontal, 6)
-            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .background(WatchTone.canvas.ignoresSafeArea())
+            .watchScreenTitle("Storage")
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(WatchTone.canvas.ignoresSafeArea())
         .accessibilityIdentifier("watch.storeRecovery")
     }
 }

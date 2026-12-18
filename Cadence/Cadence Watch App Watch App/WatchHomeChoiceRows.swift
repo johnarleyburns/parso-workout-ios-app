@@ -264,11 +264,11 @@ struct WatchAllCardioPicker: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("watch.allCardio.\(option.id)")
             }
-            .watchScreenTitleBelowLeading("All Cardio")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
+            .watchScreenTitle("All Cardio") {
+                Button("Cancel") { dismiss() }
+                    .buttonStyle(.plain)
+                    .watchCaptionSemibold()
+                    .foregroundStyle(WatchTone.accent)
             }
         }
         .accessibilityIdentifier("watch.allCardio")

@@ -90,12 +90,9 @@ struct WatchTodaySetsView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitleBelowLeading("Today's sets")
         .navigationBarBackButtonHidden(true)
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                WatchBackButton { dismiss() }
-            }
+        .watchScreenTitle("Today's sets") {
+            WatchBackButton { dismiss() }
         }
         .navigationDestination(item: $editing) { row in
             WatchEditSavedSetView(model: model, row: row)
@@ -264,13 +261,10 @@ struct WatchEditSavedSetView: View {
                                   ? WatchSetCardMetricLayout.crownStep(weightFocused: true, nonWeighted: false)
                                   : 1,
                               sensitivity: .medium, isContinuous: false, isHapticFeedbackEnabled: true)
-        .watchScreenTitleBelowLeading("Edit set \(row.isWarmup ? "W" : "\(row.number)")")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                WatchBackButton { dismiss() }
-            }
+        .watchScreenTitle("Edit set \(row.isWarmup ? "W" : "\(row.number)")") {
+            WatchBackButton { dismiss() }
         }
         .sheet(isPresented: $showingUndo) {
             NavigationStack {
@@ -340,12 +334,9 @@ struct WatchUndoSetView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitleBelowLeading("Undo log")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                WatchBackButton { dismiss() }
-            }
+        .watchScreenTitle("Undo log") {
+            WatchBackButton { dismiss() }
         }
     }
 }

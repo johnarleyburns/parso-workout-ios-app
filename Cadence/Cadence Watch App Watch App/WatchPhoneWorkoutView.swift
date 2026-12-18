@@ -13,11 +13,9 @@ struct WatchPhoneWorkoutView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("On iPhone")
-                    .watchBodySemibold()
-                    .accessibilityAddTraits(.isHeader)
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
                 WatchTitleSubtitleCard(title: bpmTitle, subtitle: "Recording pulse")
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(Text("Heart rate \(bpmTitle), recording pulse"))
@@ -41,17 +39,14 @@ struct WatchPhoneWorkoutView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("watch.phoneWorkout.stop")
-                Text("This ends the Apple Watch workout without saving it.")
-                    .watchCaption()
-                    .foregroundStyle(WatchTone.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 2)
+                }
+                .padding(.horizontal, 6)
+                .padding(.vertical, 6)
             }
-            .padding(.horizontal, 6)
-            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .background(WatchTone.canvas.ignoresSafeArea())
+            .watchScreenTitle("On iPhone")
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(WatchTone.canvas.ignoresSafeArea())
         .confirmationDialog("Stop pulse?", isPresented: $showStopConfirmation, titleVisibility: .visible) {
             Button("Stop pulse", role: .destructive) {
                 watchManager.stopWorkout(save: false)

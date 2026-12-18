@@ -222,6 +222,7 @@ struct WatchStrengthView: View {
                 .tag(Page.heart)
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
+        .ignoresSafeArea(edges: .bottom)
         .watchPageIndex(current: pageIndex, count: 4)
         .environment(\.watchPagePosition, WatchPagePosition(current: pageIndex, count: 4))
         // One stable header per page; no per-page toolbar-height jump.

@@ -167,6 +167,8 @@ final class WatchScreenshotFixtures {
             }
         case .watchMyWorkoutDestination:
             myWorkoutRow = WatchScreenshotData.cardioRow
+        case .watchSettingsView:
+            settings.spokenCues = true
         case .watchExerciseNoteView:
             WatchExerciseNoteStore.save(note: "Seat position 4",
                                         cue: "at the chest", for: "Bench Press")

@@ -104,6 +104,7 @@ struct WatchIntervalView: View {
             WatchHeartPage().tag(Page.heart)
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
+        .ignoresSafeArea(edges: .bottom)
         .watchPageIndex(current: pageIndex, count: 3)
         .environment(\.watchPagePosition, WatchPagePosition(current: pageIndex, count: 3))
     }

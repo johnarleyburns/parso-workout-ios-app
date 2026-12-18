@@ -127,6 +127,7 @@ struct WatchCardioSessionView: View {
                 .tag(Page.heart)
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
+        .ignoresSafeArea(edges: .bottom)
         .safeAreaInset(edge: .bottom) {
             if watchManager.cardioAutoPaused {
                 VStack(spacing: 4) {

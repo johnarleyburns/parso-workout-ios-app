@@ -52,10 +52,6 @@ enum WatchScreenshotData {
                     exerciseName: "Bench Press",
                     whyExercise: "Covers the chest efficiently.",
                     whySetRep: "Three sets of eight."),
-                SuggestedExerciseRationale(
-                    exerciseName: "Barbell Row",
-                    whyExercise: "Pulls the back and balances pressing.",
-                    whySetRep: "Matches the press."),
             ])
     }
 

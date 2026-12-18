@@ -181,12 +181,9 @@ struct WatchMuscleGroupsBreakdownView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitleBelowLeading("Planned")
         .navigationBarBackButtonHidden(true)
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                WatchBackButton { dismiss() }
-            }
+        .watchScreenTitle("Planned") {
+            WatchBackButton { dismiss() }
         }
         .accessibilityIdentifier("watchMuscles.allGroups")
     }

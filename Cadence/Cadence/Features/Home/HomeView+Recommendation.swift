@@ -93,7 +93,7 @@ extension HomeView {
                     recoveryOptionsPresented = true
                 }
             case .none:
-                EmptyView()
+                HomeRecommendedForYouLoadingCard()
             }
             if let skipped {
                 HomeTodaySkippedScheduleRow(item: skipped) {

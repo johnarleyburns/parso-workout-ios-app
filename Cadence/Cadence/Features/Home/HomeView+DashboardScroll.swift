@@ -113,6 +113,7 @@ extension HomeView {
 
     private var todayPrimaryColumn: some View {
         VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+            dashboardTopContent
             homeTodayScheduleOrRecommendationContent
             if !homeSuppressStarts {
                 workoutStartControls

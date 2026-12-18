@@ -114,7 +114,7 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
 
         let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
         #expect(home.contains("isRegularWidth"))
-        #expect(!home.contains("coachSaysPanel"))
+        #expect(home.contains("coachSaysPanel"))
         #expect(home.contains("homeWeeklyCoachHistory"))
         #expect(!home.contains("thisWeekPanel"),
                 "This Week progress belongs on Progress, not Home")

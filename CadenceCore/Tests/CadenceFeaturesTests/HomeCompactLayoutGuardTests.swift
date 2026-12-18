@@ -82,7 +82,7 @@ struct HomeCompactLayoutGuardTests {
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
         let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
         #expect(!controls.contains("cadenceCard"))
-        #expect(!content.contains("coachSaysPanel"))
+        #expect(content.contains("coachSaysPanel"))
         #expect(content.contains("homeWeeklyCoachHistory"))
         #expect(!content.contains("thisWeekPanel"))
         #expect(!content.contains("sectionCardPadding"))

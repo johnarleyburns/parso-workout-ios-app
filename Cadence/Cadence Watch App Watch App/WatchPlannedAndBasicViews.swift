@@ -35,7 +35,7 @@ struct WatchPlannedWorkoutDetailView: View {
                         exerciseRow(name: prescription.exerciseName, sets: prescription.sets)
                     }
                 }
-                if let session, onStart != nil, watchManager.isActive {
+                if onStart != nil, watchManager.isActive {
                     Text("Finish your current workout first.")
                         .watchCaption()
                         .foregroundStyle(WatchTone.attention)

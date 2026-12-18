@@ -87,6 +87,8 @@ jobs:
 
       - name: Generate Apple Watch (${{ inputs.language }}) screenshots
         timeout-minutes: 80
+        env:
+          CADENCE_WATCH_SCREENSHOT_FILTER: "WatchIntervalView"
         run: |
           bash scripts/generate-watch-screenshots.sh \
             --language "${{ inputs.language }}" \

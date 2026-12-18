@@ -31,10 +31,10 @@ struct WatchYogaHomeView: View {
                     .frame(minHeight: 44)
                 } else if loaded {
                     ForEach(customPlans) { plan in
-                        routineLink(plan, subtitle: String(localized: "\(durationMinutes(plan)) min · \(String(localized: "Saved"))"))
+                        routineLink(plan, subtitle: String(localized: "\(plan.durationMinutes) min · \(String(localized: "Saved"))"))
                     }
                     ForEach(plans) { plan in
-                        routineLink(plan, subtitle: String(localized: "\(durationMinutes(plan)) min"))
+                        routineLink(plan, subtitle: String(localized: "\(plan.durationMinutes) min"))
                     }
                     if !featuredPoses.isEmpty {
                         Text("Asanas")
@@ -76,9 +76,8 @@ struct WatchYogaHomeView: View {
         NavigationLink {
             WatchYogaRoutineDetailView(plan: plan)
         } label: {
-            HStack(spacing: 8) {
-                WatchYogaMediaView(media: plan.coverMedia, cornerRadius: 10)
-                    .frame(width: 62, height: 44)
+            HStack(alignment: .top, spacing: 8) {
+                WatchYogaScaledThumbnail(media: plan.coverMedia, cornerRadius: 10)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(plan.title)
                         .watchBodySemibold()
@@ -92,7 +91,7 @@ struct WatchYogaHomeView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))
@@ -103,9 +102,8 @@ struct WatchYogaHomeView: View {
     }
 
     private func poseRow(_ pose: YogaPose) -> some View {
-        HStack(spacing: 8) {
-            WatchYogaMediaView(media: pose.media, cornerRadius: 8)
-                .frame(width: 52, height: 44)
+        HStack(alignment: .top, spacing: 8) {
+            WatchYogaScaledThumbnail(media: pose.media)
             VStack(alignment: .leading, spacing: 1) {
                 Text(pose.text(for: locale.identifier).name)
                     .watchBodySemibold()
@@ -119,15 +117,11 @@ struct WatchYogaHomeView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))
         .contentShape(Rectangle())
-    }
-
-    private func durationMinutes(_ plan: YogaRoutinePlan) -> Int {
-        max(1, Int((Double(plan.plannedDurationSeconds) / 60).rounded(.up)))
     }
 
     private func load() async {
@@ -180,9 +174,8 @@ struct WatchYogaPoseBrowserView: View {
                     NavigationLink {
                         WatchYogaPoseGuideView(pose: pose)
                     } label: {
-                        HStack(spacing: 8) {
-                            WatchYogaMediaView(media: pose.media, cornerRadius: 8)
-                                .frame(width: 52, height: 44)
+                        HStack(alignment: .top, spacing: 8) {
+                            WatchYogaScaledThumbnail(media: pose.media)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(pose.text(for: locale.identifier).name)
                                     .watchBodySemibold()
@@ -196,7 +189,7 @@ struct WatchYogaPoseBrowserView: View {
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))

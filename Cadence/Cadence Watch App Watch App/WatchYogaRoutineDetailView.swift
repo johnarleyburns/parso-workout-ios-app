@@ -12,11 +12,10 @@ struct WatchYogaRoutineDetailView: View {
     @Environment(\.locale) private var locale
     @State private var startRoutine = false
 
-    private var minutes: Int { max(1, Int((Double(plan.plannedDurationSeconds) / 60).rounded(.up))) }
-
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
+                startButton(identifier: "watch.yoga.start.top")
                 ForEach(plan.steps) { step in
                     NavigationLink {
                         WatchYogaPoseGuideView(pose: step.pose)
@@ -26,19 +25,7 @@ struct WatchYogaRoutineDetailView: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("watch.yoga.detail.pose.\(step.id)")
                 }
-                Button {
-                    WatchHaptics.tap()
-                    startRoutine = true
-                } label: {
-                    Text("Start · \(minutes) min")
-                        .watchBodyBold()
-                        .foregroundStyle(.black)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(Capsule().fill(WatchTone.yoga))
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("watch.yoga.start")
-                .padding(.top, 2)
+                startButton(identifier: "watch.yoga.start")
 
                 if !plan.summary.isEmpty {
                     Text(plan.summary)
@@ -62,10 +49,25 @@ struct WatchYogaRoutineDetailView: View {
         }
     }
 
+    private func startButton(identifier: String) -> some View {
+        Button {
+            WatchHaptics.tap()
+            startRoutine = true
+        } label: {
+            Text("Start · \(plan.durationMinutes) min")
+                .watchBodyBold()
+                .foregroundStyle(.black)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(Capsule().fill(WatchTone.yoga))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(identifier)
+        .padding(.top, 2)
+    }
+
     private func poseRow(_ step: YogaRoutinePlan.Step) -> some View {
-        HStack(spacing: 8) {
-            WatchYogaMediaView(media: step.pose.media, cornerRadius: 8)
-                .frame(width: 48, height: 44)
+        HStack(alignment: .top, spacing: 8) {
+            WatchYogaScaledThumbnail(media: step.pose.media)
             VStack(alignment: .leading, spacing: 1) {
                 Text(step.pose.text(for: locale.identifier).name)
                     .watchBodySemibold()
@@ -78,9 +80,9 @@ struct WatchYogaRoutineDetailView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 8)
-        .padding(.vertical, 3)
+        .padding(.vertical, 4)
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))
         .contentShape(Rectangle())
     }

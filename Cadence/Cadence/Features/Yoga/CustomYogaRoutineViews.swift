@@ -183,7 +183,7 @@ struct YogaRoutineSummaryRow: View {
                         .lineLimit(2)
                 }
                 CadenceFlowLayout(spacing: 6) {
-                    Text(verbatim: "\(max(1, plan.plannedDurationSeconds / 60)) min")
+                    Text(verbatim: "\(plan.durationMinutes) min")
                     Text(verbatim: "·")
                     Text(verbatim: "\(plan.poseCount) poses")
                     Text(verbatim: "·")

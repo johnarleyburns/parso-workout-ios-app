@@ -180,13 +180,6 @@ struct WatchYogaPoseGuideView: View {
                                    subtitle: text.avoidIf.joined(separator: " · "))
                 .accessibilityIdentifier("watch.yoga.guide.avoid")
         }
-        if let attribution = pose.media?.attribution, !attribution.isEmpty {
-            Text(attribution)
-                .watchCaption()
-                .foregroundStyle(WatchTone.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("watch.yoga.guide.attribution")
-        }
     }
 
     private var enlargedPhoto: some View {

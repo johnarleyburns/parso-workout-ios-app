@@ -79,7 +79,7 @@ final class WatchScreenshotFixtures {
                 flow.finishRest()
             }
             flowShared = flow
-        case .watchTodaySetsView, .watchEditSavedSetView, .watchUndoSetView:
+        case .watchTodaySetsView, .watchEditSavedSetView, .watchUndoSetView, .watchWorkoutMusclesView:
             let flow = makeFlow(context: context, settings: settings)
             if let first = flow.exerciseList.first?.exercise {
                 log(flow, exercise: first, sets: 1, weight: 83.91, reps: 9, rpe: 8)

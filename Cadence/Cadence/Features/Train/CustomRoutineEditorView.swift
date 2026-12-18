@@ -140,6 +140,7 @@ struct CustomRoutineEditorView: View {
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                     }
+                    .cadenceStableMenu()
                     .accessibilityIdentifier("routineEditor.repScheme")
                     .accessibilityLabel("Rep Scheme")
                     .accessibilityValue(repSchemeSummary)

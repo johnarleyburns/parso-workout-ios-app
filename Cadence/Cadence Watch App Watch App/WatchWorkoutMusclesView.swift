@@ -34,7 +34,7 @@ struct WatchWorkoutMusclesView: View {
 
     /// Workout-wide primary/supporting groups in exercise order. The middle
     /// back assists rowing in the v4 mockups, so it is shown as supporting.
-    static func combinedMuscles(from exercises: [Exercise])
+    nonisolated static func combinedMuscles(from exercises: [Exercise])
         -> (primary: [MuscleGroup], supporting: [MuscleGroup]) {
         var primary: [MuscleGroup] = []
         var supporting: [MuscleGroup] = []

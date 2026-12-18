@@ -467,6 +467,13 @@ public enum HomeRecommendationEngine {
         return routines
     }
 
+    /// Builds the starter candidate projection during background store
+    /// preparation. Without this the first recommendation's lazy static paid
+    /// the full catalog map while the Home card was waiting to render.
+    public static func prewarm() {
+        _ = routineCandidates
+    }
+
     private static let routineCandidates: [SuggestedExerciseCandidate] =
         ExerciseLibrary.starter.map { SuggestedExerciseCandidate(template: $0) }
 }

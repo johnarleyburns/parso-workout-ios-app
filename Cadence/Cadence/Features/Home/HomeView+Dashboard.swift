@@ -79,16 +79,12 @@ extension HomeView {
             // Contribution prompt — Home only, never during a workout or its
             // start sequence (decision: don't interfere with a workout).
             .overlay(alignment: .bottom) {
-                if contributions.showToast, contributionPromptAllowed {
-                    ContributionToast(
-                        onSupport: { contributions.dismissToast(); showSupport = true },
-                        onLater:   { contributions.dismissToast() },
-                        onNever:   { contributions.optOutForever() })
-                        .padding(.bottom, 24)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                }
+                HomeContributionToastHost(
+                    isPresented: contributions.showToast && contributionPromptAllowed,
+                    onSupport: { contributions.dismissToast(); showSupport = true },
+                    onLater:   { contributions.dismissToast() },
+                    onNever:   { contributions.optOutForever() })
             }
-            .animation(.spring(duration: 0.3), value: contributions.showToast)
             .sheet(isPresented: $showSupport) {
                 NavigationStack {
                     ContributionSupportView(store: contributions.store, showsDoneButton: true)

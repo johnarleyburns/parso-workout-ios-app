@@ -111,7 +111,7 @@ struct WatchMuscleCoverageView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle("Muscles")
+        .watchScreenTitle("Muscles", showsBack: false)
         .accessibilityIdentifier("watch.muscleGroups")
     }
 

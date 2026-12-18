@@ -17,6 +17,7 @@ private struct HomeStartWidthKey: PreferenceKey {
 /// Dynamic Type sizes). Every tile opens its existing selection or setup flow
 /// and never starts a workout directly.
 struct HomeWorkoutStartControls: View {
+    let recentCardioTypes: [WorkoutType]
     let onQuickLift: () -> Void
     let onYoga: () -> Void
     let onSuggested: () -> Void
@@ -27,7 +28,6 @@ struct HomeWorkoutStartControls: View {
     @State private var showingCustomCardio = false
     @State private var showingAllCardio = false
     @State private var usableWidth: CGFloat = .infinity
-    @Query(sort: \CardioWorkout.start, order: .reverse) private var cardioWorkouts: [CardioWorkout]
 
     private enum LaunchTile: String, CaseIterable, Identifiable {
         case strength, run, walk, yoga
@@ -62,14 +62,9 @@ struct HomeWorkoutStartControls: View {
         }
     }
 
-    /// The three most recently logged cardio types, newest first, deduplicated.
-    private var recentCardio: [WorkoutType] {
-        let logged = cardioWorkouts
-            .filter { $0.deletedAt == nil }
-            .compactMap { WorkoutType(cardioType: $0.typeValue) }
-            .filter { $0 != .other }
-        return HomeRecentCardioChoices.recent(logged)
-    }
+    /// Supplied by Home's background activity projection so this view no longer
+    /// owns a duplicate all-cardio @Query on the launch path.
+    private var recentCardio: [WorkoutType] { recentCardioTypes }
 
     private var rows: [HomeStartRow] { HomeStartList.rows(recentCardio: recentCardio) }
     private var recentChoices: [HomeWorkoutStartChoice] {
@@ -107,7 +102,7 @@ struct HomeWorkoutStartControls: View {
             }
         }
         .onPreferenceChange(HomeStartWidthKey.self) { width in
-            if width > 0 { usableWidth = width }
+            if width > 0, width != usableWidth { usableWidth = width }
         }
         .sheet(isPresented: $showingAllCardio) {
             NavigationStack {
@@ -216,6 +211,7 @@ struct HomeWorkoutStartControls: View {
                         in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
             .contentShape(Rectangle())
         }
+        .cadenceStableMenu()
         .accessibilityIdentifier("home.start.recentCardio")
         .accessibilityHint("Shows recent cardio and the full cardio catalog")
     }

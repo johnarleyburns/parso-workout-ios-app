@@ -188,13 +188,21 @@ private struct WatchCompactScreenTitle: View {
 
 private struct WatchScreenTitleTopModifier: ViewModifier {
     let title: Text
+    let showsBack: Bool
+    @Environment(\.dismiss) private var dismiss
 
     func body(content: Content) -> some View {
         content
             .navigationTitle("")
+            .navigationBarBackButtonHidden(showsBack)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    WatchCompactScreenTitle(title: title)
+                    HStack(spacing: 4) {
+                        if showsBack {
+                            WatchBackButton { dismiss() }
+                        }
+                        WatchCompactScreenTitle(title: title)
+                    }
                 }
             }
     }
@@ -245,12 +253,17 @@ private struct WatchScreenTitleWithLeadingModifier<Leading: View>: ViewModifier 
 }
 
 extension View {
-    func watchScreenTitle(_ title: LocalizedStringKey) -> some View {
-        modifier(WatchScreenTitleTopModifier(title: Text(title)))
+    /// Compact Watch screen title with an explicit back button by default.
+    /// Root pager pages, the home screen, and active-session surfaces opt out
+    /// with `showsBack: false`; every pushed or sheet-presented screen gets a
+    /// dismiss control even though the leading title occupies the navigation
+    /// bar's leading slot.
+    func watchScreenTitle(_ title: LocalizedStringKey, showsBack: Bool = true) -> some View {
+        modifier(WatchScreenTitleTopModifier(title: Text(title), showsBack: showsBack))
     }
 
-    func watchScreenTitle(_ title: String) -> some View {
-        modifier(WatchScreenTitleTopModifier(title: Text(verbatim: title)))
+    func watchScreenTitle(_ title: String, showsBack: Bool = true) -> some View {
+        modifier(WatchScreenTitleTopModifier(title: Text(verbatim: title), showsBack: showsBack))
     }
 
     func watchScreenTitle<Leading: View>(_ title: String,

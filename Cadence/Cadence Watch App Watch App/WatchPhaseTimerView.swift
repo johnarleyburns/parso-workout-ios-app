@@ -66,7 +66,7 @@ struct WatchPhaseTimerView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             .padding(.horizontal, 8)
         }
-        .watchScreenTitle(title)
+        .watchScreenTitle(title, showsBack: false)
         .navigationBarTitleDisplayMode(.inline)
     }
 

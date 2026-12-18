@@ -92,6 +92,7 @@ struct WorkoutSummaryView: View {
                     } label: {
                         Image(systemName: "pencil")
                     }
+                    .cadenceStableMenu()
                     .accessibilityLabel("Edit")
                     .accessibilityIdentifier("summary.edit")
                 }

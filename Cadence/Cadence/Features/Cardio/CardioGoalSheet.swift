@@ -105,6 +105,7 @@ struct CardioGoalSheet: View {
                         .overlay { Capsule().strokeBorder(CadenceTheme.separator, lineWidth: 1) }
                         .contentShape(Capsule())
                     }
+                    .cadenceStableMenu()
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("goal.indoorsOutdoors")
                     .listRowBackground(Color.clear)

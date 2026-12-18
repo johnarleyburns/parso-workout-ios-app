@@ -156,6 +156,7 @@ extension ExercisePickerView {
                   ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
                 .frame(minWidth: 44, minHeight: 44)
         }
+        .cadenceStableMenu()
         .accessibilityLabel("Filter exercises")
         .accessibilityIdentifier("picker.filterMenu")
     }

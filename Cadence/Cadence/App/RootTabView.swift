@@ -24,6 +24,10 @@ struct RootTabView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selection: Tab = .home
+    /// Keep only the selected tab mounted. SwiftUI can eagerly build offscreen
+    /// TabView content, which pulled in Progress's all-history @Query and the
+    /// Find catalog loader before the first Home frame appeared.
+    @State private var mountedTabs: Set<Tab> = [.home]
     @State private var watchSyncToast: WatchSyncToast?
     @State private var warmupCover = WarmupCoverController()
     @State private var weekSurface = WeekSurfacePresenter()
@@ -152,6 +156,9 @@ struct RootTabView: View {
                     hasPhoneCardioSession: PhoneCardioLiveActivityContent.isLive(model.phoneCardio.session))
             }
         }
+        .onChange(of: selection) { _, tab in
+            mountedTabs.insert(tab)
+        }
         .onChange(of: active.isActive) { _, isActive in
             // Workout start/end boundary: propagate summary state (bounded by the tracker).
             model.pushSettingsContext(reason: .workoutBoundary)
@@ -266,20 +273,33 @@ struct RootTabView: View {
         if #available(iOS 18.0, *) {
             TabView(selection: $selection) {
                 SwiftUI.Tab("Today", systemImage: "figure.strengthtraining.traditional", value: .home) { HomeView() }
-                SwiftUI.Tab("Calendar", systemImage: "calendar", value: .calendar) { CalendarView() }
-                SwiftUI.Tab("Progress", systemImage: "chart.line.uptrend.xyaxis", value: .progress) {
-                    AdaptiveProgressRoot()
+                SwiftUI.Tab("Calendar", systemImage: "calendar", value: .calendar) {
+                    if mountedTabs.contains(.calendar) { CalendarView() } else { Color.clear }
                 }
-                SwiftUI.Tab("Find", systemImage: "magnifyingglass", value: .search, role: .search) { FindExercisesView() }
+                SwiftUI.Tab("Progress", systemImage: "chart.line.uptrend.xyaxis", value: .progress) {
+                    if mountedTabs.contains(.progress) { AdaptiveProgressRoot() } else { Color.clear }
+                }
+                SwiftUI.Tab("Find", systemImage: "magnifyingglass", value: .search, role: .search) {
+                    if mountedTabs.contains(.search) { FindExercisesView() } else { Color.clear }
+                }
             }
             .modifier(MinimizeTabBarOnScrollDown())
             .modifier(LiveWorkoutTabAccessory(active: active))
         } else {
             TabView(selection: $selection) {
                 HomeView().tabItem { Label("Today", systemImage: "figure.strengthtraining.traditional") }.tag(Tab.home)
-                CalendarView().tabItem { Label("Calendar", systemImage: "calendar") }.tag(Tab.calendar)
-                AdaptiveProgressRoot().tabItem { Label("Progress", systemImage: "chart.line.uptrend.xyaxis") }.tag(Tab.progress)
-                FindExercisesView().tabItem { Label("Find", systemImage: "magnifyingglass") }.tag(Tab.search)
+                Group {
+                    if mountedTabs.contains(.calendar) { CalendarView() } else { Color.clear }
+                }
+                .tabItem { Label("Calendar", systemImage: "calendar") }.tag(Tab.calendar)
+                Group {
+                    if mountedTabs.contains(.progress) { AdaptiveProgressRoot() } else { Color.clear }
+                }
+                .tabItem { Label("Progress", systemImage: "chart.line.uptrend.xyaxis") }.tag(Tab.progress)
+                Group {
+                    if mountedTabs.contains(.search) { FindExercisesView() } else { Color.clear }
+                }
+                .tabItem { Label("Find", systemImage: "magnifyingglass") }.tag(Tab.search)
             }
         }
     }

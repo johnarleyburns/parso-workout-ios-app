@@ -87,7 +87,7 @@ struct WatchStrengthReviewView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle("Review")
+        .watchScreenTitle("Review", showsBack: false)
         .sheet(isPresented: $showingMuscles) {
             NavigationStack { WatchWorkoutMusclesView(model: model) }
         }

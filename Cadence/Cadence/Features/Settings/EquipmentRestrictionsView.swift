@@ -87,6 +87,7 @@ struct EquipmentRestrictionsView: View {
                     Image(systemName: "ellipsis.circle")
                         .frame(minWidth: CadenceTheme.hitTarget, minHeight: CadenceTheme.hitTarget)
                 }
+                .cadenceStableMenu()
                 .accessibilityLabel(Text("Equipment"))
             }
             if let onDone {

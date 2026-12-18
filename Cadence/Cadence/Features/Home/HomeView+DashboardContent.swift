@@ -60,6 +60,7 @@ extension HomeView {
 
     var workoutStartControls: some View {
         HomeWorkoutStartControls(
+            recentCardioTypes: recentCardioTypes,
             onQuickLift: startQuickLift,
             onYoga: { yogaHomePresented = true },
             onSuggested: { openTodaySuggestion() },

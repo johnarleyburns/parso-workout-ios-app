@@ -123,6 +123,7 @@ extension SessionView {
                     Image(systemName: "ellipsis").cadenceFont(.bodySemibold)
                         .foregroundStyle(CadenceTheme.textSecondary).frame(width: 44, height: 44)
                 }
+                .cadenceStableMenu()
                 .accessibilityIdentifier("planned.menu.\(name)")
                 .accessibilityLabel("Planned exercise options")
 

@@ -78,6 +78,7 @@ struct CompactExerciseRow: View {
                             .foregroundStyle(CadenceTheme.textSecondary)
                             .frame(width: 36, height: 36)
                     }
+                    .cadenceStableMenu()
                     .accessibilityIdentifier("editor.exerciseMenu.\(exercise.name)")
                     .accessibilityLabel("Exercise options")
                 }

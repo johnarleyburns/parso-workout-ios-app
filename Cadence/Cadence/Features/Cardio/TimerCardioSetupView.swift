@@ -118,6 +118,7 @@ struct TimerCardioSetupView: View {
                             .overlay { Capsule().strokeBorder(CadenceTheme.separator, lineWidth: 1) }
                             .contentShape(Capsule())
                         }
+                        .cadenceStableMenu()
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("timerCardio.indoorsOutdoors")
                     }

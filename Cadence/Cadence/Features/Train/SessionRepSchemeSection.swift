@@ -57,7 +57,7 @@ struct SessionRepSchemeSection: View {
             .accessibilityIdentifier("session.repScheme")
             .accessibilityLabel("Rep scheme")
             .accessibilityValue(currentTitle)
-            .transaction { $0.animation = nil }
+            .cadenceStableMenu()
         }
     }
 }

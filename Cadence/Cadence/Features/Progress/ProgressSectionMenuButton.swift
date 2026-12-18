@@ -28,6 +28,7 @@ struct ProgressSectionMenuButton: View {
         } label: {
             Image(systemName: "ellipsis.circle")
         }
+        .cadenceStableMenu()
         .accessibilityIdentifier("progress.sectionMenu")
         .accessibilityLabel("Progress section")
     }

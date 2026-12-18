@@ -2,8 +2,9 @@ import SwiftUI
 import ImageIO
 import CadenceCore
 
-/// Photos, position cues, full instructions, muscles, equipment and sources.
-/// Shared by exercise confirmation, Set Card info and routine previews.
+/// Both photos and every written step in source order, followed by muscles and
+/// equipment. Shared by exercise confirmation, Set Card info and routine
+/// previews; phone-only source links stay off Watch.
 struct WatchExerciseDetailContent: View {
     let exercise: Exercise
     @State private var enlarged: EnlargedExerciseImage?
@@ -14,7 +15,7 @@ struct WatchExerciseDetailContent: View {
         VStack(alignment: .leading, spacing: 8) {
             if !imageURLs.isEmpty {
                 ForEach(Array(imageURLs.prefix(2).enumerated()), id: \.offset) { index, url in
-                    exercisePhoto(url, index: index, total: min(2, imageURLs.count), steps: steps)
+                    exercisePhoto(url, index: index)
                 }
             } else {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -29,9 +30,10 @@ struct WatchExerciseDetailContent: View {
             if !steps.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(verbatim: String(format: "%02d", index + 1) + " " + Self.stepLabel(index: index, total: steps.count, exerciseName: exercise.name))
+                        HStack(alignment: .top, spacing: 4) {
+                            Text(verbatim: String(format: "%02d", index + 1))
                                 .watchBodySemibold()
+                                .monospacedDigit()
                                 .foregroundStyle(WatchTone.accent)
                             Text(step)
                                 .watchBody()
@@ -129,45 +131,26 @@ struct WatchExerciseDetailContent: View {
                     .watchBody()
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text("Exercise data: free-exercise-db (source data and imagery) · free-exercise-db++ (annotations)")
-                .watchCaption()
-                .foregroundStyle(WatchTone.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
-    private func exercisePhoto(_ url: URL, index: Int, total: Int,
-                               steps: [String]) -> some View {
+    private func exercisePhoto(_ url: URL, index: Int) -> some View {
         if let image = CGImageSourceCreateWithURL(url as CFURL, nil)
             .flatMap({ CGImageSourceCreateImageAtIndex($0, 0, nil) }) {
-            VStack(spacing: 3) {
-                Image(decorative: image, scale: 1, orientation: .up)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(maxWidth: .infinity)
-                    .frame(maxHeight: 118)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .onTapGesture {
-                        WatchHaptics.tap()
-                        enlarged = EnlargedExerciseImage(id: index, image: image)
-                    }
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityLabel(Text("Enlarge photo"))
-                Text("\(index + 1)/\(total)  \(Self.stepLabel(index: index, total: max(total, steps.count), exerciseName: exercise.name))")
-                    .watchBodySemibold()
-                    .foregroundStyle(WatchTone.accent)
-                    .frame(maxWidth: .infinity)
-                if index < steps.count {
-                    Text(Self.cue(from: steps[index]))
-                        .watchBodySemibold()
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity)
+            Image(decorative: image, scale: 1, orientation: .up)
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: .infinity)
+                .frame(maxHeight: 118)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .onTapGesture {
+                    WatchHaptics.tap()
+                    enlarged = EnlargedExerciseImage(id: index, image: image)
                 }
-            }
+                .accessibilityAddTraits(.isButton)
+                .accessibilityLabel(Text("Enlarge photo"))
         } else {
             RoundedRectangle(cornerRadius: 8)
                 .fill(.secondary.opacity(0.18))
@@ -177,24 +160,6 @@ struct WatchExerciseDetailContent: View {
                         .foregroundStyle(.secondary)
                 }
         }
-    }
-
-    static func stepLabel(index: Int, total: Int, exerciseName: String) -> String {
-        let lower = exerciseName.lowercased()
-        if lower.contains("deadlift") {
-            if index == 0 { return "Set up" }
-            if index >= max(1, total - 1) { return "Stand" }
-            return "Pull"
-        }
-        if lower.contains("bench") {
-            if index == 0 { return "Start" }
-            if index == 1 { return "Lower" }
-            if index >= max(1, total - 1) { return "Return" }
-            return "Press"
-        }
-        if index == 0 { return "Start" }
-        if index >= max(1, total - 1) { return "Finish" }
-        return "Step \(index + 1)"
     }
 
     static func cue(from instruction: String) -> String {

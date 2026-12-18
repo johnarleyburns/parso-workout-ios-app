@@ -79,6 +79,7 @@ extension SessionView {
                                 in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .contentShape(Rectangle())
                 }
+                .cadenceStableMenu()
                 .accessibilityIdentifier("session.recentExercise.picker")
                 .accessibilityHint("Adds the selected recent exercise")
             }

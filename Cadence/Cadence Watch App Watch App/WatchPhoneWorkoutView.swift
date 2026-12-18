@@ -45,7 +45,7 @@ struct WatchPhoneWorkoutView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background(WatchTone.canvas.ignoresSafeArea())
-            .watchScreenTitle("On iPhone")
+            .watchScreenTitle("On iPhone", showsBack: false)
         }
         .confirmationDialog("Stop pulse?", isPresented: $showStopConfirmation, titleVisibility: .visible) {
             Button("Stop pulse", role: .destructive) {

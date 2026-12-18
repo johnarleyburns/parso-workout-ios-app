@@ -168,6 +168,7 @@ struct CadenceApp: App {
             // first Home volume, search, or template lookup does not pay it
             // while the UI waits.
             CatalogWarmup.warm()
+            HomeRecommendationEngine.prewarm()
             guard !Task.isCancelled else { return nil as UUID? }
             let ctx = ModelContext(container)
             // Full reconciliation only when the build or stored exercise rows

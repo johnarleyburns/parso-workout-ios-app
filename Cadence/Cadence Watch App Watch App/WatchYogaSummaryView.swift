@@ -28,7 +28,7 @@ struct WatchYogaSummaryView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle("Complete")
+        .watchScreenTitle("Complete", showsBack: false)
     }
 
     private func timeText(_ seconds: Int) -> String {

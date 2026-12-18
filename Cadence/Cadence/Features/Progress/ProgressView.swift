@@ -102,6 +102,7 @@ struct TrainingProgressView: View {
 /// while My Workouts is selected.
 struct ProgressAnalyticsView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.cadenceModelContainer) var cadenceModelContainer
     @Environment(ActiveWorkoutModel.self) private var active
     @Environment(AppSettings.self) var settings
     @Query(sort: \WorkoutSession.date, order: .reverse) private var sessions: [WorkoutSession]

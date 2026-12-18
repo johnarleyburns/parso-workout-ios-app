@@ -29,6 +29,11 @@ PHONE_NAMES = {
     "howto": "09-howto",
     "muscles": "10-muscles",
 }
+# Website-only captures that are not part of the App Store screenshot set.
+WEB_ONLY_NAMES = {
+    "set-entry": "11-set-entry",
+    "coach-exercise": "12-coach-exercise",
+}
 WATCH_NAMES = {
     # The App Store Watch slot still uses the single cardio shot; the website
     # uses the full set to tell the standalone-watch story.
@@ -109,6 +114,46 @@ def publish_phone_like(input_root: Path, family: str, prefix: str,
                      web_size)
             copy(source, asset_root(language, app_store=True) / app_store_name
                  / appearance / f"{published}.png")
+        if not web_assets:
+            continue
+        for key, published in WEB_ONLY_NAMES.items():
+            source = source_dir / f"{prefix}-{key}.png"
+            if not source.is_file():
+                print(f"skip missing {source}")
+                continue
+            webp(source, web_family / appearance / f"{published}.webp",
+                 web_size)
+
+
+# Crop box in the published 1200x1600 iPad home coordinates. It keeps the
+# "Muscle coverage" heading, both anatomy maps and their volume legend, which
+# is the graphic the exercise-catalog section needs to show.
+MUSCLE_MAP_BOX = (14, 730, 1186, 1385)
+MUSCLE_MAP_WIDTH = 1600
+
+
+def publish_muscle_map(input_root: Path, language: str):
+    family_root = artifact_dir(input_root, "ipad", language)
+    web_family = asset_root(language) / "ipad"
+    left, top, right, bottom = MUSCLE_MAP_BOX
+    for appearance in ("light", "dark"):
+        source = family_root / appearance / "ipad-01-home.png"
+        if not source.is_file():
+            print(f"skip missing {source}")
+            continue
+        with Image.open(source) as image:
+            image = image.convert("RGB")
+            sx = image.width / WEB_IPAD_SIZE[0]
+            sy = image.height / WEB_IPAD_SIZE[1]
+            box = (round(left * sx), round(top * sy),
+                   round(right * sx), round(bottom * sy))
+            image = image.crop(box)
+            height = round(image.height * MUSCLE_MAP_WIDTH / image.width)
+            image = image.resize((MUSCLE_MAP_WIDTH, height), Image.LANCZOS)
+            destination = web_family / appearance / "11-muscle-map.webp"
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            image.save(destination, "WEBP", quality=90, method=6)
+        print(f"web  {destination.relative_to(ROOT)}")
 
 
 def publish_watch(input_root: Path, language: str):
@@ -147,6 +192,7 @@ def main():
     publish_phone_like(args.input, "ipad", "ipad", "ipad",
                        args.language, web_assets=True,
                        web_subdir="ipad", web_size=WEB_IPAD_SIZE)
+    publish_muscle_map(args.input, args.language)
     publish_watch(args.input, args.language)
 
 

@@ -267,6 +267,7 @@ extension SessionView {
         }
         .fullScreenCover(isPresented: $coolingDown, content: cooldownOverlay)
         .task { _ = try? WorkoutRepository.me(in: context) }
+        .task { applyScreenshotSessionRoute() }
         .onAppear(perform: startWatchIfNeeded)
         .onAppear { timers.startRestIfNeeded(now: Date()) }
         .onChange(of: rest.isRunning) { _, running in

@@ -12,6 +12,8 @@
 #   -CadenceScreenshotPrograms
 #   -CadenceScreenshotCoach
 #   -CadenceScreenshotWorkout
+#   -CadenceScreenshotSetEntry
+#   -CadenceScreenshotSuggestExercise
 #   -CadenceScreenshotPurchaseAttempt
 #
 # Usage:
@@ -156,9 +158,11 @@ capture_appearance() {
   capture "$appearance" find 10 -CadenceScreenshotFind
   capture "$appearance" howto 12 -CadenceScreenshotExerciseHowTo
   capture "$appearance" muscles 12 -CadenceScreenshotExerciseMuscles
-  # The live-session capture starts/persists an active workout; keep it last so
+  # The live-session captures start/persist an active workout; keep them last so
   # later relaunches don't recover it over Progress/Coach/Settings.
   capture "$appearance" workout 9 -CadenceScreenshotWorkout -CadenceScreenshotNoCoachMark
+  capture "$appearance" set-entry 12 -CadenceScreenshotSetEntry -CadenceScreenshotNoCoachMark
+  capture "$appearance" coach-exercise 12 -CadenceScreenshotSuggestExercise -CadenceScreenshotNoCoachMark
 }
 
 # Reinstall once per appearance so launch-time seeding is deterministic.

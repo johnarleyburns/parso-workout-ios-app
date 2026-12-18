@@ -100,6 +100,8 @@ struct SessionView: View {
     /// card, which may only appear on the rebuild that the save triggered.
     @State var pendingScrollExerciseID: UUID?
     @State var suggestExerciseRequest: SuggestedExerciseRequest?
+    /// One-shot DEBUG route used by the reproducible marketing captures.
+    @State var appliedScreenshotSessionRoute = false
     @State var suggestExerciseFailed = false
     // No whole-history @Query here. It refetched every workout ever logged on
     // each set save and re-rendered this screen; the paths that need history

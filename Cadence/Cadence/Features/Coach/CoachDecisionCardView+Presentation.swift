@@ -50,11 +50,11 @@ extension CoachDecisionCardView {
     }
 
     var stateColor: Color {
-        if isCompleteState { return .green }
+        if isCompleteState { return CadenceTheme.success }
         switch decision.primary.kind {
-        case .rest, .recovery: return .orange
+        case .rest, .recovery: return CadenceTheme.warning
         case .easyAerobic, .moderateAerobic, .vo2Intervals: return .teal
-        default: return .green
+        default: return CadenceTheme.accent
         }
     }
 

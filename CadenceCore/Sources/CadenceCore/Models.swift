@@ -178,6 +178,10 @@ public final class Exercise {
     private var instructionsData: String = ""
     /// Bundled demonstration-image asset id (the source exercise id), if any.
     public var imageName: String?
+    /// Owner-supplied demonstration photos for a custom exercise. Stored in the
+    /// SwiftData row so the JPEG data is carried by the native backup archive.
+    public var customPhotoData1: Data?
+    public var customPhotoData2: Data?
     /// Difficulty: beginner / intermediate / expert.
     public var level: String?
     public var isFavorite: Bool = false
@@ -238,6 +242,8 @@ public final class Exercise {
                 searchKeywords: [String] = [],
                 instructions: [String] = [],
                 imageName: String? = nil,
+                customPhotoData1: Data? = nil,
+                customPhotoData2: Data? = nil,
                 level: String? = nil,
                 isFavorite: Bool = false,
                 createdAt: Date = Date(),
@@ -271,6 +277,8 @@ public final class Exercise {
         self.searchKeywordsData = StringArray.encode(searchKeywords)
         self.instructionsData = StringArray.encode(instructions)
         self.imageName = imageName
+        self.customPhotoData1 = customPhotoData1
+        self.customPhotoData2 = customPhotoData2
         self.level = level
         self.isFavorite = isFavorite
         self.createdAt = createdAt
@@ -366,6 +374,11 @@ public final class Exercise {
     public var instructions: [String] {
         get { StringArray.decode(instructionsData) }
         set { instructionsData = StringArray.encode(newValue) }
+    }
+    /// The owner's custom demonstration photos in display order. Empty for
+    /// catalog exercises, which continue to use bundled `imageName` artwork.
+    public var customPhotoData: [Data] {
+        [customPhotoData1, customPhotoData2].compactMap { $0 }
     }
     public var requiredSetup: [String] {
         get {
@@ -587,6 +600,9 @@ public final class WorkoutSession {
     /// Links a live session back to the one-off scheduled workout that created
     /// it. Optional for legacy and unscheduled sessions.
     public var scheduledWorkoutID: UUID?
+    /// Original local day key of the scheduled occurrence this session executes;
+    /// survives rescheduling and Watch relaunches. Optional and additive.
+    public var scheduledOccurrenceDayKey: String?
     /// Links to the summary HKWorkout written for this session (FR-4.3) or the
     /// Watch-ingested workout this came from (FR-2.1). Used for de-dup.
     public var healthKitWorkoutUUID: UUID?
@@ -651,6 +667,7 @@ public final class WorkoutSession {
                 activePartnerIDsData: String = "",
                 planSessionID: UUID? = nil,
                 scheduledWorkoutID: UUID? = nil,
+                scheduledOccurrenceDayKey: String? = nil,
                 updatedAt: Date = Date(),
                 originDevice: String = "") {
         self.id = id
@@ -666,6 +683,7 @@ public final class WorkoutSession {
         self.activePartnerIDsData = activePartnerIDsData
         self.planSessionID = planSessionID
         self.scheduledWorkoutID = scheduledWorkoutID
+        self.scheduledOccurrenceDayKey = scheduledOccurrenceDayKey
         self.updatedAt = updatedAt
         self.originDevice = originDevice
     }

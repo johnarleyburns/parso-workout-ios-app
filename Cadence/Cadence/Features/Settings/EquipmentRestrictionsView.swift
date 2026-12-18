@@ -43,23 +43,12 @@ struct EquipmentRestrictionsView: View {
             Section {
                 LabeledContent("Available equipment") {
                     Text("\(allowedCount) of \(EquipmentCatalog.allIDs.count)")
+                        .cadenceFont(.bodySemibold)
                         .monospacedDigit()
+                        .foregroundStyle(CadenceTheme.textPrimary)
                         .accessibilityIdentifier("equipmentRestrictions.count")
                 }
-                Button {
-                    settings.resetEquipmentRestrictions()
-                } label: {
-                    Label("Reset to all equipment", systemImage: "arrow.counterclockwise")
-                }
-                .accessibilityIdentifier("equipmentRestrictions.reset")
-                .disabled(settings.excludedEquipmentIDs.isEmpty)
-                Button {
-                    settings.clearEquipmentRestrictions()
-                } label: {
-                    Label("Clear all equipment", systemImage: "xmark.circle")
-                }
-                .accessibilityIdentifier("equipmentRestrictions.clearAll")
-                .disabled(settings.excludedEquipmentIDs.count == EquipmentCatalog.allIDs.count)
+                .frame(minHeight: CadenceTheme.rowMinHeight)
             } footer: {
                 Text("Checked equipment is available when Cladiron suggests workouts, regenerates this workout, adds exercises, and searches Find. Uncheck anything you won't have — for example a hotel gym with dumbbells and a bench.")
             }
@@ -77,9 +66,32 @@ struct EquipmentRestrictionsView: View {
         .navigationTitle("Restrict Equipment")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button {
+                        settings.resetEquipmentRestrictions()
+                    } label: {
+                        Label("Reset to all equipment", systemImage: "arrow.counterclockwise")
+                    }
+                    .disabled(settings.excludedEquipmentIDs.isEmpty)
+                    .accessibilityIdentifier("equipmentRestrictions.reset")
+
+                    Button {
+                        settings.clearEquipmentRestrictions()
+                    } label: {
+                        Label("Clear all equipment", systemImage: "xmark.circle")
+                    }
+                    .disabled(settings.excludedEquipmentIDs.count == EquipmentCatalog.allIDs.count)
+                    .accessibilityIdentifier("equipmentRestrictions.clearAll")
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .frame(minWidth: CadenceTheme.hitTarget, minHeight: CadenceTheme.hitTarget)
+                }
+                .accessibilityLabel(Text("Equipment"))
+            }
             if let onDone {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { onDone() }
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { onDone() }
                         .accessibilityIdentifier("equipmentRestrictions.done")
                 }
             }
@@ -124,11 +136,13 @@ struct EquipmentRestrictionsView: View {
                 get: { settings.isEquipmentAllowed(item.id) },
                 set: { settings.setEquipmentAllowed(item.id, $0) }
             )) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                     Text(item.label())
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textPrimary)
                     Text(equipmentCountText(item))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                 }
             }
             .accessibilityIdentifier("equipmentRestrictions.item.\(item.id)")
@@ -138,12 +152,15 @@ struct EquipmentRestrictionsView: View {
                                 : String(localized: "Off"))
             Button { infoItem = item } label: {
                 Image(systemName: "info.circle")
-                    .frame(minWidth: 44, minHeight: 44)
+                    .foregroundStyle(CadenceTheme.accentText)
+                    .frame(minWidth: CadenceTheme.hitTarget,
+                           minHeight: CadenceTheme.hitTarget)
             }
             .buttonStyle(.borderless)
             .accessibilityIdentifier("equipmentRestrictions.info.\(item.id)")
             .accessibilityLabel(Text("About \(item.label())"))
         }
+        .frame(minHeight: CadenceTheme.rowMinHeight)
     }
 
     private func equipmentCountText(_ item: EquipmentCatalogItem) -> String {
@@ -152,7 +169,7 @@ struct EquipmentRestrictionsView: View {
     }
 }
 
-private struct EquipmentRestrictionInfoSheet: View {
+struct EquipmentRestrictionInfoSheet: View {
     let item: EquipmentCatalogItem
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
@@ -206,14 +223,19 @@ private struct EquipmentRestrictionInfoSheet: View {
     private func exerciseRow(_ exercise: Exercise) -> some View {
         HStack(spacing: 8) {
             Text(exercise.name.localizedExerciseName)
+                .cadenceFont(.body)
+                .foregroundStyle(CadenceTheme.textPrimary)
             Spacer(minLength: 8)
             Button { detailExercise = exercise } label: {
                 Image(systemName: "info.circle")
-                    .frame(minWidth: 44, minHeight: 44)
+                    .foregroundStyle(CadenceTheme.accentText)
+                    .frame(minWidth: CadenceTheme.hitTarget,
+                           minHeight: CadenceTheme.hitTarget)
             }
             .buttonStyle(.borderless)
             .accessibilityLabel(Text("How to do \(exercise.name.localizedExerciseName)"))
         }
+        .frame(minHeight: CadenceTheme.rowMinHeight)
     }
 
     var body: some View {
@@ -221,26 +243,32 @@ private struct EquipmentRestrictionInfoSheet: View {
             List {
                 Section {
                     Text("Exercises in the catalog using \(item.label())")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if exercises.isEmpty {
-                    Section { ContentUnavailableView("No exercises use this equipment", systemImage: "checklist") }
+                    Section {
+                        ContentUnavailableView("No exercises use this equipment", systemImage: "checklist")
+                    }
                 } else {
                     Section {
                         exerciseRows(exercises)
                     }
                 }
             }
+            .listStyle(.insetGrouped)
             .navigationTitle(item.label())
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarBackButtonHidden(true)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button { dismiss() } label: {
-                        Label("Back", systemImage: "chevron.backward")
-                    }
-                    .accessibilityIdentifier("equipmentRestrictions.infoBack")
+                    CadenceToolbarIconButton(
+                        systemImage: "chevron.backward",
+                        label: "Back",
+                        accessibilityIdentifier: "equipmentRestrictions.infoBack") {
+                            dismiss()
+                        }
                 }
             }
             .sheet(item: $detailExercise) { exercise in
@@ -248,7 +276,7 @@ private struct EquipmentRestrictionInfoSheet: View {
                     ExerciseDetailView(exercise: exercise)
                         .toolbar {
                             ToolbarItem(placement: .confirmationAction) {
-                                Button("Done") { detailExercise = nil }
+                                CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { detailExercise = nil }
                             }
                         }
                 }
@@ -263,14 +291,14 @@ struct EquipmentRestrictionsToast: View {
 
     var body: some View {
         Label(text, systemImage: "checklist")
-            .font(.subheadline)
+            .cadenceFont(.body)
+            .foregroundStyle(CadenceTheme.textPrimary)
             .multilineTextAlignment(.leading)
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
-            .background(.regularMaterial, in: Capsule())
-            .overlay(Capsule().strokeBorder(.quaternary))
-            .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
-            .padding(.horizontal, 16)
+            .background(CadenceTheme.surface, in: Capsule())
+            .overlay(Capsule().strokeBorder(CadenceTheme.separator))
+            .padding(.horizontal, CadenceTheme.pagePaddingCompact)
             .fixedSize(horizontal: false, vertical: true)
             .allowsHitTesting(false)
             .accessibilityElement(children: .combine)

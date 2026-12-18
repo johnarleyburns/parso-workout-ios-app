@@ -12,9 +12,9 @@ struct ReturnToTodayButton: View {
     var body: some View {
         Button(action: action) {
             Label(CardioPresentation.returnToTodayLabel, systemImage: "chevron.down.circle")
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(CadenceSecondaryButtonStyle())
         .accessibilityIdentifier("\(idPrefix).returnToToday")
         .accessibilityLabel(CardioPresentation.returnToTodayLabel)
         .accessibilityHint(CardioPresentation.minimizeHint)

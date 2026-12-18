@@ -70,13 +70,20 @@ extension SessionView {
         plannedExerciseIndex = indexedPlannedExercises()
         refreshLiveVolume()
         updateLiveActivityNextSet()
-        if expandedExerciseID == nil {
-            expandedExerciseID = initiallyExpandedExerciseID
+        if !appliedInitialExpansion {
+            appliedInitialExpansion = true
+            if let initiallyExpandedExerciseID {
+                inspectedExerciseID = initiallyExpandedExerciseID
+            }
+        }
+        if focusActivePending {
+            focusActivePending = false
+            inspectedExerciseID = nil
+            pendingScrollExerciseID = activeExerciseID ?? pendingScrollExerciseID
         }
         if let target = pendingScrollExerciseID,
            cache.state.contexts.contains(where: { $0.exerciseID == target }) {
             pendingScrollExerciseID = nil
-            expandedExerciseID = target
             scrollTarget = target
         }
     }

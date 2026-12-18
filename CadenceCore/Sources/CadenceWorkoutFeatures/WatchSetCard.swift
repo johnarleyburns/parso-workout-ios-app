@@ -68,7 +68,7 @@ public enum WatchSetCardBuilder {
                             lastTime: LastTime?,
                             unit: MeasurementUnitPreference,
                             lifter: String?,
-                            nextLifter: String?,
+                            nextLifter: String? = nil,
                             effortText: String?,
                             isWarmup: Bool,
                             isNonWeighted: Bool = false) -> WatchSetCardState {
@@ -109,18 +109,9 @@ public enum WatchSetCardBuilder {
         }
         let planned = plannedWorkingSets.indices.contains(completedWorkingSets)
             ? plannedWorkingSets[completedWorkingSets] : nil
-        let lifterText: String?
-        if let lifter {
-            lifterText = nextLifter.map { next in
-                #if os(Linux)
-                "\(lifter) · then \(next)"
-                #else
-                String(localized: "\(lifter) · then \(next)", bundle: FeatureLocalization.bundle)
-                #endif
-            } ?? lifter
-        } else {
-            lifterText = nil
-        }
+        // Field fix: show only the current lifter. The combined
+        // "Me · then Partner" text wrapped and pushed the keypad off-screen.
+        let lifterText: String? = lifter
         return WatchSetCardState(
             exerciseName: exerciseName,
             exerciseProgress: WatchWorkoutExerciseRowPresentation(
@@ -239,7 +230,9 @@ extension WatchStrengthFlowModel {
         // order); ad-hoc exercises keep plain round-robin.
         let pendingNext = isLast || !plannedWorkingSets(for: exercise).isEmpty
             ? nextPendingTurn(afterLoggedBy: currentPerformerIndex, on: exercise) : nil
-        let nextIndex = pendingNext?.performerIndex ?? (currentPerformerIndex + 1) % max(options.count, 1)
+        let nextIndex = pendingNext?.performerIndex
+            ?? nextPerformerIndex(after: currentPerformerIndex)
+            ?? currentPerformerIndex
         let nextLifter = options.isEmpty || nextIndex == currentPerformerIndex ? nil
             : options.first { $0.index == nextIndex }?.name
         let effort = effortValue.map { "\(effortMode.displayName) \(Int($0.rounded()))" }

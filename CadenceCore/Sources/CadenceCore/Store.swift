@@ -15,10 +15,13 @@ import SwiftData
 #if canImport(SwiftData)
 public enum CadenceStore {
     /// Shared local-store compatibility marker used by iPhone and Watch.
-    public static let schemaVersion = 3
+    public static let schemaVersion = 6
 
     private static let sharedModelTypes: [any PersistentModel.Type] = [
         PlanningDraft.self,
+        CustomRoutine.self,
+        CustomYogaRoutine.self,
+        CustomYogaPose.self,
         WorkoutSession.self,
         Exercise.self,
         SetEntry.self,
@@ -40,7 +43,8 @@ public enum CadenceStore {
         PersistedPlanSet.self,
         PersistedClientRelationship.self,
         ExerciseSuggestionExclusion.self,
-        ScheduledWorkout.self
+        ScheduledWorkout.self,
+        MindfulnessSession.self
     ]
 
     public static let schema = Schema(sharedModelTypes)
@@ -64,6 +68,9 @@ public enum CadenceStore {
 
     public static let syncSchema = Schema([
         PlanningDraft.self,
+        CustomRoutine.self,
+        CustomYogaRoutine.self,
+        CustomYogaPose.self,
         Exercise.self,
         SessionTemplate.self,
         TemplateExercise.self,

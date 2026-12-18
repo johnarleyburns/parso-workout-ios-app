@@ -12,28 +12,62 @@ struct WatchCustomExerciseForm: View {
     let onCreate: () -> Void
     let onBack: () -> Void
 
+    @State private var showingMusclePicker = false
+
+    private var primaryTitle: String {
+        attribution.primary.first?.displayName ?? "—"
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
-                TextField("Exercise name", text: $name)
-                    .accessibilityIdentifier("watchCustom.name")
+            VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 1) {
+                    TextField("Exercise name", text: $name, prompt: Text("Exercise name"))
+                        .watchBodySemibold()
+                        .foregroundStyle(WatchTone.primary)
+                        .accessibilityIdentifier("watchCustom.name")
+                    Text("Exercise name")
+                        .watchCaption()
+                        .foregroundStyle(WatchTone.secondary)
+                        .accessibilityHidden(true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))
 
-                muscleSection(title: "Primary Muscles", role: .primary, idPrefix: "primaryMuscleGroup")
-                muscleSection(title: "Secondary Muscles", role: .secondary, idPrefix: "secondaryMuscleGroup")
+                Button {
+                    WatchHaptics.tap()
+                    showingMusclePicker = true
+                } label: {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(primaryTitle)
+                            .watchBodySemibold()
+                            .foregroundStyle(attribution.hasPrimaryMuscle ? WatchTone.primary : WatchTone.secondary)
+                        Text("Primary muscle")
+                            .watchCaption()
+                            .foregroundStyle(WatchTone.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("watchCustom.primaryMuscle")
 
                 if let feedback {
                     Text(feedback)
-                        .font(.caption.bold())
+                        .watchCaptionBold()
                         .foregroundStyle(.orange)
                         .accessibilityIdentifier("watchAddExercise.feedback")
                 }
 
                 Button(action: onCreate) {
-                    Label("Create & Add", systemImage: "plus.circle.fill")
-                        .frame(maxWidth: .infinity)
+                    Text("Save").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(.green)
+                .buttonStyle(WatchPillStyle(kind: .primary))
                 .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !attribution.hasPrimaryMuscle)
                 .accessibilityIdentifier("watchCustom.create")
 
@@ -41,11 +75,33 @@ struct WatchCustomExerciseForm: View {
                     WatchHaptics.tap()
                     onBack()
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(WatchPillStyle(kind: .secondary))
                 .frame(maxWidth: .infinity)
                 .accessibilityIdentifier("watchCustom.back")
             }
-            .padding()
+            .padding(.horizontal, 4)
+            .padding(.vertical, 4)
+        }
+        .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle("Custom")
+        .sheet(isPresented: $showingMusclePicker) {
+            NavigationStack {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 8) {
+                        muscleSection(title: "Primary Muscles", role: .primary, idPrefix: "primaryMuscleGroup")
+                        muscleSection(title: "Secondary Muscles", role: .secondary, idPrefix: "secondaryMuscleGroup")
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 6)
+                }
+                .background(WatchTone.canvas.ignoresSafeArea())
+                .watchScreenTitle("Muscle groups")
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { showingMusclePicker = false }
+                    }
+                }
+            }
         }
     }
 }
@@ -57,10 +113,10 @@ extension WatchCustomExerciseForm {
                                    idPrefix: String) -> some View {
         let roleName = role == .primary ? "primary" : "secondary"
         Text(title)
-            .font(.caption.bold())
+            .watchCaptionBold()
             .foregroundStyle(.secondary)
 
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
+        WatchFlowLayout(spacing: 6) {
             ForEach(WatchCustomExerciseMuscleAttribution.availableGroups) { group in
                 let selected = attribution.contains(group, as: role)
                 Button {
@@ -68,9 +124,12 @@ extension WatchCustomExerciseForm {
                     attribution.toggle(group, as: role)
                 } label: {
                     Text(group.displayName)
-                        .font(.caption2.bold())
-                        .frame(maxWidth: .infinity, minHeight: 28)
-                        .background(selected ? Color.green.opacity(0.35) : Color.white.opacity(0.1), in: Capsule())
+                        .watchCaptionBold()
+                        .padding(.horizontal, 10)
+                        .frame(minHeight: 32)
+                        .background(selected ? WatchTone.accent.opacity(0.32) : WatchTone.surface, in: Capsule())
+                        .padding(.vertical, 6)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("\(group.displayName), \(roleName) \(selected ? "selected" : "not selected")")
@@ -80,7 +139,8 @@ extension WatchCustomExerciseForm {
     }
 }
 
-/// Exercise info screen: chevron + two-line title, Add, then a stable detail toggle.
+/// Exercise confirmation screen (Cladiron Watch v4 screen 009): photo,
+/// equipment/muscle subtitle, Show details, then scroll to Add.
 struct WatchAddExercisePreview: View {
     let entry: ExerciseCatalogEntry
     let feedback: String?
@@ -89,67 +149,110 @@ struct WatchAddExercisePreview: View {
     let onAdd: () -> Void
     @Environment(\.modelContext) private var context
 
+    private var subtitle: String {
+        WatchExerciseSubtitlePresenter.text(for: entry)
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 6) {
                 header
+                heroPhoto
+                VStack(spacing: 2) {
+                    if !subtitle.isEmpty {
+                        Text(subtitle)
+                            .watchBodySemibold()
+                            .foregroundStyle(WatchTone.accent)
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
+                    }
+                    Button {
+                        WatchHaptics.tap()
+                        withAnimation(.easeOut(duration: 0.18)) { showingDetail.toggle() }
+                    } label: {
+                        HStack(spacing: 3) {
+                            Text(WatchAddExercisePresentation.detailToggleTitle(isExpanded: showingDetail))
+                            if !showingDetail {
+                                Image(systemName: "chevron.right")
+                                    .watchCaptionSemibold()
+                            }
+                        }
+                        .watchBodySemibold()
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .center)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(WatchAddExercisePresentation.detailToggleTitle(isExpanded: showingDetail))
+                    .accessibilityIdentifier("watchAddExercise.showDetail")
+                }
                 if let feedback {
                     Text(feedback)
-                        .font(.caption.bold())
+                        .watchCaptionBold()
                         .foregroundStyle(.orange)
                         .accessibilityIdentifier("watchAddExercise.feedback")
                 }
-                Button(action: onAdd) {
-                    Label("Add", systemImage: "plus.circle.fill")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.green)
-                .accessibilityIdentifier("watchAddExercise.previewAdd")
-
-                Button {
-                    WatchHaptics.tap()
-                    showingDetail.toggle()
-                } label: {
-                    Text(WatchAddExercisePresentation.detailToggleTitle(isExpanded: showingDetail))
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .accessibilityLabel(WatchAddExercisePresentation.detailToggleTitle(isExpanded: showingDetail))
-                .accessibilityIdentifier("watchAddExercise.showDetail")
-
                 if showingDetail,
                    let exercise = ExerciseCatalogSnapshot.exercise(id: entry.id, in: context) {
                     WatchExerciseDetailContent(exercise: exercise)
                 }
+                Button(action: onAdd) {
+                    Label("Add", systemImage: "plus")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(WatchPillStyle(kind: .primary))
+                .accessibilityIdentifier("watchAddExercise.previewAdd")
             }
-            .padding(.horizontal)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+        }
+        .background(WatchTone.canvas.ignoresSafeArea())
+    }
+
+    @ViewBuilder
+    private var heroPhoto: some View {
+        if let image = WatchExerciseImageLoader.image(named: entry.imageName, position: 0) {
+            Image(decorative: image, scale: 1, orientation: .up)
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: .infinity)
+                .frame(height: 96)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        } else {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(WatchTone.surface)
+                .frame(height: 108)
+                .overlay {
+                    Image(systemName: "figure.strengthtraining.traditional")
+                        .watchTitle()
+                        .foregroundStyle(WatchTone.secondary)
+                }
         }
     }
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 4) {
+        HStack(alignment: .center, spacing: 4) {
             Button {
                 WatchHaptics.tap()
                 showingDetail = false
                 onBack()
             } label: {
                 Image(systemName: "chevron.left")
-                    .frame(minWidth: WatchAddExercisePresentation.minimumTouchHeight,
+                    .watchCaptionSemibold()
+                    .frame(minWidth: 44,
                            minHeight: WatchAddExercisePresentation.minimumTouchHeight,
                            alignment: .leading)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .foregroundStyle(WatchTone.primary)
             .accessibilityLabel(WatchAddExercisePresentation.backAccessibilityLabel)
             .accessibilityIdentifier("watchAddExercise.previewChevron")
-
             Text(entry.name.localizedExerciseName)
-                .font(.headline)
-                .lineLimit(WatchAddExercisePresentation.exerciseNameMaxLines)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .frame(minHeight: WatchAddExercisePresentation.minimumTouchHeight, alignment: .center)
+                .watchBodySemibold()
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
         }
     }
 }
@@ -213,4 +316,12 @@ struct WatchAddConfirmationModifier: ViewModifier {
                 Text(outcome.message)
             }
     }
+}
+
+struct WatchAddExerciseSearchRow: Identifiable, Sendable {
+    let id: UUID
+    let name: String
+    let displayName: String
+    let subtitle: String
+    let entry: ExerciseCatalogEntry
 }

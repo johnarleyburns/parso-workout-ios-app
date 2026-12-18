@@ -31,13 +31,13 @@ struct ConsistencyHeatmapView: View {
         let d = display
         VStack(alignment: .leading, spacing: 0) {
             Text("Consistency")
-                .font(.headline)
+                .cadenceFont(.bodySemibold)
             Text(d.summary)
-                .font(.caption).foregroundStyle(.secondary).padding(.bottom, 10)
+                .cadenceFont(.caption).foregroundStyle(.secondary).padding(.bottom, 10)
 
             if d.trainedDays == 0 {
                 Text("Your training days fill in here \u{2014} the more you show up, the deeper the streak.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .cadenceFont(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 grid(cells: d.cells)
@@ -47,9 +47,8 @@ struct ConsistencyHeatmapView: View {
             CitationLink(citation: CitationRegistry.frequencyMeta,
                          context: String(localized: "Why weekly training frequency matters"), compact: true)
         }
-        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cadenceGlassCard(in: CadenceCardShape.rounded, tint: .green)
+        .cadenceCard()
         .accessibilityIdentifier("progress.consistencyHeatmap")
     }
 
@@ -78,14 +77,14 @@ struct ConsistencyHeatmapView: View {
 
     private var legend: some View {
         HStack(spacing: 6) {
-            Text("Less").font(.caption2).foregroundStyle(.tertiary)
+            Text("Less").cadenceFont(.caption).foregroundStyle(.tertiary)
             ForEach(ConsistencyHeatmapPresenter.Shade.allCases, id: \.rawValue) { shade in
                 RoundedRectangle(cornerRadius: 2, style: .continuous)
                     .fill(color(for: shade))
                     .overlay { glyph(for: shade, size: 11) }
                     .frame(width: 11, height: 11)
             }
-            Text("More").font(.caption2).foregroundStyle(.tertiary)
+            Text("More").cadenceFont(.caption).foregroundStyle(.tertiary)
         }
         .accessibilityHidden(true)
     }

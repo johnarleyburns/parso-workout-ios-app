@@ -79,10 +79,10 @@ struct ManualMobilityItemEditor: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Save") { save() }
                         .fontWeight(.semibold)
                         .accessibilityIdentifier("manualMobility.save")
                 }
@@ -129,7 +129,7 @@ struct ManualInstructionItemEditor: View {
                 }
                 Section {
                     Text("Instructions are saved in the plan and shown as a cue when the session is reviewed or handed to a compatible execution surface.")
-                        .font(.footnote)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -137,10 +137,10 @@ struct ManualInstructionItemEditor: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Save") {
                         item.text = item.text.trimmingCharacters(in: .whitespacesAndNewlines)
                         if !item.text.isEmpty { onSave(.instruction(item)) }
                     }

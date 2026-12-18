@@ -52,9 +52,38 @@ struct ObservationsPresenterTests {
 }
 
 struct ObservationsRoutingTests {
+    private func suggestion(_ id: String) -> HomeSuggestion {
+        HomeSuggestion(id: id,
+                       category: .progress,
+                       title: "Title \(id)",
+                       message: "Message \(id)",
+                       citationID: nil,
+                       sourceClaimKey: "claim.\(id)",
+                       priority: 0,
+                       confidence: 3)
+    }
+
     @Test func routingKeepsOwnersSeparate() {
         #expect(ProgressDataOwner.owner(for: .observations) == .observations)
         #expect(ProgressDataOwner.owner(for: .workoutHistory) == .pagedHistory)
+    }
+
+    @Test func homeBarShowsTheTopObservationTitle() {
+        let first = suggestion("a")
+        let second = suggestion("b")
+        let bar = HomeObservationBarPresenter.make(suggestions: [first, second])
+        #expect(!bar.isEmpty)
+        #expect(bar.count == 2)
+        #expect(bar.title == "Observations")
+        #expect(bar.subtitle == first.title)
+    }
+
+    @Test func homeBarHasAQuietEmptyState() {
+        let bar = HomeObservationBarPresenter.make(suggestions: [])
+        #expect(bar.isEmpty)
+        #expect(bar.count == 0)
+        #expect(bar.title == "Observations")
+        #expect(bar.subtitle == "No new observations")
     }
 
     @Test func emptyFeedHasNoShowMore() {

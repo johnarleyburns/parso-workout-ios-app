@@ -17,7 +17,8 @@ public struct ExportNativeDatabase: Codable, Equatable, Sendable {
         "PersistedPlanHeader", "PersistedPlanWeek", "PersistedPlanDay",
         "PersistedPlanSession", "PersistedPlanItem", "PersistedPlanSet",
         "PersistedClientRelationship", "ExerciseSuggestionExclusion",
-        "ScheduledWorkout", "PlanningDraft"
+        "ScheduledWorkout", "PlanningDraft", "CustomRoutine", "CustomYogaRoutine",
+        "CustomYogaPose", "MindfulnessSession"
     ]
 
     public var schemaVersion: Int
@@ -69,6 +70,7 @@ private struct NativeWorkoutSession: Codable, Equatable, Sendable {
     var enginePlanJSON: Data?
     var planSessionID: UUID?
     var scheduledWorkoutID: UUID?
+    var scheduledOccurrenceDayKey: String?
     var healthKitWorkoutUUID: UUID?
     var isLogged: Bool
     var deletedAt: Date?
@@ -123,6 +125,9 @@ private struct NativeExercise: Codable, Equatable, Sendable {
     var searchKeywords: [String]
     var instructions: [String]
     var imageName: String?
+    /// Optional so archives written before owner photos still decode.
+    var customPhotoData1: Data?
+    var customPhotoData2: Data?
     var level: String?
     var isFavorite: Bool
     var createdAt: Date
@@ -371,6 +376,15 @@ private struct NativeScheduledWorkout: Codable, Equatable, Sendable {
     var updatedAt: Date
     var deletedAt: Date?
     var originDevice: String
+    /// Additive fields. Optional so archives written before Calendar still decode.
+    var durationMinutes: Int?
+    var repeatWeekdaysRaw: String?
+    /// Additive routine/schedule separation fields. Optional so archives written
+    /// before these columns still import with safe empty defaults.
+    var routineKindRaw: String?
+    var routineIdentifier: String?
+    var repeatEndDayKey: String?
+    var occurrenceStatesData: Data?
 }
 
 private struct NativePlanningDraft: Codable, Equatable, Sendable {
@@ -382,6 +396,60 @@ private struct NativePlanningDraft: Codable, Equatable, Sendable {
     var updatedAt: Date
     var originDevice: String
     var deletedAt: Date?
+}
+
+private struct NativeCustomRoutine: Codable, Equatable, Sendable {
+    var id: UUID
+    var name: String
+    var exerciseCount: Int
+    var payloadData: Data
+    var payloadVersion: Int
+    var createdAt: Date
+    var updatedAt: Date
+    var originDevice: String
+    var deletedAt: Date?
+}
+
+private struct NativeCustomYogaRoutine: Codable, Equatable, Sendable {
+    var id: UUID
+    var name: String
+    var stepCount: Int
+    var payloadData: Data
+    var payloadVersion: Int
+    var createdAt: Date
+    var updatedAt: Date
+    var originDevice: String
+    var deletedAt: Date?
+}
+
+private struct NativeCustomYogaPose: Codable, Equatable, Sendable {
+    var id: UUID
+    var name: String
+    var sanskritName: String
+    var details: String
+    var imageData: Data?
+    var defaultHoldSeconds: Int
+    var createdAt: Date
+    var updatedAt: Date
+    var originDevice: String
+    var deletedAt: Date?
+}
+
+private struct NativeMindfulnessSession: Codable, Equatable, Sendable {
+    var id: UUID
+    var kindRaw: String
+    var start: Date
+    var endedAt: Date?
+    var plannedDurationSeconds: Int
+    var practiceSeconds: Double
+    var routineID: String?
+    var routineTitle: String?
+    var completedSteps: Int
+    var totalSteps: Int
+    var sourceRaw: String
+    var notes: String?
+    var isLogged: Bool
+    var updatedAt: Date
 }
 
 private enum NativeArchiveCodec {
@@ -422,6 +490,7 @@ public enum NativeDatabaseExport {
                                              enginePlanJSON: row.enginePlanJSON,
                                              planSessionID: row.planSessionID,
                                              scheduledWorkoutID: row.scheduledWorkoutID,
+                                             scheduledOccurrenceDayKey: row.scheduledOccurrenceDayKey,
                                              healthKitWorkoutUUID: row.healthKitWorkoutUUID,
                                              isLogged: row.isLogged, deletedAt: row.deletedAt,
                                              warmupSeconds: row.warmupSeconds,
@@ -461,6 +530,8 @@ public enum NativeDatabaseExport {
                                        secondaryMuscles: row.secondaryMuscles,
                                        searchKeywords: row.searchKeywords,
                                        instructions: row.instructions, imageName: row.imageName,
+                                       customPhotoData1: row.customPhotoData1,
+                                       customPhotoData2: row.customPhotoData2,
                                        level: row.level, isFavorite: row.isFavorite,
                                        createdAt: row.createdAt, updatedAt: row.updatedAt,
                                        originDevice: row.originDevice,
@@ -631,6 +702,36 @@ public enum NativeDatabaseExport {
                                             updatedAt: row.updatedAt, originDevice: row.originDevice,
                                             deletedAt: row.deletedAt))
         }
+        for row in try context.fetch(FetchDescriptor<CustomRoutine>()) {
+            try append("CustomRoutine", id: row.id, updatedAt: row.updatedAt,
+                        NativeCustomRoutine(id: row.id, name: row.name,
+                                            exerciseCount: row.exerciseCount,
+                                            payloadData: row.payloadData,
+                                            payloadVersion: row.payloadVersion,
+                                            createdAt: row.createdAt, updatedAt: row.updatedAt,
+                                            originDevice: row.originDevice,
+                                            deletedAt: row.deletedAt))
+        }
+        for row in try context.fetch(FetchDescriptor<CustomYogaRoutine>()) {
+            try append("CustomYogaRoutine", id: row.id, updatedAt: row.updatedAt,
+                        NativeCustomYogaRoutine(id: row.id, name: row.name,
+                                                stepCount: row.stepCount,
+                                                payloadData: row.payloadData,
+                                                payloadVersion: row.payloadVersion,
+                                                createdAt: row.createdAt, updatedAt: row.updatedAt,
+                                                originDevice: row.originDevice,
+                                                deletedAt: row.deletedAt))
+        }
+        for row in try context.fetch(FetchDescriptor<CustomYogaPose>()) {
+            try append("CustomYogaPose", id: row.id, updatedAt: row.updatedAt,
+                        NativeCustomYogaPose(id: row.id, name: row.name,
+                                             sanskritName: row.sanskritName,
+                                             details: row.details, imageData: row.imageData,
+                                             defaultHoldSeconds: row.defaultHoldSeconds,
+                                             createdAt: row.createdAt, updatedAt: row.updatedAt,
+                                             originDevice: row.originDevice,
+                                             deletedAt: row.deletedAt))
+        }
         for row in try context.fetch(FetchDescriptor<ScheduledWorkout>()) {
             try append("ScheduledWorkout", id: row.id, updatedAt: row.updatedAt,
                         NativeScheduledWorkout(id: row.id, scheduledDate: row.scheduledDate,
@@ -642,7 +743,27 @@ public enum NativeDatabaseExport {
                                                startedSessionID: row.startedSessionID,
                                                createdAt: row.createdAt, updatedAt: row.updatedAt,
                                                deletedAt: row.deletedAt,
-                                               originDevice: row.originDevice))
+                                               originDevice: row.originDevice,
+                                               durationMinutes: row.durationMinutes,
+                                               repeatWeekdaysRaw: row.repeatWeekdaysRaw,
+                                               routineKindRaw: row.routineKindRaw,
+                                               routineIdentifier: row.routineIdentifier,
+                                               repeatEndDayKey: row.repeatEndDayKey,
+                                               occurrenceStatesData: row.occurrenceStatesData))
+        }
+        for row in try context.fetch(FetchDescriptor<MindfulnessSession>()) {
+            try append("MindfulnessSession", id: row.id, updatedAt: row.updatedAt,
+                        NativeMindfulnessSession(id: row.id, kindRaw: row.kindRaw,
+                                                 start: row.start, endedAt: row.endedAt,
+                                                 plannedDurationSeconds: row.plannedDurationSeconds,
+                                                 practiceSeconds: row.practiceSeconds,
+                                                 routineID: row.routineID,
+                                                 routineTitle: row.routineTitle,
+                                                 completedSteps: row.completedSteps,
+                                                 totalSteps: row.totalSteps,
+                                                 sourceRaw: row.sourceRaw, notes: row.notes,
+                                                 isLogged: row.isLogged,
+                                                 updatedAt: row.updatedAt))
         }
 
         return ExportNativeDatabase(records: records)
@@ -705,6 +826,8 @@ public enum NativeDatabaseExport {
                                     secondaryMuscles: value.secondaryMuscles,
                                     searchKeywords: value.searchKeywords,
                                     instructions: value.instructions, imageName: value.imageName,
+                                    customPhotoData1: value.customPhotoData1,
+                                    customPhotoData2: value.customPhotoData2,
                                     level: value.level, isFavorite: value.isFavorite,
                                     createdAt: value.createdAt, updatedAt: value.updatedAt,
                                     originDevice: value.originDevice,
@@ -731,7 +854,10 @@ public enum NativeDatabaseExport {
             exercise.mechanics = value.mechanics; exercise.force = value.force
             exercise.primaryMuscles = value.primaryMuscles; exercise.secondaryMuscles = value.secondaryMuscles
             exercise.searchKeywords = value.searchKeywords; exercise.instructions = value.instructions
-            exercise.imageName = value.imageName; exercise.level = value.level
+            exercise.imageName = value.imageName
+            exercise.customPhotoData1 = value.customPhotoData1
+            exercise.customPhotoData2 = value.customPhotoData2
+            exercise.level = value.level
             exercise.isFavorite = value.isFavorite; exercise.createdAt = value.createdAt
             exercise.updatedAt = value.updatedAt; exercise.originDevice = value.originDevice
             exercise.loadAccountingMode = value.loadAccountingMode
@@ -768,6 +894,7 @@ public enum NativeDatabaseExport {
                                          activePartnerIDsData: StringArray.encode(value.activePartnerIDs),
                                          planSessionID: value.planSessionID,
                                          scheduledWorkoutID: value.scheduledWorkoutID,
+                                         scheduledOccurrenceDayKey: value.scheduledOccurrenceDayKey,
                                          updatedAt: value.updatedAt, originDevice: value.originDevice)
                 context.insert(session); sessionsByID[value.id] = session; changed += 1
             }
@@ -783,6 +910,7 @@ public enum NativeDatabaseExport {
             session.planKey = value.planKey; session.enginePlanId = value.enginePlanId
             session.engineRevisionId = value.engineRevisionId; session.enginePlanJSON = value.enginePlanJSON
             session.planSessionID = value.planSessionID; session.scheduledWorkoutID = value.scheduledWorkoutID
+            session.scheduledOccurrenceDayKey = value.scheduledOccurrenceDayKey
             session.healthKitWorkoutUUID = value.healthKitWorkoutUUID; session.isLogged = value.isLogged
             session.deletedAt = value.deletedAt; session.warmupSeconds = value.warmupSeconds
             session.cooldownSeconds = value.cooldownSeconds; session.prescribedLoadKg = value.prescribedLoadKg
@@ -946,6 +1074,19 @@ public enum NativeDatabaseExport {
             row.lastConnectedAt = v.lastConnectedAt; row.updatedAt = v.updatedAt
             if devices[v.id] == nil { context.insert(row); devices[v.id] = row; changed += 1 }
         }
+        var mindfulness = Dictionary(uniqueKeysWithValues: try context.fetch(FetchDescriptor<MindfulnessSession>()).map { ($0.id, $0) })
+        for record in records where record.entity == "MindfulnessSession" {
+            let v = try NativeArchiveCodec.decode(NativeMindfulnessSession.self, from: record.payload)
+            let row = mindfulness[v.id] ?? MindfulnessSession(id: v.id, kind: .yoga, source: .iphone)
+            row.kindRaw = v.kindRaw; row.start = v.start; row.endedAt = v.endedAt
+            row.plannedDurationSeconds = v.plannedDurationSeconds
+            row.practiceSeconds = v.practiceSeconds
+            row.routineID = v.routineID; row.routineTitle = v.routineTitle
+            row.completedSteps = v.completedSteps; row.totalSteps = v.totalSteps
+            row.sourceRaw = v.sourceRaw; row.notes = v.notes; row.isLogged = v.isLogged
+            row.updatedAt = v.updatedAt
+            if mindfulness[v.id] == nil { context.insert(row); mindfulness[v.id] = row; changed += 1 }
+        }
         var assessments = Dictionary(uniqueKeysWithValues: try context.fetch(FetchDescriptor<Assessment>()).map { ($0.id, $0) })
         for record in records where record.entity == "Assessment" {
             let v = try NativeArchiveCodec.decode(NativeAssessment.self, from: record.payload)
@@ -960,6 +1101,9 @@ public enum NativeDatabaseExport {
         try mergeTemplates(records, in: context, changed: &changed)
         try mergeScheduled(records, in: context, changed: &changed)
         try mergePlanningDrafts(records, in: context, changed: &changed)
+        try mergeCustomRoutines(records, in: context, changed: &changed)
+        try mergeCustomYogaRoutines(records, in: context, changed: &changed)
+        try mergeCustomYogaPoses(records, in: context, changed: &changed)
         try mergePlanRows(records, in: context, changed: &changed)
         try mergeExclusions(records, in: context, changed: &changed)
     }
@@ -998,6 +1142,49 @@ public enum NativeDatabaseExport {
         }
     }
 
+    private static func mergeCustomRoutines(_ records: [ExportNativeRecord], in context: ModelContext,
+                                             changed: inout Int) throws {
+        var rows = Dictionary(uniqueKeysWithValues: try context.fetch(FetchDescriptor<CustomRoutine>()).map { ($0.id, $0) })
+        for record in records where record.entity == "CustomRoutine" {
+            let v = try NativeArchiveCodec.decode(NativeCustomRoutine.self, from: record.payload)
+            let row = rows[v.id] ?? CustomRoutine(id: v.id)
+            row.name = v.name; row.exerciseCount = v.exerciseCount
+            row.payloadData = v.payloadData; row.payloadVersion = v.payloadVersion
+            row.createdAt = v.createdAt; row.updatedAt = v.updatedAt
+            row.originDevice = v.originDevice; row.deletedAt = v.deletedAt
+            if rows[v.id] == nil { context.insert(row); rows[v.id] = row; changed += 1 }
+        }
+    }
+
+    private static func mergeCustomYogaRoutines(_ records: [ExportNativeRecord], in context: ModelContext,
+                                                 changed: inout Int) throws {
+        var rows = Dictionary(uniqueKeysWithValues: try context.fetch(FetchDescriptor<CustomYogaRoutine>()).map { ($0.id, $0) })
+        for record in records where record.entity == "CustomYogaRoutine" {
+            let v = try NativeArchiveCodec.decode(NativeCustomYogaRoutine.self, from: record.payload)
+            let row = rows[v.id] ?? CustomYogaRoutine(id: v.id)
+            row.name = v.name; row.stepCount = v.stepCount
+            row.payloadData = v.payloadData; row.payloadVersion = v.payloadVersion
+            row.createdAt = v.createdAt; row.updatedAt = v.updatedAt
+            row.originDevice = v.originDevice; row.deletedAt = v.deletedAt
+            if rows[v.id] == nil { context.insert(row); rows[v.id] = row; changed += 1 }
+        }
+    }
+
+    private static func mergeCustomYogaPoses(_ records: [ExportNativeRecord], in context: ModelContext,
+                                              changed: inout Int) throws {
+        var rows = Dictionary(uniqueKeysWithValues: try context.fetch(FetchDescriptor<CustomYogaPose>()).map { ($0.id, $0) })
+        for record in records where record.entity == "CustomYogaPose" {
+            let v = try NativeArchiveCodec.decode(NativeCustomYogaPose.self, from: record.payload)
+            let row = rows[v.id] ?? CustomYogaPose(id: v.id)
+            if rows[v.id] != nil, v.updatedAt < row.updatedAt { continue }
+            row.name = v.name; row.sanskritName = v.sanskritName; row.details = v.details
+            row.imageData = v.imageData; row.defaultHoldSeconds = v.defaultHoldSeconds
+            row.createdAt = v.createdAt; row.updatedAt = v.updatedAt
+            row.originDevice = v.originDevice; row.deletedAt = v.deletedAt
+            if rows[v.id] == nil { context.insert(row); rows[v.id] = row; changed += 1 }
+        }
+    }
+
     private static func mergeScheduled(_ records: [ExportNativeRecord], in context: ModelContext,
                                        changed: inout Int) throws {
         var rows = Dictionary(uniqueKeysWithValues: try context.fetch(FetchDescriptor<ScheduledWorkout>()).map { ($0.id, $0) })
@@ -1007,6 +1194,12 @@ public enum NativeDatabaseExport {
             row.scheduledDate = v.scheduledDate; row.scheduledDayKey = v.scheduledDayKey
             row.timeZoneIdentifier = v.timeZoneIdentifier; row.title = v.title; row.payloadData = v.payloadData
             row.payloadVersion = v.payloadVersion; row.statusRaw = v.statusRaw; row.startedSessionID = v.startedSessionID
+            if let durationMinutes = v.durationMinutes { row.durationMinutes = max(1, durationMinutes) }
+            if let repeatWeekdaysRaw = v.repeatWeekdaysRaw { row.repeatWeekdaysRaw = repeatWeekdaysRaw }
+            if let routineKindRaw = v.routineKindRaw { row.routineKindRaw = routineKindRaw }
+            if let routineIdentifier = v.routineIdentifier { row.routineIdentifier = routineIdentifier }
+            if let repeatEndDayKey = v.repeatEndDayKey { row.repeatEndDayKey = repeatEndDayKey }
+            if let occurrenceStatesData = v.occurrenceStatesData { row.occurrenceStatesData = occurrenceStatesData }
             row.createdAt = v.createdAt; row.updatedAt = v.updatedAt; row.deletedAt = v.deletedAt; row.originDevice = v.originDevice
             if rows[v.id] == nil { context.insert(row); rows[v.id] = row; changed += 1 }
         }

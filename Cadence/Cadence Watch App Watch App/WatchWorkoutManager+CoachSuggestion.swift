@@ -3,16 +3,47 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 
 extension WatchWorkoutManager {
-    /// Applies a phone-transferred 12-week mirror. Older/duplicate files are
-    /// ignored by the store; a newer one refreshes the locally generated plan.
-    @discardableResult
-    func applyMesocycleMirrorFile(at url: URL) -> Bool {
-        guard let data = try? Data(contentsOf: url) else { return false }
-        let applied = WatchMesocycleMirrorStore().apply(data: data)
-        if applied {
-            mesocycleMirrorRevision = WatchMesocycleMirrorStore().currentRevision
+    /// Loads the mirror revision off the main actor. Cold launch used to
+    /// decode the whole plist-backed mirror synchronously before first paint.
+    func loadMesocycleMirrorRevisionInBackground() {
+        Task.detached(priority: .utility) { [weak self] in
+            let revision = WatchMesocycleMirrorStore().currentRevision
+            await MainActor.run { [weak self] in
+                guard let self, self.mesocycleMirrorRevision == nil else { return }
+                self.mesocycleMirrorRevision = revision
+            }
         }
-        return applied
+    }
+
+    /// Applies a phone-transferred 12-week mirror off the main actor. Older or
+    /// duplicate files are ignored by the store; a newer one refreshes the
+    /// locally generated plan. The temporary transfer file is cleaned up here.
+    func applyMesocycleMirrorFile(at url: URL) {
+        Task.detached(priority: .userInitiated) { [weak self] in
+            defer { try? FileManager.default.removeItem(at: url) }
+            guard let data = try? Data(contentsOf: url) else { return }
+            let store = WatchMesocycleMirrorStore()
+            guard store.apply(data: data) else { return }
+            let revision = store.currentRevision
+            await MainActor.run { [weak self] in
+                self?.mesocycleMirrorRevision = revision
+            }
+        }
+    }
+
+    /// A newer mirror may have been sent as a file transfer. If this context
+    /// announces a revision we do not have, ask once for a resend after
+    /// reading the stored mirror off the main actor.
+    func requestMirrorIfRevisionMismatch(_ revision: String) {
+        Task.detached(priority: .utility) { [weak self] in
+            let stored = WatchMesocycleMirrorStore().currentRevision
+            guard revision != stored else { return }
+            await MainActor.run { [weak self] in
+                guard let self, self.lastMesocycleMirrorSyncRequest != revision else { return }
+                self.lastMesocycleMirrorSyncRequest = revision
+                self.requestSettingsSync()
+            }
+        }
     }
 
     /// The envelope only if unexpired and well-formed right now; expired data is diagnostic only.

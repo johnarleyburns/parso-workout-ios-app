@@ -8,6 +8,10 @@ import CadenceWorkoutFeatures
 /// selectors — the whole list is visible by scrolling.
 struct WatchMuscleCoverageView: View {
     let summary: WatchSync.WeekSummary?
+    /// The page-style TabView builds all pages up front; skip the two anatomy
+    /// maps and 20-row list until this page is visible on Today.
+    var isActive: Bool = true
+    @State private var showingNumbers = true
 
     private var sets: [MuscleGroup: Double] {
         guard let summary else { return [:] }
@@ -18,79 +22,147 @@ struct WatchMuscleCoverageView: View {
         }
     }
 
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
-                heatMap(.front, title: "Front")
-                heatMap(.back, title: "Back")
+    /// The phone publishes the user's credited-set goal per tracked group, so
+    /// the Watch's denominator matches the Goals screen instead of always 12.
+    private var targets: [MuscleGroup: Double] {
+        guard let summary else { return [:] }
+        return summary.muscleTargets.reduce(into: [:]) { result, entry in
+            if let group = MuscleGroup(rawValue: entry.key) {
+                result[group] = entry.value
+            }
+        }
+    }
 
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(MuscleGroup.canonicalOrder, id: \.self) { group in
-                        HStack(spacing: 6) {
-                            Circle()
-                                .fill(heatColor(sets: sets[group] ?? 0))
-                                .frame(width: 7, height: 7)
-                            Text(group.displayName)
-                                .font(.caption2)
-                                .lineLimit(1)
-                            Spacer(minLength: 4)
-                            Text(hasCoverageData
-                                 ? "\(formatted(sets[group] ?? 0))/12"
-                                 : "—")
-                                .font(.caption2.monospacedDigit())
-                                .foregroundStyle(.secondary)
-                        }
-                        .frame(minHeight: 20)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(hasCoverageData
-                                            ? "\(group.displayName), \(formatted(sets[group] ?? 0)) of 12 sets this week"
-                                            : "\(group.displayName), coverage not synced from iPhone")
-                        if group != MuscleGroup.canonicalOrder.last {
-                            Divider().opacity(0.35)
+    private func goal(_ group: MuscleGroup, targets: [MuscleGroup: Double]) -> Int? {
+        guard let target = targets[group], target > 0 else { return nil }
+        return Int(target.rounded())
+    }
+
+    @ViewBuilder
+    var body: some View {
+        if isActive {
+            content
+        } else {
+            Color.clear
+        }
+    }
+
+    private var content: some View {
+        // Decode the two dictionaries once per page build. They used to be
+        // computed properties read several times per row and per anatomy layer.
+        let setsByGroup = sets
+        let targetsByGroup = targets
+        let hasCoverage = hasCoverageData
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .center, spacing: 4) {
+                    mapPanel(.front, sets: setsByGroup, hasCoverage: hasCoverage)
+                    mapPanel(.back, sets: setsByGroup, hasCoverage: hasCoverage)
+                }
+                .frame(height: 142)
+
+                Button {
+                    WatchHaptics.tap()
+                    showingNumbers.toggle()
+                } label: {
+                    HStack(spacing: 4) {
+                        Text("Weekly sets")
+                        Image(systemName: "chevron.right")
+                    }
+                    .watchBodyBold()
+                    .foregroundStyle(WatchTone.accent)
+                    .frame(maxWidth: .infinity, minHeight: 32)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("watch.muscleGroups.weeklySets")
+
+                if showingNumbers {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(MuscleGroup.canonicalOrder, id: \.self) { group in
+                            let groupSets = setsByGroup[group] ?? 0
+                            let groupGoal = goal(group, targets: targetsByGroup)
+                            HStack(spacing: 6) {
+                                Circle()
+                                    .fill(heatColor(groupSets, hasCoverage: hasCoverage))
+                                    .frame(width: 7, height: 7)
+                                Text(group.displayName)
+                                    .watchBodySemibold()
+                                    .lineLimit(1)
+                                Spacer(minLength: 4)
+                                Text(hasCoverage
+                                     ? "\(formatted(groupSets))\(groupGoal.map { "/\($0)" } ?? "")"
+                                     : "—")
+                                    .watchBodySemiboldMonospaced()
+                                    .foregroundStyle(WatchTone.secondary)
+                            }
+                            .frame(minHeight: 34)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(hasCoverage
+                                                ? "\(group.displayName), \(formatted(groupSets))\(groupGoal.map { " of \($0)" } ?? "") sets this week"
+                                                : "\(group.displayName), coverage not synced from iPhone")
+                            if group != MuscleGroup.canonicalOrder.last {
+                                Divider().opacity(0.35)
+                            }
                         }
                     }
                 }
-                .padding(.top, 2)
             }
-            .padding(.horizontal, 4)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
         }
-        .navigationTitle("Muscle Groups")
+        .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle("Muscles")
         .accessibilityIdentifier("watch.muscleGroups")
     }
 
-    private func heatMap(_ panel: MuscleMapPanel, title: LocalizedStringKey) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title)
-                .font(.caption.bold())
-                .foregroundStyle(.secondary)
-            GeometryReader { proxy in
-                let ratio = CGFloat(MuscleMapLayout.panelRatio)
-                let height = min(proxy.size.height, proxy.size.width / ratio)
-                let imageSize = CGSize(width: height * ratio, height: height)
-                let layers = MuscleMapLayout.colourLayers(
-                    for: panel,
-                    visibleGroups: Set(MuscleGroup.canonicalOrder))
-                ZStack {
-                    Image(panel == .front ? "MuscleMapFront" : "MuscleMapBack")
+    private func mapPanel(_ panel: MuscleMapPanel, sets: [MuscleGroup: Double],
+                          hasCoverage: Bool) -> some View {
+        GeometryReader { proxy in
+            let ratio = CGFloat(MuscleMapLayout.panelRatio)
+            let height = min(proxy.size.height, proxy.size.width / ratio)
+            let imageSize = CGSize(width: height * ratio, height: height)
+            let layers = MuscleMapLayout.colourLayers(
+                for: panel,
+                visibleGroups: Set(MuscleGroup.canonicalOrder))
+            ZStack {
+                Image(panel == .front ? "MuscleMapFront" : "MuscleMapBack")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: imageSize.width, height: imageSize.height)
+                ForEach(layers) { layer in
+                    Image(MuscleMapLayout.maskAssetName(for: layer.mask, panel: panel))
+                        .renderingMode(.template)
                         .resizable()
                         .scaledToFit()
                         .frame(width: imageSize.width, height: imageSize.height)
-                    ForEach(layers) { layer in
-                        Image(MuscleMapLayout.maskAssetName(for: layer.mask, panel: panel))
-                            .renderingMode(.template)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: imageSize.width, height: imageSize.height)
-                            .foregroundStyle(heatColor(sets: sets[layer.colourGroup] ?? 0))
-                    }
+                        .foregroundStyle(heatColor(sets[layer.colourGroup] ?? 0,
+                                                   hasCoverage: hasCoverage))
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .frame(height: 142)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(title))
+        .accessibilityLabel(Text(panel == .front ? "Front" : "Back"))
         .accessibilityIdentifier("watch.muscleGroups.\(panel.rawValue)")
+    }
+
+    private func heatScale(hasCoverage: Bool) -> some View {
+        HStack(spacing: 8) {
+            scaleKey("0", color: heatColor(0, hasCoverage: true))
+            scaleKey("1–3", color: heatColor(1, hasCoverage: true))
+            scaleKey("4–7", color: heatColor(4, hasCoverage: true))
+            scaleKey("8+", color: heatColor(8, hasCoverage: true))
+        }
+        .opacity(hasCoverage ? 1 : 0.5)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func scaleKey(_ label: String, color: Color) -> some View {
+        HStack(spacing: 3) {
+            Circle().fill(color).frame(width: 7, height: 7).accessibilityHidden(true)
+            Text(verbatim: label)
+                .foregroundStyle(WatchTone.secondary)
+        }
     }
 
     /// Until the phone publishes coverage the Watch has no idea which muscles
@@ -99,8 +171,8 @@ struct WatchMuscleCoverageView: View {
         !(summary?.muscleSets.isEmpty ?? true)
     }
 
-    private func heatColor(sets: Double) -> Color {
-        guard hasCoverageData else { return WatchTone.surfaceRaised }
+    private func heatColor(_ sets: Double, hasCoverage: Bool) -> Color {
+        guard hasCoverage else { return WatchTone.surfaceRaised }
         guard sets.isFinite, sets > 0 else { return WatchWeekView.color(.red) }
         if sets < 4 { return WatchWeekView.color(.yellow) }
         if sets < 8 { return WatchWeekView.color(.lightGreen) }

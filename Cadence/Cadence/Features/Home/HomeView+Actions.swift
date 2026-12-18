@@ -35,32 +35,6 @@ extension HomeView {
         ContributionCoordinator.recordWorkoutCompleted()
     }
 
-    func startScheduledWorkout(_ record: ScheduledWorkout) {
-        if let cardio = try? ScheduledWorkoutStore.decodeCardioType(record.payloadData,
-                                                                    version: record.payloadVersion) {
-            guard active.liveWorkout.active == nil else {
-                showWorkoutConflict = true
-                return
-            }
-            start(WorkoutType(rawValue: cardio.rawValue) ?? .other)
-            return
-        }
-        guard let plan = try? ScheduledWorkoutStore.decode(record.payloadData,
-                                                           version: record.payloadVersion) else {
-            routeFailure = .scheduledWorkout(record.id)
-            #if DEBUG
-            routeDiagnostics = HomeRouteDiagnostics(
-                route: "HomeRoute.workoutEditor",
-                source: "scheduled-workout",
-                requestID: UUID(),
-                failureReason: String(localized: "Scheduled workout payload could not be decoded"))
-            #endif
-            return
-        }
-        scheduledWorkoutBeingStarted = record.id
-        workoutEditorPlan = plan
-    }
-
     func logPlatformSet(_ request: CadencePlatformRequestStore.LogSetRequest) {
         guard let session = active.strengthSession else { return }
         let exercise = session.exercisesInOrder.first {
@@ -291,10 +265,11 @@ extension HomeView {
     /// Tap-time lookup of today's scheduled row (never during render).
     @discardableResult
     func startTodayScheduledWorkout() -> Bool {
-        guard let row = scheduledWorkouts.first(where: {
-            Calendar.current.isDateInToday($0.scheduledDate) && $0.isVisible
-        }) else { return false }
-        startScheduledWorkout(row)
+        guard let item = HomeTodaySchedulePresenter.featured(todayScheduledItems()),
+              let row = scheduledWorkouts.first(where: { $0.id == item.recordID }) else {
+            return false
+        }
+        startScheduledWorkout(row, occurrenceDayKey: item.occurrenceDayKey)
         return true
     }
     func openTodayWorkout(_ row: WorkoutsTodayPresenter.Row) {
@@ -356,25 +331,17 @@ extension HomeView {
     }
     func resumeWeekSession(_ session: WorkoutSession) {
         Haptics.selection()
-        if active.strengthSession == nil {
-            active.adopt(session, heartbeat: WorkoutHeartbeatStore.read())
-        }
-        active.present()
+        active.resumeFromHome(session, heartbeat: WorkoutHeartbeatStore.read())
     }
     func resumeCard(_ session: WorkoutSession) -> some View {
         Button {
-            Haptics.selection()
-            if active.strengthSession == nil {
-                let heartbeat = WorkoutHeartbeatStore.read()
-                active.adopt(session, heartbeat: heartbeat)
-            }
-            active.present()
+            resumeWeekSession(session)
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: "figure.strengthtraining.traditional").font(.title2)
+                Image(systemName: "figure.strengthtraining.traditional").font(CadenceType.title)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Resume \(session.title.isEmpty ? "Workout" : session.title)").font(.headline)
-                    Text("\(session.setsCount) sets logged").font(.caption).foregroundStyle(.secondary)
+                    Text("Resume \(session.title.isEmpty ? "Workout" : session.title)").font(CadenceType.bodySemibold)
+                    Text("\(session.setsCount) sets logged").font(CadenceType.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right").foregroundStyle(.secondary)
@@ -388,5 +355,19 @@ extension HomeView {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain).accessibilityIdentifier("home.resume")
+    }
+    func handleInsightAction(_ action: Insight.Action) {
+        switch action {
+        case .addGapsToPlan(let deficits):
+            pendingAddGapsDeficits = deficits
+        case .revertToSafePlan:
+            settings.coachPlanOverrideWeekKey = nil
+            Haptics.selection()
+        }
+    }
+    func confirmAddGaps() {
+        Haptics.selection()
+        settings.coachPlanOverrideWeekKey = AppSettings.weekKey(for: Date())
+        pendingAddGapsDeficits = nil
     }
 }

@@ -16,6 +16,7 @@ struct InlineSetEditorView: View {
     let onActivity: () -> Void
     let onEffortMode: (WatchEffortMode) -> Void
     let onAddPartner: (() -> Void)?
+    let initialDraft: ExpandedSetDraftModel
 
     @State var draft: ExpandedSetDraftModel
     @State private var increment: Double
@@ -31,6 +32,8 @@ struct InlineSetEditorView: View {
     @State var historyPresented = false
     @State var partnersPresented = false
     @State var effortPresented = false
+    @State private var discardPresented = false
+    @State private var pageGutter: CGFloat = 16
 
     init(config: InlineEditorConfig, wouldBePR: ((Double, Int) -> Bool)?,
          onSave: @escaping (SetDraft) -> Void, onDelete: (() -> Void)?,
@@ -42,9 +45,11 @@ struct InlineSetEditorView: View {
         self.onEffortMode = onEffortMode
         self.onAddPartner = onAddPartner
         let value = Double(config.weight.replacingOccurrences(of: ",", with: ".")) ?? 0
-        _draft = State(initialValue: ExpandedSetDraftModel(weight: value, reps: config.reps,
-                                                            rpe: config.rpe.map(Double.init), unit: config.unit,
-                                                            effortMode: config.effortMode))
+        let initial = ExpandedSetDraftModel(weight: value, reps: config.reps,
+                                            rpe: config.rpe.map(Double.init), unit: config.unit,
+                                            effortMode: config.effortMode)
+        self.initialDraft = initial
+        _draft = State(initialValue: initial)
         _increment = State(initialValue: config.unit == .pounds ? 5 : 2.5)
         _typedWeight = State(initialValue: config.weight)
         _typedReps = State(initialValue: "\(config.reps)")
@@ -67,35 +72,63 @@ struct InlineSetEditorView: View {
         }
         return String(localized: "No effort selected")
     }
+    var hasUnsavedChanges: Bool {
+        draft != initialDraft || performerID != config.performerID
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
                     if config.hasPartners {
                         performerTopSelector
                     }
                     headerContext
+                    previousValuesSection
                     if config.nonWeighted {
                         Label("Non-weighted movement · no load entry", systemImage: "figure.strengthtraining.traditional")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(16)
-                            .background(.background, in: RoundedRectangle(cornerRadius: 16))
+                            .cadenceCard()
                     } else {
                         weightSection
                     }
                     repsSection
+                    if config.effortMode == .rpe || config.effortMode == .rir { effortInlineSection }
+                    if isPR {
+                        Label("Would be a PR", systemImage: "trophy.fill")
+                            .foregroundStyle(CadenceTheme.achievementText)
+                            .cadenceFont(.bodySemibold)
+                    }
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
+                .padding(.horizontal, pageGutter)
+                .padding(.top, CadenceTheme.pageTopInset)
                 .padding(.bottom, CGFloat(LayoutMetrics.setEditorFooterGap))
+                .frame(maxWidth: DashboardLayoutPolicy.centeredMaxWidth, alignment: .leading)
+                .frame(maxWidth: .infinity)
+            }
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.width
+            } action: { width in
+                pageGutter = width >= 600 ? 24 : 16
             }
             .safeAreaInset(edge: .bottom) { footer }
-            .background(Color(uiColor: .systemGroupedBackground))
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
+            .navigationTitle(Text("\(config.exerciseName.localizedExerciseName) · \(config.setNumberText)"))
             .navigationBarTitleDisplayMode(.inline)
+            .interactiveDismissDisabled(hasUnsavedChanges)
             .toolbar {
-                if onDelete != nil { ToolbarItem(placement: .topBarTrailing) { Button("Delete", role: .destructive) { deletePresented = true }.accessibilityIdentifier("setEditor.delete") } }
+                ToolbarItem(placement: .cancellationAction) {
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel",
+                                             accessibilityIdentifier: "setEditor.cancel") {
+                        if hasUnsavedChanges { discardPresented = true } else { onCancel() }
+                    }
+                }
+                if onDelete != nil { ToolbarItem(placement: .topBarTrailing) { CadenceToolbarIconButton(systemImage: "trash", label: "Delete", tint: CadenceTheme.destructive, role: .destructive) { deletePresented = true }.accessibilityIdentifier("setEditor.delete") } }
+            }
+            .confirmationDialog("Discard changes?", isPresented: $discardPresented, titleVisibility: .visible) {
+                Button("Discard", role: .destructive) { onCancel() }
+                Button("Keep editing", role: .cancel) { }
             }
             .alert("Delete \(config.exerciseName), \(config.setNumberText)?", isPresented: $deletePresented) {
                 Button("Delete", role: .destructive) { Haptics.restComplete(); onDelete?() }
@@ -131,15 +164,15 @@ struct InlineSetEditorView: View {
                 if config.setTotal > 0 {
                     setProgressRing
                     Text("\(config.setNumber)/\(config.setTotal)")
-                        .font(.subheadline.weight(.bold))
+                        .cadenceFont(.bodySemibold)
                         .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                         .accessibilityIdentifier("setEditor.setGauge")
                         .accessibilityLabel("Set \(config.setNumber) of \(config.setTotal)")
                 }
                 Text(config.exerciseName.localizedExerciseName)
-                    .font(.headline)
-                    .lineLimit(2)
+                    .cadenceFont(.bodySemibold)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityIdentifier("setEditor.exerciseName")
                 Menu {
@@ -160,54 +193,16 @@ struct InlineSetEditorView: View {
                     .accessibilityIdentifier("setEditor.menu.effort")
                 } label: {
                     Image(systemName: "ellipsis")
-                        .font(.headline)
-                        .foregroundStyle(.secondary)
-                        .frame(width: 36, height: 36)
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .frame(width: 44, height: 44)
                 }
                 .accessibilityIdentifier("setEditor.menu")
                 .accessibilityLabel("Set options")
             }
             if let context = config.recordedText {
-                Text(context).font(.caption).foregroundStyle(.secondary)
+                Text(context).cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-
-    private var setProgressRing: some View {
-        let progress = config.setTotal > 0
-            ? min(1, max(0, Double(config.setNumber) / Double(config.setTotal)))
-            : 0
-        return ZStack {
-            Circle().stroke(Color.green.opacity(0.22), lineWidth: 3)
-            Circle()
-                .trim(from: 0, to: progress)
-                .stroke(Color.green, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-        }
-        .frame(width: 20, height: 20)
-        .accessibilityHidden(true)
-    }
-
-    @ViewBuilder
-    private func setEditorSheet<Content: View>(title: String,
-                                               @ViewBuilder content: () -> Content) -> some View {
-        NavigationStack {
-            ScrollView {
-                content()
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 16)
-            }
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
-                        historyPresented = false
-                        partnersPresented = false
-                        effortPresented = false
-                    }
-                }
             }
         }
     }
@@ -216,133 +211,180 @@ struct InlineSetEditorView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 8) {
                 Text(config.bodyweight ? "Added weight" : "Weight")
-                    .font(.headline)
+                    .cadenceFont(.bodySemibold)
                     .fixedSize()
-                // Plate/increment buttons live on the Weight title row so they
-                // no longer take a whole extra row above the number.
-                ScrollViewReader { proxy in
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
-                            ForEach(ExpandedSetDraftModel.increments(for: config.unit), id: \.self) { value in
-                                Button { increment = value; Haptics.selection() } label: {
-                                    Text(incrementLabel(value))
-                                        .font(.caption2.weight(.semibold))
-                                        .fixedSize(horizontal: true, vertical: false)
-                                        .frame(minHeight: 28)
-                                        .padding(.horizontal, 4)
-                                }
-                                .buttonStyle(.bordered)
-                                .controlSize(.mini)
-                                .tint(increment == value ? .green : .secondary)
-                                .accessibilityIdentifier("setEditor.weight.increment.\(displayID(value))")
-                                .accessibilityAddTraits(increment == value ? .isSelected : [])
-                                .id(value)
-                            }
+                // Plate/increment chips wrap in source order instead of
+                // clipping inside a horizontal scroller.
+                CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
+                    ForEach(ExpandedSetDraftModel.increments(for: config.unit), id: \.self) { value in
+                        CadenceFilterPill(
+                            title: incrementLabel(value),
+                            isSelected: increment == value) {
+                            increment = value
                         }
-                        .padding(.horizontal, 1)
+                        .accessibilityIdentifier("setEditor.weight.increment.\(displayID(value))")
                     }
-                    .contentMargins(.horizontal, 1, for: .scrollContent)
-                    .onAppear { proxy.scrollTo(increment, anchor: .center) }
                 }
-                .frame(height: 34)
+                .frame(minHeight: CGFloat(LayoutMetrics.chipMinHeight))
             }
-            if config.bodyweight { Text("Bodyweight - added weight only").font(.caption).foregroundStyle(.secondary) }
-            HStack(spacing: 12) {
-                weightStepButton("−", label: "Decrease weight",
-                                 identifier: "setEditor.weight.minus") {
-                    hasExplicitWeightEntry = true
-                    draft.adjustWeight(by: -increment)
-                    Haptics.selection()
-                }
-                Button { typedWeight = weightText; keypadPresented = true } label: {
-                    HStack(alignment: .lastTextBaseline, spacing: 6) {
-                        Text(weightText)
-                            .scaledSystemFont(32, relativeTo: .title2, weight: .bold, design: .rounded)
-                            .monospacedDigit()
-                            .lineLimit(1)
-                            .allowsTightening(true)
-                        Text(config.unit.abbreviation).font(.title3.weight(.semibold))
+            if config.bodyweight { Text("Bodyweight - added weight only").cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary) }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    weightStepButton("−", label: "Decrease weight",
+                                     identifier: "setEditor.weight.minus") {
+                        hasExplicitWeightEntry = true
+                        draft.adjustWeight(by: -increment)
+                        Haptics.selection()
                     }
-                    .frame(maxWidth: .infinity)
+                    Button { typedWeight = weightText; keypadPresented = true } label: {
+                        HStack(alignment: .lastTextBaseline, spacing: 6) {
+                            Text(weightText)
+                                .scaledSystemFont(32, relativeTo: .title2, weight: .bold, design: .rounded)
+                                .monospacedDigit()
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(config.unit.abbreviation).cadenceFont(.title)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("setEditor.weightValue")
+                    .accessibilityValue("\(weightText) \(config.unit.abbreviation)")
+                    weightStepButton("+", label: "Increase weight",
+                                     identifier: "setEditor.weight.plus") {
+                        hasExplicitWeightEntry = true
+                        draft.adjustWeight(by: increment)
+                        Haptics.selection()
+                    }
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("setEditor.weightValue")
-                .accessibilityValue("\(weightText) \(config.unit.abbreviation)")
-                weightStepButton("+", label: "Increase weight",
-                                 identifier: "setEditor.weight.plus") {
-                    hasExplicitWeightEntry = true
-                    draft.adjustWeight(by: increment)
-                    Haptics.selection()
+                VStack(spacing: 12) {
+                    weightValueButton
+                    HStack(spacing: 12) {
+                        weightStepButton("−", label: "Decrease weight",
+                                         identifier: "setEditor.weight.minus") {
+                            hasExplicitWeightEntry = true
+                            draft.adjustWeight(by: -increment)
+                            Haptics.selection()
+                        }
+                        weightStepButton("+", label: "Increase weight",
+                                         identifier: "setEditor.weight.plus") {
+                            hasExplicitWeightEntry = true
+                            draft.adjustWeight(by: increment)
+                            Haptics.selection()
+                        }
+                    }
                 }
             }
-            if isPR { Label("Would be a PR", systemImage: "trophy.fill").foregroundStyle(.orange).font(.subheadline.weight(.semibold)) }
-        }.padding(16).background(.background, in: RoundedRectangle(cornerRadius: 16))
+            if let keypadError {
+                Text(keypadError).cadenceFont(.caption).foregroundStyle(CadenceTheme.warning)
+                    .accessibilityIdentifier("setEditor.weight.error")
+            }
+        }.cadenceCard()
+    }
+    private var weightValueButton: some View {
+        Button { typedWeight = weightText; keypadPresented = true } label: {
+            HStack(alignment: .lastTextBaseline, spacing: 6) {
+                Text(weightText)
+                    .scaledSystemFont(32, relativeTo: .title2, weight: .bold, design: .rounded)
+                    .monospacedDigit()
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(config.unit.abbreviation).cadenceFont(.title)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("setEditor.weightValue")
+        .accessibilityValue("\(weightText) \(config.unit.abbreviation)")
     }
     private var repsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Reps").font(.headline)
-            HStack(spacing: 12) {
-                weightStepButton("−", label: "Decrease reps",
-                                 identifier: "setEditor.reps.minus") {
-                    draft.adjustReps(by: -1)
-                    Haptics.selection()
+            Text("Reps").cadenceFont(.bodySemibold)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    weightStepButton("−", label: "Decrease reps",
+                                     identifier: "setEditor.reps.minus") {
+                        draft.adjustReps(by: -1)
+                        Haptics.selection()
+                    }
+                    repsValueButton
+                    weightStepButton("+", label: "Increase reps",
+                                     identifier: "setEditor.reps.plus") {
+                        draft.adjustReps(by: 1)
+                        Haptics.selection()
+                    }
                 }
-                Button {
-                    typedReps = "\(draft.reps)"
-                    repsKeypadPresented = true
-                } label: {
-                    Text("\(draft.reps)")
-                        .scaledSystemFont(32, relativeTo: .title2, weight: .bold, design: .rounded)
-                        .monospacedDigit()
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.plain)
-                .contentShape(Rectangle())
-                .accessibilityLabel("\(draft.reps) reps")
-                .accessibilityHint("Tap to enter a rep count")
-                .accessibilityIdentifier("setEditor.reps.value")
-                weightStepButton("+", label: "Increase reps",
-                                 identifier: "setEditor.reps.plus") {
-                    draft.adjustReps(by: 1)
-                    Haptics.selection()
+                VStack(spacing: 12) {
+                    repsValueButton
+                    HStack(spacing: 12) {
+                        weightStepButton("−", label: "Decrease reps",
+                                         identifier: "setEditor.reps.minus") {
+                            draft.adjustReps(by: -1)
+                            Haptics.selection()
+                        }
+                        weightStepButton("+", label: "Increase reps",
+                                         identifier: "setEditor.reps.plus") {
+                            draft.adjustReps(by: 1)
+                            Haptics.selection()
+                        }
+                    }
                 }
             }
-        }.padding(16).background(.background, in: RoundedRectangle(cornerRadius: 16))
+        }.cadenceCard()
+    }
+    private var repsValueButton: some View {
+        Button {
+            typedReps = "\(draft.reps)"
+            repsKeypadPresented = true
+        } label: {
+            Text("\(draft.reps)")
+                .scaledSystemFont(32, relativeTo: .title2, weight: .bold, design: .rounded)
+                .monospacedDigit()
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: CadenceTheme.actionMinHeight)
+        }
+        .buttonStyle(.plain)
+        .contentShape(Rectangle())
+        .accessibilityLabel("\(draft.reps) reps")
+        .accessibilityHint("Tap to enter a rep count")
+        .accessibilityIdentifier("setEditor.reps.value")
     }
     private var footer: some View {
-        Button(action: {
-            guard let result = draft.submit() else { return }
-            // Gate through CuePolicy (via CelebrationCuePlayer) so Settings →
-            // Celebrations controls this manual-log haptic the same way as the
-            // primary set-logging path in SessionView+SetActions.
-            if let kind = CelebrationCuePlayer(celebrationStyle: settings.celebrationStyle)
-                .decide(for: .loggedSet(isPersonalBest: isPR))?.kind {
-                Haptics.play(kind)
+        CadenceBottomBar {
+            Button(action: commitDraft) {
+                Text(verbatim: config.isEditing ? String(localized: "Save") : String(localized: "Log set"))
+                    .frame(maxWidth: .infinity)
             }
-            onSave(SetDraft(weightString: config.nonWeighted ? "0" : weightText, unit: config.unit, reps: result.reps, rpe: result.rpe.map { Int($0) }, bodyweight: config.bodyweight, performerID: performerID, repsWereEdited: draft.didEditReps))
-        }) {
-            Text("Log").frame(maxWidth: .infinity)
+            .buttonStyle(CadencePrimaryButtonStyle())
+            .disabled(draft.hasSubmitted)
+            .overlay { if draft.hasSubmitted { ProgressView() } }
+            .accessibilityIdentifier(config.isEditing ? "setEditor.save" : "session.set.log")
         }
-        .buttonStyle(.borderedProminent)
-        .tint(CadenceTheme.accent)
-        .controlSize(.large)
-        .frame(maxWidth: .infinity, minHeight: 56)
-        .disabled(draft.hasSubmitted)
-        .overlay { if draft.hasSubmitted { ProgressView() } }
-        .accessibilityIdentifier(config.isEditing ? "setEditor.save" : "session.set.log")
-        .padding(.horizontal, 20).padding(.vertical, 10).background(.bar)
     }
-    func adjustmentButton(_ title: String, action: @escaping () -> Void) -> some View { Button(title, action: action).font(.title3.weight(.bold)).buttonStyle(.bordered).tint(.green).frame(maxWidth: .infinity, minHeight: 56).contentShape(Rectangle()).padding(.vertical, 9) }
+    private func commitDraft() {
+        guard let result = draft.submit() else { return }
+        if let kind = CelebrationCuePlayer(celebrationStyle: settings.celebrationStyle)
+            .decide(for: .loggedSet(isPersonalBest: isPR))?.kind {
+            Haptics.play(kind)
+        }
+        onSave(SetDraft(weightString: config.nonWeighted ? "0" : weightText,
+                        unit: config.unit, reps: result.reps,
+                        rpe: result.rpe.map { Int($0) },
+                        bodyweight: config.bodyweight, performerID: performerID,
+                        repsWereEdited: draft.didEditReps))
+    }
     private func weightStepButton(_ title: String, label: LocalizedStringKey,
                                   identifier: String,
                                   action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.title2.weight(.bold))
+                .cadenceFont(.title)
                 .frame(width: 52, height: 56)
+                .background(CadenceTheme.raisedSurface, in: Capsule())
+                .overlay(Capsule().strokeBorder(CadenceTheme.separator, lineWidth: 1))
+                .contentShape(Capsule())
         }
-        .buttonStyle(.bordered)
-        .tint(.green)
+        .buttonStyle(.plain)
         .accessibilityLabel(label)
         .accessibilityIdentifier(identifier)
     }

@@ -15,13 +15,13 @@ struct WatchSentWorkoutsSection: View {
         Group {
             if !store.pending.isEmpty {
                 Text("Workout sent from your phone")
-                    .font(.caption2.weight(.bold)).foregroundStyle(WatchTone.accent)
+                    .watchCaptionBold().foregroundStyle(WatchTone.accent)
                     .listRowBackground(Color.clear)
                 ForEach(store.pending) { session in
                     Button { start(session) } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(title(session)).font(.footnote.weight(.semibold))
-                            Text(detail(session)).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
+                            Text(title(session)).watchBodySemibold()
+                            Text(detail(session)).watchCaption().foregroundStyle(.secondary).lineLimit(2)
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -35,7 +35,8 @@ struct WatchSentWorkoutsSection: View {
                 WatchStrengthView(title: title(session),
                                   plannedExerciseNames: session.exerciseNames,
                                   repLadder: session.repLadder,
-                                  planPayload: session.planPayload)
+                                  planPayload: session.planPayload,
+                                  plannedDurationSeconds: session.durationMinutes.map { TimeInterval($0 * 60) })
             }
         }
         .onChange(of: homeResetToken) { _, _ in startingStrength = nil }

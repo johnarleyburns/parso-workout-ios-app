@@ -13,7 +13,7 @@ struct HomeView: View {
         case cardio
         var title: String {
             switch self {
-            case .today: return String(localized: "Workout")
+            case .today: return String(localized: "Today")
             case .strength: return String(localized: "Strength this week")
             case .cardio: return String(localized: "Cardio this week")
             }
@@ -36,19 +36,21 @@ struct HomeView: View {
     @Environment(\.scenePhase) var scenePhase
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
     @Environment(\.rootTabSelection) var rootTabSelection
     @Environment(WarmupCoverController.self) var warmupCover
     @Environment(WeekSurfacePresenter.self) var weekSurface: WeekSurfacePresenter?
     @Environment(\.cadenceModelContainer) var cadenceModelContainer
     @Query(sort: \WorkoutSession.date, order: .reverse) var sessions: [WorkoutSession]
     @Query(sort: \CardioWorkout.start, order: .reverse) var cardio: [CardioWorkout]
+    @Query(sort: \MindfulnessSession.start, order: .reverse) var mindfulnessSessions: [MindfulnessSession]
     @Query(sort: \Assessment.date, order: .reverse) var assessments: [Assessment]
     @Query(sort: \ReadinessEntry.date, order: .reverse) var readinessEntries: [ReadinessEntry]
-    @Query(sort: \PlanningDraft.updatedAt, order: .reverse) var planningDrafts: [PlanningDraft]
     @Query(sort: [SortDescriptor(\ScheduledWorkout.scheduledDate),
                   SortDescriptor(\ScheduledWorkout.title)])
     var scheduledWorkouts: [ScheduledWorkout]
     @Query(filter: #Predicate<Exercise> { $0.isFavorite }, sort: \Exercise.name) var favoriteExercises: [Exercise]
+    @AppStorage("home.dismissedObservationKeys.v1") var dismissedObservationKeysRaw = ""
     /// First-frame durable display restore phase; gates all history-derived Today work.
     @State var todayDisplayRestoreState: TodayDisplayRestoreState = .notStarted
     @State var logPickerPresented = false
@@ -67,6 +69,14 @@ struct HomeView: View {
         nonmutating set { pathBinding.wrappedValue = newValue }
     }
     @State var cardioType: CardioType?
+    /// Quick Cardio is a picker-first flow; it also suppresses the live cardio
+    /// Coach says card. Reset when the cardio presentation ends.
+    @State var quickCardioFlow = false
+    /// Pre-workout estimate used when the user starts cardio without HR.
+    @State var pendingCardioEstimate: EstimatedCardioIntensity?
+    /// True when a Quick Cardio setup screen follows the HR gate, so its
+    /// completion launches directly instead of showing the HR gate twice.
+    @State var cardioSetupAfterHR = false
     /// Explicit indoor/outdoor choice for distance-capable cardio. nil keeps
     /// the standalone recorder's legacy default for non-distance flows.
     @State var cardioTracksGPS: Bool?
@@ -78,6 +88,9 @@ struct HomeView: View {
     @State var pending: PendingWorkout?
     @State var hrGateKind: PendingWorkout.Kind?
     @State var startWarmupAfterHRGate = false
+    /// Style chosen on the HR gate for indoor timer cardio.
+    @State var pendingCardioMode: CardioTrainingMode = .steady
+    @State var pendingCardioInterval = CardioIntervalSelection(storedID: nil)
     @State var today: DayActivity?
     @State var activityTrend: [DayActivity] = []
     @State var passiveSamples: [PassiveReadinessSample] = []
@@ -95,6 +108,8 @@ struct HomeView: View {
     @State var outdoorGoalMeters: Double?
     @State var showAlternatives = false
     @State var showSupport = false
+    @State var goalsPresented = false
+@State var rescheduleTarget: OccurrenceRescheduleTarget?; @State var scheduledYogaLaunch: ScheduledYogaLaunch?; @State var yogaHomePresented = false
     @State var pendingAddGapsDeficits: [MuscleGroup: Double]?
     // Kept while Home's legacy readiness helpers remain available to routes
     // outside the Today dashboard; the check-in surface lives in Progress.
@@ -138,21 +153,21 @@ struct HomeView: View {
     /// Other Home entry points present directly too: a value push can lose its
     /// destination while the originating sheet dismisses (generic warning page).
     @State var workoutEditorPlan: EditablePlan?
-    /// Holds a request until the start sheet that launched it has finished
-    /// dismissing, then opens the generated Personalized plan directly.
+    @State var quickLiftPresented = false  // Opens the routine page first.
+    /// Holds a start request until the launching sheet finishes dismissing.
     @State var pendingSuggestedWorkoutRequest: SuggestedWorkoutRequest?
     @State var pendingSuggestedCardioInput: CardioSuggestionInput?
     @State var weeklyDetailSelection = WeeklyDetailSelection.persisted()
     @State var weeklyMuscleMapPanel: MuscleMapPanel = .front
     @State var weekScrollTarget: WeeklyDetailMode?
     @State var showWorkoutConflict = false
-    @State var scheduledWorkoutBeingStarted: UUID?
+    @State var scheduledWorkoutBeingStarted: ScheduledWorkoutStartTarget?; @State var scheduleActionError: String?
     @State var routeFailure: HomeRouteFailure?
     #if DEBUG
     @State var routeDiagnostics: HomeRouteDiagnostics?
     #endif
     @State var confirmCancelPrevious = false
-    @State var coachSnapshot: HomeCoachSnapshot = .placeholder; @State var coachSaysHistory = HomeCoachSaysHistory.empty; @State var coachSaysHistoryLoaded = false
+    @State var coachSnapshot: HomeCoachSnapshot = .placeholder
     @State var coachSnapshotSignatureUsed: HomeCoachModel.Signature?; @State var coachSnapshotReady = false; @State var coachInputsSettled = false  // settled: initial HealthKit ingest done
     @State var passiveSamplesLoaded = false; @State var homeActivityReady = false  // first weekly projection applied
     // Historical Home projections are cached separately from the coach snapshot.
@@ -175,16 +190,18 @@ struct HomeView: View {
     @State var cachedWeeklyActivityDose: WeeklyActivitySummary?
     @State var weeklyIntent: HomeWeeklyIntentSnapshot?
     @State var dashboardActivityReady = false
+    @State var recommendationState = HomeRecommendationViewState()
 
     func savePlatformSnapshot(for dashboard: HomeDashboardState) {
         let todayScheduled = scheduledWorkouts.first {
             Calendar.current.isDateInToday($0.scheduledDate) && $0.isVisible
         }
-        let targetedRows = dashboard.volume.filter {
-            $0.isTracked && $0.group.isTargetedByDefault
-        }
-        let target = targetedRows.reduce(0.0) { total, _ in total + 12 }
-        model.updateWatchWeekSummary(WatchWeekSummaryPresenter.make(dashboard: dashboard))
+        let goal = settings.coachSchedulePreferences.weeklySetsPerMuscleGoal
+        let targetedRows = dashboard.volume.filter(\.isTracked)
+        let target = targetedRows.reduce(0.0) { total, _ in total + Double(goal) }
+        model.updateWatchWeekSummary(WatchWeekSummaryPresenter.make(
+            dashboard: dashboard, setsPerMuscleGoal: goal,
+            cardioTargetMinutes: dashboard.cardioDetail.targetMinutes))
         CadencePlatformSnapshotStore.save(CadenceTodaySnapshot(
             dayKey: Self.dayString(),
             planTitle: todayScheduled?.title ?? String(localized: "Recovery day"),
@@ -197,7 +214,7 @@ struct HomeView: View {
             cardioTarget: dashboard.cardioDetail.targetMinutes,
             weeklyMuscles: dashboard.volume.map {
                 CadenceWeeklyMuscleSnapshot(id: $0.displayName, sets: $0.sets,
-                                            target: $0.isTracked && $0.group.isTargetedByDefault ? 12 : 0)
+                                            target: $0.isTracked ? Double(goal) : 0)
             },
             updatedAt: Date()))
     }
@@ -289,7 +306,6 @@ struct HomeView: View {
                 constraintPolicy: policy)
         }
         let snapshot = HomeCoachSnapshot(computed)
-        coachSaysHistory = HomeCoachSaysHistory.make(sessions: sessions, cardio: cardio, settings: settings); coachSaysHistoryLoaded = true
 
         // No hidden weekly plan is rebuilt here. The Watch Today hero mirrors the
         // phone's advisory suggestion; the Watch still lets the user start anything.
@@ -312,20 +328,6 @@ struct HomeView: View {
         coachSnapshotReady = true
         liveVolumeDelta = [:]
         publishCachedDashboard()
-    }
-    func handleInsightAction(_ action: Insight.Action) {
-        switch action {
-        case .addGapsToPlan(let deficits):
-            pendingAddGapsDeficits = deficits
-        case .revertToSafePlan:
-            settings.coachPlanOverrideWeekKey = nil
-            Haptics.selection()
-        }
-    }
-    func confirmAddGaps() {
-        Haptics.selection()
-        settings.coachPlanOverrideWeekKey = AppSettings.weekKey(for: Date())
-        pendingAddGapsDeficits = nil
     }
     @ViewBuilder
     var testRecommendationCard: some View {

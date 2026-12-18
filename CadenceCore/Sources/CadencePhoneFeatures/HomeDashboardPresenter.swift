@@ -13,6 +13,7 @@ public enum HomeDashboardPresenter {
                             goal: TrainingGoal, experience: ExperienceLevel,
                             userAge: Int?, liveVolumeDelta: [MuscleGroup: Double] = [:],
                             weeklyCardio: WeeklyCardioSummary? = nil,
+                            weeklyYogaMinutes: Double? = nil,
                             activityDose: WeeklyActivitySummary? = nil,
                             restoredWeeklySetsByMuscle: [String: Double]? = nil) -> HomeDashboardState {
         let balance = snapshot.decision.weeklyBalance
@@ -22,11 +23,10 @@ public enum HomeDashboardPresenter {
         // durably cached same-day counts avoid a "0 of N sets" flash.
         let strengthSets = restoredWeeklySetsByMuscle?.values.reduce(0, +)
             ?? snapshot.facts.weeklySetsByGroup.values.reduce(0, +)
-        // Only the 16 major groups carry a weekly target. The four specialised
-        // groups stay visible when trained, but never create a permanent
-        // 12-set deficit or inflate the goal to 240.
-        let targetedGroups = schedule.trackedMuscleGroups.intersection(MuscleGroup.defaultTargeted)
-        let strengthTarget = Double(max(1, targetedGroups.count)) * 12
+        // Every tracked group carries the same weekly set target. The user can
+        // change both the set goal and the group selection on the Goals screen;
+        // Home, Progress and the Watch all read that single source.
+        let strengthTarget = schedule.weeklyStrengthTarget
         let strength = HomeDashboardState.Progress(completed: strengthSets, target: strengthTarget,
             displayText: {
                 #if os(Linux)
@@ -37,7 +37,7 @@ public enum HomeDashboardPresenter {
             }(),
             normalized: min(1, strengthSets / strengthTarget))
         let cardioCredit = weeklyCardio?.moderateEquivalentMinutes ?? balance.moderateEquivalentMinutes
-        let cardioTarget = weeklyCardio?.guidelineTarget ?? WeeklyCardioProgress.target
+        let cardioTarget = schedule.weeklyCardioTargetMinutes
         let cardio = HomeDashboardState.Progress(completed: cardioCredit, target: cardioTarget,
             displayText: {
                 #if os(Linux)
@@ -47,6 +47,17 @@ public enum HomeDashboardPresenter {
                 #endif
             }(),
             normalized: min(1, max(0, cardioCredit / cardioTarget)))
+        let yogaMinutes = max(0, weeklyYogaMinutes ?? 0)
+        let yogaTarget = schedule.weeklyYogaTargetMinutes
+        let yoga = HomeDashboardState.Progress(completed: yogaMinutes, target: yogaTarget,
+            displayText: {
+                #if os(Linux)
+                "\(Int(yogaMinutes.rounded()))/\(Int(yogaTarget)) min"
+                #else
+                String(localized: "\(Int(yogaMinutes.rounded()))/\(Int(yogaTarget)) min", bundle: FeatureLocalization.bundle)
+                #endif
+            }(),
+            normalized: yogaTarget > 0 ? min(1, max(0, yogaMinutes / yogaTarget)) : 0)
         // Home's visible volume must use the same explicit Monday-to-now
         // boundary as the Strength and Cardio rows. DB++'s observation is still
         // used by coaching/adherence, but merging it here allowed a stale or
@@ -104,7 +115,8 @@ public enum HomeDashboardPresenter {
                      strength: strength, cardio: cardio, volumeCoverage: volumeCoverage,
                      volume: volume,
                      cardioDetail: cardioDetail, activityDose: activityDose,
-                     suggestions: suggestions(snapshot: snapshot, schedule: schedule))
+                     suggestions: suggestions(snapshot: snapshot, schedule: schedule),
+                     yoga: yoga)
     }
 
     /// Compatibility helper for callers that still provide an engine observation.
@@ -123,9 +135,9 @@ public enum HomeDashboardPresenter {
     /// addresses every gap the muscle-group list shows.
     public static func gapGroups(from rows: [HomeDashboardState.VolumeRow]) -> [MuscleGroup] {
         rows
-            // Specialised groups never create a permanent weekly deficit; they
-            // are reported only when the user actually trains them.
-            .filter { $0.isTracked && $0.group.isTargetedByDefault
+            // Every tracked group can be a useful gap; the Goals screen decides
+            // which groups the user wants to target.
+            .filter { $0.isTracked
                 && ($0.zone == .belowMinimum || $0.zone == .building) }
             .sorted { $0.normalized == $1.normalized
                 ? MuscleGroup.canonicalIndex($0.group) < MuscleGroup.canonicalIndex($1.group)
@@ -214,6 +226,13 @@ public enum HomeDashboardPresenter {
                 ? $0.group.rawValue < $1.group.rawValue
                 : nameOrder == .orderedAscending
         }
+    }
+
+    /// Observation-only projection reused by the background observation cache.
+    /// It intentionally computes only the suggestion list, not the rest of the
+    /// Home dashboard, and stays row-for-row identical to `make(...).suggestions`.
+    public static func observations(snapshot: CoachSnapshot) -> [HomeSuggestion] {
+        suggestions(snapshot: snapshot, schedule: .default)
     }
 
     private static func suggestions(snapshot: CoachSnapshot, schedule: CoachSchedulePreferences) -> [HomeSuggestion] {

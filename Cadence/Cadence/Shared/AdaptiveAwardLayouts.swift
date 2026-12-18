@@ -1,73 +1,26 @@
 import SwiftUI
 import CadenceCore
 
+/// P002: one Progress shell. TrainingProgressView owns the navigation stack,
+/// question picker and analytics data owner; tablet/compact layout is chosen
+/// inside ProgressAnalyticsView with DashboardLayoutPolicy so the selected
+/// analysis is mounted exactly once and its scroll/task state survives resize.
 struct AdaptiveProgressRoot: View {
-    @Environment(\.horizontalSizeClass) private var sizeClass
-
     var body: some View {
-        if sizeClass == .regular {
-            NavigationSplitView {
-                List {
-                    Label("Progress", systemImage: "chart.line.uptrend.xyaxis")
-                        .font(.headline)
-                    Label("History", systemImage: "clock.arrow.circlepath")
-                    Label("Personal records", systemImage: "trophy")
-                }
-                .navigationTitle("Progress")
-            } detail: {
-                TrainingProgressView()
-            }
-        } else {
-            TrainingProgressView()
-        }
+        TrainingProgressView()
     }
 }
 
-struct AdaptiveSettingsRoot: View {
-    @Environment(\.horizontalSizeClass) private var sizeClass
-
-    var body: some View {
-        if sizeClass == .regular {
-            NavigationSplitView {
-                List {
-                    Label("Settings", systemImage: "gearshape")
-                        .font(.headline)
-                    Label("Workout", systemImage: "figure.strengthtraining.traditional")
-                    Label("Health & Sensors", systemImage: "heart.text.square")
-                    Label("Watch Sync", systemImage: "applewatch")
-                    Label("Data & Privacy", systemImage: "lock.shield")
-                }
-                .navigationTitle("Settings")
-            } detail: {
-                SettingsView()
-            }
-        } else {
-            SettingsView()
-        }
-    }
-}
-
+/// P003: SessionView owns the adaptive phone/tablet split and keeps its
+/// active/inspected exercise state in one mounted instance. The shell keeps a
+/// single stable NavigationStack slot at every width so resizing cannot
+/// recreate the session or reset its active exercise.
 struct AdaptiveSessionRoot: View {
     @Bindable var session: WorkoutSession
-    @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
-        if sizeClass == .regular {
-            NavigationSplitView {
-                List {
-                    Section("Exercises") {
-                        ForEach(session.exercisesInOrder) { exercise in
-                            Label(exercise.name.localizedExerciseName, systemImage: "dumbbell")
-                                .lineLimit(2)
-                        }
-                    }
-                }
-                .navigationTitle(session.title.isEmpty ? String(localized: "Workout") : session.title)
-            } detail: {
-                NavigationStack { SessionView(session: session) }
-            }
-        } else {
-            NavigationStack { SessionView(session: session) }
+        NavigationStack {
+            SessionView(session: session)
         }
     }
 }

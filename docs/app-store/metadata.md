@@ -26,7 +26,7 @@ Differentiators:
   is relayed back to the phone.
 - Complete free app with one optional contribution: the tracker, history,
   analytics, coach, planning, execution, and export are available without
-  purchase. A successful $9.99 contribution only adds a Supporter badge.
+  purchase. A successful $29.99 contribution only adds a Supporter badge.
 
 Monetization boundary (binding — keep copy aligned):
 
@@ -85,7 +85,7 @@ real-money gambling, or user-generated public content. External links open in
 Safari.
 ```
 
-Content rights:
+Content rights (App Store Connect: `USES_THIRD_PARTY_CONTENT`):
 
 ```text
 Exercise data and imagery come from free-exercise-db (CC0/public domain);
@@ -105,14 +105,20 @@ there is no custom or non-exempt cryptography.
 App price:
 
 ```text
-Free (with one optional $9.99 development contribution)
+Free (with one optional $29.99 development contribution)
 ```
 
 In-app purchases:
 
 ```text
-Contribute to development — $9.99 (consumable; optional; unlocks nothing)
+Contribute to development — $29.99 (consumable; optional; unlocks nothing)
 ```
+
+IAP App Review information:
+
+- Screenshot: `docs/app-store/iap-review-screenshot.jpg` (640×920 opaque JPEG
+  from the real Settings contribution card)
+- Review note: `docs/app-store/iap-review-note.txt`
 
 Support URL (required — a real help/contact page):
 
@@ -157,7 +163,7 @@ and recovery, plans deloads, and cites the research behind every call.
 
 PRIVACY BY DESIGN
 - No account, no ads, no telemetry, no developer-operated server; all training data stays on your device
-- Health, Bluetooth, and Location data stay on your device
+- Health, Bluetooth, and Location data stay on your device; local weather checks use Apple WeatherKit
 - Open-source and privacy-first, with no developer-operated server or tracking
 
 APPLE WATCH INCLUDED
@@ -167,7 +173,7 @@ Cladiron's fitness tests and training recommendations are general educational co
 
 —
 Optional contribution:
-- Contribute to development — $9.99, one-time consumable
+- Contribute to development — $29.99, one-time consumable
 The contribution is processed by Apple, unlocks nothing, and only adds a
 Supporter badge to Home after a successful purchase.
 Privacy Policy: https://johnarleyburns.github.io/parso-workout-ios-app/privacy.html
@@ -179,7 +185,7 @@ Terms of Service: https://johnarleyburns.github.io/parso-workout-ios-app/terms.h
 Initial release:
 
 ```text
-Cladiron launches as an open-source, privacy-first strength app for iPhone and Apple Watch: fast logging, PRs, progress trends, Apple Health import/write, assessments, routines, a phone-free Watch app (strength, HIIT, cardio with live wrist HR), cited coach planning, equipment-aware suggestions for restricted gyms, on-device Coach says messages, and full export/import — all free. An optional $9.99 contribution supports development and unlocks nothing. Cladiron is released under GPLv3-or-later with the Cladiron App Store Exception and built on the open free-exercise-db-plusplus project; its exercise database, annotations, and related tooling remain freely available for use by other applications under their own license.
+Cladiron launches as an open-source, privacy-first strength app for iPhone and Apple Watch: fast logging, PRs, progress trends, Apple Health import/write, assessments, routines, a phone-free Watch app (strength, HIIT, cardio with live wrist HR), cited coach planning, equipment-aware suggestions for restricted gyms, on-device Coach says messages, and full export/import — all free. An optional $29.99 contribution supports development and unlocks nothing. Cladiron is released under GPLv3-or-later with the Cladiron App Store Exception and built on the open free-exercise-db-plusplus project; its exercise database, annotations, and related tooling remain freely available for use by other applications under their own license.
 ```
 
 ## Screenshot Storyboard
@@ -232,14 +238,14 @@ Cladiron is an open-source, privacy-first strength app for iPhone. It has no acc
 The tracker is free: logging, history, PRs, analytics, assessments, routines, Apple Health import/write, and JSON export/import. Free users also see the coach's live insights (observations about their training).
 
 All app features are available without purchase, including coach planning and
-review, logging, history, export, and Watch execution. The optional $9.99
+review, logging, history, export, and Watch execution. The optional $29.99
 contribution is one-time, unlocks nothing, and only adds the Supporter badge on
 Home after a successful Apple transaction. A full log → history → export loop
 works without purchase.
 
 HealthKit is used to read steps, heart rate, and workouts recorded by Apple Watch or other apps, and to save summary workouts back to Apple Health. Detailed set/reps/weight history is stored only on the device because HealthKit has no structured schema for it; it is never mirrored to iCloud.
 
-Bluetooth is used only for standard heart-rate monitors that expose the Bluetooth Heart Rate Service. Location is used only for iPhone-recorded outdoor workouts and continues in the background only while that workout is active. The audio background mode is used only for short spoken/tone workout cues and timers during an active workout; the app does not play continuous audio.
+Bluetooth is used only for standard heart-rate monitors that expose the Bluetooth Heart Rate Service (on both iPhone and Apple Watch). AlarmKit is used only to alert when a strength rest timer ends. Location is used once while the app is open to check local weather through Apple WeatherKit for workout suggestions, and for iPhone-recorded outdoor workouts where it continues in the background only while that workout is active. The audio background mode is used only for short spoken/tone workout cues and timers during an active workout; the app does not play continuous audio.
 
 This version includes a companion Apple Watch app for phone-free workouts (strength, HIIT/boxing, and cardio including swim). The watch app runs an HKWorkoutSession for live heart rate, saves workouts to Apple Health, and relays completed sessions to the iPhone over WatchConnectivity. Like the phone app, it has no accounts and no developer server.
 
@@ -263,7 +269,7 @@ Rationale:
 - No account or profile is created on a developer server.
 - No analytics, telemetry, advertising SDK, crash reporter, or third-party SDK is
   present.
-- Health, Bluetooth, and Location data stay on device.
+- Health, Bluetooth, and Location data stay on device; only the WeatherKit forecast lookup shares the current location with Apple.
 - Training data stays on the user's device; the developer operates no server
   and cannot access it. Export/import is user-initiated.
 - In-app purchases are processed by Apple; the app only stores local supporter

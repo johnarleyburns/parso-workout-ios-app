@@ -6,15 +6,15 @@ import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 extension ExercisePickerView {
-    /// At most ONE horizontally scrolling row (the active dimension's values) plus
-    /// wrapping removable chips. Mode and the secondary dimension live in `filterMenu`.
+    /// The active dimension's wrapping values plus wrapping removable chips.
+    /// Mode and the secondary dimension live in `filterMenu`.
     var browseControls: some View {
         VStack(alignment: .leading, spacing: 4) {
-            if isFind {
+            if usesFindLayout {
                 primaryFacetRow
             } else if trimmedQuery.isEmpty && selectedTab == .browse { primaryFacetRow }
-            if !isFind && filterState.hasFacets { activeConstraintChips }
-            if !isFind && !trimmedQuery.isEmpty && filterState.hasFacets {
+            if !usesFindLayout && filterState.hasFacets { activeConstraintChips }
+            if !usesFindLayout && !trimmedQuery.isEmpty && filterState.hasFacets {
                 Button { clearFacets() } label: {
                     Label("Search all exercises", systemImage: "magnifyingglass")
                         .frame(minHeight: ExerciseFilterAccessibility.minimumHitTarget.cgFloat)
@@ -29,38 +29,36 @@ extension ExercisePickerView {
     }
 
     var showsBrowseControls: Bool {
-        if isFind { return findScope == .equipment || findScope == .muscleGroup }
+        if usesFindLayout { return findScope == .equipment || findScope == .muscleGroup }
         if trimmedQuery.isEmpty { return selectedTab == .browse }
         return filterState.hasFacets
     }
 
     /// The active dimension's values, e.g. muscle groups when browsing by muscle group.
     var primaryFacetRow: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                switch browseMode {
-                case .byMuscleGroup:
-                    if !isFind {
-                        chip("All", active: selectedGroup == nil) { selectedGroup = nil }
-                            .accessibilityIdentifier("picker.filter.all")
+        CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
+            switch browseMode {
+            case .byMuscleGroup:
+                if !usesFindLayout {
+                    chip("All", active: selectedGroup == nil) { selectedGroup = nil }
+                        .accessibilityIdentifier("picker.filter.all")
+                }
+                ForEach(availableGroups) { group in
+                    chip(group.displayName, active: selectedGroup == group) {
+                        selectedGroup = usesFindLayout ? group : ((selectedGroup == group) ? nil : group)
                     }
-                    ForEach(availableGroups) { group in
-                        chip(group.displayName, active: selectedGroup == group) {
-                            selectedGroup = isFind ? group : ((selectedGroup == group) ? nil : group)
-                        }
-                        .accessibilityIdentifier("picker.filter.\(group.rawValue)")
+                    .accessibilityIdentifier("picker.filter.\(group.rawValue)")
+                }
+            case .byEquipment:
+                if !usesFindLayout {
+                    chip("All", active: selectedEquipment == nil) { selectedEquipment = nil }
+                        .accessibilityIdentifier("picker.equip.all")
+                }
+                ForEach(availableEquipment) { eq in
+                    chip(eq.displayName, active: selectedEquipment == eq) {
+                        selectedEquipment = usesFindLayout ? eq : ((selectedEquipment == eq) ? nil : eq)
                     }
-                case .byEquipment:
-                    if !isFind {
-                        chip("All", active: selectedEquipment == nil) { selectedEquipment = nil }
-                            .accessibilityIdentifier("picker.equip.all")
-                    }
-                    ForEach(availableEquipment) { eq in
-                        chip(eq.displayName, active: selectedEquipment == eq) {
-                            selectedEquipment = isFind ? eq : ((selectedEquipment == eq) ? nil : eq)
-                        }
-                        .accessibilityIdentifier("picker.equip.\(eq.rawValue)")
-                    }
+                    .accessibilityIdentifier("picker.equip.\(eq.rawValue)")
                 }
             }
         }
@@ -79,7 +77,7 @@ extension ExercisePickerView {
             }
             Button { clearAll() } label: {
                 Text("Clear all")
-                    .font(.subheadline.weight(.medium))
+                    .cadenceFont(.bodyMedium)
                     .frame(minWidth: 44, minHeight: 44)
             }
             .accessibilityIdentifier("picker.clearAll")
@@ -92,11 +90,12 @@ extension ExercisePickerView {
                 Text(label)
                 Image(systemName: "xmark.circle.fill")
             }
-            .font(.subheadline.weight(.medium))
-            .padding(.horizontal, 12)
-            .frame(minWidth: 44, minHeight: 44)
-            .background(.tint, in: Capsule())
-            .foregroundStyle(.white)
+            .cadenceFont(.bodyMedium)
+            .padding(.horizontal, CGFloat(LayoutMetrics.chipHorizontalPadding))
+            .frame(minWidth: CGFloat(LayoutMetrics.chipMinHeight),
+                   minHeight: CGFloat(LayoutMetrics.chipMinHeight))
+            .background(CadenceTheme.accent, in: Capsule())
+            .foregroundStyle(CadenceTheme.onAccent)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(ExerciseFilterAccessibility.removeChipLabel(label))
@@ -107,7 +106,7 @@ extension ExercisePickerView {
     /// dedicated row out of the screen. Browse is the default checked scope.
     var filterMenu: some View {
         Menu {
-            if isFind {
+            if usesFindLayout {
                 Picker("Show exercises", selection: Binding(
                     get: { findScope }, set: { selectFindScope($0) })) {
                     ForEach(FindScope.allCases) { scope in
@@ -153,7 +152,7 @@ extension ExercisePickerView {
             }
             .accessibilityIdentifier("picker.restrictEquipment")
         } label: {
-            Label(isFind ? findScope.title : String(localized: "Filter"), systemImage: filterState.hasFacets
+            Label(usesFindLayout ? findScope.title : String(localized: "Filter"), systemImage: filterState.hasFacets
                   ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
                 .frame(minWidth: 44, minHeight: 44)
         }
@@ -178,24 +177,14 @@ extension ExercisePickerView {
     }
 
     func clearFacets() {
-        if isFind { selectFindScope(.all); return }
+        if usesFindLayout { selectFindScope(.all); return }
         var state = filterState
         state.clearFacets()
         selectedGroup = state.group; selectedEquipment = state.equipment
     }
 
     func chip(_ label: String, active: Bool, _ tap: @escaping () -> Void) -> some View {
-        Button { Haptics.selection(); tap() } label: {
-            Text(label)
-                .font(.subheadline.weight(.medium))
-                .padding(.horizontal, 12)
-                .frame(minWidth: 44, minHeight: 44)
-                .background(active ? AnyShapeStyle(.tint) : AnyShapeStyle(.background.secondary),
-                            in: Capsule())
-                .foregroundStyle(active ? .white : .primary)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(active ? .isSelected : [])
+        CadenceFilterPill(title: label, isSelected: active, action: tap)
     }
 
     // MARK: Empty states
@@ -222,29 +211,23 @@ extension ExercisePickerView {
     // MARK: Rows
 
     @ViewBuilder
-    func exerciseRow(_ ex: ExerciseCatalogEntry) -> some View {
-        if isFind {
-            HStack(spacing: 4) {
-                exerciseLink(ex)
-                addToDraftButton(ex)
-            }
-        } else {
+    func exerciseRow(_ ex: ExerciseCatalogEntry,
+                     expansion: RowExpansion<UUID>,
+                     onToggle: @escaping (UUID) -> Void) -> some View {
+        ExercisePhotoExpansionRow(
+            imageName: ex.imageName,
+            exerciseID: ex.id,
+            customPhotoCount: ex.customPhotoCount,
+            muscleRoles: ex.directMuscleGroups.isEmpty && ex.indirectMuscleGroups.isEmpty
+                ? nil
+                : MovementMuscleRoles(direct: ex.directMuscleGroups,
+                                      indirect: ex.indirectMuscleGroups),
+            isExpanded: expansion.isExpanded(ex.id),
+            accessibilityIdentifier: "picker.photo.toggle.\(ex.id.uuidString)",
+            onToggle: { onToggle(ex.id) }
+        ) {
             exerciseLink(ex)
         }
-    }
-
-    func addToDraftButton(_ ex: ExerciseCatalogEntry) -> some View {
-        let isAdded = draftNames.contains(ex.name.lowercased())
-        return Button { pick(ex) } label: {
-            Label(isAdded ? "Added to workout" : "Add to workout",
-                  systemImage: isAdded ? "checkmark" : "plus")
-                .labelStyle(.iconOnly)
-                .frame(minWidth: 44, minHeight: 44)
-        }
-        .buttonStyle(.borderless)
-        .accessibilityIdentifier("find.addToDraft.\(ex.id.uuidString)")
-        .accessibilityLabel(isAdded ? "\(ex.name), added to workout"
-                                    : "Add \(ex.name) to workout")
     }
 
     func exerciseLink(_ ex: ExerciseCatalogEntry) -> some View {
@@ -260,13 +243,13 @@ extension ExercisePickerView {
                     HStack(spacing: 6) {
                         Text(ex.localizedDisplayName)
                         if ex.isCustom {
-                            Text("Custom").font(.caption2).foregroundStyle(.secondary)
+                            Text("Custom").cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                         }
                     }
                     if let muscles = muscleSubtitle(ex) {
                         Text(muscles)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                             .lineLimit(2)
                     }
                 }
@@ -294,11 +277,9 @@ extension ExercisePickerView {
         finish(with: exercise)
     }
 
-    /// Picker modes complete and dismiss; Find adds to the draft and stays.
+    /// Picker modes complete and dismiss; Find opens read-only detail.
     func finish(with exercise: Exercise) {
         switch ExerciseSelectionPolicy.outcome(isPlanning: isFind) {
-        case .addToDraftAndStay:
-            addToPlanningDraft(exercise)
         case .completeAndDismiss:
             completion?(exercise)
             dismiss()
@@ -307,85 +288,6 @@ extension ExercisePickerView {
         }
     }
 
-    func create() {
-        let name = trimmedQuery
-        guard !name.isEmpty else { return }
-        if let ex = try? WorkoutRepository.findOrCreateExercise(named: name, in: context) {
-            appModel.pushSettingsContext()
-            finish(with: ex)
-        }
-    }
-
-    func createConfirmed() {
-        let name = trimmedQuery
-        guard !name.isEmpty else { return }
-        if let ex = try? WorkoutRepository.findOrCreateExercise(
-            named: name,
-            category: selectedCreationCategory,
-            primaryMuscles: Array(selectedCreationMuscles),
-            secondaryMuscles: Array(selectedCreationSecondary),
-            in: context) {
-            appModel.pushSettingsContext()
-            showCreationSheet = false
-            finish(with: ex)
-        }
-    }
-
-    var creationSheet: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    HStack {
-                        Text("Name").foregroundStyle(.secondary)
-                        Spacer()
-                        Text(trimmedQuery).bold()
-                    }
-                }
-
-                Section("Category") {
-                    Picker("Category", selection: $selectedCreationCategory) {
-                        ForEach(ExerciseCategory.allCases.filter { $0 != .cardio && $0 != .plyometrics }) { cat in
-                            Text(cat.localizedDisplayName).tag(cat)
-                        }
-                    }
-                    .pickerStyle(.menu)
-                    .onChange(of: selectedCreationCategory) { _, cat in
-                        selectedCreationMuscles = Set(
-                            MuscleGroup.defaults(forCategory: cat).map(\.rawValue))
-                    }
-                }
-
-                if !selectedCreationMuscles.isEmpty {
-                    Section("Muscle Groups (auto-filled from category)") {
-                        Text(MuscleGroup.sorted(MuscleGroup.canonicalize(Array(selectedCreationMuscles)))
-                            .map(\.displayName).joined(separator: ", "))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-            .navigationTitle("New Exercise")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { showCreationSheet = false }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Create & Add") { createConfirmed() }
-                }
-            }
-            .onAppear {
-                if let cat = ExerciseCategory.guess(fromName: trimmedQuery) {
-                    selectedCreationCategory = cat
-                    selectedCreationMuscles = Set(
-                        MuscleGroup.defaults(forCategory: cat).map(\.rawValue))
-                } else {
-                    selectedCreationCategory = .other
-                    selectedCreationMuscles = []
-                }
-            }
-        }
-    }
 }
 
 private extension Double { var cgFloat: CGFloat { CGFloat(self) } }

@@ -15,51 +15,24 @@ extension HomeView {
             showWorkoutConflict = true
             return
         }
-        scheduledWorkoutBeingStarted = request.recordID
+        scheduledWorkoutBeingStarted = ScheduledWorkoutStartTarget(
+            recordID: request.recordID, occurrenceDayKey: "")
         workoutEditorPlan = request.plan
     }
 
-    func start(_ type: WorkoutType) {
-        // Only "Other Cardio" carries a custom title; clear any stale one first.
-        otherCardioTitle = nil
-        if type.isStrength {
-            // Strength uses the empty-session launch path.
-            launchFromPicker(.strength)
-        } else if type == .swim {
-            guard acquireCardio(.swim(id: UUID())) else { return }
-            swimPresented = true
-        } else if type.usesGPS, let c = type.cardioType {
-            startOutdoorWithGoal(c)
-        } else if type == .hiit || type == .boxing {
-            intervalType = type
-        } else if let c = type.cardioType {
-            begin(.timer(c))
-        }
-    }
-    /// Quick Lift bypasses the workout-plan review, the heart-rate gate, the
-    /// warm-up, and the pre-workout countdown. It creates an empty session and
-    /// presents it immediately so the user can start logging.
-    func startQuickLift() {
-        guard active.liveWorkout.active == nil else {
-            showWorkoutConflict = true
-            return
-        }
-        pendingPlan = nil
-        startWarmupAfterHRGate = false
-        launch(.strength, startCue: .single)
-    }
-
-    /// Quick Cardio bypasses setup, warm-up, and the countdown. It starts the
-    /// generic indoor recorder immediately; the recorder's own elapsed clock
-    /// is the workout clock.
+    /// Quick Cardio is picker-first: choose a modality, then the normal HR gate
+    /// asks whether to connect a monitor or estimate intensity. The recording
+    /// screen itself no longer opens immediately from the Home tile.
     func startQuickCardio() {
         guard active.liveWorkout.active == nil else {
             showWorkoutConflict = true
             return
         }
-        otherCardioTitle = String(localized: "Quick Cardio")
+        quickCardioFlow = true
+        pendingCardioEstimate = nil
+        otherCardioTitle = nil
         cardioTracksGPS = nil
-        launch(.timer(.other), startCue: .single)
+        cardioPickerPresented = true
     }
 
     func startQuickStartStrength() {
@@ -72,15 +45,8 @@ extension HomeView {
         startWarmupAfterHRGate = settings.warmupMinutes > 0
         hrGateKind = .strength
     }
-    /// "Other Cardio" chosen (feedback batch 6 item 3): stash its description, then
-    /// route to the GPS recorder or the indoor timer per the user's GPS toggle.
-    func startOtherCardio(description: String, gps: Bool) {
-        outdoorGoalMeters = nil   // Other Cardio carries no distance goal.
-        cardioTracksGPS = nil
-        let trimmed = description.trimmingCharacters(in: .whitespacesAndNewlines)
-        otherCardioTitle = trimmed.isEmpty ? nil : trimmed
-        begin(gps ? .outdoor(.other) : .timer(.other))
-    }
+    /// "Other Cardio" chosen and the shared cardio setup helpers live in
+    /// HomeView+CardioStart.swift.
 
     /// Starts a generated cardio recommendation through the same reviewed
     /// setup/recorder surfaces used by manual cardio starts. A continuous
@@ -106,15 +72,6 @@ extension HomeView {
                                             suggestedMinutes: suggestion.durationMinutes)
     }
 
-    /// Presents the optional distance-goal chooser before a run/walk/cycle (batch 8).
-    /// A fresh start clears any prior goal; the chooser sets it (or leaves it nil).
-    func startOutdoorWithGoal(_ type: CardioType, recommendation: CoachSession? = nil) {
-        cardioRecommendation = recommendation
-        otherCardioTitle = nil
-        outdoorGoalMeters = nil
-        cardioGoalFor = type
-    }
-
     /// Launches a strength/plan workout chosen from the Start sheet without a Home
     /// flash (P1 #1/#5). Strength workouts route through the HR gate first, then
     /// the get-ready countdown.
@@ -124,6 +81,10 @@ extension HomeView {
         hrGateKind = kind
     }
     func begin(_ kind: PendingWorkout.Kind) {
+        if case .timer = kind {
+            pendingCardioMode = .steady
+            pendingCardioInterval = settings.cardioIntervalSelection
+        }
         hrGateKind = kind
     }
 
@@ -135,8 +96,31 @@ extension HomeView {
             presentWarmup()
             return
         }
+        // Quick Cardio asks for HR first, then shows the optional distance or
+        // interval setup. Its completion launches directly, not through the gate.
+        if case .cardioSetup(let type) = kind {
+            cardioSetupAfterHR = true
+            if type.usesGPS, let c = type.cardioType {
+                cardioRecommendation = nil
+                outdoorGoalMeters = nil
+                cardioGoalFor = c
+            } else if type == .hiit || type == .boxing {
+                intervalType = type
+            }
+            return
+        }
         if case .interval = kind {
             launch(kind)
+            return
+        }
+        if case .timer(let type) = kind, pendingCardioMode == .intervals {
+            settings.lastIntervalProtocolID = pendingCardioInterval.protocolID
+            let interval = IntervalLaunch(
+                plan: pendingCardioInterval.plan,
+                saveType: type,
+                captureHR: captureHR,
+                usesGPS: false)
+            launch(.interval(interval))
             return
         }
         if kind.isStrength || settings.preWorkoutCountdown > 0 {
@@ -166,6 +150,18 @@ extension HomeView {
         case .timer(let c):
             guard acquireCardio(.timerCardio(id: UUID(), type: c)) else { return }
             cardioType = c
+        case .swim:
+            guard acquireCardio(.swim(id: UUID())) else { return }
+            swimPresented = true
+        case .cardioSetup(let type):
+            // Defensive: the HR gate handles this before launch. If a countdown
+            // slipped through, present the setup rather than starting silently.
+            cardioSetupAfterHR = true
+            if type.usesGPS, let c = type.cardioType {
+                cardioGoalFor = c
+            } else {
+                intervalType = type
+            }
         }
     }
 
@@ -232,7 +228,12 @@ extension HomeView {
         case .swim: swimPresented = true
         case .interval:
             guard let plan = parked.intervalPlan else { return }
-            intervalLaunch = IntervalLaunch(plan: plan, saveType: parked.type, captureHR: parked.captureHR)
+            intervalLaunch = IntervalLaunch(
+                plan: plan, saveType: parked.type, captureHR: parked.captureHR,
+                usesGPS: parked.recorder?.usesGPS ?? false,
+                goalMeters: parked.goalMeters,
+                customTitle: parked.customTitle,
+                recorder: parked.recorder)
         }
     }
 
@@ -242,7 +243,7 @@ extension HomeView {
         if let parked = model.parkedCardio.session {
             Button { reopenParkedCardio() } label: {
                 Label("Return to \(parked.type.displayName) (paused)", systemImage: "arrow.up.circle.fill")
-                    .font(.headline)
+                    .font(CadenceType.bodySemibold)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.borderedProminent)
@@ -259,6 +260,9 @@ extension HomeView {
         guard !model.parkedCardio.isParked else { return }
         guard active.strengthSession == nil else { return } // Every cardio dismiss here stops the watch session (2026-08-20 #5).
         cardioTracksGPS = nil
+        quickCardioFlow = false
+        pendingCardioEstimate = nil
+        cardioSetupAfterHR = false
         model.stopWatchWorkout(); if let lease = active.liveWorkout.lease { _ = active.liveWorkout.release(lease) }
     }
 
@@ -330,16 +334,6 @@ extension HomeView {
         }
     }
 
-    /// "Something else?" from the alternatives sheet → the full cardio picker,
-    /// after the sheet finishes dismissing (same one-runloop deferral).
-    func openFullCardioPicker() {
-        showAlternatives = false
-        Task { @MainActor in
-            await Task.yield()
-            cardioPickerPresented = true
-        }
-    }
-
     /// "Do a strength workout anyway" (coach-user-control Phase 5): build the
     /// best-fit full-body session and open it in the plan editor for perusal.
     func strengthAnyway() {
@@ -364,33 +358,5 @@ extension HomeView {
             startWarmupAfterHRGate = true
         }
         hrGateKind = .strength
-    }
-
-    func materializePlan(_ plan: EditablePlan) throws -> WorkoutSession {
-        let session = try WorkoutRepository.startSession(
-            from: plan.unifiedSession(),
-            athlete: AthleteExecutionSnapshot(),
-            exerciseNameByKey: Dictionary(plan.exercises.map {
-                (ExerciseLibrary.template(matching: $0.name)?.sourceExerciseID
-                    ?? ExerciseLibrary.lookupKey($0.name), $0.name)
-            }, uniquingKeysWith: { first, _ in first }),
-            in: context)
-        session.enginePlanId = plan.enginePlanId
-        session.engineRevisionId = plan.engineRevisionId
-        session.enginePlanJSON = plan.enginePlanJSON
-        session.activePartnerIDs = plan.partnerIDs.map(\.uuidString)
-        session.plannedPerformerPrescriptions = plan.performerPrescriptions()
-        session.cooldownSeconds = Double(plan.cooldownMinutes * 60)
-        if let scheduledID = scheduledWorkoutBeingStarted,
-           let scheduled = try? context.fetch(FetchDescriptor<ScheduledWorkout>(
-               predicate: #Predicate { $0.id == scheduledID })).first {
-            session.scheduledWorkoutID = scheduledID
-            _ = try? ScheduledWorkoutStore.markStarted(recordID: scheduled.id,
-                                                       sessionID: session.id,
-                                                       in: context)
-            scheduledWorkoutBeingStarted = nil
-        }
-        try context.save()
-        return session
     }
 }

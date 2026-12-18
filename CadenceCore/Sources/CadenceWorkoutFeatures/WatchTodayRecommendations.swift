@@ -11,6 +11,7 @@ public enum WatchTodayRecommendations {
         /// True for the second row when both modalities are planned (companion/optional work).
         public let isAlsoPlanned: Bool
         public var id: String { session.id }
+        public var isUserScheduled: Bool { session.isUserScheduled }
         public var accessibilityIdentifier: String { "watch.todayRecommendation.\(modality.rawValue).start" }
     }
 

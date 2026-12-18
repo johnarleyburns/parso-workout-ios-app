@@ -47,6 +47,7 @@ extension WorkoutPlanEditor {
         exerciseIndex = Dictionary(allExercises.map { ($0.name.lowercased(), $0) },
                                    uniquingKeysWith: { first, _ in first })
         historyIndex = WorkoutPlanPartnerHistory.Index(context: modelContext)
+        refreshLastTimeTexts()
         seedMissingSuggestedHistory()
         seedPlanWeights()
         resolvePartnerPlans()
@@ -134,6 +135,7 @@ extension WorkoutPlanEditor {
         seedPlanWeights()
         resolvePartnerPlans()
         seedPlanWeights()
+        refreshLastTimeTexts()
     }
 
     @ViewBuilder
@@ -150,10 +152,10 @@ extension WorkoutPlanEditor {
             onInfo: { detailExercise = exerciseIndex[exercise.name.lowercased()] },
             onRemove: {
                 plan.exercises.removeAll { $0.id == exercise.id }
+                lastTimeTexts[exercise.id] = nil
                 resolvePartnerPlans()
             },
             lastTimeText: lastTimeText(for: exercise))
-            .workoutPlanRowCard()
     }
 
     private func ownerSeedSets(for name: String) -> [EditableSet] {
@@ -169,9 +171,8 @@ extension WorkoutPlanEditor {
 extension View {
     /// Home's card treatment so plan editor rows retain the dashboard rhythm.
     func workoutPlanCard() -> some View {
-        padding(CGFloat(LayoutMetrics.cardPadding))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .cadenceGlassCard(in: CadenceCardShape.rounded, tint: .green)
+        frame(maxWidth: .infinity, alignment: .leading)
+            .cadenceCard()
     }
 
     /// Dense plan-list row: same glass card, less inner padding.

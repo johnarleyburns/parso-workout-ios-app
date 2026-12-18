@@ -56,6 +56,29 @@ struct WorkoutSummaryDataTests {
         #expect(s.route.isEmpty)
     }
 
+    @Test func strengthSummaryCarriesDirectAndIndirectSetCoverage() throws {
+        let ctx = try makeContext()
+        let session = try WorkoutRepository.createSession(
+            title: "Coverage", date: Date(timeIntervalSince1970: 1500), in: ctx)
+        let press = try WorkoutRepository.createCustomExercise(
+            named: "Coverage Press",
+            primaryMuscles: ["chest"],
+            secondaryMuscles: ["triceps"],
+            in: ctx)
+        _ = try WorkoutRepository.addSet(to: session, exercise: press,
+                                         weightKg: 40, reps: 10, isWarmup: true, in: ctx)
+        _ = try WorkoutRepository.addSet(to: session, exercise: press,
+                                         weightKg: 60, reps: 8, in: ctx)
+        _ = try WorkoutRepository.addSet(to: session, exercise: press,
+                                         weightKg: 65, reps: 6, in: ctx)
+
+        let summary = WorkoutSummaryData.from(session: session)
+        #expect(summary.directSetsByMuscle[.chest] == 2)
+        #expect(summary.indirectSetsByMuscle[.triceps] == 2)
+        #expect(summary.directSetsByMuscle[.triceps] == nil,
+                "an indirect role must never be counted as direct")
+    }
+
     @Test func strengthSummaryExcludesPartnerSets() throws {
         let ctx = try makeContext()
         let session = try WorkoutRepository.createSession(title: "Bench", date: Date(timeIntervalSince1970: 2000), in: ctx)

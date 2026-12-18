@@ -28,10 +28,13 @@ public struct WeeklyIntentRingDisplay: Equatable, Sendable {
 public struct WeeklyIntentDisplay: Equatable, Sendable {
     public let strengthRing: WeeklyIntentRingDisplay
     public let cardioRing: WeeklyIntentRingDisplay
+    public let yogaRing: WeeklyIntentRingDisplay
 
-    public init(strengthRing: WeeklyIntentRingDisplay, cardioRing: WeeklyIntentRingDisplay) {
+    public init(strengthRing: WeeklyIntentRingDisplay, cardioRing: WeeklyIntentRingDisplay,
+                yogaRing: WeeklyIntentRingDisplay) {
         self.strengthRing = strengthRing
         self.cardioRing = cardioRing
+        self.yogaRing = yogaRing
     }
 }
 
@@ -39,16 +42,16 @@ public struct WeeklyIntentDisplay: Equatable, Sendable {
 public enum WeeklyIntentPresenter {
     public static func make(strength: HomeDashboardState.Progress,
                             cardio: HomeDashboardState.Progress,
-                            coverage: HomeDashboardState.MuscleCoverage? = nil) -> WeeklyIntentDisplay {
+                            yoga: HomeDashboardState.Progress = .init(
+                                completed: 0, target: 150, displayText: "0/150 min", normalized: 0),
+                            coverage: HomeDashboardState.MuscleCoverage? = nil,
+                            setsPerMuscleGoal: Int = 12) -> WeeklyIntentDisplay {
         let strengthRing: WeeklyIntentRingDisplay
         if let coverage {
-            // The ring now answers "how many muscles are at target?" rather than
-            // "how many credited sets did I accumulate against 20 × 12?".
-            // Convert the coverage fraction onto the same absolute strength
-            // band the palette already uses (0…16 × 12) so the tint and fill
-            // cannot disagree.
-            let tintValue = coverage.normalized * Double(MuscleGroup.defaultTargeted.count)
-                * WeeklySetProgress.maximum
+            // The ring answers "how many muscles are at target?" rather than
+            // "how many credited sets did I accumulate?". Map the count back
+            // onto the absolute strength bands using the user's set goal.
+            let tintValue = Double(coverage.atTarget) * Double(max(1, setsPerMuscleGoal))
             strengthRing = ring(completed: Double(coverage.atTarget),
                                 target: Double(coverage.target),
                                 valueText: coverage.displayText,
@@ -90,7 +93,17 @@ public enum WeeklyIntentPresenter {
                                  String(localized: "Weekly cardio minutes", bundle: FeatureLocalization.bundle)
                                  #endif
                              }(),
-                             tint: WeeklyActivityColor.cardio(cardio.completed)))
+                             tint: WeeklyActivityColor.cardio(cardio.completed)),
+            yogaRing: ring(completed: yoga.completed, target: yoga.target,
+                           valueText: yoga.displayText,
+                           label: {
+                               #if os(Linux)
+                               "Weekly yoga minutes"
+                               #else
+                               String(localized: "Weekly yoga minutes", bundle: FeatureLocalization.bundle)
+                               #endif
+                           }(),
+                           tint: WeeklyActivityColor.yoga(yoga.completed)))
     }
 
     private static func ring(completed: Double, target: Double, valueText: String,

@@ -19,7 +19,8 @@ struct WorkoutSummaryAndPlanPolishTests {
         #expect(LayoutMetrics.planRowSpacing == 8)
 
         let editor = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor.swift")
-        #expect(editor.contains("LayoutMetrics.planRowSpacing"))
+        // Cladiron §2 card rhythm: 12 pt between cards, 8 pt content gap.
+        #expect(editor.contains("spacing: CadenceTheme.cardSpacing"))
 
         let editing = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Editing.swift")
         #expect(editing.contains("LayoutMetrics.planRowPadding"))
@@ -62,7 +63,8 @@ struct WorkoutSummaryAndPlanPolishTests {
 
     @Test func phonePostWorkoutDoneSavesAndReturnsHome() throws {
         let summary = try source("Cadence/Cadence/Features/Workout/WorkoutSummaryView.swift")
-        #expect(summary.contains("Button(\"Done\")"))
+        #expect(summary.contains("CadenceToolbarIconButton(systemImage: \"checkmark\", label: \"Done\")"))
+        #expect(summary.contains("summary.done"))
         #expect(!summary.contains("Discard"))
 
         let root = try source("Cadence/Cadence/App/RootTabView.swift")
@@ -90,6 +92,7 @@ struct WorkoutSummaryAndPlanPolishTests {
         #expect(cardio.contains("onDone"))
 
         let interval = try source("Cadence/Cadence Watch App Watch App/WatchIntervalView.swift")
+            + (try source("Cadence/Cadence Watch App Watch App/WatchIntervalSummaryView.swift"))
         #expect(interval.contains("Button(\"Done\")"))
         #expect(!interval.contains("Discard"))
         #expect(interval.contains("finishCardioSession(save: true)"))

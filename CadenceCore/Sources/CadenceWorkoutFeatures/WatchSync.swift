@@ -55,8 +55,11 @@ public enum WatchSync {
         public static let cooldownMinutes = "settings.cooldownMinutes"
         public static let workoutSounds = "settings.workoutSounds"
         public static let spokenCues = "settings.spokenCues"
+        /// Last interval protocol chosen under any cardio type (phone → Watch).
+        public static let intervalProtocolID = "settings.lastIntervalProtocolID"
         public static let recentPartners = "partners.recent"
         public static let customExercises = "exercises.custom"
+        public static let customRoutines = "routines.custom"
         /// JSON `Data` of the phone-resolved `CardioIntensityProfile`; absent/malformed = unavailable.
         public static let cardioIntensityProfile = "cardio.intensityProfile"
 
@@ -86,6 +89,7 @@ public enum WatchSync {
         public static let weekSetsMinimum = "week.setsMinimum"
         public static let weekSetsTarget = "week.setsTarget"
         public static let weekCardioMinutes = "week.cardioMinutes"
+        public static let weekCardioTargetMinutes = "week.cardioTargetMinutes"
         public static let weekUpdatedAt = "week.updatedAt"
         public static let weekMuscleSets = "week.muscleSets"
         public static let weekMuscleTargets = "week.muscleTargets"
@@ -163,6 +167,55 @@ public enum WatchSync {
         exercises.filter(\.isCustom).map { CustomExercise(exercise: $0).propertyList }
     }
 
+    /// Property-list-safe snapshot of one phone-authored custom routine sent
+    /// to the Watch so the Watch Routines list can include it.
+    public struct CustomRoutine: Equatable, Sendable {
+        public var id: UUID
+        public var name: String
+        public var exerciseCount: Int
+        public var payloadData: Data
+        public var payloadVersion: Int
+        public var updatedAt: Date
+
+        public init(id: UUID, name: String, exerciseCount: Int, payloadData: Data,
+                    payloadVersion: Int = CadenceCore.CustomRoutinePayload.currentVersion,
+                    updatedAt: Date = Date()) {
+            self.id = id
+            self.name = name
+            self.exerciseCount = exerciseCount
+            self.payloadData = payloadData
+            self.payloadVersion = payloadVersion
+            self.updatedAt = updatedAt
+        }
+
+        public var propertyList: [String: Any] {
+            [
+                "id": id.uuidString,
+                "name": name,
+                "exerciseCount": exerciseCount,
+                "payloadData": payloadData,
+                "payloadVersion": payloadVersion,
+                "updatedAt": updatedAt,
+            ]
+        }
+
+        public init?(propertyList: [String: Any]) {
+            guard let rawID = propertyList["id"] as? String,
+                  let id = UUID(uuidString: rawID),
+                  let name = propertyList["name"] as? String,
+                  let payloadData = propertyList["payloadData"] as? Data else {
+                return nil
+            }
+            self.init(id: id,
+                      name: name,
+                      exerciseCount: propertyList["exerciseCount"] as? Int ?? 0,
+                      payloadData: payloadData,
+                      payloadVersion: propertyList["payloadVersion"] as? Int
+                          ?? CadenceCore.CustomRoutinePayload.currentVersion,
+                      updatedAt: propertyList["updatedAt"] as? Date ?? Date())
+        }
+    }
+
     public struct TodayPlan: Equatable, Sendable {
         public struct Session: Equatable, Sendable, Identifiable {
             public enum Kind: String, Equatable, Sendable {
@@ -189,14 +242,27 @@ public enum WatchSync {
             /// True when this row is the optional/companion modality rather than the coach's primary pick.
             /// Additive; absent in older contexts, where it defaults to false.
             public var isCompanionRecommendation: Bool = false
+            /// True when this row came from a user-created schedule occurrence
+            /// instead of a coach suggestion. Additive; absent defaults to false.
+            public var isUserScheduled: Bool = false
+            /// Schedule provenance for user-scheduled rows; nil for coach rows.
+            public var scheduledWorkoutID: UUID?
+            /// Original local day key of the scheduled occurrence (survives moves).
+            public var occurrenceDayKey: String?
 
             public init(id: String, kind: Kind, label: String,
                         exerciseNames: [String] = [], repLadder: [Int] = [],
                         cardioType: String? = nil, durationMinutes: Int? = nil,
                         zone: Int? = nil, planPayload: WatchPlanPayload? = nil,
                         adviceNote: String? = nil, adviceCitationIDs: [String] = [],
-                        isCompanionRecommendation: Bool = false) {
+                        isCompanionRecommendation: Bool = false,
+                        isUserScheduled: Bool = false,
+                        scheduledWorkoutID: UUID? = nil,
+                        occurrenceDayKey: String? = nil) {
                 self.isCompanionRecommendation = isCompanionRecommendation
+                self.isUserScheduled = isUserScheduled
+                self.scheduledWorkoutID = scheduledWorkoutID
+                self.occurrenceDayKey = occurrenceDayKey
                 self.id = id
                 self.kind = kind
                 self.label = label
@@ -299,6 +365,13 @@ public enum WatchSync {
                         dict["adviceCitationIDs"] = session.adviceCitationIDs
                     }
                     if session.isCompanionRecommendation { dict["isCompanionRecommendation"] = true }
+                    if session.isUserScheduled { dict["isUserScheduled"] = true }
+                    if let scheduledWorkoutID = session.scheduledWorkoutID {
+                        dict["scheduledWorkoutID"] = scheduledWorkoutID.uuidString
+                    }
+                    if let occurrenceDayKey = session.occurrenceDayKey {
+                        dict["occurrenceDayKey"] = occurrenceDayKey
+                    }
                     if let payload = session.planPayload {
                         let propertyList = payload.propertyList
                         if !propertyList.isEmpty { dict[WatchPlanPayload.transportKey] = propertyList }
@@ -332,7 +405,10 @@ public enum WatchSync {
                     planPayload: (row[WatchPlanPayload.transportKey] as? [String: Any]).flatMap(WatchPlanPayload.init(propertyList:)),
                     adviceNote: row["adviceNote"] as? String,
                     adviceCitationIDs: row["adviceCitationIDs"] as? [String] ?? [],
-                    isCompanionRecommendation: row["isCompanionRecommendation"] as? Bool ?? false
+                    isCompanionRecommendation: row["isCompanionRecommendation"] as? Bool ?? false,
+                    isUserScheduled: row["isUserScheduled"] as? Bool ?? false,
+                    scheduledWorkoutID: (row["scheduledWorkoutID"] as? String).flatMap(UUID.init(uuidString:)),
+                    occurrenceDayKey: row["occurrenceDayKey"] as? String
                 )
             }
         }
@@ -440,6 +516,7 @@ public enum WatchSync {
         public var spokenCues: Bool
         public var recentPartnerNames: [String]
         public var cardioIntensityProfile: CardioIntensityProfile?
+        public var intervalProtocolID: String?
 
         public init(unit: MeasurementUnitPreference = .kilograms,
                     distanceUnit: DistanceUnitPreference = .kilometers,
@@ -450,8 +527,10 @@ public enum WatchSync {
                     workoutSounds: Bool = true,
                     spokenCues: Bool = false,
                     recentPartnerNames: [String] = [],
-                    cardioIntensityProfile: CardioIntensityProfile? = nil) {
+                    cardioIntensityProfile: CardioIntensityProfile? = nil,
+                    intervalProtocolID: String? = nil) {
             self.cardioIntensityProfile = cardioIntensityProfile
+            self.intervalProtocolID = intervalProtocolID
             self.unit = unit
             self.distanceUnit = distanceUnit
             self.intervalColorBlind = intervalColorBlind
@@ -476,6 +555,9 @@ public enum WatchSync {
             ]
             if !prefs.recentPartnerNames.isEmpty {
                 dict[Key.recentPartners] = prefs.recentPartnerNames
+            }
+            if let protocolID = prefs.intervalProtocolID {
+                dict[Key.intervalProtocolID] = protocolID
             }
             if let profile = prefs.cardioIntensityProfile,
                let data = CardioIntensityProfileProvider.encode(profile) {
@@ -518,6 +600,11 @@ public enum WatchSync {
             if let spoken = context[Key.spokenCues] as? Bool {
                 copy.spokenCues = spoken
             }
+            if let id = context[Key.intervalProtocolID] as? String {
+                // Ignore an unknown/retired protocol rather than carrying an id
+                // the Watch picker cannot resolve.
+                copy.intervalProtocolID = IntervalProtocolCatalog.contains(id: id) ? id : nil
+            }
             if let names = context[Key.recentPartners] as? [String] {
                 copy.recentPartnerNames = names
             }
@@ -537,6 +624,7 @@ public enum WatchSync {
         public let preferences: Preferences
         public let todayPlan: TodayPlan?
         public let customExercises: [CustomExercise]?
+        public let customRoutines: [CustomRoutine]?
         public let updatedAt: Date
         public let weekSummary: WeekSummary?
         /// Workouts sent from the iPhone; nil when the context carries no such key.
@@ -552,6 +640,7 @@ public enum WatchSync {
 
         public init(preferences: Preferences, todayPlan: TodayPlan?,
                     customExercises: [CustomExercise]?, updatedAt: Date,
+                    customRoutines: [CustomRoutine]? = nil,
                     weekSummary: WeekSummary? = nil,
                     sentWorkouts: [TodayPlan.Session]? = nil,
                     coachSuggestion: WatchCoachSuggestionPayload = .absent,
@@ -566,6 +655,7 @@ public enum WatchSync {
             self.preferences = preferences
             self.todayPlan = todayPlan
             self.customExercises = customExercises
+            self.customRoutines = customRoutines
             self.updatedAt = updatedAt
             self.weekSummary = weekSummary
         }
@@ -578,11 +668,18 @@ public enum WatchSync {
             } else {
                 customExercises = nil
             }
+            let customRoutines: [CustomRoutine]?
+            if let rows = context[Key.customRoutines] as? [[String: Any]] {
+                customRoutines = rows.compactMap(CustomRoutine.init(propertyList:))
+            } else {
+                customRoutines = nil
+            }
             return IncomingContext(
                 preferences: base.applying(context: context),
                 todayPlan: TodayPlan.from(context: context),
                 customExercises: customExercises,
                 updatedAt: (context[Key.contextUpdatedAt] as? Date) ?? Date(),
+                customRoutines: customRoutines,
                 weekSummary: WeekSummary.from(context: context),
                 sentWorkouts: context[Key.sentWorkouts] == nil ? nil : WatchSentWorkouts.sessions(from: context),
                 coachSuggestion: WatchCoachSuggestionPayload(context: context),
@@ -601,6 +698,9 @@ public enum WatchSync {
         public var setsMinimum: Double
         public var setsTarget: Double
         public var cardioMinutes: Double
+        /// The user's moderate-equivalent weekly cardio goal. Additive; older
+        /// payloads omit it and fall back to the 300-minute guideline target.
+        public var cardioTargetMinutes: Double
         public var updatedAt: Date
         /// Per-muscle credited sets for the current week, keyed by
         /// `MuscleGroup.rawValue`. Additive; older Watch/phone payloads simply
@@ -609,13 +709,16 @@ public enum WatchSync {
         public var muscleTargets: [String: Double]
 
         public init(sets: Double, setsMinimum: Double, setsTarget: Double,
-                    cardioMinutes: Double, updatedAt: Date,
+                    cardioMinutes: Double,
+                    cardioTargetMinutes: Double = 300,
+                    updatedAt: Date,
                     muscleSets: [String: Double] = [:],
                     muscleTargets: [String: Double] = [:]) {
             self.sets = max(0, sets)
             self.setsMinimum = max(0, setsMinimum)
             self.setsTarget = max(0, setsTarget)
             self.cardioMinutes = max(0, cardioMinutes)
+            self.cardioTargetMinutes = max(0, cardioTargetMinutes)
             self.updatedAt = updatedAt
             self.muscleSets = muscleSets
             self.muscleTargets = muscleTargets
@@ -626,6 +729,7 @@ public enum WatchSync {
              Key.weekSetsMinimum: summary.setsMinimum,
              Key.weekSetsTarget: summary.setsTarget,
              Key.weekCardioMinutes: summary.cardioMinutes,
+             Key.weekCardioTargetMinutes: summary.cardioTargetMinutes,
              Key.weekUpdatedAt: summary.updatedAt,
              Key.weekMuscleSets: summary.muscleSets,
              Key.weekMuscleTargets: summary.muscleTargets]
@@ -650,6 +754,7 @@ public enum WatchSync {
                 setsMinimum: number(Key.weekSetsMinimum) ?? 0,
                 setsTarget: number(Key.weekSetsTarget) ?? 0,
                 cardioMinutes: cardio,
+                cardioTargetMinutes: number(Key.weekCardioTargetMinutes) ?? 300,
                 updatedAt: (context[Key.weekUpdatedAt] as? Date) ?? Date(),
                 muscleSets: doubles(Key.weekMuscleSets),
                 muscleTargets: doubles(Key.weekMuscleTargets))

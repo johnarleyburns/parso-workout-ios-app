@@ -50,6 +50,10 @@ if [[ "$mode" == --all || "$mode" == --fast ]]; then
   fi
   endstep
 
+  step "Design system ratchet"
+  python3 scripts/check-design-system.py
+  endstep
+
 fi
 [[ "$mode" == --fast ]] && exit 0
 

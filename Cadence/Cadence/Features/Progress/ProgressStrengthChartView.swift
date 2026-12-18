@@ -73,6 +73,16 @@ struct ProgressStrengthChartView: View {
         data.exerciseNames.filter { !defaultNames.contains($0) }
     }
 
+    /// Default choices include the canonical lifts even when the 12-week window
+    /// has no sessions for them. That is what lets a user remove Deadlift after
+    /// adding Snatch and Clean & Jerk instead of being stuck on
+    /// "Deadlift · no sessions yet".
+    private var pickerDefaultNames: [String] {
+        ProgressStrengthSelection.pickerNames(defaults: defaultNames,
+                                              available: data.exerciseNames,
+                                              empty: data.emptyLifts)
+    }
+
     var body: some View {
         content
             .sheet(isPresented: $showInfo) { infoSheet }
@@ -84,7 +94,7 @@ struct ProgressStrengthChartView: View {
             VStack(alignment: .leading, spacing: 8) {
                 liftHeader
                 Text("Log a few weeks of working sets and your estimated-1RM trend appears here. e1RM is projected from the weight and reps of your heaviest sets.")
-                    .font(.footnote)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -94,10 +104,10 @@ struct ProgressStrengthChartView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Label("Not enough sessions for a trend",
                           systemImage: "chart.line.uptrend.xyaxis")
-                        .font(.subheadline.weight(.semibold))
+                        .font(CadenceType.bodySemibold)
                         .foregroundStyle(.secondary)
                     Text("Log one more session for a lift to see its direction. A single point is not a trend.")
-                        .font(.footnote)
+                        .font(CadenceType.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -118,7 +128,7 @@ struct ProgressStrengthChartView: View {
                                 .annotation(position: .top, spacing: 3) {
                                     if series.points.last?.id == point.id {
                                         Text(Format.weight(point.e1rm, unit: unit, decimals: 0))
-                                            .font(.caption2.weight(.bold))
+                                            .font(CadenceType.captionSemibold)
                                             .foregroundStyle(.primary)
                                     }
                                 }
@@ -140,7 +150,7 @@ struct ProgressStrengthChartView: View {
 
             if let selectionText {
                 Text(selectionText)
-                    .font(.caption)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -151,7 +161,7 @@ struct ProgressStrengthChartView: View {
                     Text("e1RM").frame(minWidth: 88, alignment: .trailing)
                     Text("Trend").frame(minWidth: 82, alignment: .trailing)
                 }
-                .font(.caption.weight(.semibold))
+                .font(CadenceType.captionSemibold)
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
                 ForEach(selectedSeries) { series in
@@ -161,13 +171,13 @@ struct ProgressStrengthChartView: View {
                             .frame(width: 8, height: 8)
                             .accessibilityHidden(true)
                         Text(displayName(for: series.exercise))
-                            .font(.subheadline)
+                            .font(CadenceType.body)
                             .lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Text(series.points.isEmpty
                              ? "—"
                              : Format.weight(currentValue(for: series), unit: unit, decimals: 0))
-                            .font(.subheadline.weight(.semibold))
+                            .font(CadenceType.bodySemibold)
                             .monospacedDigit()
                             .frame(minWidth: 88, alignment: .trailing)
                         trendTag(series.trend, delta: series.delta, sessions: series.points.count)
@@ -179,10 +189,10 @@ struct ProgressStrengthChartView: View {
             }
             .padding(.top, 8)
 
-            ForEach(data.emptyLifts, id: \.self) { name in
+            ForEach(data.emptyLifts.filter { selectedNames.contains($0) }, id: \.self) { name in
                 HStack(spacing: 8) {
                     Image(systemName: "circle.dashed")
-                        .foregroundStyle(CadenceTheme.attention)
+                        .foregroundStyle(CadenceTheme.attentionText)
                     Text("\(name.localizedExerciseName) · no sessions yet")
                         .foregroundStyle(.secondary)
                     Spacer()
@@ -190,10 +200,20 @@ struct ProgressStrengthChartView: View {
                         .buttonStyle(.bordered)
                         .controlSize(.small)
                         .tint(CadenceTheme.link)
+                    Button {
+                        selectedNames.remove(name)
+                    } label: {
+                        Image(systemName: "xmark.circle")
+                            .font(CadenceType.bodySemibold)
+                            .foregroundStyle(.secondary)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Remove \(name.localizedExerciseName) from Lifts")
+                    .accessibilityIdentifier("progress.strength.remove.\(name.lowercased().replacingOccurrences(of: " ", with: "-"))")
                 }
                 .frame(minHeight: 44)
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel("\(name.localizedExerciseName), no sessions yet, Add")
             }
         }
     }
@@ -201,7 +221,7 @@ struct ProgressStrengthChartView: View {
     private var liftPicker: some View {
         Menu {
             Section("Default lifts") {
-                ForEach(data.exerciseNames.filter { defaultNames.contains($0) }, id: \.self) { name in
+                ForEach(pickerDefaultNames, id: \.self) { name in
                     toggleButton(name)
                 }
             }
@@ -216,9 +236,9 @@ struct ProgressStrengthChartView: View {
             HStack(spacing: 6) {
                 Text("Lifts")
                 Image(systemName: "chevron.down")
-                    .font(.caption.weight(.bold))
+                    .font(CadenceType.captionSemibold)
             }
-            .font(.subheadline.weight(.semibold))
+            .font(CadenceType.bodySemibold)
             .foregroundStyle(.tint)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
@@ -236,7 +256,7 @@ struct ProgressStrengthChartView: View {
             Spacer(minLength: 0)
             Button { showInfo = true } label: {
                 Image(systemName: "info.circle")
-                    .font(.headline)
+                    .font(CadenceType.bodySemibold)
                     .foregroundStyle(.secondary)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
@@ -252,7 +272,7 @@ struct ProgressStrengthChartView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Estimated 1RM trends use the \(settings.formula.displayName) formula selected in Settings, over the last 12 weeks.")
-                        .font(.subheadline)
+                        .font(CadenceType.body)
                         .fixedSize(horizontal: false, vertical: true)
                     CitationLink(citation: CitationRegistry.oneRMEstimation, compact: true)
                 }
@@ -263,7 +283,7 @@ struct ProgressStrengthChartView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { showInfo = false }
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { showInfo = false }
                 }
             }
         }
@@ -303,20 +323,6 @@ struct ProgressStrengthChartView: View {
         return "\(displayName(for: nearest.0)) · \(nearest.1.weekStart.formatted(date: .abbreviated, time: .omitted)) · \(Format.weight(nearest.1.e1rm, unit: unit, decimals: 0))"
     }
 
-    private func displayName(for exercise: String) -> String {
-        if exercise == StrengthProgress.totalSeriesName {
-            return String(localized: "Powerlifting total")
-        }
-        return exercise.localizedExerciseName
-    }
-
-    private func seriesColor(for exercise: String) -> Color {
-        let colors: [Color] = [CadenceTheme.accent, CadenceTheme.link,
-                               CadenceTheme.attention, .purple]
-        let index = data.allSeries.firstIndex { $0.exercise == exercise } ?? 0
-        return colors[index % colors.count]
-    }
-
     private func trendLabel(_ trend: TrendDirection, delta: Double, sessions: Int) -> String {
         guard sessions >= 2 else { return String(localized: "1 session") }
         return ProgressPresenter.trendLabel(trend, delta: delta, unit: unit)
@@ -326,21 +332,21 @@ struct ProgressStrengthChartView: View {
     private func trendTag(_ trend: TrendDirection, delta: Double, sessions: Int) -> some View {
         if sessions < 2 {
             Label("1 session", systemImage: "clock")
-                .font(.caption)
+                .font(CadenceType.caption)
                 .foregroundStyle(.secondary)
         } else {
             switch trend {
         case .rising:
             Label("+" + Format.weight(abs(delta), unit: unit, decimals: 0), systemImage: "arrow.up.right")
-                .font(.caption)
+                .font(CadenceType.caption)
                 .foregroundStyle(.secondary)
         case .declining:
             Label("−" + Format.weight(abs(delta), unit: unit, decimals: 0), systemImage: "arrow.down.right")
-                .font(.caption)
+                .font(CadenceType.caption)
                 .foregroundStyle(.orange)
         case .flat:
             Label("flat", systemImage: "minus")
-                .font(.caption)
+                .font(CadenceType.caption)
                 .foregroundStyle(.secondary)
             }
         }

@@ -1,3 +1,4 @@
+import CadenceFeatures
 import CadenceCore
 import Foundation
 
@@ -120,14 +121,51 @@ public enum WatchWarmUpControlPresentation {
 }
 
 public enum WatchSetEntryPresentation {
-    /// The Log action is a green checkbox with no surrounding button box.
-    public static let logButtonSystemImage = "checkmark.square.fill"
-    public static let repsUnit = "rps"
+    /// The Log action is a black checkmark on the green action tile.
+    public static let logButtonSystemImage = "checkmark"
+    public static let repsUnit = String(localized: "reps", bundle: FeatureLocalization.bundle)
     /// Tight spacing between the small header rows.
     public static let headerSpacing: Double = 4
     /// Small separation below the header and above the weight/reps row; the
     /// row itself sits tight to the space below it.
     public static let fieldTopSpacing: Double = 3
+    /// Compact lifter chip on the set card; avoiding a full 44pt control row
+    /// keeps the keypad inside the Watch viewport.
+    public static let lifterChipMinHeight: Double = 26
+}
+
+/// Elapsed / remaining copy for the Watch strength controls page. The old
+/// rings pushed the rest of the page past the edge; time plus the existing
+/// controls is the information the owner asked for.
+public struct WatchStrengthControlsTimePresentation: Equatable, Sendable {
+    public let elapsedText: String
+    public let remainingText: String?
+    public let elapsedSeconds: Int
+    public let remainingSeconds: Int?
+
+    public static func make(elapsed: TimeInterval,
+                            plannedDurationSeconds: TimeInterval? = nil) -> Self {
+        let elapsed = max(0, elapsed)
+        let elapsedSeconds = Int(elapsed.rounded(.down))
+        let target = plannedDurationSeconds.flatMap { $0 > 0 ? $0 : nil }
+        let remaining = target.map { max(0, $0 - elapsed) }
+        return Self(
+            elapsedText: format(elapsedSeconds),
+            remainingText: remaining.map { format(Int($0.rounded(.up))) },
+            elapsedSeconds: elapsedSeconds,
+            remainingSeconds: remaining.map { Int($0.rounded(.up)) })
+    }
+
+    private static func format(_ seconds: Int) -> String {
+        let total = max(0, seconds)
+        let hours = total / 3600
+        let minutes = (total % 3600) / 60
+        let secs = total % 60
+        if hours > 0 {
+            return String(format: "%d:%02d:%02d", hours, minutes, secs)
+        }
+        return String(format: "%d:%02d", minutes, secs)
+    }
 }
 
 public enum WatchStrengthControlsPresentation {

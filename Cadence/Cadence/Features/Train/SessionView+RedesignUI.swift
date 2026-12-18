@@ -5,6 +5,32 @@ import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 extension SessionView {
+    /// The exercise whose pending set is being logged. Inspection never changes
+    /// this value; only the set editor and model transitions do.
+    var activeExerciseID: UUID? {
+        if let inlineExerciseID { return inlineExerciseID }
+        return nextUpTarget?.ctx.exerciseID
+    }
+
+    /// Exactly one row is expanded: an inspected row when present, otherwise
+    /// the active logging row.
+    var expandedExerciseID: UUID? {
+        inspectedExerciseID ?? activeExerciseID
+    }
+
+    func toggleInspection(_ exerciseID: UUID) {
+        // Tapping the active row (or collapsing the inspected row) clears the
+        // inspection so the active logging row is the one shown expanded again.
+        let next: UUID? = (inspectedExerciseID == exerciseID || exerciseID == activeExerciseID)
+            ? nil : exerciseID
+        if reduceMotion {
+            inspectedExerciseID = next
+        } else {
+            withAnimation(CadenceMotion.emphasis) { inspectedExerciseID = next }
+        }
+        Haptics.selection()
+    }
+
     func prMomentCard(_ moment: PRMoment) -> some View {
         let takeover = prEvent.map {
             PRMomentPresenter.takeover(for: $0, unit: settings.unit,
@@ -13,38 +39,38 @@ extension SessionView {
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 Image(systemName: "trophy.fill")
-                    .font(.title2)
-                    .foregroundStyle(CadenceTheme.achievement)
+                    .cadenceFont(.title)
+                    .foregroundStyle(CadenceTheme.achievementText)
                     .symbolEffect(.bounce, value: reduceMotion ? 0 : setLoggedRevision)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(takeover?.headline ?? moment.headline).font(.headline)
+                    Text(takeover?.headline ?? moment.headline).cadenceFont(.bodySemibold)
                     Text(takeover?.exerciseName ?? moment.context)
-                        .font(.subheadline).foregroundStyle(.secondary)
+                        .cadenceFont(.body).foregroundStyle(CadenceTheme.textSecondary)
                 }
                 Spacer(minLength: 4)
             }
             if let takeover {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("New").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                        Text(takeover.newValue).font(.title2.weight(.bold).monospacedDigit())
+                        Text("New").cadenceFont(.captionSemibold).foregroundStyle(CadenceTheme.textSecondary)
+                        Text(takeover.newValue).cadenceFont(.titleMonospaced)
                     }
                     if let previous = takeover.previousValue {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Previous").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                            Text(previous).font(.subheadline.monospacedDigit())
+                            Text("Previous").cadenceFont(.captionSemibold).foregroundStyle(CadenceTheme.textSecondary)
+                            Text(previous).cadenceFont(.bodyMonospaced)
                         }
                     }
                     Spacer(minLength: 4)
-                    Text(takeover.ruleLabel).font(.caption).foregroundStyle(.secondary)
+                    Text(takeover.ruleLabel).cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                         .multilineTextAlignment(.trailing)
                 }
                 if let improvement = takeover.improvement {
-                    Text(improvement).font(.subheadline.weight(.semibold))
-                        .foregroundStyle(CadenceTheme.achievement)
+                    Text(improvement).cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.achievementText)
                 }
             } else {
-                Text(moment.context).font(.subheadline).foregroundStyle(.secondary)
+                Text(moment.context).cadenceFont(.body).foregroundStyle(CadenceTheme.textSecondary)
             }
             HStack(spacing: 10) {
                 if let event = prEvent,
@@ -61,67 +87,14 @@ extension SessionView {
                     .frame(maxWidth: .infinity)
             }
         }
-        .padding(14)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(CadenceTheme.achievement.opacity(0.45)))
-        .shadow(color: .black.opacity(0.12), radius: 14, y: 5)
+        .cadenceCard(.hero)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("session.prMoment")
     }
 
-    /// Numerals never split mid-number: one line when it fits, otherwise break only after the slash.
-    private func setProgressLabel(completed: Int, planned: Int) -> some View {
-        ViewThatFits(in: .horizontal) {
-            Text("\(completed)/\(planned)")
-                .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
-
-            Text("\(completed)/\n\(planned)")
-                .lineLimit(2)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .font(.caption2.weight(.bold))
-        .monospacedDigit()
-        .frame(width: 44, height: 44, alignment: .center)
-        .accessibilityHidden(true)
-    }
-
-    var sessionTitleHeader: some View {
-        let completed = cache.state.contexts.reduce(0) { count, context in
-            count + context.sets.filter { !$0.isWarmup }.count
-        }
-        let planned = completed + cache.state.contexts.reduce(0) { count, context in
-            count + context.pendingSets.count
-        }
-        let partners = attributablePartners.map(\.name).joined(separator: ", ")
-        return HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(session.title.isEmpty ? String(localized: "Workout") : session.title)
-                    .font(.title3.weight(.bold))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .lineLimit(2)
-                Text(partners.isEmpty ? "Strength session" : "with \(partners)")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 4)
-            ZStack {
-                Circle().stroke(CadenceTheme.accent.opacity(0.18), lineWidth: 6)
-                Circle().trim(from: 0, to: planned > 0 ? min(1, Double(completed) / Double(planned)) : 0)
-                    .stroke(CadenceTheme.accent, style: StrokeStyle(lineWidth: 6, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                setProgressLabel(completed: completed, planned: planned)
-            }
-            .frame(width: 60, height: 60)
-            .accessibilityLabel(SessionProgressPresenter.progress(completedWorkingSets: completed,
-                                                                   plannedWorkingSets: planned).label)
-        }
-        .padding(.horizontal, 4)
-        .accessibilityIdentifier("session.header")
-    }
-
     @ViewBuilder
-    func exerciseCardView(for ctx: SessionRenderModel.ExerciseContext) -> some View {
+    func exerciseCardView(for ctx: SessionRenderModel.ExerciseContext,
+                          forcedExpansion: Bool = false) -> some View {
         let isActive = inlineExerciseID == ctx.exerciseID
         let exercise = exerciseForID(ctx.exerciseID)
 
@@ -135,18 +108,14 @@ extension SessionView {
             prescriptionText: exercise.map { prescription(for: $0.name) } ?? nil,
             plannedSetsText: SessionViewModel.plannedSetsLine(
                 session: session, exerciseName: ctx.name, unit: settings.unit),
-            isExpanded: expandedExerciseID == ctx.exerciseID,
+            isExpanded: forcedExpansion || expandedExerciseID == ctx.exerciseID,
             isCurrent: inlineExerciseID == ctx.exerciseID ||
                 (inlineExerciseID == nil &&
                  cache.state.contexts.first(where: { !$0.pendingSets.isEmpty || !$0.pendingReps.isEmpty })?.exerciseID == ctx.exerciseID),
             compactSummary: compactSummary(for: ctx),
             rotorNamespace: sessionRotorNamespace,
             onToggleExpansion: {
-                if reduceMotion {
-                    expandedExerciseID = expandedExerciseID == ctx.exerciseID ? nil : ctx.exerciseID
-                } else { withAnimation(.easeInOut(duration: 0.18)) {
-                    expandedExerciseID = expandedExerciseID == ctx.exerciseID ? nil : ctx.exerciseID
-                } }
+                toggleInspection(ctx.exerciseID)
             },
             isInlineActive: isActive,
             inlineEditingSetID: inlineEditingSetID,
@@ -157,17 +126,17 @@ extension SessionView {
                                       for: ctx.exerciseID)
             },
             onTapSet: { set in
-                expandedExerciseID = ctx.exerciseID
+                inspectedExerciseID = nil
                 guard let ex = exerciseForID(ctx.exerciseID) else { return }
                 openInlineEditor(for: ex, editingSetID: set.setID)
             },
             onTapPending: { pending in
-                expandedExerciseID = ctx.exerciseID
+                inspectedExerciseID = nil
                 guard let ex = exerciseForID(ctx.exerciseID) else { return }
                 openInlineEditor(for: ex, repsOverride: pending.targetReps, performerID: pending.performerID)
             },
             onQuickLog: { pending in
-                expandedExerciseID = ctx.exerciseID
+                inspectedExerciseID = nil
                 guard let ex = exerciseForID(ctx.exerciseID) else { return }
                 logPendingSetV2(pending, for: ex)
             },

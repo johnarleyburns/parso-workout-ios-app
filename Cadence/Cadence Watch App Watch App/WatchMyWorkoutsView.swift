@@ -17,6 +17,7 @@ struct WatchMyWorkoutsView: View {
     /// may run its SwiftData load, so scrolling Today stays smooth.
     var isActive: Bool = true
     let onStartSentCardio: (WatchSync.TodayPlan.Session) -> Void
+    var onStartPlanned: ((WatchSync.TodayPlan.Session) -> Void)? = nil
     @Environment(\.modelContext) private var context
     @Environment(WatchWorkoutManager.self) private var watchManager
     @State private var history: [WatchMyWorkouts.HistoryInput] = []
@@ -27,62 +28,33 @@ struct WatchMyWorkoutsView: View {
 
     private var rows: [WatchMyWorkoutRow] { WatchMyWorkouts.rows(plan: plan, history: history, cardio: cardio) }
 
+    @ViewBuilder
     var body: some View {
-        let rows = self.rows
+        if isActive {
+            content
+        } else {
+            Color.clear
+        }
+    }
+
+    private var content: some View {
         List {
             WatchSentWorkoutsSection(onStartCardio: onStartSentCardio)
             if rows.isEmpty && WatchSentWorkoutStore.shared.pending.isEmpty {
                 Text("No workouts yet. Planned and completed workouts appear here.")
-                    .font(.caption2).foregroundStyle(.secondary)
+                    .watchCaption().foregroundStyle(WatchTone.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             ForEach(rows) { row in
-                Button {
-                    // A long press arms deletion; it must not also open the row.
-                    guard !longPressHandled else {
-                        longPressHandled = false
-                        return
-                    }
-                    destinationRow = row
-                } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(row.status == .planned ? "Planned" : "Done")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(row.status == .planned ? WatchTone.accent : .secondary)
-                        Text(row.title).font(.footnote.weight(.semibold)).lineLimit(2)
-                        if let date = row.date {
-                            subtitle(row, date: date)
-                                .font(.caption2).foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                            if let origin = row.originLabel {
-                                Text(origin).font(.caption2).foregroundStyle(.secondary)
-                                    .lineLimit(3).fixedSize(horizontal: false, vertical: true)
-                            }
-                        } else if !row.exerciseNames.isEmpty {
-                            Text(row.exerciseNames.prefix(3).joined(separator: " · "))
-                                .font(.caption2).foregroundStyle(.secondary).lineLimit(2)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-                    .accessibilityElement(children: .combine)
-                }
-                .buttonStyle(.plain)
-                .accessibilityAction(named: Text("Delete workout")) {
-                    guard row.status == .completed else { return }
-                    pendingDelete = row
-                }
-                .simultaneousGesture(LongPressGesture(minimumDuration: 0.6).onEnded { _ in
-                    guard row.status == .completed else { return }
-                    WatchHaptics.tap()
-                    longPressHandled = true
-                    pendingDelete = row
-                    // If no tap follows the long press, don't swallow the next real tap.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1) { longPressHandled = false }
-                })
+                workoutRow(row)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
             }
         }
         .listStyle(.plain)
-        .navigationTitle("My Workouts")
+        .scrollContentBackground(.hidden)
+        .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle("Workouts")
         .accessibilityIdentifier("watch.myWorkouts")
         .navigationDestination(isPresented: Binding(
             get: { destinationRow != nil },
@@ -90,7 +62,8 @@ struct WatchMyWorkoutsView: View {
         )) {
             if let destinationRow {
                 WatchMyWorkoutDestination(row: destinationRow,
-                                          pendingCardioCompletions: pendingCardioCompletions)
+                                          pendingCardioCompletions: pendingCardioCompletions,
+                                          onStartPlanned: onStartPlanned)
             }
         }
         .alert("Delete workout?", isPresented: Binding(
@@ -115,6 +88,46 @@ struct WatchMyWorkoutsView: View {
             guard isActive else { return }
             Task { await load() }
         }
+    }
+
+    private func workoutRow(_ row: WatchMyWorkoutRow) -> some View {
+        let planned = row.status == .planned
+        return Button {
+            // A long press arms deletion; it must not also open the row.
+            guard !longPressHandled else {
+                longPressHandled = false
+                return
+            }
+            destinationRow = row
+        } label: {
+            WatchTitleSubtitleCard(
+                title: row.title,
+                subtitle: cardSubtitle(row),
+                fill: planned ? WatchTone.accentSoft : WatchTone.surface,
+                titleColor: planned ? WatchTone.accent : WatchTone.primary)
+                .accessibilityElement(children: .combine)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAction(named: Text("Delete workout")) {
+            guard row.status == .completed else { return }
+            pendingDelete = row
+        }
+        .simultaneousGesture(LongPressGesture(minimumDuration: 0.6).onEnded { _ in
+            guard row.status == .completed else { return }
+            WatchHaptics.tap()
+            longPressHandled = true
+            pendingDelete = row
+            // If no tap follows the long press, don't swallow the next real tap.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { longPressHandled = false }
+        })
+    }
+
+    private func cardSubtitle(_ row: WatchMyWorkoutRow) -> String {
+        let status = row.status == .planned ? String(localized: "Planned") : String(localized: "Done")
+        if let date = row.date {
+            return "\(status) · \(date.formatted(.dateTime.month(.abbreviated).day()))"
+        }
+        return status
     }
 
     private func subtitle(_ row: WatchMyWorkoutRow, date: Date) -> Text {

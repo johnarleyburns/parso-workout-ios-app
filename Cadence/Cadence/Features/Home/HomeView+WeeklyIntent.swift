@@ -20,10 +20,13 @@ extension HomeView {
             let backgroundContext = ModelContext(container)
             let sessions = (try? WorkoutRepository.sessions(since: weekStart, in: backgroundContext)) ?? []
             let cardio = (try? WorkoutRepository.cardio(since: weekStart, in: backgroundContext)) ?? []
+            let mindfulness = (try? backgroundContext.fetch(FetchDescriptor<MindfulnessSession>(
+                predicate: #Predicate { $0.start >= weekStart && $0.start <= now }))) ?? []
             let profile = CardioIntensityProfile.forHome(
                 passiveSamples: passiveSamples, userAge: userAge, maximumHROverride: maximumHROverride)
             return HomeWeeklyIntentProjection.make(
-                sessions: sessions, cardio: cardio, weekStart: weekStart, now: now, cardioProfile: profile)
+                sessions: sessions, cardio: cardio, mindfulness: mindfulness,
+                weekStart: weekStart, now: now, cardioProfile: profile)
         }.value
         guard !Task.isCancelled else { return }
         weeklyIntent = snapshot

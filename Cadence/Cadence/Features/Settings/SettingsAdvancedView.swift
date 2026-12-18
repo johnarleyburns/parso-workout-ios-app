@@ -62,7 +62,7 @@ struct SettingsAdvancedView: View {
                     HStack {
                         Label("Apple Health", systemImage: "heart.text.square")
                         Spacer()
-                        Text(statusText).foregroundStyle(.secondary)
+                        Text(statusText).foregroundStyle(CadenceTheme.textSecondary)
                             .accessibilityIdentifier("settings.health.status")
                     }
                 }
@@ -76,8 +76,8 @@ struct SettingsAdvancedView: View {
                         Label("Last sync", systemImage: "clock.arrow.2.circlepath")
                         Spacer()
                         Text(lastSync.formatted(date: .abbreviated, time: .shortened))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                     }
                 }
 
@@ -88,8 +88,8 @@ struct SettingsAdvancedView: View {
                 }
                 .accessibilityIdentifier("settings.hrm")
                 Text("HealthKit permissions are controlled by Apple. Cladiron's detailed sets stay on this device; only workout summaries are written to Apple Health when enabled.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
             }
 
             settingsSection(String(localized: "Watch Sync"),
@@ -101,8 +101,8 @@ struct SettingsAdvancedView: View {
                         ProgressView()
                     }
                     Text(model.watchSyncState.settingsText(lastSyncAt: model.lastWatchSyncAt))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                         .multilineTextAlignment(.trailing)
                         .accessibilityIdentifier("settings.watchSync.status")
                 }
@@ -114,14 +114,14 @@ struct SettingsAdvancedView: View {
                     Label("Last confirmed by Watch", systemImage: "clock.arrow.2.circlepath")
                     Spacer()
                     Text(WatchSyncState.lastConfirmedText(model.lastWatchSyncAt))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                         .accessibilityIdentifier("settings.watchSync.lastSynced")
                 }
 
                 if model.watchSyncState.isFailure || model.watchSyncState.canRetry && !model.watchSyncState.isInProgress {
                     Text(model.watchSyncState.detailText)
-                        .font(.caption)
+                        .cadenceFont(.caption)
                         .foregroundStyle(model.watchSyncState.isFailure ? .red : .secondary)
                         .accessibilityIdentifier("settings.watchSync.error")
                 }
@@ -139,8 +139,8 @@ struct SettingsAdvancedView: View {
                 .accessibilityHint(Text("Sends settings again and waits for your Apple Watch to confirm"))
                 .accessibilityIdentifier("settings.watchSync.force")
                 Text("Sends units, interval defaults, workout sounds, and recent partners to the Watch app. Cladiron shows Up to date only after your Apple Watch confirms it applied them, and re-checks automatically while the app is open.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
             }
 
             settingsSection(String(localized: "Coach, Science & Rationale"),
@@ -160,10 +160,10 @@ struct SettingsAdvancedView: View {
                         Spacer()
                         if CoachKBBadge.hasUnseenUpdate(lastSeen: settings.lastSeenCoachKBVersion) {
                             Text("New")
-                                .font(.caption2.weight(.bold))
+                                .cadenceFont(.captionSemibold)
                                 .padding(.horizontal, 7).padding(.vertical, 2)
                                 .background(.green, in: Capsule())
-                                .foregroundStyle(.white)
+                                .foregroundStyle(CadenceTheme.onAccent)
                                 .accessibilityIdentifier("settings.coachUpdates.badge")
                         }
                     }
@@ -205,8 +205,8 @@ struct SettingsAdvancedView: View {
                 }
                 .accessibilityIdentifier("settings.coach.about")
                 Text("The coaching engine updates quarterly with new research. Everything else in Cladiron is free forever.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
             }
 
             settingsSection(String(localized: "Exercises & Exclusions"),
@@ -273,7 +273,8 @@ struct SettingsAdvancedView: View {
             content()
         } header: {
             Text(title)
-                .font(.headline)
+                .cadenceFont(.bodySemibold)
+                .foregroundStyle(CadenceTheme.textPrimary)
                 .accessibilityIdentifier(identifier)
         }
     }

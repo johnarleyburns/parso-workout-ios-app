@@ -24,37 +24,41 @@ struct ExerciseProgressView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                summary
-                if points.count >= 2 {
-                    Chart {
-                        ForEach(points) { point in
-                            LineMark(
-                                x: .value("Date", point.date),
-                                y: .value(settings.prRule.displayName, displayValue(point.value)))
-                                .interpolationMethod(.linear)
-                            PointMark(
-                                x: .value("Date", point.date),
-                                y: .value(settings.prRule.displayName, displayValue(point.value)))
+        CadenceAdaptivePage { _ in
+            ScrollView {
+                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                    summary
+                    if points.count >= 2 {
+                        Chart {
+                            ForEach(points) { point in
+                                LineMark(
+                                    x: .value("Date", point.date),
+                                    y: .value(settings.prRule.displayName, displayValue(point.value)))
+                                    .interpolationMethod(.linear)
+                                PointMark(
+                                    x: .value("Date", point.date),
+                                    y: .value(settings.prRule.displayName, displayValue(point.value)))
+                            }
                         }
+                        .chartYScale(domain: .automatic(includesZero: false))
+                        .frame(height: 220)
+                        .accessibilityElement()
+                        .accessibilityLabel("\(exercise.name) \(settings.prRule.displayName) trend")
+                        .accessibilityValue(accessibilitySummary)
+                    } else {
+                        ContentUnavailableView(
+                            "Not enough history yet",
+                            systemImage: "chart.line.uptrend.xyaxis",
+                            description: Text("Log this exercise in at least two workouts to see a trend."))
                     }
-                    .chartYScale(domain: .automatic(includesZero: false))
-                    .frame(height: 220)
-                    .accessibilityElement()
-                    .accessibilityLabel("\(exercise.name) \(settings.prRule.displayName) trend")
-                    .accessibilityValue(accessibilitySummary)
-                } else {
-                    ContentUnavailableView(
-                        "Not enough history yet",
-                        systemImage: "chart.line.uptrend.xyaxis",
-                        description: Text("Log this exercise in at least two workouts to see a trend."))
+                    Text("Working sets only · \(settings.prRule.displayName)")
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                 }
-                Text("Working sets only · \(settings.prRule.displayName)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                .padding(.top, CadenceTheme.pageTopInset)
+                .padding(.bottom, CadenceTheme.pageBottomInset)
+                .frame(maxWidth: .infinity, alignment: .topLeading)
             }
-            .padding()
         }
         .navigationTitle("Exercise Progress")
         .navigationBarTitleDisplayMode(.inline)
@@ -70,15 +74,14 @@ struct ExerciseProgressView: View {
             metric(String(localized: "Sessions"), value: String(progressSummary.sessionCount))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .cadenceGlassCard(in: CadenceCardShape.rounded, tint: .blue)
+        .cadenceCard()
         .accessibilityIdentifier("exercise.progress.summary")
     }
 
     private func metric(_ title: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
-            Text(value).font(.headline).monospacedDigit()
+            Text(title).cadenceFont(.caption).foregroundStyle(.secondary)
+            Text(value).cadenceFont(.bodySemibold).monospacedDigit()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

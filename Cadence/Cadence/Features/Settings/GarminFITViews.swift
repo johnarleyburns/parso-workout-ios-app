@@ -52,7 +52,7 @@ struct GarminFITExportButton: View {
             .accessibilityHint("Saves this workout as a .fit activity file on this device")
             .accessibilityIdentifier("fit.export")
             if let status {
-                Text(status).font(.caption).foregroundStyle(isError ? .red : .secondary)
+                Text(status).cadenceFont(.caption).foregroundStyle(isError ? CadenceTheme.destructive : CadenceTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier(isError ? "fit.export.error" : "fit.export.success")
             }
@@ -116,12 +116,16 @@ struct GarminFITImportSection: View {
             } else {
                 Button { isPicking = true } label: {
                     Label("Import Garmin FIT", systemImage: "square.and.arrow.down")
+                        .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight,
+                               alignment: .leading)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
                 .accessibilityIdentifier("fit.import")
             }
             if let preview { previewCard(preview) }
             if let result {
-                Text(result).font(.caption).foregroundStyle(isError ? .red : .secondary)
+                Text(result).cadenceFont(.caption).foregroundStyle(isError ? CadenceTheme.destructive : CadenceTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier(isError ? "fit.import.error" : "fit.import.result")
                 if !isError, receipt?.replacedSessionID == nil, receipt != nil {
@@ -130,6 +134,7 @@ struct GarminFITImportSection: View {
             }
         } header: {
             Text("Garmin FIT")
+                .cadenceFont(.bodySemibold)
         } footer: {
             Text("Works offline on this device. Only FIT files exported by Cladiron (with the DB++ sidecar) import as strength workouts, exactly. Generic Garmin recordings without the sidecar are never guessed into sets and reps.")
         }
@@ -140,16 +145,16 @@ struct GarminFITImportSection: View {
     @ViewBuilder
     private func previewCard(_ p: GarminFITBridge.Preview) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(p.sourceFilename).font(.headline).accessibilityIdentifier("fit.preview.filename")
+            Text(p.sourceFilename).cadenceFont(.bodySemibold).accessibilityIdentifier("fit.preview.filename")
             Text("Start: \(p.start.formatted(date: .abbreviated, time: .shortened))")
             if let end = p.end { Text("End: \(end.formatted(date: .abbreviated, time: .shortened))") }
             Text("\(p.exerciseCount) exercises · \(p.setCount) sets")
             Label("Lossless: exact Cladiron workout data found", systemImage: "checkmark.seal")
                 .accessibilityIdentifier("fit.preview.fidelity")
-            ForEach(p.warnings, id: \.self) { Text($0).font(.caption).foregroundStyle(.orange) }
+            ForEach(p.warnings, id: \.self) { Text($0).cadenceFont(.caption).foregroundStyle(CadenceTheme.warning) }
             if duplicateExists {
                 Text("A workout with this ID is already in your history. Choose what to do.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                 Button("Keep Both (new copy, original ID noted)") { apply(.keepBoth) }
                     .accessibilityIdentifier("fit.import.keepBoth")
                 Button("Replace Existing", role: .destructive) { apply(.replace) }

@@ -59,7 +59,7 @@ struct SuggestExerciseView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Close") { dismiss() }
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Close") { dismiss() }
                         .accessibilityIdentifier("suggestExercise.close")
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
@@ -129,14 +129,14 @@ struct SuggestExerciseView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(exercise.name.localizedExerciseName).font(.title3.weight(.semibold))
+                    Text(exercise.name.localizedExerciseName).cadenceFont(.title)
                     Spacer()
                     Group {
                         NavigationLink {
                             SuggestedExerciseInfoView(name: exercise.name, initial: exerciseForName(exercise.name))
                         } label: {
                             Image(systemName: "info.circle")
-                                .font(.title3)
+                                .cadenceFont(.title)
                                 .foregroundStyle(.tint)
                         }
                         .accessibilityIdentifier("suggestExercise.info")
@@ -144,7 +144,7 @@ struct SuggestExerciseView: View {
                     }
                 }
                 Text("\(exercise.plannedSets) sets · \(exercise.repRange.lowerBound)–\(exercise.repRange.upperBound) reps")
-                    .font(.headline)
+                    .cadenceFont(.bodySemibold)
                     .foregroundStyle(.secondary)
                 DisclosureGroup("Why this exercise?") {
                     VStack(alignment: .leading, spacing: 8) {
@@ -152,17 +152,17 @@ struct SuggestExerciseView: View {
                         Text(singleExerciseWhy(exercise))
                         Text(singleExerciseSetRepWhy(exercise))
                     }
-                    .font(.subheadline)
+                    .cadenceFont(.body)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 6)
                 }
-                .font(.subheadline.weight(.semibold))
+                .cadenceFont(.bodySemibold)
                 .tint(CadenceTheme.link)
                 .accessibilityIdentifier("suggestExercise.rationale")
                 if !exercise.contributions.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Primary focus").font(.headline)
+                        Text("Primary focus").cadenceFont(.bodySemibold)
                         ForEach(exercise.contributions, id: \.muscleID) { contribution in
                             HStack {
                                 Text(displayName(contribution.muscleID))
@@ -170,12 +170,11 @@ struct SuggestExerciseView: View {
                                 Text("\(Int(contribution.weight * 100))%")
                                     .foregroundStyle(.secondary)
                             }
-                            .font(.subheadline)
+                            .cadenceFont(.body)
                         }
                     }
-                    .padding()
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .cadenceGlassCard(in: CadenceCardShape.rounded, tint: .green)
+                    .cadenceCard()
                 }
                 if let onAdd {
                     CadenceActionButton(title: String(localized: "Add to Workout"), systemImage: "plus.circle.fill") {

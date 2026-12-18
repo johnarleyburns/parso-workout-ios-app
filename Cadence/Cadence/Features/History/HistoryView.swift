@@ -5,6 +5,12 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
+private struct HistoryDayGroup: Identifiable {
+    let day: Date
+    let entries: [TodayActivityPresenter.Entry]
+    var id: Date { day }
+}
+
 struct HistoryView: View {
     @Binding var path: NavigationPath
     /// When embedded in the Progress tab, the parent owns the navigation title.
@@ -17,6 +23,7 @@ struct HistoryView: View {
     @State private var cardioToDelete: CardioWorkout?
     @State private var paging: HistoryPagingState?
     @State private var showExport = false
+    @State private var saveRefreshTask: Task<Void, Never>?
 
     private var showDeleted: Bool { paging?.visibility == .deleted }
 
@@ -36,22 +43,33 @@ struct HistoryView: View {
                                               includeDeleted: showDeleted)
     }
 
+    private var dayGroups: [HistoryDayGroup] {
+        let calendar = Calendar.current
+        var order: [Date] = []
+        var grouped: [Date: [TodayActivityPresenter.Entry]] = [:]
+        for entry in timelineEntries {
+            let day = calendar.startOfDay(for: entry.occurredAt)
+            if grouped[day] == nil { order.append(day) }
+            grouped[day, default: []].append(entry)
+        }
+        return order.map { HistoryDayGroup(day: $0, entries: grouped[$0] ?? []) }
+    }
+
     var body: some View {
         workoutTimeline
         .modifier(HistoryChrome(embedded: embedded))
         .toolbar {
-            if let control = paging?.deletedControl {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { withAnimation { paging?.toggleDeleted() } } label: {
-                        Text(control.title)
-                            .font(.subheadline.weight(.semibold))
-                    }
-                        .accessibilityLabel(control.title)
-                        .accessibilityIdentifier("history.toggleDeleted")
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if let control = paging?.deletedControl {
+                    CadenceToolbarIconButton(
+                        systemImage: control.nextVisibility == .deleted
+                            ? "trash" : "arrow.uturn.backward",
+                        label: LocalizedStringKey(control.title),
+                        accessibilityIdentifier: "history.toggleDeleted") {
+                            withAnimation { paging?.toggleDeleted() }
+                        }
                         .accessibilityHint("Switches between active and deleted workouts")
                 }
-            }
-            ToolbarItem(placement: .topBarTrailing) {
                 Button { showExport = true } label: {
                     Image(systemName: "square.and.arrow.up")
                 }
@@ -65,7 +83,7 @@ struct HistoryView: View {
                 ExportView(mode: .exportOnly)
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
-                            Button("Done") { showExport = false }
+                            CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { showExport = false }
                         }
                     }
             }
@@ -74,8 +92,16 @@ struct HistoryView: View {
             if paging == nil { paging = HistoryPagingState(fetcher: WorkoutHistoryPageFetcher(context: context)) }
             refresh()
         }
-        // Any save (new, restored, soft-deleted record) resets to the first page.
-        .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in refresh() }
+        // Any save (new, restored, soft-deleted record) resets to the first
+        // page. Coalesce bursts (watch sync, heartbeats, background writes) so
+        // a save storm does not refetch history on every notification.
+        .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in
+            scheduleRefresh()
+        }
+        .onDisappear {
+            saveRefreshTask?.cancel()
+            saveRefreshTask = nil
+        }
         .confirmationDialog("Delete this workout?",
                             isPresented: Binding(get: { sessionToDelete != nil },
                                                  set: { if !$0 { sessionToDelete = nil } }),
@@ -98,64 +124,64 @@ struct HistoryView: View {
         } message: { _ in Text("This removes the cardio workout. You can restore it from the Archive button.") }
     }
 
-    /// A real `List` (not a `ScrollView`/`VStack`) so `.swipeActions` works --
-    /// visually restyled to the same glass card look the plain `VStack` had.
     private var workoutTimeline: some View {
         List {
-            Text("My Workouts").font(.headline)
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
             if timelineEntries.isEmpty {
                 Text(showDeleted
                      ? "No deleted workouts."
                      : "No workouts yet — start one from Today.")
-                    .font(.subheadline).foregroundStyle(.secondary)
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
+                    .cadenceFont(.body)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
             } else {
-                ForEach(timelineEntries) { entry in
-                    HomeWeekWorkoutRow(entry: entry, showsTimestamp: true) { open(entry) }
-                        .contextMenu { timelineActions(for: entry) }
-                        .swipeActions(edge: .trailing) {
-                            if entry.isDeleted {
-                                Button(role: .destructive) { purgeImmediately(entry) } label: {
-                                    Label("Delete permanently", systemImage: "trash.slash")
-                                }
-                            } else {
-                                Button(role: .destructive) { deleteImmediately(entry) } label: {
-                                    Label("Delete", systemImage: "trash")
-                                }
-                            }
+                ForEach(dayGroups) { group in
+                    Section {
+                        ForEach(group.entries) { entry in
+                            timelineRow(entry)
                         }
-                        .swipeActions(edge: .leading) {
-                            if entry.isDeleted {
-                                Button { restoreImmediately(entry) } label: {
-                                    Label("Restore", systemImage: "arrow.uturn.backward")
-                                }
-                                .tint(.green)
-                            }
-                        }
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
+                    } header: {
+                        Text(group.day.formatted(date: .complete, time: .omitted))
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .textCase(nil)
+                    }
                 }
-                showMoreButton
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
+                if paging?.hasMore == true {
+                    Section {
+                        showMoreButton
+                    }
+                }
             }
         }
-        .listStyle(.plain)
+        .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
-        .environment(\.defaultMinListRowHeight, 0)
-        .padding(LayoutMetrics.cardPadding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cadenceGlassCard(in: CadenceCardShape.rounded, tint: .blue)
-        .padding(.horizontal)
-        .padding(.bottom, CadenceTabBarClearance.scrollContentBottom)
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
+        .padding(.bottom, CadenceTabBarClearance.extraBottom)
         .accessibilityIdentifier("history.myWorkouts")
+    }
+
+    private func timelineRow(_ entry: TodayActivityPresenter.Entry) -> some View {
+        HomeWeekWorkoutRow(entry: entry, showsTimestamp: false) { open(entry) }
+            .contextMenu { timelineActions(for: entry) }
+            .swipeActions(edge: .trailing) {
+                if entry.isDeleted {
+                    Button(role: .destructive) { purgeImmediately(entry) } label: {
+                        Label("Delete permanently", systemImage: "trash.slash")
+                    }
+                } else {
+                    Button(role: .destructive) { deleteImmediately(entry) } label: {
+                        Label("Delete", systemImage: "trash")
+                    }
+                }
+            }
+            .swipeActions(edge: .leading) {
+                if entry.isDeleted {
+                    Button { restoreImmediately(entry) } label: {
+                        Label("Restore", systemImage: "arrow.uturn.backward")
+                    }
+                    .tint(.green)
+                }
+            }
     }
 
     /// Slide-to-delete acts immediately (the row remains recoverable from the
@@ -212,10 +238,19 @@ struct HistoryView: View {
         if paging?.hasMore == true {
             Button { Haptics.selection(); paging?.loadMore() } label: {
                 Text("Show \(HistoryPageRequest.pageSize) more")
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(CadenceSecondaryButtonStyle(minHeight: 44))
             .accessibilityIdentifier("history.showMore")
+        }
+    }
+
+    private func scheduleRefresh() {
+        saveRefreshTask?.cancel()
+        saveRefreshTask = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(150))
+            guard !Task.isCancelled else { return }
+            refresh()
         }
     }
 
@@ -280,7 +315,6 @@ struct HistoryView: View {
             }
         }
     }
-
 }
 
 /// Standalone History owns its title; the Progress tab owns title and backdrop,
@@ -289,9 +323,11 @@ private struct HistoryChrome: ViewModifier {
     let embedded: Bool
     func body(content: Content) -> some View {
         if embedded {
-            content.scrollContentBackground(.hidden)
+            content
         } else {
-            content.navigationTitle("History")
+            content
+                .navigationTitle("History")
+                .navigationBarTitleDisplayMode(.inline)
         }
     }
 }

@@ -52,14 +52,24 @@ struct PhoneFieldTestBatchTests {
                 "The selected-for-your-workout copy belongs inside Why this exercise?")
     }
 
-    @Test func activeWorkoutUsesSwipeDeleteAndKeepsInfoInOverflow() throws {
+    @Test func quickLiftOffersRoutinesAbovePreviousWorkouts() throws {
+        let actions = try source("Cadence/Cadence/Features/Train/SessionView+AdaptiveLayout.swift")
+        let routine = try position(of: "session.useRoutine", in: actions)
+        let previous = try position(of: "session.usePrevious", in: actions)
+        #expect(routine < previous, "Use a Workout Routine belongs above Use Previous Workout")
+        let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
+        #expect(rendering.contains("WorkoutRoutinePicker"))
+        #expect(rendering.contains("WorkoutRepository.apply(plan, to: session"))
+    }
+
+    @Test func activeWorkoutUsesSwipeDeleteAndKeepsInfoAdjacentToTheChevron() throws {
         let card = try source("Cadence/Cadence/Features/Train/ExerciseCardView.swift")
             + (try source("Cadence/Cadence/Features/Train/ExerciseCardView+Header.swift"))
         #expect(!card.contains("@State private var isEditing"))
         #expect(!card.contains("exercise.edit."))
         #expect(!card.contains("Text(isEditing ? \"Done\" : \"Edit\")"))
         #expect(card.contains("onInfo"))
-        #expect(card.contains("Label(\"Exercise details\""))
+        #expect(card.contains("exercise.info."))
         #expect(card.components(separatedBy: "swipeToDelete").count - 1 >= 2)
         #expect(card.contains("setToDelete = set"))
 
@@ -87,7 +97,7 @@ struct PhoneFieldTestBatchTests {
 
     @Test func setEntryUsesLogAndTheTightSectionGap() throws {
         let editor = try source("Cadence/Cadence/Features/Train/InlineSetEditorView.swift")
-        #expect(editor.contains("Text(\"Log\")"))
+        #expect(editor.contains("Text(verbatim: config.isEditing ? String(localized: \"Save\") : String(localized: \"Log set\"))"))
         #expect(!editor.contains("Text(\"Log Set\")"))
         #expect(editor.contains("LayoutMetrics.setEditorFooterGap"))
     }
@@ -118,15 +128,17 @@ struct PhoneFieldTestBatchTests {
         #expect(!summary.contains("Total Volume"))
         #expect(!summary.contains("Total Reps"))
         #expect(summary.contains("intensityExpanded = false"))
-        #expect(summary.contains("exercisesExpanded = false"))
+        #expect(!summary.contains("exercisesExpanded"))
         #expect(summary.contains("DisclosureGroup(isExpanded: $intensityExpanded)"))
         #expect(summary.contains("showsHeader: false"))
 
         let exercises = try source("Cadence/Cadence/Features/Workout/WorkoutSummaryView+Strength.swift")
-        #expect(exercises.contains("DisclosureGroup(isExpanded: $exercisesExpanded)"))
+        #expect(!exercises.contains("DisclosureGroup"))
+        #expect(exercises.contains("ForEach(data.exercises"))
 
-        let duration = try position(of: "metric(String(localized: \"Duration\")", in: summary)
-        let sets = try position(of: "metric(String(localized: \"Sets\")", in: summary)
+        #expect(summary.contains("ViewThatFits(in: .horizontal)"))
+        let duration = try position(of: "String(localized: \"Duration\")", in: exercises)
+        let sets = try position(of: "String(localized: \"Sets\")", in: exercises)
         #expect(duration < sets, "Sets takes the old Total Volume slot")
     }
 }

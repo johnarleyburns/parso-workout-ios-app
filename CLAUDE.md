@@ -68,7 +68,7 @@ Current direction, so you don't design against the wrong target:
 - **Single-user athlete app** — planning, coaching, execution, partner sessions,
   history, and export are free forever. Trainer mode, client sharing, Pro,
   trials, paywalls, and two-Apple-ID sharing are retired non-goals.
-- **Supporter contribution** — the only purchase is the optional $9.99
+- **Supporter contribution** — the only purchase is the optional $29.99
   `guru.parso.workout.support.dev` consumable, which unlocks nothing and adds
   a Supporter badge.
 - **Persistence unchanged** — SwiftData on-device, as shipped for the App Store
@@ -86,14 +86,15 @@ When a phase ships, update the sections below — not the spec.
 
 The complete app is **free forever** — logging, history, Progress, Tests, export,
 coaching, planning, and execution are never gated. StoreKit 2 contains one
-optional consumable, `guru.parso.workout.support.dev`, priced at $9.99. A
+optional consumable, `guru.parso.workout.support.dev`, priced at $29.99. A
 successful contribution records Supporter status locally and displays a
 Supporter badge; it unlocks nothing. There are no subscriptions, trials,
 entitlements, paywalls, or Pro targets.
 
 ## Information Architecture (4 primary tabs plus system Search)
-- **Today** (Home) — strength/cardio start controls and compact weekly review. Workouts may be saved as drafts and started at any time; scheduling is outside release scope.
+- **Today** (Home) — strength/cardio start controls, Coach says, and compact weekly review. When a workout is scheduled today, Home shows Your Schedule Today (Start and Reschedule) with a secondary Recommend another workout that accounts for the schedule; otherwise it shows Recommended for You. Custom routines and scheduled workouts update the same Calendar schedule in place.
 - **Progress** — history, PR timeline, per-exercise trends, assessment trends, consistency heatmap, and the Tests entry point.
+- **Calendar** — month view of one-off and repeating scheduled workouts with add/edit/reschedule/remove flows.
 - **Settings** — exercise library, saved workouts, coach controls, transparency, sync, and app settings.
 - **Search** — the iOS 18+ system search tab for the unified exercise catalog.
 
@@ -300,4 +301,4 @@ Cladiron specifics:
 - On-device strength/cardio training app; no account/login/UGC.
 - External services: HealthKit, WatchConnectivity, ActivityKit, CoreBluetooth, StoreKit, and the pinned free-exercise-db-plusplus package. No third-party server, ads, analytics, or cloud AI.
 - Coaching is a deterministic on-device rule engine, not AI.
-- Only IAP: optional one-time $9.99 Supporter contribution; it unlocks nothing and only adds a Supporter badge. All features are free.
+- Only IAP: optional one-time $29.99 Supporter contribution; it unlocks nothing and only adds a Supporter badge. All features are free.

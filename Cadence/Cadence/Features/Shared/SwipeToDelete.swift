@@ -43,11 +43,11 @@ private struct SwipeToDeleteModifier: ViewModifier {
                         close()
                     } label: {
                         Image(systemName: "trash")
-                            .font(.headline)
-                            .foregroundStyle(.white)
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.onAccent)
                             .frame(width: actionWidth)
                             .frame(maxHeight: .infinity)
-                            .background(Color.red)
+                            .background(CadenceTheme.destructive)
                     }
                     .buttonStyle(.plain)
                     .offset(x: actionWidth + offset)

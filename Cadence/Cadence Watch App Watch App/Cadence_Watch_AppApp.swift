@@ -30,7 +30,7 @@ struct CadenceWatchApp: App {
                     VStack(spacing: 0) {
                         if let message = bootstrap.recoveryMessage {
                             Label(message, systemImage: "externaldrive.badge.checkmark")
-                                .font(.caption2).foregroundStyle(.secondary)
+                                .watchCaption().foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center).padding(.horizontal, 8).padding(.top, 4)
                         }
                         WatchRootView()
@@ -97,6 +97,15 @@ final class WatchStoreBootstrap: ObservableObject {
         let url = result.quarantinedAt ?? FileManager.default.temporaryDirectory
         return String(localized: "Previous Watch data was recovered to \(url.lastPathComponent).")
     }
+
+    #if DEBUG
+    /// Debug-only placeholder used by the Watch screenshot catalogue to render
+    /// the recovery screen without touching the simulator's real store.
+    init(catalogPlaceholder: Bool) {
+        result = Policy.Result(container: nil, state: .degraded)
+        container = nil
+    }
+    #endif
 
     init() {
         // Delegate the open/quarantine/retry/fall-back-to-memory
@@ -170,22 +179,44 @@ final class WatchStoreBootstrap: ObservableObject {
 }
 
 
-private struct WatchStoreRecoveryView: View {
+struct WatchStoreRecoveryView: View {
     @ObservedObject var bootstrap: WatchStoreBootstrap
     let watchManager: WatchWorkoutManager
     var body: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "externaldrive.badge.exclamationmark").font(.title2)
-            Text("Watch storage needs attention").font(.headline).multilineTextAlignment(.center)
-            Text("Your iPhone data is unaffected. The Watch is using a temporary store until it can try again.")
-                .font(.caption).multilineTextAlignment(.center)
-            Button("Try Again") { bootstrap.retry() }.accessibilityIdentifier("watch.storeRecovery.retry")
-            Button("Sync from iPhone") {
-                watchManager.requestSettingsSync()
-                bootstrap.retry()
-            }.accessibilityIdentifier("watch.storeRecovery.syncPhone")
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
+                WatchTitleSubtitleCard(
+                    title: "Check storage",
+                    subtitle: "Phone data is safe")
+                    .accessibilityHint(Text("The Watch is using a temporary store until it can try again. Your iPhone data is unaffected."))
+                Button {
+                    WatchHaptics.tap()
+                    bootstrap.retry()
+                } label: {
+                    Text("Try again")
+                        .watchBodyBold()
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(WatchPillStyle(kind: .primary))
+                .accessibilityIdentifier("watch.storeRecovery.retry")
+                Button {
+                    WatchHaptics.tap()
+                    watchManager.requestSettingsSync()
+                    bootstrap.retry()
+                } label: {
+                    WatchTitleSubtitleCard(title: "Sync from iPhone", showsChevron: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("watch.storeRecovery.syncPhone")
+                }
+                .padding(.horizontal, 6)
+                .padding(.vertical, 6)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .background(WatchTone.canvas.ignoresSafeArea())
+            .watchScreenTitle("Storage")
         }
-        .padding()
         .accessibilityIdentifier("watch.storeRecovery")
     }
 }

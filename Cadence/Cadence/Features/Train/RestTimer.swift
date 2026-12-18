@@ -30,15 +30,20 @@ struct RestTimerBar: View {
             }
             if let nextUpText {
                 Text(nextUpText)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                     .lineLimit(1)
                     .accessibilityIdentifier("rest.nextUp")
             }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .cadenceGlass(in: Capsule(), fallback: .thinMaterial)
+        .background(CadenceTheme.surface,
+                    in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous)
+                .strokeBorder(CadenceTheme.separator, lineWidth: 1)
+        }
         .overlay(alignment: .bottom) {
             ProgressView(value: model.progress)
                 .padding(.horizontal, 32)
@@ -76,18 +81,26 @@ struct RestTimerBar: View {
 
     private var timerButtons: some View {
         HStack(spacing: 8) {
-            Button("+30s") { model.add(30); onChange(model.endsAt) }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
-                .lineLimit(1).fixedSize()
-                .accessibilityIdentifier("rest.add30")
-            Button("Skip") { model.skip(); onChange(nil) }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.small)
-                .lineLimit(1).fixedSize()
-                .frame(minWidth: 56)
-                .accessibilityIdentifier("rest.skip")
-                .accessibilityHint("Ends rest immediately.")
+            Button { model.add(30); onChange(model.endsAt) } label: {
+                Text("+30s")
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: CadenceTheme.hitTarget)
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .background(CadenceTheme.raisedSurface, in: Capsule())
+            .accessibilityIdentifier("rest.add30")
+            Button { model.skip(); onChange(nil) } label: {
+                Text("Skip")
+                    .foregroundStyle(CadenceTheme.onAccent)
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: CadenceTheme.hitTarget)
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .background(CadenceTheme.accent, in: Capsule())
+            .accessibilityIdentifier("rest.skip")
+            .accessibilityHint("Ends rest immediately.")
         }
     }
 }

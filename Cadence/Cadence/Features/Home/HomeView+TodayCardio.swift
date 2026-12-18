@@ -23,48 +23,46 @@ struct HomeTodayCardioCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Label("Personalized Cardio for You", systemImage: "heart.fill")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(CadenceTheme.accent)
+                .font(CadenceType.captionSemibold)
+                .foregroundStyle(CadenceTheme.accentText)
             if let completedTitle {
                 Label("Cardio Done for Today", systemImage: "checkmark.circle.fill")
-                    .font(.headline)
-                    .foregroundStyle(CadenceTheme.achievement)
-                Text(completedTitle).font(.subheadline).foregroundStyle(.secondary)
+                    .font(CadenceType.bodySemibold)
+                    .foregroundStyle(CadenceTheme.achievementText)
+                Text(completedTitle).font(CadenceType.body).foregroundStyle(.secondary)
             } else if let suggestion {
                 Text(suggestion.protocolName.map { "\($0) · \(suggestion.type.displayName)" }
                      ?? suggestion.type.displayName)
-                    .font(.title3.weight(.bold))
+                    .font(CadenceType.title)
                 Text("\(suggestion.durationMinutes) min · \(suggestion.intensity.displayName)")
-                    .font(.subheadline)
+                    .font(CadenceType.body)
                     .foregroundStyle(.secondary)
                 if hasNewer {
                     Button("Show newer cardio suggestion…", action: onShowNewer)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(CadenceTheme.link)
+                        .font(CadenceType.bodySemibold)
+                        .foregroundStyle(CadenceTheme.accentText)
                         .accessibilityIdentifier("home.cardio.showNewer")
                 }
                 Button(action: onStart) {
                     Label("Start", systemImage: "play.fill").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
-                .tint(CadenceTheme.accent)
-                .controlSize(.large)
+                .buttonStyle(CadencePrimaryButtonStyle())
                 .accessibilityIdentifier("home.cardio.start")
             } else if isCalculating {
                 HStack(spacing: 8) {
                     ProgressView()
-                    Text("Preparing your personalized cardio workout…").font(.subheadline).foregroundStyle(.secondary)
+                    Text("Preparing your personalized cardio workout…").font(CadenceType.body).foregroundStyle(.secondary)
                 }
             } else if isRequesting {
                 HStack(spacing: 8) {
                     ProgressView()
-                    Text("Suggesting…").font(.subheadline).foregroundStyle(.secondary)
+                    Text("Suggesting…").font(CadenceType.body).foregroundStyle(.secondary)
                 }
             } else {
                 Button(onRequest != nil ? "Suggest cardio" : "No personalized cardio workout is available right now.") {
                     onRequest?()
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(CadencePrimaryButtonStyle())
                 .disabled(onRequest == nil)
                 .accessibilityIdentifier("home.cardio.request")
             }

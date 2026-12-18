@@ -60,7 +60,7 @@ struct CoachSaysView: View {
                         VStack(alignment: .leading, spacing: 0) {
                             if showsTitle {
                                 Text("Coach says")
-                                    .font(.headline)
+                                    .cadenceFont(.bodySemibold)
                                     .foregroundStyle(tint ?? Color.primary)
                                     .padding(.bottom, 8)
                                     .accessibilityAddTraits(.isHeader)
@@ -72,17 +72,17 @@ struct CoachSaysView: View {
                                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                                     Image(systemName: highlight.kind == .personalRecord
                                           ? "trophy.fill" : "chart.bar.fill")
-                                        .font(.caption.weight(.bold))
+                                        .cadenceFont(.captionSemibold)
                                         .foregroundStyle(highlight.kind == .personalRecord
-                                                         ? CadenceTheme.achievement : (tint ?? Color.primary))
+                                                         ? CadenceTheme.achievementText : (tint ?? Color.primary))
                                     Text(highlight.kind == .personalRecord
                                          ? String(localized: "Personal record")
                                          : String(localized: "Top set"))
-                                        .font(.caption.weight(.bold))
+                                        .cadenceFont(.captionSemibold)
                                         .foregroundStyle(highlight.kind == .personalRecord
-                                                         ? CadenceTheme.achievement : (tint ?? Color.primary))
+                                                         ? CadenceTheme.achievementText : (tint ?? Color.primary))
                                     Text(verbatim: highlight.text)
-                                        .font(.caption.weight(.semibold))
+                                        .cadenceFont(.captionSemibold)
                                         .foregroundStyle(tint ?? Color.primary)
                                         .lineLimit(2)
                                 }
@@ -133,7 +133,7 @@ struct CoachSaysView: View {
         // the placeholder, and the final message all keep one exact height.
         ZStack(alignment: .topLeading) {
             Text(verbatim: "Coach\nCoach\nCoach\nCoach")
-                .font(.subheadline)
+                .cadenceFont(.body)
                 .lineLimit(CoachSaysPreviewMetrics.lineLimit)
                 .hidden()
                 .accessibilityHidden(true)
@@ -146,7 +146,7 @@ struct CoachSaysView: View {
     private func previewContent(for key: String) -> some View {
         if textKey == key, let text {
             TypewriterText(text: text)
-                .font(.subheadline)
+                .cadenceFont(.body)
                 .foregroundStyle(tint ?? Color.primary)
                 .lineLimit(CoachSaysPreviewMetrics.lineLimit)
                 .fixedSize(horizontal: false, vertical: true)
@@ -154,21 +154,21 @@ struct CoachSaysView: View {
         } else if textKey == key, unavailable {
             if let placeholderText {
                 Text(placeholderText)
-                    .font(.subheadline)
+                    .cadenceFont(.body)
                     .foregroundStyle(tint ?? Color.primary)
                     .lineLimit(CoachSaysPreviewMetrics.lineLimit)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("coachSays.placeholder")
             } else {
                 Text("Coach currently unavailable. Try again later.")
-                    .font(.subheadline)
+                    .cadenceFont(.body)
                     .foregroundStyle(tint ?? Color.primary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("coachSays.unavailable")
             }
         } else if let placeholderText {
             Text(placeholderText)
-                .font(.subheadline)
+                .cadenceFont(.body)
                 .foregroundStyle(tint ?? Color.primary)
                 .lineLimit(CoachSaysPreviewMetrics.lineLimit)
                 .fixedSize(horizontal: false, vertical: true)
@@ -229,25 +229,36 @@ struct CoachSaysView: View {
     }
 }
 
-private struct CoachSaysDetailSheet: View {
+struct CoachSaysDetailSheet: View {
     let text: String
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                Text(text)
-                    .font(.subheadline)
-                    .foregroundStyle(.primary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding()
-                    .textSelection(.enabled)
+                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                    Text(verbatim: text)
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                        .cadenceCard()
+                    Text("Coach says runs only on Apple's on-device Foundation Models. Workout facts stay on this iPhone; nothing is sent to a developer server.")
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+                .padding(.top, CadenceTheme.pageTopInset)
+                .padding(.bottom, CadenceTheme.pageBottomInset)
             }
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle("Coach says")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { dismiss() }
                 }
             }
         }

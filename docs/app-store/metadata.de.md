@@ -9,7 +9,7 @@ Prüfung.
 - Name: **Cladiron**
 - Untertitel: **Privater Krafttrainer**
 - Kategorie: **Health & Fitness**
-- Preis: **Kostenlos** (optionaler einmaliger Beitrag über 9,99 $)
+- Preis: **Kostenlos** (optionaler einmaliger Beitrag über 29,99 $)
 - Support: https://github.com/johnarleyburns/parso-workout-ios-app/issues
 - Marketing: https://johnarleyburns.github.io/parso-workout-ios-app/de/
 - Datenschutz: https://johnarleyburns.github.io/parso-workout-ios-app/privacy.html

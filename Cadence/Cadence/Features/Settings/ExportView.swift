@@ -60,14 +60,14 @@ struct ExportView: View {
                     .accessibilityIdentifier("export.loading")
                 } else if let exportError {
                     Text(exportError)
-                        .font(.callout)
-                        .foregroundStyle(.red)
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.destructive)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityIdentifier("export.error")
                 } else if isEmpty {
                     Text("No data to export.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityIdentifier("export.summary")
                 } else if let summary {
@@ -83,6 +83,7 @@ struct ExportView: View {
                 }
             } header: {
                 Text("Export")
+                    .cadenceFont(.bodySemibold)
             } footer: {
                 Text(format == .fit
                      ? "FIT is a standards-based cardio/activity exchange file with workout timing, distance, calories, heart rate, and GPS route samples. It does not contain strength sets, assessments, or preferences; use JSON for a complete backup."
@@ -105,11 +106,12 @@ struct ExportView: View {
                 .disabled(isRestoring)
                 .accessibilityIdentifier("export.import")
                 if let restoreMessage {
-                    Text(restoreMessage).font(.caption).foregroundStyle(.secondary)
+                    Text(restoreMessage).cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                         .accessibilityIdentifier("export.importResult")
                 }
             } header: {
                 Text("Restore")
+                    .cadenceFont(.bodySemibold)
             } footer: {
                 Text("Choose a Cladiron backup (.json.gz or .json), or a FIT activity file. JSON restores the complete backup; FIT imports cardio activity data and merges it with your existing history.")
             }
@@ -144,8 +146,8 @@ struct ExportView: View {
                 summaryRow("Cardio", value: String(localized: "\(s.cardioCount) workouts"))
                 if !s.cardioByType.isEmpty {
                     Text(cardioBreakdown(s.cardioByType))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                 }
             }
             if s.hrSampleCount > 0 || s.routeSampleCount > 0 {
@@ -169,9 +171,10 @@ struct ExportView: View {
 
     private func summaryRow(_ label: String, value: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(label).font(.subheadline).foregroundStyle(.secondary)
-            Spacer()
-            Text(value).font(.subheadline).fontWeight(.medium)
+            Text(label).cadenceFont(.body).foregroundStyle(CadenceTheme.textSecondary)
+            Spacer(minLength: 8)
+            Text(value).cadenceFont(.bodySemibold)
+                .monospacedDigit()
                 .multilineTextAlignment(.trailing)
         }
     }

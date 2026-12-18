@@ -9,14 +9,16 @@ struct WeekStripView: View {
 
     var body: some View {
         Button(action: onTap) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
+            VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+                HStack(spacing: CadenceTheme.rowGap) {
                     Text("This Week")
-                        .font(.headline)
-                    Spacer()
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                    Spacer(minLength: 0)
                     Image(systemName: "chevron.right")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.captionSemibold)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .accessibilityHidden(true)
                 }
 
                 HStack(spacing: 4) {
@@ -26,11 +28,11 @@ struct WeekStripView: View {
                 }
 
                 progressLine
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.captionMedium)
+                    .foregroundStyle(CadenceTheme.textSecondary)
             }
-            .padding()
-            .cadenceGlassCard(in: CadenceCardShape.rounded, tint: .green)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cadenceCard()
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .contain)
@@ -43,18 +45,18 @@ struct WeekStripView: View {
         let initial = calendarShort(for: day.date)
         VStack(spacing: 4) {
             Text(initial)
-                .font(.caption2.weight(.medium))
-                .foregroundStyle(day.isToday ? .primary : .secondary)
-                .frame(width: 24)
+                .cadenceFont(.captionMedium)
+                .foregroundStyle(day.isToday ? CadenceTheme.textPrimary : CadenceTheme.textSecondary)
+                .frame(minWidth: 24)
             dayGlyph(day)
                 .frame(width: 24, height: 24)
         }
         .padding(.vertical, 4)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, minHeight: CadenceTheme.hitTarget)
         .background {
             if day.isToday {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .stroke(Color.blue, lineWidth: 2)
+                    .stroke(CadenceTheme.accent, lineWidth: 2)
             }
         }
         .accessibilityLabel(dayAccessibilityLabel(day))
@@ -65,28 +67,28 @@ struct WeekStripView: View {
         if day.isCompleted {
             ZStack {
                 Circle()
-                    .fill(Color.green)
+                    .fill(CadenceTheme.success)
                     .frame(width: 22, height: 22)
                 Image(systemName: "checkmark")
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(.white)
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.onAccent)
             }
         } else if day.isToday {
             Circle()
-                .stroke(Color.accentColor, lineWidth: 2)
+                .stroke(CadenceTheme.accent, lineWidth: 2)
                 .frame(width: 22, height: 22)
                 .overlay {
                     Text(calendarDay(for: day.date))
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(.primary)
+                        .cadenceFont(.captionSemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
                 }
         } else if day.isFuture, hasSessions(day) {
             Circle()
-                .stroke(Color.accentColor.opacity(0.35), lineWidth: 1.5)
+                .stroke(CadenceTheme.accent.opacity(0.35), lineWidth: 1.5)
                 .frame(width: 22, height: 22)
         } else {
             Circle()
-                .fill(Color(.systemGray5))
+                .fill(CadenceTheme.raisedSurface)
                 .frame(width: 6, height: 6)
         }
     }
@@ -99,7 +101,7 @@ struct WeekStripView: View {
     private var progressLine: some View {
         let strengthDone = balance.strengthDays
         let cardioMinutes = Int(balance.loggedAerobicMinutes.rounded())
-        HStack(spacing: 2) {
+        CadenceFlowLayout(spacing: 4) {
             Text("\(strengthDone) strength")
             Text("·")
             Text("\(cardioMinutes) cardio min this week")

@@ -12,34 +12,44 @@ struct InsightContentView: View {
     var onFixCustomExercises: (() -> Void)? = nil
     var onInsightAction: ((Insight.Action) -> Void)? = nil
     @State private var expanded = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+            HStack(alignment: .firstTextBaseline, spacing: CadenceTheme.rowTextGap) {
                 Image(systemName: insight.kind.symbol)
                     .foregroundStyle(insight.severity.tint)
+                    .frame(width: CadenceTheme.rowIconColumn)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                     Text(insight.title)
-                        .font(headline ? .title3.bold() : .headline)
+                        .font(headline ? CadenceType.title : CadenceType.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(insight.message)
-                        .font(headline ? .subheadline : .footnote)
-                        .foregroundStyle(.secondary)
+                        .font(headline ? CadenceType.body : CadenceType.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
 
             // Explicit toggle (not a DisclosureGroup) for predictable a11y/testing.
-            Button { withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() } } label: {
+            Button {
+                if reduceMotion {
+                    expanded.toggle()
+                } else {
+                    withAnimation(.easeOut(duration: 0.16)) { expanded.toggle() }
+                }
+            } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "book.closed")
                     Text("Why / the science")
                     Spacer(minLength: 4)
                     Image(systemName: expanded ? "chevron.up" : "chevron.down")
                 }
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.secondary)
+                .cadenceFont(.bodyMedium)
+                .foregroundStyle(CadenceTheme.accentText)
+                .frame(minHeight: CadenceTheme.hitTarget)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -48,10 +58,10 @@ struct InsightContentView: View {
             .accessibilityLabel(expanded ? "Hide the science" : "Show the science")
 
             if expanded {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
                     Text(insight.detail)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     CitationLink(citation: insight.citation)
                 }
@@ -67,27 +77,27 @@ struct InsightContentView: View {
                         switch action {
                         case .addGapsToPlan:
                             Label("Add these gaps to my planned workouts", systemImage: "plus.circle")
-                                .font(.caption.weight(.medium))
                         case .revertToSafePlan:
                             Label("Back to safe planning", systemImage: "arrow.uturn.backward")
-                                .font(.caption.weight(.medium))
                         }
+                        Spacer(minLength: 0)
                     }
-                    .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(CadenceSecondaryButtonStyle())
                 .padding(.top, 4)
             }
 
             if insight.kind == .exerciseDefinition, let onFix = onFixCustomExercises {
                 Button(action: onFix) {
                     Label("Fix in Settings", systemImage: "gearshape")
-                        .font(.caption.weight(.medium))
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(CadenceSecondaryButtonStyle())
                 .padding(.top, 4)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cadenceCard()
     }
 }
 
@@ -115,22 +125,25 @@ struct CitationLink: View {
 
     private var label: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Image(systemName: "quote.opening").font(.caption2)
+            Image(systemName: "quote.opening").cadenceFont(.caption)
             Text(citation.shortText)
-                .font(.caption)
+                .cadenceFont(.caption)
                 .fixedSize(horizontal: false, vertical: true)
-            Image(systemName: "chevron.right").font(.caption2)
+            Image(systemName: "chevron.right").cadenceFont(.caption)
         }
-        .foregroundStyle(.tint)
+        .foregroundStyle(CadenceTheme.accentText)
+        .frame(minHeight: CadenceTheme.hitTarget, alignment: .leading)
     }
 
     private var compactLabel: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text("The Science")
-                .font(.caption2).foregroundStyle(.tint)
+                .cadenceFont(.caption).foregroundStyle(CadenceTheme.accentText)
             Image(systemName: "chevron.forward")
-                .font(.caption2).foregroundStyle(.tint)
+                .cadenceFont(.caption).foregroundStyle(CadenceTheme.accentText)
         }
+        .frame(minHeight: CadenceTheme.hitTarget, alignment: .leading)
+        .contentShape(Rectangle())
     }
 }
 
@@ -155,9 +168,9 @@ struct CoachSourcesLink: View {
                     Text("The science")
                     Image(systemName: "chevron.forward")
                 }
-                .font(.caption2)
-                .foregroundStyle(.tint)
-                .frame(minHeight: 44, alignment: .leading)
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.accentText)
+                .frame(minHeight: CadenceTheme.hitTarget, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -185,8 +198,8 @@ extension InsightKind {
 extension InsightSeverity {
     var tint: Color {
         switch self {
-        case .attention: return .orange
-        case .info:      return .accentColor
+        case .attention: return CadenceTheme.warning
+        case .info:      return CadenceTheme.accentText
         }
     }
 }

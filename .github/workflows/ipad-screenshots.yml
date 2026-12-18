@@ -13,6 +13,11 @@ on:
         type: choice
         options: [en, de, zh-Hans]
         default: en
+      appearance:
+        description: Capture both themes or refresh only one
+        type: choice
+        options: [both, dark, light]
+        default: both
 
 permissions:
   contents: read
@@ -21,7 +26,7 @@ jobs:
   screenshots:
     name: Generate ${{ matrix.device }} (${{ inputs.language }}) screenshots
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -43,20 +48,31 @@ jobs:
           bash scripts/generate-ipad-screenshots.sh \
             --device "${{ matrix.device }}" \
             --language "${{ inputs.language }}" \
+            --appearance "${{ inputs.appearance }}" \
             --output "$RUNNER_TEMP/screenshots-${{ matrix.device }}-${{ inputs.language }}"
 
+      - name: Capture simulator diagnostics
+        if: failure()
+        run: |
+          OUT="$RUNNER_TEMP/screenshots-${{ matrix.device }}-${{ inputs.language }}"
+          mkdir -p "$OUT"
+          xcrun simctl spawn booted log show --last 15m --style compact \
+            --predicate 'process == "Cadence"' > "$OUT/cadence-simulator-log.txt" 2>&1 || true
+          ps aux | grep -i -E 'Cadence|Simulator' > "$OUT/processes.txt" 2>&1 || true
+
       - name: Upload ${{ matrix.device }} screenshots
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: cadence-${{ matrix.device }}-${{ inputs.language }}-screenshots
           path: ${{ runner.temp }}/screenshots-${{ matrix.device }}-${{ inputs.language }}
-          if-no-files-found: error
+          if-no-files-found: warn
 
   watch-screenshots:
     name: Generate Apple Watch (${{ inputs.language }}) screenshots
     if: github.event.inputs.target == 'all' || github.event.inputs.target == 'watch'
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -70,11 +86,11 @@ jobs:
           xcodebuild -version
 
       - name: Generate Apple Watch (${{ inputs.language }}) screenshots
-        continue-on-error: true
-        timeout-minutes: 30
+        timeout-minutes: 80
         run: |
           bash scripts/generate-watch-screenshots.sh \
             --language "${{ inputs.language }}" \
+            --appearance "${{ inputs.appearance }}" \
             --output "$RUNNER_TEMP/screenshots-watch-${{ inputs.language }}"
 
       - name: Upload Apple Watch screenshots

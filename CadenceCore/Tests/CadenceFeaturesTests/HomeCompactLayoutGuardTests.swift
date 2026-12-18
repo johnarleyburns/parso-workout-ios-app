@@ -2,8 +2,8 @@ import Foundation
 import Testing
 import CadencePhoneFeatures
 
-/// Structural guards for the compact This Week band and the five-row Start a
-/// Workout list.
+/// Structural guards for the compact weekly band on Progress and the start
+/// workout list.
 struct HomeCompactLayoutGuardTests {
     private func source(_ relativePath: String) throws -> String {
         let root = URL(fileURLWithPath: #filePath)
@@ -15,9 +15,13 @@ struct HomeCompactLayoutGuardTests {
     }
 
     @Test func thisWeekIsCompactWithTheLegendOnTheRight() throws {
-        let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
+        let content = try source("Cadence/Cadence/Features/Progress/ProgressWeeklyIntentCard.swift")
         #expect(content.contains("ThisWeekCompactPresentation.rows"))
         #expect(content.contains("compact: true"))
+        #expect(content.contains("ThisWeekCompactPresentation.ringDiameter"))
+        let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
+        #expect(!home.contains("ThisWeekCompactPresentation.rows"),
+                "Home no longer owns the weekly rings")
         let card = try source("Cadence/Cadence/Features/Home/WeeklyIntentRingsCard.swift")
         #expect(card.contains("compact"))
         #expect(card.contains("ThisWeekCompactPresentation.ringDiameter"))
@@ -37,44 +41,66 @@ struct HomeCompactLayoutGuardTests {
         #expect(LayoutMetrics.sectionCardPadding == 16)
     }
 
-    /// The title sits at the card's top-left; the two halves are equal-width;
-    /// the ring is centered in the left half and the legend is leading in the
-    /// right half. Values are larger and tinted by their own ring.
-    @Test func thisWeekUsesEqualHalvesAndRingTintedValues() throws {
-        let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
+    /// The compact weekly card moved to Progress. Its ring is on the left and
+    /// the row values are tinted by their own ring, with one uppercase unit
+    /// size for SETS, MIN and MUSCLES.
+    @Test func thisWeekUsesRingTintedValuesAndTheSameUppercaseUnit() throws {
+        let content = try source("Cadence/Cadence/Features/Progress/ProgressWeeklyIntentCard.swift")
         #expect(!content.contains("sectionCardPadding"))
-        #expect(content.contains("frame(maxWidth: .infinity, alignment: .center)"))
         #expect(content.contains("frame(maxWidth: .infinity, alignment: .leading)"))
-        #expect(content.contains("WeeklyActivityTint.color"))
+        #expect(content.contains("CadenceTheme.weeklyTextTint"))
         #expect(content.contains("row.tintRole"))
         #expect(content.contains("row.amountText"))
         #expect(content.contains("row.unitText"))
         #expect(!content.contains("smallCaps"),
                 "SETS and MIN must use the same uppercase size")
-        #expect(content.contains(".padding(.bottom, 8)"))
+        #expect(content.contains(".textCase(.uppercase)"))
         #expect(!content.contains("thisWeekTitleLeading"))
         #expect(!content.contains("Spacer(minLength: 0)"))
+    }
 
-        let home = try source("Cadence/Cadence/Features/Home/HomeView.swift")
-        #expect(!home.contains("thisWeekTitleLeading"),
-                "The rejected midpoint offset state must not come back")
+    @Test func thisWeekLabelsUseTheSmallFontAndNoRedundantProgressTag() throws {
+        let content = try source("Cadence/Cadence/Features/Progress/ProgressWeeklyIntentCard.swift")
+        #expect(content.contains("Text(title(for: row.kind))"))
+        // The header is the only body-semibold label left; Strength, Cardio,
+        // and Yoga all use the small caption token. The Cladiron redesign routes
+        // both through the shared cadenceFont type tokens.
+        #expect(content.components(separatedBy: ".cadenceFont(.bodySemibold)").count - 1 == 1)
+        #expect(content.components(separatedBy: ".cadenceFont(.captionSemibold)").count - 1 >= 2)
+        #expect(!content.contains("Text(\"Progress\")"),
+                "the card is already on Progress; the header must not repeat it")
     }
 
     @Test func setEditorFooterGapIsTheSectionRhythm() {
         #expect(LayoutMetrics.setEditorFooterGap == 8)
     }
 
-    /// Phone This Week and Start a Workout stay frameless and share the page
-    /// gutter. The regular-width Home pairs the same panels in cards without
-    /// reintroducing the old phone section padding.
-    @Test func thisWeekAndStartWorkoutStayFramelessAndLeftAligned() throws {
+    /// Home now carries only the history-based Coach says panel; This Week
+    /// moved to Progress. Start a Workout stays frameless and shares the page
+    /// gutter without reintroducing the old phone section padding.
+    @Test func homeCarriesHistoryCoachSaysAndStartWorkoutStaysFrameless() throws {
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
         let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
         #expect(!controls.contains("cadenceCard"))
-        #expect(content.contains("if isRegularWidth"))
+        #expect(!content.contains("coachSaysPanel"))
+        #expect(content.contains("homeWeeklyCoachHistory"))
+        #expect(!content.contains("thisWeekPanel"))
         #expect(!content.contains("sectionCardPadding"))
         #expect(controls.contains(".padding(.bottom, 8)"))
         #expect(!controls.contains(".padding(CGFloat(LayoutMetrics.cardPadding))"))
         #expect(!controls.contains(".padding(.horizontal, 8)"))
+    }
+
+    @Test func observationsSitUnderYogaOnHome() throws {
+        let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
+        let yoga = try #require(home.range(of: "YogaHomeEntryCard()"))
+        let observations = try #require(home.range(of: "HomeObservationsBar("))
+        #expect(yoga.lowerBound < observations.lowerBound)
+        #expect(home.contains("onClearAll: clearAllHomeObservations"))
+
+        let progress = try source("Cadence/Cadence/Features/Progress/ProgressView.swift")
+        #expect(!progress.contains("ProgressObservationsView"))
+        let menu = try source("Cadence/Cadence/Features/Progress/ProgressSectionMenuButton.swift")
+        #expect(!menu.contains("observations"))
     }
 }

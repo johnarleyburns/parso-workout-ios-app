@@ -1191,7 +1191,7 @@ final class WatchStrengthFlowModelTests {
         // Selected: Me (2nd set, last for Me); Partner 1 is complete, Partner 2 remains.
         #expect(m.currentPerformerIndex == 0)
         let card = m.setCardState
-        #expect(card?.lifterText == "Me · then Partner 2")
+        #expect(card?.lifterText == "Me")
         #expect(card?.logTitle == "Log set", "the primary action always reads \"Log set\"")
     }
 

@@ -10,18 +10,18 @@ extension HomeWeekDashboardSection {
         HStack(spacing: 10) {
             HStack(spacing: 4) {
                 Text(row.displayName)
-                    .font(.caption)
+                    .font(CadenceType.caption)
                     .foregroundStyle(row.isTracked ? tint(for: row.zone) : .secondary)
             }
             .frame(width: 116, alignment: .leading)
             ProgressView(value: row.normalized).tint(tint(for: row.zone))
             HStack(spacing: 4) {
                 Text("\(formattedSets(row.sets)) sets")
-                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .font(CadenceType.captionSemibold.monospacedDigit())
                 if let warning = volumeWarning(for: row) {
                     Button { volumeWarningMessage = warning } label: {
                         Image(systemName: "exclamationmark.triangle.fill")
-                            .font(.caption2.weight(.semibold))
+                            .font(CadenceType.captionSemibold)
                             .foregroundStyle(.red)
                     }
                     .buttonStyle(.plain)

@@ -3,9 +3,15 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
+/// Cladiron Watch v4 screens 058–060 — timed interval runner. Swipe between
+/// Controls, the phase face, and Heart; work/rest faces show the coloured
+/// headline, countdown, pulse, phase bar and the next phase.
 struct WatchIntervalView: View {
     let plan: IntervalPlan
     let kind: String
+    let type: CardioType
+    let spec: WorkoutConfigurationSpec?
+    let scheduledOccurrence: WatchScheduledOccurrenceProvenance?
     let onDone: () -> Void
 
     @State private var runner: IntervalRunner
@@ -16,28 +22,40 @@ struct WatchIntervalView: View {
 
     enum Page: Hashable { case controls, main, heart }
 
-    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.scenePhase) private var scenePhase
     @Environment(WatchWorkoutManager.self) private var watchManager
     @Environment(AppSettings.self) private var watchAppSettings
+    @Environment(\.scenePhase) private var scenePhase
 
-    init(plan: IntervalPlan, kind: String, onDone: @escaping () -> Void = {}) {
+    private var pageIndex: Int {
+        switch page {
+        case .controls: 0
+        case .main: 1
+        case .heart: 2
+        }
+    }
+
+    init(plan: IntervalPlan, kind: String, type: CardioType? = nil,
+         spec: WorkoutConfigurationSpec? = nil,
+         scheduledOccurrence: WatchScheduledOccurrenceProvenance? = nil,
+         initialPhaseSkips: Int = 0,
+         onDone: @escaping () -> Void = {}) {
         self.plan = plan
         self.kind = kind
+        self.type = type ?? (kind.localizedCaseInsensitiveContains("boxing") ? .boxing : .hiit)
+        self.spec = spec
+        self.scheduledOccurrence = scheduledOccurrence
         self.onDone = onDone
-        _runner = State(initialValue: IntervalRunner(plan: plan))
+        let initialRunner = IntervalRunner(plan: plan)
+        for _ in 0..<max(0, initialPhaseSkips) { initialRunner.skipPhase() }
+        _runner = State(initialValue: initialRunner)
         _haptics = State(initialValue: WatchIntervalHaptics())
     }
 
     var body: some View {
         Group {
             if showSummary {
-                summaryView
+                WatchIntervalSummaryView(plan: plan, type: type, onDone: onDone)
             } else {
-                // Update the runner itself rather than rebuilding the whole
-                // pager every half second; scrolling on the Heart page used to
-                // fight those invalidations.
                 pager
                     .task {
                         while !Task.isCancelled {
@@ -53,9 +71,11 @@ struct WatchIntervalView: View {
         }
         .onAppear {
             watchManager.resetSavedSummary()
-            watchManager.beginCardioWorkout(type: kind.lowercased(),
-                                            cardioType: kind == "HIIT" ? .hiit : .boxing,
-                                            trackInactivity: false)
+            watchManager.beginCardioWorkout(type: type.rawValue,
+                                            cardioType: type,
+                                            spec: spec ?? WorkoutConfigurationSpec(for: type.rawValue),
+                                            trackInactivity: false,
+                                            scheduledOccurrence: scheduledOccurrence)
             watchManager.startHeartRatePolling()
             WatchTripleCue.play(soundsEnabled: watchAppSettings.workoutSounds,
                                 spokenCuesEnabled: watchAppSettings.spokenCues)
@@ -71,195 +91,39 @@ struct WatchIntervalView: View {
         .ownsWatchWorkoutSession()
     }
 
-    // MARK: - Pager (I1: Controls ◂ Interval ▸ Heart, like strength and steady cardio)
-
     private var pager: some View {
         TabView(selection: $page) {
-            controlsPage.tag(Page.controls)
+            WatchIntervalControlsPage(
+                runner: runner,
+                onPause: togglePause,
+                onEnd: { isShowingConfirmEnd = true },
+                onSkip: { skipPhase(); page = .main },
+                onAddMinute: { addOneMinute(); page = .main })
+                .tag(Page.controls)
             intervalPage.tag(Page.main)
             WatchHeartPage().tag(Page.heart)
         }
-        .tabViewStyle(.page)
+        .tabViewStyle(.page(indexDisplayMode: .never))
+        .watchPageIndex(current: pageIndex, count: 3)
+        .environment(\.watchPagePosition, WatchPagePosition(current: pageIndex, count: 3))
     }
 
-    /// Watch redesign §5 I1 — phase is colour **and** word (red Work, green Rest, amber when work is
-    /// ending, blue for warm-up/cool-down), the countdown huge, the round in the title, heart rate
-    /// and zone underneath. Always On drops the gradient and keeps the numbers.
     private var intervalPage: some View {
-        let tone = WatchIntervalPhaseTone.tone(for: runner.colorState)
-        return ZStack {
-            if !isLuminanceReduced {
-                RadialGradient(colors: [toneColor(tone).opacity(0.75), .black], center: .top,
-                               startRadius: 0, endRadius: 190)
-                    .ignoresSafeArea()
-                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: tone)
-            }
-            VStack(spacing: 2) {
-                Text(titleLine)
-                    .font(.footnote.weight(.semibold))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Spacer(minLength: 2)
-                Text(runner.phaseLabel)
-                    .font(.headline)
-                    .foregroundStyle(toneInk(tone))
-                Text(formatTime(runner.phaseRemaining))
-                    .font(.system(size: 52, weight: .bold, design: .rounded))
-                    .monospacedDigit()
-                    .accessibilityIdentifier("intervalCountdown")
-                heartLine
-                if !isLuminanceReduced { zoneBar.padding(.horizontal, 14).padding(.top, 6) }
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 6)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("\(runner.phaseLabel), \(formatTime(runner.phaseRemaining)) left, \(titleLine), \(roundLabel)"))
-    }
-
-    /// Stable header: the protocol being run ("HIIT · Tabata"); never changes between phases.
-    private var titleLine: String {
-        plan.name.caseInsensitiveCompare(kind) == .orderedSame ? kind : "\(kind) · \(plan.name)"
-    }
-
-    private var heartLine: some View {
-        HStack(spacing: 4) {
-            Image(systemName: "heart.fill").foregroundStyle(WatchTone.heart)
-            Text(watchManager.currentBPM.map { "\(Int($0))" } ?? "--").monospacedDigit()
-            if let zone = heartZone { Text(verbatim: "· Z\(zone)") }
-        }
-        .font(.footnote.weight(.semibold))
-        .accessibilityElement(children: .combine)
-    }
-
-    private var heartZone: Int? {
-        guard let bpm = watchManager.currentBPM, bpm > 0 else { return nil }
-        return CardioMath.hrZone(bpm: bpm, maxHR: CardioMath.defaultMaxHR(age: watchAppSettings.userAge))
-    }
-
-    private var zoneBar: some View {
-        HStack(spacing: 3) {
-            ForEach(1...5, id: \.self) { zone in
-                Capsule()
-                    .fill(zone <= (heartZone ?? 0) ? WatchTone.heart : Color.white.opacity(0.18))
-                    .frame(height: 5)
+        Group {
+            if runner.phaseKind == .warmup || runner.phaseKind == .cooldown {
+                WatchIntervalPhaseTimerFace(
+                    runner: runner,
+                    onPause: togglePause,
+                    onSkip: { skipPhase(); page = .main },
+                    onAddMinute: { addOneMinute(); page = .main })
+            } else {
+                WatchIntervalWorkRestFace(plan: plan, kind: kind, spec: spec, runner: runner)
             }
         }
-        .accessibilityHidden(true)
+        .padding(.horizontal, 8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(WatchTone.canvas.ignoresSafeArea())
     }
-
-    private var controlsPage: some View {
-        ScrollView {
-            VStack(spacing: 6) {
-                Text(formatTime(runner.overallRemaining))
-                    .font(.headline.monospacedDigit())
-                    .foregroundStyle(WatchTone.accent)
-                    .accessibilityLabel(Text("\(formatTime(runner.overallRemaining)) left in the workout"))
-                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
-                    controlTile(runner.isPaused ? "Resume" : "Pause",
-                                systemImage: runner.isPaused ? "play.fill" : "pause.fill",
-                                tint: .yellow,
-                                identifier: "watchInterval.pause") { togglePause() }
-                    controlTile("End", systemImage: WatchPhasePresentation.endSystemImage,
-                                destructive: true,
-                                identifier: "watchInterval.end") { isShowingConfirmEnd = true }
-                    controlTile("Skip phase", systemImage: "forward.end.fill",
-                                identifier: "watchInterval.skip") { skipPhase(); page = .main }
-                    controlTile("1 min", systemImage: "plus",
-                                identifier: "watchInterval.addMinute") { addOneMinute(); page = .main }
-                }
-            }
-            .padding(.horizontal, 2)
-        }
-    }
-
-    private func controlTile(_ title: LocalizedStringKey, systemImage: String,
-                             destructive: Bool = false, tint: Color = .primary,
-                             identifier: String, action: @escaping () -> Void) -> some View {
-        Button {
-            WatchHaptics.tap()
-            action()
-        } label: {
-            VStack(spacing: 4) {
-                Image(systemName: systemImage).font(.title3)
-                Text(title).font(.caption2.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
-            }
-            .foregroundStyle(destructive ? Color.red : tint)
-            .frame(maxWidth: .infinity, minHeight: 62)
-            .background(RoundedRectangle(cornerRadius: 14)
-                .fill(destructive ? Color.red.opacity(0.18) : WatchTone.surface))
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier(identifier)
-    }
-
-    // MARK: - Summary
-
-    private var summaryView: some View {
-        WatchSummaryScrollView {
-          VStack(spacing: 8) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 28))
-                .foregroundStyle(.green)
-            Text("Complete")
-                .font(.headline)
-
-            if let s = watchManager.savedSummary {
-                WatchCardioCompletionSummaryContent(
-                    summary: s,
-                    profile: watchAppSettings.resolvedCardioIntensityProfile,
-                    durationLabel: String(localized: "Duration")
-                ) { EmptyView() }
-            }
-
-            Button("Done") {
-                if let s = watchManager.savedSummary {
-                    watchManager.enqueueCardioCompletion(type: intervalCardioType, summary: s)
-                }
-                watchManager.finishCardioSession(save: true)
-                onDone()
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(.green)
-            .accessibilityIdentifier("watchSummary.done")
-          }
-          .padding(.vertical, 8)
-        }
-    }
-
-    // MARK: Color mapping
-
-    private func toneColor(_ tone: WatchIntervalPhaseTone) -> Color {
-        switch tone {
-        case .work: Color(red: 0.75, green: 0.16, blue: 0.11)
-        case .ending: Color(red: 0.85, green: 0.55, blue: 0.08)
-        case .rest: Color(red: 0.11, green: 0.6, blue: 0.3)
-        case .easy: Color(red: 0.12, green: 0.35, blue: 0.75)
-        }
-    }
-
-    private func toneInk(_ tone: WatchIntervalPhaseTone) -> Color {
-        switch tone {
-        case .work: Color(red: 1, green: 0.7, blue: 0.66)
-        case .ending: Color(red: 1, green: 0.85, blue: 0.5)
-        case .rest: Color(red: 0.62, green: 0.95, blue: 0.77)
-        case .easy: Color(red: 0.7, green: 0.82, blue: 1)
-        }
-    }
-
-    private var roundLabel: String {
-        guard let kind = runner.phaseKind else { return String(localized: "Complete") }
-        let workRounds = plan.workRounds
-        let currentRound = plan.currentWorkRound(atElapsed: runner.elapsed)
-        switch kind {
-        case .work: return String(localized: "Round \(currentRound)/\(workRounds)")
-        case .rest: return String(localized: "Rest (\(currentRound)/\(workRounds))")
-        case .warmup: return String(localized: "Warm-up")
-        case .cooldown: return String(localized: "Cool-down")
-        }
-    }
-
-    // MARK: Actions
 
     private func advance(to date: Date) {
         runner.now = date
@@ -313,16 +177,8 @@ struct WatchIntervalView: View {
         showSummary = true
     }
 
-    private func formatTime(_ interval: TimeInterval) -> String {
-        let total = max(0, Int(interval))
-        return String(format: "%d:%02d", total / 60, total % 60)
-    }
-
     private var isBoxingInterval: Bool {
-        kind.localizedCaseInsensitiveContains("boxing") || plan.name.localizedCaseInsensitiveContains("boxing")
-    }
-
-    private var intervalCardioType: CardioType {
-        kind.localizedCaseInsensitiveContains("boxing") ? .boxing : .hiit
+        type == .boxing || kind.localizedCaseInsensitiveContains("boxing")
+            || plan.name.localizedCaseInsensitiveContains("boxing")
     }
 }

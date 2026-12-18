@@ -17,10 +17,10 @@ struct WorkoutSummaryExerciseRow: View {
 
     var body: some View {
         Button(action: onToggle) {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
                 headline
                 Text(summaryLine)
-                    .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                    .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary).monospacedDigit()
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if isExpanded, !performers.isEmpty {
                     Divider()
@@ -29,9 +29,8 @@ struct WorkoutSummaryExerciseRow: View {
                     }
                 }
             }
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .padding(12)
-            .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
+            .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
+            .cadenceCard()
             // A card is an HStack with a Spacer; without an explicit shape the
             // gap between title and chevron is not tappable.
             .contentShape(Rectangle())
@@ -47,26 +46,26 @@ struct WorkoutSummaryExerciseRow: View {
 
     private var headline: some View {
         HStack {
-            Text(line.name.localizedExerciseName).font(.subheadline.weight(.semibold))
+            Text(line.name.localizedExerciseName).cadenceFont(.bodySemibold)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let top = line.topSetWeightKg {
                 Text(WorkoutSummaryPresenter.topLabel(topKg: top,
                                                       bodyweight: line.usesBodyweight,
                                                       unit: unit))
-                    .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                    .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary).monospacedDigit()
             }
             Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                .font(.caption).foregroundStyle(.tertiary)
+                .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
         }
     }
 
     private func performerRow(_ performer: WorkoutSummaryData.PerformerLine) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(performer.name)
-                .font(.caption.weight(.semibold))
+                .cadenceFont(.captionSemibold)
                 .frame(minWidth: 44, alignment: .leading)
             Text(WorkoutSummaryPresenter.performerSetsText(performer, unit: unit))
-                .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary).monospacedDigit()
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)

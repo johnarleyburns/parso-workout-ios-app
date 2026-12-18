@@ -40,6 +40,8 @@ struct ReadinessCheckInView: View {
                     Text("How are you today?")
                 } footer: {
                     Text("This is optional context for Cladiron's coach. It can suggest a lighter session, but it never diagnoses or forces a change.")
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                 }
 
                 Section {
@@ -53,7 +55,7 @@ struct ReadinessCheckInView: View {
                     Button(existing == nil ? "Save check-in" : "Update check-in") {
                         save()
                     }
-                    .frame(maxWidth: .infinity)
+                    .buttonStyle(CadencePrimaryButtonStyle())
                     .accessibilityIdentifier("readiness.save")
                 }
             }
@@ -61,7 +63,7 @@ struct ReadinessCheckInView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }
                 }
             }
         }
@@ -69,24 +71,27 @@ struct ReadinessCheckInView: View {
 
     private func rating(_ title: String, value: Binding<Int>, low: String, high: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack {
+            HStack(spacing: CadenceTheme.rowGap) {
                 Text(title)
-                Spacer()
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                Spacer(minLength: 0)
                 Text("\(value.wrappedValue)/5")
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.body)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                     .monospacedDigit()
             }
             Slider(value: Binding(
                 get: { Double(value.wrappedValue) },
                 set: { value.wrappedValue = Int($0.rounded()) }),
                    in: 1...5, step: 1)
-            HStack {
+            HStack(spacing: CadenceTheme.rowGap) {
                 Text(low)
-                Spacer()
+                Spacer(minLength: 0)
                 Text(high)
             }
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            .cadenceFont(.caption)
+            .foregroundStyle(CadenceTheme.textSecondary)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("readiness.\(title.lowercased().replacingOccurrences(of: " ", with: "."))")

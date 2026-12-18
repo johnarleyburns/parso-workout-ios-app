@@ -4,11 +4,10 @@ import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 struct HomeToolbarPresentationTests {
-    @Test func menuIsHistoryThenTheWeekSurfacesThenSettings() {
-        #expect(HomeToolbarPresentation.menu == [.history, .strengthWeek, .cardioWeek, .settings])
+    @Test func toolbarIsHistoryThenSettingsWithStableIdentifiers() {
+        #expect(HomeToolbarPresentation.menu == [.history, .settings])
         #expect(HomeToolbarPresentation.menu.map(\.accessibilityIdentifier)
-                == ["home.menu.history", "home.menu.strengthWeek",
-                    "home.menu.cardioWeek", "home.menu.settings"])
+                == ["home.history", "home.settings"])
     }
 
     @Test func strengthAndCardioAreNoLongerTabBarItems() {

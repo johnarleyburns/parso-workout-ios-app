@@ -6,7 +6,10 @@ struct CoachAboutView: View {
         List {
             Section {
                 Text("Cladiron's coach is a recovery-aware, on-device rule engine, not a cloud service or black box. It reads your workouts, cardio (including Apple Watch cardio), and optional readiness check-ins, then chooses an eligible session that fits your balanced weekly plan.")
-                    .font(.subheadline)
+                    .cadenceFont(.body)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
             }
 
             Section("What it analyzes") {
@@ -27,7 +30,7 @@ struct CoachAboutView: View {
                     String(localized: "Coach closes the largest fitness gap first: strength below the 2-day floor vs aerobic below the 150-minute floor. Hard/easy rhythm and recovery are preserved."))
                 row("book.pages", String(localized: "Conservative defaults"),
                     String(localized: "Recovery times are coach policy (\"Coach's conservative recovery window\"), not claims that every muscle recovers in exactly 48 hours."))
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
                     row("cross.case", String(localized: "Safety-first guardrails"),
                         String(localized: "Coach references published evidence on exercise-based injury prevention to inform its pain/illness gates, warm-up recommendations, and progressive-overload pacing. It never claims any single exercise or modality prevents all injuries — only that the overall approach is grounded in the evidence."))
                     CoachSourcesLink(citationIds: CitationRegistry.injuryPreventionPool.citationIds)
@@ -51,46 +54,59 @@ struct CoachAboutView: View {
 
             Section {
                 ForEach(CitationRegistry.all) { citation in
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                         Text(citation.title)
-                            .font(.caption)
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                         Text("\(citation.authors), \(String(citation.year))")
-                            .font(.caption2).foregroundStyle(.secondary)
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                         Text(citation.source)
-                            .font(.caption2).foregroundStyle(.tertiary)
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                     }
-                    .padding(.vertical, 2)
+                    .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
                 }
             } header: {
                 Text("Published studies")
             } footer: {
                 Text("Every insight and recommendation cites one of these studies. Tap \"The science\" on any coach card to see which one and why.")
+                    .foregroundStyle(CadenceTheme.textSecondary)
             }
 
             ExerciseCatalogReferencesSection()
 
             Section {
                 Text("Coaching, not medical advice.")
-                    .font(.caption).foregroundStyle(.tertiary)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
         .navigationTitle("About the Coach")
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("coach.about")
     }
 
     private func row(_ icon: String, _ title: String, _ detail: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: CadenceTheme.rowGap) {
             Image(systemName: icon)
-                .foregroundStyle(.tint)
-                .frame(width: 24)
-                .padding(.top, 2)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.subheadline.weight(.medium))
-                Text(detail).font(.caption).foregroundStyle(.secondary)
+                .foregroundStyle(CadenceTheme.accentText)
+                .frame(width: CadenceTheme.rowIconColumn)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                Text(title)
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                Text(detail)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .padding(.vertical, 4)
+        .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .top)
     }
 }

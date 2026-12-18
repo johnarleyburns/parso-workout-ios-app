@@ -89,8 +89,10 @@ public enum ProgressQuestion: String, CaseIterable, Sendable, Identifiable {
     public var hostsOwnList: Bool { self == .workoutHistory }
 
     /// The sole picker-ordering API: localized alphabetical by displayed label.
+    /// Observations moved to the Home Yoga band; workout history keeps its own
+    /// list outside this picker.
     public static var alphabetical: [ProgressQuestion] {
-        allCases.filter { $0 != .workoutHistory }.sorted {
+        allCases.filter { $0 != .workoutHistory && $0 != .observations }.sorted {
             let order = $0.displayName.localizedStandardCompare($1.displayName)
             return order == .orderedSame ? $0.rawValue < $1.rawValue : order == .orderedAscending
         }
@@ -102,7 +104,8 @@ public struct ProgressQuestionSelection: Equatable, Sendable {
     public private(set) var selected: ProgressQuestion
 
     public init(selected: ProgressQuestion = .strengthOverTime) {
-        self.selected = selected == .workoutHistory ? .strengthOverTime : selected
+        self.selected = (selected == .workoutHistory || selected == .observations)
+            ? .strengthOverTime : selected
     }
 
     public static func persisted(defaults: DefaultsStoring = UserDefaults.standard) -> Self {
@@ -117,6 +120,7 @@ public struct ProgressQuestionSelection: Equatable, Sendable {
     }
 
     public mutating func select(_ question: ProgressQuestion) {
-        selected = question == .workoutHistory ? .strengthOverTime : question
+        selected = (question == .workoutHistory || question == .observations)
+            ? .strengthOverTime : question
     }
 }

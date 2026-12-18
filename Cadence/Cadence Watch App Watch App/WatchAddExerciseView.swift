@@ -8,10 +8,12 @@ import CadenceWorkoutFeatures
 struct WatchAddExerciseView: View {
     let model: WatchStrengthFlowModel
     var mode: WatchAddExerciseMode = .find
+    var initialQuery: String = ""
 
     var body: some View {
         WatchAddExercisePicker(
             mode: mode,
+            initialQuery: initialQuery,
             embeddedInPager: true,
             existingNames: model.suggestionActiveExerciseNames,
             activeWorkingSets: model.suggestionActiveWorkingSets,
@@ -26,5 +28,7 @@ struct WatchAddExerciseView: View {
             },
             onBack: { model.goBackToHome() },
             onAdded: {})
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(WatchTone.canvas.ignoresSafeArea())
     }
 }

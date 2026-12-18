@@ -51,14 +51,14 @@ extension SessionView {
         return HStack(spacing: 6) {
             performerChip(person)
             Text(name)
-                .font(.subheadline.weight(.semibold))
+                .cadenceFont(.bodySemibold)
                 .lineLimit(2)
             Text("\(progress.completed)/\(progress.planned)")
-                .font(.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .cadenceFont(.captionMonospaced)
+                .foregroundStyle(CadenceTheme.textSecondary)
             if isUp {
                 Text("· up")
-                    .font(.caption2.weight(.semibold))
+                    .cadenceFont(.captionSemibold)
                     .foregroundStyle(tint)
             }
         }

@@ -1,0 +1,106 @@
+import SwiftUI
+import CadenceCore
+import CadenceFeatures
+import CadenceWorkoutFeatures
+
+/// Cladiron Watch v4 screen 098 — browse beyond recent lifts: frequent,
+/// favorites and the curated Coach's Pick shortlist.
+struct WatchExerciseBrowseView: View {
+    let catalog: ExerciseCatalogSnapshot
+    let onSelect: (ExerciseCatalogEntry) -> Void
+
+    private var frequent: [ExerciseCatalogEntry] {
+        let source = catalog.frequentlyUsed.isEmpty ? catalog.recent : catalog.frequentlyUsed
+        return source.isEmpty ? catalog.popular : source
+    }
+
+    private var favorites: [ExerciseCatalogEntry] {
+        catalog.entries.filter(\.isCustom)
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 6) {
+                NavigationLink {
+                    browseList(title: "Frequent", entries: frequent, emptyText: "No recent lifts yet.")
+                } label: {
+                    WatchTitleSubtitleCard(title: "Frequent", showsChevron: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("watchExerciseBrowse.frequent")
+                NavigationLink {
+                    browseList(title: "Favorites", entries: favorites, emptyText: "No favorite lifts yet.")
+                } label: {
+                    WatchTitleSubtitleCard(title: "Favorites", showsChevron: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("watchExerciseBrowse.favorites")
+                NavigationLink {
+                    browseList(title: "Coach's Pick", entries: catalog.popular,
+                               emptyText: "No picks available yet.")
+                } label: {
+                    WatchTitleSubtitleCard(title: "Coach's Pick", showsChevron: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("watchExerciseBrowse.coach")
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle("Browse")
+        .accessibilityIdentifier("watchExerciseBrowse")
+    }
+
+    private func browseList(title: String, entries: [ExerciseCatalogEntry],
+                            emptyText: String) -> some View {
+        ScrollView {
+            VStack(spacing: 6) {
+                if entries.isEmpty {
+                    Text(LocalizedStringKey(emptyText))
+                        .watchBody()
+                        .foregroundStyle(WatchTone.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                ForEach(entries) { entry in
+                    Button {
+                        WatchHaptics.tap()
+                        onSelect(entry)
+                    } label: {
+                        HStack(spacing: 8) {
+                            WatchExerciseThumbnail(imageName: entry.imageName, size: 42)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(entry.name.localizedExerciseName)
+                                    .watchBodySemibold()
+                                    .foregroundStyle(WatchTone.primary)
+                                    .lineLimit(2)
+                                    .multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                let muscle = WatchExerciseMuscleText.primary(for: entry)
+                                if !muscle.isEmpty {
+                                    Text(muscle)
+                                        .watchCaption()
+                                        .foregroundStyle(WatchTone.accent)
+                                }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .fill(WatchTone.surface))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("watchExerciseBrowse.row.\(entry.id.uuidString)")
+                }
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
+        }
+        .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle(title)
+    }
+}

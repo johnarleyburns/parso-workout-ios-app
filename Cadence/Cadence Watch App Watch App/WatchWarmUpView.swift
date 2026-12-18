@@ -13,7 +13,8 @@ struct WatchWarmUpView: View {
     var body: some View {
         WatchPhaseTimerView(
             title: WatchPhasePresentation.warmUpTitle,
-            tint: .orange,
+            tint: WatchTone.warmUp,
+            centerTint: WatchTone.warmUp,
             remaining: model.warmupTimerModel.remaining,
             isPaused: model.warmupTimerModel.isPaused,
             bpm: watchManager.currentBPM,
@@ -36,7 +37,8 @@ struct WatchWarmUpView: View {
             onAddOneMinute: {
                 WatchHaptics.tap()
                 model.warmupTimerModel.add(60)
-            })
+            },
+            progress: model.warmupTimerModel.progress)
         .onAppear {
             ticker?.cancel()
             ticker = Task { @MainActor in

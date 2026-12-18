@@ -29,7 +29,7 @@ struct ManualSessionEditorView: View {
                 Section("Items") {
                     if session.orderedItems.isEmpty {
                         Text("Add items to build this session.")
-                            .font(.subheadline)
+                            .font(CadenceType.body)
                             .foregroundStyle(.secondary)
                     }
                     ForEach(session.orderedItems, id: \.id) { item in
@@ -40,7 +40,7 @@ struct ManualSessionEditorView: View {
                                     .foregroundStyle(.primary)
                                 Spacer()
                                 Image(systemName: "chevron.right")
-                                    .font(.caption.weight(.semibold))
+                                    .font(CadenceType.captionSemibold)
                                     .foregroundStyle(.tertiary)
                             }
                         }
@@ -86,10 +86,10 @@ struct ManualSessionEditorView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") {
                         onSave(session)
                     }
                     .fontWeight(.semibold)

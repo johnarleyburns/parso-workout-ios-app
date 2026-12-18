@@ -19,6 +19,8 @@ struct RecordCardioView: View {
     var tracksGPS: Bool? = nil
     var customTitle: String? = nil
     var captureHR = false
+    var estimatedIntensity: EstimatedCardioIntensity? = nil
+    var showsCoachSays = true
     /// Notifies the presenter (Home) the instant a workout is persisted, so its
     /// history-derived surfaces refresh without waiting for app re-entry.
     var onSaved: (CardioWorkout) -> Void = { _ in }
@@ -38,7 +40,7 @@ struct RecordCardioView: View {
     @State private var phoneSessionID: UUID?
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
-    private let types: [CardioType] = [.run, .cycle, .rowing, .walk, .boxing, .hiit]
+    private let types: [CardioType] = [.run, .cycle, .rowing, .walk, .boxing]
 
     var body: some View {
         Group {
@@ -60,7 +62,7 @@ struct RecordCardioView: View {
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button("Cancel") { cancelled = true; if let id = phoneSessionID { model.endPhoneCardio(id) }; model.stopWatchWorkout(); dismiss() }.accessibilityIdentifier("record.cancel")
+                            CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { cancelled = true; if let id = phoneSessionID { model.endPhoneCardio(id) }; model.stopWatchWorkout(); dismiss() }.accessibilityIdentifier("record.cancel")
                         }
                     }
                 }
@@ -154,65 +156,81 @@ struct RecordCardioView: View {
                         startRecorder(type)
                     } label: {
                         VStack(spacing: 8) {
-                            Image(systemName: type.symbol).font(.largeTitle)
-                            Text(type.displayName).font(.headline)
+                            Image(systemName: type.symbol)
+                                .cadenceFont(.title)
+                                .foregroundStyle(CadenceTheme.accentText)
+                                .accessibilityHidden(true)
+                            Text(type.displayName).cadenceFont(.bodySemibold)
+                                .foregroundStyle(CadenceTheme.textPrimary)
                             if type.usesGPS {
-                                Text("GPS").font(.caption2).foregroundStyle(.secondary)
+                                Text("GPS").cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                             }
                         }
                         .frame(maxWidth: .infinity, minHeight: 110)
-                        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 16))
+                        .background(CadenceTheme.surface,
+                                    in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("record.start.\(type.rawValue)")
                 }
             }
-            .padding()
+            .padding(CadenceTheme.pagePaddingCompact)
         }
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
     }
 
     private func liveScreen(_ recorder: CardioRecorder) -> some View {
-        VStack(spacing: 20) {
-            HStack { WallClockLabel(); Spacer() }
-            Text(recorder.type.displayName)
-                .font(.title3.weight(.semibold))
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack { WallClockLabel(); Spacer() }
+                Text(recorder.type.displayName)
+                    .cadenceFont(.title)
+                    .foregroundStyle(CadenceTheme.textPrimary)
 
-            Text(Format.duration(TimeInterval(recorder.elapsed)))
-                .scaledSystemFont(56, relativeTo: .largeTitle, weight: .bold, design: .rounded)
-                .monospacedDigit()
-                .accessibilityIdentifier("record.elapsed")
+                if recorder.usesGPS {
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+                        metric(String(localized: "Distance"), Format.distance(recorder.distanceMeters), id: "record.distance")
+                        metric(String(localized: "Pace"), CardioMath.formatPace(secPerKm: recorder.pace), id: "record.pace")
+                    }
+                }
+                CadenceMetricText(text: Format.duration(TimeInterval(recorder.elapsed)))
+                    .frame(maxWidth: .infinity)
+                    .accessibilityIdentifier("record.elapsed")
 
-            CoachSaysView(context: liveCoachSays(recorder))
+                WatchAwareLiveHRBigView(bpm: recorder.currentBPM, zone: recorder.zone, avgHR: recorder.avgHR,
+                              idPrefix: "record", intensityProfile: liveIntensityProfile)
 
-            if recorder.usesGPS {
-                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
-                    metric(String(localized: "Distance"), Format.distance(recorder.distanceMeters), id: "record.distance")
-                    metric(String(localized: "Pace"), CardioMath.formatPace(secPerKm: recorder.pace), id: "record.pace")
+                if recorder.strapConnected {
+                    Label("Strap connected", systemImage: "checkmark.circle.fill")
+                        .foregroundStyle(CadenceTheme.success).cadenceFont(.body)
+                        .accessibilityIdentifier("record.strapConnected")
+                }
+
+                if showsCoachSays {
+                    CoachSaysView(context: liveCoachSays(recorder))
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+            .padding(.vertical, CadenceTheme.pageTopInset)
+        }
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            CadenceBottomBar {
+                VStack(spacing: CadenceTheme.bottomBarGap) {
+                    WorkoutControlBar(
+                        isPaused: recorder.isPaused,
+                        onPauseToggle: { togglePause(recorder) },
+                        onEnd: { Task { await endWorkout(recorder) } },
+                        idPrefix: "record"
+                    )
+                    if recorder.isPaused && model.phoneCardioAutoPaused { AutoPausedBanner(idPrefix: "record") }
+                    if recorder.isPaused {
+                        ReturnToTodayButton(idPrefix: "record") { dismiss() }
+                    }
                 }
             }
-            WatchAwareLiveHRBigView(bpm: recorder.currentBPM, zone: recorder.zone, avgHR: recorder.avgHR,
-                          idPrefix: "record", intensityProfile: liveIntensityProfile)
-
-            if recorder.strapConnected {
-                Label("Strap connected", systemImage: "checkmark.circle.fill")
-                    .foregroundStyle(.green).font(.subheadline)
-                    .accessibilityIdentifier("record.strapConnected")
-            }
-
-            Spacer()
-
-            WorkoutControlBar(
-                isPaused: recorder.isPaused,
-                onPauseToggle: { togglePause(recorder) },
-                onEnd: { Task { await endWorkout(recorder) } },
-                idPrefix: "record"
-            )
-            if recorder.isPaused && model.phoneCardioAutoPaused { AutoPausedBanner(idPrefix: "record") }
-            if recorder.isPaused {
-                ReturnToTodayButton(idPrefix: "record") { dismiss() }
-            }
         }
-        .padding()
     }
 
     private var liveIntensityProfile: CardioIntensityProfile {
@@ -225,13 +243,16 @@ struct RecordCardioView: View {
 
     private func metric(_ title: String, _ value: String, id: String) -> some View {
         VStack(spacing: 4) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
-            Text(value).font(.title3.weight(.semibold)).monospacedDigit()
+            Text(title).cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
+            Text(value).cadenceFont(.title).monospacedDigit()
+                .foregroundStyle(CadenceTheme.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier(id)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight)
         .padding(.vertical, 12)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
+        .background(CadenceTheme.surface,
+                    in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
     }
 
     private func endWorkout(_ recorder: CardioRecorder) async {
@@ -247,6 +268,7 @@ struct RecordCardioView: View {
         summary.intensitySummary = CardioMinuteAccumulator.summarize(
             duration: summary.end.timeIntervalSince(summary.start),
             samples: summary.hrSamples, profile: profile)
+        summary.applyEstimatedIntensity(estimatedIntensity)
         summary.metEstimate = METEstimator.cardio(type: summary.type,
                                                    duration: summary.end.timeIntervalSince(summary.start))
         let saved = try? WorkoutRepository.saveRecordedCardio(summary, source: .iphone,

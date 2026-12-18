@@ -12,48 +12,65 @@ struct WatchPartnersView: View {
     @Environment(WatchWorkoutManager.self) private var manager
     @Query(filter: #Predicate<Person> { !$0.isMe && !$0.isArchived }, sort: \Person.name) private var people: [Person]
     @State private var newPartner = ""
+    @State private var isReordering = false
 
     var body: some View {
+        let performers = orderedPerformers
         List {
-            Section("Partners") {
-                if model.performerOptions.isEmpty {
-                    Text("No partner selected")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .accessibilityIdentifier("watchPartners.empty")
-                } else {
-                    ForEach(model.performerOptions) { option in
-                        Button {
-                            WatchHaptics.tap()
-                            model.selectPerformer(at: option.index)
-                            close()
-                        } label: {
-                            HStack {
-                                Text("\(option.index + 1)").font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
-                                Text(option.name).font(.body)
-                                Spacer()
-                                if option.index == model.currentPerformerIndex {
-                                    Text("Lifting").font(.caption2).foregroundStyle(WatchTone.accent)
-                                } else if option.index == nextPerformerIndex {
-                                    Text("Next").font(.caption2).foregroundStyle(.secondary)
+            if performers.isEmpty {
+                Text("No partner selected")
+                    .watchBody()
+                    .foregroundStyle(WatchTone.secondary)
+                    .accessibilityIdentifier("watchPartners.empty")
+            } else {
+                ForEach(Array(performers.enumerated()), id: \.element.id) { entry in
+                    let offset = entry.offset
+                    let option = entry.element
+                    performerRow(option, offset: offset, count: performers.count)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+                        .accessibilityIdentifier("watchPerformer.\(option.name)")
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            if option.index > 0 {
+                                Button(role: .destructive) {
+                                    WatchHaptics.delete()
+                                    model.removePartner(at: option.index - 1)
+                                } label: {
+                                    Label("Remove", systemImage: "trash")
                                 }
                             }
                         }
-                        .listRowBackground(RoundedRectangle(cornerRadius: 12)
-                            .fill(option.index == model.currentPerformerIndex ? WatchTone.accentSoft : WatchTone.surface))
-                        .accessibilityIdentifier("watchPerformer.\(option.name)")
+                }
+                Button {
+                    WatchHaptics.tap()
+                    close()
+                } label: {
+                    WatchTitleSubtitleCard(title: "Done", showsChevron: true)
+                }
+                .buttonStyle(.plain)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+                .accessibilityIdentifier("watchPartners.done")
+                if performers.count > 1 {
+                    Button {
+                        WatchHaptics.tap()
+                        isReordering.toggle()
+                    } label: {
+                        WatchTitleSubtitleCard(
+                            title: isReordering ? "Done reordering" : "Reorder",
+                            icon: "arrow.up.arrow.down",
+                            iconColor: WatchTone.accent)
                     }
-                    .onDelete { offsets in
-                        WatchHaptics.delete()
-                        // Index 0 is the device owner; partners start at 1.
-                        for offset in offsets where offset > 0 { model.removePartner(at: offset - 1) }
-                    }
+                    .buttonStyle(.plain)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+                    .accessibilityIdentifier("watchPartners.reorder")
                 }
             }
             Section("From your iPhone") {
                 if phonePartnerNames.isEmpty {
                     Text("No partners on your iPhone yet.")
-                        .font(.footnote)
+                        .watchBody()
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("watchPartners.phone.empty")
                 } else {
@@ -62,11 +79,11 @@ struct WatchPartnersView: View {
                             togglePartner(name)
                         } label: {
                             HStack {
-                                Text(name).font(.body)
+                                Text(name).watchBody()
                                 Spacer()
                                 if isPartnerSelected(name) {
                                     Image(systemName: "checkmark")
-                                        .font(.caption.weight(.bold))
+                                        .watchCaptionBold()
                                         .foregroundStyle(WatchTone.accent)
                                 }
                             }
@@ -80,38 +97,93 @@ struct WatchPartnersView: View {
                     }
                 }
             }
-
-            Section {
+            Section("Add partner") {
                 TextField("Add partner", text: $newPartner)
-                    .onSubmit {
-                        addPartner(newPartner)
-                    }
+                    .onSubmit { addPartner(newPartner) }
                     .accessibilityIdentifier("watchPartners.add")
-
-                // Everyone the user has trained with before, immediately
-                // available without typing. Already-active partners are omitted.
                 ForEach(addablePartnerNames, id: \.self) { name in
-                    Button {
-                        addPartner(name)
-                    } label: {
+                    Button { addPartner(name) } label: {
                         Label(name, systemImage: "plus.circle")
                     }
                     .accessibilityIdentifier("watchPartners.previous.\(name)")
                 }
-            } header: {
-                Text("Add partner")
             }
         }
-        .navigationTitle("Partners")
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button("Done") {
-                    WatchHaptics.tap()
-                    close()
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle("Partners")
+    }
+
+    @ViewBuilder
+    private func performerRow(_ option: WatchPerformerOption, offset: Int, count: Int) -> some View {
+        let isCurrent = option.index == model.currentPerformerIndex
+        let isPartner = !option.isMe
+        let isNext = option.index == nextPerformerIndex
+        let fill = isCurrent ? (isPartner ? WatchTone.cardioDeep : WatchTone.accentSoft) : WatchTone.surface
+        let titleColor = isCurrent ? (isPartner ? WatchTone.cardio : WatchTone.accent) : WatchTone.primary
+        let status: String? = isCurrent ? "Lifting" : (isNext ? "Next" : nil)
+        let content = HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(option.name)
+                    .watchBodySemibold()
+                    .foregroundStyle(titleColor)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let status {
+                    Text(status)
+                        .watchCaption()
+                        .foregroundStyle(isCurrent ? titleColor : WatchTone.secondary)
                 }
-                .accessibilityIdentifier("watchPartners.done")
+            }
+            Spacer(minLength: 4)
+            if isReordering {
+                Button {
+                    WatchHaptics.tap()
+                    model.movePerformerAtRotationOffset(offset, by: -1)
+                } label: {
+                    Image(systemName: "chevron.up").frame(minWidth: 32, minHeight: 36)
+                }
+                .buttonStyle(.plain)
+                .disabled(offset == 0)
+                .opacity(offset == 0 ? 0.3 : 1)
+                .accessibilityLabel(Text("Move up"))
+                .accessibilityIdentifier("watchPerformer.\(option.name).up")
+                Button {
+                    WatchHaptics.tap()
+                    model.movePerformerAtRotationOffset(offset, by: 1)
+                } label: {
+                    Image(systemName: "chevron.down").frame(minWidth: 32, minHeight: 36)
+                }
+                .buttonStyle(.plain)
+                .disabled(offset == count - 1)
+                .opacity(offset == count - 1 ? 0.3 : 1)
+                .accessibilityLabel(Text("Move down"))
+                .accessibilityIdentifier("watchPerformer.\(option.name).down")
             }
         }
+        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(fill))
+        .contentShape(Rectangle())
+        if isReordering {
+            content
+        } else {
+            Button {
+                WatchHaptics.tap()
+                model.selectPerformer(at: option.index)
+                close()
+            } label: {
+                content
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("Makes this person the current lifter"))
+        }
+    }
+
+    /// Performer roster in the user's rotation order (stable identity indexes).
+    private var orderedPerformers: [WatchPerformerOption] {
+        model.performerOptionsInRotationOrder
     }
 
     /// The phone's active training partners are synced in the Watch settings
@@ -145,8 +217,7 @@ struct WatchPartnersView: View {
     }
 
     private var nextPerformerIndex: Int {
-        guard !model.performerOptions.isEmpty else { return 0 }
-        return (model.currentPerformerIndex + 1) % model.performerOptions.count
+        model.nextPerformerIndex(after: model.currentPerformerIndex) ?? 0
     }
 
     private func addPartner(_ rawName: String) {

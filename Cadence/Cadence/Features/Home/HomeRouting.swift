@@ -9,17 +9,19 @@ import CadencePhoneFeatures
 /// What to launch once the countdown finishes.
 struct PendingWorkout: Identifiable {
     let id = UUID()
-    enum Kind { case strength, plan(WorkoutPlan, [Int]?), reuse(WorkoutSession), outdoor(CardioType), interval(IntervalLaunch), timer(CardioType)
+    enum Kind { case strength, plan(WorkoutPlan, [Int]?), reuse(WorkoutSession), outdoor(CardioType), interval(IntervalLaunch), timer(CardioType), swim, cardioSetup(WorkoutType)
         var isStrength: Bool {
             switch self {
             case .strength, .plan, .reuse: true
-            case .outdoor, .interval, .timer: false
+            case .outdoor, .interval, .timer, .swim, .cardioSetup: false
             }
         }
         var cardioType: CardioType? {
             switch self {
             case .outdoor(let c), .timer(let c): return c
             case .interval(let l): return l.saveType
+            case .swim: return .swim
+            case .cardioSetup(let type): return type.cardioType
             case .strength, .plan, .reuse: return nil
             }
         }
@@ -68,11 +70,20 @@ enum HistorySummaryRoute: Hashable {
 }
 
 struct MissingWorkoutRouteView: View {
+    @Environment(\.dismiss) private var dismiss
+
     var body: some View {
-        ContentUnavailableView(
-            "Workout unavailable",
-            systemImage: "exclamationmark.triangle",
-            description: Text("This workout is no longer available in local history. Return and try another workout."))
+        ContentUnavailableView {
+            Label("Workout unavailable", systemImage: "exclamationmark.triangle")
+        } description: {
+            Text("This workout is no longer available in local history. Return and try another workout.")
+        } actions: {
+            Button("Back") { dismiss() }
+                .buttonStyle(CadenceSecondaryButtonStyle())
+        }
+        .frame(maxWidth: 680)
+        .frame(maxWidth: .infinity)
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
     }
 }
 
@@ -162,35 +173,57 @@ struct PlannedWorkoutDetailView: View {
     @Query private var scheduled: [ScheduledWorkout]
 
     var body: some View {
-        if let record = scheduled.first(where: { $0.id == id }),
-           let plan = try? ScheduledWorkoutStore.decode(record.payloadData, version: record.payloadVersion) {
-            List {
-                Section {
-                    LabeledContent("Warm-up", value: "\(plan.warmupMinutes) min")
-                    LabeledContent("Cool-down", value: "\(plan.cooldownMinutes) min")
-                }
-                Section("Exercises") {
-                    ForEach(plan.exercises) { exercise in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(exercise.name.localizedExerciseName)
-                            Text("\(exercise.sets.count) sets").font(.caption).foregroundStyle(.secondary)
-                            if !exercise.notes.isEmpty {
-                                Text(exercise.notes).font(.caption).foregroundStyle(.secondary)
-                            }
+        Group {
+            if let record = scheduled.first(where: { $0.id == id }),
+               let plan = try? ScheduledWorkoutStore.decode(record.payloadData, version: record.payloadVersion) {
+                List {
+                    Section {
+                        LabeledContent("Date") {
+                            Text(verbatim: record.scheduledDate.formatted(date: .abbreviated, time: .shortened))
                         }
-                        .accessibilityElement(children: .combine)
+                        LabeledContent("Status") {
+                            Text(record.status == .started ? "IN PROGRESS" : "Scheduled")
+                        }
+                        LabeledContent("Warm-up", value: "\(plan.warmupMinutes) min")
+                        LabeledContent("Cool-down", value: "\(plan.cooldownMinutes) min")
+                    }
+                    Section {
+                        ForEach(plan.exercises) { exercise in
+                            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                                Text(exercise.name.localizedExerciseName)
+                                    .cadenceFont(.bodySemibold)
+                                    .foregroundStyle(CadenceTheme.textPrimary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Text("\(exercise.sets.count) sets")
+                                    .cadenceFont(.caption)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
+                                if !exercise.notes.isEmpty {
+                                    Text(exercise.notes)
+                                        .cadenceFont(.caption)
+                                        .foregroundStyle(CadenceTheme.textSecondary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                            .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
+                            .accessibilityElement(children: .combine)
+                        }
+                    } header: {
+                        CadenceSectionHeader("Exercises")
+                    }
+                    Section {
+                        Button("Start workout") { onStart(record) }
+                            .buttonStyle(CadencePrimaryButtonStyle())
+                            .accessibilityIdentifier("home.plannedDetail.start")
                     }
                 }
-                Section {
-                    Button("Start workout") { onStart(record) }
-                        .accessibilityIdentifier("home.plannedDetail.start")
-                }
+                .listStyle(.insetGrouped)
+                .background(CadenceTheme.groupedSurface.ignoresSafeArea())
+                .navigationTitle(plan.title)
+                .navigationBarTitleDisplayMode(.inline)
+                .accessibilityIdentifier("home.plannedDetail")
+            } else {
+                MissingWorkoutRouteView()
             }
-            .navigationTitle(plan.title)
-            .navigationBarTitleDisplayMode(.inline)
-            .accessibilityIdentifier("home.plannedDetail")
-        } else {
-            MissingWorkoutRouteView()
         }
     }
 }

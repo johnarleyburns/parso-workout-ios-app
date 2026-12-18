@@ -1,46 +1,45 @@
 import SwiftUI
+import CadenceCore
 import CadenceWorkoutFeatures
 
-/// The coach's auditable reasoning for a suggested Lift. Everything shown here
-/// comes from the shared rationale that traveled with the suggestion; the Watch
-/// never invents or re-derives the explanation.
+/// Cladiron Watch v4 screens 080–081 — the coach's auditable reasoning for a
+/// suggested lift and its real source metadata.
 struct WatchLiftWhyView: View {
     let presentation: WatchLiftWhyPresentation
     var citationIDs: [String] = []
 
+    private var citations: [Citation] {
+        citationIDs.compactMap { CitationRegistry.citation(forId: $0) }
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(LocalizedStringKey(presentation.title))
-                    .font(.headline)
-                    .accessibilityAddTraits(.isHeader)
-                Text(presentation.whyWorkout)
-                    .font(.caption)
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 6) {
+                WatchTitleSubtitleCard(
+                    title: "Weekly coverage",
+                    subtitle: presentation.whyWorkout)
                     .accessibilityIdentifier("watchLift.why.workout")
                 ForEach(presentation.exercises) { exercise in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(exercise.exerciseName.localizedExerciseName)
-                            .font(.footnote.weight(.semibold))
-                        Text(exercise.whyExercise)
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(exercise.whySetRep)
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .accessibilityElement(children: .combine)
+                    WatchTitleSubtitleCard(
+                        title: exercise.exerciseName.localizedExerciseName,
+                        subtitle: exercise.whyExercise)
+                        .accessibilityElement(children: .combine)
                 }
-                if !citationIDs.isEmpty {
-                    WatchCoachLineView(line: WatchCoachLine(text: "Workout sources",
-                                                            citationIDs: citationIDs))
+                if !citations.isEmpty {
+                    NavigationLink {
+                        WatchCitationCard(claim: presentation.whyWorkout, citations: citations)
+                    } label: {
+                        WatchTitleSubtitleCard(title: "Sources", showsChevron: true)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("watchLift.why.sources")
                 }
             }
-            .padding(.horizontal, 4)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
         }
-        .navigationTitle(LocalizedStringKey(presentation.title))
+        .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle("Why this lift")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

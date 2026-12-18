@@ -23,12 +23,18 @@ struct CoachSchedulePreferencesView: View {
                 Stepper(value: Binding(get: { settings.userAge ?? 40 },
                                        set: { settings.userAge = $0 }),
                         in: 13...100) {
-                    HStack {
-                        Text("Age")
-                        Spacer()
-                        Text(settings.userAge.map(String.init) ?? "not set")
-                            .foregroundStyle(.secondary).monospacedDigit()
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: CadenceTheme.rowGap) {
+                            Text("Age")
+                            Spacer(minLength: 0)
+                            ageValue(settings.userAge)
+                        }
+                        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                            Text("Age")
+                            ageValue(settings.userAge)
+                        }
                     }
+                    .frame(minHeight: CadenceTheme.rowMinHeight)
                 }
                 .accessibilityIdentifier("settings.coach.age")
 
@@ -36,15 +42,27 @@ struct CoachSchedulePreferencesView: View {
                 Text("Coach Settings")
             } footer: {
                 Text("Your coach uses goal and experience to tailor insights.")
+                    .foregroundStyle(CadenceTheme.textSecondary)
             }
 
             Section {
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack {
-                        Text("Working sets/exercise").font(.subheadline.weight(.medium))
-                        Spacer()
-                        Text("\(settings.coachSchedulePreferences.desiredSetsPerExercise)").font(.subheadline.bold())
+                VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: CadenceTheme.rowGap) {
+                            Text("Working sets/exercise")
+                            Spacer(minLength: 0)
+                            Text("\(settings.coachSchedulePreferences.desiredSetsPerExercise)")
+                                .cadenceFont(.bodySemibold)
+                                .monospacedDigit()
+                        }
+                        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                            Text("Working sets/exercise")
+                            Text("\(settings.coachSchedulePreferences.desiredSetsPerExercise)")
+                                .cadenceFont(.bodySemibold)
+                                .monospacedDigit()
+                        }
                     }
+                    .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
                     Picker("Working sets/exercise", selection: Binding(get: {
                         settings.coachSchedulePreferences.desiredSetsPerExercise
                     }, set: { v in
@@ -65,15 +83,23 @@ struct CoachSchedulePreferencesView: View {
 
             Section {
                 Text("Cardio is tracked as weekly minutes, not days per week.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 CoachSourcesLink(citationIds: ["leeWeekendWarrior2022", "ekelundActivityMortality2016"])
             } header: {
                 Text("Cardio")
             }
-
-
         }
+        .scrollContentBackground(.hidden)
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
         .navigationTitle("Coach")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    @ViewBuilder
+    private func ageValue(_ age: Int?) -> some View {
+        Text(age.map(String.init) ?? "not set")
+            .foregroundStyle(CadenceTheme.textSecondary)
+            .monospacedDigit()
     }
 }

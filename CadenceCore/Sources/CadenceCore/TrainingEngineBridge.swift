@@ -1,4 +1,5 @@
 import Foundation
+import CadencePlanning
 import FreeExerciseDBPlusPlus
 
 // Keep DB++ as a single import boundary. Other Cadence files consume these
@@ -10,6 +11,11 @@ public typealias DBPPPlanPhase = FreeExerciseDBPlusPlus.PlanPhase
 public typealias DBPPPlannedSet = FreeExerciseDBPlusPlus.PlannedSet
 public typealias DBPPPlanExercisePrescription = FreeExerciseDBPlusPlus.PlanExercisePrescription
 public typealias DBPPPlanSession = FreeExerciseDBPlusPlus.PlanSession
+public typealias DBPPRoutineLibrary = FreeExerciseDBPlusPlus.RoutineLibrary
+public typealias DBPPReferenceRoutine = FreeExerciseDBPlusPlus.ReferenceRoutine
+public typealias DBPPRoutineCitation = FreeExerciseDBPlusPlus.RoutineCitation
+public typealias DBPPRoutineEvidence = FreeExerciseDBPlusPlus.RoutineEvidence
+public typealias DBPPRoutinePlanReference = FreeExerciseDBPlusPlus.RoutinePlanReference
 
 /// The single boundary between Cadence domain types and the DB++ training engine.
 public enum TrainingEngineBridge {
@@ -486,7 +492,8 @@ extension TrainingEngineBridge {
         style: SuggestedWorkoutStyle
     ) -> EngineSuggestedWorkout? {
         let preferredSets = input.effectiveSetsPerExercise
-        let exerciseLimit = max(5, input.trackedGroups.count)
+        let exerciseLimit = min(CoachSessionLimits.maximumExercisesPerWorkout,
+                               max(5, input.trackedGroups.count))
         let schedule = context.schedule
         let isBodyweight = style == .bodyweight
         let styleEnvironment = isBodyweight ? "bodyweight_only" : context.environment
@@ -523,7 +530,7 @@ extension TrainingEngineBridge {
               }).first
         else { return nil }
 
-        let trimmedExercises = sourceSession.exercises
+        let trimmedExercises = Array(sourceSession.exercises.prefix(exerciseLimit))
         let session = FreeExerciseDBPlusPlus.PlanSession(
             planSessionId: sourceSession.planSessionId,
             phaseId: sourceSession.phaseId,
@@ -1069,7 +1076,8 @@ extension TrainingEngineBridge {
     ) -> CoachSession? {
         // The Coach card proposes one launchable session.
         let coachSchedule = schedule
-        let exerciseCount = min(6, max(4, schedule.trackedMuscleGroups.count))
+        let exerciseCount = min(CoachSessionLimits.maximumExercisesPerWorkout,
+                               max(4, schedule.trackedMuscleGroups.count))
         let profile = trainingProfile(
             experience: experience,
             schedule: coachSchedule,
@@ -1324,7 +1332,8 @@ extension TrainingEngineBridge {
         guard let engineSession = plan.sessions.sorted(by: {
             ($0.dayOffset, $0.planSessionId) < ($1.dayOffset, $1.planSessionId)
         }).first else { return nil }
-        let exercises = recommendedExercises(from: engineSession)
+        let exercises = Array(recommendedExercises(from: engineSession)
+            .prefix(CoachSessionLimits.maximumExercisesPerWorkout))
         guard !exercises.isEmpty else { return nil }
 
         let decisionTypes = decisions.map(\.decisionType).filter { $0 != "hold" && $0 != "insufficient_data" }

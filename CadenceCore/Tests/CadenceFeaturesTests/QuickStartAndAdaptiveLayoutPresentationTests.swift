@@ -17,27 +17,53 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
         return try String(contentsOf: root.appendingPathComponent(relativePath), encoding: .utf8)
     }
 
-    @Test func quickLiftAndQuickCardioStartImmediatelyWithoutPlanWarmupOrCountdown() throws {
+    @Test func quickLiftOpensTheRoutinePageBeforeStartingAndQuickCardioShowsItsPickerFirst() throws {
         let launch = try source("Cadence/Cadence/Features/Home/HomeView+Launch.swift")
-        let liftStart = try #require(launch.range(of: "func startQuickLift()"))
-        let liftEnd = try #require(launch.range(of: "func startQuickCardio()"))
-        let quickLift = String(launch[liftStart.lowerBound..<liftEnd.lowerBound])
-        #expect(quickLift.contains("launch(.strength, startCue: .single)"))
+        let quickLiftFile = try source("Cadence/Cadence/Features/Home/HomeView+QuickLift.swift")
+        let liftStart = try #require(quickLiftFile.range(of: "func startQuickLift()"))
+        let liftEnd = try #require(quickLiftFile.range(of: "func startQuickLift(plan: WorkoutPlan?, ladder: [Int]?)"))
+        let quickLift = String(quickLiftFile[liftStart.lowerBound..<liftEnd.lowerBound])
+        #expect(quickLift.contains("quickLiftPresented = true"))
+        #expect(!quickLift.contains("launch("))
         #expect(!quickLift.contains("hrGateKind"))
         #expect(!quickLift.contains("presentWarmup"))
         #expect(!quickLift.contains("pending ="))
 
+        let selectedStart = try #require(quickLiftFile.range(of: "func startQuickLift(plan: WorkoutPlan?, ladder: [Int]?)"))
+        let selectedLift = String(quickLiftFile[selectedStart.lowerBound...])
+        #expect(selectedLift.contains("materializePlan(editable)"))
+        #expect(selectedLift.contains("let effectiveLadder = ladder ?? plan?.repLadder"))
+        #expect(selectedLift.contains("session.plannedRepLadder = effectiveLadder"))
+        #expect(selectedLift.contains("startCue: .single"))
+
+        let picker = try source("Cadence/Cadence/Features/Train/QuickLiftRoutineView.swift")
+        #expect(picker.contains("Select a routine below to begin."))
+        #expect(picker.contains("Custom Routines"))
+        #expect(picker.contains("Empty Routine"))
+        #expect(picker.contains("Create My Own Routine"))
+        #expect(picker.contains("Start from an empty routine"))
+        #expect(picker.contains("Start from a copy"))
+        #expect(picker.contains("RoutineDetailView(plan: plan, onStart:"))
+        #expect(picker.contains(".swipeActions"))
+        #expect(!picker.contains("routine.info"))
+
         let cardioStart = try #require(launch.range(of: "func startQuickCardio()"))
         let cardioEnd = try #require(launch.range(of: "func startQuickStartStrength()"))
         let quickCardio = String(launch[cardioStart.lowerBound..<cardioEnd.lowerBound])
-        #expect(quickCardio.contains("launch(.timer(.other), startCue: .single)"))
+        #expect(quickCardio.contains("cardioPickerPresented = true"))
+        #expect(!quickCardio.contains("launch(.timer(.other)"))
         #expect(!quickCardio.contains("hrGateKind"))
         #expect(!quickCardio.contains("preWorkoutCountdown"))
         #expect(!quickCardio.contains("startOutdoorWithGoal"))
 
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
         #expect(controls.contains("onQuickLift"))
-        #expect(controls.contains("onQuickCardio"))
+        #expect(controls.contains("onCardio"))
+        #expect(controls.contains("case strength, run, walk, yoga"))
+        #expect(controls.contains("case .run: return \"Run\""))
+        #expect(controls.contains("case .walk: return \"Walk\""))
+        #expect(!controls.contains("return \"Cardio\""))
+        #expect(!controls.contains("return \"Intervals\""))
         #expect(controls.contains("LazyVGrid"))
     }
 
@@ -53,6 +79,16 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
         #expect(picker.contains("autoFocusSearch"))
         #expect(picker.contains("directPick"))
         #expect(picker.contains("searchFocused"))
+        #expect(picker.contains("usesFindLayout"))
+        #expect(picker.contains("if case .picker(.add) = mode, directPick"))
+
+        let pickerContent = try source("Cadence/Cadence/Features/Train/ExercisePickerView+Equipment.swift")
+        #expect(pickerContent.contains("if usesFindLayout && trimmedQuery.isEmpty"))
+        #expect(pickerContent.contains("forYouSections"))
+
+        let addSection = try source("Cadence/Cadence/Features/Train/SessionView+AddExercise.swift")
+        #expect(!addSection.contains("Label(\"Add exercise\", systemImage: \"plus\")"))
+        #expect(addSection.contains("Text(\"Add exercise\")"))
 
         let suggest = try source("Cadence/Cadence/Features/Home/SuggestExerciseView.swift")
         #expect(suggest.contains("let title: String"))
@@ -78,11 +114,25 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
 
         let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
         #expect(home.contains("isRegularWidth"))
-        #expect(home.contains("coachSaysPanel"))
-        #expect(home.contains("thisWeekPanel"))
+        #expect(!home.contains("coachSaysPanel"))
+        #expect(home.contains("homeWeeklyCoachHistory"))
+        #expect(!home.contains("thisWeekPanel"),
+                "This Week progress belongs on Progress, not Home")
+        #expect(home.contains("homeWeeklyCoachHistory"))
 
         let scroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
         #expect(scroll.contains("HomeMuscleMapPairView"))
+
+        let compact = try source("Cadence/Cadence/Features/Home/TodayMuscleCoverageCard.swift")
+        #expect(compact.contains("HomeMuscleMapView"))
+        #expect(compact.contains("mapColumn(title: \"Front\""))
+        #expect(compact.contains("mapColumn(title: \"Back\""))
+        #expect(!compact.contains("ProgressView(value:"))
+
+        let progress = try source("Cadence/Cadence/Features/Progress/ProgressView+WeeklyProgress.swift")
+        #expect(progress.contains("ProgressWeeklyIntentCard"))
+        #expect(try source("Cadence/Cadence/Features/Progress/ProgressView.swift")
+            .contains("progressWeeklyHeader"))
 
         let maps = try source("Cadence/Cadence/Features/Home/HomeMuscleMapPairView.swift")
         #expect(maps.contains("mapColumn(title: \"Front\", panel: .front"))
@@ -109,7 +159,7 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
     }
 
     @Test func watchHasFindExerciseAndCoachsExerciseModes() {
-        #expect(WatchAddExerciseMode.find.pageTitle == "Find Exercise")
+        #expect(WatchAddExerciseMode.find.pageTitle == "Find")
         #expect(WatchAddExerciseMode.coach.pageTitle == "Coach's Pick")
         #expect(WatchAddExerciseMode.find.showsSearch)
         #expect(!WatchAddExerciseMode.coach.showsSearch)

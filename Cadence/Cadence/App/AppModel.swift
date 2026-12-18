@@ -330,6 +330,7 @@ final class AppModel: NSObject, @unchecked Sendable {
 
     private struct WatchPayloadSnapshot: Sendable {
         let customExercises: [WatchSync.CustomExercise]
+        let customRoutines: [WatchSync.CustomRoutine]
         let recentPartnerNames: [String]
         let cardioHistory: WatchSync.CardioHistorySnapshot?
         let setDefaultSnapshot: WatchSetDefaultSnapshot?
@@ -541,7 +542,8 @@ final class AppModel: NSObject, @unchecked Sendable {
             cooldownMinutes: settings.cooldownMinutes,
             workoutSounds: settings.workoutSounds,
             spokenCues: settings.spokenCues,
-            recentPartnerNames: []
+            recentPartnerNames: [],
+            intervalProtocolID: settings.lastIntervalProtocolID
         )
         let container = _modelContainer
         let activeSessionID = _active?.strengthSession?.id
@@ -565,7 +567,8 @@ final class AppModel: NSObject, @unchecked Sendable {
             os_signpost(.begin, log: Self.performanceLog, name: "watchPayloadBuild", signpostID: signpostID)
             let basePayload = await Task.detached(priority: .utility) {
                 guard let container else {
-                    return WatchPayloadSnapshot(customExercises: [], recentPartnerNames: [], cardioHistory: nil,
+                    return WatchPayloadSnapshot(customExercises: [], customRoutines: [],
+                                               recentPartnerNames: [], cardioHistory: nil,
                                                setDefaultSnapshot: nil, mesocycleMirror: nil)
                 }
                 let context = ModelContext(container)
@@ -581,8 +584,21 @@ final class AppModel: NSObject, @unchecked Sendable {
                     .filter { !$0.isMe && !$0.isArchived
                         && !$0.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
                     .map(\.name)
+                let routineDescriptor = FetchDescriptor<CustomRoutine>(
+                    predicate: #Predicate { $0.deletedAt == nil },
+                    sortBy: [SortDescriptor(\CustomRoutine.name), SortDescriptor(\CustomRoutine.createdAt)])
+                let routines = ((try? context.fetch(routineDescriptor)) ?? []).map { routine in
+                    WatchSync.CustomRoutine(
+                        id: routine.id,
+                        name: routine.name,
+                        exerciseCount: routine.exerciseCount,
+                        payloadData: routine.payloadData,
+                        payloadVersion: routine.payloadVersion,
+                        updatedAt: routine.updatedAt)
+                }
                 return WatchPayloadSnapshot(
                     customExercises: exercises.filter(\.isCustom).map(WatchSync.CustomExercise.init),
+                    customRoutines: routines,
                     recentPartnerNames: names,
                     cardioHistory: Self.buildCardioHistory(container: container, previous: previousCardioIDs, now: now),
                     setDefaultSnapshot: try? WatchSetDefaultSnapshotBuilder.make(context: context, now: now),
@@ -621,6 +637,7 @@ final class AppModel: NSObject, @unchecked Sendable {
         prefs.cardioIntensityProfile = cachedCardioIntensityProfile
         var context = WatchSync.Preferences.contextDict(prefs, updatedAt: date)
         context[WatchSync.Key.customExercises] = payload.customExercises.map(\.propertyList)
+        context[WatchSync.Key.customRoutines] = payload.customRoutines.map(\.propertyList)
         if let fresh = payload.setDefaultSnapshot {
             if let cached = cachedSetDefaultSnapshot,
                cached.version == fresh.version, cached.performers == fresh.performers {
@@ -1538,6 +1555,16 @@ extension AppModel {
             replyHandler?(accepted ? ["ack": true] : ["ack": false])
             return
         }
+        if message["action"] as? String == "mindfulness_completion" {
+            guard applicationIsActive else {
+                enqueuePendingWatchImport(message)
+                replyHandler?(["ack": false])
+                return
+            }
+            let accepted = handleWatchMindfulnessCompletion(message)
+            replyHandler?(accepted ? mindfulnessCompletionAck(for: message) : ["ack": false])
+            return
+        }
         if message["action"] as? String == "cardio_completion" {
             guard applicationIsActive else {
                 enqueuePendingWatchImport(message)
@@ -1706,8 +1733,8 @@ extension AppModel {
             return
         }
         guard let action = userInfo["action"] as? String else { return }
-        guard ["cardio_completion", "log_set", "end_session", "discard_session",
-               "delete_exercise", "delete_set", "delete_history",
+        guard ["cardio_completion", "mindfulness_completion", "log_set", "end_session", "discard_session",
+               "delete_exercise", "delete_set", "update_set", "delete_history",
                "set_unit", "set_distance_unit"]
                 .contains(action) else { return }
         guard applicationIsActive else {
@@ -1728,10 +1755,16 @@ extension AppModel {
         do {
             let profile = currentIntensityProfile()
             _ = try WorkoutRepository.ingest(completion, profile: profile, in: ctx)
+            let linkedOccurrence = (try? WatchScheduledOccurrenceLinker.completeCardio(
+                completion, in: ctx)) ?? false
             let ack: [String: Any] = ["action": "cardio_completion_ack", "id": completion.id.uuidString]
             if let session = wcSession {
                 session.transferUserInfo(ack)
                 if session.isReachable { session.sendMessage(ack, replyHandler: nil, errorHandler: nil) }
+            }
+            if linkedOccurrence, let scheduledWorkoutID = completion.scheduledWorkoutID {
+                NotificationCenter.default.post(name: .scheduledWorkoutChanged,
+                                                object: scheduledWorkoutID)
             }
             NotificationCenter.default.post(name: .workoutHistoryChanged, object: nil)
             return true
@@ -1739,6 +1772,34 @@ extension AppModel {
             // Keep the watch payload queued; a later delivery can retry it.
             return false
         }
+    }
+
+    @discardableResult
+    private func handleWatchMindfulnessCompletion(_ info: [String: Any]) -> Bool {
+        guard let data = info["payload"] as? Data,
+              let completion = try? WatchMindfulnessCompletion.decode(data),
+              let container = _modelContainer else { return false }
+        let ctx = ModelContext(container)
+        do {
+            _ = try MindfulnessSessionStore.saveIfAbsent(completion.makeSession(), in: ctx)
+            let ack: [String: Any] = ["action": "mindfulness_completion_ack",
+                                      "id": completion.id.uuidString]
+            if let session = wcSession {
+                session.transferUserInfo(ack)
+                if session.isReachable { session.sendMessage(ack, replyHandler: nil, errorHandler: nil) }
+            }
+            NotificationCenter.default.post(name: .workoutHistoryChanged, object: nil)
+            return true
+        } catch {
+            // Keep the Watch payload queued; a later delivery can retry it.
+            return false
+        }
+    }
+
+    private func mindfulnessCompletionAck(for info: [String: Any]) -> [String: Any] {
+        guard let data = info["payload"] as? Data,
+              let completion = try? WatchMindfulnessCompletion.decode(data) else { return ["ack": false] }
+        return ["ack": true, "action": "mindfulness_completion_ack", "id": completion.id.uuidString]
     }
 
     private func completionAck(for info: [String: Any]) -> [String: Any] {
@@ -1800,6 +1861,9 @@ extension AppModel {
             default:
                 break
             }
+            if action == .logSet || action == .endSession || action == .discardSession {
+                NotificationCenter.default.post(name: .scheduledWorkoutChanged, object: nil)
+            }
             NotificationCenter.default.post(name: .workoutHistoryChanged, object: nil)
             return true
         } catch {
@@ -1812,8 +1876,10 @@ extension AppModel {
         switch action {
         case "cardio_completion":
             return handleWatchCardioCompletion(info)
+        case "mindfulness_completion":
+            return handleWatchMindfulnessCompletion(info)
         case "log_set", "end_session", "discard_session", "delete_exercise",
-             "delete_set", "delete_history":
+             "delete_set", "update_set", "delete_history":
             return handleWatchStrengthMutation(info)
         case "set_unit":
             handleWatchSetUnit(info)

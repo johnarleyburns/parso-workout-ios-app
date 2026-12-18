@@ -39,6 +39,7 @@ public enum WatchStrengthSyncApplier {
         case discardSession
         case deleteExercise
         case deleteSet
+        case updateSet
         case deleteHistory
         case ignored
     }
@@ -63,6 +64,8 @@ public enum WatchStrengthSyncApplier {
             return try applyDeleteExercise(userInfo, in: context)
         case "delete_set":
             return try applyDeleteSet(userInfo, in: context)
+        case "update_set":
+            return try applyUpdateSet(userInfo, in: context)
         case "delete_history":
             return try applyDeleteHistory(userInfo, in: context)
         default:
@@ -73,6 +76,19 @@ public enum WatchStrengthSyncApplier {
     /// Long-press delete from the Watch "My Workouts" history. The Watch sends
     /// either a strength session id or a cardio record id; the phone soft-deletes
     /// the same record so a later history sync cannot resurrect it.
+    private static func applyUpdateSet(_ info: [String: Any],
+                                       in context: ModelContext) throws -> AppliedAction {
+        guard let setID = uuid(info["set_id"]),
+              let weight = info["weight"] as? Double,
+              let reps = info["reps"] as? Int, reps > 0,
+              let set = try fetchSet(id: setID, in: context).first else { return .ignored }
+        set.weight = weight
+        set.reps = reps
+        set.updatedAt = date(info["timestamp"]) ?? Date()
+        try context.save()
+        return .updateSet
+    }
+
     private static func applyDeleteHistory(_ info: [String: Any],
                                            in context: ModelContext) throws -> AppliedAction {
         var changed = false
@@ -111,6 +127,7 @@ public enum WatchStrengthSyncApplier {
 
         let completedAt = date(info["timestamp"]) ?? Date()
         let planPayload = watchPlanPayload(from: info)
+        let provenance = WatchScheduledOccurrenceProvenance(userInfo: info)
         let session = try ensureSession(
             id: sessionID,
             title: info["session_title"] as? String,
@@ -119,8 +136,18 @@ public enum WatchStrengthSyncApplier {
             plannedRepLadder: info["planned_rep_ladder"] as? [Int],
             planKey: info["plan_key"] as? String,
             planPayload: planPayload,
+            scheduledWorkoutID: provenance?.scheduledWorkoutID,
+            scheduledOccurrenceDayKey: provenance?.occurrenceDayKey,
             in: context
         )
+        if let provenance {
+            _ = try? WatchScheduledOccurrenceLinker.startStrength(
+                recordID: provenance.scheduledWorkoutID,
+                sessionID: session.id,
+                occurrenceDayKey: provenance.occurrenceDayKey,
+                date: completedAt,
+                in: context)
+        }
 
         let exercise = try WorkoutRepository.findOrCreateExercise(named: exerciseName, in: context)
         let performer = try resolvedPerformer(info, in: context)
@@ -164,6 +191,7 @@ public enum WatchStrengthSyncApplier {
 
         let endedAt = date(info["ended_at"]) ?? Date()
         let planPayload = watchPlanPayload(from: info)
+        let provenance = WatchScheduledOccurrenceProvenance(userInfo: info)
         let session = try ensureSession(
             id: sessionID,
             title: info["session_title"] as? String,
@@ -172,6 +200,8 @@ public enum WatchStrengthSyncApplier {
             plannedRepLadder: info["planned_rep_ladder"] as? [Int],
             planKey: info["plan_key"] as? String,
             planPayload: planPayload,
+            scheduledWorkoutID: provenance?.scheduledWorkoutID,
+            scheduledOccurrenceDayKey: provenance?.occurrenceDayKey,
             in: context
         )
         // Terminal state dominates: a late/duplicate end may merge HR but never move the end/reason.
@@ -223,6 +253,14 @@ public enum WatchStrengthSyncApplier {
         Self.log.info("end_session HR outcome=\(String(describing: decision.label), privacy: .public) incoming=\(samples.count) existing=\(existing.count) final=\(incomingFinal ?? -1)")
         session.updatedAt = Date()
         try context.save()
+        if let provenance {
+            _ = try? WatchScheduledOccurrenceLinker.completeStrength(
+                recordID: provenance.scheduledWorkoutID,
+                sessionID: session.id,
+                occurrenceDayKey: provenance.occurrenceDayKey,
+                date: endedAt,
+                in: context)
+        }
         if changedHeartRate {
             NotificationCenter.default.post(name: .workoutHeartRateFinalized, object: session.id)
         }
@@ -232,10 +270,23 @@ public enum WatchStrengthSyncApplier {
     private static func applyDiscardSession(_ info: [String: Any],
                                             in context: ModelContext) throws -> AppliedAction {
         guard let sessionID = uuid(info["session_id"]) else { return .ignored }
-        for session in try fetchSessions(id: sessionID, in: context) {
+        let sessions = try fetchSessions(id: sessionID, in: context)
+        let payloadProvenance = WatchScheduledOccurrenceProvenance(userInfo: info)
+        let provenance = sessions.compactMap {
+            WatchScheduledOccurrenceProvenance(workoutSession: $0)
+        }.first ?? payloadProvenance
+        for session in sessions {
             context.delete(session)
         }
         try context.save()
+        if let provenance {
+            _ = try? WatchScheduledOccurrenceLinker.abandonStrength(
+                recordID: provenance.scheduledWorkoutID,
+                sessionID: sessionID,
+                occurrenceDayKey: provenance.occurrenceDayKey,
+                date: Date(),
+                in: context)
+        }
         return .discardSession
     }
 
@@ -270,6 +321,8 @@ public enum WatchStrengthSyncApplier {
                                       plannedRepLadder: [Int]?,
                                       planKey: String?,
                                       planPayload: WatchPlanPayload?,
+                                      scheduledWorkoutID: UUID?,
+                                      scheduledOccurrenceDayKey: String?,
                                       in context: ModelContext) throws -> WorkoutSession {
         if let existing = try fetchSessions(id: id, in: context).first {
             applySessionMetadata(existing,
@@ -278,6 +331,8 @@ public enum WatchStrengthSyncApplier {
                                  plannedRepLadder: plannedRepLadder,
                                  planKey: planKey,
                                  planPayload: planPayload,
+                                 scheduledWorkoutID: scheduledWorkoutID,
+                                 scheduledOccurrenceDayKey: scheduledOccurrenceDayKey,
                                  in: context)
             try context.save()
             return existing
@@ -297,6 +352,8 @@ public enum WatchStrengthSyncApplier {
                              plannedRepLadder: plannedRepLadder,
                              planKey: planKey,
                              planPayload: planPayload,
+                             scheduledWorkoutID: scheduledWorkoutID,
+                             scheduledOccurrenceDayKey: scheduledOccurrenceDayKey,
                              in: context)
         try context.save()
         return session
@@ -308,6 +365,8 @@ public enum WatchStrengthSyncApplier {
                                              plannedRepLadder: [Int]?,
                                              planKey: String?,
                                              planPayload: WatchPlanPayload?,
+                                             scheduledWorkoutID: UUID?,
+                                             scheduledOccurrenceDayKey: String?,
                                              in context: ModelContext) {
         if let title {
             let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -332,6 +391,8 @@ public enum WatchStrengthSyncApplier {
             session.plannedRepLadder = plannedRepLadder.filter { $0 > 0 }
         }
         if let planKey { session.planKey = planKey }
+        if let scheduledWorkoutID { session.scheduledWorkoutID = scheduledWorkoutID }
+        if let scheduledOccurrenceDayKey { session.scheduledOccurrenceDayKey = scheduledOccurrenceDayKey }
         if let planPayload {
             session.planSessionID = planPayload.planSessionID
             if let strength = planPayload.strength {

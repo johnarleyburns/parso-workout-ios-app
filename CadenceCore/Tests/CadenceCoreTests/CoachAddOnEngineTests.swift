@@ -2,6 +2,7 @@
 import Foundation
 import Testing
 import SwiftData
+import CadencePlanning
 @testable import CadenceCore
 
 /// P4 (issue 3) — "Additional strength → Start anyway" must open a real,
@@ -61,6 +62,22 @@ struct CoachAddOnEngineTests {
         let exercises = CoachSession.fullBodyStrengthExercises(facts: facts)
         #expect(!exercises.isEmpty, "A coach-built full-body session names movements")
         #expect(exercises.count >= 4, "Full-body should cover several patterns")
+    }
+
+    @Test func coachSessionExerciseCapIsEightEvenWhenMorePatternsAreRequested() throws {
+        let ctx = try makeContext()
+        let now = testNow
+        let event = try strengthEventToday(ctx, now: now)
+        let facts = CoachFacts.make(from: [event], goal: .strength,
+                                    experience: .intermediate, now: now)
+        let requested = CoachSession.strengthExercises(
+            facts: facts,
+            patterns: MovementPattern.allCases,
+            maxExercises: 12)
+        #expect(requested.count == CoachSessionLimits.maximumExercisesPerWorkout)
+        #expect(requested.count <= 8)
+        let fullBody = CoachSession.fullBodyStrengthExercises(facts: facts)
+        #expect(fullBody.count <= CoachSessionLimits.maximumExercisesPerWorkout)
     }
 
     // MARK: - Same-day load awareness (coach-user-control Phase 2)

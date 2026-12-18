@@ -215,6 +215,8 @@ public struct HomeDashboardState: Sendable, Equatable {
     public let profileContext: ProfileContext
     public let strength: Progress
     public let cardio: Progress
+    /// Weekly yoga practice minutes. Yoga is not strength or cardio.
+    public let yoga: Progress
     /// Mean capped weekly sets across the tracked muscle groups.
     public let volumeCoverage: Progress
     /// Every tracked muscle group, plus any untracked one the user actually
@@ -226,10 +228,13 @@ public struct HomeDashboardState: Sendable, Equatable {
 
     public init(profileContext: ProfileContext, strength: Progress, cardio: Progress,
                 volumeCoverage: Progress, volume: [VolumeRow], cardioDetail: CardioDetail,
-                activityDose: WeeklyActivitySummary?, suggestions: [HomeSuggestion]) {
+                activityDose: WeeklyActivitySummary?, suggestions: [HomeSuggestion],
+                yoga: Progress = Progress(completed: 0, target: 150,
+                                          displayText: "0/150 min", normalized: 0)) {
         self.profileContext = profileContext
         self.strength = strength
         self.cardio = cardio
+        self.yoga = yoga
         self.volumeCoverage = volumeCoverage
         self.volume = volume
         self.cardioDetail = cardioDetail
@@ -237,12 +242,13 @@ public struct HomeDashboardState: Sendable, Equatable {
         self.suggestions = suggestions
     }
 
-    /// The 16 major groups that carry a weekly target, counted at the productive
-    /// 8-set threshold. Computed from the same rows the map and detail use, so
-    /// the headline, the map, and the list can never disagree.
-    public var muscleCoverage: MuscleCoverage {
-        let targeted = volume.filter { $0.isTracked && $0.group.isTargetedByDefault }
-        let atTarget = targeted.filter { $0.sets >= WeeklySetProgress.productive }.count
+    /// The tracked groups that reached the user's weekly set goal. The count,
+    /// threshold and denominator all use the same goal, so the headline, the
+    /// map and the detail list can never disagree.
+    public func muscleCoverage(setsPerMuscleGoal: Int) -> MuscleCoverage {
+        let targeted = volume.filter(\.isTracked)
+        let goal = Double(max(1, setsPerMuscleGoal))
+        let atTarget = targeted.filter { $0.sets >= goal }.count
         let target = max(1, targeted.count)
         let normalized = min(max(Double(atTarget) / Double(target), 0), 1)
         let text: String = {
@@ -257,8 +263,8 @@ public struct HomeDashboardState: Sendable, Equatable {
     }
 }
 
-public struct HomeSuggestion: Sendable, Equatable, Identifiable {
-    public enum Category: Int, Sendable, Equatable { case safety, weeklyDeficit, volumeRecovery, planAction, progress }
+public struct HomeSuggestion: Sendable, Equatable, Identifiable, Codable {
+    public enum Category: Int, Sendable, Equatable, Codable { case safety, weeklyDeficit, volumeRecovery, planAction, progress }
     public enum Tone: String, Sendable, Equatable {
         case positive
         case warning

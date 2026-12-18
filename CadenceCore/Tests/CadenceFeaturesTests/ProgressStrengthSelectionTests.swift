@@ -35,4 +35,16 @@ struct ProgressStrengthSelectionTests {
         #expect(ProgressStrengthSelection.persisted(defaults: defaults).selectedNames
                        == ["Bench Press", "Total"])
     }
+
+    @Test func pickerIncludesEmptyDefaultLiftsSoTheyCanBeRemoved() {
+        let names = ProgressStrengthSelection.pickerNames(
+            defaults: ProgressStrengthSelection.defaultNames,
+            available: ["Clean & Jerk", "Snatch", "Total"],
+            empty: ["Bench Press", "Back Squat", "Deadlift"])
+        #expect(names == ["Total", "Bench Press", "Back Squat", "Deadlift"])
+        var selection = ProgressStrengthSelection()
+        selection.toggle("Deadlift")
+        #expect(!selection.selectedNames.contains("Deadlift"))
+        #expect(selection.selectedNames.contains("Bench Press"))
+    }
 }

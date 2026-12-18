@@ -22,10 +22,10 @@ struct HomeHeaderPresentationTests {
         #expect(HomeHeaderPresentation(isSupporter: true, showSupporterBadge: true).supporterBadge != nil)
     }
 
-    @Test func supporterBadgeLeadsAndTheMenuIsTrailing() {
+    @Test func supporterBadgeLeadsAndTheActionsAreTrailing() {
         let supporter = HomeHeaderPresentation(isSupporter: true)
         #expect(supporter.leadingItems == [.supporterBadge])
-        #expect(supporter.menuItems == [.history, .strengthWeek, .cardioWeek, .settings])
+        #expect(supporter.menuItems == [.history, .settings])
         #expect(HomeHeaderPresentation(isSupporter: false).leadingItems.isEmpty)
     }
 }

@@ -74,7 +74,7 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(!header.contains("Timer.publish"))
         // Elapsed, live HR and Work/Rest share one size.
         #expect(header.contains("private func intervalTimerButton"))
-        #expect(header.contains(".font(.headline.weight(.semibold))"))
+        #expect(header.contains(".font(CadenceType.bodySemibold)"))
         #expect(!header.contains("design: .rounded"))
         #expect(!header.contains(".subheadline.weight(.bold)"))
         #expect(header.contains("intervalTimerButton(now: now)"))
@@ -109,6 +109,44 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(bar.contains(".accessibilityLabel(endTitle)"))
     }
 
+    @Test func planEditorSnapshotsLastTimeInsteadOfRebuildingItPerRow() throws {
+        let editor = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor.swift")
+        #expect(editor.contains("lastTimeTexts: [UUID: String]"))
+        #expect(editor.contains("refreshLastTimeTexts()"))
+        let header = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Header.swift")
+        #expect(header.contains("lastTimeTexts[exercise.id]"))
+        #expect(header.contains("func refreshLastTimeTexts()"))
+        let headerLookup = try #require(header.range(of: "func lastTimeText(for exercise: EditableExercise)"))
+        let headerEnd = try #require(header.range(of: "func refreshLastTimeTexts()"))
+        let lookupBody = String(header[headerLookup.lowerBound..<headerEnd.lowerBound])
+        #expect(!lookupBody.contains("historyIndex.history"))
+    }
+
+    @Test func liveWorkoutNoLongerCarriesARepSchemeMenu() throws {
+        let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
+        #expect(!rendering.contains("SessionRepSchemeSection("))
+        #expect(!rendering.contains("session.repScheme"))
+        let options = try source("Cadence/Cadence/Features/Train/WorkoutOptionsSheet.swift")
+        #expect(!options.contains("session.repScheme.menu"))
+        #expect(!options.contains("Rep scheme:"))
+    }
+
+    @Test func nextUpDockOpensSetEntryAndUsesASmallerRadius() throws {
+        let dock = try source("Cadence/Cadence/Features/Train/SessionView+DockViews.swift")
+        let start = try #require(dock.range(of: "struct NextUpDock"))
+        let end = try #require(dock.range(of: "struct UndoToast"))
+        let nextUp = String(dock[start.lowerBound..<end.lowerBound])
+        #expect(nextUp.contains("RoundedRectangle(cornerRadius: 14, style: .continuous)"))
+        #expect(!nextUp.contains("cadenceGlass(in: Capsule()"))
+        #expect(nextUp.contains("let onOpen: () -> Void"))
+        #expect(nextUp.contains("Button(action: onOpen)"))
+        let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
+        #expect(rendering.contains("onOpen: openNextUpEditor"))
+        let nextUpSource = try source("Cadence/Cadence/Features/Train/SessionView+NextUp.swift")
+        #expect(nextUpSource.contains("func openNextUpEditor()"))
+        #expect(nextUpSource.contains("openInlineEditor(for: exercise"))
+    }
+
     @Test func connectHeartRateKeepsContinueClose() throws {
         let hr = try source("Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift")
         #expect(hr.contains("Spacer(minLength: 12).frame(maxHeight: 40)"))
@@ -135,7 +173,8 @@ struct PhoneFieldTestLayoutGuardTests {
         let history = try source("Cadence/Cadence/Features/History/HistoryView.swift")
         #expect(history.contains("deleteImmediately"))
         #expect(history.contains("Button(role: .destructive) { deleteImmediately(entry) }"))
-        #expect(history.contains("Text(control.title)"))
+        #expect(history.contains("label: LocalizedStringKey(control.title)"))
+        #expect(history.contains("control.nextVisibility == .deleted"))
         #expect(history.contains("NotificationCenter.default.post(name: .workoutHistoryChanged"))
         // Show Deleted keeps the normal timeline and only adds the red subtitle.
         #expect(!history.contains("legacyDeletedList"))
@@ -147,11 +186,12 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(row.contains(".foregroundStyle(.red)"))
     }
 
-    @Test func pauseIsABigBlurredSurfaceWithResume() throws {
+    @Test func pauseIsAnOpaqueWholeSurfaceStateWithResume() throws {
         let rendering = try source("Cadence/Cadence/Features/Train/SessionView+RenderingSupport.swift")
         #expect(rendering.contains("active.isPaused"))
-        #expect(rendering.contains(".ultraThinMaterial"))
-        #expect(rendering.contains("Text(\"PAUSED\")"))
+        #expect(rendering.contains("CadenceTheme.surface"))
+        #expect(!rendering.contains(".ultraThinMaterial"))
+        #expect(rendering.contains("CadenceMetricText(text: String(localized: \"PAUSED\""))
         #expect(rendering.contains("session.paused.resume"))
         #expect(!rendering.contains("Text(\"Paused\").font(.caption2"))
     }
@@ -241,8 +281,8 @@ struct PhoneFieldTestLayoutGuardTests {
         let value = try #require(editor.range(of: "setEditor.weightValue"))
         let plus = try #require(editor.range(of: "weightStepButton(\"+\""))
         #expect(minus.lowerBound < value.lowerBound && value.lowerBound < plus.lowerBound)
-        #expect(editor.contains("ScrollViewReader"))
-        #expect(editor.contains("proxy.scrollTo(increment, anchor: .center)"))
+        #expect(editor.contains("CadenceFlowLayout"))
+        #expect(!editor.contains("ScrollViewReader"))
         #expect(editor.contains("config.unit == .pounds ? 5 : 2.5"))
         #expect(!editor.contains("scaledSystemFont(52"))
         #expect(editor.contains("scaledSystemFont(32"))
@@ -279,7 +319,8 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(quick.contains("isGhost || isCurrentPending"))
         #expect(quick.contains("dash: isGhost ? [4, 3] : [5, 4]"))
 
-        #expect(card.contains("ghostPulse"))
+        #expect(!card.contains("ghostPulse"))
+        #expect(!card.contains("repeatForever"))
 
         let redesign = try source("Cadence/Cadence/Features/Train/SessionView+RedesignUI.swift")
         #expect(!redesign.contains("onLogPending"))
@@ -309,14 +350,18 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(refresh.contains("limit: 100"))
     }
 
-    @Test func exerciseOverflowUsesAStableDialogNotALiveMenu() throws {
+    @Test func exerciseHeaderUsesInlineInfoAndChangeActions() throws {
         let card = try source("Cadence/Cadence/Features/Train/ExerciseCardView.swift")
             + (try source("Cadence/Cadence/Features/Train/ExerciseCardView+Header.swift"))
-        #expect(card.contains("showingOptions = true"))
-        #expect(card.contains("confirmationDialog(\"Exercise options\""))
-        #expect(!card.contains("if isExpanded { Menu {"))
+        // The overflow dialog re-presented on every timer tick; details and swap
+        // are now stable direct buttons, and removal is swipe-to-delete only.
+        #expect(!card.contains("confirmationDialog(\"Exercise options\""))
+        #expect(!card.contains("showingOptions = true"))
+        #expect(card.contains("exercise.info"))
         #expect(card.contains("exercise.changeExercise"))
-        #expect(card.contains("exercise.removeExercise"))
+        #expect(!card.contains("exercise.removeExercise"))
+        // Expanded cards show the two demonstration photos under the name.
+        #expect(card.contains("ExercisePhotoRow(imageName: exercise?.imageName, exerciseID: exercise?.id)"))
     }
 
     @Test func suggestionsPreservePlannedAndAdHocExercises() throws {

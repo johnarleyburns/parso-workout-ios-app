@@ -24,15 +24,15 @@ struct WorkoutElapsedHeader: View {
             ZStack {
                 HStack(spacing: 10) {
                     Image(systemName: "stopwatch")
-                        .font(.headline)
+                        .font(CadenceType.bodySemibold)
                         .foregroundStyle(isPaused ? .secondary : .primary)
                     Text(time)
-                        .font(.headline.weight(.semibold))
+                        .font(CadenceType.bodySemibold)
                         .monospacedDigit()
                         .allowsTightening(true)
                         .foregroundStyle(isPaused ? .secondary : .primary)
                         .accessibilityIdentifier("session.elapsed")
-                        .accessibilityLabel("Elapsed time \(time)\(isPaused ? ", paused" : "")")
+                        .accessibilityLabel(Text("Elapsed time \(time)\(isPaused ? String(localized: "Paused") : "")"))
 
                     Spacer(minLength: 0)
 
@@ -69,9 +69,9 @@ struct WorkoutElapsedHeader: View {
         } label: {
             HStack(spacing: 5) {
                 Text(label)
-                    .font(.headline.weight(.semibold))
+                    .font(CadenceType.bodySemibold)
                 Text(value)
-                    .font(.headline.monospacedDigit().weight(.semibold))
+                    .font(CadenceType.bodySemibold.monospacedDigit())
             }
             .frame(minWidth: 92, alignment: .trailing)
             .padding(.vertical, 5)
@@ -83,7 +83,7 @@ struct WorkoutElapsedHeader: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("session.timer.interval")
-        .accessibilityLabel("\(label) interval \(value)\(timers.isRunning ? ", running" : ", paused")")
+        .accessibilityLabel(Text("\(label) interval \(value)\(timers.isRunning ? "" : String(localized: "Paused"))"))
         .accessibilityHint("Switches to the \(nextLabel) interval")
     }
 }

@@ -3,26 +3,56 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// Compound/isolation and equipment pickers that narrow a Watch muscle-group list.
+/// Cladiron Watch v4 screen 099 — choose available gear; cards replace the
+/// wheel pickers so the current selection is visible at a glance.
 struct WatchExerciseFilterSection: View {
     @Binding var filter: WatchExerciseFilter
     let entries: [ExerciseCatalogEntry]
 
     var body: some View {
-        Section("Filter") {
-            Picker("Type", selection: $filter.mechanics) {
-                Text("Any").tag(Mechanics?.none)
-                Text("Compound").tag(Mechanics?.some(.compound))
-                Text("Isolation").tag(Mechanics?.some(.isolation))
-            }
-            .accessibilityIdentifier("watchAddExercise.filter.type")
-            Picker("Equipment", selection: $filter.equipment) {
-                Text("Any").tag(Equipment?.none)
-                ForEach(filter.availableEquipment) { item in
-                    Text(item.displayName).tag(Equipment?.some(item))
+        Section {
+            ForEach(filter.availableEquipment, id: \.self) { choice in
+                choiceButton(title: choice.displayName,
+                             selected: filter.equipment == choice,
+                             identifier: "watchAddExercise.filter.equipment.\(choice.rawValue)") {
+                    filter.equipment = filter.equipment == choice ? nil : choice
                 }
             }
-            .accessibilityIdentifier("watchAddExercise.filter.equipment")
         }
+        Section {
+            mechanicsButton(nil, title: String(localized: "Any"))
+            mechanicsButton(.compound, title: String(localized: "Compound"))
+            mechanicsButton(.isolation, title: String(localized: "Isolation"))
+        } header: {
+            Text("Type")
+                .watchCaptionSemibold()
+                .foregroundStyle(WatchTone.secondary)
+                .textCase(nil)
+        }
+    }
+
+    private func mechanicsButton(_ choice: Mechanics?, title: String) -> some View {
+        choiceButton(title: title, selected: filter.mechanics == choice,
+                     identifier: "watchAddExercise.filter.type.\(choice?.rawValue ?? "any")") {
+            filter.mechanics = choice
+        }
+    }
+
+    private func choiceButton(title: String, selected: Bool, identifier: String,
+                              action: @escaping () -> Void) -> some View {
+        Button {
+            WatchHaptics.tap()
+            action()
+        } label: {
+            WatchTitleSubtitleCard(
+                title: title,
+                fill: selected ? WatchTone.accentSoft : WatchTone.surface,
+                showsCheck: selected,
+                titleColor: selected ? WatchTone.accent : WatchTone.primary
+)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(identifier)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

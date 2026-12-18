@@ -241,6 +241,24 @@ public final class ActiveWorkoutModel {
         presentedSurface = .session(session)
     }
 
+    /// Home's Resume action. Adopts a persisted resumable session when this
+    /// process has not loaded it yet, resumes an automatic inactivity pause
+    /// (a manual pause stays paused), and presents the live workout cover so
+    /// the tap always visibly resumes the session.
+    public func resumeFromHome(_ session: WorkoutSession,
+                               heartbeat: WorkoutHeartbeat? = nil,
+                               now: Date = Date()) {
+        if strengthSession == nil {
+            adopt(session, heartbeat: heartbeat, now: now)
+        }
+        if isPaused, pauseOrigin == .auto {
+            recordActivityAutoResume(now: now)
+        }
+        if let active = strengthSession {
+            presentedSurface = .session(active)
+        }
+    }
+
     /// Hides the workout cover WITHOUT ending anything — the only way to Home
     /// mid-workout. The session stays active; Home shows the Resume card.
     public func minimize() {

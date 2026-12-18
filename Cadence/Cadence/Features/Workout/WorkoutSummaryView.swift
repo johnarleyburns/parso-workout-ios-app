@@ -39,7 +39,7 @@ struct WorkoutSummaryView: View {
     @State var expandedExerciseIDs: Set<String> = []
     @State private var summaryVolumeExpanded = false
     @State private var intensityExpanded = false
-    @State var exercisesExpanded = false
+    @State private var didFinish = false
 
     var body: some View {
         if onDone != nil {
@@ -50,45 +50,22 @@ struct WorkoutSummaryView: View {
     }
 
     private var content: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                CoachSaysView(context: CoachSaysContexts.summary(data, unit: settings.unit))
-                header
-                metricsGrid
-                if data.kind == .cardio, !data.hr.isEmpty { hrChart }
-                if data.kind == .strength, !data.volume.isEmpty || !data.volumeByPerformer.isEmpty {
-                    LiveWorkoutVolumeSummary(
-                        state: LiveWorkoutVolumeState(current: data.volume),
-                        expanded: $summaryVolumeExpanded,
-                        presentation: .active,
-                        accessibilityPrefix: "summary",
-                        performers: summaryVolumePerformers,
-                        performerStates: summaryVolumeStates)
+        CadenceAdaptivePage { _ in
+            ScrollView {
+                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                    header
+                    metricsGrid
+                    resultsSection
+                    CoachSaysView(context: CoachSaysContexts.summary(data, unit: settings.unit))
+                    muscleSummary
+                    hrSummary
+                    detailSections
+                    exportSection
                 }
-                if data.kind == .strength, !data.hr.isEmpty { hrChart }
-                if let intensity = data.cardioIntensity {
-                    if data.kind == .strength {
-                        DisclosureGroup(isExpanded: $intensityExpanded) {
-                            cardioIntensitySection(intensity, showsHeader: false)
-                                .padding(.top, 8)
-                        } label: {
-                            Text("Intensity").font(.headline)
-                        }
-                        .tint(CadenceTheme.link)
-                        .accessibilityIdentifier("summary.intensity")
-                    } else {
-                        cardioIntensitySection(intensity)
-                    }
-                }
-                if let coverage = data.hrCoveragePresentation { hrCoverageRow(coverage) }
-                if data.kind == .strength, let repairSession { HeartRateRepairSection(session: repairSession) }
-                if data.kind == .strength, let repairSession { GarminFITExportButton(session: repairSession) }
-                if data.kind == .strength, !data.exercises.isEmpty { strengthSection }
-                if data.kind == .strength, data.warmupSec > 0 || data.cooldownSec > 0 { warmCoolSection }
-                if let interval = data.interval { intervalSection(interval) }
-                if data.route.count > 1 { routeMap }
+                .frame(maxWidth: 680, alignment: .leading)
+                .padding(.top, CadenceTheme.pageTopInset)
+                .padding(.bottom, CadenceTheme.pageBottomInset)
             }
-            .padding()
         }
         .navigationTitle("Summary")
         .navigationBarTitleDisplayMode(.inline)
@@ -96,10 +73,12 @@ struct WorkoutSummaryView: View {
         .toolbar {
             if onDone == nil {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button { dismiss() } label: {
-                        Label("Back", systemImage: "chevron.backward")
-                    }
-                    .accessibilityIdentifier("summary.back")
+                    CadenceToolbarIconButton(
+                        systemImage: "chevron.backward",
+                        label: "Back",
+                        accessibilityIdentifier: "summary.back") {
+                            dismiss()
+                        }
                 }
             }
             if let onEdit {
@@ -111,83 +90,118 @@ struct WorkoutSummaryView: View {
                                 .accessibilityIdentifier("summary.edit.cardioMinutes")
                         }
                     } label: {
-                        Text("Edit")
+                        Image(systemName: "pencil")
                     }
+                    .accessibilityLabel("Edit")
                     .accessibilityIdentifier("summary.edit")
                 }
             } else if onEditCardioMinutes != nil {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Edit", action: beginEditingCardioMinutes)
+                    CadenceToolbarIconButton(systemImage: "pencil", label: "Edit") { beginEditingCardioMinutes() }
                         .accessibilityIdentifier("summary.edit")
                 }
             }
             if let onDone {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { onDone() }.accessibilityIdentifier("summary.done")
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") {
+                        guard !didFinish else { return }
+                        didFinish = true
+                        onDone()
+                    }.accessibilityIdentifier("summary.done")
                 }
             }
         }
         .sheet(isPresented: $editingMinutes) { minutesEditor }
         .safeAreaInset(edge: .bottom) {
             if let onSaveHealth {
-                Button {
-                    Task { await onSaveHealth(); withAnimation { healthSaved = true } }
-                } label: {
-                    Label(healthSaved ? "Saved to Apple Health" : "Save to Apple Health",
-                          systemImage: healthSaved ? "checkmark.circle.fill" : "heart.text.square")
-                        .frame(maxWidth: .infinity, minHeight: 50)
+                CadenceBottomBar {
+                    Button {
+                        Task { await onSaveHealth(); withAnimation { healthSaved = true } }
+                    } label: {
+                        Label(healthSaved ? "Saved to Apple Health" : "Save to Apple Health",
+                              systemImage: healthSaved ? "checkmark.circle.fill" : "heart.text.square")
+                    }
+                    .buttonStyle(CadenceSecondaryButtonStyle(tint: healthSaved ? CadenceTheme.success : CadenceTheme.accentText))
+                    .disabled(healthSaved)
+                    .accessibilityIdentifier("summary.saveHealth")
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
-                .tint(healthSaved ? .green : .pink)
-                .disabled(healthSaved)
-                .padding(.horizontal)
-                .padding(.bottom, 8)
-                .accessibilityIdentifier("summary.saveHealth")
             }
         }
     }
 
-    private var summaryVolumePerformers: [VolumeSummaryPerformer] {
-        let values = data.volumeByPerformer.isEmpty ? ["Me": data.volume] : data.volumeByPerformer
-        let names = values.keys.sorted { left, right in
-            if left == "Me" { return true }
-            if right == "Me" { return false }
-            return left.localizedCaseInsensitiveCompare(right) == .orderedAscending
+    @ViewBuilder
+    private var muscleSummary: some View {
+        if data.kind == .strength, !data.volume.isEmpty || !data.volumeByPerformer.isEmpty {
+            LiveWorkoutVolumeSummary(
+                state: LiveWorkoutVolumeState(current: data.volume),
+                expanded: $summaryVolumeExpanded,
+                presentation: .active,
+                accessibilityPrefix: "summary",
+                performers: summaryVolumePerformers,
+                performerStates: summaryVolumeStates)
         }
-        return names.map { name in
-            name == "Me"
-                ? .owner
-                : VolumeSummaryPerformer(id: "summary.\(name)", name: name)
-        }
+        summaryMuscleCoverage
     }
 
-    private var summaryVolumeStates: [String: LiveWorkoutVolumeState] {
-        let values = data.volumeByPerformer.isEmpty ? ["Me": data.volume] : data.volumeByPerformer
-        return Dictionary(uniqueKeysWithValues: values.map { name, volume in
-            let key = name == "Me" ? VolumeSummaryPerformer.ownerKey : "summary.\(name)"
-            return (key, LiveWorkoutVolumeState(current: volume))
-        })
+    @ViewBuilder
+    private var hrSummary: some View {
+        if data.kind == .cardio, !data.hr.isEmpty { hrChart }
+        if data.kind == .strength, !data.hr.isEmpty { hrChart }
+        if let coverage = data.hrCoveragePresentation { hrCoverageRow(coverage) }
+        if let intensity = data.cardioIntensity {
+            if data.kind == .strength {
+                DisclosureGroup(isExpanded: $intensityExpanded) {
+                    cardioIntensitySection(intensity, showsHeader: false)
+                        .padding(.top, 8)
+                } label: {
+                    Text("Intensity").cadenceFont(.bodySemibold)
+                }
+                .tint(CadenceTheme.link)
+                .accessibilityIdentifier("summary.intensity")
+            } else {
+                cardioIntensitySection(intensity)
+            }
+        }
+        if data.kind == .strength, let repairSession { HeartRateRepairSection(session: repairSession) }
+    }
+
+    @ViewBuilder
+    private var detailSections: some View {
+        if data.kind == .strength, !data.exercises.isEmpty { strengthSection }
+        if data.kind == .strength, data.warmupSec > 0 || data.cooldownSec > 0 { warmCoolSection }
+        if let interval = data.interval { intervalSection(interval) }
+        if data.route.count > 1 { routeMap }
+    }
+
+    @ViewBuilder
+    private var exportSection: some View {
+        if data.kind == .strength, let repairSession { GarminFITExportButton(session: repairSession) }
     }
 
     // MARK: Header
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Image(systemName: data.symbol)
-                .font(.largeTitle)
-                .foregroundStyle(.tint)
-                .accessibilityIdentifier("summary.icon")
-                .accessibilityHidden(true)
-            Text(data.title)
-                .font(.title.weight(.bold))
-                .accessibilityIdentifier("summary.title")
-            HStack(spacing: 8) {
-                Text(data.date.formatted(date: .abbreviated, time: .shortened))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+            HStack(spacing: CadenceTheme.rowGap) {
+                Image(systemName: data.symbol)
+                    .cadenceFont(.title)
+                    .foregroundStyle(CadenceTheme.accentText)
+                    .accessibilityIdentifier("summary.icon")
+                    .accessibilityHidden(true)
+                Text(data.isLogged ? String(localized: "Logged") : String(localized: "Workout"))
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                 if data.isLogged { LoggedTag() }
+                Spacer(minLength: 0)
             }
+            Text(data.title)
+                .cadenceFont(.title)
+                .foregroundStyle(CadenceTheme.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("summary.title")
+            Text(data.date.formatted(date: .abbreviated, time: .shortened))
+                .cadenceFont(.body)
+                .foregroundStyle(CadenceTheme.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -195,27 +209,19 @@ struct WorkoutSummaryView: View {
     // MARK: Metrics
 
     private var metricsGrid: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-            metric(String(localized: "Duration"), Format.duration(data.durationSec), id: "summary.duration")
-            if data.kind == .strength {
-                // The volume and rep totals were removed from the summary;
-                // Sets now occupies that first metric slot.
-                metric(String(localized: "Sets"), Format.integer(data.setCount), id: "summary.metric.sets")
-            } else {
-                // Swimming (round4b feedback #3): laps, not distance/pace.
-                if let laps = data.laps {
-                    let value = data.targetLaps.map { "\(laps)/\($0)" } ?? "\(laps)"
-                    metric(String(localized: "Laps"), value, id: "summary.metric.laps")
-                } else if let d = data.distanceM {
-                    metric(String(localized: "Distance"), Format.distance(d), id: "summary.metric.distance")
-                    metric(String(localized: "Pace"), CardioMath.formatPace(secPerKm: data.paceSecPerKm),
-                           id: "summary.metric.pace")
+        let metrics = summaryMetrics
+        return ViewThatFits(in: .horizontal) {
+            // Equal columns when every value fits on two lines in the
+            // available width; otherwise the single-column fallback wraps.
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                ForEach(Array(metrics.enumerated()), id: \.offset) { _, item in
+                    metric(item.title, item.value, id: item.id)
                 }
-                if let avg = data.avgHR {
-                    metric(String(localized: "Avg HR"), Format.heartRate(avg), id: "summary.metric.avgHR")
-                }
-                if let mx = data.maxHR {
-                    metric(String(localized: "Max HR"), Format.heartRate(mx), id: "summary.metric.maxHR")
+            }
+            .fixedSize(horizontal: true, vertical: false)
+            VStack(spacing: 12) {
+                ForEach(Array(metrics.enumerated()), id: \.offset) { _, item in
+                    metric(item.title, item.value, id: item.id)
                 }
             }
         }
@@ -230,10 +236,10 @@ struct WorkoutSummaryView: View {
             #if DEBUG
             if let line = data.hrCoverage?.diagnosticsLine {
                 DisclosureGroup("Developer diagnostics") {
-                    Text(line).font(.caption.monospaced()).textSelection(.enabled)
+                    Text(line).font(CadenceType.caption.monospaced()).textSelection(.enabled)
                         .accessibilityIdentifier("summary.hrCoverage.diagnostics")
                 }
-                .font(.caption)
+                .cadenceFont(.caption)
             }
             #endif
         }
@@ -243,7 +249,7 @@ struct WorkoutSummaryView: View {
                                         showsHeader: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             if showsHeader {
-                Text("Intensity").font(.headline)
+                Text("Intensity").cadenceFont(.bodySemibold)
             }
             summaryRow(String(localized: "Actual exercise"), "\(wholeMinutes(summary.actualDuration)) min")
             summaryRow(String(localized: "Below moderate"), "\(wholeMinutes(summary.belowModerateDuration)) min · 0 credited")
@@ -257,13 +263,13 @@ struct WorkoutSummaryView: View {
                 summaryRow(String(localized: "Standard MET-minutes"), "\(Int(metMinutes.rounded()))")
             }
             if !summary.zoneDurations.isEmpty {
-                Text("Training zones").font(.caption.weight(.semibold)).padding(.top, 4)
+                Text("Training zones").cadenceFont(.captionSemibold).padding(.top, 4)
                 ForEach(summary.zoneDurations.keys.sorted(by: { $0.rawValue < $1.rawValue }), id: \.self) {
                     summaryRow($0.displayName, String(localized: "\(wholeMinutes(summary.zoneDurations[$0] ?? 0)) min"))
                 }
             }
             if data.kind == .strength {
-                Text("Resistance training also raises heart rate. Minutes at moderate or vigorous heart rate during this workout count toward your weekly cardio minutes.").font(.caption).foregroundStyle(.secondary)
+                Text("Resistance training also raises heart rate. Minutes at moderate or vigorous heart rate during this workout count toward your weekly cardio minutes.").cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                 CoachSourcesLink(citationIds: CardioIntensityPolicy.strengthCardioCitationIDs,
                                  identifier: "progress.card.citation")
             } else if data.kind == .cardio {
@@ -272,7 +278,7 @@ struct WorkoutSummaryView: View {
                                  identifier: "summary.cardio.intensity.science")
             }
             Text("Heart-rate reserve classifies each sampled interval; guideline credit is separate from actual minutes.")
-                .font(.caption).foregroundStyle(.secondary)
+                .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -307,10 +313,10 @@ struct WorkoutSummaryView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { editingMinutes = false }
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { editingMinutes = false }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Save") {
                         do {
                             try onEditCardioMinutes?(moderateInput, vigorousInput)
                             editingMinutes = false
@@ -331,10 +337,19 @@ struct WorkoutSummaryView: View {
     }
 
     private func summaryRow(_ title: String, _ value: String) -> some View {
-        HStack {
-            Text(title).font(.subheadline).foregroundStyle(.secondary)
-            Spacer()
-            Text(value).font(.subheadline.weight(.semibold)).monospacedDigit()
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(title).cadenceFont(.body).foregroundStyle(CadenceTheme.textSecondary)
+                Spacer(minLength: 4)
+                Text(value).cadenceFont(.bodySemibold).monospacedDigit()
+                    .fixedSize(horizontal: false, vertical: true)
+                    .multilineTextAlignment(.trailing)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
+                Text(value).cadenceFont(.bodySemibold).monospacedDigit()
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -344,13 +359,16 @@ struct WorkoutSummaryView: View {
 
     private func metric(_ title: String, _ value: String, id: String) -> some View {
         VStack(spacing: 4) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
-            Text(value).font(.title3.weight(.semibold)).monospacedDigit()
+            Text(title).cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(value).cadenceFont(.title).monospacedDigit()
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier(id)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 14)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
+        .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight)
+        .padding(CadenceTheme.cardInset)
+        .background(CadenceTheme.raisedSurface,
+                    in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
     }
 
 }
@@ -360,10 +378,10 @@ struct WorkoutSummaryView: View {
 struct LoggedTag: View {
     var body: some View {
         Label("Logged", systemImage: "square.and.pencil")
-            .font(.caption2.weight(.semibold))
+            .cadenceFont(.captionSemibold)
             .padding(.horizontal, 8).padding(.vertical, 3)
             .background(.tint.opacity(0.15), in: Capsule())
-            .foregroundStyle(.tint)
+            .foregroundStyle(CadenceTheme.accentText)
             .accessibilityIdentifier("workout.loggedTag")
     }
 }

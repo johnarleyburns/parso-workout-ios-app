@@ -37,18 +37,26 @@ struct CustomExerciseListView: View {
     var body: some View {
         List {
             if !incomplete.isEmpty {
-                Section("Needs Definition — \(incomplete.count) exercises") {
+                Section {
                     ForEach(incomplete) { ex in
                         incompleteRow(for: ex)
                     }
+                } header: {
+                    Text("Needs Definition — \(incomplete.count) exercises")
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
                 }
             }
 
             if !complete.isEmpty {
-                Section("Defined — \(complete.count) exercises") {
+                Section {
                     ForEach(complete) { ex in
                         row(for: ex)
                     }
+                } header: {
+                    Text("Defined — \(complete.count) exercises")
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
                 }
             }
 
@@ -58,9 +66,11 @@ struct CustomExerciseListView: View {
                                         description: Text("Create custom exercises from the workout picker."))
             }
         }
+        .listStyle(.insetGrouped)
         .navigationTitle("Custom Exercises")
+        .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $editExercise) { exercise in
-            CustomExerciseEditView(exercise: exercise) { editExercise = nil }
+            CustomExerciseEditView(exercise: exercise) { _ in editExercise = nil }
         }
         // Reassign is a two-step flow (issue 4): first confirm the auto-match, then
         // — only if the user wants a different target — open the full rich picker
@@ -110,65 +120,73 @@ struct CustomExerciseListView: View {
     }
 
     private func incompleteRow(for ex: Exercise) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(ex.localizedDisplayName).font(.body.weight(.medium))
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+            HStack(alignment: .top, spacing: CadenceTheme.rowGap) {
+                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                    Text(ex.localizedDisplayName)
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
                     Text("No muscles set")
-                        .font(.caption)
-                        .foregroundStyle(.orange)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.warning)
                 }
-                Spacer()
+                Spacer(minLength: 0)
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.callout)
-                    .foregroundStyle(.orange)
+                    .cadenceFont(.body)
+                    .foregroundStyle(CadenceTheme.warning)
+                    .accessibilityHidden(true)
             }
 
             if let match = bestMatch(for: ex) {
-                HStack {
+                HStack(spacing: CadenceTheme.rowGap) {
                     Image(systemName: "sparkle.magnifyingglass")
-                        .font(.caption)
-                        .foregroundStyle(.blue)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.accentText)
+                        .frame(width: CadenceTheme.rowIconColumn)
+                        .accessibilityHidden(true)
                     Text("Matches: ")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                     Text(match.localizedDisplayName)
-                        .font(.caption.weight(.medium))
-                    Spacer()
+                        .cadenceFont(.captionMedium)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                    Spacer(minLength: 0)
                 }
-                .padding(.top, 2)
             }
 
-            HStack(spacing: 8) {
+            HStack(spacing: CadenceTheme.rowGap) {
                 Button { editExercise = ex } label: {
                     Label("Define", systemImage: "pencil")
-                        .font(.caption.weight(.medium))
+                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered).controlSize(.small)
+                .buttonStyle(CadenceSecondaryButtonStyle(minHeight: 44))
 
                 if bestMatch(for: ex) != nil {
                     Button("Reassign") {
                         deleteTarget = ex
                         reassignConfirm = true
                     }
-                    .buttonStyle(.bordered).controlSize(.small)
+                    .buttonStyle(CadenceSecondaryButtonStyle(minHeight: 44))
                     .accessibilityIdentifier("reassign.button")
                 }
             }
         }
+        .padding(.vertical, 4)
         .contentShape(Rectangle())
     }
 
     private func row(for ex: Exercise) -> some View {
         Button { editExercise = ex } label: {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(ex.localizedDisplayName).font(.body.weight(.medium))
+            HStack(spacing: CadenceTheme.rowGap) {
+                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                    Text(ex.localizedDisplayName)
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textPrimary)
 
                     HStack(spacing: 6) {
                         if let cat = ex.categoryValue {
                             Text(cat.displayName)
-                                .font(.caption2.weight(.medium))
+                                .cadenceFont(.captionMedium)
                                 .padding(.horizontal, 6).padding(.vertical, 2)
                                 .background(categoryColor(cat).opacity(0.15), in: Capsule())
                                 .foregroundStyle(categoryColor(cat))
@@ -176,16 +194,18 @@ struct CustomExerciseListView: View {
 
                         ForEach(Array(MuscleGroup.canonicalize(ex.primaryMuscles).prefix(3)), id: \.self) { part in
                             Text(part.displayName)
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
+                                .cadenceFont(.caption)
+                                .foregroundStyle(CadenceTheme.textSecondary)
                         }
                     }
                 }
-                Spacer()
+                Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(.tertiary)
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.textTertiary)
+                    .accessibilityHidden(true)
             }
+            .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -193,11 +213,11 @@ struct CustomExerciseListView: View {
 
     private func categoryColor(_ cat: ExerciseCategory) -> Color {
         switch cat {
-        case .push: return .blue
-        case .pull: return .green
-        case .legs: return .orange
-        case .core: return .purple
-        default: return .secondary
+        case .push: return CadenceTheme.accentText
+        case .pull: return CadenceTheme.success
+        case .legs: return CadenceTheme.warning
+        case .core: return CadenceTheme.yoga
+        default: return CadenceTheme.textSecondary
         }
     }
 }

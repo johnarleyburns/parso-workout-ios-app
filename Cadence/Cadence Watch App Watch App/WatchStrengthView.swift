@@ -6,10 +6,8 @@ import WatchKit
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
-
-/// Watch redesign §5 P1–P4 (decision D-W1) — the workout pager, Apple Workout's grammar applied to
-/// lifting: Controls ◂ Set Card ▸ Plan ▸ Heart. It always returns to the Set Card. Pausing never
-/// leaves the workout; Finish starts the cool-down, then the Saved summary follows (F1).
+/// Watch redesign §5 P1–P4 — the workout pager: Controls ◂ Set Card ▸ Plan ▸ Heart.
+/// It always returns to the Set Card. Finish starts cool-down, then the summary.
 struct WatchStrengthView: View {
     @State private var flowModel: WatchStrengthFlowModel?
     @State private var shouldStopWorkoutOnDisappear = false
@@ -26,8 +24,12 @@ struct WatchStrengthView: View {
     private let planKey: String?
     private let planPayload: WatchPlanPayload?
     private let initialPartnerNames: [String]
+    private let startingPerformerName: String?
     private let restSecondsOverride: Int?
     private let skipsWarmup: Bool
+    private let plannedDurationSeconds: TimeInterval?
+    private let scheduledWorkoutID: UUID?
+    private let occurrenceDayKey: String?
 
     init(resuming session: WorkoutSession? = nil,
          title: String = "Strength",
@@ -36,8 +38,12 @@ struct WatchStrengthView: View {
          planKey: String? = nil,
          planPayload: WatchPlanPayload? = nil,
          initialPartnerNames: [String] = [],
+         startingPerformerName: String? = nil,
          restSeconds: Int? = nil,
-         skipsWarmup: Bool = false) {
+         skipsWarmup: Bool = false,
+         plannedDurationSeconds: TimeInterval? = nil,
+         scheduledWorkoutID: UUID? = nil,
+         occurrenceDayKey: String? = nil) {
         self.resumingSession = session
         self.title = title
         self.plannedExerciseNames = plannedExerciseNames
@@ -45,17 +51,19 @@ struct WatchStrengthView: View {
         self.planKey = planKey
         self.planPayload = planPayload
         self.initialPartnerNames = initialPartnerNames
+        self.startingPerformerName = startingPerformerName
         self.restSecondsOverride = restSeconds
         self.skipsWarmup = skipsWarmup
+        self.plannedDurationSeconds = plannedDurationSeconds
+        self.scheduledWorkoutID = scheduledWorkoutID
+        self.occurrenceDayKey = occurrenceDayKey
     }
 
     @Environment(\.modelContext) private var modelContext
     @Environment(WatchWorkoutManager.self) private var watchManager
     @Environment(AppSettings.self) private var watchSettings
-    /// Every completion/discard/auto-end path below uses this instead of
-    /// `@Environment(\.dismiss)` so finishing a strength workout always lands
-    /// on Home, regardless of how deep this screen was pushed (see
-    /// WatchHomeResetSignal.swift).
+    /// Every completion/discard/auto-end path lands on Home, at any push
+    /// depth; see WatchHomeResetSignal.swift.
     @Environment(\.watchReturnToHome) private var returnToHome
 
     var body: some View {
@@ -66,7 +74,7 @@ struct WatchStrengthView: View {
                 ProgressView("Loading...")
             }
         }
-        .task { startIfNeeded() }
+        .task { await startIfNeeded() }
         .onDisappear {
             WatchWorkoutVoiceCoach.shared.stop()
             if shouldStopWorkoutOnDisappear, watchManager.isActive {
@@ -109,7 +117,6 @@ struct WatchStrengthView: View {
                 break
             }
         }
-        // Successful set/exercise/partner mutations only (derived from model state changed by gestures).
         .onChange(of: flowModel?.setCount) { _, _ in
             watchManager.recordStrengthMeaningfulActivity(.setMutation)
         }
@@ -185,11 +192,21 @@ struct WatchStrengthView: View {
         }
     }
 
+    private var pageIndex: Int {
+        switch page {
+        case .controls: 0
+        case .main: 1
+        case .plan: 2
+        case .heart: 3
+        }
+    }
+
     private func pager(_ model: WatchStrengthFlowModel) -> some View {
         TabView(selection: $page) {
             WatchStrengthControlsPage(model: model, onFinish: { finishWorkout() },
                                       onEndNow: { endWorkoutNow() },
-                                      isVisible: page == .controls)
+                                      onShowSets: { page = .plan },
+                                      plannedDurationSeconds: plannedDurationSeconds)
             .tag(Page.controls)
 
             ZStack {
@@ -198,13 +215,15 @@ struct WatchStrengthView: View {
             }
             .tag(Page.main)
 
-            WatchStrengthHomeView(model: model, onSelect: { page = .main })
+            WatchStrengthHomeView(model: model, onSelect: { page = .main }, isVisible: page == .plan)
                 .tag(Page.plan)
 
             WatchHeartPage()
                 .tag(Page.heart)
         }
-        .tabViewStyle(.page)
+        .tabViewStyle(.page(indexDisplayMode: .never))
+        .watchPageIndex(current: pageIndex, count: 4)
+        .environment(\.watchPagePosition, WatchPagePosition(current: pageIndex, count: 4))
         // One stable header per page; no per-page toolbar-height jump.
         .toolbar(.hidden, for: .navigationBar)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -216,8 +235,7 @@ struct WatchStrengthView: View {
                 model.restTimer.skip()
                 model.goToAddExercise(mode: .find)
             }
-            Button("Finish workout") { endWorkoutNow() }
-            Button("Keep going", role: .cancel) {}
+            Button("Dismiss", role: .cancel) {}
         } message: {
             Text("Add another exercise or finish and save your workout.")
         }
@@ -249,37 +267,55 @@ struct WatchStrengthView: View {
         if case .personalRecord = next { WKInterfaceDevice.current().play(.notification) }
         withAnimation(.easeOut(duration: 0.2)) { moment = next }
         Task { @MainActor in
-            try? await Task.sleep(for: .seconds(model.lastLoggedSetWasPR ? 2 : 0.6))
+            try? await Task.sleep(for: .seconds(model.lastLoggedSetWasPR ? 2 : 1.1))
             withAnimation { moment = nil }
         }
     }
 
-    @ViewBuilder
     private func momentView(_ moment: Moment) -> some View {
-        switch moment {
-        case .logged:
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(.largeTitle))
-                .foregroundStyle(WatchTone.accent)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color.black.opacity(0.6))
-                .accessibilityHidden(true)
-        case .personalRecord(let exercise):
-            VStack(spacing: 4) {
-                Text("New record").font(.caption.weight(.bold)).foregroundStyle(WatchTone.gold)
-                Image(systemName: "trophy.fill").font(.largeTitle).foregroundStyle(WatchTone.gold)
-                Text(exercise.localizedExerciseName).font(.headline).multilineTextAlignment(.center)
+        let context = flowModel?.lastLoggedSetContext
+        let exerciseName = context?.exerciseName.localizedExerciseName
+            ?? flowModel?.currentExerciseName?.localizedExerciseName ?? ""
+        let resultText: String = {
+            guard let context, let model = flowModel else { return "" }
+            return "\(Format.weight(context.weightKg, unit: model.unit)) × \(context.reps)"
+        }()
+        let isPR: Bool = {
+            if case .personalRecord = moment { return true }
+            return false
+        }()
+        let footer: (String, Color) = {
+            if isPR { return ("New record", WatchTone.accent) }
+            guard let flow = flowModel, flow.performerOptions.count > 1 else {
+                let seconds = max(60, flowModel?.restTimer.remaining ?? 60)
+                return (String(localized: "Rest · \(WatchStrengthPreviewDefaults.restText(seconds))"), WatchTone.accent)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(RadialGradient(colors: [WatchTone.gold.opacity(0.4), .black], center: .center, startRadius: 0, endRadius: 140))
-            .onTapGesture { self.moment = nil }
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isStaticText)
-            .accessibilityIdentifier("watchStrength.prMoment")
-        }
+            return (String(localized: "\(flow.currentPerformerName) is next"), WatchTone.cardio)
+        }()
+        return WatchStrengthSavedMomentView(
+            isPR: isPR,
+            exerciseName: exerciseName,
+            resultText: resultText,
+            footer: footer.0,
+            footerColor: footer.1,
+            onTap: { self.moment = nil })
     }
 
     // MARK: Start
+
+    /// Reads the bounded recent-history slice on a background context; this
+    /// used to fault the last 20 sessions and build their rep ladders on the
+    /// main actor before the workout screen could appear.
+    private func recentDefaultRepScheme() async -> [Int]? {
+        guard !WatchScreenshotSupport.isScreenshotLaunch else { return nil }
+        let container = modelContext.container
+        let resumingID = resumingSession?.id
+        return await Task.detached(priority: .userInitiated) {
+            let bg = ModelContext(container)
+            guard let recent = try? WorkoutRepository.recentSessions(bg, limit: 20) else { return nil }
+            return WorkoutRepScheme.lastUsed(in: recent, excluding: resumingID)
+        }.value
+    }
 
     private func startFirstPlannedSet(_ m: WatchStrengthFlowModel) {
         if let first = m.exerciseList.first?.exercise, resumingSession == nil, !plannedExerciseNames.isEmpty {
@@ -288,7 +324,7 @@ struct WatchStrengthView: View {
         }
     }
 
-    private func startIfNeeded() {
+    private func startIfNeeded() async {
         guard flowModel == nil else { return }
         // The Custom start screen's rest choice lives only in this view's init, so a
         // resumed session (relaunch) would otherwise fall back to the global default.
@@ -300,10 +336,8 @@ struct WatchStrengthView: View {
             defaults.removeObject(forKey: activeRestKey)
         }
         let storedRest = resumingSession != nil ? defaults.object(forKey: activeRestKey) as? Int : nil
-        let recent = (try? WorkoutRepository.recentSessions(modelContext, limit: 20)) ?? []
-        let defaultScheme = WorkoutRepScheme.lastUsed(in: recent,
-                                                      excluding: resumingSession?.id)
-            ?? WorkoutRepScheme.fallback
+        let defaultScheme = await recentDefaultRepScheme() ?? WorkoutRepScheme.fallback
+        guard flowModel == nil, !Task.isCancelled else { return }
         let m = WatchStrengthFlowModel(
             context: modelContext,
             unit: watchSettings.unit,
@@ -323,8 +357,13 @@ struct WatchStrengthView: View {
             planKey: planKey,
             planPayload: planPayload,
             initialPartnerNames: initialPartnerNames,
-            createSession: true
+            createSession: true,
+            scheduledWorkoutID: scheduledWorkoutID,
+            occurrenceDayKey: occurrenceDayKey
         )
+        if resumingSession == nil, let startingPerformerName {
+            _ = m.startWithPerformer(named: startingPerformerName)
+        }
         flowModel = m
         watchManager.strengthModelContainer = modelContext.container
         if !WatchScreenshotSupport.isScreenshotLaunch, let id = m.session?.id {
@@ -336,6 +375,8 @@ struct WatchStrengthView: View {
         } else {
             startFirstPlannedSet(m)
         }
+        WatchScreenshotSupport.prepareRestScreenshotIfNeeded(m)
+        if WatchScreenshotSupport.wantsRestScreenshot { watchManager.currentBPM = 132 }
         CadenceWatchWidgetStore.save(CadenceWatchWidgetState(workoutTitle: title))
         WidgetCenter.shared.reloadTimelines(ofKind: "CadenceWatchSmartStackWidget")
         if !WatchScreenshotSupport.isScreenshotLaunch {
@@ -346,55 +387,12 @@ struct WatchStrengthView: View {
             }
         }
         // Resuming after relaunch is not a workout start; only a fresh start cues.
-        // Play after the workout session exists so its audio session cannot cut
-        // the bells off.
-        if resumingSession == nil {
+        // Play after the workout session exists. Screenshot launches skip audio
+        // so a hosted Watch simulator never waits on audio activation.
+        if resumingSession == nil, !WatchScreenshotSupport.isScreenshotLaunch {
             WatchTripleCue.play(soundsEnabled: watchSettings.workoutSounds,
                                 spokenCuesEnabled: watchSettings.spokenCues)
+            WatchWorkoutVoiceCoach.shared.speak(.workoutStarted(title: title), enabled: watchSettings.spokenCues)
         }
-        WatchWorkoutVoiceCoach.shared.speak(.workoutStarted(title: title), enabled: watchSettings.spokenCues)
-    }
-}
-
-/// F1 — review before saving: time, sets, volume, PRs; Save is explicit, Keep going goes back.
-struct WatchStrengthReviewView: View {
-    let model: WatchStrengthFlowModel
-    let onSave: () -> Void
-    let onKeepGoing: () -> Void
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: 6) {
-                Text(model.session?.title ?? String(localized: "Workout")).font(.headline)
-                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
-                    stat(model.durationText, label: "time")
-                    stat("\(model.setCount)", label: "sets")
-                    stat(model.weightValue(model.volume), label: "volume")
-                    stat(prCountText, label: "PRs", highlight: prCount > 0)
-                }
-                Button("Save workout", action: onSave)
-                    .buttonStyle(WatchPillStyle(kind: .primary))
-                    .handGestureShortcut(.primaryAction)
-                    .accessibilityIdentifier("watchStrength.save")
-                Button("Keep going", action: onKeepGoing)
-                    .buttonStyle(WatchPillStyle(kind: .secondary))
-                    .accessibilityIdentifier("watchStrength.keepGoing")
-            }
-            .padding(.horizontal, 2)
-        }
-    }
-
-    private var prCount: Int { model.personalRecordCount }
-    private var prCountText: String { "\(prCount)" }
-
-    private func stat(_ value: String, label: LocalizedStringKey, highlight: Bool = false) -> some View {
-        VStack(spacing: 1) {
-            Text(value).font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit()
-                .foregroundStyle(highlight ? WatchTone.gold : .primary)
-            Text(label).font(.caption2).foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, minHeight: 50)
-        .background(RoundedRectangle(cornerRadius: 12).fill(highlight ? WatchTone.gold.opacity(0.15) : WatchTone.surface))
-        .accessibilityElement(children: .combine)
     }
 }

@@ -3,69 +3,115 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// Generates today's personalized cardio locally from the phone-built 12-week
-/// mirror. Starting remains an explicit action.
+/// Cladiron Watch v4 screen 097 — personalized cardio plan review before setup.
 struct WatchCardioSuggestReviewView: View {
     @Environment(WatchWorkoutManager.self) private var watchManager
     @State private var suggestion: CardioSuggestion?
     @State private var finished = false
     @State private var needsSync = false
+    @State private var showingWhy = false
     let onStart: (CardioSuggestion) -> Void
 
     var body: some View {
-        Group {
-            if let suggestion {
-                List {
-                    Section {
-                        Text(suggestion.protocolName ?? suggestion.type.displayName)
-                            .font(.headline)
-                        Text("\(suggestion.durationMinutes) min · \(suggestion.intensity.rawValue.capitalized)")
-                            .font(.caption)
-                        if let observation = suggestion.observation {
-                            Text(observation).font(.caption2).foregroundStyle(.secondary)
+        ScrollView {
+            Group {
+                if let suggestion {
+                    VStack(spacing: 6) {
+                        WatchTitleSubtitleCard(
+                            title: planTitle(suggestion),
+                            subtitle: "\(suggestion.durationMinutes) min · \(suggestion.intensity.displayName)")
+                            .accessibilityElement(children: .combine)
+                            .accessibilityIdentifier("watchCardio.suggest.ready")
+                        Button {
+                            WatchHaptics.tap()
+                            showingWhy = true
+                        } label: {
+                            WatchTitleSubtitleCard(title: "Why this plan", showsChevron: true)
                         }
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("watchCardio.suggest.ready")
-                    Section {
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("watchCardio.suggest.why")
                         if watchManager.isActive {
                             Text("Finish your current workout first.")
-                                .font(.caption2).foregroundStyle(.secondary)
+                                .watchCaption()
+                                .foregroundStyle(WatchTone.attention)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         Button {
                             WatchHaptics.success()
                             onStart(suggestion)
                         } label: {
-                            Label("Start", systemImage: "play.fill").frame(minHeight: 44)
+                            Text("Review setup")
+                                .watchBodyBold()
+                                .frame(maxWidth: .infinity, minHeight: 44)
                         }
-                        .buttonStyle(.borderedProminent)
-                        .tint(.green)
+                        .buttonStyle(WatchPillStyle(kind: .primary))
                         .disabled(watchManager.isActive)
                         .accessibilityIdentifier("watchCardio.suggest.start")
-                        .accessibilityHint("Starts the locally generated cardio workout")
+                        .accessibilityHint("Opens the start flow for the suggested cardio workout")
                     }
-                }
-            } else if finished && needsSync {
-                List {
-                    Section {
-                        Label("Sync with iPhone", systemImage: "exclamationmark.arrow.triangle.2.circlepath")
-                            .font(.headline)
-                        Text("Open Cladiron on your iPhone once to send your 12-week training history.")
-                            .font(.footnote)
+                } else if finished && needsSync {
+                    VStack(alignment: .leading, spacing: 6) {
+                        WatchTitleSubtitleCard(
+                            title: "Sync with iPhone",
+                            subtitle: "Open Cladiron on your iPhone once to send your 12-week training history.")
                     }
                     .accessibilityIdentifier("watchCardio.suggest.needsSync")
+                } else if finished {
+                    Text("No personalized cardio workout is available right now.")
+                        .watchBody()
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("watchCardio.suggest.unavailable")
+                } else {
+                    ProgressView("Preparing personalized cardio…")
+                        .frame(maxWidth: .infinity)
                 }
-            } else if finished {
-                Text("No personalized cardio workout is available right now.")
-                    .font(.footnote)
-                    .accessibilityIdentifier("watchCardio.suggest.unavailable")
-            } else {
-                ProgressView("Preparing personalized cardio…")
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle("Cardio plan")
+        .sheet(isPresented: $showingWhy) {
+            NavigationStack {
+                whySheet
             }
         }
-        .navigationTitle("Personalized")
         .task(id: watchManager.mesocycleMirrorRevision) {
             await generate()
+        }
+    }
+
+    private func planTitle(_ suggestion: CardioSuggestion) -> String {
+        if let protocolName = suggestion.protocolName, !protocolName.isEmpty { return protocolName }
+        return suggestion.indoor ? String(localized: "Indoor \(suggestion.type.displayName)")
+                                 : suggestion.type.displayName
+    }
+
+    @ViewBuilder
+    private var whySheet: some View {
+        if let suggestion {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 6) {
+                    if let observation = suggestion.observation, !observation.isEmpty {
+                        WatchTitleSubtitleCard(title: "Weekly coverage", subtitle: observation)
+                    }
+                    if !suggestion.rationale.isEmpty {
+                        WatchTitleSubtitleCard(title: "Why this plan", subtitle: suggestion.rationale)
+                    }
+                    if !suggestion.citationIDs.isEmpty {
+                        WatchCoachLineView(line: WatchCoachLine(
+                            text: "Workout sources",
+                            citationIDs: suggestion.citationIDs))
+                    }
+                    Button("Done") { showingWhy = false }
+                        .buttonStyle(WatchPillStyle(kind: .primary))
+                }
+                .padding(.horizontal, 6)
+                .padding(.vertical, 6)
+            }
+            .background(WatchTone.canvas.ignoresSafeArea())
+            .watchScreenTitle("Why this plan")
         }
     }
 
@@ -74,7 +120,11 @@ struct WatchCardioSuggestReviewView: View {
         suggestion = nil
         needsSync = false
         finished = false
-        guard let envelope = WatchMesocycleMirrorStore().load() else {
+        let envelope = await Task.detached(priority: .userInitiated) {
+            WatchMesocycleMirrorStore().load()
+        }.value
+        guard !Task.isCancelled else { return }
+        guard let envelope else {
             needsSync = true
             finished = true
             return

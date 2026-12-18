@@ -121,7 +121,7 @@ struct SuggestedWorkoutPresenterTests {
         #expect(about.contains("\(suggestedWorkoutTargetSetsPerGroup)-set weekly gap"))
         #expect(about.contains("half for one it trains indirectly"))
         #expect(about.contains("not at all for one that only stabilises"))
-        #expect(about.contains("Nothing is trimmed"))
+        #expect(about.contains("capped at 8 exercises"))
         #expect(about.contains("Falls back to general strength movements"))
         let code = SuggestedWorkoutPresenter.pseudocode.joined(separator: " ")
         #expect(code.contains("descending muscle mass"))

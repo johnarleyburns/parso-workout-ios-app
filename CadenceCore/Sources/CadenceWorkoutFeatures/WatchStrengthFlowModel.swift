@@ -111,6 +111,32 @@ public struct WatchPendingTurn: Equatable {
     public let performerIndex: Int
 }
 
+/// One logged set row for the Watch Today's sets / edit set screens (v4 022–024).
+public struct WatchSessionSetRow: Identifiable, Hashable, Sendable {
+    public let id: UUID
+    public let exerciseName: String
+    public let performerName: String
+    public let number: Int
+    public let weightText: String
+    public let reps: Int
+    public let rpe: Double?
+    public let isWarmup: Bool
+    public let weightKg: Double
+
+    public init(id: UUID, exerciseName: String, performerName: String, number: Int,
+                weightText: String, reps: Int, rpe: Double?, isWarmup: Bool, weightKg: Double) {
+        self.id = id
+        self.exerciseName = exerciseName
+        self.performerName = performerName
+        self.number = number
+        self.weightText = weightText
+        self.reps = reps
+        self.rpe = rpe
+        self.isWarmup = isWarmup
+        self.weightKg = weightKg
+    }
+}
+
 /// Immutable identity of the set that just completed. Rest and achievement UI must
 /// use this rather than the mutable next-set state, which may already have advanced.
 public struct WatchLoggedSetContext: Equatable, Sendable {
@@ -232,11 +258,17 @@ public final class WatchStrengthFlowModel {
     public var effortMode: WatchEffortMode = .rpe
     public var effortValue: Double?
     public var isWarmupSet: Bool = false
+    /// A drop set carries kindRaw = drop but stays outside warm-up accounting.
+    public var isDropSet: Bool = false
     public private(set) var partners: [Person] = []
     /// Watch-local `Person.id` → phone identity (`owner` or phone UUID string).
     /// Partners absent here came from name-only starts and get a legacy identity.
     private var remoteIDsByLocalPersonID: [UUID: String] = [:]
     public private(set) var currentPerformerIndex: Int = 0
+    /// Roster identity indexes (0 = Me, 1... = partners) in rotation order.
+    /// Reordering here changes who lifts first and who follows without changing
+    /// any performer's stable identity.
+    public private(set) var performerRotation: [Int] = [0]
     public private(set) var restTimer: RestTimerModel
     public private(set) var cooldownTimerModel: RestTimerModel
     public private(set) var warmupTimerModel: RestTimerModel
@@ -335,7 +367,9 @@ public final class WatchStrengthFlowModel {
                       planKey: String? = nil,
                       planPayload: WatchPlanPayload? = nil,
                       initialPartnerNames: [String] = [],
-                      createSession: Bool = false) {
+                      createSession: Bool = false,
+                      scheduledWorkoutID: UUID? = nil,
+                      occurrenceDayKey: String? = nil) {
         priorSetsByExerciseAndPerformer.removeAll()
         exerciseCache = [:]
         self.planPayload = planPayload
@@ -378,6 +412,12 @@ public final class WatchStrengthFlowModel {
                    !prescriptions.isEmpty {
                     session.setPlannedPrescriptionsPreservingExerciseNames(prescriptions)
                 }
+            }
+            if let scheduledWorkoutID {
+                session.scheduledWorkoutID = scheduledWorkoutID
+            }
+            if let occurrenceDayKey {
+                session.scheduledOccurrenceDayKey = occurrenceDayKey
             }
             // A new Watch workout inherits the phone/history default unless the
             // launch already carried an explicit ladder or prescription.
@@ -592,6 +632,7 @@ public final class WatchStrengthFlowModel {
 
     public func startLogSet(for exercise: Exercise) {
         isWarmupSet = false
+        isDropSet = false
         effortMode = .rpe
         effortValue = nil
         prepareLogSet(for: exercise)
@@ -697,12 +738,21 @@ public final class WatchStrengthFlowModel {
     /// weight edit made on the rest screen.
     private func beginPreparedSet(_ exercise: Exercise) {
         isWarmupSet = false
+        isDropSet = false
         effortMode = .rpe
         effortValue = nil
         stage = .keypad(exercise)
     }
 
-    public func toggleWarmup() { isWarmupSet.toggle() }
+    public func toggleWarmup() {
+        isWarmupSet.toggle()
+        if isWarmupSet { isDropSet = false }
+    }
+
+    public func toggleDropSet() {
+        isDropSet.toggle()
+        if isDropSet { isWarmupSet = false }
+    }
 
     public func goToPartners() { stage = .partners }
 
@@ -715,11 +765,10 @@ public final class WatchStrengthFlowModel {
     public func logSet() -> SetEntry? {
         guard case .keypad = stage else { return nil }
         let set = logCurrentSet(forceFinish: false)
-        // The final logged set of the final exercise uses the same end prompt
-        // as the stop button; earlier sets rest/advance automatically.
-        if set != nil, exercisePendingAfterRest == nil {
-            allExercisesCompletePrompt = true
-        }
+        // The completion prompt is gated by real remaining work across every
+        // exercise and lifter, never by a zero-rest hand-off clearing the
+        // pending exercise.
+        allExercisesCompletePrompt = set != nil && allPlannedWorkComplete
         return set
     }
 
@@ -728,8 +777,28 @@ public final class WatchStrengthFlowModel {
         let set = logCurrentSet(forceFinish: true)
         let hasNextCard: Bool
         if case .keypad = stage { hasNextCard = true } else { hasNextCard = false }
-        allExercisesCompletePrompt = set != nil && exercisePendingAfterRest == nil && !hasNextCard
+        let complete = allPlannedWorkComplete || !hasAnyPlannedWorkingSet
+        allExercisesCompletePrompt = set != nil && complete && !hasNextCard
         return set
+    }
+
+    /// True when the workout actually has planned working sets and every
+    /// exercise has none outstanding for every active performer.
+    public var allPlannedWorkComplete: Bool {
+        guard session != nil, !exerciseList.isEmpty, hasAnyPlannedWorkingSet else { return false }
+        return exerciseList.allSatisfy { item in
+            performerIndices.allSatisfy {
+                !hasOutstandingWorkingSet(for: item.exercise, performerIndex: $0)
+            }
+        }
+    }
+
+    private var hasAnyPlannedWorkingSet: Bool {
+        exerciseList.contains { item in
+            performerIndices.contains {
+                !plannedWorkingSets(for: item.exercise, performerIndex: $0).isEmpty
+            }
+        }
     }
 
     /// True when the card is on the final planned working set of its exercise.
@@ -765,18 +834,16 @@ public final class WatchStrengthFlowModel {
     }
 
     /// The next performer with planned work outstanding on `exercise`, following
-    /// `SetAlternation`'s roster-order rotation from the performer who just logged.
+    /// the user's rotation order from the performer who just logged.
     public func nextPendingTurn(afterLoggedBy performerIndex: Int, on exercise: Exercise) -> WatchPendingTurn? {
-        let order: [UUID?] = performerIndices.map { person(atPerformerIndex: $0)?.id }
-        var last = order.indices.contains(performerIndex) ? order[performerIndex] : nil
-        for _ in order {
-            let candidate = SetAlternation.nextPerformerID(
-                pendingSets: [], rosterOrder: order, lastLoggedPerformerID: last, hasLoggedWorkingSet: true)
-            guard let index = order.firstIndex(of: candidate) else { return nil }
+        let order = normalizedPerformerRotation()
+        guard !order.isEmpty else { return nil }
+        let start = order.firstIndex(of: performerIndex) ?? (order.count - 1)
+        for step in 1...order.count {
+            let index = order[(start + step) % order.count]
             if hasOutstandingWorkingSet(for: exercise, performerIndex: index) {
                 return WatchPendingTurn(exercise: exercise, performerIndex: index)
             }
-            last = candidate
         }
         return nil
     }
@@ -814,6 +881,10 @@ public final class WatchStrengthFlowModel {
                 usesBodyweight: entry.usesBodyweight,
                 performedBy: performer?.isMe == true ? nil : performer
             )
+            if isDropSet, !isWarmupSet {
+                set.kindRaw = SetKind.drop.rawValue
+                try? context.save()
+            }
 
             let isOwner = set.isOwnerSet
             lastLoggedSetID = set.id
@@ -958,6 +1029,67 @@ public final class WatchStrengthFlowModel {
         }
     }
 
+    /// Chronological rows for today's logged sets, with independent working
+    /// numbering per exercise and performer.
+    public func sessionSetRows() -> [WatchSessionSetRow] {
+        guard let session else { return [] }
+        var counters: [String: Int] = [:]
+        return session.orderedSets.sorted { $0.order < $1.order }.map { set in
+            let name = set.exercise?.name ?? set.exerciseNameSnapshot ?? ""
+            let performer = set.performedBy?.name ?? String(localized: "Me")
+            let key = name.lowercased() + "|" + performer.lowercased()
+            let number: Int
+            if set.isWarmup {
+                number = 0
+            } else {
+                counters[key, default: 0] += 1
+                number = counters[key] ?? 1
+            }
+            return WatchSessionSetRow(
+                id: set.id, exerciseName: name, performerName: performer,
+                number: number,
+                weightText: Format.weightValue(set.effectiveLoadKg, unit: unit, decimals: 1),
+                reps: set.reps, rpe: set.rpe, isWarmup: set.isWarmup,
+                weightKg: set.effectiveLoadKg)
+        }
+    }
+
+    /// Update one already-logged set in place, keeping its identity and order.
+    public func updateSet(id setID: UUID, weightKg: Double, reps: Int) -> [String: Any]? {
+        guard let session,
+              let set = session.orderedSets.first(where: { $0.id == setID }),
+              reps > 0 else { return nil }
+        set.weight = weightKg
+        set.reps = reps
+        set.updatedAt = Date()
+        session.updatedAt = Date()
+        try? context.save()
+        refreshExerciseList()
+        recomputeTotals()
+        let payload: [String: Any] = [
+            "action": "update_set",
+            "session_id": session.id.uuidString,
+            "set_id": setID.uuidString,
+            "weight": weightKg,
+            "reps": reps,
+            "timestamp": Date().timeIntervalSince1970,
+        ]
+        lastSyncPayload = payload
+        return payload
+    }
+
+    /// Undo the most recently logged set and reopen its exercise card.
+    public func undoLastLoggedSet() -> [String: Any]? {
+        guard let setID = lastLoggedSetID,
+              let payload = deleteSet(id: setID) else { return nil }
+        if let name = lastLoggedSetContext?.exerciseName,
+           let exercise = plannedExercise(named: name) {
+            exercisePendingAfterRest = nil
+            startLogSet(for: exercise)
+        }
+        return payload
+    }
+
     public func finish() {
         if session == nil {
             stage = .discarded
@@ -1009,9 +1141,16 @@ public final class WatchStrengthFlowModel {
         WatchLocalHistoryMutation.notify()
         if let session {
             let syncSets = !(session.sets ?? []).isEmpty
+            let provenance = WatchScheduledOccurrenceProvenance(workoutSession: session)
             context.deleteSession(session)
             try? context.save()
-            discardPayload = syncSets ? ["action": "discard_session", "session_id": session.id.uuidString] : nil
+            if syncSets {
+                var payload: [String: Any] = ["action": "discard_session", "session_id": session.id.uuidString]
+                if let provenance { payload.merge(provenance.userInfoFields) { _, new in new } }
+                discardPayload = payload
+            } else {
+                discardPayload = nil
+            }
         }
         session = nil
         stage = .discarded
@@ -1020,20 +1159,27 @@ public final class WatchStrengthFlowModel {
     public func addPartner(named name: String) {
         do {
             let person = try context.findOrCreatePerson(named: name)
-            if !partners.contains(where: { $0.id == person.id }) {
+            let wasPresent = partners.contains(where: { $0.id == person.id })
+            if !wasPresent {
                 partners.append(person)
             }
             session?.activePartnerIDs = partners.map { $0.id.uuidString }
             try? context.save()
+            if !wasPresent {
+                performerRotation = normalizedPerformerRotation()
+            }
         } catch {}
     }
 
     public func removePartner(at index: Int) {
         guard index < partners.count else { return }
+        let removedPerformerIndex = index + 1
         partners.remove(at: index)
         session?.activePartnerIDs = partners.map { $0.id.uuidString }
         try? context.save()
-        let removedPerformerIndex = index + 1
+        performerRotation = performerRotation
+            .filter { $0 != removedPerformerIndex }
+            .map { $0 > removedPerformerIndex ? $0 - 1 : $0 }
         if currentPerformerIndex == removedPerformerIndex {
             currentPerformerIndex = 0
         } else if currentPerformerIndex > removedPerformerIndex {
@@ -1041,11 +1187,89 @@ public final class WatchStrengthFlowModel {
         } else if currentPerformerIndex > partners.count {
             currentPerformerIndex = 0
         }
+        performerRotation = normalizedPerformerRotation()
     }
 
     public func selectPerformer(at index: Int) {
         currentPerformerIndex = min(max(0, index), partners.count)
     }
+
+    /// Moves a performer within the rotation. Moving someone to the front also
+    /// makes them the current lifter; moving the first lifter later hands the
+    /// first turn to the new leader.
+    @discardableResult
+    public func movePerformerAtRotationOffset(_ offset: Int, to destination: Int) -> Bool {
+        var rotation = normalizedPerformerRotation()
+        guard rotation.indices.contains(offset), rotation.indices.contains(destination),
+              offset != destination else { return false }
+        let moved = rotation.remove(at: offset)
+        rotation.insert(moved, at: destination)
+        performerRotation = rotation
+        if destination == 0 {
+            currentPerformerIndex = moved
+        } else if currentPerformerIndex == moved, offset == 0 {
+            currentPerformerIndex = rotation[0]
+        }
+        return true
+    }
+
+    @discardableResult
+    public func movePerformerAtRotationOffset(_ offset: Int, by delta: Int) -> Bool {
+        movePerformerAtRotationOffset(offset, to: offset + delta)
+    }
+
+    /// Moves the named performer (or "Me") to the front and starts the rotation with them.
+    @discardableResult
+    public func startWithPerformer(named name: String) -> Bool {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty,
+              let option = performerOptions.first(where: {
+                  $0.isMe ? trimmed.caseInsensitiveCompare("Me") == .orderedSame
+                          : $0.name.caseInsensitiveCompare(trimmed) == .orderedSame
+              }) else { return false }
+        var rotation = normalizedPerformerRotation()
+        guard let offset = rotation.firstIndex(of: option.index) else { return false }
+        guard offset != 0 else {
+            currentPerformerIndex = option.index
+            return true
+        }
+        rotation.remove(at: offset)
+        rotation.insert(option.index, at: 0)
+        performerRotation = rotation
+        currentPerformerIndex = option.index
+        return true
+    }
+
+    /// Sets the rotation explicitly using roster identity indexes; ignores
+    /// duplicates or out-of-range entries and appends any missing performers.
+    public func setPerformerRotation(_ order: [Int]) {
+        let valid = Set(performerIndices)
+        var seen = Set<Int>()
+        var next = order.filter { valid.contains($0) && seen.insert($0).inserted }
+        next += performerIndices.filter { !seen.contains($0) }
+        performerRotation = next.isEmpty ? [0] : next
+        if !performerRotation.contains(currentPerformerIndex) {
+            currentPerformerIndex = performerRotation[0]
+        }
+    }
+
+    /// Performer options in user rotation order (each keeps its stable identity index).
+    public var performerOptionsInRotationOrder: [WatchPerformerOption] {
+        guard !partners.isEmpty else { return [] }
+        let options = performerOptions
+        let byIndex = Dictionary(uniqueKeysWithValues: options.map { ($0.index, $0) })
+        let ordered = normalizedPerformerRotation().compactMap { byIndex[$0] }
+        return ordered.isEmpty ? options : ordered
+    }
+
+    /// The next identity index in rotation after `index`, or nil for a solo roster.
+    public func nextPerformerIndex(after index: Int) -> Int? {
+        let rotation = normalizedPerformerRotation()
+        guard rotation.count > 1, let position = rotation.firstIndex(of: index) else { return nil }
+        return rotation[(position + 1) % rotation.count]
+    }
+
+    public var currentPerformerIsOwner: Bool { currentPerformer == nil }
 
     public func dismissSummary() {
         stage = .idle
@@ -1089,6 +1313,10 @@ public final class WatchStrengthFlowModel {
     private func loadInitialPartners(_ names: [String],
                                      performers: [WatchSync.PerformerReference]? = nil) {
         remoteIDsByLocalPersonID.removeAll()
+        defer {
+            currentPerformerIndex = 0
+            performerRotation = Array(0...partners.count)
+        }
         if let partnerRefs = performers?.filter({ !$0.isOwner && $0.id != WatchSync.PerformerReference.ownerID }),
            !partnerRefs.isEmpty {
             var seenRemote = Set<String>()
@@ -1129,6 +1357,9 @@ public final class WatchStrengthFlowModel {
         partners.removeAll()
         currentPerformerIndex = 0
         let ids = session.activePartnerIDs.compactMap(UUID.init(uuidString:))
+        defer {
+            performerRotation = Array(0...partners.count)
+        }
         guard !ids.isEmpty else { return }
         let people = (try? context.allPeople()) ?? []
         for id in ids {
@@ -1249,14 +1480,26 @@ public final class WatchStrengthFlowModel {
             }
     }
 
+    private func normalizedPerformerRotation() -> [Int] {
+        let valid = Array(0...partners.count)
+        var seen = Set<Int>()
+        var ordered = performerRotation.filter { valid.contains($0) && seen.insert($0).inserted }
+        ordered += valid.filter { !seen.contains($0) }
+        return ordered
+    }
+
     public var resolvedEffortRPE: Double? {
         effortMode.rpeValue(from: effortValue)
     }
 
     private func advancePerformer() {
-        let total = partners.count
-        guard total > 0 else { return }
-        currentPerformerIndex = (currentPerformerIndex + 1) % (total + 1)
+        let order = normalizedPerformerRotation()
+        guard order.count > 1 else {
+            if let only = order.first { currentPerformerIndex = only }
+            return
+        }
+        let position = order.firstIndex(of: currentPerformerIndex) ?? (order.count - 1)
+        currentPerformerIndex = order[(position + 1) % order.count]
     }
 
     public var previousSetHint: String? {
@@ -1395,6 +1638,9 @@ public final class WatchStrengthFlowModel {
         if let planKey = session.planKey {
             dict["plan_key"] = planKey
         }
+        if let provenance = WatchScheduledOccurrenceProvenance(workoutSession: session) {
+            dict.merge(provenance.userInfoFields) { _, new in new }
+        }
         if let performer = currentPerformer {
             dict["performed_by"] = performer.name
             dict["performed_by_id"] = performer.id.uuidString
@@ -1474,6 +1720,9 @@ public final class WatchStrengthFlowModel {
         }
         if let planKey = session.planKey {
             payload["plan_key"] = planKey
+        }
+        if let provenance = WatchScheduledOccurrenceProvenance(workoutSession: session) {
+            payload.merge(provenance.userInfoFields) { _, new in new }
         }
         if let route = completionRoute, let finalSequence, !recordedHeartRate.isEmpty {
             // Chunked, receipt-backed delivery: only the route and watermark travel here.

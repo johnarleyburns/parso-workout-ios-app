@@ -13,20 +13,36 @@ struct ProgressThisWeekCard: View {
     let consistencySummary: String
     let muscleHistory: [HomeMuscleHistory]
     let unit: MeasurementUnitPreference
+    let setsPerMuscleGoal: Int
 
-    @State private var panel: MuscleMapPanel = .front
+    @Environment(WeekSurfacePresenter.self) private var weekSurface: WeekSurfacePresenter?
+    @State private var mode: ProgressMuscleCoverageMode = .map
     @State private var selectedMuscle: MuscleGroup?
+    @State private var fullListPresented = false
+    @State private var goalsPresented = false
+    @State private var strengthWeekPresented = false
+
+    private func openStrengthWeek() {
+        Haptics.selection()
+        if let weekSurface {
+            weekSurface.open(.strength)
+        } else {
+            strengthWeekPresented = true
+        }
+    }
 
     private var targeted: [HomeDashboardState.VolumeRow] {
-        rows.filter { $0.isTracked && $0.group.isTargetedByDefault }
+        rows.filter(\.isTracked)
     }
 
     private var atTarget: Int {
-        targeted.filter { $0.sets >= WeeklySetProgress.productive }.count
+        let goal = Double(max(1, setsPerMuscleGoal))
+        return targeted.filter { $0.sets >= goal }.count
     }
 
     private var behind: [HomeDashboardState.VolumeRow] {
-        targeted.filter { $0.sets < WeeklySetProgress.productive }
+        let goal = Double(max(1, setsPerMuscleGoal))
+        return targeted.filter { $0.sets < goal }
             .sorted {
                 if $0.sets != $1.sets { return $0.sets < $1.sets }
                 return MuscleGroup.canonicalIndex($0.group) < MuscleGroup.canonicalIndex($1.group)
@@ -36,26 +52,46 @@ struct ProgressThisWeekCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
             HStack(alignment: .firstTextBaseline) {
-                Text("This week")
-                    .font(.headline)
+                Text("Muscle coverage")
                 Spacer()
-                Text("\(atTarget) of \(targeted.count) at target")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(CadenceTheme.positive)
+                Button("View all") {
+                    openStrengthWeek()
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(CadenceTheme.accentText)
+                .frame(minHeight: 44)
+                .accessibilityIdentifier("progress.thisWeek.strengthWeek")
+                HStack(spacing: 4) {
+                    if atTarget == targeted.count && !targeted.isEmpty {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(CadenceTheme.success)
+                            .accessibilityHidden(true)
+                    }
+                    Text("\(atTarget) of \(targeted.count) at target")
+                        .foregroundStyle(atTarget == targeted.count && !targeted.isEmpty
+                                         ? CadenceTheme.success : CadenceTheme.textSecondary)
+                }
             }
+            .cadenceFont(.bodySemibold)
+
+            Button("Set target…") { goalsPresented = true }
+                .cadenceFont(.captionSemibold)
+                .foregroundStyle(CadenceTheme.accentText)
+                .accessibilityIdentifier("progress.thisWeek.setGoals")
 
             Text(consistencySummary)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textSecondary)
 
-            HomeMuscleMapView(rows: rows,
-                              selectedPanel: $panel,
-                              onSelect: { selectedMuscle = $0 },
-                              displayHeight: 190)
+            ProgressMuscleCoverageView(
+                rows: rows,
+                setsPerMuscleGoal: setsPerMuscleGoal,
+                onSelect: { selectedMuscle = $0 },
+                mode: $mode)
 
-            if !behind.isEmpty {
+            if mode == .map, !behind.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(behind) { row in
                         let bands = VolumeLandmarks.bands(for: row.group, experience: experience)
@@ -69,11 +105,43 @@ struct ProgressThisWeekCard: View {
                 }
             }
 
+            Button {
+                fullListPresented = true
+            } label: {
+                HStack(spacing: 4) {
+                    Text("More…")
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .accessibilityHidden(true)
+                }
+                .cadenceFont(.bodySemibold)
+                .foregroundStyle(CadenceTheme.accentText)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("progress.thisWeek.more")
+
             CitationLink(citation: CitationRegistry.volumeDoseResponse, compact: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .cadenceCard()
         .accessibilityIdentifier("progress.thisWeek")
+        .sheet(isPresented: $goalsPresented) {
+            NavigationStack { WeeklyGoalsView() }
+        }
+        .sheet(isPresented: $strengthWeekPresented) {
+            StrengthView()
+        }
+        .sheet(isPresented: $fullListPresented) {
+            NavigationStack {
+                MuscleCoverageFullListView(
+                    rows: rows,
+                    setsPerMuscleGoal: setsPerMuscleGoal,
+                    muscleHistory: muscleHistory,
+                    unit: unit)
+            }
+        }
         .sheet(item: $selectedMuscle) { group in
             let cached = muscleHistory.first(where: { $0.group == group })
             let row = rows.first(where: { $0.group == group })

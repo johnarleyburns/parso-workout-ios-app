@@ -13,8 +13,8 @@ struct WatchCoolDownView: View {
     var body: some View {
         WatchPhaseTimerView(
             title: WatchPhasePresentation.coolDownTitle,
-            tint: .blue,
-            centerTint: .red,
+            tint: WatchTone.coolDown,
+            centerTint: WatchTone.coolDown,
             remaining: model.cooldownTimerModel.remaining,
             isPaused: model.cooldownTimerModel.isPaused,
             bpm: watchManager.currentBPM,
@@ -36,7 +36,8 @@ struct WatchCoolDownView: View {
             onAddOneMinute: {
                 WatchHaptics.tap()
                 model.cooldownTimerModel.add(60)
-            })
+            },
+            progress: model.cooldownTimerModel.progress)
         .onAppear {
             timerController.start(model: model, watchManager: watchManager)
         }

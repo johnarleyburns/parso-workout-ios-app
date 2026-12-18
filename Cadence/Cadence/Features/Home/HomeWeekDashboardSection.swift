@@ -20,6 +20,7 @@ struct HomeWeekDashboardSection: View {
     let weeklyVolumeKgByPerformer: [String: Double]
     let weeklyVolumePerformers: [VolumeSummaryPerformer]
     let totalVolumeKg: Double
+    let setsPerMuscleGoal: Int
     var isVolumeLoading = false
     let unit: MeasurementUnitPreference
     let onOpenWorkout: (TodayActivityPresenter.Entry) -> Void
@@ -29,6 +30,7 @@ struct HomeWeekDashboardSection: View {
     let onPlanWorkout: (EditablePlan) -> Void
     let onSuggestCardio: () -> Void
     let onShowHistory: () -> Void
+    var onSetTarget: () -> Void = {}
     @State var showsCardioDetails = false
     @State var volumeWarningMessage: String?
     /// A fresh identity on every selection lets SwiftUI present the detail sheet
@@ -59,30 +61,72 @@ struct HomeWeekDashboardSection: View {
         AdaptiveDashboardColumns {
             if scope == .strength {
                 sectionCard {
-                    VStack(alignment: .leading, spacing: 12) {
-                        let coverage = dashboard.muscleCoverage
+                    VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
+                        let coverage = dashboard.muscleCoverage(
+                            setsPerMuscleGoal: setsPerMuscleGoal)
                         let coverageTint = WeeklyActivityColor.strength(
-                            Double(coverage.atTarget) / Double(max(1, coverage.target))
-                                * Double(MuscleGroup.defaultTargeted.count)
-                                * WeeklySetProgress.maximum)
-                        HStack {
-                            Text("Muscle coverage").font(.headline)
+                            Double(coverage.atTarget) * Double(max(1, setsPerMuscleGoal)))
+                        HStack(alignment: .firstTextBaseline, spacing: CadenceTheme.rowGap) {
+                            Text("Muscle coverage")
+                                .cadenceFont(.bodySemibold)
                                 .foregroundStyle(CadenceTheme.weeklyTint(coverageTint))
-                            Spacer()
+                                .accessibilityAddTraits(.isHeader)
+                            Spacer(minLength: 0)
                             Text("\(coverage.atTarget) / \(coverage.target) at target")
-                                .font(.headline)
+                                .cadenceFont(.bodySemibold)
+                                .monospacedDigit()
                                 .foregroundStyle(CadenceTheme.weeklyTint(coverageTint))
+                                .multilineTextAlignment(.trailing)
                         }
+                        HStack(alignment: .firstTextBaseline, spacing: CadenceTheme.rowGap) {
+                            Text("Total Volume")
+                                .cadenceFont(.body)
+                                .foregroundStyle(CadenceTheme.textPrimary)
+                            Spacer(minLength: 0)
+                            Text(WorkoutMath.tonnageLabel(
+                                volumeKg: selectedVolumePerformerKey.flatMap {
+                                    weeklyVolumeKgByPerformer[$0]
+                                } ?? totalVolumeKg,
+                                unit: unit))
+                                .cadenceFont(.bodySemibold)
+                                .monospacedDigit()
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("home.week.muscleGroupVolume.total")
+                        Button("Set target…", action: onSetTarget)
+                            .cadenceFont(.captionSemibold)
+                            .frame(minHeight: CadenceTheme.hitTarget)
+                            .accessibilityIdentifier("home.week.setGoals")
                         muscleMapSummary
+                        muscleLegendAndPerformers
                     }
                 }
                 .id(WeeklyDetailMode.muscleMap)
+                sectionCard {
+                    VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
+                        Text("My Workouts")
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.textPrimary)
+                            .accessibilityAddTraits(.isHeader)
+                        myWorkoutsList
+                    }
+                }
             }
             if scope == .cardio {
                 sectionCard {
                     cardioOverview
                 }
                 .id(WeeklyDetailMode.cardio)
+                sectionCard {
+                    VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
+                        Text("My Workouts")
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.textPrimary)
+                            .accessibilityAddTraits(.isHeader)
+                        myWorkoutsList
+                    }
+                }
             }
         }
         .alert("Volume warning", isPresented: Binding(
@@ -115,47 +159,32 @@ struct HomeWeekDashboardSection: View {
             .cadenceCard()
     }
 
-    private var volumeDetail: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                legendItem("Below", color: .blue)
-                legendItem("Building", color: .yellow)
-                legendItem("Productive", color: .green)
-                legendItem("Above", color: .red)
+    private var muscleLegendAndPerformers: some View {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
+            CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
+                legendItem("Below", color: CadenceTheme.muscleBelow)
+                legendItem("Building", color: CadenceTheme.muscleBuilding)
+                legendItem("Productive", color: CadenceTheme.muscleProductive)
+                legendItem("Above", color: CadenceTheme.muscleAbove)
             }
-            .font(.caption2)
-            .foregroundStyle(.secondary)
+            .cadenceFont(.caption)
+            .foregroundStyle(CadenceTheme.textSecondary)
             .accessibilityElement(children: .combine)
             .accessibilityLabel("Muscle volume legend: below, building, productive, and above maximum")
             .accessibilityIdentifier("home.week.muscleGroupVolume.heading")
             if weeklyVolumePerformers.count > 1 {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(weeklyVolumePerformers) { performer in
-                            Button {
-                                withAnimation(.easeInOut(duration: 0.15)) {
-                                    selectedVolumePerformerKey = performer.id
-                                }
-                            } label: {
-                                HStack(spacing: 6) {
-                                    Image(systemName: selectedVolumePerformerKey == performer.id
-                                          ? "largecircle.fill.circle" : "circle")
-                                    Text(performer.name)
-                                }
-                                .font(.caption.weight(.semibold))
-                                .padding(.horizontal, 10)
-                                .frame(minHeight: 44)
-                                .background(selectedVolumePerformerKey == performer.id
-                                            ? Color.accentColor.opacity(0.14)
-                                            : Color.secondary.opacity(0.08),
-                                            in: Capsule())
-                                .contentShape(Capsule())
+                CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
+                    ForEach(weeklyVolumePerformers) { performer in
+                        CadenceFilterPill(
+                            title: performer.name,
+                            isSelected: selectedVolumePerformerKey == performer.id,
+                            systemImage: selectedVolumePerformerKey == performer.id
+                                ? "largecircle.fill.circle" : "circle") {
+                            withAnimation(.easeInOut(duration: 0.15)) {
+                                selectedVolumePerformerKey = performer.id
                             }
-                            .buttonStyle(.plain)
-                            .foregroundStyle(selectedVolumePerformerKey == performer.id
-                                             ? Color.accentColor : .secondary)
-                            .accessibilityIdentifier("home.week.muscleGroupVolume.performer.\(performer.id)")
                         }
+                        .accessibilityIdentifier("home.week.muscleGroupVolume.performer.\(performer.id)")
                     }
                 }
                 .accessibilityIdentifier("home.week.muscleGroupVolume.performers")
@@ -163,19 +192,6 @@ struct HomeWeekDashboardSection: View {
             CoachSourcesLink(
                 citationIds: CitationRegistry.strengthVolumePool.citationIds,
                 identifier: "home.week.muscleGroupVolume.science")
-            HStack {
-                Text("Total Volume").font(.subheadline.weight(.semibold))
-                Spacer()
-                Text(WorkoutMath.tonnageLabel(
-                    volumeKg: selectedVolumePerformerKey.flatMap {
-                        weeklyVolumeKgByPerformer[$0]
-                    } ?? totalVolumeKg,
-                    unit: unit))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("home.week.muscleGroupVolume.total")
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.week.muscleGroupVolume.expanded")
@@ -199,7 +215,8 @@ struct HomeWeekDashboardSection: View {
                 // resolved when the sheet is built, keeping the tap path cheap
                 // and giving repeated taps a new sheet identity.
                 selectedMuscleSelection = MuscleDetailSelection(group: group)
-            })
+            },
+            setsPerMuscleGoal: setsPerMuscleGoal)
         .sheet(item: $selectedMuscleSelection) { selection in
             let currentSets = selectedVolume[selection.group] ?? 0
             let selectedHistory = selectedVolumePerformerKey.flatMap {
@@ -227,11 +244,11 @@ struct HomeWeekDashboardSection: View {
             } label: {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Text(title).font(.headline).foregroundStyle(.primary)
+                        Text(title).font(CadenceType.bodySemibold).foregroundStyle(.primary)
                         Spacer()
-                        Text(value).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                        Text(value).font(CadenceType.bodySemibold).foregroundStyle(.secondary)
                         Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                            .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                            .font(CadenceType.captionSemibold).foregroundStyle(.secondary)
                     }
                     ProgressView(value: progress).tint(tint)
                 }

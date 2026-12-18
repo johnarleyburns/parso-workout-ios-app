@@ -11,7 +11,7 @@ struct WatchHomeWorkoutSelectionTests {
         #expect(state.choices.map(\.id) == HomeWorkoutStartChoice.allChoices.map(\.id))
         #expect(state.choices.map(\.title) == HomeWorkoutStartChoice.allChoices.map(\.title))
         #expect(state.choices.contains(.suggestedCardio))
-        #expect(state.choices.prefix(2).map(\.title) == ["Quick Lift", "Quick Cardio"])
+        #expect(state.choices.prefix(2).map(\.title) == ["Strength", "Cardio"])
         #expect(!state.choices.contains(.strength(.suggested)))
         #expect(state.launchChoice == nil)
     }

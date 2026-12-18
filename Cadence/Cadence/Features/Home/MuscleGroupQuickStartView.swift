@@ -7,14 +7,14 @@ import CadencePhoneFeatures
 
 /// Muscle-coverage suggestion (Home "muscle groups" tile): offers a fresh session
 /// built from catalog suggestions that fill this week's gaps and hands it back as a
-/// transient `EditablePlan`. It never reads or writes `PlanningDraft`.
+/// transient `EditablePlan`.
 struct MuscleGroupQuickStartView: View {
     let tiers: HomeDashboardPresenter.GapTiers
     private var missing: [MuscleGroup] { tiers.all }
     /// Hands a ready-to-start session back to Home to launch (live) + dismiss.
     let onStart: (WorkoutSession) -> Void
-    /// Hands a draft plan back to Home so "Start with these" opens the Workout
-    /// Plan editor instead of launching the session immediately.
+    /// Hands a transient editor plan back to Home so "Start with these" opens
+    /// the Workout Plan editor instead of launching the session immediately.
     let onPlan: (EditablePlan) -> Void
 
     @Environment(\.modelContext) private var context
@@ -33,7 +33,7 @@ struct MuscleGroupQuickStartView: View {
                 if allowedSuggestions.isEmpty {
                     Section {
                         Text("You've hit every muscle group this week 💪")
-                            .font(.subheadline).foregroundStyle(.secondary)
+                            .cadenceFont(.body).foregroundStyle(CadenceTheme.textSecondary)
                             .accessibilityIdentifier("groupQuick.missing")
                     }
                 }
@@ -41,14 +41,19 @@ struct MuscleGroupQuickStartView: View {
                 if !allowedSuggestions.isEmpty {
                     Section("Build from suggestions") {
                         ForEach(allowedSuggestions, id: \.id) { t in
-                            HStack {
+                            HStack(spacing: CadenceTheme.rowGap) {
                                 Text(t.name.localizedExerciseName)
-                                Spacer()
+                                    .cadenceFont(.body)
+                                    .foregroundStyle(CadenceTheme.textPrimary)
+                                Spacer(minLength: 0)
                                 Text(ExerciseLibrary.muscleGroups(of: t)
                                         .filter { missing.contains($0) }
                                         .map(\.displayName).joined(separator: ", "))
-                                    .font(.caption).foregroundStyle(.secondary)
+                                    .cadenceFont(.caption)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
+                                    .multilineTextAlignment(.trailing)
                             }
+                            .frame(minHeight: CadenceTheme.rowMinHeight)
                         }
                         CoachSourcesLink(
                             citationIds: CitationRegistry.strengthVolumePool.citationIds,
@@ -59,11 +64,13 @@ struct MuscleGroupQuickStartView: View {
                             Label("Start with these", systemImage: "plus.circle.fill")
                                 .frame(maxWidth: .infinity)
                         }
-                        .cadenceGlassButton(prominent: true, tint: .green)
+                        .buttonStyle(CadencePrimaryButtonStyle())
                         .accessibilityIdentifier("groupQuick.buildStart")
                     }
                 }
             }
+            .listStyle(.insetGrouped)
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle("Strength Workout")
             .navigationBarTitleDisplayMode(.inline)
             .task(id: sessions.count) { await refresh() }

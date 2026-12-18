@@ -31,7 +31,11 @@ struct StoreSchemaCoverageTests {
             PersistedClientRelationship.self,
             ExerciseSuggestionExclusion.self,
             ScheduledWorkout.self,
-            PlanningDraft.self
+            PlanningDraft.self,
+            CustomRoutine.self,
+            CustomYogaRoutine.self,
+            CustomYogaPose.self,
+            MindfulnessSession.self
         ]
 
         // `Schema.entity(for:)` is unavailable on the package's macOS 14
@@ -69,7 +73,8 @@ struct StoreSchemaCoverageTests {
                                "trainingZonePolicyRaw", "intensitySummaryData", "intensityProfileData",
                                "standardMETMinutes", "standardMETValue", "metBasisRaw", "metMethodRaw",
                                "recordOriginRaw", "healthKitProvenanceData"],
-            "Exercise": ["annotationConfidence", "category", "createdAt", "defaultBarWeightKg",
+            "Exercise": ["annotationConfidence", "category", "createdAt", "customPhotoData1",
+                         "customPhotoData2", "defaultBarWeightKg",
                          "directMusclesData", "equipment", "force", "id",
                          "imageName", "indirectMusclesData", "instructionsData", "isCustom",
                          "isFavorite", "isLateral", "level", "loadAccountingMode",
@@ -98,11 +103,25 @@ struct StoreSchemaCoverageTests {
                                   "planID"],
             "ExerciseSuggestionExclusion": ["createdAt", "exerciseKey", "exerciseNameSnapshot",
                                               "id", "isActive", "originDevice", "reasonRaw", "updatedAt"],
-            "ScheduledWorkout": ["createdAt", "deletedAt", "id", "originDevice", "payloadData",
-                                  "payloadVersion", "scheduledDate", "scheduledDayKey", "startedSessionID",
+            "ScheduledWorkout": ["createdAt", "deletedAt", "durationMinutes", "id", "occurrenceStatesData",
+                                  "originDevice", "payloadData", "payloadVersion", "repeatEndDayKey",
+                                  "repeatWeekdaysRaw", "routineIdentifier", "routineKindRaw",
+                                  "scheduledDate", "scheduledDayKey", "startedSessionID",
                                   "statusRaw", "timeZoneIdentifier", "title", "updatedAt"],
             "PlanningDraft": ["createdAt", "deletedAt", "id", "originDevice", "payloadData",
                                "payloadVersion", "title", "updatedAt"],
+            "CustomRoutine": ["createdAt", "deletedAt", "exerciseCount", "id", "name",
+                               "originDevice", "payloadData", "payloadVersion", "updatedAt"],
+            "CustomYogaRoutine": ["createdAt", "deletedAt", "id", "name",
+                                   "originDevice", "payloadData", "payloadVersion",
+                                   "stepCount", "updatedAt"],
+            "CustomYogaPose": ["createdAt", "defaultHoldSeconds", "deletedAt", "details",
+                                "id", "imageData", "name", "originDevice", "sanskritName",
+                                "updatedAt"],
+            "MindfulnessSession": ["completedSteps", "endedAt", "id", "isLogged", "kindRaw",
+                                   "notes", "plannedDurationSeconds", "practiceSeconds",
+                                   "routineID", "routineTitle", "sourceRaw", "start",
+                                   "totalSteps", "updatedAt"],
             "Person": ["createdAt", "id", "isMe", "isArchived", "name", "originDevice", "updatedAt"],
             "ReadinessEntry": ["date", "fatigueEnergy", "hasPainOrIllnessConcern", "id",
                                 "muscleSoreness", "sleepQuality", "stressMood", "updatedAt"],
@@ -118,7 +137,7 @@ struct StoreSchemaCoverageTests {
                                 "healthKitWorkoutUUID", "lastMeaningfulActivityAt", "inactivityAutoEndedAt", "endReasonRaw", "hrAppliedFinalSequence", "hrCompletionPending", "hrBackupData", "hrCoverageData", "hasManualCardioMinutesOverride", "hrSamplesData", "id", "intensitySummaryData", "isLogged", "notes", "originDevice", "planKey",
                                 "planSessionID", "plannedExerciseNamesData", "plannedPerformerPrescriptionsData",
                                 "plannedPrescriptionsData", "plannedRepLadderData", "prescribedLoadKg",
-                                "scheduledWorkoutID", "setEntryRepOverridesJSON", "templateName", "title", "updatedAt", "warmupSeconds"]
+                                "scheduledWorkoutID", "scheduledOccurrenceDayKey", "setEntryRepOverridesJSON", "templateName", "title", "updatedAt", "warmupSeconds"]
         ]
 
         let actual = Dictionary(uniqueKeysWithValues: CadenceStore.schema.entities.map {

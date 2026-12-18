@@ -34,7 +34,7 @@ extension WorkoutPlanEditor {
             }
             if let message = hooks.message {
                 Text(message)
-                    .font(.footnote)
+                    .font(CadenceType.caption)
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("suggestedStrength.message")
             }
@@ -44,6 +44,18 @@ extension WorkoutPlanEditor {
             .disabled(hooks.isRegenerating)
             .accessibilityIdentifier(SuggestedStrengthActionContract.startIdentifier)
         }
+    }
+
+    @ViewBuilder var planScheduleSection: some View {
+        let data = (try? ScheduledWorkoutStore.encode(plan)) ?? Data()
+        let estimate = WorkoutDurationEstimator.estimate(
+            plan: plan, workSecondsSamples: [])?.minutes
+        ScheduleWorkoutSection(
+            title: plan.title.isEmpty ? String(localized: "Workout") : plan.title,
+            payloadData: data,
+            payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
+            defaultDurationMinutes: ScheduledWorkoutDefaults.minutes(estimate: estimate),
+            hasDurationEstimate: estimate != nil)
     }
 
     var sendToWatchButton: some View {

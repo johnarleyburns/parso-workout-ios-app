@@ -37,6 +37,13 @@ struct HomeWeeklyIntentCacheTests {
         #expect(back == snapshot())
     }
 
+    @Test func snapshotWrittenBeforeYogaRingStillDecodes() throws {
+        let data = try JSONEncoder().encode(snapshot())
+        let decoded = try JSONDecoder().decode(HomeWeeklyIntentSnapshot.self, from: data)
+        #expect(decoded == snapshot())
+        #expect(decoded.yogaMinutes == nil)
+    }
+
     @Test func nilFileURLStaysMemoryOnly() async {
         let store = HomeWeeklyIntentCacheStore(fileURL: nil)
         await store.save(snapshot())

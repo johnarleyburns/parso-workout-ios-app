@@ -8,37 +8,51 @@ import CadencePhoneFeatures
 extension SessionView {
     // MARK: Unplanned list footer
 
+    private var addExerciseButton: some View {
+        Button {
+            pickerPresented = true
+        } label: {
+            Text("Add exercise")
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .buttonStyle(CadenceSecondaryButtonStyle())
+        .accessibilityIdentifier("session.addExercise")
+        .accessibilityHint("Choose another movement for this workout.")
+    }
+
+    private var suggestExerciseButton: some View {
+        Button {
+            suggestExercise()
+        } label: {
+            Label("Suggest", systemImage: "wand.and.stars")
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .buttonStyle(CadenceSecondaryButtonStyle())
+        .accessibilityIdentifier("session.coachExercise")
+        .accessibilityLabel("Suggest an exercise")
+        .accessibilityHint("Asks the coach for a movement that fits this workout.")
+    }
+
     @ViewBuilder
     var addExerciseSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Button {
-                    pickerPresented = true
-                } label: {
-                    Label("Add exercise", systemImage: "plus")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity, minHeight: 44)
+        VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: CadenceTheme.cardSpacing) {
+                    addExerciseButton
+                    suggestExerciseButton
                 }
-                .buttonStyle(.bordered)
-                .accessibilityIdentifier("session.addExercise")
-                .accessibilityHint("Choose another movement for this workout.")
-
-                Button {
-                    suggestExercise()
-                } label: {
-                    Label("Suggest", systemImage: "wand.and.stars")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                VStack(spacing: CadenceTheme.cardContentGap) {
+                    addExerciseButton
+                    suggestExerciseButton
                 }
-                .buttonStyle(.bordered)
-                .accessibilityIdentifier("session.coachExercise")
-                .accessibilityLabel("Suggest an exercise")
-                .accessibilityHint("Asks the coach for a movement that fits this workout.")
             }
 
             if !recentExerciseNames.isEmpty {
                 Text("Recent")
-                    .font(.headline)
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 Menu {
                     ForEach(recentExerciseNames, id: \.self) { name in
@@ -47,20 +61,21 @@ extension SessionView {
                         }
                     }
                 } label: {
-                    HStack(spacing: 10) {
+                    HStack(spacing: CadenceTheme.rowGap) {
                         Image(systemName: "clock.arrow.circlepath")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .frame(width: CadenceTheme.rowIconColumn)
                         Text("Add recent: \(recentExerciseNames.first?.localizedExerciseName ?? "")")
-                            .font(.subheadline.weight(.medium))
+                            .cadenceFont(.bodyMedium)
                             .lineLimit(1)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Spacer(minLength: 0)
                         Image(systemName: "chevron.down")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.tertiary)
+                            .cadenceFont(.captionSemibold)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                     }
-                    .frame(minHeight: 48)
-                    .padding(.horizontal, 12)
-                    .background(.background.secondary,
+                    .padding(.horizontal, CadenceTheme.cardInset)
+                    .frame(minHeight: CadenceTheme.rowMinHeight)
+                    .background(CadenceTheme.raisedSurface,
                                 in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .contentShape(Rectangle())
                 }
@@ -68,8 +83,6 @@ extension SessionView {
                 .accessibilityHint("Adds the selected recent exercise")
             }
         }
-        .padding(.top, 4)
-        .padding(.bottom, 16)
     }
 
     func addRecentExercise(named name: String) {
@@ -77,7 +90,7 @@ extension SessionView {
             return
         }
         handleExercisePickerSelection(exercise)
-        expandedExerciseID = exercise.id
+        inspectedExerciseID = exercise.id
         pendingScrollExerciseID = exercise.id
     }
 }

@@ -46,8 +46,8 @@ struct WatchFieldTestBatch2Tests {
     }
 
     @Test func setEntryUsesTheRequestedAbbreviations() {
-        #expect(WatchSetEntryPresentation.repsUnit == "rps")
-        #expect(WatchSetEntryPresentation.logButtonSystemImage == "checkmark.square.fill")
+        #expect(WatchSetEntryPresentation.repsUnit == "reps")
+        #expect(WatchSetEntryPresentation.logButtonSystemImage == "checkmark")
     }
 
     @Test func addExerciseCustomRowHasStableCopy() {

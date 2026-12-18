@@ -27,7 +27,10 @@ struct PlanningDomainTests {
     @Test func policyPresetsKeepShippedValues() {
         #expect(PlanningPolicy.safe.maxTotalSetsPerSession == 18)
         #expect(PlanningPolicy.safe.respectsRestDays)
+        #expect(PlanningPolicy.safe.maxExercisesPerSession == 8)
         #expect(PlanningPolicy.meetDeficits.maxExtraStrengthSlots == 7)
+        #expect(PlanningPolicy.meetDeficits.maxExercisesPerSession == 8)
+        #expect(CoachSessionLimits.maximumExercisesPerWorkout == 8)
         #expect(!PlanningPolicy.meetDeficits.respectsMRVCeiling)
     }
 }

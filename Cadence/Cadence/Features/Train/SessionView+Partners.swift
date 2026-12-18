@@ -21,7 +21,7 @@ extension SessionView {
                             } label: {
                                 HStack {
                                     performerChip(p)
-                                    Text(p.name).foregroundStyle(.primary)
+                                    Text(p.name).foregroundStyle(CadenceTheme.textPrimary)
                                     Spacer()
                                     Image(systemName: "plus.circle").foregroundStyle(.tint)
                                 }
@@ -38,7 +38,7 @@ extension SessionView {
                     ForEach(allPeople.filter { !$0.isMe && !$0.isArchived }) { p in
                         Button { togglePartnerScope(p) } label: {
                             HStack {
-                                Text(p.name).foregroundStyle(.primary)
+                                Text(p.name).foregroundStyle(CadenceTheme.textPrimary)
                                 Spacer()
                                 if session.activePartnerIDs.contains(p.id.uuidString) {
                                     Image(systemName: "checkmark").foregroundStyle(.tint)
@@ -64,7 +64,7 @@ extension SessionView {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { addPartnerPresented = false }
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { addPartnerPresented = false }
                         .accessibilityIdentifier("partner.quick.done")
                 }
             }
@@ -86,7 +86,7 @@ extension SessionView {
                             HStack {
                                 performerChip(person)
                                 Text(person.isMe ? "Me" : person.name)
-                                    .foregroundStyle(.primary)
+                                    .foregroundStyle(CadenceTheme.textPrimary)
                                 Spacer()
                                 Button {
                                     moveRosterMember(from: index, by: -1)
@@ -120,7 +120,7 @@ extension SessionView {
                     ForEach(allPeople.filter { !$0.isMe && !$0.isArchived }) { p in
                         Button { togglePartnerScope(p) } label: {
                             HStack {
-                                Text(p.name).foregroundStyle(.primary)
+                                Text(p.name).foregroundStyle(CadenceTheme.textPrimary)
                                 Spacer()
                                 if session.activePartnerIDs.contains(p.id.uuidString) {
                                     Image(systemName: "checkmark").foregroundStyle(.tint)
@@ -146,7 +146,7 @@ extension SessionView {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { managePartnersPresented = false }
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { managePartnersPresented = false }
                         .accessibilityIdentifier("partner.manage.done")
                 }
             }

@@ -1,5 +1,12 @@
 import Foundation
 
+/// Hard cap shared by every coach-created strength routine or session.
+/// The editable plan can still be changed by the owner, but generated
+/// suggestions never exceed this many exercises.
+public enum CoachSessionLimits {
+    public static let maximumExercisesPerWorkout = 8
+}
+
 /// Tunable guardrails the plan optimizer respects. `.safe` is the coach's default
 /// (never plans back-to-back hard days, caps session size, stays under MRV, honors
 /// rest days). `.meetDeficits` is the user-invoked "ignore constraints and plan to
@@ -41,12 +48,12 @@ public struct PlanningPolicy: Sendable, Equatable {
         self.requiresTwoADayPreferenceForExtraSlots = requiresTwoADayPreferenceForExtraSlots
     }
 
-    /// The coach's default guardrails. ~6 exercises / ~18 sets per session
-    /// (4 compound + 2 isolation) fits whole-body weekly coverage for 2-3
-    /// strength days; ~50-55 min.
+    /// The coach's default guardrails. At most 8 exercises / ~18 sets per
+    /// session (4 compound + 2 isolation) fits whole-body weekly coverage for
+    /// 2-3 strength days; ~50-55 min.
     public static let safe = PlanningPolicy(
         maxSetsPerExercise: 4,
-        maxExercisesPerSession: 6,
+        maxExercisesPerSession: CoachSessionLimits.maximumExercisesPerWorkout,
         maxTotalSetsPerSession: 18,
         maxExtraStrengthSlots: 1,
         respectsRecoveryEligibility: true,
@@ -55,9 +62,10 @@ public struct PlanningPolicy: Sendable, Equatable {
         requiresTwoADayPreferenceForExtraSlots: true)
 
     /// User opt-out: relax the guardrails to close the week's volume deficits.
+    /// The 8-exercise workout cap is never relaxed.
     public static let meetDeficits = PlanningPolicy(
         maxSetsPerExercise: 8,
-        maxExercisesPerSession: 12,
+        maxExercisesPerSession: CoachSessionLimits.maximumExercisesPerWorkout,
         maxTotalSetsPerSession: 60,
         maxExtraStrengthSlots: 7,
         respectsRecoveryEligibility: false,

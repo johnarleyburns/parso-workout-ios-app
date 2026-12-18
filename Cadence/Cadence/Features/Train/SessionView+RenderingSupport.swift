@@ -6,7 +6,7 @@ import CadenceWorkoutFeatures
 /// Keeps the inline editor's generic view tree out of SessionView's already
 /// large result builder. This is intentionally a presentation-only wrapper;
 /// all workout mutations remain owned by SessionView.
-private struct SessionInlineEditorSheet: View {
+struct SessionInlineEditorSheet: View {
     let config: InlineEditorConfig
     let exercise: Exercise
     let wouldBePR: (Double, Int) -> Bool
@@ -27,6 +27,7 @@ private struct SessionInlineEditorSheet: View {
             onActivity: onActivity,
             onEffortMode: onEffortMode,
             onAddPartner: onAddPartner)
+            .id(config.id)
     }
 }
 extension SessionView {
@@ -58,8 +59,11 @@ extension SessionView {
             try? context.save()
         }
         seedRepSchemeIfNeeded()
-        if expandedExerciseID == nil {
-            expandedExerciseID = initiallyExpandedExerciseID
+        if !appliedInitialExpansion {
+            appliedInitialExpansion = true
+            if let initiallyExpandedExerciseID {
+                inspectedExerciseID = initiallyExpandedExerciseID
+            }
         }
     }
 
@@ -97,7 +101,7 @@ extension SessionView {
             _ = try? WorkoutRepository.addAdHocExercise(exercise, to: session, in: context)
         }
         // Show the new card (and its suggested ghost row) immediately.
-        expandedExerciseID = exercise.id
+        inspectedExerciseID = exercise.id
         pendingScrollExerciseID = exercise.id
         recordActivity() // Return to the workout screen; the user adds the set.
     }
@@ -213,7 +217,7 @@ extension SessionView {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { datePickerPresented = false }
+                        CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { datePickerPresented = false }
                     }
                 }
         }
@@ -234,7 +238,7 @@ extension SessionView {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { endDatePickerPresented = false }
+                        CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { endDatePickerPresented = false }
                     }
                 }
         }
@@ -247,7 +251,7 @@ extension SessionView {
         GuidedPhaseOverlay(
             title: String(localized: "Cool Down"),
             minutes: session.cooldownSeconds > 0 ? Int(session.cooldownSeconds / 60) : settings.cooldownMinutes,
-            tint: .teal,
+            tint: Color(red: 0.392, green: 0.824, blue: 1),
             idPrefix: "cooldown",
             soundsEnabled: settings.workoutSounds,
             // Match Warm Up: the live HR is the hero above the countdown, the
@@ -265,27 +269,24 @@ extension SessionView {
     @ViewBuilder
     var sessionTopOverlay: some View {
         if isActiveSession, active.isPaused {
-            // Pause is a whole-surface state, not a tiny header label. The
-            // blurred backdrop makes it unmistakable and keeps Resume one tap
-            // away even when the dock is below the fold.
+            // Pause is a whole-surface state, not a tiny header label. An
+            // opaque semantic surface keeps Resume legible with Reduce
+            // Transparency enabled and as a single clear layer.
             ZStack {
-                Rectangle()
-                    .fill(.ultraThinMaterial)
+                CadenceTheme.surface
                     .ignoresSafeArea()
                 VStack(spacing: 18) {
                     Image(systemName: "pause.fill")
                         .font(.system(size: 40, weight: .bold))
                         .foregroundStyle(.orange)
-                    Text("PAUSED")
-                        .font(.system(size: 54, weight: .black, design: .rounded))
-                        .tracking(2)
-                        .foregroundStyle(.primary)
+                    CadenceMetricText(text: String(localized: "PAUSED"), tracking: 2)
+                        .foregroundStyle(CadenceTheme.textPrimary)
                         .accessibilityIdentifier("session.paused.label")
                     Button {
                         togglePause()
                     } label: {
                         Label("Resume", systemImage: "play.fill")
-                            .font(.headline)
+                            .cadenceFont(.bodySemibold)
                             .frame(minWidth: 180, minHeight: 50)
                     }
                     .buttonStyle(.borderedProminent)
@@ -306,9 +307,11 @@ extension SessionView {
             }
         } else if healthSaved {
             Text("Saved to Apple Health")
-                .font(.caption)
-                .padding(8)
-                .cadenceGlass(in: Capsule(), fallback: .thinMaterial)
+                .cadenceFont(.caption)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(CadenceTheme.raisedSurface, in: Capsule())
+                .overlay(Capsule().strokeBorder(CadenceTheme.separator, lineWidth: 1))
                 .accessibilityIdentifier("session.healthSaved")
         }
     }
@@ -329,7 +332,7 @@ extension SessionView {
         if reduceMotion {
             proxy.scrollTo(target, anchor: .top)
         } else {
-            withAnimation(.easeInOut(duration: 0.25)) {
+            withAnimation(CadenceMotion.emphasis) {
                 proxy.scrollTo(target, anchor: .top)
             }
         }

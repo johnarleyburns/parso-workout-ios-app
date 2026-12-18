@@ -9,57 +9,85 @@ struct WatchWeekView: View {
     let summary: WatchSync.WeekSummary?
     var overlays: [WatchWeekLocalOverlay] = []
     var currentWeekKey: String
+    /// Page-style TabView builds every page eagerly. Keep the expensive ring
+    /// geometry off the Today page until this page is actually visible.
+    var isActive: Bool = true
 
     private var rings: [WatchWeekRing] {
         WatchWeekRings.rings(baseline: summary, overlays: overlays, currentWeekKey: currentWeekKey)
     }
 
+    @ViewBuilder
     var body: some View {
-        GeometryReader { proxy in
-            // Slightly smaller than the width-limited maximum so the ring keeps
-            // visible breathing room above and below on every Watch size.
-            let side = min(proxy.size.width * 0.92, proxy.size.height * 0.55)
-            VStack(spacing: 4) {
-                ZStack {
-                    ring(rings[0], diameter: side, lineWidth: max(8, side * 0.11))
-                    ring(rings[1], diameter: side * 0.62, lineWidth: max(8, side * 0.11))
-                }
-                .frame(width: side, height: side)
-                .accessibilityHidden(true)
-                HStack(spacing: 6) {
-                    legend(rings[0], unit: String(localized: "Sets"), title: String(localized: "Strength"))
-                    legend(rings[1], unit: String(localized: "Min"), title: String(localized: "Cardio"))
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        if isActive {
+            content
+        } else {
+            Color.clear
         }
-        .navigationTitle("This Week")
+    }
+
+    private var content: some View {
+        GeometryReader { proxy in
+            let side = min(proxy.size.width * 0.58, proxy.size.height * 0.44)
+            let rings = self.rings
+            ScrollView {
+                VStack(spacing: 10) {
+                    ZStack {
+                        ring(rings[0], diameter: side, lineWidth: max(9, side * 0.12), tint: WatchTone.intervals)
+                        ring(rings[1], diameter: side * 0.64, lineWidth: max(9, side * 0.12), tint: WatchTone.accent)
+                    }
+                    .frame(width: side, height: side)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityHidden(true)
+                    VStack(spacing: 6) {
+                        legendRow(rings[0], title: String(localized: "Strength"),
+                                  valueText: "\(rings[0].displayValue) \(String(localized: "sets"))",
+                                  tint: WatchTone.intervals, unit: String(localized: "Sets"))
+                        legendRow(rings[1], title: String(localized: "Cardio"),
+                                  valueText: "\(rings[1].displayValue) \(String(localized: "min"))",
+                                  tint: WatchTone.accent, unit: String(localized: "Min"))
+                    }
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 6)
+            }
+        }
+        .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle("This Week")
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("watch.thisWeek")
     }
 
-    private func ring(_ ring: WatchWeekRing, diameter: CGFloat, lineWidth: CGFloat) -> some View {
+    private func ring(_ ring: WatchWeekRing, diameter: CGFloat, lineWidth: CGFloat,
+                      tint: Color) -> some View {
         ZStack {
-            Circle().stroke(Self.color(ring.tone, cardio: ring.kind == .cardio).opacity(0.25), lineWidth: lineWidth)
-            Circle().trim(from: 0, to: ring.progress)
-                .stroke(Self.color(ring.tone, cardio: ring.kind == .cardio), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+            Circle().stroke(Color.white.opacity(0.14), lineWidth: lineWidth)
+            Circle().trim(from: 0, to: min(1, max(0, ring.progress)))
+                .stroke(tint, style: StrokeStyle(lineWidth: lineWidth, lineCap: .butt))
                 .rotationEffect(.degrees(-90))
         }
         .frame(width: diameter, height: diameter)
     }
 
-    private func legend(_ ring: WatchWeekRing, unit: String, title: String) -> some View {
-        VStack(spacing: 0) {
-            Text(title).font(.caption2.weight(.semibold)).foregroundStyle(Self.color(ring.tone, cardio: ring.kind == .cardio))
-            Text("\(ring.displayValue)").font(.system(.title3, design: .rounded).weight(.bold))
+    private func legendRow(_ ring: WatchWeekRing, title: String, valueText: String,
+                           tint: Color, unit: String) -> some View {
+        let remaining = Int(max(0, ring.target - ring.value).rounded())
+        return HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(title)
+                .watchBodySemibold()
+                .foregroundStyle(WatchTone.primary)
+            Spacer(minLength: 4)
+            Text(valueText)
+                .watchBodySemibold()
                 .monospacedDigit()
-                .foregroundStyle(Self.color(ring.tone, cardio: ring.kind == .cardio))
-            Text(unit).font(.caption2).foregroundStyle(Self.color(ring.tone, cardio: ring.kind == .cardio))
+                .foregroundStyle(tint)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("\(title): \(ring.displayValue) \(unit) this week"))
-        .accessibilityValue(Text(Self.toneText(ring.tone)))
+        .accessibilityValue(Text(Self.toneText(ring.tone))
+            + Text(verbatim: " · ") + Text("\(remaining) \(unit) remaining"))
+        .accessibilityIdentifier("watch.week.remaining.\(ring.kind.rawValue)")
     }
 
     static func color(_ tone: WatchWeekRingTone, cardio: Bool = false) -> Color {

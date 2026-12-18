@@ -5,22 +5,62 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
-/// The inline workout list on Today. Field testing moved this out of a popup
-/// and removed its Start button: tapping a row starts that workout directly,
-/// exactly like the Watch launcher. On iPad the same ordered choices become a
-/// four-column grid so the start surface matches the dashboard's wider canvas.
+private struct HomeStartWidthKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
+    }
+}
+
+/// P054 launch shortcuts: Strength, Run, Walk and Yoga in a 2 × 2 equal tile
+/// grid (one column below 320 pt usable content width or at accessibility
+/// Dynamic Type sizes). Every tile opens its existing selection or setup flow
+/// and never starts a workout directly.
 struct HomeWorkoutStartControls: View {
     let onQuickLift: () -> Void
-    let onQuickCardio: () -> Void
+    let onYoga: () -> Void
     let onSuggested: () -> Void
     let onCardio: (WorkoutType) -> Void
-    let onCustomCardio: (String, Bool) -> Void
+    let onCustomCardio: (String, Bool, CardioTrainingMode, String) -> Void
     let onSuggestedCardio: () -> Void
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showingCustomCardio = false
     @State private var showingAllCardio = false
+    @State private var usableWidth: CGFloat = .infinity
     @Query(sort: \CardioWorkout.start, order: .reverse) private var cardioWorkouts: [CardioWorkout]
+
+    private enum LaunchTile: String, CaseIterable, Identifiable {
+        case strength, run, walk, yoga
+
+        var id: String { rawValue }
+
+        var title: LocalizedStringKey {
+            switch self {
+            case .strength: return "Strength"
+            case .run: return "Run"
+            case .walk: return "Walk"
+            case .yoga: return "Yoga"
+            }
+        }
+
+        var symbol: String {
+            switch self {
+            case .strength: return "dumbbell.fill"
+            case .run: return "figure.run"
+            case .walk: return "figure.walk"
+            case .yoga: return "figure.yoga"
+            }
+        }
+
+        var accessibilityIdentifier: String {
+            switch self {
+            case .strength: return "home.start.strength.quick"
+            case .run: return "home.start.run"
+            case .walk: return "home.start.walk"
+            case .yoga: return "home.start.yoga"
+            }
+        }
+    }
 
     /// The three most recently logged cardio types, newest first, deduplicated.
     private var recentCardio: [WorkoutType] {
@@ -33,35 +73,42 @@ struct HomeWorkoutStartControls: View {
 
     private var rows: [HomeStartRow] { HomeStartList.rows(recentCardio: recentCardio) }
     private var recentChoices: [HomeWorkoutStartChoice] {
-        HomeStartList.recentChoices(recentCardio: recentCardio)
+        rows.compactMap { row in
+            guard case .choice(let choice) = row,
+                  choice != .strength(.quick), choice != .quickCardio else { return nil }
+            return choice
+        }
     }
 
-    /// The iPad start surface is explicitly four equal columns, matching the
-    /// dashboard's first two rows. Accessibility sizes fall back to the phone
-    /// list so labels keep their full width.
     private var columnCount: Int {
-        horizontalSizeClass == .regular && !dynamicTypeSize.isAccessibilitySize ? 4 : 1
+        dynamicTypeSize.isAccessibilitySize || usableWidth < 320 ? 1 : 2
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
             Text("Start a Workout")
-                .font(.headline)
+                .cadenceFont(.bodySemibold)
                 .padding(.bottom, 8)
-            if columnCount > 1 {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12),
-                                         count: columnCount),
-                          alignment: .leading,
-                          spacing: 12) {
-                    ForEach(rows) { item in
-                        gridItem(item)
-                    }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12),
+                                     count: columnCount),
+                      alignment: .leading,
+                      spacing: 12) {
+                ForEach(LaunchTile.allCases) { tile in
+                    launchTile(tile)
                 }
-            } else {
-                phoneStartLayout
             }
+            recentCardioMenu
+            moreRow
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            GeometryReader { proxy in
+                Color.clear.preference(key: HomeStartWidthKey.self, value: proxy.size.width)
+            }
+        }
+        .onPreferenceChange(HomeStartWidthKey.self) { width in
+            if width > 0 { usableWidth = width }
+        }
         .sheet(isPresented: $showingAllCardio) {
             NavigationStack {
                 List(HomeStartList.moreChoices(), id: \.id) { option in
@@ -77,7 +124,7 @@ struct HomeWorkoutStartControls: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Close") { showingAllCardio = false }
+                        CadenceToolbarIconButton(systemImage: "xmark", label: "Close") { showingAllCardio = false }
                     }
                 }
             }
@@ -85,54 +132,50 @@ struct HomeWorkoutStartControls: View {
         }
         .sheet(isPresented: $showingCustomCardio) {
             NavigationStack {
-                OtherCardioEntryView { description, gps in
+                OtherCardioEntryView { description, gps, mode, protocolID in
                     showingCustomCardio = false
-                    onCustomCardio(description, gps)
+                    onCustomCardio(description, gps, mode, protocolID)
                 }
             }
         }
         .accessibilityIdentifier("home.start.workoutList")
     }
 
-    /// Phone hierarchy: two immediate starts, then one menu for recent cardio
-    /// and the full catalog. iPad keeps the four-column grid above.
-    private var phoneStartLayout: some View {
-        VStack(spacing: 10) {
-            HStack(spacing: 10) {
-                phonePrimaryButton(.strength(.quick))
-                phonePrimaryButton(.quickCardio)
-            }
-            recentCardioMenu
-        }
-    }
-
-    private func phonePrimaryButton(_ option: HomeWorkoutStartChoice) -> some View {
-        let tint = tint(for: option)
-        return Button {
+    private func launchTile(_ tile: LaunchTile) -> some View {
+        Button {
             Haptics.selection()
-            start(option)
-        } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                Image(systemName: option.symbol)
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(tint)
-                    .frame(width: 36, height: 36)
-                    .background(tint.opacity(0.14), in: Circle())
-                Text(LocalizedStringKey(option.title))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.primary)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
+            switch tile {
+            case .strength: onQuickLift()
+            case .run: onCardio(.run)
+            case .walk: onCardio(.walk)
+            case .yoga: onYoga()
             }
-            .frame(maxWidth: .infinity, minHeight: 82, alignment: .topLeading)
-            .padding(12)
-            .background(tint.opacity(0.08),
-                        in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .contentShape(Rectangle())
+        } label: {
+            VStack(spacing: CadenceTheme.cardContentGap) {
+                Image(systemName: tile.symbol)
+                    .cadenceFont(.title)
+                    .foregroundStyle(CadenceTheme.accentText)
+                    .accessibilityHidden(true)
+                Text(tile.title)
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, minHeight: max(88, CadenceTheme.rowMinHeight), alignment: .center)
+            .padding(.horizontal, CadenceTheme.actionHorizontalPadding)
+            .padding(.vertical, 12)
+            .background(CadenceTheme.cardBackground,
+                        in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous)
+                    .strokeBorder(CadenceTheme.separator, lineWidth: 1)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
         }
         .buttonStyle(.plain)
-        .accessibilityIdentifier("home.start.\(option.id)")
-        .accessibilityHint("Starts \(option.title)")
+        .accessibilityIdentifier(tile.accessibilityIdentifier)
+        .accessibilityLabel(Text(tile.title))
     }
 
     private var recentCardioMenu: some View {
@@ -153,123 +196,28 @@ struct HomeWorkoutStartControls: View {
                 Label("All cardio", systemImage: "ellipsis.circle")
             }
         } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: CadenceTheme.rowGap) {
                 Image(systemName: "clock.arrow.circlepath")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .frame(width: CadenceTheme.rowIconColumn)
+                    .accessibilityHidden(true)
                 Text("Recent: \(recentChoices.map(\.title).joined(separator: " · "))")
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.primary)
-                    .lineLimit(1)
+                    .cadenceFont(.bodyMedium)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .lineLimit(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.down")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(CadenceTheme.textTertiary)
+                    .accessibilityHidden(true)
             }
-            .frame(minHeight: 48)
-            .padding(.horizontal, 12)
-            .background(.background.secondary,
-                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .frame(minHeight: CadenceTheme.rowMinHeight)
+            .padding(.horizontal, CadenceTheme.actionHorizontalPadding)
+            .background(CadenceTheme.cardBackground,
+                        in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
             .contentShape(Rectangle())
         }
         .accessibilityIdentifier("home.start.recentCardio")
         .accessibilityHint("Shows recent cardio and the full cardio catalog")
-    }
-
-    private func row(_ option: HomeWorkoutStartChoice) -> some View {
-        let tint = tint(for: option)
-        return Button {
-            Haptics.selection()
-            start(option)
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: option.symbol)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(tint)
-                    .frame(width: 34, height: 34)
-                    .background(tint.opacity(0.14), in: Circle())
-                Text(LocalizedStringKey(option.title))
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(.primary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-            }
-            .frame(minHeight: 48)
-            .background(tint.opacity(0.08),
-                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("home.start.\(option.id)")
-        .accessibilityHint("Starts \(option.title)")
-    }
-
-    @ViewBuilder
-    private func gridItem(_ item: HomeStartRow) -> some View {
-        switch item {
-        case .choice(let option):
-            gridButton(option)
-        case .more:
-            gridMoreButton
-        }
-    }
-
-    private func gridButton(_ option: HomeWorkoutStartChoice) -> some View {
-        let tint = tint(for: option)
-        return Button {
-            Haptics.selection()
-            start(option)
-        } label: {
-            VStack(alignment: .leading, spacing: 10) {
-                Image(systemName: option.symbol)
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(tint)
-                    .frame(width: 38, height: 38)
-                    .background(tint.opacity(0.14), in: Circle())
-                Text(LocalizedStringKey(option.title))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.primary)
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(2)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
-            .padding(12)
-            .background(tint.opacity(0.08),
-                        in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("home.start.\(option.id)")
-        .accessibilityHint("Starts \(option.title)")
-    }
-
-    private var gridMoreButton: some View {
-        Button {
-            Haptics.selection()
-            showingAllCardio = true
-        } label: {
-            VStack(alignment: .leading, spacing: 10) {
-                Image(systemName: "ellipsis.circle")
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 38, height: 38)
-                    .background(Color.secondary.opacity(0.14), in: Circle())
-                Text("More…")
-                    .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
-            .padding(12)
-            .background(Color.secondary.opacity(0.08),
-                        in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("home.start.more")
-        .accessibilityHint("Shows every cardio workout")
     }
 
     private var moreRow: some View {
@@ -277,22 +225,23 @@ struct HomeWorkoutStartControls: View {
             Haptics.selection()
             showingAllCardio = true
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: CadenceTheme.rowGap) {
                 Image(systemName: "ellipsis.circle")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 34, height: 34)
-                    .background(Color.secondary.opacity(0.14), in: Circle())
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .frame(width: CadenceTheme.rowIconColumn)
+                    .accessibilityHidden(true)
                 Text("More…")
-                    .font(.body.weight(.medium))
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .cadenceFont(.bodyMedium)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(CadenceTheme.textTertiary)
+                    .accessibilityHidden(true)
             }
-            .frame(minHeight: 48)
-            .background(Color.secondary.opacity(0.08),
-                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .frame(minHeight: CadenceTheme.rowMinHeight)
+            .padding(.horizontal, CadenceTheme.actionHorizontalPadding)
+            .background(CadenceTheme.cardBackground,
+                        in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -307,32 +256,13 @@ struct HomeWorkoutStartControls: View {
         case .strength(.suggested):
             onSuggested()
         case .quickCardio:
-            onQuickCardio()
+            break
         case .cardio(.other):
             showingCustomCardio = true
         case .cardio(let type):
             onCardio(type)
         case .suggestedCardio:
             onSuggestedCardio()
-        }
-    }
-
-    /// Warm strength green, cardio coral/teal, and suggestion amber. These are
-    /// intentional role colors, all backed by system colors for dark mode and
-    /// Increase Contrast.
-    private func tint(for option: HomeWorkoutStartChoice) -> Color {
-        switch option {
-        case .strength(.quick): return .green
-        case .strength(.suggested): return .orange
-        case .quickCardio: return .orange
-        case .suggestedCardio: return .orange
-        case .cardio(.weights): return .green
-        case .cardio(.hiit), .cardio(.boxing): return .red
-        case .cardio(.swim): return .teal
-        case .cardio(.rowing): return .blue
-        case .cardio(.cycle), .cardio(.elliptical), .cardio(.stairClimber): return .indigo
-        case .cardio(.run), .cardio(.walk): return .orange
-        case .cardio(.other): return .pink
         }
     }
 }
@@ -349,7 +279,7 @@ struct HomePreviousStrengthWorkouts: View {
                 Button { selectedPlan = .from(session: session) } label: {
                     VStack(alignment: .leading) {
                         Text(session.title.isEmpty ? "Workout" : session.title)
-                        Text(session.date.formatted(date: .abbreviated, time: .omitted)).font(.caption)
+                        Text(session.date.formatted(date: .abbreviated, time: .omitted)).cadenceFont(.caption)
                     }
                 }
             }

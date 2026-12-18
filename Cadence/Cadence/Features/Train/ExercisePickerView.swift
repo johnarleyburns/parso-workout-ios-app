@@ -11,7 +11,7 @@ struct ExercisePickerView: View {
 
         var navigationTitle: String {
             switch self {
-            case .add: return String(localized: "Find Exercise")
+            case .add: return String(localized: "Add Exercise")
             case .swap: return String(localized: "Swap Exercise")
             case .use: return String(localized: "Find Exercise")
             }
@@ -24,6 +24,14 @@ struct ExercisePickerView: View {
             case .use: return String(localized: "Use Exercise")
             }
         }
+
+        var detailActionSystemImage: String {
+            switch self {
+            case .add: return "plus"
+            case .swap: return "arrow.left.arrow.right"
+            case .use: return "checkmark"
+            }
+        }
     }
 
     /// NavigationPath stores only this stable value. The SwiftData exercise is
@@ -31,23 +39,34 @@ struct ExercisePickerView: View {
     /// merge cannot leave a live model embedded in the path.
     enum ExerciseDetailRoute: Hashable {
         case exercise(UUID)
-        case draft
+        /// Read-only exercise information opened from a routine.
+        case exerciseInfo(String)
+        case routine(String)
+        case customRoutine(UUID)
     }
 
-    /// Why the picker is open: a modal pick, or Find feeding the planning draft.
+    /// Why the picker is open: a modal pick, or the Find tab.
     enum Destination: Equatable {
         case picker(action: PickAction)
-        case planningDraft
+        case find
     }
 
-    /// Add/Swap/Use call sites complete a modal picker; Find adds to the
-    /// planning draft, with no completion closure and no dismissal.
+    /// Add/Swap/Use call sites complete a modal picker; Find opens read-only
+    /// detail and has no completion closure.
     enum ExerciseBrowserMode: Equatable {
         case picker(action: PickAction)
-        case planningDraft
+        case find
     }
 
     enum PickerTab: String, CaseIterable { case browse, recents, popular }
+
+    /// Find's top-level content pill. Exercises keep the existing catalog
+    /// browser; Strength Routines show the evidence-annotated library and
+    /// saved copies; Poses and Yoga Routines browse the fydb++ catalog and the
+    /// owner's saved Yoga routines.
+    enum FindContentKind: String, CaseIterable, Hashable {
+        case exercises, strengthRoutines, poses, yogaRoutines
+    }
 
     enum BrowseMode: String, CaseIterable { case byMuscleGroup, byEquipment }
 
@@ -57,10 +76,21 @@ struct ExercisePickerView: View {
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(AppModel.self) var appModel
     @Environment(AppSettings.self) var settings
+    @Environment(\.locale) var locale
+    @Environment(\.rootTabSelection) var rootTabSelection
     /// One row, used only to notice catalog changes. The picker used to query
     /// and index all ~900 exercises on the main thread as it opened, and
     /// re-walk them on every redraw (once a second during a live workout).
     @Query(ExerciseCatalogSnapshot.changeSignalDescriptor) var newestExercise: [Exercise]
+    /// Saved routines are queried here so the Find routine list updates the
+    /// moment the editor saves a new copy. Soft-deleted routines stay in the
+    /// store for Undo and export, but disappear from Find.
+    @Query(filter: #Predicate<CustomRoutine> { $0.deletedAt == nil },
+           sort: \CustomRoutine.name) var customRoutines: [CustomRoutine]
+    /// Saved Yoga routines for Find's Yoga Routines pill. Soft-deleted rows
+    /// stay hidden until Undo restores them.
+    @Query(filter: #Predicate<CustomYogaRoutine> { $0.deletedAt == nil },
+           sort: \CustomYogaRoutine.name) var customYogaRoutines: [CustomYogaRoutine]
     @State var query = ""
     /// The catalog and its indexes, built on a background context.
     @State var search = ExercisePickerSearch.empty
@@ -77,20 +107,24 @@ struct ExercisePickerView: View {
     /// Search results narrowed by the active facets; recomputed only when the
     /// outcome or a facet changes, never in `body`.
     @State var searchResults: [ExerciseCatalogEntry] = []
-    @State var showCreationSheet = false
-    @State var selectedCreationCategory: ExerciseCategory = .other
-    @State var selectedCreationMuscles: Set<String> = []
-    @State var selectedCreationSecondary: Set<String> = []
+    @State var creator: FindCreator?
+    @Query(filter: #Predicate<CustomYogaPose> { $0.deletedAt == nil },
+           sort: \CustomYogaPose.name) var customYogaPoses: [CustomYogaPose]
     @Namespace var searchTransition
     @State var path: [ExerciseDetailRoute] = []
-    @State var draftNames: Set<String> = []
-    @State var draftSummary: PlanningDraftSummary?
-    @State var planningDraftError: String?
     @State var equipmentRestrictionsPresented = false
     @State var equipmentRestrictionToast = false
     @State var showingAllExercises = false
+    @State var findContent: FindContentKind = .exercises
+    @State var yogaCatalog: YogaCatalog?
+    @State var yogaCatalogFailed = false
+    @State var yogaEditor: YogaRoutineEditorPresentation?
+    @State var yogaPoseInfo: YogaPose?
+    @State var yogaPoseExpansion = RowExpansion<String>()
+    @State var routineEditor: RoutineEditorPresentation?
+    @State var photoExpansion = RowExpansion<UUID>()
+    @State var allSheetPhotoExpansion = RowExpansion<UUID>()
     @FocusState var isSearchFocused: Bool
-    let planningDrafts = PlanningDraftCoordinator.makeStore()
     let mode: ExerciseBrowserMode
     let source: Exercise?
     /// Present only in `.picker` mode; Find has no completion to invoke.
@@ -99,7 +133,16 @@ struct ExercisePickerView: View {
     let autoFocusSearch: Bool
     /// Find adds the tapped row immediately instead of opening its detail page.
     let directPick: Bool
-    var isFind: Bool { mode == .planningDraft }
+    var isFind: Bool { mode == .find }
+    /// The live workout's Add Exercise sheet uses Find's landing layout
+    /// (large title, recents, frequently trained, common lifts, scoped filter)
+    /// while still completing a single add and dismissing. Other modal pickers
+    /// keep their compact inline layout.
+    var usesFindLayout: Bool {
+        if isFind { return true }
+        if case .picker(.add) = mode, directPick { return true }
+        return false
+    }
     var action: PickAction {
         if case .picker(let action) = mode { return action }
         return .use
@@ -123,8 +166,8 @@ struct ExercisePickerView: View {
         case .picker(let action):
             self.mode = .picker(action: action)
             self.completion = onPick
-        case .planningDraft:
-            self.mode = .planningDraft
+        case .find:
+            self.mode = .find
             self.completion = nil
         }
         self.source = source
@@ -252,34 +295,24 @@ struct ExercisePickerView: View {
                 .listStyle(.insetGrouped)
                 .listSectionSpacing(.compact)
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                if isFind, (draftSummary?.exerciseCount ?? 0) > 0 {
-                    draftSummaryBar
-                }
-            }
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle(isFind ? String(localized: "Find") : action.navigationTitle)
-            .navigationBarTitleDisplayMode(isFind ? .large : .inline)
-            .scrollDismissesKeyboard(isFind ? .interactively : .immediately)
+            .navigationBarTitleDisplayMode(usesFindLayout ? .large : .inline)
+            .scrollDismissesKeyboard(usesFindLayout ? .interactively : .immediately)
             .searchable(text: $query,
                         placement: .navigationBarDrawer(displayMode: .always),
-                        prompt: "Search name, muscle, or equipment")
+                        prompt: Text(isFind ? findSearchPrompt
+                                            : String(localized: "Search name, muscle, or equipment")))
             .searchFocused($isSearchFocused)
             .navigationDestination(for: ExerciseDetailRoute.self) { routeDestination($0) }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { filterMenu }
-                if !isFind {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dismiss() }.accessibilityIdentifier("picker.cancel")
-                    }
-                }
-            }
+            .toolbar { findToolbar }
         }
         .accessibilityIdentifier(isFind ? "find.root" : "picker.search")
         .task(id: searchLoadKey) {
             let loaded = await ExercisePickerSearch.load(from: context.container)
             search = ExercisePickerSearch(catalog: loaded.catalog.filtering(
                 allowedEquipmentIDs: settings.allowedEquipmentIDs))
-            if isFind { selectFindScope(findScope) }
+            if usesFindLayout { selectFindScope(findScope) }
             if !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 outcome = search.outcome(for: query)
             }
@@ -300,15 +333,41 @@ struct ExercisePickerView: View {
             guard !Task.isCancelled, catalog.isLoaded else { return }
             outcome = search.outcome(for: query)
         }
-        .sheet(isPresented: $showCreationSheet) { creationSheet }
+        .sheet(item: $creator) { findCreatorSheet($0) }
+        .sheet(item: $routineEditor) { presentation in
+            CustomRoutineEditorView(mode: presentation.mode) { plan in
+                routineEditor = nil
+                Task { @MainActor in
+                    await Task.yield()
+                    startRoutinePlan(editablePlan(plan, ladder: nil))
+                }
+            }
+        }
+        .sheet(item: $yogaEditor) { presentation in
+            if let activeYogaCatalog {
+                YogaRoutineBuilderView(mode: presentation.mode, catalog: activeYogaCatalog) {
+                    yogaEditor = nil
+                }
+            }
+        }
+        .sheet(item: $yogaPoseInfo) { pose in
+            YogaPoseInfoView(pose: pose, locale: locale)
+        }
         .sheet(isPresented: $showingAllExercises) { allExercisesSheet }
         .sheet(isPresented: $equipmentRestrictionsPresented,
                onDismiss: { equipmentRestrictionToast = true }) {
             equipmentRestrictionsSheet
         }
         .equipmentRestrictionToast(isPresented: $equipmentRestrictionToast)
+        .onChange(of: findContent) { _, content in
+            if content != .exercises {
+                isSearchFocused = false
+            }
+        }
+        .task(id: findContent) {
+            await loadYogaCatalogIfNeeded()
+        }
         .onAppear {
-            if isFind { refreshDraftState() }
             if autoFocusSearch { isSearchFocused = true }
         }
         .task {
@@ -316,10 +375,5 @@ struct ExercisePickerView: View {
             await Task.yield()
             if !Task.isCancelled { isSearchFocused = true }
         }
-        .alert("Couldn't update workout", isPresented: Binding(
-            get: { planningDraftError != nil },
-            set: { if !$0 { planningDraftError = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: { Text(planningDraftError ?? "") }
     }
 }

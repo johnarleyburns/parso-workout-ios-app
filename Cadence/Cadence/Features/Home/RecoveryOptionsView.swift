@@ -28,28 +28,41 @@ struct RecoveryOptionsView: View {
             List {
                 Section {
                     Text("Keep these optional sessions light. Review the setup before starting, and shorten or stop if you feel uncomfortable.")
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if !resistancePlan.exercises.isEmpty {
                     Section("Light resistance") {
                         Button {
                             onResistance(resistancePlan)
                         } label: {
-                            VStack(alignment: .leading, spacing: 4) {
+                            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                                 Text("Light resistance")
+                                    .cadenceFont(.bodySemibold)
+                                    .foregroundStyle(CadenceTheme.textPrimary)
                                 Text("\(resistancePlan.exercises.map { $0.name.localizedExerciseName }.joined(separator: ", ")) · 1 × 8 · no added weight · at least 5 reps left in reserve")
-                                    .font(.subheadline).foregroundStyle(.secondary)
+                                    .cadenceFont(.body)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
+                            .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
                         }
                     }
                 }
                 Section("Easy cardio") {
                     ForEach(RecoveryOptionsPresenter.cardio) { session in
                         Button { onCardio(session) } label: {
-                            VStack(alignment: .leading, spacing: 4) {
+                            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                                 Text(session.title)
-                                Text(session.subtitle).font(.subheadline).foregroundStyle(.secondary)
+                                    .cadenceFont(.bodySemibold)
+                                    .foregroundStyle(CadenceTheme.textPrimary)
+                                Text(session.subtitle)
+                                    .cadenceFont(.body)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
+                            .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
                         }
                     }
                 }
@@ -59,8 +72,10 @@ struct RecoveryOptionsView: View {
                     Button("Choose any workout", action: onChooseWorkout)
                 }
             }
+            .listStyle(.insetGrouped)
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle("Easy options")
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { dismiss() } } }
         }
     }
 }

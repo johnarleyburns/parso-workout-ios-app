@@ -3,64 +3,6 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-extension WatchRootView {
-    /// One scrollable-list row per phone workout choice. Tapping a row both
-    /// selects and launches it; the parent `List` owns the scrolling.
-    @ViewBuilder
-    func homeWorkoutChoiceRows(selection: Binding<WatchHomeWorkoutSelection>) -> some View {
-        ForEach(selection.wrappedValue.choices) { option in
-            let tint = tint(for: option)
-            Button {
-                WatchHaptics.tap()
-                selection.wrappedValue.selectAndStart(option)
-                selection.wrappedValue.persist()
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: option.symbol)
-                        .font(.footnote)
-                        .foregroundStyle(tint)
-                        .frame(width: 22, height: 22)
-                        .background(tint.opacity(0.16), in: Circle())
-                    Text(LocalizedStringKey(option.title))
-                        .font(.footnote.weight(.semibold))
-                        .lineLimit(2)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "chevron.right")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                }
-                // Compact rows show more choices without scrolling.
-                .frame(minHeight: 38, alignment: .leading)
-                .padding(.vertical, 0)
-                .padding(.horizontal, 5)
-                .contentShape(Rectangle())
-                // Painterly row backgrounds inside the row are cheaper on the
-                // Watch than a custom `.listRowBackground` shape per row.
-                .background(RoundedRectangle(cornerRadius: 12).fill(tint.opacity(0.12)))
-            }
-            .buttonStyle(.plain)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))
-            .accessibilityIdentifier("watch.workoutChoice.\(option.id)")
-            .accessibilityHint("Starts or opens \(option.title)")
-        }
-    }
-
-    private func tint(for option: HomeWorkoutStartChoice) -> Color {
-        switch option {
-        case .strength, .cardio(.weights): return WatchTone.accent
-        case .quickCardio: return WatchTone.cardio
-        case .suggestedCardio: return WatchTone.gold
-        case .cardio(.hiit), .cardio(.boxing): return WatchTone.heart
-        case .cardio(.swim): return .teal
-        case .cardio(.rowing): return WatchTone.cardio
-        case .cardio(.cycle), .cardio(.elliptical), .cardio(.stairClimber): return .indigo
-        case .cardio(.run), .cardio(.walk): return .orange
-        case .cardio(.other): return .pink
-        }
-    }
-}
-
 /// The Watch List reserves a tall minimum row height by default. Home choices
 /// are compact cards, so their own padding defines the spacing instead of
 /// leaving a large gap between every row.
@@ -77,7 +19,6 @@ struct WatchCompactHomeList: ViewModifier {
 struct WatchHomeStartNavigation: ViewModifier {
     @Binding var selection: WatchHomeWorkoutSelection
     let quickLiftDestination: () -> AnyView
-    let quickCardioDestination: () -> AnyView
     let cardioDestination: (CardioType) -> AnyView
     let suggestedCardioDestination: () -> AnyView
 
@@ -98,7 +39,7 @@ struct WatchHomeStartNavigation: ViewModifier {
         case .strength(.suggested):
             WatchHomeSuggestedStrengthView()
         case .quickCardio:
-            quickCardioDestination()
+            cardioDestination(.other)
         case .cardio(let type):
             if let cardio = type.cardioType { cardioDestination(cardio) }
         case .suggestedCardio:
@@ -108,23 +49,56 @@ struct WatchHomeStartNavigation: ViewModifier {
 }
 
 /// Starts the generic indoor cardio recorder on appear, with no setup,
-/// warm-up, or countdown screen in between.
+/// warm-up, or countdown screen in between. A failed launch exposes the
+/// existing recovery message and a manual Try Again action instead of
+/// auto-restarting in a loop.
 struct WatchQuickCardioStartView: View {
-    let onStart: () -> Void
+    let onStart: () -> String?
     @State private var started = false
+    @State private var failure: String?
+
+    init(_ onStart: @escaping () -> String?) {
+        self.onStart = onStart
+    }
 
     var body: some View {
-        VStack(spacing: 8) {
-            ProgressView()
-            Text("Starting cardio…")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+        ScrollView {
+            VStack(spacing: 8) {
+                if let failure {
+                    Text(LocalizedStringKey(failure))
+                        .watchBody()
+                        .foregroundStyle(WatchTone.secondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button("Try Again") {
+                        attemptStart()
+                    }
+                    .buttonStyle(WatchPillStyle(kind: .primary))
+                    .accessibilityIdentifier("watch.quickCardio.retry")
+                } else {
+                    ProgressView()
+                    Text("Starting cardio…")
+                        .watchBodySemibold()
+                        .foregroundStyle(WatchTone.secondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(WatchTone.canvas.ignoresSafeArea())
         .onAppear {
             guard !started else { return }
-            started = true
-            onStart()
+            attemptStart()
         }
         .accessibilityIdentifier("watch.quickCardio")
+    }
+
+    private func attemptStart() {
+        started = true
+        failure = onStart()
     }
 }

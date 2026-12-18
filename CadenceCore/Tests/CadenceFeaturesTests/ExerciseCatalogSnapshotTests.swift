@@ -47,6 +47,7 @@ final class ExerciseCatalogSnapshotTests {
         #expect(entry.equipmentValue == bench.equipmentValue)
         #expect(entry.category == (bench.categoryValue ?? .other))
         #expect(entry.summaryMuscleGroups.count <= 3)
+        #expect(entry.imageName == bench.imageName)
     }
 
     @Test func categorySectionsCoverEveryEntryOnce() throws {

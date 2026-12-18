@@ -29,8 +29,9 @@ struct FieldTestBatch6Tests {
         #expect(!HomeWorkoutStartChoice.strengthChoices.contains(.strength(.suggested)))
         let rows = HomeStartList.rows(recentCardio: [])
         #expect(!rows.contains(.choice(.strength(.suggested))))
-        let watchHome = try watch("WatchHomeStartControls.swift")
-        #expect(watchHome.contains("selection.wrappedValue.choices"))
+        let watchHome = try watch("WatchHomeChoiceRows.swift")
+        #expect(watchHome.contains("HomeStartList.rows(recentCardio:"))
+        #expect(!watchHome.contains("strength(.suggested)"))
     }
 
     @Test func coachSaysIsGoneFromPlanAndLiveWorkout() throws {
@@ -71,20 +72,14 @@ struct FieldTestBatch6Tests {
         #expect(WorkoutRepScheme.fallback == [8, 8, 8])
     }
 
-    @Test func repSchemeSectionSitsAboveTheFirstExerciseBeforeAnySets() throws {
+    @Test func liveWorkoutRemovesTheRepSchemeSetting() throws {
         let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
-        let scheme = try #require(rendering.range(of: "SessionRepSchemeSection("))
-        let firstExercise = try #require(rendering.range(of: "ForEach(cache.state.contexts"))
-        #expect(scheme.lowerBound < firstExercise.lowerBound)
-        #expect(rendering.contains("session.orderedSets.isEmpty"))
-        let section = try source("Cadence/Cadence/Features/Train/SessionRepSchemeSection.swift")
-        #expect(section.contains("Text(\"Rep scheme\")"))
-        #expect(section.contains("Menu {"))
-        #expect(!section.contains("pickerStyle(.wheel)"))
-        #expect(section.contains("session.repScheme"))
+        #expect(!rendering.contains("SessionRepSchemeSection("))
+        #expect(!rendering.contains("currentRepScheme"))
         let options = try source("Cadence/Cadence/Features/Train/WorkoutOptionsSheet.swift")
-        #expect(options.contains("session.repScheme.menu"),
-                "the same presets must remain available after the first set")
+        #expect(!options.contains("session.repScheme.menu"))
+        #expect(!options.contains("Rep scheme:"))
+        #expect(options.contains("Workout details"))
     }
 
     @Test func watchWorkoutFaceCarriesTheRepSchemePicker() throws {
@@ -93,11 +88,16 @@ struct FieldTestBatch6Tests {
         #expect(home.contains("RepSchemePreset.all"))
     }
 
-    @Test func exerciseRowEndsWithExpandAndKeepsOverflowToItsLeft() throws {
+    @Test func exerciseRowEndsWithExpandAndKeepsInfoAndChangeToItsLeft() throws {
         let headerSource = try source("Cadence/Cadence/Features/Train/ExerciseCardView+Header.swift")
-        let ellipsis = try #require(headerSource.range(of: "Image(systemName: \"ellipsis\")"))
+        let info = try #require(headerSource.range(of: "exercise.info."))
+        let change = try #require(headerSource.range(of: "exercise.changeExercise."))
         let expand = try #require(headerSource.range(of: "isExpanded ? \"chevron.up\" : \"chevron.down\""))
-        #expect(ellipsis.lowerBound < expand.lowerBound)
+        #expect(info.lowerBound < expand.lowerBound)
+        #expect(change.lowerBound < expand.lowerBound)
+        #expect(!headerSource.contains("ellipsis"),
+                "the overflow menu is gone; info and change are direct buttons")
+        #expect(!headerSource.contains("confirmationDialog"))
         #expect(!headerSource.contains("Image(systemName: isExpanded ? \"chevron.down\" : \"chevron.right\")"))
         let card = try source("Cadence/Cadence/Features/Train/ExerciseCardView.swift")
         let header = try #require(card.range(of: "private var setColumnHeader"))
@@ -124,16 +124,23 @@ struct FieldTestBatch6Tests {
         let model = try source("CadenceCore/Sources/CadenceWorkoutFeatures/WatchStrengthFlowModel.swift")
         #expect(model.contains("currentRepScheme"))
         #expect(model.contains("setRepScheme"))
-        #expect(model.contains("allExercisesCompletePrompt = true"))
+        #expect(model.contains("allPlannedWorkComplete"))
+        #expect(model.contains("allExercisesCompletePrompt = set != nil && allPlannedWorkComplete"))
         let view = try watch("WatchStrengthView.swift")
-        #expect(view.contains("Button(\"Add exercise\")"))
-        #expect(view.contains("Button(\"Finish workout\")"))
+        let alertStart = try #require(view.range(of: ".alert(\"Workout complete\""))
+        let alertTail = String(view[alertStart.lowerBound...])
+        let messageStart = try #require(alertTail.range(of: "} message:"))
+        let alert = String(alertTail[..<messageStart.lowerBound])
+        #expect(alert.contains("Button(\"Add exercise\")"))
+        #expect(alert.contains("Button(\"Dismiss\", role: .cancel)"))
+        #expect(!alert.contains("Button(\"Finish workout\")"))
+        #expect(!alert.contains("Button(\"Keep going\""))
     }
 
     @Test func watchRestAndSetEntryAreCompact() throws {
         let rest = try watch("WatchRestView.swift")
-        #expect(rest.contains("Text(\"Lift!\")"))
-        #expect(rest.contains(".font(.system(.headline, design: .rounded).weight(.bold))"))
+        #expect(rest.contains("Text(\"Saved\")"))
+        #expect(rest.contains(".watchBodyBold()"))
         #expect(!rest.contains(".font(.system(.title, design: .rounded)"))
         let components = try watch("WatchKitComponents.swift")
         #expect(components.contains(".padding(.top, 1)"))
@@ -154,12 +161,13 @@ struct FieldTestBatch6Tests {
 
     @Test func watchListsUseSmallerTypeAndTighterRows() throws {
         let home = try watch("WatchStrengthHomeView.swift")
-        #expect(home.contains(".font(.footnote.weight(.medium))"))
-        #expect(home.contains(".frame(minHeight: 32"))
-        #expect(home.contains(".padding(.vertical, 1)"))
+        #expect(home.contains(".watchBodySemibold()"))
+        #expect(home.contains(".frame(minHeight: 24"))
+        #expect(home.contains(".padding(.vertical, 2)"))
         let choices = try watch("WatchHomeStartControls.swift")
-        #expect(choices.contains(".font(.footnote.weight(.semibold))"))
-        #expect(choices.contains(".frame(minHeight: 38"))
+            + (try watch("WatchHomeChoiceRows.swift"))
+        #expect(choices.contains(".watchBodySemibold()"))
+        #expect(choices.contains(".frame(minHeight: 44"))
     }
 
     @Test func longExerciseNamesGetTwoLinesOnPhone() throws {

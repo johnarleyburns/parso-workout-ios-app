@@ -17,7 +17,8 @@ struct NativeDatabaseExportTests {
         let person = Person(id: UUID(uuidString: "00000000-0000-0000-0000-000000000001")!,
                             name: "Partner", isArchived: true, updatedAt: date)
         let exercise = Exercise(id: UUID(uuidString: "00000000-0000-0000-0000-000000000002")!,
-                                name: "Cable Press", updatedAt: date)
+                                name: "Cable Press", customPhotoData1: Data([0xA1]),
+                                customPhotoData2: Data([0xA2]), updatedAt: date)
         let session = WorkoutSession(id: UUID(uuidString: "00000000-0000-0000-0000-000000000003")!,
                                      title: "Native archive", date: date, updatedAt: date)
         let set = SetEntry(id: UUID(uuidString: "00000000-0000-0000-0000-000000000004")!,
@@ -83,11 +84,31 @@ struct NativeDatabaseExportTests {
         let draft = PlanningDraft(
             id: UUID(uuidString: "00000000-0000-0000-0000-000000000023")!,
             title: "Draft", payloadData: Data([9]), updatedAt: date)
+        let customRoutine = CustomRoutine(
+            id: UUID(uuidString: "00000000-0000-0000-0000-000000000025")!,
+            name: "Saved Routine", exerciseCount: 2, payloadData: Data([11]),
+            updatedAt: date)
+        let customYogaRoutine = CustomYogaRoutine(
+            id: UUID(uuidString: "00000000-0000-0000-0000-000000000026")!,
+            name: "Saved Yoga Routine", stepCount: 3, payloadData: Data([12]),
+            updatedAt: date)
+        let customYogaPose = CustomYogaPose(
+            id: UUID(uuidString: "00000000-0000-0000-0000-000000000027")!,
+            name: "Owner Pose", sanskritName: "Svayam", details: "A custom asana.",
+            imageData: Data([13]), defaultHoldSeconds: 45, updatedAt: date)
+        let mindfulness = MindfulnessSession(
+            id: UUID(uuidString: "00000000-0000-0000-0000-000000000024")!,
+            kind: .yoga, start: date, endedAt: date.addingTimeInterval(600),
+            plannedDurationSeconds: 600, practiceSeconds: 600,
+            routineID: "sunrise-salute", routineTitle: "Sunrise Salute",
+            completedSteps: 4, totalSteps: 4, source: .watch, isLogged: true,
+            updatedAt: date)
 
         let rows: [any PersistentModel] = [
             person, exercise, session, set, template, templateExercise, cardio, heartRate,
             route, readiness, device, assessment, plan, header, week, day, planSession, item,
-            planSet, relationship, exclusion, scheduled, draft
+            planSet, relationship, exclusion, scheduled, draft, customRoutine, customYogaRoutine,
+            customYogaPose, mindfulness
         ]
         rows.forEach { source.insert($0) }
         try source.save()

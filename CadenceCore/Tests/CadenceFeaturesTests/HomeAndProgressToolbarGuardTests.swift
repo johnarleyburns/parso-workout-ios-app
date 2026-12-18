@@ -14,18 +14,82 @@ struct HomeAndProgressToolbarGuardTests {
         return try String(contentsOf: root.appendingPathComponent(relativePath), encoding: .utf8)
     }
 
-    @Test func homeToolbarHasALeadingBadgeAndOneTrailingMenu() throws {
+    @Test func homeToolbarHasALeadingBadgeAndGroupedTrailingActions() throws {
         let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
-        #expect(home.contains("home.menu"))
-        #expect(!home.contains("home.history"))
-        #expect(!home.contains("home.settings"))
-        #expect(home.contains("weekSurface?.open(.strength)"))
-        #expect(home.contains("weekSurface?.open(.cardio)"))
+        #expect(home.contains("HomeTopBarActions"))
+        #expect(!home.contains("home.menu"))
+        #expect(!home.contains("ellipsis.circle"))
+        #expect(!home.contains("HomeMenuDestination.strengthWeek"))
+        #expect(!home.contains("HomeMenuDestination.cardioWeek"))
         let leading = try #require(home.range(of: ".topBarLeading"))
         let badge = try #require(home.range(of: "supporterBadge"))
         #expect(leading.lowerBound < badge.lowerBound)
-        let menu = try #require(home.range(of: "HomeMenuDestination.history"))
-        #expect(badge.lowerBound < menu.lowerBound)
+        let trailing = try #require(home.range(of: "HomeTopBarActions"))
+        #expect(badge.lowerBound < trailing.lowerBound)
+
+        let actions = try source("Cadence/Cadence/Features/Home/HomeTopBarActions.swift")
+        #expect(actions.contains("home.history"))
+        #expect(actions.contains("home.settings"))
+        #expect(actions.contains("cadenceToolbarGlassFallback"))
+        #expect(!actions.contains(".cadenceGlass(in: Capsule())"),
+                "the toolbar already has system glass on iOS 26")
+        #expect(actions.contains("HStack(spacing: 0)"))
+    }
+
+    @Test func thisWeekProgressMovedToTheDefaultProgressPage() throws {
+        let header = try source("Cadence/Cadence/Features/Progress/ProgressView+WeeklyProgress.swift")
+        #expect(header.contains("ProgressWeeklyIntentCard"))
+        let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
+        #expect(!content.contains("Text(\"More…\")"))
+        #expect(!content.contains("weekSurface?.open(row.kind == .strength ? .strength : .cardio)"))
+    }
+
+    @Test func progressThisWeekIsMapOrListWithAFullListLink() throws {
+        let card = try source("Cadence/Cadence/Features/Progress/ProgressThisWeekCard.swift")
+        #expect(card.contains("ProgressMuscleCoverageView"))
+        #expect(card.contains("progress.thisWeek.more"))
+        #expect(card.contains("MuscleCoverageFullListView"))
+        #expect(!card.contains("panel == .front"))
+        let coverage = try source("Cadence/Cadence/Features/Progress/ProgressMuscleCoverageView.swift")
+        #expect(coverage.contains("case .map"))
+        #expect(coverage.contains("case .list"))
+        #expect(!coverage.contains("case .front"))
+        #expect(!coverage.contains("case .back"))
+    }
+
+    @Test func liftsMenuIncludesEmptyDefaultsAndARemoveControl() throws {
+        let chart = try source("Cadence/Cadence/Features/Progress/ProgressStrengthChartView.swift")
+        #expect(chart.contains("pickerDefaultNames"))
+        #expect(chart.contains("data.emptyLifts.filter"))
+        #expect(chart.contains("progress.strength.remove."))
+        #expect(chart.contains("ProgressStrengthSelection.pickerNames"))
+    }
+
+    @Test func quickCardioOpensThePickerBeforeRecording() throws {
+        let launch = try source("Cadence/Cadence/Features/Home/HomeView+Launch.swift")
+        let quick = try #require(launch.range(of: "func startQuickCardio()"))
+        let next = try #require(launch.range(of: "func startQuickStartStrength"))
+        let body = String(launch[quick.upperBound..<next.lowerBound])
+        #expect(body.contains("cardioPickerPresented = true"))
+        #expect(!body.contains("launch(.timer(.other)"))
+        let dashboard = try source("Cadence/Cadence/Features/Home/HomeView+Dashboard.swift")
+        #expect(dashboard.contains("showsCoachSays: !quickCardioFlow"))
+        #expect(dashboard.contains("estimatedIntensity: pendingCardioEstimate"))
+    }
+
+    @Test func goalsAreReachableFromStrengthAndSettings() throws {
+        let week = try source("Cadence/Cadence/Features/Home/HomeWeekDashboardSection.swift")
+        #expect(week.contains("home.week.setGoals"))
+        #expect(week.contains("Set target…"))
+        let cardio = try source("Cadence/Cadence/Features/Home/HomeWeekDashboardSection+Cardio.swift")
+        #expect(cardio.contains("home.week.cardio.setGoals"))
+        #expect(cardio.contains("Set target…"))
+        let settings = try source("Cadence/Cadence/Features/Settings/SettingsView.swift")
+        #expect(settings.contains("WeeklyGoalsView()"))
+        #expect(settings.contains("settings.weeklyGoals"))
+        let progress = try source("Cadence/Cadence/Features/Progress/ProgressThisWeekCard.swift")
+        #expect(progress.contains("progress.thisWeek.setGoals"))
+        #expect(progress.contains("WeeklyGoalsView()"))
     }
 
     @Test func strengthAndCardioAreNotTabBarItems() throws {
@@ -54,7 +118,7 @@ struct HomeAndProgressToolbarGuardTests {
         let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
         #expect(home.contains("weekSurface.done"),
                 "the embedded week surface needs its own Done button now that the outer stack is gone")
-        #expect(home.contains("Button(\"Done\") { dismiss() }"))
+        #expect(home.contains("CadenceToolbarIconButton(systemImage: \"checkmark\", label: \"Done\")"))
     }
 
     /// Regression: the week-surface sheet is a separate presentation root.

@@ -22,6 +22,7 @@ struct CoachSaysTests {
     @Test func eachSurfaceHasItsOwnTask() {
         let surfaces: [(CoachSaysSurface, String)] = [
             (.week, "weekly dashboard"),
+            (.observations, "Observations supplied"),
             (.plan, "workout-plan editor"),
             (.strength, "live strength-workout screen"),
             (.cardio, "live cardio workout"),
@@ -138,6 +139,56 @@ struct CoachSaysTests {
             cacheKeyUsesFacts: false)
         #expect(first.cacheKey == laterInTheSameBucket.cacheKey)
         #expect(first.cacheKey != nextBucket.cacheKey)
+    }
+
+    @Test func homeHistoryRejectsCopyThatRepeatsTheSameVocabulary() {
+        let facts = [
+            "Current time of day: morning.",
+            "Current local weather: 8\u{00B0}C, clear, cold. Outdoor workouts are suitable.",
+            "Recommended next workout: Morning Walk.",
+            "Why: Cardio is 60 minutes short of this week's target."
+        ]
+        let prompt = CoachSaysComposer.prompt(for: CoachSaysContext(
+            surface: .homeHistory, facts: facts))
+        #expect(prompt.contains("Avoid repeating"))
+        #expect(prompt.contains("varied wording"))
+
+        #expect(!CoachSaysComposer.isSpecific(
+            "Morning at 8\u{00B0}C, clear, cold supports a morning walk this morning.",
+            facts: facts,
+            surface: .homeHistory))
+        #expect(CoachSaysComposer.isSpecific(
+            "It's 8\u{00B0}C, clear, and cold, so a brisk walk fits your usual routine this morning.",
+            facts: facts,
+            surface: .homeHistory))
+    }
+
+    @Test func homeHistoryRejectsContradictoryCurrentAndTypicalTime() {
+        let facts = [
+            "Current time of day: afternoon.",
+            "Typical workout time from history: evening (34 recent workouts at this time).",
+            "Recommended next workout: Evening Walk.",
+        ]
+        #expect(!CoachSaysComposer.isSpecific(
+            "This afternoon, 34 recent sessions occurred in the evening.",
+            facts: facts,
+            surface: .homeHistory))
+        #expect(!CoachSaysComposer.isSpecific(
+            "This afternoon is when your 34 recent workouts took place in the evening.",
+            facts: facts,
+            surface: .homeHistory))
+        #expect(CoachSaysComposer.isSpecific(
+            "Your usual workout time is evening, and 34 recent workouts fit that habit.",
+            facts: facts,
+            surface: .homeHistory))
+        let disambiguated = [
+            "Current time of day: afternoon.",
+            "Typical workout time from history: evening (34 recent workouts happened during the evening, not the current afternoon).",
+        ]
+        #expect(!CoachSaysComposer.isSpecific(
+            "This afternoon, 34 recent sessions occurred in the evening.",
+            facts: disambiguated,
+            surface: .homeHistory))
     }
 
     @Test func equipmentInfoCountsAreCatalogDerived() {

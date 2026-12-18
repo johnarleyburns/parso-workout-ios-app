@@ -53,22 +53,22 @@ struct CoachPartVolumeSection: View {
     private var summaryHeader: some View {
         Group {
             HStack {
-                Text("Sets this week").font(.subheadline.weight(.semibold))
+                Text("Sets this week").cadenceFont(.bodySemibold)
                 Spacer()
                 Text("\(Format.sets(volumeSummary.doneSets)) sets")
-                    .font(.subheadline.bold()).monospacedDigit()
+                    .cadenceFont(.bodySemibold).monospacedDigit()
             }
             HStack(spacing: 0) {
                 Text("of ~\(Int(volumeSummary.recommendedSets.rounded())) recommended")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .cadenceFont(.caption).foregroundStyle(.secondary)
                 Spacer()
             }
             let maxScale = max(1, volumeRows.map { max($0.barFractionDone + $0.barFractionPlanned, $0.mevTickFraction) }.max() ?? 1)
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 3).fill(Color(.systemGray5)).frame(height: 8)
+                    RoundedRectangle(cornerRadius: 3).fill(CadenceTheme.raisedSurface).frame(height: 8)
                     let totalDoneFrac = min(1, maxScale > 0 ? volumeSummary.doneSets / (volumeSummary.recommendedSets * 1.2) : 0)
-                    RoundedRectangle(cornerRadius: 3).fill(Color.green)
+                    RoundedRectangle(cornerRadius: 3).fill(CadenceTheme.success)
                         .frame(width: max(0, geo.size.width * totalDoneFrac), height: 8)
                 }
             }
@@ -81,19 +81,19 @@ struct CoachPartVolumeSection: View {
     private func partVolumeRow(_ row: WeekVolumePresenter.PartRow) -> some View {
         VStack(spacing: 4) {
             HStack {
-                Text(row.displayName).font(.subheadline)
+                Text(row.displayName).cadenceFont(.body)
                     .accessibilityHidden(true)
                 Spacer()
                 HStack(spacing: 4) {
                     Text("\(Format.sets(row.doneSets)) sets")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .cadenceFont(.caption).foregroundStyle(.secondary)
                     if warningMessage(for: row) != nil {
                         Button {
                             volumeWarningMessage = warningMessage(for: row)
                         } label: {
                             Image(systemName: "exclamationmark.triangle.fill")
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(.orange)
+                                .cadenceFont(.captionSemibold)
+                                .foregroundStyle(CadenceTheme.warning)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Volume warning for \(row.displayName)")
@@ -107,7 +107,7 @@ struct CoachPartVolumeSection: View {
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     RoundedRectangle(cornerRadius: 2)
-                        .fill(Color(.systemGray5))
+                        .fill(CadenceTheme.raisedSurface)
                         .frame(height: 6)
 
                     if row.barFractionDone > 0 {
@@ -123,7 +123,7 @@ struct CoachPartVolumeSection: View {
                             .offset(x: max(0, geo.size.width * row.barFractionDone))
                             .overlay(alignment: .leading) {
                                 RoundedRectangle(cornerRadius: 2)
-                                    .fill(Color.white.opacity(0.3))
+                                    .fill(CadenceTheme.separator.opacity(0.6))
                                     .frame(width: max(0, geo.size.width * min(1, row.barFractionPlanned)), height: 6)
                                     .offset(x: max(0, geo.size.width * row.barFractionDone))
                                     .mask(hatchPattern)
@@ -132,7 +132,7 @@ struct CoachPartVolumeSection: View {
 
                     if row.mevTickFraction > 0 {
                         Rectangle()
-                            .fill(Color(.systemGray3))
+                            .fill(CadenceTheme.separator)
                             .frame(width: 2, height: 10)
                             .offset(x: max(0, geo.size.width * row.mevTickFraction - 1))
                     }
@@ -157,9 +157,9 @@ struct CoachPartVolumeSection: View {
 
     private func barColor(for status: WeekVolumePresenter.PartRow.Status) -> Color {
         switch status {
-        case .targetMet, .onTrack: return .green
-        case .short: return .orange
-        case .high: return .gray
+        case .targetMet, .onTrack: return CadenceTheme.success
+        case .short: return CadenceTheme.warning
+        case .high: return CadenceTheme.textSecondary
         }
     }
 
@@ -174,7 +174,7 @@ struct CoachPartVolumeSection: View {
                 path.addLine(to: CGPoint(x: x - size.height + 2, y: size.height))
                 path.addLine(to: CGPoint(x: x + 2, y: 0))
                 path.closeSubpath()
-                context.fill(path, with: .color(.white.opacity(0.35)))
+                context.fill(path, with: .color(CadenceTheme.separator.opacity(0.5)))
                 x += stride
             }
         }

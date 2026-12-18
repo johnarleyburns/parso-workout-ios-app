@@ -14,40 +14,41 @@ struct WatchAboutView: View {
     @Environment(WatchWorkoutManager.self) private var watchManager
 
     var body: some View {
-        List {
-            Section("Installed Watch App") {
-                aboutRow("Version", value: WatchAppVersion.shortVersion)
-                aboutRow(String(localized: "Build"), value: WatchAppVersion.build)
-                aboutRow(String(localized: "Bundle ID"), value: WatchAppVersion.bundleID)
-            }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 6) {
+                WatchTitleSubtitleCard(title: "Cladiron", subtitle: "Watch app")
+                WatchTitleSubtitleCard(title: "Version", subtitle: WatchAppVersion.shortVersion)
+                    .accessibilityIdentifier("watch.about.version")
+                WatchTitleSubtitleCard(title: "Build", subtitle: WatchAppVersion.build)
+                    .accessibilityIdentifier("watch.about.build")
+                WatchTitleSubtitleCard(title: "Bundle ID", subtitle: WatchAppVersion.bundleID)
 
-            Section("Phone Connection") {
-                aboutRow("WatchConnectivity", value: connectivityState)
-                aboutRow(String(localized: "Phone reachability"), value: reachabilityState)
-                aboutRow(String(localized: "Sync status"), value: watchManager.phoneSyncState.settingsText(
-                    lastSyncAt: watchManager.lastPhoneSyncAt))
-                aboutRow(String(localized: "Last successful sync"), value: syncDateText)
-
+                Text("Phone connection")
+                    .watchCaptionSemibold()
+                    .foregroundStyle(WatchTone.secondary)
+                    .padding(.top, 2)
+                WatchTitleSubtitleCard(title: "WatchConnectivity", subtitle: connectivityState)
+                WatchTitleSubtitleCard(title: "Phone reachability", subtitle: reachabilityState)
+                WatchTitleSubtitleCard(
+                    title: "Sync status",
+                    subtitle: watchManager.phoneSyncState.settingsText(lastSyncAt: watchManager.lastPhoneSyncAt))
+                WatchTitleSubtitleCard(title: "Last sync", subtitle: syncDateText)
                 if let error = watchManager.lastPhoneSyncError, !error.isEmpty {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("Last sync error")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                        Text(error)
-                            .font(.caption)
-                            .foregroundStyle(.red)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    WatchTitleSubtitleCard(title: "Last sync error",
+                                           subtitle: error,
+                                           titleColor: .red)
                 }
-            }
-
-            Section {
                 Text("The version and build above identify the Watch binary currently installed. Phone reachability must say Reachable before Sync now can send a live request.")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .watchCaption()
+                    .foregroundStyle(WatchTone.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
         }
-        .navigationTitle("About")
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle("About")
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("watch.about.screen")
     }
@@ -78,7 +79,7 @@ struct WatchAboutView: View {
             Text(title)
             Spacer(minLength: 8)
             Text(value)
-                .font(.caption2)
+                .watchCaption()
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.trailing)
         }

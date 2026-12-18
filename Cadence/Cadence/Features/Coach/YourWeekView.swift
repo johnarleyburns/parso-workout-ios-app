@@ -66,40 +66,40 @@ struct YourWeekView: View {
             Section("This Week So Far") {
                 VStack(spacing: 12) {
                     HStack {
-                        Image(systemName: "dumbbell.fill").foregroundStyle(.green)
-                        Text("Strength days").font(.subheadline)
+                        Image(systemName: "dumbbell.fill").foregroundStyle(CadenceTheme.accentText)
+                        Text("Strength days").cadenceFont(.body)
                         Spacer()
                         Text("\(balance.strengthDays)")
-                            .font(.subheadline.bold()).monospacedDigit()
+                            .cadenceFont(.bodySemibold).monospacedDigit()
                     }
 
                     // Strength tonnage this week (issue 7).
                     HStack {
-                        Image(systemName: "scalemass.fill").foregroundStyle(.green)
-                        Text("Strength tonnage").font(.subheadline)
+                        Image(systemName: "scalemass.fill").foregroundStyle(CadenceTheme.accentText)
+                        Text("Strength tonnage").cadenceFont(.body)
                         Spacer()
                         Text(WorkoutMath.tonnageLabel(volumeKg: tonnageKg, unit: settings.unit))
-                            .font(.subheadline.bold()).monospacedDigit()
+                            .cadenceFont(.bodySemibold).monospacedDigit()
                             .accessibilityIdentifier("yourPlan.tonnage")
                     }
 
                     HStack {
                         Image(systemName: "heart.fill").foregroundStyle(.teal)
-                        Text("Cardio days").font(.subheadline)
+                        Text("Cardio days").cadenceFont(.body)
                         Spacer()
                         Text("\(balance.cardioDays)")
-                            .font(.subheadline.bold()).monospacedDigit()
+                            .cadenceFont(.bodySemibold).monospacedDigit()
                     }
 
                     HStack {
                         Image(systemName: "timer").foregroundStyle(.blue)
-                        Text("Mod-equivalent minutes").font(.subheadline)
+                        Text("Mod-equivalent minutes").cadenceFont(.body)
                         Spacer()
                         HStack(spacing: 0) {
                             Text("\(Int(balance.moderateEquivalentMinutes))")
-                                .font(.subheadline.bold()).monospacedDigit()
+                                .cadenceFont(.bodySemibold).monospacedDigit()
                             Text(minutesToGo > 0 ? "  \(minutesToGo) min to go · floor 150" : "  target met")
-                                .font(.caption).foregroundStyle(.secondary)
+                                .cadenceFont(.caption).foregroundStyle(.secondary)
                         }
                     }
                     ProgressView(value: min(1, balance.moderateEquivalentMinutes / 150))
@@ -108,13 +108,13 @@ struct YourWeekView: View {
                     HStack {
                         Image(systemName: "shoeprints.fill")
                             .foregroundStyle(stepsColor(stepSummary.status))
-                        Text("Steps (7-day avg)").font(.subheadline)
+                        Text("Steps (7-day avg)").cadenceFont(.body)
                         Spacer()
                         HStack(spacing: 0) {
                             Text("\(Int(stepSummary.sevenDayAverageSteps))")
-                                .font(.subheadline.bold()).monospacedDigit()
+                                .cadenceFont(.bodySemibold).monospacedDigit()
                             Text(stepsToGo > 0 ? "  \(stepsToGo)/day to go · target \(stepTarget)" : "  on target")
-                                .font(.caption).foregroundStyle(.secondary)
+                                .cadenceFont(.caption).foregroundStyle(.secondary)
                         }
                     }
                     ProgressView(value: min(1, stepSummary.sevenDayAverageSteps / Double(stepTarget)))
@@ -122,11 +122,11 @@ struct YourWeekView: View {
 
                     HStack(spacing: 4) {
                         Text(stepSummary.status.displayName)
-                            .font(.caption2.weight(.medium))
+                            .cadenceFont(.captionMedium)
                             .foregroundStyle(stepsColor(stepSummary.status))
                             .padding(.horizontal, 6).padding(.vertical, 1)
                             .background(stepsColor(stepSummary.status).opacity(0.15), in: RoundedRectangle(cornerRadius: 4))
-                        Text("Today: \(stepSummary.todaySteps) steps").font(.caption2).foregroundStyle(.secondary)
+                        Text("Today: \(stepSummary.todaySteps) steps").cadenceFont(.caption).foregroundStyle(.secondary)
                         Spacer()
                     }
 
@@ -136,17 +136,17 @@ struct YourWeekView: View {
 
                     HStack {
                         Image(systemName: "flame.fill").foregroundStyle(.orange)
-                        Text("Consecutive hard days").font(.subheadline)
+                        Text("Consecutive hard days").cadenceFont(.body)
                         Spacer()
-                        Text("\(balance.consecutiveHardDays)").font(.subheadline.bold()).monospacedDigit()
+                        Text("\(balance.consecutiveHardDays)").cadenceFont(.bodySemibold).monospacedDigit()
                     }
                 }
                 .padding(.vertical, 4)
 
                 if completed.count > 0 {
                     HStack {
-                        Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                        Text("\(completed.count) days completed").font(.caption)
+                        Image(systemName: "checkmark.circle.fill").foregroundStyle(CadenceTheme.accentText)
+                        Text("\(completed.count) days completed").cadenceFont(.caption)
                     }
                 }
             }
@@ -167,19 +167,19 @@ struct YourWeekView: View {
                                 .fill(Self.zoneColor(row.zone))
                                 .frame(width: 12, height: 12)
                                 .accessibilityHidden(true)
-                            Text("Z\(row.zone)").font(.subheadline.bold()).monospacedDigit()
+                            Text("Z\(row.zone)").cadenceFont(.bodySemibold).monospacedDigit()
                                 .frame(width: 32, alignment: .leading)
-                            Text(CardioMath.zoneName(row.zone)).font(.subheadline)
+                            Text(CardioMath.zoneName(row.zone)).cadenceFont(.body)
                             Spacer()
                             Text("\(Int(row.minutes.rounded())) min")
-                                .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                                .cadenceFont(.bodyMonospaced).foregroundStyle(.secondary)
                         }
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("yourPlan.zone.\(row.zone)")
                     }
                     if settings.userAge == nil {
                         Text("Estimated from workout type — add your age in Coach preferences for HR-based zones.")
-                            .font(.caption2).foregroundStyle(.secondary)
+                            .cadenceFont(.caption).foregroundStyle(.secondary)
                     }
                     if let citation = CitationRegistry.citation(forId: "seilerPolarized2010") {
                         CitationLink(citation: citation, compact: true)
@@ -198,12 +198,12 @@ struct YourWeekView: View {
             if let vo2 = balance.vo2maxLatest {
                 Section("VO₂max") {
                     HStack {
-                        Text(String(format: "%.1f", vo2)).font(.title.bold()).foregroundStyle(.teal)
+                        Text(String(format: "%.1f", vo2)).cadenceFont(.title).foregroundStyle(.teal)
                         VStack(alignment: .leading) {
-                            Text(balance.vo2maxProtocol ?? String(localized: "Field test")).font(.caption)
+                            Text(balance.vo2maxProtocol ?? String(localized: "Field test")).cadenceFont(.caption)
                             if let trend = balance.vo2maxTrend {
                                 Text(trend == .rising ? "Improving" : trend == .declining ? "Declining" : "Stable")
-                                    .font(.caption2).foregroundStyle(.secondary)
+                                    .cadenceFont(.caption).foregroundStyle(.secondary)
                             }
                         }
                     }
@@ -223,6 +223,8 @@ struct YourWeekView: View {
                 Text("Goal, experience, schedule, and step target are in Coach preferences.")
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
         .navigationTitle("Your Plan")
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("Open workout",
@@ -258,7 +260,7 @@ struct YourWeekView: View {
             } label: {
                 HStack {
                     CoachPlanDayRow(day: day)
-                    Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(.tertiary)
+                    Image(systemName: "chevron.right").cadenceFont(.captionSemibold).foregroundStyle(.tertiary)
                 }
             }
             .buttonStyle(.plain)

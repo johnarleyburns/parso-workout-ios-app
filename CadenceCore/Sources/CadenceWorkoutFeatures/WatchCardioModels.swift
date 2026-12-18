@@ -15,6 +15,9 @@ public struct WorkoutConfigurationSpec: Equatable {
     public let heartRateEnabled: Bool
     public let plannedDurationSeconds: Int?
     public let targetZone: Int?
+    public let trainingMode: CardioTrainingMode
+    /// The chosen interval protocol when `trainingMode == .intervals`.
+    public let intervalProtocolID: String?
 
     public var poolLengthMeters: Double? {
         guard kind == .swim, case .pool(let length) = location, length.isFinite, length > 0, length < Double(Int.max) else { return nil }
@@ -29,19 +32,27 @@ public struct WorkoutConfigurationSpec: Equatable {
     }
 
     public init(kind: CardioKind, location: Location = .indoor, heartRateEnabled: Bool = true,
-                plannedDurationSeconds: Int? = nil, targetZone: Int? = nil) {
+                plannedDurationSeconds: Int? = nil, targetZone: Int? = nil,
+                trainingMode: CardioTrainingMode = .steady,
+                intervalProtocolID: String? = nil) {
         self.kind = kind
         self.location = location
         self.heartRateEnabled = heartRateEnabled
         self.plannedDurationSeconds = plannedDurationSeconds
         self.targetZone = targetZone
+        self.trainingMode = trainingMode
+        self.intervalProtocolID = intervalProtocolID
     }
 
     public init(for rawType: String, plannedDurationSeconds: Int? = nil,
-                targetZone: Int? = nil) {
+                targetZone: Int? = nil,
+                trainingMode: CardioTrainingMode = .steady,
+                intervalProtocolID: String? = nil) {
         self.heartRateEnabled = true
         self.plannedDurationSeconds = plannedDurationSeconds
         self.targetZone = targetZone
+        self.trainingMode = trainingMode
+        self.intervalProtocolID = intervalProtocolID
         switch rawType.lowercased() {
         case "run": self.kind = .run; self.location = .outdoor
         case "walk": self.kind = .walk; self.location = .outdoor
@@ -137,6 +148,12 @@ public final class CardioMetricsModel {
     public var hrZone: Int = 0
     public var lapCount: Int = 0
     public var manualLapCount: Int = 0
+    /// Elapsed time at the start of the current lap and the last completed
+    /// split, used by the v4 Laps metric face. Defaulted so older callers and
+    /// screenshot fixtures need no changes.
+    public var lapStartElapsed: TimeInterval = 0
+    public var previousLapSeconds: TimeInterval?
+    private var trackedLapCount: Int = 0
     public var splitPer500m: Double?
     public var isAutoPaused: Bool = false
     public var heartRateEnabled: Bool = true
@@ -144,7 +161,7 @@ public final class CardioMetricsModel {
 
     let unit: MeasurementUnitPreference
     public let distanceUnit: DistanceUnitPreference
-    let kind: WorkoutConfigurationSpec.CardioKind
+    public let kind: WorkoutConfigurationSpec.CardioKind
 
     private var lastDistance: Double = 0
     private var lastDistanceTime: Date?
@@ -192,6 +209,31 @@ public final class CardioMetricsModel {
 
     public func resetAutoPause() { isAutoPaused = false }
     public func setAutoPaused(_ paused: Bool) { isAutoPaused = paused }
+
+    /// Current lap's elapsed time, derived from the time the lap began.
+    public var currentLapSeconds: TimeInterval {
+        max(0, elapsed - lapStartElapsed)
+    }
+
+    /// Records a newly completed lap whenever the active lap count advances.
+    /// Counts may jump when auto-lap and manual taps coincide; each new lap
+    /// closes the previous lap at the current elapsed time.
+    public func trackLapCount(_ count: Int) {
+        let clamped = max(0, count)
+        if clamped > trackedLapCount {
+            let completedAt = max(elapsed, lapStartElapsed)
+            let lapSeconds = max(0, completedAt - lapStartElapsed)
+            if lapSeconds > 0 { previousLapSeconds = lapSeconds }
+            lapStartElapsed = completedAt
+        }
+        trackedLapCount = clamped
+    }
+
+    public func resetLapTracking(count: Int = 0) {
+        trackedLapCount = max(0, count)
+        lapStartElapsed = 0
+        previousLapSeconds = nil
+    }
 
     public func formatDistance() -> String {
         let m = distanceMeters

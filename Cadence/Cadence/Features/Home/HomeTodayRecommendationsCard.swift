@@ -32,9 +32,8 @@ struct HomeTodayRecommendationsCard: View {
                 unavailableView(modality: modality)
             }
         }
-        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .cadenceCard()
         .accessibilityIdentifier("home.todayRecommendation.\(modality.rawValue)")
     }
 
@@ -42,12 +41,12 @@ struct HomeTodayRecommendationsCard: View {
         VStack(alignment: .leading, spacing: 4) {
             Label(modality == .strength ? "Strength Done for Today" : "Cardio Done for Today",
                   systemImage: "checkmark.circle.fill")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(CadenceTheme.achievement)
-            Text(title).font(.headline)
+                .cadenceFont(.captionSemibold)
+                .foregroundStyle(CadenceTheme.achievementText)
+            Text(title).cadenceFont(.bodySemibold)
             Text("Your completed \(modality.rawValue) is recorded for today.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textSecondary)
         }
         .accessibilityIdentifier("home.todayRecommendation.\(modality.rawValue).done")
     }
@@ -56,11 +55,11 @@ struct HomeTodayRecommendationsCard: View {
         VStack(alignment: .leading, spacing: 4) {
             Label(modality == .strength ? "Personalized Strength for You" : "Personalized Cardio for You",
                   systemImage: modality == .strength ? "dumbbell.fill" : "heart.fill")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(CadenceTheme.accent)
+                .cadenceFont(.captionSemibold)
+                .foregroundStyle(CadenceTheme.accentText)
             Text("No personalized \(modality.rawValue) workout is available right now.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .cadenceFont(.body)
+                .foregroundStyle(CadenceTheme.textSecondary)
         }
     }
 
@@ -68,18 +67,18 @@ struct HomeTodayRecommendationsCard: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Label(row.modalityLabel, systemImage: row.systemImage)
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(CadenceTheme.accent)
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.accentText)
                 Spacer(minLength: 8)
                 Text(row.badge.label)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.textSecondary)
             }
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(row.title).font(.headline)
+                    Text(row.title).cadenceFont(.bodySemibold)
                     if let duration = row.durationText {
-                        Text(duration).font(.subheadline).foregroundStyle(.secondary)
+                        Text(duration).cadenceFont(.body).foregroundStyle(CadenceTheme.textSecondary)
                     }
                 }
                 Spacer(minLength: 8)
@@ -87,12 +86,12 @@ struct HomeTodayRecommendationsCard: View {
                     Label("Start", systemImage: "play.fill")
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(CadenceTheme.accent)
+                .tint(CadenceTheme.accentText)
                 .accessibilityLabel(Text("Start \(row.modalityLabel): \(row.title)"))
                 .accessibilityIdentifier(row.startIdentifier)
             }
             if !row.rationale.isEmpty {
-                Text(row.rationale).font(.caption).foregroundStyle(.secondary).lineLimit(3)
+                Text(row.rationale).cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary).lineLimit(3)
             }
             if !row.citationIds.isEmpty {
                 CoachSourcesLink(

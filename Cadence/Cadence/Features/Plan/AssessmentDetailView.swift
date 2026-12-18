@@ -39,7 +39,10 @@ struct AssessmentDetailView: View {
         List {
             Section("Protocol") {
                 Text(kind.protocolText)
-                    .font(.callout)
+                    .cadenceFont(.body)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
                     .accessibilityIdentifier("assessment.protocol")
             }
 
@@ -64,16 +67,18 @@ struct AssessmentDetailView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
         .navigationTitle(kind.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button {
-                    recording = true
-                } label: {
-                    Label("Record result", systemImage: "plus")
-                }
-                .accessibilityIdentifier("assessment.record")
+                CadenceToolbarIconButton(
+                    systemImage: "plus",
+                    label: "Record result",
+                    accessibilityIdentifier: "assessment.record") {
+                        recording = true
+                    }
             }
         }
         .sheet(isPresented: $recording) {
@@ -87,16 +92,17 @@ struct AssessmentDetailView: View {
     private func series(_ summary: AssessmentSummary) -> some View {
         let history = results(for: summary)
         Section(AssessmentDisplay.seriesTitle(summary)) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(AssessmentDisplay.value(summary.latest, kind: kind, unit: settings.unit))
-                            .font(.title3.weight(.semibold)).monospacedDigit()
-                        Text("Latest · best \(AssessmentDisplay.value(summary.best, kind: kind, unit: settings.unit))")
-                            .font(.caption).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: CadenceTheme.rowGap) {
+                        latestBlock(summary)
+                        Spacer(minLength: 8)
+                        if summary.count >= 2 { TrendBadge(trend: summary.trend) }
                     }
-                    Spacer()
-                    if summary.count >= 2 { TrendBadge(trend: summary.trend) }
+                    VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                        latestBlock(summary)
+                        if summary.count >= 2 { TrendBadge(trend: summary.trend) }
+                    }
                 }
 
                 if history.count >= 2 {
@@ -104,20 +110,42 @@ struct AssessmentDetailView: View {
                         .frame(height: 160)
                         .accessibilityIdentifier("assessment.chart.\(summary.id)")
                 }
+                if let latest = history.last {
+                    Text(latest.date, format: .dateTime.month().day().year())
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                }
             }
             .padding(.vertical, 4)
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             ForEach(history.reversed()) { row in
-                HStack {
+                HStack(spacing: CadenceTheme.rowGap) {
                     Text(row.date, format: .dateTime.month().day().year())
-                        .font(.subheadline)
-                    Spacer()
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                    Spacer(minLength: 8)
                     Text(AssessmentDisplay.value(row.value, kind: kind, unit: settings.unit))
-                        .font(.subheadline.weight(.medium)).monospacedDigit()
-                        .foregroundStyle(.secondary)
+                        .cadenceFont(.bodyMedium)
+                        .monospacedDigit()
+                        .foregroundStyle(CadenceTheme.textSecondary)
                 }
+                .frame(minHeight: CadenceTheme.hitTarget)
                 .accessibilityElement(children: .combine)
             }
+        }
+    }
+
+    private func latestBlock(_ summary: AssessmentSummary) -> some View {
+        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+            Text(AssessmentDisplay.value(summary.latest, kind: kind, unit: settings.unit))
+                .cadenceFont(.title)
+                .monospacedDigit()
+                .foregroundStyle(CadenceTheme.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            Text("Latest · best \(AssessmentDisplay.value(summary.best, kind: kind, unit: settings.unit))")
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -125,10 +153,10 @@ struct AssessmentDetailView: View {
         Chart(history) { row in
             LineMark(x: .value("Date", row.date),
                      y: .value(kind.unit.rawValue, displayValue(row.value)))
-                .foregroundStyle(.tint)
+                .foregroundStyle(CadenceTheme.accent)
             PointMark(x: .value("Date", row.date),
                       y: .value(kind.unit.rawValue, displayValue(row.value)))
-                .foregroundStyle(.tint)
+                .foregroundStyle(CadenceTheme.accent)
         }
         .chartYScale(domain: .automatic(includesZero: false))
         .accessibilityElement(children: .ignore)

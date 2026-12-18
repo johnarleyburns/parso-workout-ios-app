@@ -408,18 +408,7 @@ public enum MuscleGroup: String, CaseIterable, Codable, Sendable, Identifiable, 
     /// Users can still customize coaching targets in schedule preferences.
     public static let defaultTracked = Set(allCases)
 
-    /// The groups that carry a weekly *target*. The four specialised groups
-    /// (neck, tibialis, rotator cuff, hip flexors) remain visible whenever they
-    /// have work, but they do not create a permanent 12-set deficit. This is the
-    /// 16-group universe the coach planner already documents.
-    public static let defaultTargeted = defaultTracked.subtracting([
-        .neck, .tibialis, .rotatorCuff, .hipFlexors
-    ])
-
     public var isTrackedByDefault: Bool { Self.defaultTracked.contains(self) }
-
-    /// True when this group contributes to the weekly coverage target.
-    public var isTargetedByDefault: Bool { Self.defaultTargeted.contains(self) }
 
     /// Deterministic display order: tracked groups first in `descendingMassOrder`,
     /// then the rest in the same order. Callers that want an alphabetical list sort

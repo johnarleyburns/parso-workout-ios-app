@@ -13,15 +13,19 @@ struct WeeklyIntentPresenterTests {
         #expect(d.strengthRing.normalizedProgress == 0.5)
     }
 
-    @Test func concentricRingsKeepStrengthAndCardioProgressIndependent() {
+    @Test func concentricRingsKeepStrengthCardioAndYogaProgressIndependent() {
         let display = WeeklyIntentPresenter.make(
             strength: progress(24, 48, "24 of 48 sets"),
-            cardio: progress(90, 150, "90 of 150 min credit"))
+            cardio: progress(90, 150, "90 of 150 min credit"),
+            yoga: progress(60, 150, "60/150 min"))
 
         #expect(display.strengthRing.normalizedProgress == 0.5)
         #expect(display.cardioRing.normalizedProgress == 0.6)
+        #expect(display.yogaRing.normalizedProgress == 0.4)
         #expect(display.strengthRing.valueText == "24 of 48 sets")
         #expect(display.cardioRing.valueText == "90 of 150 min credit")
+        #expect(display.yogaRing.valueText == "60/150 min")
+        #expect(display.yogaRing.tintRole == .yellow)
     }
 
     @Test func ringsClampAtFullWithoutExceeding100Percent() {

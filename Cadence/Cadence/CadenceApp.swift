@@ -82,7 +82,17 @@ struct CadenceApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootTabView()
+            Group {
+                #if DEBUG
+                if PhoneScreenshotSupport.isCatalogLaunch {
+                    PhoneScreenshotCatalogHost()
+                } else {
+                    RootTabView()
+                }
+                #else
+                RootTabView()
+                #endif
+            }
                 .environment(model)
                 .environment(settings)
                 .environment(active)
@@ -202,7 +212,7 @@ private struct StoreRecoveryBanner: View {
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundStyle(.yellow)
             Text(message)
-                .font(.footnote)
+                .font(CadenceType.caption)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             Button {

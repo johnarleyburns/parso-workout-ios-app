@@ -22,21 +22,33 @@ struct WatchRecommendationRow: View {
         return Button(action: onStart) {
             VStack(alignment: .leading, spacing: 2) {
                 if row.isAlsoPlanned {
-                    Text("Also planned today").font(.caption2.weight(.bold)).foregroundStyle(WatchTone.gold)
+                    Text("Also planned today").watchCaptionBold().foregroundStyle(WatchTone.gold)
                 } else {
-                    Text("Today").font(.caption2.weight(.bold)).foregroundStyle(isStrength ? WatchTone.accent : .teal)
+                    Text(session.isUserScheduled
+                         ? LocalizedStringKey("Scheduled")
+                         : LocalizedStringKey("Today"))
+                        .watchCaptionBold().foregroundStyle(isStrength ? WatchTone.accent : WatchTone.cardio)
                 }
-                Label(title, systemImage: isStrength ? "dumbbell.fill" : "figure.run").font(.footnote.weight(.semibold)).lineLimit(2)
-                if !detail.isEmpty { Text(detail).font(.caption2).foregroundStyle(.secondary).lineLimit(2) }
-                if let note = session.adviceNote { Text(note).font(.caption2).foregroundStyle(.secondary).lineLimit(2) }
+                Label(title, systemImage: isStrength ? "dumbbell.fill" : "figure.run")
+                    .watchBodySemibold()
+                    .foregroundStyle(isStrength ? WatchTone.accent : WatchTone.cardio)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !detail.isEmpty {
+                    Text(detail).watchCaption().foregroundStyle(WatchTone.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let note = session.adviceNote {
+                    Text(note).watchCaption().foregroundStyle(WatchTone.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(isStrength ? Color(red: 0.08, green: 0.35, blue: 0.2) : Color(red: 0.05, green: 0.25, blue: 0.3)))
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Start \(title)"))
+        .accessibilityValue(session.isUserScheduled ? Text("Scheduled") : Text(verbatim: ""))
         .accessibilityIdentifier(row.accessibilityIdentifier)
     }
 }

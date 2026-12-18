@@ -2,6 +2,7 @@ import SwiftUI
 import UIKit
 import CadenceFeatures
 import CadenceWorkoutFeatures
+import CadencePhoneFeatures
 
 /// The small semantic palette shared by the iPhone surfaces. Keeping roles
 /// here makes it difficult for a screen to invent a one-off card or action
@@ -12,9 +13,48 @@ enum CadenceTheme {
     static let accent = Color("AccentColor")
     /// Source-compatible alias while the remaining screens migrate.
     static let link = accent
+
+    private static func semantic(_ keyPath: KeyPath<CadenceSemanticColors, CadenceRGB>) -> Color {
+        Color(uiColor: UIColor { traits in
+            let colors = traits.userInterfaceStyle == .dark
+                ? CadenceSemanticPalette.dark : CadenceSemanticPalette.light
+            let rgb = colors[keyPath: keyPath]
+            return UIColor(red: rgb.red, green: rgb.green, blue: rgb.blue, alpha: 1)
+        })
+    }
+
+    // Contrast-tested semantic text and surfaces. These replace ad-hoc
+    // `.white`/`.red`/hard-coded greys on custom controls.
+    static let textPrimary = semantic(\.primary)
+    /// Accent for text/links on a normal surface. Distinct from the brighter
+    /// asset fill so light-mode text clears 4.5:1.
+    static let accentText = semantic(\.accent)
+    static let textSecondary = semantic(\.secondary)
+    static let textTertiary = semantic(\.tertiary)
+    static let destructive = semantic(\.destructive)
+    static let warning = semantic(\.warning)
+    static let success = semantic(\.success)
+    static let yoga = semantic(\.yoga)
+    static let surface = semantic(\.surface)
+    static let groupedSurface = semantic(\.groupedSurface)
+    static let raisedSurface = semantic(\.raisedSurface)
+    static let separator = Color(.separator)
+
+    /// Ink on the accent fill. The stock accent is a medium green in light mode
+    /// and a bright green in dark mode, so black wins in both normal appearances;
+    /// Increase Contrast's darker light accent needs white.
+    static let onAccent = Color(uiColor: UIColor { traits in
+        if traits.userInterfaceStyle == .dark { return .black }
+        return traits.accessibilityContrast == .high ? .white : .black
+    })
     static let attention = Color.orange
     static let positive = Color.green
     static let achievement = Color(red: 0.95, green: 0.66, blue: 0.23)
+    /// Text-safe aliases. The bright chart/PR fills above do not clear 4.5:1
+    /// on white, so foreground copy uses these darker roles instead.
+    static let achievementText = warning
+    static let attentionText = warning
+    static let positiveText = success
     /// Muscle-coverage is a single-hue sequential ramp on a neutral zero, not a
     /// red/yellow/mint/green rainbow. Zero means "no data", not "error"; more
     /// sets means more saturated green. The top step distinguishes the
@@ -49,9 +89,49 @@ enum CadenceTheme {
         default: return muscleAbove
         }
     }
-    static let cardBackground = Color(.secondarySystemBackground)
-    static let heroFill = accent.opacity(0.12)
-    static let heroStroke = accent.opacity(0.25)
+    /// Cards use the surface role; the root uses groupedSurface.
+    static let cardBackground = surface
+    /// Kept for source compatibility with the pre-redesign hero card; the
+    /// redesign uses one surface and a semantic accent stroke, never a gradient.
+    static let heroFill = surface
+    static let heroStroke = accent.opacity(0.45)
+
+    // MARK: Shared geometry roles (§2)
+    static let pagePaddingCompact: CGFloat = 16
+    static let pagePaddingRegular: CGFloat = 24
+    static let pageTopInset: CGFloat = 12
+    static let sectionSpacing: CGFloat = 20
+    static let pageBottomInset: CGFloat = 16
+    static let cardRadius: CGFloat = 16
+    static let cardInset: CGFloat = 16
+    static let cardContentGap: CGFloat = 8
+    static let cardSpacing: CGFloat = 12
+    static let rowMinHeight: CGFloat = 52
+    static let rowVerticalPadding: CGFloat = 12
+    static let rowIconColumn: CGFloat = 24
+    static let rowGap: CGFloat = 12
+    static let rowTextGap: CGFloat = 4
+    static let chipVisualHeight: CGFloat = 32
+    static let chipTapHeight: CGFloat = 44
+    static let chipHorizontalInset: CGFloat = 12
+    static let chipGap: CGFloat = 8
+    static let actionMinHeight: CGFloat = 50
+    static let actionHorizontalPadding: CGFloat = 16
+    static let hitTarget: CGFloat = 44
+    static let bottomBarVerticalPadding: CGFloat = 12
+    static let bottomBarGap: CGFloat = 8
+    static let bottomBarContentClearance: CGFloat = 16
+
+    /// Text-safe weekly role. The ring keeps its bright fill, but labels and
+    /// values use this darker role so yellow never sits on white at 1.5:1.
+    static func weeklyTextTint(_ role: WeeklySetTintRole) -> Color {
+        switch role {
+        case .red: destructive
+        case .yellow: warning
+        case .lightGreen: success
+        case .green: accentText
+        }
+    }
 
     /// The shared weekly red/yellow/green scale (`WeeklySetTintRole`). System
     /// colors keep their dark-mode and Increase Contrast variants.
@@ -72,6 +152,11 @@ enum WeeklyActivityTint {
         let rgb = WeeklyActivityPalette.color(role, cardio: cardio)
         return Color(red: rgb.red, green: rgb.green, blue: rgb.blue)
     }
+
+    static func yoga(_ role: WeeklySetTintRole) -> Color {
+        let rgb = WeeklyActivityPalette.yoga(role)
+        return Color(red: rgb.red, green: rgb.green, blue: rgb.blue)
+    }
 }
 
 enum CadenceCardRole {
@@ -79,16 +164,20 @@ enum CadenceCardRole {
     case hero
 }
 
+/// Shared motion token: emphasis is ease-out 0.16 s and is removed when the
+/// caller observes Reduce Motion.
+enum CadenceMotion {
+    static let emphasis: Animation = .easeOut(duration: 0.16)
+}
+
 extension View {
-    /// Native, quiet grouping for the redesigned app. Standard cards have no
-    /// border or shadow; the hero role is reserved for the next action. The
-    /// inset defaults to 12; Today's section cards pass half the page margin.
-    func cadenceCard(_ role: CadenceCardRole = .standard, inset: CGFloat = 12) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+    /// One card contract: continuous 16 pt radius, 16 pt inset, 8 pt content
+    /// gap. Cards never sit on nested card backgrounds.
+    func cadenceCard(_ role: CadenceCardRole = .standard, inset: CGFloat = CadenceTheme.cardInset) -> some View {
+        let shape = RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous)
         return self
             .padding(inset)
-            .background(role == .hero ? CadenceTheme.heroFill : CadenceTheme.cardBackground,
-                        in: shape)
+            .background(CadenceTheme.cardBackground, in: shape)
             .overlay {
                 if role == .hero {
                     shape.stroke(CadenceTheme.heroStroke, lineWidth: 1)

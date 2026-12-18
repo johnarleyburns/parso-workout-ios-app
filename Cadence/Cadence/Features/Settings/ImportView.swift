@@ -29,9 +29,12 @@ struct ImportView: View {
             Section {
                 TextEditor(text: $text)
                     .frame(minHeight: 160)
-                    .font(.system(.body, design: .monospaced))
+                    .font(CadenceType.body.monospaced())
                     .accessibilityIdentifier("import.text")
                 Button("Load Sample") { text = Self.sample }
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.accentText)
+                    .frame(minHeight: CadenceTheme.hitTarget)
                     .accessibilityIdentifier("import.sample")
             } header: {
                 Text("Paste your workout log")
@@ -44,6 +47,7 @@ struct ImportView: View {
                     result = GmailImporter.parse(text, defaultUnit: settings.unit)
                     importedCount = nil
                 }
+                .buttonStyle(CadenceSecondaryButtonStyle())
                 .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 .accessibilityIdentifier("import.parse")
             }
@@ -51,18 +55,18 @@ struct ImportView: View {
             if let result {
                 Section("Preview") {
                     Text("Sessions: \(result.sessions.count) · Sets: \(result.totalSets)")
-                        .font(.headline)
+                        .cadenceFont(.bodySemibold)
                         .accessibilityIdentifier("import.preview")
                     ForEach(Array(result.sessions.enumerated()), id: \.offset) { _, s in
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(s.title).font(.subheadline.weight(.semibold))
+                            Text(s.title).cadenceFont(.bodySemibold)
                             Text(s.exercises.map { "\($0.name) (\($0.sets.count))" }.joined(separator: ", "))
-                                .font(.caption).foregroundStyle(.secondary)
+                                .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                         }
                     }
                     if !result.issues.isEmpty {
                         Text("\(result.issues.count) lines couldn’t be parsed and will be skipped.")
-                            .font(.caption).foregroundStyle(.orange)
+                            .cadenceFont(.caption).foregroundStyle(CadenceTheme.warning)
                             .accessibilityIdentifier("import.issues")
                     }
                 }
@@ -73,6 +77,7 @@ struct ImportView: View {
                             let n = (try? WorkoutRepository.apply(result.sessions, in: context)) ?? 0
                             importedCount = n
                         }
+                        .buttonStyle(CadencePrimaryButtonStyle())
                         .disabled(result.sessions.isEmpty)
                         .accessibilityIdentifier("import.confirm")
                     }
@@ -83,12 +88,13 @@ struct ImportView: View {
                 Section {
                     Label("Imported \(importedCount) sessions",
                           systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
+                        .foregroundStyle(CadenceTheme.success)
                         .accessibilityIdentifier("import.done")
                 }
             }
         }
         .navigationTitle("Import")
         .navigationBarTitleDisplayMode(.inline)
+        .accessibilityIdentifier("import.root")
     }
 }

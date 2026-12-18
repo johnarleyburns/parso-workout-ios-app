@@ -63,6 +63,14 @@ public enum WorkoutType: String, CaseIterable, Codable, Sendable, Identifiable {
     /// false for the cardio/interval recorder.
     public var isStrength: Bool { self == .weights }
 
+    /// Cardio types offered as their own launcher row or picker entry. HIIT is
+    /// deliberately absent: interval training is a mode under every cardio
+    /// type, not a top-level workout. Other Cardio is presented separately
+    /// because it asks for a description first.
+    public static var selectableCardio: [WorkoutType] {
+        allCases.filter { $0 != .weights && $0 != .hiit && $0 != .other }
+    }
+
     public init?(cardioType: CardioType) {
         switch cardioType {
         case .run: self = .run

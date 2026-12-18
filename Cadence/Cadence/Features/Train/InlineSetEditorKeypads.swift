@@ -9,13 +9,63 @@ import CadencePhoneFeatures
 /// the editor's already-validated draft state.
 extension InlineSetEditorView {
     var keypad: some View {
-        NavigationStack { VStack(spacing: 12) { TextField("Weight", text: $typedWeight).keyboardType(.decimalPad).font(.largeTitle.monospacedDigit()).multilineTextAlignment(.center).textFieldStyle(.roundedBorder).padding(); if let keypadError { Text(keypadError).font(.caption).foregroundStyle(CadenceTheme.attention) }; ForEach([["1","2","3"],["4","5","6"],["7","8","9"],[".","0","⌫"]], id: \.self) { row in HStack { ForEach(row, id: \.self) { key in Button(key) { if key == "⌫" { if !typedWeight.isEmpty { typedWeight.removeLast() } } else if key == "." && !typedWeight.contains(".") { typedWeight += "." } else if key != "." { typedWeight += key } }.font(.title).frame(maxWidth: .infinity, minHeight: 56).buttonStyle(.bordered) } } }; Spacer() }.padding().navigationTitle(config.bodyweight ? "Enter added weight" : "Enter weight").toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { if let value = Double(typedWeight), value.isFinite { hasExplicitWeightEntry = true; draft.setWeight(value); keypadError = nil; keypadPresented = false } else { keypadError = "Enter a valid number" } } } } }
+        NavigationStack {
+            VStack(spacing: 12) {
+                TextField("Weight", text: $typedWeight)
+                    .keyboardType(.decimalPad)
+                    .cadenceFont(.titleMonospaced)
+                    .multilineTextAlignment(.center)
+                    .textFieldStyle(.roundedBorder)
+                    .padding(.horizontal, 4)
+                if let keypadError {
+                    Text(keypadError)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.warning)
+                }
+                ForEach([["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], [".", "0", "⌫"]], id: \.self) { row in
+                    HStack(spacing: 10) {
+                        ForEach(row, id: \.self) { key in
+                            Button(key) {
+                                if key == "⌫" {
+                                    if !typedWeight.isEmpty { typedWeight.removeLast() }
+                                } else if key == "." && !typedWeight.contains(".") {
+                                    typedWeight += "."
+                                } else if key != "." {
+                                    typedWeight += key
+                                }
+                            }
+                            .buttonStyle(CadenceSecondaryButtonStyle(minHeight: 52))
+                        }
+                    }
+                }
+                Spacer()
+            }
+            .padding(CadenceTheme.pagePaddingCompact)
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
+            .navigationTitle(config.bodyweight ? "Enter added weight" : "Enter weight")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") {
+                        if let value = Double(typedWeight), value.isFinite {
+                            hasExplicitWeightEntry = true
+                            draft.setWeight(value)
+                            keypadError = nil
+                            keypadPresented = false
+                        } else {
+                            keypadError = "Enter a valid number"
+                        }
+                    }
+                }
+            }
+        }
     }
+
     var repsKeypad: some View {
         NavigationStack {
             VStack(spacing: 12) {
                 Text(typedReps.isEmpty ? "0" : typedReps)
-                    .font(.largeTitle.monospacedDigit().bold())
+                    .cadenceFont(.titleMonospaced)
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .accessibilityIdentifier("setEditor.reps.typed")
                 ForEach([["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["", "0", "⌫"]], id: \.self) { row in
@@ -28,20 +78,21 @@ extension InlineSetEditorView {
                                     if typedReps == "0" { typedReps = key } else { typedReps += key }
                                 }
                             }
-                            .font(.title)
-                            .frame(maxWidth: .infinity, minHeight: 52)
-                            .buttonStyle(.bordered)
+                            .buttonStyle(CadenceSecondaryButtonStyle(minHeight: 52))
+                            .opacity(key.isEmpty ? 0 : 1)
                             .disabled(key.isEmpty)
                         }
                     }
                 }
                 Spacer()
             }
-            .padding()
+            .padding(CadenceTheme.pagePaddingCompact)
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle("Enter reps")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") {
                         if let reps = Int(typedReps), (1...100).contains(reps) {
                             draft.setReps(reps)
                             repsKeypadPresented = false

@@ -39,18 +39,18 @@ public enum WatchSuggestAvailability: Equatable, Sendable {
 
         public var message: String {
             switch self {
-            case .noSnapshot: "No Lift is on this Watch yet. A recent iPhone sync is needed."
-            case .expired: "Today's Lift needs refresh."
-            case .historyChanged: "A workout changed since this Lift was built. Refresh from iPhone."
-            case .unsupportedSnapshot: "This Lift can't be read. Update Cladiron on iPhone and sync."
-            case .generationFailed: "Couldn't build today's Lift. Sync with iPhone to try again."
+            case .noSnapshot: "No Strength workout is on this Watch yet. A recent iPhone sync is needed."
+            case .expired: "Today's Strength workout needs refresh."
+            case .historyChanged: "A workout changed since this Strength workout was built. Refresh from iPhone."
+            case .unsupportedSnapshot: "This Strength workout can't be read. Update Cladiron on iPhone and sync."
+            case .generationFailed: "Couldn't build today's Strength workout. Sync with iPhone to try again."
             }
         }
 
         public var accessibilityLabel: String {
             switch self {
-            case .historyChanged: "Lift can't be used because a workout changed. Sync with iPhone."
-            default: "Lift needs iPhone refresh. " + message
+            case .historyChanged: "Strength workout can't be used because a workout changed. Sync with iPhone."
+            default: "Strength workout needs iPhone refresh. " + message
             }
         }
     }
@@ -63,7 +63,7 @@ public enum WatchSuggestAvailability: Equatable, Sendable {
 
 public enum WatchSuggestResolver {
     public static let readyHeading = "Synced from iPhone"
-    public static let readyAccessibilityLabel = "Lift ready, same as iPhone"
+    public static let readyAccessibilityLabel = "Strength ready, same as iPhone"
 
     public static func resolve(envelope: WatchCoachSuggestionEnvelope?, now: Date,
                                historyState: WatchCoachHistoryState = .init(),

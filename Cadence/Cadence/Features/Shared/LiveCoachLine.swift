@@ -22,7 +22,7 @@ struct LiveCoachLine: View {
             } else if settings.coachSaysEnabled, input != nil {
                 // First frame before refresh() runs: reserve the title, no spinner.
                 Text("Coach says")
-                    .font(.headline)
+                    .font(CadenceType.bodySemibold)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -35,10 +35,10 @@ struct LiveCoachLine: View {
     private func card(_ insight: LiveInsight, text: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Coach says")
-                .font(.headline)
+                .font(CadenceType.bodySemibold)
                 .accessibilityAddTraits(.isHeader)
             Text(text)
-                .font(.subheadline)
+                .font(CadenceType.body)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("coachSays.text")
                 .accessibilityLabel(text)

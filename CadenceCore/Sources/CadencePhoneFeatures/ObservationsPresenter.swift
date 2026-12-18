@@ -31,12 +31,15 @@ public enum ObservationsPresenter {
     /// True when the surface shows the explicit empty state (no show-more).
     public static func isEmpty(suggestions: [HomeSuggestion]) -> Bool { suggestions.isEmpty }
 
-    public static func blocks(suggestions: [HomeSuggestion], expanded: Bool) -> [Block] {
+    public static func blocks(suggestions: [HomeSuggestion], expanded: Bool,
+                              allExpanded: Bool = false) -> [Block] {
         var blocks: [Block] = [.heading]
 
-        let visible = HomeDashboardPresenter.visibleSuggestions(suggestions, expanded: expanded)
+        let visible = allExpanded
+            ? suggestions
+            : HomeDashboardPresenter.visibleSuggestions(suggestions, expanded: expanded)
         blocks.append(contentsOf: visible.map { Block.suggestion($0) })
-        if suggestions.count > 1 {
+        if !allExpanded && suggestions.count > 1 {
             blocks.append(.showMore(expanded: expanded))
         }
 

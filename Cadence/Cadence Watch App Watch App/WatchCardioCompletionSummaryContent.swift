@@ -24,8 +24,8 @@ struct WatchCardioCompletionSummaryContent<Extra: View>: View {
             unit: .kilograms, isHistorical: false)
         VStack(spacing: 8) {
             row(durationLabel, Self.formatTime(summary.duration))
-            WatchSummaryHeartRateBlock(presentation: shared, profile: profile)
             extraRows()
+            WatchSummaryHeartRateBlock(presentation: shared, profile: profile)
         }
     }
 

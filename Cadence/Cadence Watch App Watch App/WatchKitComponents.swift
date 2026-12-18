@@ -8,31 +8,38 @@ import CadenceWorkoutFeatures
 // component vocabulary as the Platterhead/Voxglass Watch Listening Kit, tuned for training.
 
 enum WatchTone {
-    /// Cladiron AccentColor (dark) `#3DDC83`.
-    static let accent = Color(red: 0x3D / 255, green: 0xDC / 255, blue: 0x83 / 255)
-    static let accentInk = Color(red: 0x04 / 255, green: 0x14 / 255, blue: 0x0B / 255)
-    static let accentSoft = Color(red: 0x0F / 255, green: 0x2E / 255, blue: 0x1D / 255)
+    /// Cladiron green accent (cards, selected rows, primary actions).
+    static let accent = Color(red: 66 / 255, green: 223 / 255, blue: 137 / 255)
+    static let accentInk = Color.black
+    static let accentSoft = Color(red: 15 / 255, green: 45 / 255, blue: 33 / 255)
+    /// Filled confirmation action: green fill with black glyph.
+    static let confirmation = Color(red: 66 / 255, green: 223 / 255, blue: 137 / 255)
     /// `CadenceTheme.achievement` — PRs only.
     static let gold = Color(red: 0.95, green: 0.66, blue: 0.23)
-    static let heart = Color(red: 0xFF / 255, green: 0x4F / 255, blue: 0x5E / 255)
+    static let heart = Color(red: 255 / 255, green: 82 / 255, blue: 102 / 255)
     static let attention = Color.orange
-    static let surface = Color(red: 0x1C / 255, green: 0x1F / 255, blue: 0x24 / 255)
-    static let surfaceRaised = Color(red: 0x2A / 255, green: 0x2E / 255, blue: 0x35 / 255)
-    /// Brighter accent stop so rings and primary pills read as lit, not flat.
-    static let accentBright = Color(red: 0x9B / 255, green: 0xF5 / 255, blue: 0xC4 / 255)
-    static let accentGradient = LinearGradient(colors: [accentBright, accent], startPoint: .top, endPoint: .bottom)
+    /// Black canvas; custom cards/buttons use #212126.
+    static let canvas = Color.black
+    static let buttonBackground = Color(red: 33 / 255, green: 33 / 255, blue: 38 / 255)
+    static let surface = buttonBackground
+    static let surfaceRaised = Color(red: 43 / 255, green: 43 / 255, blue: 49 / 255)
+    static let primary = Color.white
+    static let secondary = Color(red: 184 / 255, green: 186 / 255, blue: 193 / 255)
+    /// Phase accents are icons/rules only (warm-up, cool-down, yoga).
+    static let warmUp = Color(red: 255 / 255, green: 159 / 255, blue: 10 / 255)
+    static let coolDown = Color(red: 100 / 255, green: 210 / 255, blue: 255 / 255)
+    static let yoga = Color(red: 207 / 255, green: 149 / 255, blue: 255 / 255)
+    static let yogaDeep = Color(red: 35 / 255, green: 21 / 255, blue: 55 / 255)
+    static let accentBright = accent
+    static let accentGradient = LinearGradient(colors: [accent, accent], startPoint: .top, endPoint: .bottom)
     /// Cool secondary treatment for cardio actions (never PR gold / attention orange).
-    static let cardio = Color(red: 0x3F / 255, green: 0xB7 / 255, blue: 0xE0 / 255)
-    static let cardioDeep = Color(red: 0x0B / 255, green: 0x3A / 255, blue: 0x4D / 255)
-    /// Dark green-to-teal card surface for the ready state.
-    static let readyGradient = LinearGradient(
-        colors: [Color(red: 0.08, green: 0.35, blue: 0.2), Color(red: 0.04, green: 0.22, blue: 0.24), Color(red: 0.02, green: 0.08, blue: 0.08)],
-        startPoint: .topLeading, endPoint: .bottomTrailing)
-    /// Calm dark teal/green surface for the rest day.
-    static let restGradient = LinearGradient(
-        colors: [Color(red: 0.06, green: 0.2, blue: 0.2), Color(red: 0.03, green: 0.1, blue: 0.1)],
-        startPoint: .topLeading, endPoint: .bottomTrailing)
-    static let ringGradient = AngularGradient(colors: [accent.opacity(0.55), accent, accentBright], center: .center)
+    static let cardio = Color(red: 86 / 255, green: 200 / 255, blue: 255 / 255)
+    static let cardioDeep = Color(red: 10 / 255, green: 33 / 255, blue: 45 / 255)
+    static let intervals = Color(red: 255 / 255, green: 172 / 255, blue: 63 / 255)
+    static let intervalsDeep = Color(red: 43 / 255, green: 31 / 255, blue: 14 / 255)
+    static let readyGradient = LinearGradient(colors: [buttonBackground, buttonBackground], startPoint: .top, endPoint: .bottom)
+    static let restGradient = LinearGradient(colors: [buttonBackground, buttonBackground], startPoint: .top, endPoint: .bottom)
+    static let ringGradient = AngularGradient(colors: [accent, accent], center: .center)
 }
 
 /// §3 `MetricField`: one big number with its unit; outlined while it owns the Crown. Tapping selects
@@ -47,20 +54,17 @@ struct WatchMetricField: View {
 
     private var metricValue: some View {
         Text(value)
-            .font(.system(.title3, design: .rounded).weight(.bold))
+            .watchTitle()
             .monospacedDigit()
             .lineLimit(1)
-            .minimumScaleFactor(WatchSetCardMetricLayout.valueMinimumScaleFactor)
-            .allowsTightening(true)
             .layoutPriority(2)
     }
 
     private var metricUnit: some View {
         Text(unit)
-            .font(.caption2.weight(.semibold))
-            .foregroundStyle(.secondary)
+            .watchCaptionSemibold()
+            .foregroundStyle(WatchTone.secondary)
             .lineLimit(1)
-            .minimumScaleFactor(WatchSetCardMetricLayout.unitMinimumScaleFactor)
             .fixedSize(horizontal: true, vertical: false)
             .layoutPriority(1)
     }
@@ -74,11 +78,11 @@ struct WatchMetricField: View {
             .padding(.horizontal, 6)
             .padding(.top, 1)
             .padding(.bottom, 0)
-            .frame(maxWidth: .infinity, minHeight: 42)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(isFocused ? WatchTone.accentSoft : Color.clear))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(isFocused ? WatchTone.accent : Color.clear, lineWidth: 1.5))
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(isFocused ? WatchTone.accentSoft : WatchTone.buttonBackground))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(isFocused ? WatchTone.accent : Color.clear, lineWidth: 2))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -86,47 +90,46 @@ struct WatchMetricField: View {
         .accessibilityLabel(accessibilityName)
         .accessibilityValue(Text("\(value) \(unit)"))
         .accessibilityHint(hint)
+        .accessibilityAddTraits(isFocused ? .isSelected : [])
     }
 }
 
-/// §3 `ActionPill`: a 46 pt (primary) or 34 pt (small) capsule button.
+/// One capsule vocabulary for every Watch action. Both sizes clear the
+/// 44 pt touch target; `small` only changes the type role.
 struct WatchPillStyle: ButtonStyle {
-    enum Kind { case primary, secondary, destructive, light }
+    enum Kind { case primary, secondary, destructive, light, cardio }
     var kind: Kind = .primary
     var small = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font((small ? Font.footnote : Font.headline).weight(.bold))
+            .font(small ? WatchType.captionBold : WatchType.bodyBold)
             .foregroundStyle(foreground)
-            .frame(maxWidth: .infinity, minHeight: small ? 34 : 46)
+            .frame(maxWidth: .infinity, minHeight: 44)
             .padding(.horizontal, 6)
             .background(Capsule().fill(fill))
             .contentShape(Capsule())
-            .scaleEffect(configuration.isPressed ? 0.95 : 1)
             .opacity(configuration.isPressed ? 0.8 : 1)
-            .animation(.spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
+            .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
     }
 
     private var foreground: Color {
         switch kind {
-        case .primary: WatchTone.accentInk
-        case .secondary: .primary
+        case .primary: .black
+        case .secondary: WatchTone.primary
         case .destructive: .red
         case .light: .black
+        case .cardio: WatchTone.primary
         }
     }
 
-    private var fill: AnyShapeStyle {
-        kind == .primary ? AnyShapeStyle(WatchTone.accentGradient) : AnyShapeStyle(background)
-    }
-
-    private var background: Color {
+    private var fill: Color {
         switch kind {
-        case .primary: WatchTone.accent
-        case .secondary: WatchTone.surfaceRaised
+        case .primary: WatchTone.confirmation
+        case .secondary: WatchTone.buttonBackground
         case .destructive: Color.red.opacity(0.18)
         case .light: .white
+        case .cardio: WatchTone.cardio
         }
     }
 }
@@ -140,7 +143,7 @@ struct WatchBackButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: "chevron.left")
-                .font(.body.weight(.semibold))
+                .watchBodySemibold()
                 .frame(minWidth: 44, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
         }
@@ -158,13 +161,13 @@ struct WatchCoachLineView: View {
     var body: some View {
         VStack(spacing: 2) {
             Text(line.text)
-                .font(.caption2)
+                .watchCaption()
                 .foregroundStyle(WatchTone.accent)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             if !citations.isEmpty {
                 Button { showingCitation = true } label: {
-                    Label("The science", systemImage: "info.circle").font(.caption2.weight(.semibold))
+                    Label("The science", systemImage: "info.circle").watchCaptionSemibold()
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(WatchTone.accent)
@@ -185,26 +188,43 @@ struct WatchCitationCard: View {
     let citations: [Citation]
 
     var body: some View {
-        List {
-            Text(claim).font(.footnote).listRowBackground(Color.clear)
-            ForEach(citations) { citation in
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(verbatim: "\(citation.authors) · \(citation.year)").font(.caption2.weight(.semibold))
-                    Text(citation.title).font(.caption2).foregroundStyle(.secondary)
-                    Text(citation.source).font(.caption2).foregroundStyle(.secondary)
+        ScrollView {
+            VStack(spacing: 6) {
+                ForEach(citations) { citation in
+                    VStack(alignment: .leading, spacing: 4) {
+                        WatchTitleSubtitleCard(
+                            title: citation.title,
+                            subtitle: "\(citation.authors) · \(citation.year) · \(citation.source)")
+                        if let url = URL(string: citation.url) {
+                            Link(destination: url) {
+                                Label("Open source", systemImage: "safari")
+                                    .watchCaptionSemibold()
+                                    .foregroundStyle(WatchTone.cardio)
+                                    .frame(maxWidth: .infinity, minHeight: 32)
+                            }
+                        }
+                    }
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("watchCitation.\(citation.id)")
+                    .userActivity("guru.parso.cladiron.citation") { activity in
+                        activity.isEligibleForHandoff = true
+                        activity.webpageURL = URL(string: citation.url)
+                    }
                 }
-                .padding(.vertical, 2)
-                .userActivity("guru.parso.cladiron.citation") { activity in
-                    activity.isEligibleForHandoff = true
-                    activity.webpageURL = URL(string: citation.url)
-                }
-                .accessibilityElement(children: .combine)
+                Text(claim)
+                    .watchCaption()
+                    .foregroundStyle(WatchTone.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Open on iPhone from the App Switcher to read the paper.")
+                    .watchCaption()
+                    .foregroundStyle(WatchTone.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Text("Open on iPhone from the App Switcher to read the paper.")
-                .font(.caption2).foregroundStyle(.secondary)
-                .listRowBackground(Color.clear)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
         }
-        .navigationTitle("The science")
+        .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle("Sources")
     }
 }
 
@@ -217,10 +237,10 @@ struct WatchReceiptRow: View {
         HStack(spacing: 8) {
             icon.frame(width: 22)
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(.footnote.weight(.semibold))
+                Text(title).watchBodySemibold()
                     .fixedSize(horizontal: false, vertical: true)
                 if let detail {
-                    Text(detail).font(.caption2).foregroundStyle(.secondary)
+                    Text(detail).watchCaption().foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -260,11 +280,23 @@ struct WatchExerciseProgressRing: View {
                     .rotationEffect(.degrees(-90))
             }
             Text("\(presentation.completedSetCount)")
-                .font(.caption.monospacedDigit().weight(.semibold))
+                .watchCaptionSemiboldMonospaced()
                 .lineLimit(1)
                 .foregroundStyle(presentation.isPlanned ? WatchTone.accent : Color.secondary)
         }
         .frame(width: 32, height: 32)
         .accessibilityHidden(true)
+    }
+}
+
+struct WatchPrimaryStartButton: View {
+    var title: LocalizedStringKey = "Start"
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Text(title).frame(maxWidth: .infinity)
+        }
+        .buttonStyle(WatchPillStyle(kind: .primary))
+        .accessibilityIdentifier("watchStrength.primaryStart")
     }
 }

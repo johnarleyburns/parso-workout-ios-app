@@ -25,6 +25,19 @@ public struct ProgressStrengthSelection: Equatable, Sendable {
         return Self(selectedNames: Set(names.map(migratedName)))
     }
 
+    /// The default-lift menu must show canonical lifts even when the 12-week
+    /// window has no sessions for them. Otherwise a user cannot unselect
+    /// Deadlift to chart Snatch and Clean & Jerk instead.
+    public static func pickerNames(defaults: Set<String>,
+                                   available: [String],
+                                   empty: [String]) -> [String] {
+        var names = available.filter { defaults.contains($0) }
+        for name in empty where !names.contains(name) {
+            names.append(name)
+        }
+        return names
+    }
+
     public func persist(defaults: DefaultsStoring = UserDefaults.standard) {
         let names = selectedNames.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
         if let data = try? JSONEncoder().encode(names) {

@@ -15,18 +15,21 @@ extension WorkoutPlanEditor {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 if plan.isGenerated {
                     Text("Workout generated for you")
+                        .cadenceFont(.bodySemibold)
                     if plan.recommendationRationale != nil {
                         Button {
                             whyPresented = true
                         } label: {
                             Text("(why?)").underline()
+                                .cadenceFont(.bodySemibold)
                         }
                         .buttonStyle(.plain)
-                        .foregroundStyle(CadenceTheme.link)
+                        .foregroundStyle(CadenceTheme.accentText)
                         .accessibilityIdentifier("editor.planHeaderWhy")
                     }
                 } else {
                     Text("Your workout")
+                        .cadenceFont(.bodySemibold)
                 }
                 Spacer(minLength: 12)
                 if !plan.exercises.isEmpty {
@@ -34,29 +37,40 @@ extension WorkoutPlanEditor {
                         resetPresented = true
                     }
                     .buttonStyle(.plain)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(.red)
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.destructive)
                     .accessibilityIdentifier("editor.reset")
                 }
             }
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .foregroundStyle(CadenceTheme.textSecondary)
+            .frame(maxWidth: .infinity, minHeight: CadenceTheme.hitTarget, alignment: .leading)
             .accessibilityIdentifier("editor.planHeader")
         }
     }
 
     /// The most recent prior session's working sets for this movement, in the
-    /// same language as the live set editor. Nil until history is available or
-    /// when the movement has never been trained.
+    /// same language as the live set editor. The snapshot is rebuilt only when
+    /// the plan's movements or history change, never from a row body.
     func lastTimeText(for exercise: EditableExercise) -> String? {
-        guard let historyIndex else { return nil }
-        let history = historyIndex.history(forExerciseNamed: exercise.name,
-                                           performerID: nil,
-                                           people: allPeople)
-        return WorkoutPlanHistoryPresentation.lastTimeLine(
-            history,
-            isBodyweight: ExerciseLoading.isBodyweight(named: exercise.name),
-            unit: settings.unit)
+        lastTimeTexts[exercise.id]
+    }
+
+    func refreshLastTimeTexts() {
+        guard let historyIndex else {
+            lastTimeTexts = [:]
+            return
+        }
+        var next: [UUID: String] = [:]
+        next.reserveCapacity(plan.exercises.count)
+        for exercise in plan.exercises {
+            let history = historyIndex.history(forExerciseNamed: exercise.name,
+                                               performerID: nil,
+                                               people: allPeople)
+            next[exercise.id] = WorkoutPlanHistoryPresentation.lastTimeLine(
+                history,
+                isBodyweight: ExerciseLoading.isBodyweight(named: exercise.name),
+                unit: settings.unit)
+        }
+        lastTimeTexts = next
     }
 }

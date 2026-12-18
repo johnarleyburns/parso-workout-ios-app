@@ -15,21 +15,27 @@ struct WatchRootView: View {
            sort: \WorkoutSession.date, order: .reverse)
     private var resumableSessions: [WorkoutSession]
 
-    @State private var cardioLocation: WorkoutConfigurationSpec.Location = .outdoor
-    @AppStorage("watch.swim.poolLength") private var cardioLapLength: Double = 25
-    @State private var plannedSwimSpec: WorkoutConfigurationSpec?
-    @State private var cardioStartError: String?
+    @State var cardioLocation: WorkoutConfigurationSpec.Location = .outdoor
+    @AppStorage("watch.swim.poolLength") var cardioLapLength: Double = 25
+    @State var plannedSwimSpec: WorkoutConfigurationSpec?
+    @State var plannedSwimOccurrence: WatchScheduledOccurrenceProvenance?
+    @State var cardioStartError: String?
     @State var activeCardioKind: WorkoutConfigurationSpec.CardioKind?
     @State var activeCardioSpec: WorkoutConfigurationSpec?
     @State var activeIntervalSession: ActiveIntervalSession? = nil
-    @State private var plannedStrengthSession: WatchSync.TodayPlan.Session?
-    @State private var resumingSession: WorkoutSession?
-    @State private var confirmDiscardResume = false
-    @State private var startingQuickLift = false
+    @State var plannedStrengthSession: WatchSync.TodayPlan.Session?
+    @State var resumingSession: WorkoutSession?
+    @State var confirmDiscardResume = false
+    @State var startingQuickLift = false
     @State var screenshotStrength = false
     @State var screenshotHowTo = false
-    @State private var launcherPage = 0
+    #if DEBUG
+    @State var screenshotCatalogScreen: WatchScreenshotScreen? = WatchScreenshotSupport.interfaceScreen
+    #endif
+    @State var launcherPage = 0
     @State private var homeSelection = WatchHomeWorkoutSelection.persisted()
+    @State var showingAllCardio = false
+    @Query(sort: \CardioWorkout.start, order: .reverse) var cardioWorkouts: [CardioWorkout]
     /// Bumped on every `returnToHome()` call so nested views with their own
     /// local navigation-gating state (e.g. `WatchSentWorkoutsSection`) can
     /// reset it too, regardless of how deep they are.
@@ -41,14 +47,18 @@ struct WatchRootView: View {
     /// depends on launch depth (direct from Home vs. via a setup/preview
     /// screen vs. via a previous-workout detail screen).
     private func returnToHome() {
+        activeIntervalSession = nil
+        activeCardioKind = nil
+        activeCardioSpec = nil
         resumingSession = nil
         startingQuickLift = false
         plannedStrengthSession = nil
+        plannedSwimSpec = nil
+        plannedSwimOccurrence = nil
         launcherPage = 0
         homeSelection.dismissStart()
         homeResetToken += 1
     }
-
     var body: some View {
         Group {
             if watchManager.needsInitialHealthAuthorization && !WatchScreenshotSupport.isScreenshotLaunch
@@ -57,16 +67,19 @@ struct WatchRootView: View {
             } else if watchManager.isPhoneOwnedWorkoutActive {
                 WatchPhoneWorkoutView()
             } else if let activeIntervalSession {
-                WatchIntervalView(plan: activeIntervalSession.plan, kind: activeIntervalSession.kind) {
-                    self.activeIntervalSession = nil
+                WatchIntervalView(plan: activeIntervalSession.plan,
+                                  kind: activeIntervalSession.kind,
+                                  type: activeIntervalSession.type,
+                                  spec: activeIntervalSession.spec,
+                                  scheduledOccurrence: activeIntervalSession.scheduledOccurrence) {
                     returnToHome()
                 }
             } else if let activeCardioKind, let activeCardioSpec {
                 WatchCardioSessionView(kind: activeCardioKind, spec: activeCardioSpec) {
-                    self.activeCardioKind = nil
-                    self.activeCardioSpec = nil
                     returnToHome()
                 }
+            } else if screenshotStrength {
+                screenshotStrengthDestination
             } else if screenshotHowTo {
                 NavigationStack {
                     WatchSuggestedExerciseInfoView(name: "Bench Press")
@@ -76,12 +89,20 @@ struct WatchRootView: View {
             }
         }
         .task {
+            WatchMindfulnessSync.shared.flush()
             applyScreenshotRoute(in: context)
             watchManager.applyCustomExercisesInBackground(container: context.container)
+            watchManager.applyCustomRoutinesInBackground(container: context.container)
+            #if DEBUG
+            await runScreenshotCatalogIfNeeded()
+            #endif
         }
         .onChange(of: watchManager.customExercisesUpdatedAt) { _, _ in
             // Stored in the background; skipped when the phone replays an unchanged list.
             watchManager.applyCustomExercisesInBackground(container: context.container)
+        }
+        .onChange(of: watchManager.customRoutinesUpdatedAt) { _, _ in
+            watchManager.applyCustomRoutinesInBackground(container: context.container)
         }
         .onChange(of: watchManager.activeSwimSpec, initial: true) { _, spec in
             guard let spec, activeCardioKind == nil, watchManager.phoneRequestID == nil,
@@ -95,14 +116,25 @@ struct WatchRootView: View {
                   let style = launchRequests.consumeStart() else { return }
             handleStartRequest(style)
         }
-        .sheet(isPresented: Binding(get: { plannedSwimSpec != nil }, set: { if !$0 { plannedSwimSpec = nil } })) {
+        .sheet(isPresented: Binding(get: { plannedSwimSpec != nil }, set: { if !$0 { plannedSwimSpec = nil } }),
+               onDismiss: { plannedSwimOccurrence = nil }) {
             if let planned = plannedSwimSpec {
                 WatchCardioSetupView(kind: .swim, location: $cardioLocation, lapLength: $cardioLapLength,
                                      unit: watchAppSettings.unit,
                                      plannedDurationSeconds: planned.plannedDurationSeconds,
                                      targetZone: planned.targetZone) { spec in
-                    startConfiguredCardio(.swim, spec: spec)
+                    if spec.trainingMode == .intervals {
+                        let plan = IntervalProtocolCatalog.option(id: spec.intervalProtocolID).plan
+                        activeIntervalSession = ActiveIntervalSession(
+                            plan: plan, kind: CardioType.swim.displayName,
+                            type: .swim, spec: spec,
+                            scheduledOccurrence: plannedSwimOccurrence)
+                    } else {
+                        startConfiguredCardio(.swim, spec: spec,
+                                              scheduledOccurrence: plannedSwimOccurrence)
+                    }
                     plannedSwimSpec = nil
+                    plannedSwimOccurrence = nil
                 }
             }
         }
@@ -110,52 +142,50 @@ struct WatchRootView: View {
             Button("OK", role: .cancel) { cardioStartError = nil }
         } message: { Text(cardioStartError ?? "") }
         .accessibilityIdentifier("watch.root")
+        .overlay {
+            #if DEBUG
+            if let screen = screenshotCatalogScreen, screen != .watchRootView {
+                WatchScreenshotCatalogView(screen: screen)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color.black.ignoresSafeArea())
+            }
+            #endif
+        }
     }
 
     /// D-W5 / A2 — Start from the Action Button or the Smart Stack: an unfinished workout resumes
     /// first (nothing is ever silently discarded), then today's plan, then a quick lift.
-    private func handleStartRequest(_ style: CladironWorkoutStyle) {
-        if let resume = resumableStrengthSession {
-            resumingSession = resume
-            return
-        }
-        if style == .todaysPlan {
-            switch WatchTodayRecommendations.startDecision(for: watchManager.todayPlan) {
-            case .launch(let row):
-                startRecommendation(row)
-                return
-            case .choose:
-                // Both are planned: Today shows both rows; the user picks one deliberately.
-                return
-            case .none:
-                break
-            }
-        }
-        startingQuickLift = true
-    }
-
     /// Watch redesign §5 T1–T4 — Today: one hero (resume / today's plan / rest day), two tiles
     /// (Lift · Cardio), settings behind ⚙︎. Double Tap = the hero's primary action.
     private var launcher: some View {
         NavigationStack {
-            // Page 1 is Today; swipe left for This Week (HIG: peer pages in a page-style TabView).
             TabView(selection: $launcherPage) {
                 launcherList
                     .tag(0)
-                WatchWeekView(summary: watchManager.weekSummary, overlays: watchManager.weekLocalOverlays, currentWeekKey: WatchWorkoutManager.currentWeekKey())
+                WatchWeekView(summary: watchManager.weekSummary, overlays: watchManager.weekLocalOverlays, currentWeekKey: WatchWorkoutManager.currentWeekKey(), isActive: launcherPage == 1)
                     .tag(1)
-                WatchMuscleCoverageView(summary: watchManager.weekSummary)
+                WatchMuscleCoverageView(summary: watchManager.weekSummary, isActive: launcherPage == 2)
                     .tag(2)
                 WatchMyWorkoutsView(plan: watchManager.todayPlan,
                                     pendingCardioCompletions: watchManager.pendingCardioCompletions,
                                     cardioHistoryRevision: watchManager.cardioHistoryRevision,
                                     distanceUnit: watchAppSettings.distanceUnit,
                                     isActive: launcherPage == 3,
-                                    onStartSentCardio: startPlannedCardio)
+                                    onStartSentCardio: startPlannedCardio,
+                                    onStartPlanned: { session in
+                                        if session.kind == .strength {
+                                            plannedStrengthSession = session
+                                        } else {
+                                            startPlannedCardio(session)
+                                        }
+                                    })
                     .tag(3)
             }
-            .tabViewStyle(.page)
-            .navigationTitle(WatchHomeChrome.navigationTitle)
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .watchPageIndex(current: launcherPage, count: 4)
+            .environment(\.watchPagePosition, WatchPagePosition(current: launcherPage, count: 4))
+            .navigationTitle("")
+            .background(WatchTone.canvas.ignoresSafeArea())
             .task(id: sessionOwnership) {
                 if case .endNow(let startedAt) = sessionOwnership {
                     watchManager.endAbandonedSession(startedAt: startedAt)
@@ -174,7 +204,6 @@ struct WatchRootView: View {
             }
             .navigationDestination(item: $resumingSession) { session in WatchStrengthView(resuming: session) }
             .navigationDestination(isPresented: $startingQuickLift) { WatchStrengthView(title: "Strength") }
-            .navigationDestination(isPresented: $screenshotStrength) { screenshotStrengthDestination }
             .alert("Discard this workout?", isPresented: $confirmDiscardResume) {
                 Button("Discard", role: .destructive) {
                     if let resume = resumableStrengthSession { discardResumable(resume) }
@@ -185,6 +214,10 @@ struct WatchRootView: View {
                 Text("The sets logged on this watch are removed.")
             }
         }
+        // A workout replaces the launcher with a root-level session view. When
+        // it finishes, SwiftUI can restore the old NavigationStack path and
+        // re-show the cardio setup screen; a new identity guarantees Home.
+        .id(homeResetToken)
         .environment(\.watchReturnToHome, returnToHome)
         .environment(\.watchHomeResetToken, homeResetToken)
     }
@@ -196,35 +229,45 @@ struct WatchRootView: View {
                     Task { _ = await watchManager.requestWorkoutAuthorization() }
                 } label: {
                     Label("Health access needed. Tap to enable.", systemImage: "exclamationmark.triangle.fill")
-                        .font(.caption2).foregroundStyle(WatchTone.attention)
+                        .watchCaption().foregroundStyle(WatchTone.attention)
                 }
                 .listRowBackground(Color.clear)
                 .accessibilityIdentifier("healthWarningRow")
             }
-            WatchSessionOwnershipCard(verdict: sessionOwnership)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
+            if hasOwnershipCard {
+                WatchSessionOwnershipCard(verdict: sessionOwnership)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+            }
             if resumableStrengthSession != nil {
                 heroCard
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
             } else {
-                homeWorkoutChoiceRows(selection: $homeSelection)
+                homeWorkoutChoiceRows(selection: $homeSelection,
+                                      recentCardio: recentCardioTypes) {
+                    WatchYogaLauncherRow()
+                        .accessibilityIdentifier("watch.yoga.entry")
+                }
             }
         }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle("Today")
+        .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 14) }
         .modifier(WatchCompactHomeList())
         .modifier(WatchHomeStartNavigation(
             selection: $homeSelection,
-            quickLiftDestination: { AnyView(WatchStrengthView(title: "Quick Lift", skipsWarmup: true)) },
-            quickCardioDestination: { AnyView(WatchQuickCardioStartView { startConfiguredCardio(.other, spec: WorkoutConfigurationSpec(for: "other")) }) },
+            quickLiftDestination: { AnyView(WatchStrengthHubView()) },
             cardioDestination: { AnyView(cardioSetupView(for: $0)) },
             suggestedCardioDestination: { AnyView(WatchCardioSuggestReviewView(onStart: { startSuggestedCardio($0) })) }))
-    }
-
-    private func startRecommendation(_ row: WatchTodayRecommendations.Row) {
-        switch row.modality {
-        case .strength: plannedStrengthSession = row.session
-        case .cardio: startPlannedCardio(row.session)
+        .sheet(isPresented: $showingAllCardio) {
+            WatchAllCardioPicker { option in
+                showingAllCardio = false
+                homeSelection.selectAndStart(option)
+                homeSelection.persist()
+            }
         }
     }
 
@@ -246,26 +289,20 @@ struct WatchRootView: View {
     @ViewBuilder
     private var heroContent: some View {
         switch hero {
-        case .resume(let title, let detail, let startedAt):
-            heroContainer(colors: [Color(red: 0.35, green: 0.23, blue: 0.06), Color(red: 0.12, green: 0.08, blue: 0.02)]) {
-                Text("Unfinished · \(startedAt, style: .relative) ago").font(.caption2.weight(.bold)).foregroundStyle(WatchTone.gold)
-                Text(title).font(.headline)
-                Text(detail).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
-                HStack(spacing: 6) {
-                    Button("Resume") { resumingSession = resumableStrengthSession }
-                        .buttonStyle(WatchPillStyle(kind: .light, small: true))
-                        .handGestureShortcut(.primaryAction)
-                        .accessibilityIdentifier("watch.resumeStrength")
-                    Button("Discard…") { confirmDiscardResume = true }
-                        .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
-                }
+        case .resume(let title, let detail, _):
+            VStack(spacing: 6) {
+                WatchTitleSubtitleCard(title: title, subtitle: detail)
+                resumeButton
+                discardButton
             }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("watch.todayHero")
         case .planned(_, let title, let exercises, let minutes, let advice):
-            heroContainer(colors: [Color(red: 0.08, green: 0.35, blue: 0.2), Color(red: 0.04, green: 0.12, blue: 0.08)]) {
-                Text("Today · \(title)").font(.caption2.weight(.bold)).foregroundStyle(WatchTone.accent)
-                Text(exercises.prefix(5).joined(separator: " · ")).font(.footnote.weight(.semibold)).lineLimit(3)
+            heroContainer {
+                Text("Today · \(title)").watchCaptionBold().foregroundStyle(WatchTone.accent)
+                Text(exercises.prefix(5).joined(separator: " · ")).watchBodySemibold().lineLimit(3)
                 if let minutes {
-                    (Text("\(exercises.count) exercises") + Text(verbatim: " · ~") + Text("\(minutes) min")).font(.caption2).foregroundStyle(.secondary)
+                    (Text("\(exercises.count) exercises") + Text(verbatim: " · ~") + Text("\(minutes) min")).watchCaption().foregroundStyle(WatchTone.secondary)
                 }
                 if let advice { WatchCoachLineView(line: advice) }
                 Button { plannedStrengthSession = watchManager.todayPlan?.sessions.first(where: \.isStrength) } label: { Label("Start", systemImage: "play.fill") }
@@ -274,10 +311,10 @@ struct WatchRootView: View {
                     .accessibilityIdentifier("watch.startPlanned")
             }
         case .plannedCardio(let sessionID, let title, let detail, let advice):
-            heroContainer(colors: [Color(red: 0.05, green: 0.25, blue: 0.3), Color(red: 0.02, green: 0.08, blue: 0.1)]) {
-                Text("Today").font(.caption2.weight(.bold)).foregroundStyle(.teal)
-                Text(title).font(.headline)
-                if !detail.isEmpty { Text(detail).font(.caption2).foregroundStyle(.secondary) }
+            heroContainer {
+                Text("Today").watchCaptionBold().foregroundStyle(WatchTone.cardio)
+                Text(title).watchBodyBold()
+                if !detail.isEmpty { Text(detail).watchCaption().foregroundStyle(WatchTone.secondary) }
                 if let advice { WatchCoachLineView(line: advice) }
                 Button {
                     if let session = watchManager.todayPlan?.sessions.first(where: { $0.id == sessionID }) {
@@ -289,10 +326,10 @@ struct WatchRootView: View {
                     .accessibilityIdentifier("watch.startPlannedCardio")
             }
         case .restDay(let advice):
-            heroContainer(gradient: WatchTone.restGradient) {
-                Label("Rest day", systemImage: "bed.double.fill").font(.headline)
+            heroContainer {
+                Label("Rest day", systemImage: "bed.double.fill").watchBodyBold()
                 if let advice { WatchCoachLineView(line: advice) }
-                Text("Recovery supports progress.").font(.caption2).foregroundStyle(.secondary)
+                Text("Recovery supports progress.").watchCaption().foregroundStyle(WatchTone.secondary)
                 Button("Start another workout") { startingQuickLift = true }
                     .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
                     .accessibilityHint(Text("Choose strength or cardio"))
@@ -304,15 +341,40 @@ struct WatchRootView: View {
         }
     }
 
-    private func heroContainer<Content: View>(colors: [Color], @ViewBuilder _ content: () -> Content) -> some View {
-        heroContainer(gradient: LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing), content)
+    private var resumeButton: some View {
+        Button {
+            WatchHaptics.tap()
+            resumingSession = resumableStrengthSession
+        } label: {
+            Text("Resume")
+                .watchBodyBold()
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .buttonStyle(WatchPillStyle(kind: .primary))
+        .handGestureShortcut(.primaryAction)
+        .accessibilityIdentifier("watch.resumeStrength")
     }
 
-    private func heroContainer<Content: View>(gradient: LinearGradient, @ViewBuilder _ content: () -> Content) -> some View {
+    private var discardButton: some View {
+        Button {
+            WatchHaptics.tap()
+            confirmDiscardResume = true
+        } label: {
+            Text("Discard")
+                .watchBodyBold()
+                .foregroundStyle(.red)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(Capsule().fill(WatchTone.surface))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("watch.resumeStrength.discard")
+    }
+
+    private func heroContainer<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 4, content: content)
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(gradient, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(WatchTone.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("watch.todayHero")
     }
@@ -324,77 +386,14 @@ struct WatchRootView: View {
                 title: session.label.isEmpty ? "Strength" : session.label,
                 plannedExerciseNames: session.exerciseNames,
                 repLadder: session.repLadder,
-                planPayload: session.planPayload)
+                planPayload: session.planPayload,
+                plannedDurationSeconds: session.durationMinutes.map { TimeInterval($0 * 60) },
+                scheduledWorkoutID: session.scheduledWorkoutID,
+                occurrenceDayKey: session.occurrenceDayKey)
         }
     }
 
     var resumableStrengthSession: WorkoutSession? {
-        resumableSessions.first(where: \.isResumable)
+        WatchScreenshotSupport.hidesResumableSessionsForCatalog ? nil : resumableSessions.first(where: \.isResumable)
     }
-
-    /// Deletes an abandoned watch-only session in place and tells the phone to
-    /// drop its copy, without opening the workout.
-    private func startPlannedCardio(_ session: WatchSync.TodayPlan.Session) {
-        let ct = cardioType(from: session.cardioType)
-        if ct == .hiit || ct == .boxing {
-            let richCardio = session.planPayload?.cardio.first
-            if let data = richCardio?.intervalPlanData,
-               let plan = try? JSONDecoder().decode(IntervalPlan.self, from: data) {
-                activeIntervalSession = ActiveIntervalSession(plan: plan, kind: ct.displayName)
-            } else {
-                let model = intervalSetupModel(kind: ct.displayName)
-                activeIntervalSession = ActiveIntervalSession(plan: model.intervalPlan(), kind: ct.displayName)
-            }
-        } else {
-            let richCardio = session.planPayload?.cardio.first
-            let duration = richCardio?.durationSeconds ?? session.durationMinutes.map { $0 * 60 }
-            let zone = richCardio?.targetZone ?? session.zone
-            let spec = WorkoutConfigurationSpec(
-                for: ct.rawValue,
-                plannedDurationSeconds: duration,
-                targetZone: zone)
-            if ct == .swim {
-                plannedSwimSpec = spec
-            } else {
-                startConfiguredCardio(ct, spec: spec)
-            }
-        }
-    }
-
-    /// Explicit Start from the cardio Suggest review: builds a new workout from the phone's suggestion.
-    private func startSuggestedCardio(_ suggestion: CardioSuggestion) {
-        let ct = suggestion.type
-        if ct == .hiit || ct == .boxing {
-            let model = intervalSetupModel(kind: ct.displayName)
-            activeIntervalSession = ActiveIntervalSession(plan: model.intervalPlan(), kind: ct.displayName)
-        } else {
-            let spec = WorkoutConfigurationSpec(for: ct.rawValue, plannedDurationSeconds: suggestion.durationMinutes * 60, targetZone: nil)
-            if ct == .swim { plannedSwimSpec = spec } else { startConfiguredCardio(ct, spec: spec) }
-        }
-    }
-
-    @ViewBuilder
-    private func cardioSetupView(for ct: CardioType) -> some View {
-        let kind = ct.toCardioKind()
-        if ct == .hiit || ct == .boxing {
-            WatchIntervalSetupView(kind: ct.displayName, model: intervalSetupModel(kind: ct.displayName)) { plan in
-                activeIntervalSession = ActiveIntervalSession(plan: plan, kind: ct.displayName)
-            }
-        } else {
-            WatchCardioSetupView(kind: kind, location: $cardioLocation, lapLength: $cardioLapLength, unit: watchAppSettings.unit) { spec in
-                startConfiguredCardio(ct, spec: spec)
-            }
-        }
-    }
-
-    private func startConfiguredCardio(_ type: CardioType, spec: WorkoutConfigurationSpec) {
-        let owns = watchManager.beginCardioWorkout(type: type.rawValue, spec: spec)
-        guard type != .swim || owns else {
-            cardioStartError = String(localized: "Another workout is already using the watch. Finish it before starting a swim so automatic distance and lap tracking can start.")
-            return
-        }
-        activeCardioKind = spec.kind
-        activeCardioSpec = spec
-    }
-
 }

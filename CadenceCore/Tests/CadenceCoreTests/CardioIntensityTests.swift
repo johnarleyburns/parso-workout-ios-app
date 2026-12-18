@@ -174,4 +174,34 @@ import Testing
         #expect(s.actualDuration >= 1800)
         #expect(s.zoneDurations.isEmpty)
     }
+
+    @Test func estimatedModerateIntensityCreditsOneMinutePerMinute() {
+        let s = EstimatedCardioIntensity.moderate.minuteSummary(duration: 40 * 60)
+        #expect(s.method == .estimatedIntensity)
+        #expect(s.moderateDuration == 40 * 60)
+        #expect(s.vigorousDuration == 0)
+        #expect(s.moderateEquivalentMinutes == 40)
+        #expect(s.zoneDurations.isEmpty)
+    }
+
+    @Test func estimatedVigorousIntensityCreditsDouble() {
+        let s = EstimatedCardioIntensity.vigorous.minuteSummary(duration: 40 * 60)
+        #expect(s.method == .estimatedIntensity)
+        #expect(s.vigorousDuration == 40 * 60)
+        #expect(s.moderateEquivalentMinutes == 80)
+    }
+
+    @Test func estimateOnlyFillsInWhenThereAreNoHeartRateSamples() {
+        var summary = CardioWorkoutSummary(id: UUID(), type: .run,
+                                           start: Date(timeIntervalSince1970: 0),
+                                           end: Date(timeIntervalSince1970: 1_800))
+        summary.applyEstimatedIntensity(.vigorous)
+        #expect(summary.intensitySummary?.method == .estimatedIntensity)
+        #expect(summary.intensitySummary?.vigorousDuration == 1_800)
+
+        summary.hrSamples = [HRSamplePoint(t: 0, bpm: 150)]
+        summary.intensitySummary = nil
+        summary.applyEstimatedIntensity(.moderate)
+        #expect(summary.intensitySummary == nil, "measured HR must outrank a pre-workout estimate")
+    }
 }

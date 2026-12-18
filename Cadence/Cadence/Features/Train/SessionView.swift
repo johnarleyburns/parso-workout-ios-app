@@ -15,6 +15,7 @@ struct SessionView: View {
     var initiallyExpandedExerciseID: UUID? = nil
     @Environment(\.modelContext) var context
     @Environment(\.dismiss) var dismiss
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(AppSettings.self) var settings
     @Environment(AppModel.self) var model
     @Environment(ActiveWorkoutModel.self) var active
@@ -23,7 +24,10 @@ struct SessionView: View {
     @State var timers = WorkoutTimersModel()
     @State var pickerPresented = false
     @State var inlineExerciseID: UUID?
-    @State var expandedExerciseID: UUID?
+    @State var inspectedExerciseID: UUID?
+    @State var appliedInitialExpansion = false
+    @State var focusActivePending = false
+    @State var showFinishConfirm = false
     /// Planned-only rows have no render-cache context but still expand to show
     /// their plan and last-time history.
     @State var expandedPlannedNames: Set<String> = []
@@ -61,6 +65,7 @@ struct SessionView: View {
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     @Namespace var sessionRotorNamespace
     @State var usePreviousPresented = false
+    @State var routinePickerPresented = false
     @State var swapTarget: ExerciseSwap.SwapTarget?
     /// Exercise opened from a planned row's overflow menu.
     @State var detailExercise: Exercise?
@@ -205,21 +210,34 @@ struct PreviousWorkoutPicker: View {
                     Button {
                         onPick(s); dismiss()
                     } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(s.title.isEmpty ? String(localized: "Workout") : s.title)
+                        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                             Text(s.date.formatted(date: .abbreviated, time: .omitted))
-                                .font(.caption).foregroundStyle(.secondary)
+                                .cadenceFont(.caption)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                            Text(s.title.isEmpty ? String(localized: "Workout") : s.title)
+                                .cadenceFont(.bodySemibold)
+                                .foregroundStyle(CadenceTheme.textPrimary)
+                                .lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
                             Text("\(s.distinctExerciseCount) exercises · \(s.setsCount) sets")
-                                .font(.caption2).foregroundStyle(.tertiary)
+                                .cadenceFont(.caption)
+                                .foregroundStyle(CadenceTheme.textSecondary)
                         }
+                        .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight - 2 * CadenceTheme.rowVerticalPadding,
+                               alignment: .leading)
+                        .padding(.vertical, CadenceTheme.rowVerticalPadding)
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(s.date.formatted(date: .abbreviated, time: .omitted)), \(s.title.isEmpty ? String(localized: "Workout") : s.title), \(s.distinctExerciseCount) exercises, \(s.setsCount) sets")
                     .accessibilityIdentifier("usePrevious.row")
                 }
             }
+            .listStyle(.insetGrouped)
             .navigationTitle("Use Previous Workout").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }.accessibilityIdentifier("usePrevious.cancel")
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }.accessibilityIdentifier("usePrevious.cancel")
                 }
             }
         }

@@ -30,19 +30,28 @@ struct ExerciseSwapView: View {
             NavigationStack {
                 List {
                     Section {
-                        Text("Swap with a similar exercise").font(.headline)
-                        Text("Replacing: \(source.name)").font(.subheadline).foregroundStyle(.secondary)
+                        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                            Text("Swap with a similar exercise")
+                                .cadenceFont(.bodySemibold)
+                                .foregroundStyle(CadenceTheme.textPrimary)
+                            Text("Replacing: \(source.name.localizedExerciseName)")
+                                .cadenceFont(.body)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
+                        .padding(.vertical, 4)
                     }
                     if let presenter {
                         Section {
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 8) {
-                                    ForEach(presenter.availableTypes, id: \.self) { type in
-                                        Button(type.displayName) { selectedType = type }
-                                            .buttonStyle(.borderedProminent)
-                                            .tint(selectedType == type ? .accentColor : .gray)
-                                            .accessibilityIdentifier("swap.type.\(type.rawValue)")
-                                    }
+                            CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
+                                ForEach(presenter.availableTypes, id: \.self) { type in
+                                    CadenceFilterPill(
+                                        title: type.displayName,
+                                        isSelected: selectedType == type) {
+                                            selectedType = type
+                                        }
+                                        .accessibilityIdentifier("swap.type.\(type.rawValue)")
                                 }
                             }
                         }
@@ -63,22 +72,32 @@ struct ExerciseSwapView: View {
                         }
                     } else {
                         Section {
-                            HStack(spacing: 8) {
+                            HStack(spacing: CadenceTheme.rowGap) {
                                 ProgressView()
-                                Text("Finding similar exercises…").foregroundStyle(.secondary)
+                                Text("Finding similar exercises…")
+                                    .foregroundStyle(CadenceTheme.textSecondary)
                             }
                             .accessibilityElement(children: .combine)
                             .accessibilityIdentifier("swap.loading")
                         }
                     }
                     Section {
-                        Button("Search all exercises", systemImage: "magnifyingglass") { showSearch = true }
-                            .accessibilityIdentifier("swap.searchAll")
+                        Button { showSearch = true } label: {
+                            Label("Search all exercises", systemImage: "magnifyingglass")
+                                .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight,
+                                       alignment: .leading)
+                        }
+                        .accessibilityIdentifier("swap.searchAll")
                     }
                 }
+                .listStyle(.insetGrouped)
                 .navigationTitle("Swap Exercise")
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }
+                    }
+                }
             }
             .task(id: selectedType) { await refreshResults() }
         }
@@ -110,16 +129,26 @@ struct ExerciseSwapView: View {
     }
 
     private func row(_ result: ExerciseSimilarity.Result) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack {
+        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+            HStack(alignment: .firstTextBaseline) {
                 Text(result.candidate.name.localizedExerciseName)
-                Spacer()
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
                 Text("\(Int((result.score * 100).rounded()))%")
-                    .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                    .cadenceFont(.captionMonospaced)
+                    .foregroundStyle(CadenceTheme.textSecondary)
             }
             Text("\(result.candidate.direct.map(\.displayName).joined(separator: ", ")) · indirect: \(result.candidate.indirect.map(\.displayName).joined(separator: ", "))")
-                .font(.caption).foregroundStyle(.secondary)
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textSecondary)
+                .lineLimit(3)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
         .padding(.vertical, 4)
+        .contentShape(Rectangle())
     }
 }

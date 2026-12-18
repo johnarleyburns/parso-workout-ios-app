@@ -17,15 +17,15 @@ struct HRMSettingsView: View {
         List {
             if let device = defaultDevice {
                 Section("My Device") {
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack {
-                            Text(device.name).font(.headline)
+                    VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+                        HStack(spacing: CadenceTheme.rowGap) {
+                            Text(device.name).cadenceFont(.bodySemibold)
                             if isConnected(device.id) {
-                                Text("Connected").font(.caption)
-                                    .foregroundStyle(.green)
+                                Text("Connected").cadenceFont(.caption)
+                                    .foregroundStyle(CadenceTheme.success)
                             } else if isReconnecting(device.id) {
-                                Text("Reconnecting…").font(.caption)
-                                    .foregroundStyle(.orange)
+                                Text("Reconnecting…").cadenceFont(.caption)
+                                    .foregroundStyle(CadenceTheme.warning)
                             }
                             Spacer()
                             if let bpm = hrm.currentBPM {
@@ -36,27 +36,27 @@ struct HRMSettingsView: View {
                         HStack {
                             if let error = hrm.connectionError {
                                 Label(error, systemImage: "exclamationmark.triangle.fill")
-                                    .font(.caption).foregroundStyle(.red)
+                                    .cadenceFont(.caption).foregroundStyle(CadenceTheme.destructive)
                             } else {
                                 Label("Heart Rate Service · 0x180D", systemImage: "heart.fill")
-                                    .font(.caption).foregroundStyle(.secondary)
+                                    .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                             }
                             Spacer()
                             if let battery = hrm.battery ?? device.lastBattery {
                                 Label("\(battery)%", systemImage: battery <= 10 ? "battery.0" : "battery.75")
-                                    .font(.caption)
+                                    .cadenceFont(.caption)
                                     .foregroundStyle(battery <= 10 ? .red : .secondary)
                                     .accessibilityIdentifier("hrm.battery")
                             }
                         }
                         if hrm.criticalBattery {
                             Label("Battery critically low — charge your strap soon.", systemImage: "exclamationmark.triangle.fill")
-                                .font(.caption2).foregroundStyle(.red)
+                                .cadenceFont(.caption).foregroundStyle(CadenceTheme.destructive)
                         }
                         if case .reconnectionFailed = hrm.state {
                             Button("Retry Connection") { hrm.connect(device.id) }
                                 .buttonStyle(.borderedProminent)
-                                .tint(.orange)
+                                .tint(CadenceTheme.warning)
                         }
                     }
                     .padding(.vertical, 4)
@@ -73,24 +73,31 @@ struct HRMSettingsView: View {
                 if hrm.discovered.isEmpty, scanTriedEmpty {
                     VStack(alignment: .leading, spacing: 8) {
                         Label("No heart rate monitors found", systemImage: "heart.slash")
-                            .font(.subheadline.weight(.medium))
+                            .cadenceFont(.bodyMedium)
                         Text("Make sure your chest strap is worn, the electrodes are damp, and the strap is within range. Some straps require you to wet the electrodes before each use.")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                     }
                     .padding(.vertical, 4)
                 }
                 ForEach(hrm.discovered) { device in
-                    HStack {
-                        VStack(alignment: .leading) {
+                    HStack(spacing: CadenceTheme.rowGap) {
+                        Image(systemName: "heart.fill")
+                            .foregroundStyle(CadenceTheme.accentText)
+                            .frame(width: CadenceTheme.rowIconColumn)
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                             Text(device.name)
+                                .cadenceFont(.body)
                             Text("Heart Rate Service · 0x180D")
-                                .font(.caption).foregroundStyle(.secondary)
+                                .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                         }
-                        Spacer()
+                        Spacer(minLength: 8)
                         Button("Connect") { connect(device) }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(CadenceSecondaryButtonStyle(minHeight: 44))
+                            .fixedSize(horizontal: true, vertical: false)
                             .accessibilityIdentifier("hrm.connect.\(device.name)")
                     }
+                    .frame(minHeight: CadenceTheme.rowMinHeight)
                 }
             } header: {
                 HStack {
@@ -112,9 +119,11 @@ struct HRMSettingsView: View {
                         scanTriedEmpty = true
                     }
                 }
-                    .accessibilityIdentifier("hrm.scan")
+                .buttonStyle(CadenceSecondaryButtonStyle())
+                .accessibilityIdentifier("hrm.scan")
             }
         }
+        .listStyle(.insetGrouped)
         .navigationTitle("Heart-Rate Monitor")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {

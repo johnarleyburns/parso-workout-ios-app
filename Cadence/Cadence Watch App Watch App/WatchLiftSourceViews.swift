@@ -4,45 +4,93 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// Previous: last five completed strength workouts, each an immutable template.
+/// Cladiron Watch v4 screen 082 — recent completed lifts in descending date
+/// order, each an immutable template.
 struct WatchPreviousListView: View {
     @Environment(\.modelContext) private var context
     @State private var workouts: [WatchPreviousWorkout] = []
     @State private var loaded = false
 
     var body: some View {
-        List {
-            if loaded && workouts.isEmpty {
-                Text(WatchPreviousWorkout.emptyMessage)
-                    .font(.footnote)
-                    .accessibilityIdentifier("watchStrength.previous.empty")
-            }
-            ForEach(workouts) { workout in
-                NavigationLink {
-                    WatchPreviousDetailView(workout: workout)
-                } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(workout.title).fontWeight(.semibold).lineLimit(1)
-                        Text(workout.completedAt.formatted(.relative(presentation: .named)))
-                            .font(.caption2).foregroundStyle(.secondary)
-                        Text(workout.summary).font(.caption2).foregroundStyle(.secondary)
-                        Text(workout.preview).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
-                    }
+        ScrollView {
+            VStack(spacing: 6) {
+                if loaded && workouts.isEmpty {
+                    Text(WatchPreviousWorkout.emptyMessage)
+                        .watchBody()
+                        .foregroundStyle(WatchTone.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("watchStrength.previous.empty")
                 }
-                .accessibilityIdentifier("watchStrength.previous.\(workout.id.uuidString)")
+                ForEach(workouts) { workout in
+                    NavigationLink {
+                        WatchPreviousDetailView(workout: workout)
+                    } label: {
+                        WatchTitleSubtitleCard(
+                            title: workout.title,
+                            subtitle: String(localized: "\(dateText(workout.completedAt)) · \(workout.workingSetCount) \(String(localized: "sets"))"))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("watchStrength.previous.\(workout.id.uuidString)")
+                }
             }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
         }
-        .navigationTitle("Previous")
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle("Previous")
         .onAppear {
             workouts = WatchLiftSources.load(from: context)
             loaded = true
         }
     }
+
+    private func dateText(_ date: Date) -> String {
+        date.formatted(.dateTime.month(.abbreviated).day())
+    }
 }
 
-private struct WatchPreviousDetailView: View {
+/// Cladiron Watch v4 screen 083 — previous lift prescription with Use workout.
+struct WatchPreviousDetailView: View {
     let workout: WatchPreviousWorkout
+    @State private var reuseWorkout = false
+
     var body: some View {
-        WatchStrengthPreview(launch: workout.launch)
+        ScrollView {
+            VStack(spacing: 6) {
+                WatchTitleSubtitleCard(
+                    title: workout.title,
+                    subtitle: String(localized: "\(workout.workingSetCount) \(String(localized: "sets"))"))
+                ForEach(workout.structureLines, id: \.self) { line in
+                    let parts = line.components(separatedBy: " · ")
+                    WatchTitleSubtitleCard(
+                        title: parts.first ?? line,
+                        subtitle: parts.count > 1 ? parts.dropFirst().joined(separator: " · ") : "")
+                }
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button {
+                WatchHaptics.tap()
+                reuseWorkout = true
+            } label: {
+                Text("Use workout")
+                    .watchBodyBold()
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(WatchPillStyle(kind: .primary))
+            .accessibilityIdentifier("watchStrength.previous.reuse")
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(WatchTone.canvas)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle("Previous lift")
+        .navigationDestination(isPresented: $reuseWorkout) {
+            WatchStrengthPreview(launch: workout.launch)
+        }
     }
 }

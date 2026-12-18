@@ -14,29 +14,37 @@ struct CoachResearchUpdatesView: View {
         ScrollViewReader { proxy in
             List {
                 Section {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                         Text("Coach v\(kb.version)")
-                            .font(.headline)
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.textPrimary)
                         Text("The coaching engine is updated quarterly as new strength and hypertrophy research is published. Each update lists what changed and the studies behind it.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(.vertical, 4)
+                    .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
                 }
 
                 ForEach(kb.changelog) { entry in
                     Section {
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack {
-                                Text(entry.title).font(.subheadline.weight(.semibold))
-                                Spacer()
+                        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+                            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                                Text(entry.date)
+                                    .cadenceFont(.caption)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
                                 Text("v\(entry.version)")
-                                    .font(.caption2).foregroundStyle(.secondary)
+                                    .cadenceFont(.caption)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
                             }
-                            Text(entry.date).font(.caption2).foregroundStyle(.secondary)
+                            Text(entry.title)
+                                .cadenceFont(.bodySemibold)
+                                .foregroundStyle(CadenceTheme.textPrimary)
+                                .fixedSize(horizontal: false, vertical: true)
                             Text(entry.summary)
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
+                                .cadenceFont(.caption)
+                                .foregroundStyle(CadenceTheme.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                             ForEach(entry.citations) { citation in
                                 CitationJumpLink(citation: citation) {
@@ -59,9 +67,12 @@ struct CoachResearchUpdatesView: View {
                     Text("Bibliography")
                 } footer: {
                     Text("Every study the coaching engine cites, ordered by author. Tap any entry to read why the Coach uses it and open the paper.")
+                        .foregroundStyle(CadenceTheme.textSecondary)
                 }
                 ExerciseCatalogReferencesSection()
             }
+            .scrollContentBackground(.hidden)
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
         }
         .navigationTitle("Coach Research Updates")
         .navigationBarTitleDisplayMode(.inline)
@@ -88,13 +99,15 @@ private struct CitationJumpLink: View {
     var body: some View {
         Button(action: onTap) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Image(systemName: "quote.opening").font(.caption2)
+                Image(systemName: "quote.opening").cadenceFont(.caption)
                 Text(citation.shortText)
-                    .font(.caption)
+                    .cadenceFont(.caption)
                     .fixedSize(horizontal: false, vertical: true)
                     .multilineTextAlignment(.leading)
             }
-            .foregroundStyle(.tint)
+            .foregroundStyle(CadenceTheme.accentText)
+            .frame(minHeight: CadenceTheme.hitTarget, alignment: .leading)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("coach.researchUpdates.citation.\(citation.id)")
@@ -124,22 +137,24 @@ private struct BibliographyRow: View {
         NavigationLink {
             CitationDetailView(citation: citation, context: usageReason)
         } label: {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                 Text(citation.shortText)
-                    .font(.subheadline.weight(.semibold))
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(citation.title)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let usageReason {
                     Text(usageReason)
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .padding(.vertical, 2)
+            .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(citation.shortText). \(citation.title). \(usageReason ?? "")")
@@ -160,6 +175,7 @@ struct ExerciseCatalogReferencesSection: View {
             Text("Exercise catalog references")
         } footer: {
             Text("Movement definitions and muscle-role evidence. Clinical guides and equipment demonstrations identify exercises; they do not establish a measured half-set equivalence.")
+                .foregroundStyle(CadenceTheme.textSecondary)
         }
     }
 }

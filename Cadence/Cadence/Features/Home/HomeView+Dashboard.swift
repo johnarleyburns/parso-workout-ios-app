@@ -59,9 +59,11 @@ extension HomeView {
             .sheet(item: $cardioType, onDismiss: releaseCardioWorkout) {
                 RecordCardioView(initialType: $0, tracksGPS: cardioTracksGPS,
                                  customTitle: otherCardioTitle, captureHR: captureHR,
+                                 estimatedIntensity: pendingCardioEstimate,
+                                 showsCoachSays: !quickCardioFlow,
                                  onSaved: { _ in workoutSaved(); releaseCardioWorkout() })
             }
-            .fullScreenCover(item: $outdoorType, onDismiss: releaseCardioWorkout) { OutdoorCardioView(type: $0, customTitle: otherCardioTitle, goalMeters: outdoorGoalMeters, captureHR: captureHR, onSaved: { _ in workoutSaved(); releaseCardioWorkout() }) }
+            .fullScreenCover(item: $outdoorType, onDismiss: releaseCardioWorkout) { OutdoorCardioView(type: $0, customTitle: otherCardioTitle, goalMeters: outdoorGoalMeters, captureHR: captureHR, estimatedIntensity: pendingCardioEstimate, showsCoachSays: !quickCardioFlow, onSaved: { _ in workoutSaved(); releaseCardioWorkout() }) }
             .sheet(item: $timerCardioSetup, onDismiss: releaseCardioWorkout) { setup in
                 TimerCardioSetupView(type: setup.type, suggestedMinutes: setup.suggestedMinutes,
 
@@ -90,6 +92,11 @@ extension HomeView {
             .sheet(isPresented: $showSupport) {
                 NavigationStack {
                     ContributionSupportView(store: contributions.store, showsDoneButton: true)
+                }
+            }
+            .sheet(isPresented: $goalsPresented) {
+                NavigationStack {
+                    WeeklyGoalsView()
                 }
             }
             .alert("Workout already in progress", isPresented: $showWorkoutConflict) {
@@ -129,13 +136,17 @@ extension HomeView {
                 Text("This removes the in-progress workout and its \(active.strengthSession?.setsCount ?? 0) logged sets from your active workout. The record is kept in history and can be restored there.")
             }
             // Cardio-min tile (batch 8) → the Start picker filtered to cardio types.
-            .sheet(isPresented: $cardioPickerPresented, onDismiss: presentPendingSuggestedWorkout) {
+            .sheet(isPresented: $cardioPickerPresented, onDismiss: {
+                presentPendingSuggestedWorkout()
+                resetAbandonedQuickCardio()
+            }) {
                 NavigationStack {
                     CardioTypePickerView(
                         onSelect: { type in cardioPickerPresented = false; start(type) },
-                        onOther: { description, gps in
+                        onOther: { description, gps, mode, protocolID in
                             cardioPickerPresented = false
-                            startOtherCardio(description: description, gps: gps)
+                            startOtherCardio(description: description, gps: gps,
+                                             mode: mode, intervalProtocolID: protocolID)
                         })
                 }
             }
@@ -252,6 +263,15 @@ extension HomeView {
                 }
                 .accessibilityIdentifier("workoutEditor.plan")
             }
+            .sheet(isPresented: $quickLiftPresented) {
+                QuickLiftRoutineView { plan, ladder in
+                    quickLiftPresented = false
+                    Task { @MainActor in
+                        await Task.yield()
+                        startQuickLift(plan: plan, ladder: ladder)
+                    }
+                }
+            }
             .alert("Couldn't open this workout", isPresented: Binding(
                 get: { routeFailure != nil },
                 set: { if !$0 { routeFailure = nil } })) {
@@ -263,31 +283,51 @@ extension HomeView {
                 Text(routeFailure?.message ?? "")
             }
             // Optional distance goal before a run/walk/cycle (batch 8).
-            .sheet(item: $cardioGoalFor) { type in
-                CardioGoalSheet(type: type, recommendation: cardioRecommendation) { goal, indoors in
-                    outdoorGoalMeters = goal
-                    cardioGoalFor = nil
-                    cardioTracksGPS = indoors ? false : nil
-                    begin(indoors ? .timer(type) : .outdoor(type))
+            .sheet(item: $cardioGoalFor, onDismiss: resetAbandonedQuickCardio) { type in
+                CardioGoalSheet(type: type, recommendation: cardioRecommendation) { goal, indoors, mode, protocolID in
+                    startCardioSetup(type: type, goalMeters: goal, indoors: indoors,
+                                     mode: mode, intervalProtocolID: protocolID)
                 }
             }
-            .sheet(item: $intervalType) { wType in
+            .sheet(item: $intervalType, onDismiss: resetAbandonedQuickCardio) { wType in
                 IntervalSetupView(type: wType) { plan in
                     intervalType = nil
                     let useHR = settings.useHRMonitoring
-                    let launch = IntervalLaunch(plan: plan, saveType: wType.cardioType ?? .hiit, captureHR: useHR)
-                    if useHR {
+                    let saveType: CardioType = wType == .hiit ? .other : (wType.cardioType ?? .other)
+                    let interval = IntervalLaunch(plan: plan, saveType: saveType,
+                                                  captureHR: cardioSetupAfterHR ? captureHR : useHR)
+                    if cardioSetupAfterHR {
+                        cardioSetupAfterHR = false
+                        launch(.interval(interval))
+                    } else if useHR {
                         // Let the shared gate offer either Bluetooth or Apple
                         // Watch for HIIT/boxing as well as continuous cardio.
-                        begin(.interval(launch))
+                        begin(.interval(interval))
                     } else {
-                        intervalLaunch = launch
+                        intervalLaunch = interval
                     }
                 }
             }
-            .fullScreenCover(item: $intervalLaunch, onDismiss: releaseCardioWorkout) { IntervalView(plan: $0.plan, saveType: $0.saveType, captureHR: $0.captureHR, onSaved: { _ in workoutSaved(); releaseCardioWorkout() }) }
+            .fullScreenCover(item: $intervalLaunch, onDismiss: releaseCardioWorkout) { launch in
+                IntervalView(plan: launch.plan, saveType: launch.saveType,
+                             captureHR: launch.captureHR,
+                             usesGPS: launch.usesGPS,
+                             goalMeters: launch.goalMeters,
+                             customTitle: launch.customTitle,
+                             recorder: launch.recorder,
+                             estimatedIntensity: pendingCardioEstimate,
+                             showsCoachSays: !quickCardioFlow,
+                             onSaved: { _ in workoutSaved(); releaseCardioWorkout() })
+            }
             .fullScreenCover(isPresented: $swimPresented, onDismiss: releaseCardioWorkout) {
-                SwimRecordView( onSaved: { _ in workoutSaved(); releaseCardioWorkout() })
+                SwimRecordView(estimatedIntensity: pendingCardioEstimate,
+                               showsCoachSays: !quickCardioFlow,
+                               onSaved: { _ in workoutSaved(); releaseCardioWorkout() })
+            }
+            .fullScreenCover(isPresented: $yogaHomePresented) {
+                NavigationStack {
+                    YogaHomeView(onFinish: { yogaHomePresented = false })
+                }
             }
             .confirmationDialog(
                 "This is more load than planned today.",

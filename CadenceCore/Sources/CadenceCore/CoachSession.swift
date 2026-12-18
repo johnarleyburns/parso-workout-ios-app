@@ -1,4 +1,5 @@
 import Foundation
+import CadencePlanning
 
 public enum CoachSessionKind: String, Sendable, Equatable, CaseIterable, Codable {
     case strength
@@ -692,6 +693,7 @@ extension CoachSession {
                                          maxExercises: Int = 6,
                                          desiredSetsPerExercise: Int = 3) -> [RecommendedExercise] {
         let goal = facts.goal
+        let exerciseLimit = min(maxExercises, CoachSessionLimits.maximumExercisesPerWorkout)
         let desiredSets = clampedDesiredSets(desiredSetsPerExercise)
         let preferred = mostTrainedExercises(facts: facts)
         let fallbacks: [MovementPattern: String] = [
@@ -708,7 +710,7 @@ extension CoachSession {
         var exercises: [RecommendedExercise] = []
         var used = Set<MovementPattern>()
         for pattern in patterns {
-            guard exercises.count < maxExercises else { break }
+            guard exercises.count < exerciseLimit else { break }
             guard !used.contains(pattern) else { continue }
             used.insert(pattern)
             let fallback = fallbacks[pattern] ?? "Back Squat"

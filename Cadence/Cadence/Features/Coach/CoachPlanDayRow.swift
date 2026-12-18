@@ -7,17 +7,21 @@ struct CoachPlanDayRow: View {
     let day: WeeklyPlan.DayOutline
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .top, spacing: 8) {
-                Text(weekdayLabel(for: day.date)).font(.caption.weight(.semibold)).lineLimit(1).frame(width: 44, alignment: .leading)
+        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+            HStack(alignment: .top, spacing: CadenceTheme.rowGap) {
+                Text(weekdayLabel(for: day.date))
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .lineLimit(1)
+                    .frame(minWidth: 44, alignment: .leading)
                     .padding(.horizontal, 6).padding(.vertical, 3)
                     .background {
                         if day.isToday {
                             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .stroke(Color.blue, lineWidth: 2)
+                                .stroke(CadenceTheme.accent, lineWidth: 2)
                         }
                     }
-                FlowLayout(spacing: 6) {
+                CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
                     if day.isPast {
                         if day.isCompleted {
                             if day.sessions.isEmpty {
@@ -29,20 +33,20 @@ struct CoachPlanDayRow: View {
                             }
                         } else {
                             Text(day.label)
-                                .font(.subheadline)
-                                .foregroundStyle(.tertiary)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 3)
-                                .fixedSize(horizontal: true, vertical: false)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                                .padding(.horizontal, 12)
+                                .frame(minHeight: CadenceTheme.chipVisualHeight)
+                                .background(CadenceTheme.raisedSurface, in: Capsule())
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     } else {
                         if day.sessions.isEmpty {
                             Text(day.label)
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 3)
-                                .fixedSize(horizontal: true, vertical: false)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                                .padding(.horizontal, 12)
+                                .frame(minHeight: CadenceTheme.chipVisualHeight)
+                                .background(CadenceTheme.raisedSurface, in: Capsule())
+                                .fixedSize(horizontal: false, vertical: true)
                         } else {
                             ForEach(day.sessions) { session in
                                 plannedChip(session)
@@ -50,42 +54,45 @@ struct CoachPlanDayRow: View {
                         }
                     }
                 }
+                .cadenceFont(.body)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Spacer()
+                Spacer(minLength: 0)
             }
             .padding(.vertical, 2)
+            .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .top)
         }
     }
 
     private func completedChip(label: String) -> some View {
         HStack(spacing: 4) {
             Image(systemName: "checkmark.circle.fill")
-                .font(.caption)
-                .foregroundStyle(.green)
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.success)
+                .accessibilityHidden(true)
             Text(label)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
+                .foregroundStyle(CadenceTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 6)
-        .padding(.vertical, 3)
-        .background(Color(.systemGray6), in: RoundedRectangle(cornerRadius: 6))
+        .padding(.horizontal, 12)
+        .frame(minHeight: CadenceTheme.chipVisualHeight)
+        .background(CadenceTheme.raisedSurface, in: Capsule())
     }
 
     private func plannedChip(_ session: PlannedSession) -> some View {
         HStack(spacing: 4) {
             Circle()
-                .fill(session.isHard ? Color.green : session.kind == .recovery || session.kind == .rest ? Color.gray.opacity(0.3) : Color.teal)
+                .fill(session.isHard ? CadenceTheme.accent
+                      : session.kind == .recovery || session.kind == .rest
+                        ? CadenceTheme.warning : Color.teal)
                 .frame(width: 8, height: 8)
+                .accessibilityHidden(true)
             Text(session.label)
-                .font(.subheadline)
-                .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
+                .foregroundStyle(CadenceTheme.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 6)
-        .padding(.vertical, 3)
-        .background(Color(.systemGray6), in: RoundedRectangle(cornerRadius: 6))
+        .padding(.horizontal, 12)
+        .frame(minHeight: CadenceTheme.chipVisualHeight)
+        .background(CadenceTheme.raisedSurface, in: Capsule())
     }
 
     private func weekdayLabel(for date: Date) -> String {

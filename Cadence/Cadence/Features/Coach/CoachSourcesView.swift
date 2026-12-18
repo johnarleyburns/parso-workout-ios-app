@@ -15,12 +15,30 @@ struct CoachSourcesView: View {
     var body: some View {
         List {
             ForEach(citations) { citation in
-                CitationDetailBody(citation: citation,
-                                   context: context(for: citation),
-                                   idPrefix: "coach.sources.\(citation.id)")
-                    .accessibilityIdentifier("coach.sources.\(citation.id)")
+                NavigationLink {
+                    CitationDetailView(citation: citation, context: context(for: citation))
+                } label: {
+                    VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                        Text(citation.shortText)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(CadenceTheme.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        CadenceFlowLayout(spacing: 8) {
+                            if citation.year > 0 {
+                                Text(String(citation.year))
+                            }
+                            Text(citation.source)
+                        }
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
+                }
+                .accessibilityIdentifier("coach.sources.\(citation.id)")
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
         .navigationTitle(CitationPresenter.sourcesTitle(count: citations.count))
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("coach.sources")

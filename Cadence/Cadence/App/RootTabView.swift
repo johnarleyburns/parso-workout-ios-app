@@ -7,13 +7,22 @@ import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 struct RootTabView: View {
-    enum Tab: Hashable { case home, strength, cardio, progress, settings, search }
+    enum Tab: Hashable {
+        case home
+        case calendar
+        case strength
+        case cardio
+        case progress
+        case settings
+        case search
+    }
     @Environment(AppSettings.self) private var settings
     @Environment(AppModel.self) private var model
     @Environment(ActiveWorkoutModel.self) private var active
     @Environment(ContributionCoordinator.self) private var contributions
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selection: Tab = .home
     @State private var watchSyncToast: WatchSyncToast?
     @State private var warmupCover = WarmupCoverController()
@@ -256,7 +265,8 @@ struct RootTabView: View {
     private var nativeTabs: some View {
         if #available(iOS 18.0, *) {
             TabView(selection: $selection) {
-                SwiftUI.Tab("Workout", systemImage: "figure.strengthtraining.traditional", value: .home) { HomeView() }
+                SwiftUI.Tab("Today", systemImage: "figure.strengthtraining.traditional", value: .home) { HomeView() }
+                SwiftUI.Tab("Calendar", systemImage: "calendar", value: .calendar) { CalendarView() }
                 SwiftUI.Tab("Progress", systemImage: "chart.line.uptrend.xyaxis", value: .progress) {
                     AdaptiveProgressRoot()
                 }
@@ -266,7 +276,8 @@ struct RootTabView: View {
             .modifier(LiveWorkoutTabAccessory(active: active))
         } else {
             TabView(selection: $selection) {
-                HomeView().tabItem { Label("Workout", systemImage: "figure.strengthtraining.traditional") }.tag(Tab.home)
+                HomeView().tabItem { Label("Today", systemImage: "figure.strengthtraining.traditional") }.tag(Tab.home)
+                CalendarView().tabItem { Label("Calendar", systemImage: "calendar") }.tag(Tab.calendar)
                 AdaptiveProgressRoot().tabItem { Label("Progress", systemImage: "chart.line.uptrend.xyaxis") }.tag(Tab.progress)
                 FindExercisesView().tabItem { Label("Find", systemImage: "magnifyingglass") }.tag(Tab.search)
             }
@@ -324,7 +335,12 @@ struct RootTabView: View {
                !session.orderedSets.isEmpty,
                let scheduled = try? context.fetch(FetchDescriptor<ScheduledWorkout>(
                    predicate: #Predicate { $0.id == scheduledID })).first {
-                _ = try? ScheduledWorkoutStore.markCompleted(recordID: scheduled.id, in: context)
+                _ = try? ScheduledWorkoutStore.markCompleted(
+                    recordID: scheduled.id,
+                    in: context,
+                    sessionID: session.id,
+                    occurrenceDate: session.date,
+                    occurrenceDayKey: session.scheduledOccurrenceDayKey)
             }
             let sessionID = session.id
             Task { @MainActor in
@@ -343,12 +359,12 @@ struct RootTabView: View {
         if case .upToDate = state { return }
         guard let text = state.toastText else { return }
         let toast = WatchSyncToast(text: text, isFailure: state.isFailure)
-        withAnimation(.easeInOut(duration: 0.18)) {
+        withAnimation(reduceMotion ? nil : CadenceMotion.emphasis) {
             watchSyncToast = toast
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
             guard watchSyncToast?.id == toast.id else { return }
-            withAnimation(.easeInOut(duration: 0.18)) {
+            withAnimation(reduceMotion ? nil : CadenceMotion.emphasis) {
                 watchSyncToast = nil
             }
         }
@@ -414,6 +430,7 @@ private struct WatchSettingsContextSync: ViewModifier {
             .onChange(of: settings.cooldownMinutes) { _, _ in model.pushSettingsContext() }
             .onChange(of: settings.workoutSounds) { _, _ in model.pushSettingsContext() }
             .onChange(of: settings.spokenCues) { _, _ in model.pushSettingsContext() }
+            .onChange(of: settings.lastIntervalProtocolID) { _, _ in model.pushSettingsContext() }
             // Inputs of the Watch single-exercise Suggest context.
             .onChange(of: settings.trainingGoal) { _, _ in model.pushSettingsContext() }
             .onChange(of: settings.experienceLevel) { _, _ in model.pushSettingsContext() }
@@ -433,7 +450,7 @@ private struct WatchSyncToastView: View {
 
     var body: some View {
         Label(toast.text, systemImage: toast.isFailure ? "exclamationmark.triangle.fill" : "applewatch")
-            .font(.caption.weight(.semibold))
+            .cadenceFont(.captionSemibold)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(.regularMaterial, in: Capsule())

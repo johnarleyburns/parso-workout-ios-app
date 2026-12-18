@@ -7,6 +7,7 @@ import CadenceWorkoutFeatures
 /// Generates the personalized strength workout locally from the phone-built
 /// 12-week mirror. No phone Coach snapshot is consumed here.
 struct WatchHomeSuggestedStrengthView: View {
+    var previewLaunch: WatchLiftLaunch? = nil
     @Environment(WatchWorkoutManager.self) private var manager
     @Environment(\.modelContext) private var context
     @State private var launch: WatchLiftLaunch?
@@ -18,25 +19,42 @@ struct WatchHomeSuggestedStrengthView: View {
 
     var body: some View {
         Group {
-            if let launch {
-                WatchStrengthPreview(launch: launch, citationIDs: citationIDs)
+            if let launch = previewLaunch ?? launch {
+                WatchSuggestedStrengthProposalView(launch: launch, citationIDs: citationIDs)
             } else if finished && needsSync {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Sync with iPhone").font(.headline)
-                    Text("Open Cladiron on your iPhone once to send your 12-week training history.")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Sync with iPhone").watchBodySemibold()
+                        Text("Open Cladiron on your iPhone once to send your 12-week training history.")
+                            .watchCaption()
+                            .foregroundStyle(WatchTone.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 6)
                 }
                 .accessibilityIdentifier("watchStrength.personalized.needsSync")
             } else if finished {
-                Text("Couldn't create your Lift. Try again after syncing with iPhone.")
-                    .accessibilityIdentifier("watchStrength.personalized.failed")
+                ScrollView {
+                    Text("Couldn't create your Strength workout. Try again after syncing with iPhone.")
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 6)
+                        .accessibilityIdentifier("watchStrength.personalized.failed")
+                }
             } else {
-                ProgressView("Preparing your Lift…")
+                ProgressView("Preparing your Strength workout…")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .navigationTitle("Lift")
-        .task { await generateIfNeeded() }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle("Strength")
+        .task {
+            guard previewLaunch == nil else { return }
+            await generateIfNeeded()
+        }
         .onChange(of: manager.mesocycleMirrorRevision) { _, _ in
             Task { @MainActor in await generateIfNeeded() }
         }
@@ -63,7 +81,13 @@ struct WatchHomeSuggestedStrengthView: View {
         // reload every time the phone refreshed its mirror.
         needsSync = false
         if launch == nil { finished = false }
-        guard let envelope = WatchMesocycleMirrorStore().load() else {
+        // Decoding the 12-week mirror is file I/O plus a large plist decode;
+        // keep it off the main actor before building the preview.
+        let envelope = await Task.detached(priority: .userInitiated) {
+            WatchMesocycleMirrorStore().load()
+        }.value
+        guard !Task.isCancelled else { return }
+        guard let envelope else {
             if launch == nil {
                 needsSync = true
                 finished = true
@@ -75,8 +99,11 @@ struct WatchHomeSuggestedStrengthView: View {
             WatchMesocycleInputBuilder.strengthLaunch(from: mirror, now: mirror.generatedAt)
         }.value
         guard !Task.isCancelled else { return }
+        generatedRevision = envelope.revision
         if let result {
-            launch = await prefilled(result.launch)
+            let filled = await prefilled(result.launch)
+            guard !Task.isCancelled else { return }
+            launch = filled
             citationIDs = result.citationIDs
         } else if launch == nil {
             needsSync = true
@@ -102,5 +129,59 @@ struct WatchHomeSuggestedStrengthView: View {
                 return .init(lastSets: local.map { .init(weightKg: $0.weight, reps: $0.reps) })
             }
         }.value
+    }
+}
+
+
+/// Cladiron Watch v4 screen 079 — proposal summary before opening the full
+/// exercise order and start flow.
+struct WatchSuggestedStrengthProposalView: View {
+    let launch: WatchLiftLaunch
+    var citationIDs: [String] = []
+    @State private var reviewLift = false
+
+    private var totalSets: Int {
+        if let prescriptions = launch.planPayload?.strength?.prescriptions, !prescriptions.isEmpty {
+            return prescriptions.reduce(0) { $0 + $1.sets.count }
+        }
+        return launch.repLadder.count
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 6) {
+                WatchTitleSubtitleCard(
+                    title: launch.title,
+                    subtitle: String(localized: "\(launch.exerciseNames.count) \(String(localized: "lifts")) · \(totalSets) \(String(localized: "sets"))"))
+                    .accessibilityIdentifier("watchSuggest.proposal.summary")
+                if let why = WatchLiftWhyPresentation(rationale: launch.rationale) {
+                    NavigationLink {
+                        WatchLiftWhyView(presentation: why, citationIDs: citationIDs)
+                    } label: {
+                        WatchTitleSubtitleCard(title: "Why this lift", showsChevron: true)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("watchSuggest.proposal.why")
+                }
+                Button {
+                    WatchHaptics.tap()
+                    reviewLift = true
+                } label: {
+                    Text("Review lift")
+                        .watchBodyBold()
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(WatchPillStyle(kind: .primary))
+                .accessibilityIdentifier("watchSuggest.proposal.review")
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle("Suggested")
+        .navigationDestination(isPresented: $reviewLift) {
+            WatchStrengthPreview(launch: launch, citationIDs: citationIDs)
+        }
     }
 }

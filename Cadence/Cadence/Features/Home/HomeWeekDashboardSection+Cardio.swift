@@ -8,6 +8,9 @@ extension HomeWeekDashboardSection {
     var cardioOverview: some View {
         VStack(alignment: .leading, spacing: 20) {
             guidelineCreditRow
+            Button("Set target…", action: onSetTarget)
+                .cadenceFont(.captionSemibold)
+                .accessibilityIdentifier("home.week.cardio.setGoals")
             if dashboard.cardioDetail.zoneMinutes.values.contains(where: { $0 > 0 }) {
                 trainingZoneSummary
             }
@@ -18,12 +21,12 @@ extension HomeWeekDashboardSection {
                 }
                 .padding(.top, 12)
             } label: {
-                Text("Details").font(.subheadline)
+                Text("Details").cadenceFont(.body)
                     .frame(minHeight: 44)
             }
             .accessibilityIdentifier("home.week.cardio.details")
         }
-        .font(.subheadline)
+        .cadenceFont(.body)
     }
 
     /// Replaces the old big number + progress bar + "Minimum/Goal" caption
@@ -32,12 +35,12 @@ extension HomeWeekDashboardSection {
     private var guidelineCreditRow: some View {
         HStack {
             Text("Guideline credit")
-                .font(.headline)
+                .cadenceFont(.bodySemibold)
             Spacer()
             Text(CardioMinutesDisplay.guidelineCreditFraction(
                 dashboard.cardioDetail.moderateEquivalentMinutes,
                 target: dashboard.cardioDetail.targetMinutes))
-                .font(.headline)
+                .cadenceFont(.bodySemibold)
                 .monospacedDigit()
                 .foregroundStyle(cardioTint)
         }
@@ -88,7 +91,7 @@ extension HomeWeekDashboardSection {
     private var cardioMinutes: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Cardio Minutes")
-                .font(.headline)
+                .cadenceFont(.bodySemibold)
                 .foregroundStyle(cardioTint)
                 .accessibilityIdentifier("home.week.cardioHeading")
             HStack {
@@ -121,7 +124,7 @@ extension HomeWeekDashboardSection {
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("home.week.cardio.total")
-            Text("Goal \(Int(WeeklyCardioProgress.target)) min moderate-equivalent; \(Int(WeeklyCardioProgress.minimum)) min is the guideline minimum.")
+            Text("Goal \(Int(dashboard.cardioDetail.targetMinutes)) min moderate-equivalent; \(Int(WeeklyCardioProgress.minimum)) min is the guideline minimum.")
                 .foregroundStyle(.secondary)
             if dashboard.cardioDetail.unclassifiedMinutes > 0 {
                 Text(CardioMinutesDisplay.unclassified(dashboard.cardioDetail.unclassifiedMinutes))

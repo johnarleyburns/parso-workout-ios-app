@@ -17,9 +17,18 @@ struct WatchCardioSessionView: View {
     @State private var pendingSummary: WatchWorkoutManager.SavedWorkoutSummary?
     @State private var isShowingConfirmEnd = false
     @State private var startFailure = false
+    @State private var isPreparing = true
     @State private var page: Page = .metrics
 
     enum Page: Hashable { case controls, metrics, heart }
+
+    private var pageIndex: Int {
+        switch page {
+        case .controls: 0
+        case .metrics: 1
+        case .heart: 2
+        }
+    }
 
     var body: some View {
         Group {
@@ -31,11 +40,28 @@ struct WatchCardioSessionView: View {
                     isSwim: kind == .swim,
                     onDone: save
                 )
+            } else if isPreparing {
+                WatchCardioStartingView(
+                    sport: kindTitle,
+                    mode: spec.trainingMode == .intervals
+                        ? String(localized: "Intervals")
+                        : String(localized: "Steady state"))
             } else if let metrics {
                 activePages(metrics)
             } else {
                 ProgressView()
             }
+        }
+        .task {
+            if metrics == nil {
+                metrics = CardioMetricsModel(kind: kind, unit: watchSettings.unit,
+                                             distanceUnit: watchSettings.distanceUnit,
+                                             heartRateEnabled: spec.heartRateEnabled,
+                                             gpsEnabled: spec.usesGPS)
+            }
+            try? await Task.sleep(for: .milliseconds(700))
+            guard !Task.isCancelled else { return }
+            isPreparing = false
         }
         .onAppear {
             watchManager.reconcileCardioInactivity()
@@ -96,17 +122,16 @@ struct WatchCardioSessionView: View {
             )
             .tag(Page.controls)
             WatchCardioView(metrics: metrics, kind: kind, spec: spec)
-                .navigationTitle(Text(kindTitle))
                 .tag(Page.metrics)
             WatchHeartPage()
                 .tag(Page.heart)
         }
-        .tabViewStyle(.page)
+        .tabViewStyle(.page(indexDisplayMode: .never))
         .safeAreaInset(edge: .bottom) {
             if watchManager.cardioAutoPaused {
                 VStack(spacing: 4) {
                     Text("Paused automatically because no activity was detected. It will end and save if not resumed.")
-                        .font(.caption2).multilineTextAlignment(.center)
+                        .watchCaption().multilineTextAlignment(.center)
                     Button("Resume") {
                         watchManager.resumeCardioFromBanner()
                         WatchWorkoutVoiceCoach.shared.speak(.resumed, enabled: watchSettings.spokenCues)
@@ -118,6 +143,8 @@ struct WatchCardioSessionView: View {
                 .accessibilityIdentifier("watch.cardio.autoPaused")
             }
         }
+        .watchPageIndex(current: pageIndex, count: 3)
+        .environment(\.watchPagePosition, WatchPagePosition(current: pageIndex, count: 3))
         .alert("End Workout?", isPresented: $isShowingConfirmEnd) {
             Button("End", role: .destructive) { prepareSummary() }
             Button("Cancel", role: .cancel) {}
@@ -133,12 +160,20 @@ struct WatchCardioSessionView: View {
 
     private func update(_ metrics: CardioMetricsModel) {
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-CadenceWatchScreenshotCardio") {
+        let isCatalog = WatchScreenshotSupport.isCatalogAutoLaunch
+        if isCatalog || ProcessInfo.processInfo.arguments.contains("-CadenceWatchScreenshotCardio") {
             metrics.elapsed = 754
             metrics.hrBPM = 142
             metrics.hrZone = 3
-            metrics.lapCount = 4
-            metrics.manualLapCount = 4
+            metrics.lapCount = 3
+            metrics.manualLapCount = 3
+            metrics.lapStartElapsed = 720
+            metrics.previousLapSeconds = 240
+            if spec.usesGPS {
+                metrics.distanceMeters = 2140
+                metrics.currentPaceSecPerKm = 352
+                metrics.currentSpeedMPS = 2.84
+            }
             metrics.setAutoPaused(false)
             return
         }
@@ -149,6 +184,7 @@ struct WatchCardioSessionView: View {
         metrics.updateDistance(watchManager.distanceMeters)
         metrics.lapCount = watchManager.autoLapCount
         metrics.manualLapCount = watchManager.manualLapCount
+        metrics.trackLapCount(kind == .swim ? metrics.lapCount : metrics.manualLapCount)
         metrics.setAutoPaused(watchManager.isPaused)
     }
 

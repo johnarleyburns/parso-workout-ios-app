@@ -2,6 +2,7 @@ import SwiftUI
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
+import CadencePhoneFeatures
 
 extension HomeView {
     var homeFavoriteRoutines: [WorkoutPlan] {
@@ -15,43 +16,45 @@ extension HomeView {
         if !routines.isEmpty || !favoriteExercises.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 Label("Favorites", systemImage: "heart.fill")
-                    .font(.headline).foregroundStyle(.pink)
+                    .cadenceFont(.bodySemibold).foregroundStyle(.pink)
                 if !routines.isEmpty {
-                    Text("Routines").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    Text("Routines").cadenceFont(.captionSemibold).foregroundStyle(.secondary)
                     ForEach(routines) { plan in
                         NavigationLink {
-                            RoutineDetailView(plan: plan, onEditorStart: { plan in
-                                handleEditorStart(plan)
+                            RoutineDetailView(plan: plan, onStart: { plan, ladder in
+                                handleEditorStart(EditablePlan.from(
+                                    plan: plan, ladder: ladder, unit: settings.unit,
+                                    warmupMinutes: settings.warmupMinutes,
+                                    cooldownMinutes: settings.cooldownMinutes))
                                 path = NavigationPath()
                             })
                         } label: {
                             HStack {
-                                Text(plan.name).font(.subheadline)
+                                Text(plan.name).cadenceFont(.body)
                                 Spacer()
-                                Image(systemName: "chevron.right").font(.caption2).foregroundStyle(.tertiary)
+                                Image(systemName: "chevron.right").cadenceFont(.caption).foregroundStyle(.tertiary)
                             }
                         }
                         .buttonStyle(.plain)
                     }
                 }
                 if !favoriteExercises.isEmpty {
-                    Text("Exercises").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    Text("Exercises").cadenceFont(.captionSemibold).foregroundStyle(.secondary)
                         .padding(.top, routines.isEmpty ? 0 : 4)
                     ForEach(favoriteExercises) { exercise in
                         NavigationLink { ExerciseDetailView(exercise: exercise) } label: {
                             HStack {
-                                Text(exercise.name.localizedExerciseName).font(.subheadline)
+                                Text(exercise.name.localizedExerciseName).cadenceFont(.body)
                                 Spacer()
-                                Image(systemName: "chevron.right").font(.caption2).foregroundStyle(.tertiary)
+                                Image(systemName: "chevron.right").cadenceFont(.caption).foregroundStyle(.tertiary)
                             }
                         }
                         .buttonStyle(.plain)
                     }
                 }
             }
-            .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
-            .cadenceGlassCard(in: CadenceCardShape.rounded, tint: .pink)
+            .cadenceCard()
         }
     }
 }

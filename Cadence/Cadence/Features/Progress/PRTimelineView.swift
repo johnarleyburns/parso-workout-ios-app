@@ -43,13 +43,13 @@ struct PRTimelineView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Personal records")
-                .font(.headline)
+                .cadenceFont(.bodySemibold)
             Text("all-time bests \u{00b7} \(settings.prRule.displayName.lowercased())")
-                .font(.caption).foregroundStyle(.secondary).padding(.bottom, 10)
+                .cadenceFont(.caption).foregroundStyle(.secondary).padding(.bottom, 10)
 
             if rows.isEmpty {
                 Text("Log working sets and every time you beat an all-time best it lands here \u{2014} ready to share.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .cadenceFont(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 exercisePicker
@@ -66,9 +66,8 @@ struct PRTimelineView: View {
             CitationLink(citation: CitationRegistry.oneRMEstimation,
                          context: String(localized: "How PRs & estimated 1RM are computed"), compact: true)
         }
-        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cadenceGlassCard(in: CadenceCardShape.rounded, tint: .yellow)
+        .cadenceCard()
         .accessibilityIdentifier("progress.prTimeline")
     }
 
@@ -105,18 +104,18 @@ struct PRTimelineView: View {
     @ViewBuilder private func prRow(_ row: PRTimelinePresenter.Row, event: PREvent?) -> some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(row.exerciseName.localizedExerciseName).font(.subheadline)
+                Text(row.exerciseName.localizedExerciseName).cadenceFont(.body)
                 Text(row.deltaLabel ?? "first-ever record")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .cadenceFont(.caption).foregroundStyle(.secondary)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 1) {
-                Text(row.valueLabel).font(.subheadline.weight(.semibold)).monospacedDigit()
-                Text(row.dateLabel).font(.caption2).foregroundStyle(.tertiary)
+                Text(row.valueLabel).cadenceFont(.bodySemibold).monospacedDigit()
+                Text(row.dateLabel).cadenceFont(.caption).foregroundStyle(.tertiary)
             }
             if let event, let url = shareURL(for: event) {
                 ShareLink(item: url, preview: SharePreview("\(row.exerciseName) PR")) {
-                    Image(systemName: "square.and.arrow.up").font(.callout)
+                    Image(systemName: "square.and.arrow.up").cadenceFont(.body)
                 }
                 .accessibilityLabel("Share \(row.exerciseName) personal record")
             }

@@ -12,6 +12,7 @@ struct HomeMuscleMapPairView: View {
     var isLoading = false
     let muscleHistory: [HomeMuscleHistory]
     let unit: MeasurementUnitPreference
+    var setsPerMuscleGoal: Int = 12
 
     @State private var frontPanel: MuscleMapPanel = .front
     @State private var backPanel: MuscleMapPanel = .back
@@ -25,7 +26,7 @@ struct HomeMuscleMapPairView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Muscle coverage")
-                .font(.headline)
+                .font(CadenceType.bodySemibold)
             HStack(alignment: .top, spacing: CGFloat(LayoutMetrics.sectionSpacing)) {
                 mapColumn(title: "Front", panel: .front, selection: $frontPanel)
                 mapColumn(title: "Back", panel: .back, selection: $backPanel)
@@ -54,7 +55,7 @@ struct HomeMuscleMapPairView: View {
                            selection: Binding<MuscleMapPanel>) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.subheadline.weight(.semibold))
+                .font(CadenceType.bodySemibold)
                 .foregroundStyle(.secondary)
                 .accessibilityAddTraits(.isHeader)
             HomeMuscleMapView(
@@ -65,7 +66,8 @@ struct HomeMuscleMapPairView: View {
                 onSelect: { group in
                     selectedMuscle = SelectedMuscle(group: group)
                 },
-                lockedPanel: panel)
+                lockedPanel: panel,
+                setsPerMuscleGoal: setsPerMuscleGoal)
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .cadenceCard()

@@ -9,7 +9,7 @@
 - 名称：**Cladiron**
 - 副标题：**私人力量教练**
 - 类别：**健康与健身**
-- 价格：**免费**（可选的一次性 $9.99 支持）
+- 价格：**免费**（可选的一次性 $29.99 支持）
 - 支持：https://github.com/johnarleyburns/parso-workout-ios-app/issues
 - 营销网站：https://johnarleyburns.github.io/parso-workout-ios-app/zh-hans/
 - 隐私政策：https://johnarleyburns.github.io/parso-workout-ios-app/zh-hans/privacy.html

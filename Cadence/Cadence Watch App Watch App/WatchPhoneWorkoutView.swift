@@ -1,41 +1,54 @@
 import SwiftUI
+import CadenceWorkoutFeatures
 
+/// Cladiron Watch v4 screen 092 — the iPhone owns the workout; the Watch only
+/// records pulse and Stop ends that recording without saving anything.
 struct WatchPhoneWorkoutView: View {
     @Environment(WatchWorkoutManager.self) private var watchManager
     @State private var showStopConfirmation = false
 
+    private var bpmTitle: String {
+        guard let bpm = watchManager.currentBPM, bpm > 0 else { return "— bpm" }
+        return "\(WorkoutLayoutPolicy.pulseText(bpm)) bpm"
+    }
+
     var body: some View {
-        VStack(spacing: 10) {
-            Label("Workout on iPhone", systemImage: "iphone.and.arrow.forward")
-                .font(.headline)
-
-            if let bpm = watchManager.currentBPM {
-                Label("\(Int(bpm.rounded())) bpm", systemImage: "heart.fill")
-                    .font(.title3.monospacedDigit())
-                    .foregroundStyle(.red)
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
+                WatchTitleSubtitleCard(title: bpmTitle, subtitle: "Recording pulse")
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel(Text("Heart rate \(bpmTitle), recording pulse"))
                     .accessibilityIdentifier("watch.phoneWorkout.bpm")
-            } else {
-                ProgressView("Monitoring heart rate")
-                    .accessibilityIdentifier("watch.phoneWorkout.monitoring")
+                if watchManager.currentBPM == nil || (watchManager.currentBPM ?? 0) <= 0 {
+                    ProgressView()
+                        .controlSize(.mini)
+                        .accessibilityLabel(Text("Monitoring heart rate"))
+                        .accessibilityIdentifier("watch.phoneWorkout.monitoring")
+                }
+                WatchTitleSubtitleCard(title: "Finish workout", subtitle: "on your iPhone")
+                Button {
+                    WatchHaptics.tap()
+                    showStopConfirmation = true
+                } label: {
+                    Text("Stop pulse")
+                        .watchBodyBold()
+                        .foregroundStyle(.red)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(Capsule().fill(WatchTone.surface))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("watch.phoneWorkout.stop")
+                }
+                .padding(.horizontal, 6)
+                .padding(.vertical, 6)
             }
-
-            Text("Recording heart rate. Finish on iPhone.")
-                .font(.caption)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
-
-            Button("Stop heart-rate recording", role: .destructive) {
-                showStopConfirmation = true
-            }
-            .buttonStyle(.bordered)
-            .accessibilityIdentifier("watch.phoneWorkout.stop")
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .background(WatchTone.canvas.ignoresSafeArea())
+            .watchScreenTitle("On iPhone")
         }
-        .padding()
-        .confirmationDialog("Stop heart-rate recording?", isPresented: $showStopConfirmation, titleVisibility: .visible) {
-            Button("Stop recording", role: .destructive) {
-                // This is deliberately available even for a phone-owned
-                // session. It is the Watch-local escape hatch if the phone
-                // started one by mistake or is no longer reachable.
+        .confirmationDialog("Stop pulse?", isPresented: $showStopConfirmation, titleVisibility: .visible) {
+            Button("Stop pulse", role: .destructive) {
                 watchManager.stopWorkout(save: false)
             }
         } message: {

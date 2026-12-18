@@ -15,18 +15,16 @@ extension HomeView {
         } label: {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(title).font(.headline)
-                    Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                    Text(title).cadenceFont(.bodySemibold)
+                    Text(subtitle).cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                 }
                 Spacer()
                 Image(systemName: expanded.wrappedValue ? "chevron.up" : "chevron.down")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.textSecondary)
             }
-            .padding(.horizontal, LayoutMetrics.cardPadding)
-            .padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .cadenceGlassCard(in: CadenceCardShape.rounded, tint: .orange)
+            .cadenceCard()
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier)
@@ -40,37 +38,32 @@ extension HomeView {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: todayReadiness == nil ? "heart.text.square" : "checkmark.circle.fill")
-                    .font(.title3)
+                    .cadenceFont(.title)
                     .foregroundStyle(todayReadiness == nil ? .orange : .green)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(todayReadiness == nil ? "How are you feeling?" : "Today's readiness")
-                        .font(.headline)
-                        .foregroundStyle(.primary)
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
                     if let todayReadiness {
                         Text(ReadinessCheckInPresenter.summary(for: todayReadiness))
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .cadenceFont(.body)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                         Text(ReadinessCheckInPresenter.detail(for: todayReadiness))
-                            .font(.caption)
-                            .foregroundStyle(.tertiary)
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textTertiary)
                     } else {
                         Text("Optional context for the coach")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .cadenceFont(.body)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                     }
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.textTertiary)
             }
-            .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
-            .cadenceGlassBackground(
-                in: RoundedRectangle(cornerRadius: 18, style: .continuous),
-                tint: .orange,
-                interactive: true,
-                fallback: AnyShapeStyle(.orange.opacity(0.13)))
+            .cadenceCard()
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)

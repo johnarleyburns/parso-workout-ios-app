@@ -11,16 +11,18 @@ public enum HomeStrengthStartChoice: String, CaseIterable, Identifiable, Sendabl
     public var id: String { rawValue }
     public var title: String {
         switch self {
-        case .quick: "Quick Lift"
+        case .quick: "Strength"
         case .suggested: "Coach's Lift"
         }
     }
 }
 
 public enum HomeRecentCardioChoices {
+    public static let visibleLimit = 3
+
     public static func recent<T: Hashable>(_ types: [T]) -> [T] {
         var seen = Set<T>()
-        return Array(types.filter { seen.insert($0).inserted }.prefix(3))
+        return Array(types.filter { seen.insert($0).inserted }.prefix(visibleLimit))
     }
 }
 
@@ -50,13 +52,12 @@ public enum HomeWorkoutStartChoice: Hashable, Identifiable, Sendable {
     /// The workout list offers Quick Lift only. Coach's Lift stays available
     /// from the dashboard suggestion card, not as a generic list row.
     public static let strengthChoices: [Self] = [.strength(.quick)]
-    /// Fixed cardio types first, then the coach's recommendation last. Putting
-    /// Recommend at the bottom keeps the concrete choices predictable while
-    /// still offering the personalized option.
+    /// Fixed cardio types first, then the coach's recommendation last. HIIT is
+    /// not a top-level choice: it is now an Intervals mode inside every cardio
+    /// type. Putting Recommend at the bottom keeps the concrete choices
+    /// predictable while still offering the personalized option.
     public static let cardioChoices: [Self] = {
-        let fixedTypes = [WorkoutType.hiit] + WorkoutType.allCases.filter {
-            $0 != .weights && $0 != .hiit
-        }
+        let fixedTypes = WorkoutType.selectableCardio + [.other]
         return fixedTypes.map { HomeWorkoutStartChoice.cardio($0) }
             + [HomeWorkoutStartChoice.suggestedCardio]
     }()
@@ -78,7 +79,7 @@ public enum HomeWorkoutStartChoice: Hashable, Identifiable, Sendable {
         case .strength(let source): source.title
         case .cardio(.other): "Other"
         case .cardio(let type): type.displayName
-        case .quickCardio: "Quick Cardio"
+        case .quickCardio: "Cardio"
         case .suggestedCardio: "Cardio for You"
         }
     }

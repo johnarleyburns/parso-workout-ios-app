@@ -9,47 +9,69 @@ struct WatchUnitsView: View {
     let appSettings: AppSettings
 
     var body: some View {
-        List {
-            Section("Weight") {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 6) {
                 ForEach(MeasurementUnitPreference.allCases) { unit in
+                    let selected = appSettings.unit == unit
                     Button {
+                        WatchHaptics.tap()
                         appSettings.unit = unit
                         sendSetUnit(unit)
                         dismiss()
                     } label: {
-                        HStack {
-                            Text(unit.displayName)
-                            Spacer()
-                            if appSettings.unit == unit {
-                                Image(systemName: "checkmark")
-                                    .foregroundStyle(.green)
-                            }
-                        }
+                        WatchTitleSubtitleCard(
+                            title: selected ? shortName(for: unit) : String(localized: "Weight"),
+                            subtitle: selected ? String(localized: "Selected") : shortName(for: unit),
+                            fill: selected ? WatchTone.accentSoft : WatchTone.surface,
+                            showsCheck: selected,
+                            titleColor: selected ? WatchTone.accent : WatchTone.primary
+)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    .accessibilityIdentifier("watchUnits.weight.\(unit.rawValue)")
                 }
-            }
-            Section("Distance") {
-                ForEach(DistanceUnitPreference.allCases) { du in
+                ForEach([DistanceUnitPreference.miles, .kilometers]) { du in
+                    let selected = appSettings.distanceUnit == du
                     Button {
+                        WatchHaptics.tap()
                         appSettings.distanceUnit = du
                         sendSetDistanceUnit(du)
                         dismiss()
                     } label: {
-                        HStack {
-                            Text(du.displayName)
-                            Spacer()
-                            if appSettings.distanceUnit == du {
-                                Image(systemName: "checkmark")
-                                    .foregroundStyle(.green)
-                            }
-                        }
+                        WatchTitleSubtitleCard(
+                            title: selected ? shortName(for: du) : String(localized: "Distance"),
+                            subtitle: selected ? String(localized: "Selected") : shortName(for: du),
+                            fill: selected ? WatchTone.accentSoft : WatchTone.surface,
+                            showsCheck: selected,
+                            titleColor: selected ? WatchTone.accent : WatchTone.primary
+)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    .accessibilityIdentifier("watchUnits.distance.\(du.rawValue)")
                 }
             }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
         }
-        .navigationTitle("Units")
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle("Units")
+    }
+
+    private func shortName(for unit: MeasurementUnitPreference) -> String {
+        switch unit {
+        case .kilograms: return String(localized: "Kilograms")
+        case .pounds: return String(localized: "Pounds")
+        }
+    }
+
+    private func shortName(for unit: DistanceUnitPreference) -> String {
+        switch unit {
+        case .kilometers: return String(localized: "Kilometers")
+        case .miles: return String(localized: "Miles")
+        }
     }
 
     private func sendSetUnit(_ unit: MeasurementUnitPreference) {

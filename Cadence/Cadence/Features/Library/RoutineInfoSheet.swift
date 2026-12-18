@@ -7,45 +7,64 @@ struct RoutineInfoSheet: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    Text(info.summary)
-                        .font(.body)
-                        .fixedSize(horizontal: false, vertical: true)
+            CadenceAdaptivePage { _ in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                        Text(info.displaySummary)
+                            .cadenceFont(.body)
+                            .foregroundStyle(CadenceTheme.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
 
-                    ForEach(info.citations) { citation in
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("The Science").font(.headline)
-                            Text(citation.title)
-                                .font(.subheadline.weight(.medium))
-                            Text(citation.shortText)
-                                .font(.caption).foregroundStyle(.secondary)
-                            if let url = URL(string: citation.url) {
-                                Link(destination: url) {
-                                    HStack(spacing: 4) {
-                                        Text("Read the paper")
-                                        Image(systemName: "arrow.up.right")
-                                            .font(.caption2)
-                                    }
-                                    .font(.subheadline)
-                                }
+                        if let notes = info.notes?.trimmingCharacters(in: .whitespacesAndNewlines),
+                           !notes.isEmpty {
+                            VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+                                CadenceSectionHeader("Notes")
+                                Text(notes)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .cadenceCard()
                         }
-                        .padding()
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(.tint.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+
+                        if let basis = info.evidenceBasis?.trimmingCharacters(in: .whitespacesAndNewlines),
+                           !basis.isEmpty {
+                            VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+                                CadenceSectionHeader("Evidence")
+                                Text(basis)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .cadenceCard()
+                        }
+
+                        ForEach(info.citations) { citation in
+                            VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+                                CadenceSectionHeader("The Science")
+                                CitationLink(citation: citation,
+                                             context: CitationRegistry.usageReasons[citation.id],
+                                             identifier: "routineInfo.citation.\(citation.id)")
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .cadenceCard()
+                        }
                     }
+                    .frame(maxWidth: 680, alignment: .leading)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.top, CadenceTheme.pageTopInset)
+                    .padding(.bottom, CadenceTheme.pageBottomInset)
                 }
-                .padding()
             }
-            .navigationTitle(info.groupName)
+            .navigationTitle(LocalizedStringKey(info.groupName))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { dismiss() }
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { dismiss() }
                 }
             }
         }
         .accessibilityIdentifier("routineInfo")
+        .cadenceSheetChrome()
     }
 }

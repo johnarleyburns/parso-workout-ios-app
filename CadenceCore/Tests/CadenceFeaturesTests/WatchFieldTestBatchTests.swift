@@ -84,8 +84,8 @@ struct WatchFieldTestBatchTests {
     // MARK: - Set entry / Summary / partners
 
     @Test func setEntryLogControlIsAnUnboxedGreenCheckbox() {
-        #expect(WatchSetEntryPresentation.logButtonSystemImage == "checkmark.square.fill")
-        #expect(WatchSetEntryPresentation.repsUnit == "rps")
+        #expect(WatchSetEntryPresentation.logButtonSystemImage == "checkmark")
+        #expect(WatchSetEntryPresentation.repsUnit == "reps")
         #expect(WatchSetEntryPresentation.headerSpacing >= 2)
         #expect(WatchSetEntryPresentation.fieldTopSpacing > 0)
         #expect(WatchSetEntryPresentation.fieldTopSpacing <= 4)

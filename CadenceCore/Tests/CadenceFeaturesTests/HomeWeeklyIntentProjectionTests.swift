@@ -45,6 +45,27 @@ struct HomeWeeklyIntentProjectionTests {
         #expect(snap.setsByMuscle[group.rawValue] == credit)
     }
 
+    @Test func yogaMinutesAreScopedToYogaAndTheCurrentWeek() throws {
+        let weekStart = Date(timeIntervalSinceReferenceDate: 1_000_000)
+        let now = weekStart.addingTimeInterval(3 * 86_400)
+        let inWeek = MindfulnessSession(
+            kind: .yoga, start: weekStart.addingTimeInterval(3600),
+            endedAt: weekStart.addingTimeInterval(4200),
+            plannedDurationSeconds: 600, practiceSeconds: 600)
+        let old = MindfulnessSession(
+            kind: .yoga, start: weekStart.addingTimeInterval(-86_400),
+            endedAt: weekStart.addingTimeInterval(-85_800),
+            plannedDurationSeconds: 600, practiceSeconds: 600)
+        let meditation = MindfulnessSession(
+            kind: .meditation, start: weekStart.addingTimeInterval(7200),
+            endedAt: weekStart.addingTimeInterval(7800),
+            plannedDurationSeconds: 600, practiceSeconds: 600)
+        let snap = HomeWeeklyIntentProjection.make(
+            sessions: [], cardio: [], mindfulness: [inWeek, old, meditation],
+            weekStart: weekStart, now: now, cardioProfile: nil)
+        #expect(snap.yogaMinutes == 10.0)
+    }
+
     @Test func weekKeyStableAndDistinct() {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(identifier: "UTC")!

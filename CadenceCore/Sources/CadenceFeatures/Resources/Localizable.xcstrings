@@ -14801,54 +14801,54 @@
         }
       }
     },
-    "A one-time, optional $9.99 — every feature is already free" : {
+    "A one-time, optional $29.99 — every feature is already free" : {
       "localizations" : {
         "en-GB" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A one-time, optional $9.99 — every feature is already free"
+            "value" : "A one-time, optional $29.99 — every feature is already free"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Einmalig, optional 9,99 $ – alle Funktionen sind bereits kostenlos"
+            "value" : "Einmalig, optional 29,99 $ – alle Funktionen sind bereits kostenlos"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Un pago único opcional de $9,99: todas las funciones ya son gratuitas"
+            "value" : "Un pago único opcional de $29,99: todas las funciones ya son gratuitas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Un montant unique et facultatif de 9,99 $ — chaque fonctionnalité est déjà gratuite"
+            "value" : "Un montant unique et facultatif de 29,99 $ — chaque fonctionnalité est déjà gratuite"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Een eenmalige, optionele $ 9,99 — elke functie is al gratis"
+            "value" : "Een eenmalige, optionele $ 29,99 — elke functie is al gratis"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Um valor único e opcional de US$ 9,99 – todos os recursos já são gratuitos"
+            "value" : "Um valor único e opcional de US$ 29,99 – todos os recursos já são gratuitos"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一次性可选 9.99 美元 — 所有功能均已免费"
+            "value" : "一次性可选 29.99 美元 — 所有功能均已免费"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一次性可選 9.99 美元 — 所有功能均已免費"
+            "value" : "一次性可選 29.99 美元 — 所有功能均已免費"
           }
         }
       }
@@ -19013,6 +19013,194 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "\u9054\u6a19"
+          }
+        }
+      }
+    },
+    "Map" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Map" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Karte" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Mapa" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Carte" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Kaart" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Mapa" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "地图" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "地圖" } }
+      }
+    },
+    "List" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "List" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Liste" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Lista" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Liste" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Lijst" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Lista" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "列表" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "列表" } }
+      }
+    },
+    "Weekly yoga minutes" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "Weekly yoga minutes" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Wöchentliche Yoga-Minuten" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Minutos de yoga semanales" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Minutes de yoga hebdomadaires" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Wekelijkse yogaminuten" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Minutos de yoga semanais" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "每周瑜伽分钟" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "每週瑜伽分鐘" } }
+      }
+    },
+    "This week: %lld strength, %lld cardio, and %lld yoga across %lld training days." : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "This week: %lld strength, %lld cardio, and %lld yoga across %lld training days." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Diese Woche: %lld Kraft, %lld Cardio und %lld Yoga an %lld Trainingstagen." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Esta semana: %lld fuerza, %lld cardio y %lld yoga en %lld d\u00edas de entrenamiento." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Cette semaine : %lld force, %lld cardio et %lld yoga sur %lld jours d'entra\u00eenement." } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Deze week: %lld kracht, %lld cardio en %lld yoga op %lld trainingsdagen." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Esta semana: %lld for\u00e7a, %lld cardio e %lld ioga em %lld dias de treino." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u672c\u5468\uff1a%lld \u6b21\u529b\u91cf\u3001%lld \u6b21\u6709\u6c27\u548c %lld \u6b21\u745c\u4f3d\uff0c\u5171 %lld \u4e2a\u8bad\u7ec3\u65e5\u3002" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u672c\u9031\uff1a%lld \u6b21\u529b\u91cf\u3001%lld \u6b21\u6709\u6c27\u548c %lld \u6b21\u745c\u4f3d\uff0c\u5171 %lld \u500b\u8a13\u7df4\u65e5\u3002" } }
+      }
+    },
+    "Last week: %lld strength, %lld cardio, and %lld yoga across %lld training days. No workouts yet this week \u2014 start with one session to build on last week." : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Last week: %lld strength, %lld cardio, and %lld yoga across %lld training days. No workouts yet this week \u2014 start with one session to build on last week." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Letzte Woche: %lld Kraft, %lld Cardio und %lld Yoga an %lld Trainingstagen. Diese Woche noch kein Training \u2013 starte mit einer Einheit und baue auf der letzten Woche auf." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "La semana pasada: %lld fuerza, %lld cardio y %lld yoga en %lld d\u00edas de entrenamiento. A\u00fan no hay entrenamientos esta semana; empieza con una sesi\u00f3n para continuar." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "La semaine derni\u00e8re : %lld force, %lld cardio et %lld yoga sur %lld jours d'entra\u00eenement. Pas encore de s\u00e9ance cette semaine \u2014 commencez par une s\u00e9ance pour poursuivre." } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Vorige week: %lld kracht, %lld cardio en %lld yoga op %lld trainingsdagen. Deze week nog geen training \u2014 begin met \u00e9\u00e9n sessie om verder te bouwen." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Semana passada: %lld for\u00e7a, %lld cardio e %lld ioga em %lld dias de treino. Ainda n\u00e3o h\u00e1 treinos esta semana \u2014 comece com uma sess\u00e3o para continuar." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u4e0a\u5468\uff1a%lld \u6b21\u529b\u91cf\u3001%lld \u6b21\u6709\u6c27\u548c %lld \u6b21\u745c\u4f3d\uff0c\u5171 %lld \u4e2a\u8bad\u7ec3\u65e5\u3002\u672c\u5468\u8fd8\u6ca1\u6709\u8bad\u7ec3\u2014\u2014\u5148\u5f00\u59cb\u4e00\u6b21\u8bad\u7ec3\uff0c\u5ef6\u7eed\u4e0a\u5468\u7684\u8282\u594f\u3002" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u4e0a\u9031\uff1a%lld \u6b21\u529b\u91cf\u3001%lld \u6b21\u6709\u6c27\u548c %lld \u6b21\u745c\u4f3d\uff0c\u5171 %lld \u500b\u8a13\u7df4\u65e5\u3002\u672c\u9031\u9084\u6c92\u6709\u8a13\u7df4\u2014\u2014\u5148\u958b\u59cb\u4e00\u6b21\u8a13\u7df4\uff0c\u5ef6\u7e8c\u4e0a\u9031\u7684\u7bc0\u594f\u3002" } }
+      }
+    },
+    "No workouts logged this week or last week. Start a strength, cardio, or yoga session to get moving." : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "No workouts logged this week or last week. Start a strength, cardio, or yoga session to get moving." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Diese und letzte Woche sind keine Workouts erfasst. Starte eine Kraft-, Cardio- oder Yoga-Einheit." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "No hay entrenamientos registrados esta semana ni la anterior. Empieza una sesi\u00f3n de fuerza, cardio o yoga." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Aucune s\u00e9ance enregistr\u00e9e cette semaine ni la semaine derni\u00e8re. Commencez une s\u00e9ance de force, de cardio ou de yoga." } },
+        "nl" : { "stringUnit" : { "state" : "translated", "value" : "Deze week en vorige week zijn geen trainingen vastgelegd. Start een kracht-, cardio- of yogasessie." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Nenhum treino registrado esta semana ou na anterior. Comece uma sess\u00e3o de for\u00e7a, cardio ou ioga." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "\u672c\u5468\u548c\u4e0a\u5468\u90fd\u6ca1\u6709\u8bb0\u5f55\u8bad\u7ec3\u3002\u5f00\u59cb\u4e00\u6b21\u529b\u91cf\u3001\u6709\u6c27\u6216\u745c\u4f3d\u8bad\u7ec3\u5427\u3002" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "\u672c\u9031\u548c\u4e0a\u9031\u90fd\u6c92\u6709\u8a18\u9304\u8a13\u7df4\u3002\u958b\u59cb\u4e00\u6b21\u529b\u91cf\u3001\u6709\u6c27\u6216\u745c\u4f3d\u8a13\u7df4\u5427\u3002" } }
+      }
+    },
+    "No new observations" : {
+      "localizations" : {
+        "en-GB" : { "stringUnit" : { "state" : "needs_review", "value" : "No new observations" } },
+        "de" : { "stringUnit" : { "state" : "needs_review", "value" : "Keine neuen Beobachtungen" } },
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "No hay observaciones nuevas" } },
+        "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Aucune nouvelle observation" } },
+        "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Geen nieuwe observaties" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Nenhuma observação nova" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "暂无新观察" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "暫無新觀察" } }
+      }
+    },
+    "Show details" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Show details"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Details anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostrar detalles"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Afficher les détails"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Details tonen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostrar detalhes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "显示详情"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "顯示詳細資訊"
+          }
+        }
+      }
+    },
+    "Hide details" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hide details"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Details ausblenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ocultar detalles"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Masquer les détails"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Details verbergen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ocultar detalhes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "隐藏详情"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "隱藏詳細資訊"
           }
         }
       }

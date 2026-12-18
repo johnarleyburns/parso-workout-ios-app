@@ -62,6 +62,7 @@ extension WatchWorkoutManager: WCSessionDelegate {
         guard activationState == .activated else { return }
         Task { @MainActor [weak self] in
             WatchSyncSender.flushOutbox()
+            WatchMindfulnessSync.shared.flush()
             self?.retryHeartRateOutbox(reason: "activation")
         }
         let applicationContext = UncheckedWatchPayload(value: session.receivedApplicationContext)
@@ -100,8 +101,11 @@ extension WatchWorkoutManager: WCSessionDelegate {
     nonisolated func session(_ session: WCSession, didReceive file: WCSessionFile) {
         let url = file.fileURL
         Task { @MainActor [weak self] in
-            _ = self?.applyMesocycleMirrorFile(at: url)
-            try? FileManager.default.removeItem(at: url)
+            guard let self else {
+                try? FileManager.default.removeItem(at: url)
+                return
+            }
+            self.applyMesocycleMirrorFile(at: url)
         }
     }
 
@@ -131,6 +135,11 @@ extension WatchWorkoutManager: WCSessionDelegate {
         if message["action"] as? String == "strength_completion_ack",
            let rawID = message["id"] as? String, let id = UUID(uuidString: rawID) {
             acknowledgeWeekOverlay(id: id)
+            return ["ack": true]
+        }
+        if message["action"] as? String == "mindfulness_completion_ack",
+           let rawID = message["id"] as? String, let id = UUID(uuidString: rawID) {
+            WatchMindfulnessSync.shared.acknowledge(id)
             return ["ack": true]
         }
         guard let rawAction = message[WatchSync.Key.command] as? String,
@@ -248,12 +257,10 @@ extension WatchWorkoutManager: WCSessionDelegate {
         }
         let commitEnvelope = decision == .apply ? envelope : nil
         // A newer mirror may have been sent as a file transfer. If this context
-        // announces a revision we do not have, ask once for a resend.
-        if let revision = applicationContext[WatchSync.Key.mesocycleMirrorRevision] as? String,
-           revision != WatchMesocycleMirrorStore().currentRevision,
-           revision != lastMesocycleMirrorSyncRequest {
-            lastMesocycleMirrorSyncRequest = revision
-            requestSettingsSync()
+        // announces a revision we do not have, ask once for a resend. The
+        // stored-mirror read runs off the main actor.
+        if let revision = applicationContext[WatchSync.Key.mesocycleMirrorRevision] as? String {
+            requestMirrorIfRevisionMismatch(revision)
         }
         applyCardioSuggestion(context: applicationContext)
         phoneSyncState = .syncing(Date())
@@ -266,7 +273,8 @@ extension WatchWorkoutManager: WCSessionDelegate {
             cooldownMinutes: s.cooldownMinutes,
             workoutSounds: s.workoutSounds,
             spokenCues: s.spokenCues,
-            cardioIntensityProfile: s.syncedCardioIntensityProfile
+            cardioIntensityProfile: s.syncedCardioIntensityProfile,
+            intervalProtocolID: s.lastIntervalProtocolID
         )
         let payload = UncheckedWatchPayload(value: applicationContext)
         Task { [weak self] in
@@ -330,14 +338,13 @@ extension WatchWorkoutManager: WCSessionDelegate {
         s.workoutSounds = preferences.workoutSounds
         s.spokenCues = preferences.spokenCues
         if let profile = preferences.cardioIntensityProfile { s.syncedCardioIntensityProfile = profile }
+        if let protocolID = preferences.intervalProtocolID { s.lastIntervalProtocolID = protocolID }
         recentPartnerNames = preferences.recentPartnerNames
         todayPlan = incoming.todayPlan
         if let week = incoming.weekSummary { weekSummary = week }
         if let sent = incoming.sentWorkouts { WatchSentWorkoutStore.shared.sentWorkouts = sent }
-        if let customExercises = incoming.customExercises {
-            pendingCustomExercises = customExercises
-            customExercisesUpdatedAt = incoming.updatedAt
-        }
+        if let customExercises = incoming.customExercises { pendingCustomExercises = customExercises; customExercisesUpdatedAt = incoming.updatedAt }
+        if let customRoutines = incoming.customRoutines { pendingCustomRoutines = customRoutines; customRoutinesUpdatedAt = incoming.updatedAt }
 
         if envelope == nil, let cardioSnapshot { applyCardioHistoryInBackground(cardioSnapshot) }
         if let envelope {

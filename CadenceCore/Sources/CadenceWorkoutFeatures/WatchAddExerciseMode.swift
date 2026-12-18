@@ -13,7 +13,7 @@ public enum WatchAddExerciseMode: String, CaseIterable, Identifiable, Sendable {
 
     public var pageTitle: String {
         switch self {
-        case .find: "Find Exercise"
+        case .find: "Find"
         case .coach: "Coach's Pick"
         }
     }

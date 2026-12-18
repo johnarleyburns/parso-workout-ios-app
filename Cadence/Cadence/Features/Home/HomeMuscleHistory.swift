@@ -121,87 +121,123 @@ struct HomeMuscleDetailSheet: View {
     @State private var suggestionRequest: SuggestedExerciseRequest?
     @State private var suggestExerciseFailed = false
 
+    private var weeklyTarget: Int {
+        max(1, settings.coachSchedulePreferences.weeklySetsPerMuscleGoal)
+    }
+
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(history.displayName).font(.title3.weight(.bold))
-                            Text("\(WeeklySetProgress.formattedSets(history.creditedSets)) credited sets this week")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Text(WeeklySetProgress.zone(for: history.creditedSets).displayText)
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.trailing)
-                    }
-                    Text("Direct sets count once toward weekly volume, indirect sets count half, and stabilisers count zero.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    HStack {
-                        Text("This week's exercises")
-                            .font(.headline)
-                        Spacer()
-                        Button {
-                            do {
-                                suggestionRequest = try SuggestedExerciseRequestFactory.make(
-                                    context: modelContext,
-                                    settings: settings,
-                                    style: .fitness,
-                                    existingExerciseNames: history.exercises.map(\.name),
-                                    alreadyAllocatedByMuscle: [:],
-                                    priorityMuscle: history.group)
-                            } catch {
-                                suggestExerciseFailed = true
-                            }
-                        } label: {
-                            Label("Suggest exercise", systemImage: "wand.and.stars")
-                                .font(.caption.weight(.semibold))
-                        }
-                        .buttonStyle(.bordered)
-                        .tint(CadenceTheme.link)
-                        .accessibilityIdentifier("home.week.muscleDetail.suggestExercise")
-                    }
-
-                    if history.exercises.isEmpty {
-                        ContentUnavailableView("No logged work yet", systemImage: "figure.strengthtraining.traditional",
-                                               description: Text("Working sets for this muscle will appear here during the current week."))
-                    } else {
-                        ForEach(history.exercises) { exercise in
-                            VStack(alignment: .leading, spacing: 7) {
-                                HStack {
-                                    Text(exercise.name.localizedExerciseName).font(.subheadline.weight(.semibold))
-                                    Spacer()
-                                    Text(exercise.isDirect ? "Direct" : "Indirect")
-                                        .font(.caption.weight(.semibold))
-                                        .foregroundStyle(exercise.isDirect ? .green : .secondary)
+            CadenceAdaptivePage { _ in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+                            HStack(alignment: .top, spacing: CadenceTheme.rowGap) {
+                                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                                    Text(history.displayName)
+                                        .cadenceFont(.title)
+                                        .foregroundStyle(CadenceTheme.textPrimary)
+                                        .accessibilityAddTraits(.isHeader)
+                                    Text("\(WeeklySetProgress.formattedSets(history.creditedSets)) credited sets this week")
+                                        .cadenceFont(.body)
+                                        .foregroundStyle(CadenceTheme.textSecondary)
                                 }
-                                Text("\(exercise.sets.count) sets · \(repsLabel(exercise.sets)) · \(loadLabel(exercise.sets))")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                Text(exercise.sets.map { set in
-                                    "\(set.reps) reps @ \(loadLabel(set))"
-                                }.joined(separator: "  ·  "))
-                                .font(.caption2.monospacedDigit())
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
+                                Spacer(minLength: 0)
+                                Text(WeeklySetProgress.zone(for: history.creditedSets).displayText)
+                                    .cadenceFont(.captionSemibold)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
+                                    .multilineTextAlignment(.trailing)
                             }
-                            .padding(12)
-                            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                            ProgressView(value: min(1, history.creditedSets / Double(weeklyTarget)))
+                                .tint(CadenceTheme.accent)
+                                .accessibilityLabel("Weekly muscle detail")
+                                .accessibilityValue("\(WeeklySetProgress.formattedSets(history.creditedSets)) / \(weeklyTarget)")
+                            HStack(spacing: CadenceTheme.rowGap) {
+                                Text("Goal")
+                                    .cadenceFont(.caption)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
+                                Text(verbatim: "\(weeklyTarget)")
+                                    .cadenceFont(.captionSemibold)
+                                    .monospacedDigit()
+                                    .foregroundStyle(CadenceTheme.textPrimary)
+                                Spacer(minLength: 0)
+                            }
+                            Text("Direct sets count once toward weekly volume, indirect sets count half, and stabilisers count zero.")
+                                .cadenceFont(.caption)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .cadenceCard()
+
+                        HStack(alignment: .center, spacing: CadenceTheme.rowGap) {
+                            Text("This week's exercises")
+                                .cadenceFont(.bodySemibold)
+                                .foregroundStyle(CadenceTheme.textPrimary)
+                                .accessibilityAddTraits(.isHeader)
+                            Spacer(minLength: 0)
+                            Button {
+                                do {
+                                    suggestionRequest = try SuggestedExerciseRequestFactory.make(
+                                        context: modelContext,
+                                        settings: settings,
+                                        style: .fitness,
+                                        existingExerciseNames: history.exercises.map(\.name),
+                                        alreadyAllocatedByMuscle: [:],
+                                        priorityMuscle: history.group)
+                                } catch {
+                                    suggestExerciseFailed = true
+                                }
+                            } label: {
+                                Label("Suggest exercise", systemImage: "wand.and.stars")
+                                    .cadenceFont(.captionSemibold)
+                                    .frame(minHeight: CadenceTheme.hitTarget)
+                            }
+                            .buttonStyle(.bordered)
+                            .tint(CadenceTheme.link)
+                            .accessibilityIdentifier("home.week.muscleDetail.suggestExercise")
+                        }
+
+                        if history.exercises.isEmpty {
+                            ContentUnavailableView("No logged work yet", systemImage: "figure.strengthtraining.traditional",
+                                                   description: Text("Working sets for this muscle will appear here during the current week."))
+                        } else {
+                            VStack(spacing: CadenceTheme.cardSpacing) {
+                                ForEach(history.exercises) { exercise in
+                                    VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+                                        HStack(alignment: .firstTextBaseline, spacing: CadenceTheme.rowGap) {
+                                            Text(exercise.name.localizedExerciseName)
+                                                .cadenceFont(.bodySemibold)
+                                                .foregroundStyle(CadenceTheme.textPrimary)
+                                            Spacer(minLength: 0)
+                                            Text(exercise.isDirect ? "Direct" : "Indirect")
+                                                .cadenceFont(.captionSemibold)
+                                                .foregroundStyle(exercise.isDirect ? CadenceTheme.success : CadenceTheme.textSecondary)
+                                        }
+                                        Text("\(exercise.sets.count) sets · \(repsLabel(exercise.sets)) · \(loadLabel(exercise.sets))")
+                                            .cadenceFont(.caption)
+                                            .foregroundStyle(CadenceTheme.textSecondary)
+                                        Text(exercise.sets.map { set in
+                                            "\(set.reps) reps @ \(loadLabel(set))"
+                                        }.joined(separator: "  ·  "))
+                                        .cadenceFont(.captionMonospaced)
+                                        .foregroundStyle(CadenceTheme.textSecondary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .cadenceCard()
+                                }
+                            }
                         }
                     }
+                    .padding(.top, CadenceTheme.pageTopInset)
+                    .padding(.bottom, CadenceTheme.pageBottomInset)
                 }
-                .padding()
             }
             .navigationTitle("Weekly muscle detail")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { dismiss() }
                 }
             }
         }

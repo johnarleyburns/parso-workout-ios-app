@@ -28,41 +28,41 @@ Status legend: `[ ]` not done · `[x]` implemented and audited against this file
 
 ## Watch — Set entry, Rest, Active workout faces
 
-- [ ] **E1 — Set entry fits entirely in the watch face; no scrolling.** All set
+- [x] **E1 — Set entry fits entirely in the watch face; no scrolling.** All set
   entry content and controls must be visible within the watch face without
   scrolling.
-- [ ] **R1 — Rest fits entirely in the watch face; no scrolling.** All rest
+- [x] **R1 — Rest fits entirely in the watch face; no scrolling.** All rest
   content and controls must be visible within the watch face without scrolling.
-- [ ] **E2 — Set counter in top-left toolbar.** Watch > set entry must show
+- [x] **E2 — Set counter in top-left toolbar.** Watch > set entry must show
   "Set n/m" in the top-left toolbar, not on its own separate row.
-- [ ] **E3 — Smaller exercise name font.** The exercise name on set entry is too
+- [x] **E3 — Smaller exercise name font.** The exercise name on set entry is too
   large and must use a smaller font.
-- [ ] **E4 — Ellipsis on the far right of the exercise name row.** Watch > set
+- [x] **E4 — Ellipsis on the far right of the exercise name row.** Watch > set
   entry must place the "..." ("more") button at the far right on the same row as
   the exercise name.
-- [ ] **E5 — Last-time row shares the RPE row.** Move the "last <weight>x<reps>"
+- [x] **E5 — Last-time row shares the RPE row.** Move the "last <weight>x<reps>"
   text to the row below the exercise name, in smaller text, on the same row as
   RPE; RPE sits at the far right.
-- [ ] **E6 — Correct RIR/RPE behavior in the set-entry ellipsis menu.** Watch >
+- [x] **E6 — Correct RIR/RPE behavior in the set-entry ellipsis menu.** Watch >
   set entry > "..." must let the user switch between RIR (reps in reserve) and
   RPE (rate of perceived exertion), with the meanings wired correctly (they are
   currently mixed up).
-- [ ] **E7 — Direct numeric entry popup for weight and reps.** Double-tapping
+- [x] **E7 — Direct numeric entry popup for weight and reps.** Double-tapping
   the weight or reps field opens a full-watch-face, non-scrollable numeric keypad
   popup to enter that value directly.
-- [ ] **R2 — Rest title in top-left toolbar.** Watch > Rest must show the
+- [x] **R2 — Rest title in top-left toolbar.** Watch > Rest must show the
   exercise name in the top-left toolbar, not in a row below the toolbar.
-- [ ] **A1 — "Exercises" is in top-left toolbar.** Watch > active workout >
+- [x] **A1 — "Exercises" is in top-left toolbar.** Watch > active workout >
   Exercises must place "Exercises" in the top-left toolbar, not on a separate row.
-- [ ] **A2 — "Heart rate" is in top-left toolbar with no extra top space.**
+- [x] **A2 — "Heart rate" is in top-left toolbar with no extra top space.**
   Watch > active workout > Heart rate must place "Heart rate" in the top-left
   toolbar, not on its own row; remove extra space above the heart-rate content.
-- [ ] **A3 — "Controls" is in top-left toolbar.** Watch > active workout >
+- [x] **A3 — "Controls" is in top-left toolbar.** Watch > active workout >
   Controls must place "Controls" in the top-left toolbar, not on a separate row.
-- [ ] **A4 — Audit all Watch titles for toolbar placement.** Mature active-workout
+- [x] **A4 — Audit all Watch titles for toolbar placement.** Mature active-workout
   and other Watch faces must not put the title in its own row when the design
   calls for the top-left toolbar; fix any remaining separate title rows.
-- [ ] **A5 — Partners reorder works in active workout.** Watch > active workout >
+- [x] **A5 — Partners reorder works in active workout.** Watch > active workout >
   Partners currently only says "next" and does not let the user reorder partners.
   It must let the user change the partner order.
 

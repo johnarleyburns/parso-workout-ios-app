@@ -51,6 +51,7 @@ struct WatchMetricField: View {
     let accessibilityName: Text
     let hint: Text
     let onFocus: () -> Void
+    var onDoubleTap: (() -> Void)? = nil
 
     private var metricValue: some View {
         Text(value)
@@ -86,6 +87,9 @@ struct WatchMetricField: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .simultaneousGesture(TapGesture(count: 2).onEnded {
+            onDoubleTap?()
+        })
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityName)
         .accessibilityValue(Text("\(value) \(unit)"))

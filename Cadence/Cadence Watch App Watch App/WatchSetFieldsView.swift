@@ -18,6 +18,8 @@ struct WatchSetMetricFields: View {
     let nonWeightedID: String
     let onFocusWeight: () -> Void
     let onFocusReps: () -> Void
+    var onDoubleTapWeight: (() -> Void)? = nil
+    var onDoubleTapReps: (() -> Void)? = nil
 
     var body: some View {
         WatchSetFieldsLayout(spacing: 4,
@@ -39,7 +41,8 @@ struct WatchSetMetricFields: View {
             isFocused: focus == .weight,
             accessibilityName: weightAccessibilityName,
             hint: weightHint,
-            onFocus: onFocusWeight)
+            onFocus: onFocusWeight,
+            onDoubleTap: onDoubleTapWeight)
             .accessibilityIdentifier(weightID)
     }
 
@@ -50,7 +53,8 @@ struct WatchSetMetricFields: View {
             isFocused: focus == .reps || isNonWeighted,
             accessibilityName: repsAccessibilityName,
             hint: repsHint,
-            onFocus: onFocusReps)
+            onFocus: onFocusReps,
+            onDoubleTap: onDoubleTapReps)
             .accessibilityIdentifier(repsID)
     }
 

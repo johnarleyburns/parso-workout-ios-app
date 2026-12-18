@@ -162,7 +162,7 @@ struct FieldTestBatch6Tests {
     @Test func watchListsUseSmallerTypeAndTighterRows() throws {
         let home = try watch("WatchStrengthHomeView.swift")
         #expect(home.contains(".watchBodySemibold()"))
-        #expect(home.contains(".frame(minHeight: 24"))
+        #expect(home.contains(".watchScreenTitle(\"Exercises\", showsBack: false)"))
         #expect(home.contains(".padding(.vertical, 2)"))
         let choices = try watch("WatchHomeStartControls.swift")
             + (try watch("WatchHomeChoiceRows.swift"))

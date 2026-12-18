@@ -161,7 +161,7 @@ extension WatchScreenshotCatalogContent {
         case .watchSuggestedExerciseInfoView:
             NavigationStack { WatchSuggestedExerciseInfoView(name: "Bench Press") }
         case .watchRPEPickerSheet:
-            WatchRPEPickerSheet(onSelect: { _ in }, selected: 8)
+            WatchRPEPickerSheet(mode: .constant(.rpe), value: .constant(8))
         case .watchCitationCard:
             NavigationStack {
                 WatchCitationCard(claim: WatchScreenshotData.citationClaim,

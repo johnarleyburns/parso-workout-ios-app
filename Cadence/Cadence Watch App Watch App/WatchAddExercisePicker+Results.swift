@@ -158,7 +158,8 @@ extension WatchAddExercisePicker {
             feedback: feedback,
             showingDetail: $previewShowingDetail,
             onBack: { previewEntry = nil },
-            onAdd: addFromPreview)
+            onAdd: addFromPreview,
+            showsInlineHeader: false)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(WatchTone.canvas.ignoresSafeArea())
     }

@@ -44,7 +44,7 @@ struct WatchCladironConceptGuardTests {
 
     @Test func exercisesFindAndPreviewFollowTheConcept() throws {
         let home = try watch("WatchStrengthHomeView.swift")
-        #expect(home.contains("Text(\"Exercises\")"))
+        #expect(home.contains(".watchScreenTitle(\"Exercises\", showsBack: false)"))
         #expect(home.contains("Text(\"Rep Scheme\")"))
         #expect(home.contains("WatchTitleSubtitleCard("))
         #expect(home.contains("fill: WatchTone.accentSoft"))
@@ -77,7 +77,7 @@ struct WatchCladironConceptGuardTests {
 
     @Test func setCardAndEffortSheetMatchTheConcept() throws {
         let set = try watch("WatchSetKeypadView.swift")
-        #expect(set.contains("WatchSetProgressLabel(card: card)"))
+        #expect(set.contains("WatchSetHeaderFormat.progressTitle(card)"))
         #expect(set.contains("watchSet.more"))
         #expect(set.contains("WatchSetOptionsView("))
         let options = try watch("WatchSetOptionsViews.swift")
@@ -94,7 +94,8 @@ struct WatchCladironConceptGuardTests {
         let rpe = try watch("WatchRPEPickerSheet.swift")
         #expect(rpe.contains("WatchMenuCardButtonStyle"))
         #expect(rpe.contains("WatchTone.accentSoft"))
-        #expect(rpe.contains("Text(\"RPE \\(value)\")"))
+        #expect(rpe.contains("WatchRPESelection.rowTitle(option, mode: mode)"))
+        #expect(rpe.contains("WatchRPESelection.switchMode"))
     }
 
     @Test func restUsesLinearCountdownAndPartnerHeader() throws {
@@ -169,7 +170,7 @@ struct WatchCladironConceptGuardTests {
         let pages = try watch("WatchStrengthPages.swift")
         let heart = try #require(pages.range(of: "struct WatchHeartPage"))
         let source = String(pages[heart.lowerBound...])
-        #expect(source.contains("Text(\"Heart rate\")"))
+        #expect(source.contains(".watchScreenTitle(\"Heart rate\", showsBack: false)"))
         #expect(source.contains("WatchLiveHeartChart("))
         #expect(source.contains("BPM · Zone"))
         #expect(source.contains("Wrist sensor"))

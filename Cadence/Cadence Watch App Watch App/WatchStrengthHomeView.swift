@@ -35,18 +35,11 @@ struct WatchStrengthHomeView: View {
                 Color.clear
             }
         }
+        .watchScreenTitle("Exercises", showsBack: false)
     }
 
     private var content: some View {
         VStack(spacing: 2) {
-            HStack(spacing: 0) {
-                Text("Exercises")
-                    .watchBodySemibold()
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-            }
-            .frame(minHeight: 24)
-            .padding(.horizontal, 8)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 4) {
                     musclesSection

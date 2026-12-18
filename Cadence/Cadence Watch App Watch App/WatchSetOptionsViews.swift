@@ -33,7 +33,7 @@ struct WatchSetOptionsView: View {
                 } label: {
                     WatchTitleSubtitleCard(
                         title: "Effort",
-                        subtitle: effortText ?? String(localized: "Rate RPE"))
+                        subtitle: effortText ?? String(localized: "RPE / RIR"))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("watchSet.options.effort")

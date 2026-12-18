@@ -18,12 +18,11 @@ struct CladironFollowUpRegressionTests {
         try source("Cadence/Cadence Watch App Watch App/\(name)")
     }
 
-    @Test func watchSetEntryTriesFullThenCompactThenScroll() throws {
+    @Test func watchSetEntryFitsWithoutScrolling() throws {
         let keypad = try watch("WatchSetKeypadView.swift")
-        #expect(keypad.contains("ViewThatFits(in: .vertical)"))
-        let full = try #require(keypad.range(of: "bodyContent(card, isCompact: false)"))
-        let compact = try #require(keypad.range(of: "bodyContent(card, isCompact: true)"))
-        #expect(full.lowerBound < compact.lowerBound)
+        #expect(!keypad.contains("ViewThatFits(in: .vertical)"))
+        #expect(!keypad.contains("ScrollView"))
+        #expect(!keypad.contains("isCompact"))
         #expect(!keypad.contains("pinnedColumn"))
         #expect(keypad.contains("ToolbarItem(placement: .bottomBar)"))
 

@@ -31,7 +31,7 @@ struct WatchShowstopperRegressionTests {
         #expect(chrome.contains("@Environment(\\.dismiss) private var dismiss"))
         #expect(chrome.contains("if showsBack"))
         #expect(chrome.contains("WatchBackButton { dismiss() }"))
-        #expect(chrome.contains("navigationBarBackButtonHidden(showsBack)"))
+        #expect(chrome.contains("navigationBarBackButtonHidden(true)"))
         #expect(chrome.contains("showsBack: Bool = true"))
         #expect(chrome.contains("func watchScreenTitleWithBack("))
     }
@@ -53,6 +53,17 @@ struct WatchShowstopperRegressionTests {
             ".watchScreenTitle(title, showsBack: false)",
             ".watchScreenTitle(\"On iPhone\", showsBack: false)",
             ".watchScreenTitle(\"Storage\", showsBack: false)",
+            ".watchScreenTitle(nextExerciseTitle, showsBack: false)",
+            ".watchScreenTitle(pageTitle, showsBack: false)",
+            ".watchScreenTitle(\"Heart rate\", showsBack: false)",
+            ".watchScreenTitle(\"Exercises\", showsBack: false)",
+            ".watchScreenTitle(target.title, showsBack: false)",
+            ".watchScreenTitle(sport, showsBack: false)",
+            ".watchScreenTitle(\"Controls\", showsBack: false)",
+            ".watchScreenTitle(\"Not saved\", showsBack: false)",
+            ".watchScreenTitle(WatchSetHeaderFormat.progressTitle(card), showsBack: false)",
+            ".watchScreenTitle(faceTitle, showsBack: false)",
+            ".watchScreenTitle(titleLine, showsBack: false)",
         ]
         let customLeadingAllowed: Set<String> = [
             "Today's sets", "Intervals", "Equipment", "Rep Scheme", "Planned",

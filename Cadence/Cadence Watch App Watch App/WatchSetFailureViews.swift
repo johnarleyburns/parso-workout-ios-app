@@ -18,9 +18,6 @@ struct WatchSetNotSavedView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Not saved")
-                .watchBodySemibold()
-                .accessibilityAddTraits(.isHeader)
             WatchTitleSubtitleCard(
                 title: draft.exerciseName.localizedExerciseName,
                 subtitle: "\(draft.loadText) × \(draft.reps)")
@@ -55,6 +52,7 @@ struct WatchSetNotSavedView: View {
         .padding(.vertical, 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle("Not saved", showsBack: false)
         .accessibilityIdentifier("watchSet.writeFailed")
     }
 }

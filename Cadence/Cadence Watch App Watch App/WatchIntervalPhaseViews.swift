@@ -58,11 +58,12 @@ struct WatchIntervalPhaseTimerFace: View {
         return "\(bpm) · Z\(zone)"
     }
 
+    private var pageTitle: String {
+        isWarmup ? String(localized: "Warm-up") : String(localized: "Cool-down")
+    }
+
     var body: some View {
         VStack(spacing: 6) {
-            Text(isWarmup ? LocalizedStringKey("Warm-up") : LocalizedStringKey("Cool-down"))
-                .watchBodySemibold()
-                .frame(maxWidth: .infinity, alignment: .leading)
             Spacer(minLength: 0)
             WatchMetricText(text: WatchIntervalTint.formatTime(runner.phaseRemaining))
                 .accessibilityIdentifier("intervalCountdown")
@@ -99,6 +100,7 @@ struct WatchIntervalPhaseTimerFace: View {
             }
             .padding(.bottom, 4)
         }
+        .watchScreenTitle(pageTitle, showsBack: false)
         .accessibilityElement(children: .contain)
     }
 
@@ -199,10 +201,6 @@ struct WatchIntervalWorkRestFace: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            Text(titleLine)
-                .watchBodySemibold()
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
             Spacer(minLength: 2)
             Text(phaseHeadline)
                 .watchBodyBold()
@@ -234,6 +232,7 @@ struct WatchIntervalWorkRestFace: View {
             Spacer(minLength: 0)
         }
         .padding(.bottom, 18)
+        .watchScreenTitle(titleLine, showsBack: false)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabel)
     }
@@ -263,7 +262,6 @@ struct WatchIntervalControlsPage: View {
 
     var body: some View {
         VStack(spacing: 2) {
-            WatchPageHeader(title: "Controls")
             ScrollView {
                 VStack(spacing: 6) {
                     Text(WatchIntervalTint.formatTime(runner.overallRemaining))
@@ -292,6 +290,7 @@ struct WatchIntervalControlsPage: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle("Controls", showsBack: false)
     }
 
     private func controlTile(_ title: LocalizedStringKey, systemImage: String,

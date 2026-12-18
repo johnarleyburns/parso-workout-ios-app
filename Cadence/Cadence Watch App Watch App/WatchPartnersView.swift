@@ -23,6 +23,21 @@ struct WatchPartnersView: View {
                     .foregroundStyle(WatchTone.secondary)
                     .accessibilityIdentifier("watchPartners.empty")
             } else {
+                if performers.count > 1 {
+                    Button {
+                        WatchHaptics.tap()
+                        isReordering.toggle()
+                    } label: {
+                        WatchTitleSubtitleCard(
+                            title: isReordering ? "Done reordering" : "Reorder",
+                            icon: "arrow.up.arrow.down",
+                            iconColor: WatchTone.accent)
+                    }
+                    .buttonStyle(.plain)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+                    .accessibilityIdentifier("watchPartners.reorder")
+                }
                 ForEach(Array(performers.enumerated()), id: \.element.id) { entry in
                     let offset = entry.offset
                     let option = entry.element
@@ -51,21 +66,6 @@ struct WatchPartnersView: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
                 .accessibilityIdentifier("watchPartners.done")
-                if performers.count > 1 {
-                    Button {
-                        WatchHaptics.tap()
-                        isReordering.toggle()
-                    } label: {
-                        WatchTitleSubtitleCard(
-                            title: isReordering ? "Done reordering" : "Reorder",
-                            icon: "arrow.up.arrow.down",
-                            iconColor: WatchTone.accent)
-                    }
-                    .buttonStyle(.plain)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
-                    .accessibilityIdentifier("watchPartners.reorder")
-                }
             }
             Section("From your iPhone") {
                 if phonePartnerNames.isEmpty {
@@ -113,6 +113,23 @@ struct WatchPartnersView: View {
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
         .watchScreenTitle("Partners")
+        .toolbar {
+            if performers.count > 1 {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        WatchHaptics.tap()
+                        isReordering.toggle()
+                    } label: {
+                        Image(systemName: isReordering ? "checkmark" : "arrow.up.arrow.down")
+                            .watchBodySemibold()
+                            .frame(minWidth: 32, minHeight: 32)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(isReordering ? "Done reordering" : "Reorder"))
+                    .accessibilityIdentifier("watchPartners.reorder.toolbar")
+                }
+            }
+        }
     }
 
     @ViewBuilder

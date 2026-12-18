@@ -9,6 +9,7 @@ import CadenceWorkoutFeatures
 struct WatchStrengthPreview: View {
     let launch: WatchLiftLaunch
     var citationIDs: [String] = []
+    var autoStart: Bool = false
     @Environment(AppSettings.self) var settings
     @Environment(WatchWorkoutManager.self) private var manager
     @Environment(\.modelContext) private var context
@@ -18,9 +19,10 @@ struct WatchStrengthPreview: View {
     @AppStorage(WatchStrengthPreviewDefaults.partnersChosenKey) private var partnersChosen = false
     @AppStorage(WatchStrengthPreviewDefaults.startingLifterKey) private var lastStartingLifter = ""
     @State var setup: WatchStrengthPreviewSetup
-    @State private var exerciseNames: [String]
-    @State private var addedPrescriptions: [String: PlannedExercisePrescription] = [:]
+    @State var exerciseNames: [String]
+    @State var addedPrescriptions: [String: PlannedExercisePrescription] = [:]
     @State private var appliedDefaults = false
+    @State private var didAutoStart = false
     @State private var startedLaunch: WatchLiftLaunch?
     @State private var startedPartners: [String] = []
     @State private var startedStartingLifter: String?
@@ -31,9 +33,10 @@ struct WatchStrengthPreview: View {
     @State private var longPressHandled = false
     @State private var exerciseDetails: [String: WatchPreviewExerciseDetail] = [:]
 
-    init(launch: WatchLiftLaunch, citationIDs: [String] = []) {
+    init(launch: WatchLiftLaunch, citationIDs: [String] = [], autoStart: Bool = false) {
         self.launch = launch
         self.citationIDs = citationIDs
+        self.autoStart = autoStart
         _setup = State(initialValue: WatchStrengthPreviewSetup(launch: launch))
         _exerciseNames = State(initialValue: launch.exerciseNames)
     }
@@ -48,6 +51,8 @@ struct WatchStrengthPreview: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
+                startButton(identifier: "watchStrength.preview.startTop")
+
                 NavigationLink { repDefaults } label: {
                     WatchTitleSubtitleCard(
                         title: "Rep scheme",
@@ -147,15 +152,7 @@ struct WatchStrengthPreview: View {
                     Text("Finish or resume your current workout first.")
                         .watchBody()
                 }
-                WatchPrimaryStartButton(title: "Start Strength") {
-                    rememberDefaults()
-                    startedPartners = setup.normalizedPartnerNames
-                    startedStartingLifter = setup.normalizedStartingLifterName
-                    startedRest = setup.restSeconds
-                    startedLaunch = preparedLaunch()
-                }
-                .disabled(manager.isActive)
-                .accessibilityIdentifier("watchStrength.preview.start")
+                startButton(identifier: "watchStrength.preview.start")
             }
             .padding(.horizontal, 4)
             .padding(.vertical, 4)
@@ -163,7 +160,12 @@ struct WatchStrengthPreview: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
         .watchScreenTitle(navigationTitleText)
-        .onAppear(perform: applyStoredDefaults)
+        .onAppear {
+            applyStoredDefaults()
+            guard autoStart, !didAutoStart, !WatchScreenshotSupport.isScreenshotLaunch else { return }
+            didAutoStart = true
+            startWorkout()
+        }
         .task(id: exerciseNames.joined(separator: "|")) { await loadExerciseDetails() }
         .confirmationDialog(
             "Exercise options",
@@ -279,13 +281,13 @@ struct WatchStrengthPreview: View {
                             .watchCaption()
                             .foregroundStyle(WatchTone.accent)
                     }
+                    if let count = setCount(for: name) {
+                        Text(String(localized: "\(count) sets"))
+                            .watchCaptionSemibold()
+                            .foregroundStyle(WatchTone.secondary)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                if let count = setCount(for: name) {
-                    Text(String(localized: "\(count) sets"))
-                        .watchCaptionSemibold()
-                        .foregroundStyle(WatchTone.secondary)
-                }
                 Image(systemName: "chevron.right")
                     .watchCaptionSemibold()
                     .foregroundStyle(WatchTone.secondary)
@@ -364,6 +366,23 @@ struct WatchStrengthPreview: View {
         return .added(name: replacement)
     }
 
+    private func startButton(identifier: String) -> some View {
+        WatchPrimaryStartButton(title: "Start Strength") {
+            startWorkout()
+        }
+        .disabled(manager.isActive)
+        .accessibilityIdentifier(identifier)
+    }
+
+    private func startWorkout() {
+        guard !manager.isActive else { return }
+        rememberDefaults()
+        startedPartners = setup.normalizedPartnerNames
+        startedStartingLifter = setup.normalizedStartingLifterName
+        startedRest = setup.restSeconds
+        startedLaunch = preparedLaunch()
+    }
+
     private func rememberDefaults() {
         lastRepPattern = WatchStrengthPreviewDefaults.repsText(displayedReps)
         lastRestSeconds = setup.restSeconds ?? WatchStrengthPreviewDefaults.fallbackRestSeconds
@@ -372,24 +391,5 @@ struct WatchStrengthPreview: View {
         partnersChosen = true
     }
 
-    /// Applies the review choices to the launch value and keeps the visible
-    /// exercise list authoritative after Clear/Add exercise edits.
-    private func preparedLaunch() -> WatchLiftLaunch {
-        var prepared = setup.preparedLaunch(from: launch)
-        prepared.exerciseNames = exerciseNames
-        var payload = prepared.planPayload ?? WatchPlanPayload(title: prepared.title)
-        var strength = payload.strength ?? .init(exerciseNames: exerciseNames)
-        let existing = strength.prescriptions
-        strength.exerciseNames = exerciseNames
-        strength.prescriptions = exerciseNames.map { name in
-            addedPrescriptions[name]
-                ?? existing.first { $0.exerciseName.caseInsensitiveCompare(name) == .orderedSame }
-                ?? PlannedExercisePrescription(exerciseName: name,
-                    sets: prepared.repLadder.map { PlannedSetPrescription(targetReps: $0) })
-        }
-        payload.strength = strength
-        prepared.planPayload = payload
-        return prepared
-    }
 
 }

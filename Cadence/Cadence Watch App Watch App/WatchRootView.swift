@@ -164,13 +164,13 @@ struct WatchRootView: View {
                     .tag(0)
                 WatchWeekView(summary: watchManager.weekSummary, overlays: watchManager.weekLocalOverlays, currentWeekKey: WatchWorkoutManager.currentWeekKey(), isActive: launcherPage == 1)
                     .tag(1)
-                WatchMuscleCoverageView(summary: watchManager.weekSummary, isActive: launcherPage == 2)
-                    .tag(2)
+                WatchMuscleCoverageView(summary: watchManager.weekSummary, isActive: launcherPage == 2).tag(2)
+                WatchRoutinesLibraryView().tag(3)
                 WatchMyWorkoutsView(plan: watchManager.todayPlan,
                                     pendingCardioCompletions: watchManager.pendingCardioCompletions,
                                     cardioHistoryRevision: watchManager.cardioHistoryRevision,
                                     distanceUnit: watchAppSettings.distanceUnit,
-                                    isActive: launcherPage == 3,
+                                    isActive: launcherPage == 4,
                                     onStartSentCardio: startPlannedCardio,
                                     onStartPlanned: { session in
                                         if session.kind == .strength {
@@ -179,11 +179,11 @@ struct WatchRootView: View {
                                             startPlannedCardio(session)
                                         }
                                     })
-                    .tag(3)
+                    .tag(4)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            .watchPageIndex(current: launcherPage, count: 4)
-            .environment(\.watchPagePosition, WatchPagePosition(current: launcherPage, count: 4))
+            .watchPageIndex(current: launcherPage, count: 5)
+            .environment(\.watchPagePosition, WatchPagePosition(current: launcherPage, count: 5))
             .navigationTitle("")
             .background(WatchTone.canvas.ignoresSafeArea())
             .task(id: sessionOwnership) {

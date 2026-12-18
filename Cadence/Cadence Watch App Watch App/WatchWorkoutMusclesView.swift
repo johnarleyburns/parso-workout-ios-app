@@ -94,45 +94,7 @@ struct WatchWorkoutMusclesView: View {
     }
 
     private var maps: some View {
-        HStack(spacing: 4) {
-            muscleMap(.front)
-            muscleMap(.back)
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    private func muscleMap(_ panel: MuscleMapPanel) -> some View {
-        let primarySet = Set(primary)
-        let supportingSet = Set(supporting)
-        let visible = primarySet.union(supportingSet)
-        return GeometryReader { proxy in
-            let ratio = CGFloat(MuscleMapLayout.panelRatio)
-            let height = min(proxy.size.height, proxy.size.width / ratio)
-            let imageSize = CGSize(width: height * ratio, height: height)
-            ZStack {
-                Image(panel == .front ? "MuscleMapFront" : "MuscleMapBack")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: imageSize.width, height: imageSize.height)
-                ForEach(MuscleMapLayout.colourLayers(for: panel, visibleGroups: visible)) { layer in
-                    if primarySet.contains(layer.colourGroup) || supportingSet.contains(layer.colourGroup) {
-                        Image(MuscleMapLayout.maskAssetName(for: layer.mask, panel: panel))
-                            .renderingMode(.template)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: imageSize.width, height: imageSize.height)
-                            .foregroundStyle(primarySet.contains(layer.colourGroup)
-                                ? WatchTone.accent : WatchTone.cardio)
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .frame(maxWidth: .infinity)
-        .frame(height: 100)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(panel == .front ? "Front" : "Back"))
-        .accessibilityIdentifier("watchWorkoutMuscles.\(panel.rawValue)")
+        WatchMuscleMapPair(primary: primary, supporting: supporting)
     }
 
     @ViewBuilder
@@ -177,6 +139,58 @@ struct WatchWorkoutMusclesView: View {
             }
             .frame(maxWidth: .infinity)
         }
+    }
+}
+
+/// Front/back graphical muscle maps. Shared by the workout muscle page and
+/// exercise detail so exercise info shows the trained groups visually rather
+/// than only naming them.
+struct WatchMuscleMapPair: View {
+    let primary: [MuscleGroup]
+    let supporting: [MuscleGroup]
+    var height: CGFloat = 100
+    var accessibilityPrefix: String = "watchWorkoutMuscles"
+
+    var body: some View {
+        HStack(spacing: 4) {
+            muscleMap(.front)
+            muscleMap(.back)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func muscleMap(_ panel: MuscleMapPanel) -> some View {
+        let primarySet = Set(primary)
+        let supportingSet = Set(supporting)
+        let visible = primarySet.union(supportingSet)
+        return GeometryReader { proxy in
+            let ratio = CGFloat(MuscleMapLayout.panelRatio)
+            let mapHeight = min(proxy.size.height, proxy.size.width / ratio)
+            let imageSize = CGSize(width: mapHeight * ratio, height: mapHeight)
+            ZStack {
+                Image(panel == .front ? "MuscleMapFront" : "MuscleMapBack")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: imageSize.width, height: imageSize.height)
+                ForEach(MuscleMapLayout.colourLayers(for: panel, visibleGroups: visible)) { layer in
+                    if primarySet.contains(layer.colourGroup) || supportingSet.contains(layer.colourGroup) {
+                        Image(MuscleMapLayout.maskAssetName(for: layer.mask, panel: panel))
+                            .renderingMode(.template)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: imageSize.width, height: imageSize.height)
+                            .foregroundStyle(primarySet.contains(layer.colourGroup)
+                                ? WatchTone.accent : WatchTone.cardio)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: height)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(panel == .front ? "Front" : "Back"))
+        .accessibilityIdentifier("\(accessibilityPrefix).\(panel.rawValue)")
     }
 }
 

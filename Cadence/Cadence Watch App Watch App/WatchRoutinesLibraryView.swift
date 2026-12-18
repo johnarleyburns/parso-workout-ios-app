@@ -4,9 +4,9 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// Cladiron Watch v4 routine library reached from Today's Routines row.
-/// Strength opens built-in lifting plans, Yoga opens guided flows, and Saved
-/// lists the athlete's personal routines from the phone and Watch.
+/// Cladiron Watch v4 routine library — top-level pager face between Muscles
+/// and Workouts. Strength opens built-in lifting plans, Yoga opens guided
+/// flows, and Saved lists the athlete's personal routines from phone/Watch.
 struct WatchRoutinesLibraryView: View {
     var body: some View {
         List {
@@ -58,7 +58,7 @@ struct WatchRoutinesLibraryView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle("Routines")
+        .watchScreenTitle("Routines", showsBack: false)
         .accessibilityIdentifier("watchRoutines.library")
     }
 }

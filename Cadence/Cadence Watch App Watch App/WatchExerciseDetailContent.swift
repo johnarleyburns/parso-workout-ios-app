@@ -107,10 +107,17 @@ struct WatchExerciseDetailContent: View {
             let supporting = MuscleGroup.canonicalize(
                 exercise.secondaryMuscles.isEmpty
                     ? exercise.indirectMuscles.map(\.rawValue) : exercise.secondaryMuscles)
-            if !primary.isEmpty {
+            if !primary.isEmpty || !supporting.isEmpty {
                 Text("Muscles")
                     .watchCaptionBold()
                     .foregroundStyle(WatchTone.secondary)
+                WatchMuscleMapPair(
+                    primary: primary,
+                    supporting: supporting,
+                    height: 96,
+                    accessibilityPrefix: "watchExercise.muscleMap")
+            }
+            if !primary.isEmpty {
                 Text(primary.map(\.displayName).joined(separator: " · "))
                     .watchBodySemibold()
                     .foregroundStyle(WatchTone.accent)

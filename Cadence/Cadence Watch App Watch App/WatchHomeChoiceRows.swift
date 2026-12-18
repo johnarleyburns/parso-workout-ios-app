@@ -35,8 +35,6 @@ extension WatchRootView {
             switch item.kind {
             case .choice(let option):
                 choiceRow(option, selection: selection)
-            case .routines:
-                routinesRow
             case .more:
                 moreCardioRow
             case .yoga:
@@ -62,9 +60,9 @@ extension WatchRootView {
         }
         let strength = HomeWorkoutStartChoice.strength(.quick)
         append(WatchLauncherItem(kind: .choice(strength), destinationKey: strength.id))
-        append(WatchLauncherItem(kind: .routines, destinationKey: "routines.library"))
-        // Cladiron Watch v4 Today order: Strength, Routines, Run, Walk, Yoga,
-        // Cycle, Swim, Boxing, Row, then All Cardio. Concrete cardio rows still
+        // Cladiron Watch v4 Today order: Strength, Run, Walk, Yoga,
+        // Cycle, Swim, Boxing, Row, then All Cardio. Routines is its own
+        // top-level pager face, not a Home row. Concrete cardio rows still
         // open the Steady state / Intervals chooser; there is no generic
         // Cardio or top-level Intervals row.
         let sports: [WorkoutType] = [.run, .walk, .cycle, .swim, .boxing, .rowing]
@@ -91,24 +89,6 @@ extension WatchRootView {
             }
         }
         return items
-    }
-
-    private var routinesRow: some View {
-        NavigationLink {
-            WatchRoutinesLibraryView()
-        } label: {
-            WatchLauncherRowLabel(
-                title: "Routines",
-                symbol: "list.bullet",
-                tint: WatchTone.cardio,
-                fill: WatchTone.cardioDeep,
-                showsDisclosure: true)
-        }
-        .buttonStyle(.plain)
-        .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
-        .accessibilityIdentifier("watch.workoutChoice.routines")
-        .accessibilityHint("Opens Strength, Yoga and saved routines")
     }
 
     @ViewBuilder
@@ -185,7 +165,6 @@ extension WatchRootView {
 struct WatchLauncherItem: Identifiable {
     enum Kind {
         case choice(HomeWorkoutStartChoice)
-        case routines
         case more
         case yoga
     }

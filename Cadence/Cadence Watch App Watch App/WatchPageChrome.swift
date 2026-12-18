@@ -165,6 +165,7 @@ extension View {
         overlay(alignment: .bottom) {
             WatchPageIndex(current: current, count: count)
                 .allowsHitTesting(false)
+                .ignoresSafeArea(edges: .bottom)
         }
     }
 }

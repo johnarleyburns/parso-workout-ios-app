@@ -255,6 +255,7 @@ struct WatchRootView: View {
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
         .watchScreenTitle("Today")
+        .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 14) }
         .modifier(WatchCompactHomeList())
         .modifier(WatchHomeStartNavigation(
             selection: $homeSelection,

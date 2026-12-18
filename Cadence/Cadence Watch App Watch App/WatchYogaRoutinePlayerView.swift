@@ -50,21 +50,30 @@ struct WatchYogaRoutinePlayerView: View {
                     plan: plan,
                     practiceSeconds: activeSeconds,
                     completedSteps: runner.completedSteps,
-                    onDone: returnFromSummary)
+                    onDone: returnFromSummary,
+                    showsTitle: false)
             } else {
                 pager
             }
         }
-        .watchScreenTitle(navigationTitleText, showsBack: showingSummary)
+        .watchScreenTitleWithBack(navigationTitleText, enabled: showingSummary,
+                                  onBack: returnFromSummary)
         .navigationBarBackButtonHidden(!showingSummary)
         .confirmationDialog("End practice?", isPresented: $confirmEnd, titleVisibility: .visible) {
             Button("End practice", role: .destructive) { finishSession() }
             Button("Resume", role: .cancel) { resumeAfterMenu() }
         }
-        .sheet(item: $infoPose) { pose in
-            NavigationStack { WatchYogaPoseGuideView(pose: pose) }
+        .overlay {
+            if let pose = infoPose {
+                WatchYogaPoseGuideView(pose: pose, onBack: { self.infoPose = nil })
+                    .transition(.identity)
+                    .zIndex(2)
+            }
         }
-        .task { await runClock() }
+        .task(id: showingSummary) {
+            guard !showingSummary else { return }
+            await runClock()
+        }
         .onAppear { beginSession() }
         .onDisappear {
             if !didSave && !showingSummary {
@@ -126,7 +135,6 @@ struct WatchYogaRoutinePlayerView: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 80)
                         .padding(.horizontal, 12)
-                    poseNames(step)
                     WatchMetricText(text: timeText(runner.remainingSeconds), baseSize: 28)
                         .contentTransition(.numericText())
                         .accessibilityElement(children: .ignore)
@@ -161,21 +169,6 @@ struct WatchYogaRoutinePlayerView: View {
             }
             .padding(.horizontal, 8)
             .padding(.bottom, 14)
-        }
-    }
-
-    private func poseNames(_ step: YogaRoutinePlan.Step) -> some View {
-        VStack(spacing: 1) {
-            Text(step.pose.text(for: locale.identifier).name)
-                .watchBodyBold()
-                .foregroundStyle(WatchTone.primary)
-                .multilineTextAlignment(.center)
-            if !step.pose.sanskritName.isEmpty {
-                Text(step.pose.sanskritName)
-                    .watchCaption()
-                    .foregroundStyle(WatchTone.secondary)
-                    .multilineTextAlignment(.center)
-            }
         }
     }
 
@@ -229,9 +222,9 @@ struct WatchYogaRoutinePlayerView: View {
     }
 
     private func runClock() async {
-        while !Task.isCancelled {
+        while !Task.isCancelled && !showingSummary && !didSave {
             try? await Task.sleep(nanoseconds: 1_000_000_000)
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, !showingSummary, !didSave else { return }
             if !runner.isFinished {
                 reconcile()
             }
@@ -239,7 +232,7 @@ struct WatchYogaRoutinePlayerView: View {
     }
 
     private func reconcile() {
-        guard !runner.isPaused, !runner.isFinished else {
+        guard !showingSummary, !didSave, !runner.isPaused, !runner.isFinished else {
             lastTick = Date()
             return
         }
@@ -260,6 +253,7 @@ struct WatchYogaRoutinePlayerView: View {
             showingSummary = true
             return
         }
+        if !runner.isFinished { runner.pause() }
         let elapsed = max(activeSeconds, max(1, plan.plannedDurationSeconds - runner.remainingTotalSeconds))
         let session = MindfulnessSession(
             kind: .yoga,

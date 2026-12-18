@@ -56,7 +56,8 @@ struct WatchAddExercisePicker: View {
                         attribution: $customAttribution,
                         feedback: feedback,
                         onCreate: { report(onCreateCustom(customName, customAttribution)) },
-                        onBack: { showingCustomExercise = false })
+                        onBack: { showingCustomExercise = false },
+                        showsTitle: false)
                 } else if let entry = previewEntry {
                     previewScreen(entry)
                 } else {
@@ -71,34 +72,30 @@ struct WatchAddExercisePicker: View {
                                       } else {
                                           onBack()
                                       }
+                                  },
+                                  trailing: {
+                                      if previewEntry == nil, mode == .find {
+                                          Button {
+                                              showingFilters = true
+                                          } label: {
+                                              Image(systemName: "line.3.horizontal.decrease.circle")
+                                          }
+                                          .accessibilityIdentifier("watchAddExercise.filters")
+                                          .accessibilityLabel("Filters")
+                                      } else if previewEntry == nil, mode.showsSuggestAnother {
+                                          Button {
+                                              WatchHaptics.tap()
+                                              suggestionShell.suggestAnother(activeNames: existingNames,
+                                                                             activeWorkingSets: activeWorkingSets)
+                                          } label: {
+                                              Image(systemName: "arrow.clockwise")
+                                          }
+                                          .accessibilityIdentifier("watchAddExercise.another")
+                                          .accessibilityLabel("Suggest another")
+                                      }
                                   })
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
-        .toolbar {
-            if previewEntry == nil, mode == .find {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showingFilters = true
-                    } label: {
-                        Image(systemName: "line.3.horizontal.decrease.circle")
-                    }
-                    .accessibilityIdentifier("watchAddExercise.filters")
-                    .accessibilityLabel("Filters")
-                }
-            } else if previewEntry == nil, mode.showsSuggestAnother {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        WatchHaptics.tap()
-                        suggestionShell.suggestAnother(activeNames: existingNames,
-                                                       activeWorkingSets: activeWorkingSets)
-                    } label: {
-                        Image(systemName: "arrow.clockwise")
-                    }
-                    .accessibilityIdentifier("watchAddExercise.another")
-                    .accessibilityLabel("Suggest another")
-                }
-            }
-        }
         .sheet(isPresented: $showingBrowse) {
             NavigationStack {
                 WatchExerciseBrowseView(catalog: catalog) { entry in
@@ -118,13 +115,10 @@ struct WatchAddExercisePicker: View {
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
                 .background(WatchTone.canvas.ignoresSafeArea())
-                .watchScreenTitle("Equipment")
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { showingFilters = false }
-                            .accessibilityIdentifier("watchAddExercise.filters.done")
-                    }
-                }
+                .watchScreenTitle("Equipment", showsBack: true, trailing: {
+                    Button("Done") { showingFilters = false }
+                        .accessibilityIdentifier("watchAddExercise.filters.done")
+                })
             }
         }
         .task {

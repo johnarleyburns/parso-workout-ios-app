@@ -55,24 +55,21 @@ struct WatchCardioSetupView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle(ticker: displayName)
-        .toolbar {
+        .watchScreenTitle(ticker: displayName, trailing: {
             if stage == .setup {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        WatchHaptics.tap()
-                        showingOptions = true
-                    } label: {
-                        Image(systemName: "slider.horizontal.3")
-                            .watchBodySemibold()
-                            .frame(minWidth: 32, minHeight: 32)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text("Details"))
-                    .accessibilityIdentifier("watch.cardio.setup.options")
+                Button {
+                    WatchHaptics.tap()
+                    showingOptions = true
+                } label: {
+                    Image(systemName: "slider.horizontal.3")
+                        .watchBodySemibold()
+                        .frame(minWidth: 32, minHeight: 32)
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Details"))
+                .accessibilityIdentifier("watch.cardio.setup.options")
             }
-        }
+        })
         .sheet(isPresented: $showingOptions) {
             optionsSheet
         }

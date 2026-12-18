@@ -88,8 +88,10 @@ struct WatchYogaFieldTest20261218Tests {
         #expect(player.contains("watchYoga.next"))
         #expect(!player.contains("openGuide()"))
         #expect(!player.contains("accessibilityHint(Text(\"Pauses the timer while the guide is open\"))"))
-        #expect(player.contains(".sheet(item: $infoPose)"))
-        #expect(player.contains("WatchYogaPoseGuideView(pose: pose)"))
+        #expect(!player.contains(".sheet(item: $infoPose)"))
+        #expect(player.contains("if let pose = infoPose"))
+        #expect(player.contains("WatchYogaPoseGuideView(pose: pose, onBack:"))
+        #expect(player.contains(".transition(.identity)"))
         #expect(player.contains("WatchYogaFloatingButton("))
 
         let pause = try watch("WatchYogaPauseSummaryView.swift")
@@ -99,11 +101,11 @@ struct WatchYogaFieldTest20261218Tests {
         #expect(pause.contains("watchYoga.summaryFace"))
     }
 
-    @Test func activeYogaShowsSanskritBelowEnglishAndSmallerTimer() throws {
+    @Test func activeYogaHidesDuplicatePoseNamesAndUsesSmallerTimer() throws {
         let player = try watch("WatchYogaRoutinePlayerView.swift")
-        let english = try #require(player.range(of: "Text(step.pose.text(for: locale.identifier).name)"))
-        let sanskrit = try #require(player.range(of: "Text(step.pose.sanskritName)"))
-        #expect(english.lowerBound < sanskrit.lowerBound)
+        #expect(!player.contains("poseNames"))
+        #expect(!player.contains("Text(step.pose.sanskritName)"))
+        #expect(!player.contains("Text(step.pose.text(for: locale.identifier).name)"))
         #expect(player.contains("WatchMetricText(text: timeText(runner.remainingSeconds), baseSize: 28)"))
         #expect(!player.contains("WatchMetricText(text: timeText(runner.remainingSeconds), baseSize: 42)"))
     }

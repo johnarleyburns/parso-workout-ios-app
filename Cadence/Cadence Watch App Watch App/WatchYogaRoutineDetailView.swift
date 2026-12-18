@@ -8,7 +8,6 @@ import CadenceWorkoutFeatures
 struct WatchYogaRoutineDetailView: View {
     let plan: YogaRoutinePlan
 
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     @State private var startRoutine = false
 
@@ -42,10 +41,7 @@ struct WatchYogaRoutineDetailView: View {
         .background(WatchTone.canvas.ignoresSafeArea())
         .watchScreenTitle(plan.title)
         .navigationDestination(isPresented: $startRoutine) {
-            WatchYogaRoutinePlayerView(plan: plan, onDone: {
-                startRoutine = false
-                dismiss()
-            })
+            WatchYogaRoutinePlayerView(plan: plan)
         }
     }
 
@@ -72,11 +68,13 @@ struct WatchYogaRoutineDetailView: View {
                 Text(step.pose.text(for: locale.identifier).name)
                     .watchBodySemibold()
                     .foregroundStyle(WatchTone.primary)
-                    .lineLimit(1)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(step.pose.sanskritName)
                     .watchCaption()
                     .foregroundStyle(WatchTone.secondary)
-                    .lineLimit(1)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

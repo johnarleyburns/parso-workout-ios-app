@@ -68,35 +68,51 @@ struct WatchTickerTitle: View {
     }
 }
 
-private struct WatchTickerScreenTitleModifier: ViewModifier {
+private struct WatchTickerScreenTitleModifier<Trailing: View>: ViewModifier {
     let title: String
     let showsBack: Bool
+    let maxWidth: CGFloat
+    let trailing: Trailing
     @Environment(\.dismiss) private var dismiss
 
     func body(content: Content) -> some View {
-        content
-            .navigationTitle("")
-            .navigationBarBackButtonHidden(true)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    HStack(spacing: 4) {
-                        if showsBack {
-                            WatchBackButton { dismiss() }
-                        }
-                        WatchTickerTitle(
-                            text: title,
-                            maxWidth: CGFloat(showsBack
-                                ? WatchTickerPresentation.toolbarBackWidth
-                                : WatchTickerPresentation.toolbarWidth))
-                    }
-                }
-            }
+        WatchStatusRowScreen(content: content,
+                             title: .ticker(title, maxWidth: maxWidth),
+                             leading: WatchBackLeading(showsBack: showsBack,
+                                                       action: { dismiss() }),
+                             trailing: trailing)
+    }
+}
+
+private enum WatchTickerToolbarWidth {
+    static func width(showsBack: Bool, hasTrailing: Bool) -> CGFloat {
+        if hasTrailing {
+            return CGFloat(showsBack
+                ? WatchTickerPresentation.toolbarBackTrailingWidth
+                : WatchTickerPresentation.toolbarTrailingWidth)
+        }
+        return CGFloat(showsBack
+            ? WatchTickerPresentation.toolbarBackWidth
+            : WatchTickerPresentation.toolbarWidth)
     }
 }
 
 extension View {
-    /// Leading toolbar title with ticker scrolling for long cardio names.
+    /// Leading status-row title with ticker scrolling for long names.
     func watchScreenTitle(ticker title: String, showsBack: Bool = true) -> some View {
-        modifier(WatchTickerScreenTitleModifier(title: title, showsBack: showsBack))
+        modifier(WatchTickerScreenTitleModifier(
+            title: title,
+            showsBack: showsBack,
+            maxWidth: WatchTickerToolbarWidth.width(showsBack: showsBack, hasTrailing: false),
+            trailing: EmptyView()))
+    }
+
+    func watchScreenTitle<Trailing: View>(ticker title: String, showsBack: Bool = true,
+                                          @ViewBuilder trailing: () -> Trailing) -> some View {
+        modifier(WatchTickerScreenTitleModifier(
+            title: title,
+            showsBack: showsBack,
+            maxWidth: WatchTickerToolbarWidth.width(showsBack: showsBack, hasTrailing: true),
+            trailing: trailing()))
     }
 }

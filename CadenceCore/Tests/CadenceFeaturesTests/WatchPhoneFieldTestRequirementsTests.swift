@@ -116,9 +116,9 @@ struct WatchPhoneFieldTestRequirementsTests {
         #expect(!preview.contains("Lift plan"))
     }
 
-    @Test func reviewExerciseRowsHaveChevronsAndLongPressSwapOrDelete() throws {
+    @Test func reviewExerciseRowsDropChevronsAndKeepLongPressSwapOrDelete() throws {
         let preview = try watch("WatchStrengthPreview.swift")
-        #expect(preview.contains("Image(systemName: \"chevron.right\")"))
+        #expect(!preview.contains("Image(systemName: \"chevron.right\")"))
         #expect(!preview.contains("Image(systemName: \"info.circle\")"))
         #expect(preview.contains("simultaneousGesture(LongPressGesture(minimumDuration: 0.6)"))
         #expect(preview.contains("Button(\"Swap Exercise\")"))

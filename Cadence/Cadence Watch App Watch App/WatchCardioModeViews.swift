@@ -98,7 +98,7 @@ struct WatchIntervalsGlyph: View {
 struct WatchBoxingSetupScreen: View {
     let onStart: (IntervalPlan) -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var rounds = 6
+    @State private var rounds = 8
     @State private var roundMinutes = 3
     @State private var restSeconds = 60
     @State private var showingRounds = false
@@ -106,30 +106,34 @@ struct WatchBoxingSetupScreen: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 8) {
-                Button {
-                    WatchHaptics.tap()
-                    showingRounds = true
-                } label: {
-                    HStack(spacing: 6) {
-                        Text("Rounds")
-                            .watchBodySemibold()
-                            .foregroundStyle(WatchTone.primary)
-                        Spacer(minLength: 4)
-                        Text(verbatim: "\(rounds)")
-                            .watchBodyBoldMonospaced()
-                            .foregroundStyle(WatchTone.accent)
-                        Image(systemName: "chevron.right")
-                            .watchCaptionSemibold()
-                            .foregroundStyle(WatchTone.secondary)
+                HStack(spacing: 4) {
+                    Text("Rounds")
+                        .watchBodySemibold()
+                        .foregroundStyle(WatchTone.primary)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Button {
+                        WatchHaptics.tap()
+                        showingRounds = true
+                    } label: {
+                        Text("Set")
+                            .watchBodyBold()
+                            .foregroundStyle(WatchTone.canvas)
+                            .frame(width: 46, height: 46)
+                            .background(Circle().fill(WatchTone.primary))
                     }
-                    .frame(maxWidth: .infinity, minHeight: 52)
-                    .padding(.horizontal, 12)
-                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(WatchTone.surface))
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("boxing.rounds.set")
+                    .accessibilityLabel(Text("Set rounds"))
+                    Text(verbatim: "\(rounds)")
+                        .watchBodyBoldMonospaced()
+                        .foregroundStyle(WatchTone.accentInk)
+                        .frame(width: 46, height: 46)
+                        .background(Circle().fill(WatchTone.accent))
+                        .accessibilityIdentifier("boxing.rounds")
+                        .accessibilityLabel(Text("Rounds, \(rounds)"))
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("boxing.rounds")
-                .accessibilityLabel(Text("Rounds, \(rounds)"))
+                .frame(maxWidth: .infinity, minHeight: 48)
 
                 boxingChoiceRow(
                     title: "Work",

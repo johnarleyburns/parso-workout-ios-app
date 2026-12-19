@@ -1,5 +1,58 @@
 import CadenceCore
+import CadenceFeatures
 import Foundation
+
+public enum HomeRecommendationGoal: String, CaseIterable, Hashable, Sendable {
+    case strength, cardio, yoga
+}
+
+public enum HomeRecommendationMode: String, Hashable, Sendable {
+    case steady, intervals
+
+    public var displayName: String {
+        switch self {
+        case .steady:
+            #if os(Linux)
+            return "Steady state"
+            #else
+            return String(localized: "Steady state", bundle: FeatureLocalization.bundle)
+            #endif
+        case .intervals:
+            #if os(Linux)
+            return "Intervals"
+            #else
+            return String(localized: "Intervals", bundle: FeatureLocalization.bundle)
+            #endif
+        }
+    }
+}
+
+public enum HomeRecommendationIntensity: String, Hashable, Sendable {
+    case easy, moderate, vigorous
+
+    public var displayName: String {
+        switch self {
+        case .easy:
+            #if os(Linux)
+            return "Easy"
+            #else
+            return String(localized: "Easy", bundle: FeatureLocalization.bundle)
+            #endif
+        case .moderate:
+            #if os(Linux)
+            return "Moderate"
+            #else
+            return String(localized: "Moderate", bundle: FeatureLocalization.bundle)
+            #endif
+        case .vigorous:
+            #if os(Linux)
+            return "Vigorous"
+            #else
+            return String(localized: "Vigorous", bundle: FeatureLocalization.bundle)
+            #endif
+        }
+    }
+}
 
 public struct HomeRecommendationInput: Equatable, Sendable {
     public let weeklySetsByMuscle: [MuscleGroup: Double]
@@ -19,6 +72,18 @@ public struct HomeRecommendationInput: Equatable, Sendable {
     /// Today's scheduled activities (one-off or repeating). The engine treats
     /// them as already planned for the day and prefers a different modality.
     public let scheduledToday: [HomeScheduledActivity]
+    public let enabledGoals: Set<HomeRecommendationGoal>
+    public let yogaMinutes: Double
+    public let yogaTargetMinutes: Double
+    public let availableEquipment: Set<Equipment>?
+    public let allowedEquipmentIDs: Set<String>?
+    public let availableCardioTypes: Set<CardioType>?
+    public let excludedMovementNames: Set<String>
+    public let plannedCoverageByMuscle: [MuscleGroup: Double]
+    public let plannedCardioMinutes: Double
+    public let plannedYogaMinutes: Double
+    public let recoveryConstrained: Bool
+    public let goalsKnown: Bool
 
     public init(weeklySetsByMuscle: [MuscleGroup: Double] = [:],
                 trackedMuscles: Set<MuscleGroup> = MuscleGroup.defaultTracked,
@@ -34,7 +99,19 @@ public struct HomeRecommendationInput: Equatable, Sendable {
                 preferredSetsPerExercise: Int = 3,
                 trainingGoal: TrainingGoal = .hypertrophy,
                 preferredWorkoutStyle: SuggestedWorkoutStyle = .fitness,
-                scheduledToday: [HomeScheduledActivity] = []) {
+                scheduledToday: [HomeScheduledActivity] = [],
+                enabledGoals: Set<HomeRecommendationGoal> = Set(HomeRecommendationGoal.allCases),
+                yogaMinutes: Double = 0,
+                yogaTargetMinutes: Double = 0,
+                availableEquipment: Set<Equipment>? = nil,
+                allowedEquipmentIDs: Set<String>? = nil,
+                availableCardioTypes: Set<CardioType>? = nil,
+                excludedMovementNames: Set<String> = [],
+                plannedCoverageByMuscle: [MuscleGroup: Double] = [:],
+                plannedCardioMinutes: Double = 0,
+                plannedYogaMinutes: Double = 0,
+                recoveryConstrained: Bool = false,
+                goalsKnown: Bool = true) {
         self.weeklySetsByMuscle = weeklySetsByMuscle
         self.trackedMuscles = trackedMuscles.isEmpty ? MuscleGroup.defaultTracked : trackedMuscles
         self.weeklySetsGoal = max(1, weeklySetsGoal)
@@ -51,12 +128,27 @@ public struct HomeRecommendationInput: Equatable, Sendable {
         self.preferredWorkoutStyle = preferredWorkoutStyle == .personalized
             ? .fitness : preferredWorkoutStyle
         self.scheduledToday = scheduledToday
+        self.enabledGoals = enabledGoals
+        self.yogaMinutes = max(0, yogaMinutes)
+        self.yogaTargetMinutes = max(0, yogaTargetMinutes)
+        self.availableEquipment = availableEquipment
+        self.allowedEquipmentIDs = allowedEquipmentIDs
+        self.availableCardioTypes = availableCardioTypes
+        self.excludedMovementNames = excludedMovementNames
+        self.plannedCoverageByMuscle = plannedCoverageByMuscle
+        self.plannedCardioMinutes = max(0, plannedCardioMinutes)
+        self.plannedYogaMinutes = max(0, plannedYogaMinutes)
+        self.recoveryConstrained = recoveryConstrained
+        self.goalsKnown = goalsKnown
     }
 }
 
 public enum HomeRecommendationChoice: Equatable, Sendable {
     case strength(routine: HomeStrengthRoutine)
     case cardio(type: CardioType, indoor: Bool)
+    case yoga(flowName: String, minutes: Int, poseCount: Int)
+    case goalAchieved
+    case browse
 }
 
 public struct HomeRecommendation: Equatable, Sendable, Identifiable {
@@ -72,12 +164,30 @@ public struct HomeRecommendation: Equatable, Sendable, Identifiable {
     public let timeOfDay: WorkoutTimeOfDay
     public let weather: WorkoutWeatherSnapshot?
     public let createdAt: Date
+    public let mode: HomeRecommendationMode?
+    public let intensity: HomeRecommendationIntensity?
+    public let intervalRounds: Int?
+    public let intervalWorkSeconds: Int?
+    public let intervalRestSeconds: Int?
+    public let targetMuscleGroups: [MuscleGroup]
+    public let primaryMuscle: MuscleGroup?
+    public let equipment: Equipment?
+    public let evidence: [String]
 
     public init(id: String, choice: HomeRecommendationChoice, title: String,
                 reason: String, contextNote: String? = nil, symbol: String,
                 durationMinutes: Int? = nil, sets: Int? = nil, isOutdoor: Bool,
                 timeOfDay: WorkoutTimeOfDay, weather: WorkoutWeatherSnapshot? = nil,
-                createdAt: Date) {
+                createdAt: Date,
+                mode: HomeRecommendationMode? = nil,
+                intensity: HomeRecommendationIntensity? = nil,
+                intervalRounds: Int? = nil,
+                intervalWorkSeconds: Int? = nil,
+                intervalRestSeconds: Int? = nil,
+                targetMuscleGroups: [MuscleGroup] = [],
+                primaryMuscle: MuscleGroup? = nil,
+                equipment: Equipment? = nil,
+                evidence: [String] = []) {
         self.id = id
         self.choice = choice
         self.title = title
@@ -90,12 +200,22 @@ public struct HomeRecommendation: Equatable, Sendable, Identifiable {
         self.timeOfDay = timeOfDay
         self.weather = weather
         self.createdAt = createdAt
+        self.mode = mode
+        self.intensity = intensity
+        self.intervalRounds = intervalRounds
+        self.intervalWorkSeconds = intervalWorkSeconds
+        self.intervalRestSeconds = intervalRestSeconds
+        self.targetMuscleGroups = targetMuscleGroups
+        self.primaryMuscle = primaryMuscle
+        self.equipment = equipment
+        self.evidence = evidence
     }
 
     public var modality: HomeWorkoutModality {
         switch choice {
-        case .strength: return .strength
+        case .strength, .goalAchieved, .browse: return .strength
         case .cardio: return .cardio
+        case .yoga: return .yoga
         }
     }
 
@@ -103,53 +223,128 @@ public struct HomeRecommendation: Equatable, Sendable, Identifiable {
         if case .cardio = choice { return true }
         return false
     }
+
+    public var isGoalAchievement: Bool {
+        if case .goalAchieved = choice { return true }
+        return false
+    }
 }
 
 public enum HomeRecommendationEngine {
-    private struct Candidate {
-        let recommendation: HomeRecommendation
-        let score: Double
-        var id: String { recommendation.id }
+    private struct Need {
+        let goal: HomeRecommendationGoal
+        let key: String
+        let proportionalGap: Double
+        let remaining: Double
+        let strength: StrengthGap?
+    }
+
+    private struct StrengthGap {
+        let group: MuscleGroup
+        let current: Double
+        let target: Double
+        let planned: Double
+        let remaining: Double
+    }
+
+    private struct Context {
+        let input: HomeRecommendationInput
+        let calendar: Calendar
+        let now: Date
+        let recent: Set<String>
+        let eligibleHistory: [HomeActivityHistoryEntry]
+        let weekEntries: [HomeActivityHistoryEntry]
+        let lifts: Int
+        let trainingDays: Int
+        let lastByGoal: [HomeRecommendationGoal: Date]
+        let timeOfDay: WorkoutTimeOfDay
+        let matchesTypicalTime: Bool
+        let habit: WorkoutTimeHabit
+        let weatherIsUnsafe: Bool
+
+        init(_ input: HomeRecommendationInput) {
+            var calendar = input.calendar
+            calendar.firstWeekday = 2
+            calendar.minimumDaysInFirstWeek = 4
+            self.input = input
+            self.calendar = calendar
+            self.now = input.now
+            self.recent = Set(input.recentRecommendationIDs)
+            self.timeOfDay = WorkoutTimeOfDay(date: input.now, calendar: calendar)
+            self.weatherIsUnsafe = input.weather?.isOutdoorUnsafe == true
+
+            let ownerHistory = input.history
+                .filter { $0.isOwnerOnly && $0.date <= input.now }
+                .sorted { $0.date > $1.date }
+            var seen = Set<String>()
+            var normalized: [HomeActivityHistoryEntry] = []
+            for entry in ownerHistory {
+                let key = [
+                    entry.modality.rawValue,
+                    String(Int(entry.date.timeIntervalSince1970)),
+                    entry.cardioType?.rawValue ?? "-",
+                    String(Int((entry.durationMinutes * 10).rounded()))
+                ].joined(separator: "|")
+                if seen.insert(key).inserted { normalized.append(entry) }
+            }
+            self.eligibleHistory = normalized
+            if let week = calendar.dateInterval(of: .weekOfYear, for: input.now) {
+                self.weekEntries = normalized.filter {
+                    $0.date >= week.start && $0.date < week.end && $0.date <= input.now
+                }
+            } else {
+                self.weekEntries = normalized.filter {
+                    calendar.isDate($0.date, equalTo: input.now, toGranularity: .weekOfYear)
+                }
+            }
+            self.lifts = self.weekEntries.filter { $0.modality == .strength }.count
+            self.trainingDays = Set(self.weekEntries.map {
+                calendar.startOfDay(for: $0.date)
+            }).count
+            var last: [HomeRecommendationGoal: Date] = [:]
+            for entry in normalized {
+                let goal: HomeRecommendationGoal
+                switch entry.modality {
+                case .strength: goal = .strength
+                case .cardio: goal = .cardio
+                case .yoga: goal = .yoga
+                }
+                if let existing = last[goal] {
+                    if entry.date > existing { last[goal] = entry.date }
+                } else {
+                    last[goal] = entry.date
+                }
+            }
+            self.lastByGoal = last
+            let habit = WorkoutTimeHabit.make(from: normalized, now: input.now, calendar: calendar)
+            self.habit = habit
+            self.matchesTypicalTime = habit.typicalTimeOfDay == self.timeOfDay
+        }
     }
 
     public static func recommend(input: HomeRecommendationInput) -> HomeRecommendation {
-        var generator = SystemRandomNumberGenerator()
-        return recommend(input: input, using: &generator)
+        let context = Context(input)
+        guard input.goalsKnown else { return browseRecommendation(context: context) }
+        let needs = orderedNeeds(context)
+        let candidates = needs.flatMap { candidates(for: $0, context: context) }
+        if let pick = candidates.first(where: { !context.recent.contains($0.id) }) {
+            return pick
+        }
+        if let pick = candidates.first { return pick }
+        if needs.isEmpty {
+            return achievementRecommendation(context: context)
+        }
+        return browseRecommendation(context: context)
     }
 
     public static func recommend<R: RandomNumberGenerator>(
         input: HomeRecommendationInput,
         using generator: inout R
     ) -> HomeRecommendation {
-        let habit = WorkoutTimeHabit.make(from: input.history, now: input.now,
-                                          calendar: input.calendar)
-        let all = candidates(input: input, habit: habit)
-        let recent = Set(input.recentRecommendationIDs)
-        let fresh = all.filter { !recent.contains($0.id) }
-        let pool = fresh.isEmpty ? all : fresh
-        let sorted = pool.sorted {
-            if $0.score != $1.score { return $0.score > $1.score }
-            return $0.id < $1.id
-        }
-        guard let top = sorted.first else {
-            return fallbackRecommendation(input: input)
-        }
-
-        // A bounded surprise roll occasionally promotes a fresh, reasonably
-        // scored outside-the-top-band candidate. Otherwise choose within the
-        // top band so injected randomness varies equally good picks.
-        let surpriseRoll = unit(&generator)
-        var band: [Candidate]
-        if surpriseRoll > 0.8, sorted.count > 1 {
-            let surprise = sorted.dropFirst().filter { $0.score >= top.score - 35 }
-            band = surprise.isEmpty ? Array(sorted.dropFirst()) : Array(surprise)
-        } else {
-            let topBand = sorted.filter { $0.score >= top.score - 8 }
-            band = topBand.isEmpty ? [top] : topBand
-        }
-        let pickRoll = unit(&generator)
-        let index = min(band.count - 1, max(0, Int(pickRoll * Double(band.count))))
-        return band[index].recommendation
+        // v3 section D: no cross-need randomization. The same evidence revision
+        // yields one deterministic choice; recentRecommendationIDs selects the
+        // next feasible candidate when the athlete asks for another.
+        recommend(input: input)
     }
 
     public static func exerciseChoices(for group: MuscleGroup) -> [String] {
@@ -179,191 +374,533 @@ public enum HomeRecommendationEngine {
         .rotatorCuff: ["Cable External Rotation", "Band Pull-Apart", "Face Pull"],
     ]
 
-    private static func candidates(input: HomeRecommendationInput,
-                                   habit: WorkoutTimeHabit) -> [Candidate] {
-        let currentTime = WorkoutTimeOfDay(date: input.now, calendar: input.calendar)
-        let matchesTypicalTime = habit.typicalTimeOfDay == currentTime
-        let didStrengthToday = input.history.contains {
-            $0.modality == .strength && input.calendar.isDate($0.date, inSameDayAs: input.now)
-        }
-        let didCardioToday = input.history.contains {
-            $0.modality == .cardio && input.calendar.isDate($0.date, inSameDayAs: input.now)
-        }
+    private static func orderedNeeds(_ context: Context) -> [Need] {
+        let input = context.input
+        guard input.goalsKnown else { return [] }
         let scheduledModalities = Set(input.scheduledToday.map(\.modality))
-        let target = Double(input.weeklySetsGoal)
-        var results: [Candidate] = []
-        let groups = input.trackedMuscles.sorted {
-            MuscleGroup.canonicalIndex($0) < MuscleGroup.canonicalIndex($1)
+        var needs: [Need] = []
+
+        if input.enabledGoals.contains(.strength),
+           !scheduledModalities.contains(.strength),
+           !input.recoveryConstrained {
+            let target = Double(input.weeklySetsGoal)
+            let gaps = input.trackedMuscles
+                .sorted { MuscleGroup.canonicalIndex($0) < MuscleGroup.canonicalIndex($1) }
+                .compactMap { group -> StrengthGap? in
+                    let current = max(0, input.weeklySetsByMuscle[group] ?? 0)
+                    let planned = max(0, input.plannedCoverageByMuscle[group] ?? 0)
+                    let remaining = target - current - planned
+                    guard remaining > 0.0001 else { return nil }
+                    return StrengthGap(group: group, current: current, target: target,
+                                       planned: planned, remaining: remaining)
+                }
+                .sorted { lhs, rhs in
+                    let lp = lhs.remaining / lhs.target
+                    let rp = rhs.remaining / rhs.target
+                    if abs(lp - rp) > 0.000001 { return lp > rp }
+                    return MuscleGroup.canonicalIndex(lhs.group) < MuscleGroup.canonicalIndex(rhs.group)
+                }
+            if let top = gaps.first {
+                needs.append(Need(goal: .strength,
+                                  key: "strength.\(top.group.rawValue)",
+                                  proportionalGap: top.remaining / top.target,
+                                  remaining: top.remaining,
+                                  strength: top))
+            }
         }
-        let deficits = Dictionary(uniqueKeysWithValues: groups.map { group in
-            (group, max(0, target - max(0, input.weeklySetsByMuscle[group] ?? 0)))
+
+        if input.enabledGoals.contains(.cardio),
+           !scheduledModalities.contains(.cardio),
+           input.cardioTargetMinutes > 0 {
+            let current = max(0, input.cardioMinutes)
+            let target = max(1, input.cardioTargetMinutes)
+            let planned = max(0, input.plannedCardioMinutes)
+            let remaining = target - current - planned
+            if remaining > 0.0001 {
+                needs.append(Need(goal: .cardio, key: "cardio",
+                                  proportionalGap: remaining / target,
+                                  remaining: remaining, strength: nil))
+            }
+        }
+
+        if input.enabledGoals.contains(.yoga),
+           !scheduledModalities.contains(.yoga),
+           input.yogaTargetMinutes > 0 {
+            let planned = max(0, input.plannedYogaMinutes)
+            let remaining = input.yogaTargetMinutes - max(0, input.yogaMinutes) - planned
+            if remaining > 0.0001 {
+                needs.append(Need(goal: .yoga, key: "yoga",
+                                  proportionalGap: remaining / max(1, input.yogaTargetMinutes),
+                                  remaining: remaining, strength: nil))
+            }
+        }
+
+        return needs.sorted { lhs, rhs in
+            if abs(lhs.proportionalGap - rhs.proportionalGap) > 0.000001 {
+                return lhs.proportionalGap > rhs.proportionalGap
+            }
+            let lhsDate = context.lastByGoal[lhs.goal] ?? .distantPast
+            let rhsDate = context.lastByGoal[rhs.goal] ?? .distantPast
+            if lhsDate != rhsDate { return lhsDate < rhsDate }
+            return lhs.key < rhs.key
+        }
+    }
+
+    private static func candidates(for need: Need, context: Context) -> [HomeRecommendation] {
+        switch need.goal {
+        case .strength:
+            guard let gap = need.strength else { return [] }
+            return strengthCandidates(for: gap, context: context)
+        case .cardio:
+            return cardioCandidates(for: need, context: context)
+        case .yoga:
+            return yogaCandidates(for: need, context: context)
+        }
+    }
+
+    // MARK: Strength
+
+    private static func eligibleStrengthExercises(for group: MuscleGroup,
+                                                  context: Context) -> [ExerciseTemplate] {
+        let input = context.input
+        let excluded = Set(input.excludedMovementNames.map {
+            $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         })
-        let deficitGroups = groups
-            .filter { (deficits[$0] ?? 0) > 0 }
-            .sorted { lhs, rhs in
-                let l = deficits[lhs] ?? 0
-                let r = deficits[rhs] ?? 0
-                if abs(l - r) > 0.001 { return l > r }
-                return MuscleGroup.canonicalIndex(lhs) < MuscleGroup.canonicalIndex(rhs)
-            }
-        let maxDeficit = deficits.values.max() ?? 0
-        let normalizedStrength = maxDeficit / target
-        var strengthScore = normalizedStrength * 100
-        switch currentTime {
-        case .morning: strengthScore += 2
-        case .afternoon: strengthScore += 1
-        case .evening: strengthScore += 6
-        case .night: strengthScore += 5
-        }
-        if matchesTypicalTime && habit.typicalModality == .strength { strengthScore += 8 }
-        if didStrengthToday { strengthScore -= 14 }
-        // A scheduled strength session already covers the day's strength work.
-        // A large penalty keeps an available different modality ahead of a
-        // duplicate Lift while still allowing strength when nothing else can
-        // be recommended.
-        if scheduledModalities.contains(.strength) { strengthScore -= 200 }
-        if input.weather?.isOutdoorUnsafe == true { strengthScore += 1 }
-
-        let strengthReason: String
-        if deficitGroups.isEmpty {
-            strengthReason = "A full-body strength routine to keep your weekly coverage balanced."
-        } else if deficitGroups.count == 1, let only = deficitGroups.first {
-            strengthReason = "\(only.displayName) is \(formatSets(deficits[only] ?? 0)) sets short of this week's target — this full routine targets the gap."
-        } else {
-            let names = deficitGroups.prefix(2).map(\.displayName)
-                .formatted(.list(type: .and))
-            strengthReason = "Targets this week's biggest gaps in \(names) with a full strength routine."
-        }
-        var strengthNotes: [String] = []
-        if matchesTypicalTime && habit.typicalModality == .strength {
-            strengthNotes.append("Matches your usual routine.")
-        }
-        if input.weather?.isOutdoorUnsafe == true {
-            let unsafe = input.weather?.outdoorUnsafeReason ?? "weather"
-            strengthNotes.append("Indoor session — \(unsafe).")
-        }
-        if let scheduleNote = scheduledContextNote(input: input, modality: .strength) {
-            strengthNotes.append(scheduleNote)
-        }
-        let strengthContextNote = strengthNotes.isEmpty ? nil : strengthNotes.joined(separator: " ")
-        let generatedRoutines = strengthRoutines(input: input)
-        let routines = generatedRoutines.isEmpty
-            ? [HomeStrengthRoutine.fallback(
-                preferredSets: input.preferredSetsPerExercise,
-                goal: input.trainingGoal)]
-            : generatedRoutines
-        for (index, routine) in routines.enumerated() {
-            let id = "strength.routine.\(index)."
-                + routine.exerciseNames.map { slug($0) }.joined(separator: ".")
-            let recommendation = HomeRecommendation(
-                id: id,
-                choice: .strength(routine: routine),
-                title: routine.title,
-                reason: strengthReason,
-                contextNote: strengthContextNote,
-                symbol: "dumbbell.fill",
-                durationMinutes: nil,
-                sets: routine.plannedSetTotal,
-                isOutdoor: false,
-                timeOfDay: currentTime,
-                weather: input.weather,
-                createdAt: input.now)
-            results.append(Candidate(recommendation: recommendation, score: strengthScore))
-        }
-
-        let remainingCardio = max(0, input.cardioTargetMinutes - input.cardioMinutes)
-        let normalizedCardio = remainingCardio / max(1, input.cardioTargetMinutes)
-        let duration = suggestedCardioDuration(remaining: remainingCardio, input: input)
-        let specs: [(CardioType, Bool)] = [
-            (.run, false), (.walk, false), (.cycle, false),
-            (.run, true), (.walk, true), (.cycle, true),
-            (.rowing, true), (.elliptical, true), (.stairClimber, true),
-            (.boxing, true), (.swim, true),
-        ]
-        for (type, indoor) in specs where !input.excludedCardioTypes.contains(type) {
-            if !indoor {
-                if currentTime == .night { continue }
-                if input.weather?.isOutdoorUnsafe == true { continue }
-            }
-            var score = normalizedCardio * 100
-            score += indoor ? 1 : 0
-            switch currentTime {
-            case .morning: score += indoor ? 2 : 10
-            case .afternoon: score += indoor ? 1 : 5
-            case .evening: score += indoor ? 4 : 1
-            case .night: score += indoor ? 3 : 0
-            }
-            if matchesTypicalTime && habit.typicalModality == .cardio { score += 8 }
-            if didCardioToday { score -= 14 }
-            if scheduledModalities.contains(.cardio) { score -= 200 }
-            if recentSameCardio(type: type, input: input) { score -= 4 }
-            if input.weather?.isOutdoorUnsafe == true {
-                if indoor { score += 6 }
-            } else if !indoor, input.weather?.isOutdoorFriendly == true {
-                score += 4
-            }
-
-            let title = cardioTitle(type: type, indoor: indoor, time: currentTime)
-            let reason: String
-            if remainingCardio > 0 {
-                reason = "Cardio is \(Int(remainingCardio.rounded(.up))) minutes short of this week's target."
-            } else {
-                reason = "Cardio is on target — this keeps your week balanced."
-            }
-            var notes: [String] = []
-            if !indoor, let weather = input.weather, weather.isOutdoorFriendly {
-                if let feel = weather.temperatureFeel {
-                    notes.append("\(feel.capitalized) and \(weather.condition.displayName) — good for outdoors.")
-                } else {
-                    notes.append("Good outdoor conditions.")
+        let candidates = ExerciseLibrary.starter.filter { template in
+            guard template.volumeEligible else { return false }
+            let suggested = SuggestedExerciseCandidate(template: template)
+            guard suggested.isResistanceExercise else { return false }
+            let trainsGroup = template.directMuscles.contains(group)
+                || template.primaryMuscleGroups.contains(group)
+                || template.primaryMuscles.contains { MuscleGroup.canonical($0) == group }
+            guard trainsGroup else { return false }
+            guard !excluded.contains(template.name.lowercased()) else { return false }
+            if let allowed = input.availableEquipment {
+                guard let equipment = template.equipment, allowed.contains(equipment) else {
+                    return false
                 }
             }
-            if indoor, let weather = input.weather, weather.isOutdoorUnsafe {
-                let unsafe = weather.outdoorUnsafeReason ?? "weather"
-                notes.append("Indoor session — \(unsafe).")
+            if let allowedIDs = input.allowedEquipmentIDs {
+                guard EquipmentCatalog.allows(requiredSetup: template.requiredSetup,
+                                              allowed: allowedIDs) else { return false }
             }
-            if matchesTypicalTime && habit.typicalModality == .cardio {
-                notes.append("Matches your usual routine.")
+            return true
+        }
+        let preferred = exerciseChoices(for: group).map { $0.lowercased() }
+        let byName = Dictionary(candidates.map { ($0.name.lowercased(), $0) },
+                                uniquingKeysWith: { first, _ in first })
+        var ordered: [ExerciseTemplate] = []
+        var seen = Set<String>()
+        for name in preferred {
+            if let template = byName[name], seen.insert(template.name.lowercased()).inserted {
+                ordered.append(template)
             }
-            if let scheduleNote = scheduledContextNote(input: input, modality: .cardio) {
-                notes.append(scheduleNote)
+        }
+        for template in candidates.sorted(by: { $0.name < $1.name })
+        where seen.insert(template.name.lowercased()).inserted {
+            ordered.append(template)
+        }
+        return ordered
+    }
+
+    private static func strengthCandidates(for gap: StrengthGap,
+                                           context: Context) -> [HomeRecommendation] {
+        let input = context.input
+        let eligible = eligibleStrengthExercises(for: gap.group, context: context)
+        guard !eligible.isEmpty else { return [] }
+        let reps = max(1, input.trainingGoal.firstPrescriptionReps)
+        let preferredSets = max(1, input.preferredSetsPerExercise)
+        let totalRemaining = max(1, Int(gap.remaining.rounded(.up)))
+        let baseEvidence = evidenceLines(context: context, strengthGap: gap)
+
+        if totalRemaining <= preferredSets {
+            let sets = max(1, totalRemaining)
+            return eligible.map { template in
+                makeSingleMovementRecommendation(template: template, group: gap.group,
+                                                 sets: sets, reps: reps,
+                                                 gap: gap, context: context,
+                                                 evidence: baseEvidence)
             }
-            let recommendation = HomeRecommendation(
-                id: "cardio.\(type.rawValue).\(indoor ? "indoor" : "outdoor")",
-                choice: .cardio(type: type, indoor: indoor),
-                title: title,
+        }
+
+        let exerciseCount = max(2, Int(ceil(Double(totalRemaining) / Double(preferredSets))))
+        let count = min(eligible.count, max(1, exerciseCount))
+        let variants = min(2, max(1, eligible.count - count + 1))
+        var results: [HomeRecommendation] = []
+        for offset in 0..<variants {
+            let chosenTemplates = Array(eligible.dropFirst(offset).prefix(count))
+            guard !chosenTemplates.isEmpty else { continue }
+            var remaining = totalRemaining
+            var items: [PlanItem] = []
+            for (index, template) in chosenTemplates.enumerated() {
+                let sets = min(preferredSets, remaining)
+                guard sets > 0 else { break }
+                remaining -= sets
+                items.append(PlanItem(id: index, movement: template.name,
+                                      reps: reps, targetSets: sets))
+            }
+            guard !items.isEmpty else { continue }
+            let plannedSets = items.reduce(0) { $0 + ($1.targetSets ?? 0) }
+            let keyLine = exerciseKeyLine(items.map(\.movement))
+            let planID = "v3.strength.routine.\(gap.group.rawValue).\(offset)."
+                + items.map { slug($0.movement) }.joined(separator: ".")
+            let plan = WorkoutPlan(id: planID,
+                                   name: "\(gap.group.displayName) Strength",
+                                   source: .coachSuggested,
+                                   scheme: .strength,
+                                   items: items)
+            let routine = HomeStrengthRoutine(plan: plan,
+                                              plannedSetTotal: plannedSets,
+                                              style: input.preferredWorkoutStyle)
+            let reason = String(
+                localized: "\(gap.group.displayName) is \(totalRemaining) sets short (\(Int(gap.current.rounded())) of \(Int(gap.target.rounded())) done). \(keyLine) targets the gap.",
+                bundle: FeatureLocalization.bundle)
+            let duration = max(10, items.count * 10)
+            results.append(HomeRecommendation(
+                id: planID,
+                choice: .strength(routine: routine),
+                title: routine.title,
                 reason: reason,
-                contextNote: notes.isEmpty ? nil : notes.joined(separator: " "),
-                symbol: type.symbol,
+                contextNote: contextNote(for: .strength, context: context),
+                symbol: "dumbbell.fill",
                 durationMinutes: duration,
-                sets: nil,
-                isOutdoor: !indoor,
-                timeOfDay: currentTime,
+                sets: plannedSets,
+                isOutdoor: false,
+                timeOfDay: context.timeOfDay,
                 weather: input.weather,
-                createdAt: input.now)
-            results.append(Candidate(recommendation: recommendation, score: score))
+                createdAt: input.now,
+                targetMuscleGroups: [gap.group],
+                primaryMuscle: gap.group,
+                equipment: nil,
+                evidence: baseEvidence))
         }
         return results
     }
 
-    private static func scheduledContextNote(input: HomeRecommendationInput,
-                                             modality: HomeWorkoutModality) -> String? {
-        guard let scheduled = input.scheduledToday.first else { return nil }
-        if scheduled.modality == modality {
-            return "Today's schedule already includes \(scheduled.title) (\(scheduled.modality.rawValue))."
-        }
-        return "Different from today's scheduled workout: \(scheduled.title)."
+    private static func makeSingleMovementRecommendation(template: ExerciseTemplate,
+                                                         group: MuscleGroup,
+                                                         sets: Int,
+                                                         reps: Int,
+                                                         gap: StrengthGap,
+                                                         context: Context,
+                                                         evidence: [String]) -> HomeRecommendation {
+        let input = context.input
+        let planID = "v3.strength.\(group.rawValue).\(slug(template.name)).\(sets)x\(reps)"
+        let item = PlanItem(id: 0, movement: template.name, reps: reps, targetSets: sets)
+        let plan = WorkoutPlan(id: planID, name: template.name,
+                               source: .coachSuggested, scheme: .strength, items: [item])
+        let routine = HomeStrengthRoutine(plan: plan, plannedSetTotal: sets,
+                                          style: input.preferredWorkoutStyle)
+        let reason = String(
+            localized: "\(Int(gap.current.rounded())) of \(Int(gap.target.rounded())) \(group.displayName) sets done. \(sets) sets of \(template.name) at \(reps) reps would meet your goal.",
+            bundle: FeatureLocalization.bundle)
+        return HomeRecommendation(
+            id: planID,
+            choice: .strength(routine: routine),
+            title: template.name,
+            reason: reason,
+            contextNote: contextNote(for: .strength, context: context),
+            symbol: "dumbbell.fill",
+            durationMinutes: nil,
+            sets: sets,
+            isOutdoor: false,
+            timeOfDay: context.timeOfDay,
+            weather: input.weather,
+            createdAt: input.now,
+            targetMuscleGroups: [group],
+            primaryMuscle: group,
+            equipment: template.equipment,
+            evidence: evidence)
     }
 
-    private static func suggestedCardioDuration(remaining: Double,
-                                                input: HomeRecommendationInput) -> Int {
-        guard remaining > 0 else { return 20 }
-        var calendar = input.calendar
+    // MARK: Cardio
+
+    private static func cardioCandidates(for need: Need,
+                                         context: Context) -> [HomeRecommendation] {
+        let input = context.input
+        let minutes = suggestedCardioDuration(remaining: need.remaining, context: context)
+        let canOutdoor = input.weather?.isOutdoorFriendly == true
+            && context.timeOfDay != .night
+        let available = input.availableCardioTypes
+        let explicitlyAvailable: (CardioType) -> Bool = { type in
+            available?.contains(type) ?? false
+        }
+        var options: [(CardioType, Bool)] = []
+        if canOutdoor {
+            for type in [CardioType.walk, .run] where !input.excludedCardioTypes.contains(type) {
+                options.append((type, false))
+            }
+            if explicitlyAvailable(.cycle), !input.excludedCardioTypes.contains(.cycle) {
+                options.append((.cycle, false))
+            }
+            if explicitlyAvailable(.swim), !input.excludedCardioTypes.contains(.swim) {
+                options.append((.swim, false))
+            }
+        }
+        var indoorOrder: [CardioType] = []
+        if explicitlyAvailable(.cycle), !input.excludedCardioTypes.contains(.cycle) {
+            indoorOrder.append(.cycle)
+        }
+        for type in [CardioType.walk, .run, .rowing, .elliptical, .stairClimber, .boxing]
+        where !indoorOrder.contains(type) && !input.excludedCardioTypes.contains(type) {
+            indoorOrder.append(type)
+        }
+        if explicitlyAvailable(.swim), !input.excludedCardioTypes.contains(.swim) {
+            indoorOrder.append(.swim)
+        }
+        for type in indoorOrder {
+            options.append((type, true))
+        }
+        return options.map { type, indoor in
+            makeCardioRecommendation(type: type, indoor: indoor, minutes: minutes,
+                                     need: need, context: context)
+        }
+    }
+
+    private static func makeCardioRecommendation(type: CardioType,
+                                                 indoor: Bool,
+                                                 minutes: Int,
+                                                 need: Need,
+                                                 context: Context) -> HomeRecommendation {
+        let input = context.input
+        let title = cardioTitle(type: type, indoor: indoor)
+        let gapMinutes = max(1, min(minutes, Int(need.remaining.rounded())))
+        let firstLine: String
+        if context.weatherIsUnsafe && indoor {
+            let condition = HomeWeatherEligibility.conditionText(
+                for: input.weather?.condition ?? .unknown)
+            firstLine = String(localized: "\(condition) now — outdoor options are removed.",
+                               bundle: FeatureLocalization.bundle)
+        } else if context.lifts > 0 {
+            firstLine = String(localized: "\(context.lifts) lifts in \(context.trainingDays) days.",
+                               bundle: FeatureLocalization.bundle)
+        } else {
+            firstLine = String(localized: "Cardio is \(gapMinutes) minutes short of your weekly goal.",
+                               bundle: FeatureLocalization.bundle)
+        }
+        let actionLine: String
+        if indoor {
+            if context.weatherIsUnsafe {
+                actionLine = String(localized: "\(title) covers the last \(gapMinutes) min of your cardio goal.",
+                                    bundle: FeatureLocalization.bundle)
+            } else {
+                actionLine = String(localized: "\(title) covers the last \(gapMinutes) min of your cardio goal from your history.",
+                                    bundle: FeatureLocalization.bundle)
+            }
+        } else {
+            let phrase: String
+            switch type {
+            case .walk: phrase = String(localized: "A walk", bundle: FeatureLocalization.bundle)
+            case .run: phrase = String(localized: "A run", bundle: FeatureLocalization.bundle)
+            case .cycle: phrase = String(localized: "A cycle", bundle: FeatureLocalization.bundle)
+            default: phrase = title
+            }
+            actionLine = String(localized: "\(phrase) can cover the last \(gapMinutes) min of your cardio goal.",
+                                bundle: FeatureLocalization.bundle)
+        }
+        let isBoxing = type == .boxing
+        let mode: HomeRecommendationMode = isBoxing ? .intervals : .steady
+        let intensity: HomeRecommendationIntensity = .moderate
+        return HomeRecommendation(
+            id: "v3.cardio.\(type.rawValue).\(indoor ? "indoor" : "outdoor")",
+            choice: .cardio(type: type, indoor: indoor),
+            title: title,
+            reason: firstLine + " " + actionLine,
+            contextNote: contextNote(for: .cardio, context: context),
+            symbol: cardioSymbol(type: type, indoor: indoor),
+            durationMinutes: minutes,
+            sets: nil,
+            isOutdoor: !indoor,
+            timeOfDay: context.timeOfDay,
+            weather: input.weather,
+            createdAt: input.now,
+            mode: mode,
+            intensity: intensity,
+            intervalRounds: isBoxing ? 6 : nil,
+            intervalWorkSeconds: isBoxing ? 120 : nil,
+            intervalRestSeconds: isBoxing ? 60 : nil,
+            targetMuscleGroups: [],
+            primaryMuscle: nil,
+            equipment: nil,
+            evidence: evidenceLines(context: context, strengthGap: nil))
+    }
+
+    // MARK: Yoga
+
+    private static func yogaCandidates(for need: Need,
+                                       context: Context) -> [HomeRecommendation] {
+        let minutes = max(10, min(60, Int(need.remaining.rounded())))
+        let poses = max(3, min(12, minutes / 3))
+        let flow = String(localized: "Evening flow", bundle: FeatureLocalization.bundle)
+        let reason = String(
+            localized: "Yoga is \(Int(need.remaining.rounded())) minutes short of your weekly goal. \(flow) covers \(minutes) minutes.",
+            bundle: FeatureLocalization.bundle)
+        return [HomeRecommendation(
+            id: "v3.yoga.evening-flow",
+            choice: .yoga(flowName: flow, minutes: minutes, poseCount: poses),
+            title: flow,
+            reason: reason,
+            contextNote: contextNote(for: .yoga, context: context),
+            symbol: "figure.yoga",
+            durationMinutes: minutes,
+            sets: nil,
+            isOutdoor: false,
+            timeOfDay: context.timeOfDay,
+            weather: context.input.weather,
+            createdAt: context.now,
+            mode: nil,
+            intensity: HomeRecommendationIntensity.easy,
+            targetMuscleGroups: [],
+            primaryMuscle: nil,
+            equipment: nil,
+            evidence: evidenceLines(context: context, strengthGap: nil))]
+    }
+
+    // MARK: Achieved / browse
+
+    private static func achievementRecommendation(context: Context) -> HomeRecommendation {
+        let input = context.input
+        let reason = String(
+            localized: "All enabled weekly goals are met. Review your totals for the week.",
+            bundle: FeatureLocalization.bundle)
+        return HomeRecommendation(
+            id: "v3.goals.achieved",
+            choice: .goalAchieved,
+            title: String(localized: "Weekly goals met", bundle: FeatureLocalization.bundle),
+            reason: reason,
+            contextNote: nil,
+            symbol: "checkmark.circle.fill",
+            durationMinutes: nil,
+            sets: nil,
+            isOutdoor: false,
+            timeOfDay: context.timeOfDay,
+            weather: input.weather,
+            createdAt: input.now,
+            targetMuscleGroups: [],
+            primaryMuscle: nil,
+            equipment: nil,
+            evidence: evidenceLines(context: context, strengthGap: nil))
+    }
+
+    private static func browseRecommendation(context: Context) -> HomeRecommendation {
+        let reason = String(
+            localized: "No eligible movement matched your current equipment and exclusions. Browse routines to choose a session.",
+            bundle: FeatureLocalization.bundle)
+        return HomeRecommendation(
+            id: "v3.browse.routines",
+            choice: .browse,
+            title: String(localized: "Browse routines", bundle: FeatureLocalization.bundle),
+            reason: reason,
+            contextNote: nil,
+            symbol: "list.bullet",
+            durationMinutes: nil,
+            sets: nil,
+            isOutdoor: false,
+            timeOfDay: context.timeOfDay,
+            weather: context.input.weather,
+            createdAt: context.now,
+            targetMuscleGroups: [],
+            primaryMuscle: nil,
+            equipment: nil,
+            evidence: evidenceLines(context: context, strengthGap: nil))
+    }
+
+    // MARK: Helpers
+
+    private static func contextNote(for goal: HomeRecommendationGoal,
+                                    context: Context) -> String? {
+        let input = context.input
+        var notes: [String] = []
+        if let scheduled = input.scheduledToday.first {
+            if scheduled.modality.rawValue == goal.rawValue {
+                notes.append(String(
+                    localized: "Today's schedule already includes \(scheduled.title) (\(scheduled.modality.rawValue)).",
+                    bundle: FeatureLocalization.bundle))
+            } else {
+                notes.append(String(
+                    localized: "Different from today's scheduled workout: \(scheduled.title).",
+                    bundle: FeatureLocalization.bundle))
+            }
+        }
+        if context.matchesTypicalTime {
+            notes.append(String(
+                localized: "Matches your usual \(context.timeOfDay.displayName) routine.",
+                bundle: FeatureLocalization.bundle))
+        }
+        if let weather = input.weather {
+            if weather.isOutdoorUnsafe {
+                let hazard = weather.outdoorUnsafeReason ?? "weather"
+                notes.append(String(localized: "Indoor session — \(hazard).",
+                                    bundle: FeatureLocalization.bundle))
+                if goal == .cardio {
+                    notes.append(String(localized: "Outdoor suggestion removed — \(hazard).",
+                                        bundle: FeatureLocalization.bundle))
+                }
+            } else if goal == .cardio, weather.isOutdoorFriendly {
+                notes.append(String(localized: "Good outdoor conditions.",
+                                    bundle: FeatureLocalization.bundle))
+            }
+        }
+        return notes.isEmpty ? nil : notes.joined(separator: " ")
+    }
+
+    private static func evidenceLines(context: Context,
+                                      strengthGap: StrengthGap?) -> [String] {
+        let input = context.input
+        var lines: [String] = []
+        lines.append(String(localized: "This week: \(context.lifts) lifts on \(context.trainingDays) days.",
+                            bundle: FeatureLocalization.bundle))
+        let cardioCurrent = Int(input.cardioMinutes.rounded())
+        let cardioTarget = Int(input.cardioTargetMinutes.rounded())
+        lines.append(String(localized: "Cardio: \(cardioCurrent) of \(cardioTarget) moderate minutes.",
+                            bundle: FeatureLocalization.bundle))
+        if let strengthGap {
+            lines.append(String(
+                localized: "Strength: \(strengthGap.group.displayName) \(Int(strengthGap.current.rounded())) of \(Int(strengthGap.target.rounded())) sets, \(Int(strengthGap.planned.rounded())) planned today.",
+                bundle: FeatureLocalization.bundle))
+        }
+        let dates = trainingDateText(context)
+        if !dates.isEmpty {
+            lines.append(String(localized: "Training dates: \(dates).",
+                                bundle: FeatureLocalization.bundle))
+        }
+        var exclusions: [String] = input.excludedCardioTypes.map(\.displayName)
+        exclusions.append(contentsOf: input.excludedMovementNames.sorted())
+        if !exclusions.isEmpty {
+            lines.append(String(localized: "Exclusions: \(exclusions.joined(separator: ", ")).",
+                                bundle: FeatureLocalization.bundle))
+        }
+        return lines
+    }
+
+    private static func trainingDateText(_ context: Context) -> String {
+        let days = Set(context.weekEntries.map { context.calendar.startOfDay(for: $0.date) }).sorted()
+        guard !days.isEmpty else { return "" }
+        let formatter = DateFormatter()
+        formatter.calendar = context.calendar
+        formatter.timeZone = context.calendar.timeZone
+        formatter.locale = Locale.current
+        formatter.setLocalizedDateFormatFromTemplate("EEEMMMd")
+        return days.map { formatter.string(from: $0) }.joined(separator: ", ")
+    }
+
+    private static func exerciseKeyLine(_ names: [String]) -> String {
+        guard !names.isEmpty else { return "" }
+        if names.count <= 2 { return names.joined(separator: ", ") }
+        return names.prefix(2).joined(separator: ", ") + " +\(names.count - 2)"
+    }
+
+    private static func suggestedCardioDuration(remaining: Double, context: Context) -> Int {
+        if remaining <= 60 {
+            let rounded = Int((remaining / 5).rounded()) * 5
+            return min(60, max(15, rounded))
+        }
+        var calendar = context.calendar
         calendar.firstWeekday = 2
         calendar.minimumDaysInFirstWeek = 4
-        let today = calendar.startOfDay(for: input.now)
+        let today = calendar.startOfDay(for: context.now)
         var daysLeft = 1
-        if let week = calendar.dateInterval(of: .weekOfYear, for: input.now) {
+        if let week = calendar.dateInterval(of: .weekOfYear, for: context.now) {
             daysLeft = max(1, calendar.dateComponents([.day], from: today, to: week.end).day ?? 1)
         }
         let perDay = remaining / Double(daysLeft)
@@ -371,32 +908,99 @@ public enum HomeRecommendationEngine {
         return min(60, max(15, rounded))
     }
 
-    private static func recentSameCardio(type: CardioType,
-                                         input: HomeRecommendationInput) -> Bool {
-        let cutoff = input.now.addingTimeInterval(-3 * 24 * 60 * 60)
-        return input.history.contains {
-            $0.modality == .cardio && $0.cardioType == type
-            && $0.date <= input.now && $0.date >= cutoff
-        }
-    }
-
-    private static func cardioTitle(type: CardioType, indoor: Bool,
-                                    time: WorkoutTimeOfDay) -> String {
+    private static func cardioTitle(type: CardioType, indoor: Bool) -> String {
         if indoor {
             switch type {
-            case .run: return "Treadmill Run"
-            case .walk: return "Indoor Walk"
-            case .cycle: return "Indoor Cycle"
-            case .rowing: return "Indoor Rowing"
-            default: return type.displayName
+            case .run:
+                #if os(Linux)
+                return "Treadmill run"
+                #else
+                return String(localized: "Treadmill run", bundle: FeatureLocalization.bundle)
+                #endif
+            case .walk:
+                #if os(Linux)
+                return "Indoor walk"
+                #else
+                return String(localized: "Indoor walk", bundle: FeatureLocalization.bundle)
+                #endif
+            case .cycle:
+                #if os(Linux)
+                return "Indoor cycling"
+                #else
+                return String(localized: "Indoor cycling", bundle: FeatureLocalization.bundle)
+                #endif
+            case .rowing:
+                #if os(Linux)
+                return "Indoor rowing"
+                #else
+                return String(localized: "Indoor rowing", bundle: FeatureLocalization.bundle)
+                #endif
+            case .elliptical:
+                #if os(Linux)
+                return "Elliptical"
+                #else
+                return String(localized: "Elliptical", bundle: FeatureLocalization.bundle)
+                #endif
+            case .stairClimber:
+                #if os(Linux)
+                return "Stairs"
+                #else
+                return String(localized: "Stairs", bundle: FeatureLocalization.bundle)
+                #endif
+            case .boxing:
+                #if os(Linux)
+                return "Boxing"
+                #else
+                return String(localized: "Boxing", bundle: FeatureLocalization.bundle)
+                #endif
+            case .swim:
+                #if os(Linux)
+                return "Swim"
+                #else
+                return String(localized: "Swim", bundle: FeatureLocalization.bundle)
+                #endif
+            default:
+                return type.displayName
             }
         }
-        return "\(time.displayName.capitalized) \(type.displayName)"
+        switch type {
+        case .walk:
+            #if os(Linux)
+            return "Brisk outdoor walk"
+            #else
+            return String(localized: "Brisk outdoor walk", bundle: FeatureLocalization.bundle)
+            #endif
+        case .run:
+            #if os(Linux)
+            return "Outdoor run"
+            #else
+            return String(localized: "Outdoor run", bundle: FeatureLocalization.bundle)
+            #endif
+        case .cycle:
+            #if os(Linux)
+            return "Outdoor cycle"
+            #else
+            return String(localized: "Outdoor cycle", bundle: FeatureLocalization.bundle)
+            #endif
+        default:
+            return type.displayName
+        }
     }
 
-    private static func formatSets(_ value: Double) -> String {
-        if abs(value.rounded() - value) < 0.05 { return String(Int(value.rounded())) }
-        return String(format: "%.1f", value)
+    private static func cardioSymbol(type: CardioType, indoor: Bool) -> String {
+        if indoor {
+            switch type {
+            case .cycle: return "figure.indoor.cycle"
+            case .rowing: return "figure.rower"
+            case .elliptical: return "figure.elliptical"
+            case .stairClimber: return "figure.stairs"
+            case .boxing: return "figure.boxing"
+            case .swim: return "figure.pool.swim"
+            case .hiit: return "figure.highintensity.intervaltraining"
+            default: return type.symbol
+            }
+        }
+        return type.symbol
     }
 
     private static func slug(_ value: String) -> String {
@@ -407,75 +1011,12 @@ public enum HomeRecommendationEngine {
             .joined(separator: "-")
     }
 
-    private static func unit<R: RandomNumberGenerator>(_ generator: inout R) -> Double {
-        Double(generator.next()) / Double(UInt64.max)
-    }
-
-    private static func fallbackRecommendation(input: HomeRecommendationInput) -> HomeRecommendation {
-        let time = WorkoutTimeOfDay(date: input.now, calendar: input.calendar)
-        let routine = HomeStrengthRoutine.fallback(
-            preferredSets: input.preferredSetsPerExercise,
-            goal: input.trainingGoal)
-        return HomeRecommendation(
-            id: "strength.fallback",
-            choice: .strength(routine: routine),
-            title: routine.title,
-            reason: "Start with a balanced full-body strength routine this week.",
-            contextNote: nil,
-            symbol: "dumbbell.fill",
-            durationMinutes: nil,
-            sets: routine.plannedSetTotal,
-            isOutdoor: false,
-            timeOfDay: time,
-            weather: input.weather,
-            createdAt: input.now)
-    }
-
-    /// Routines are produced by the same capped coach generator used by Lift.
-    /// A second variant excludes the first routine's movements so "Another"
-    /// can offer a genuinely different full session.
-    private static func strengthRoutines(input: HomeRecommendationInput) -> [HomeStrengthRoutine] {
-        let completed = Dictionary(uniqueKeysWithValues: input.weeklySetsByMuscle.map {
-            ($0.key.rawValue, $0.value)
-        })
-        let preferred = input.preferredWorkoutStyle == .personalized
-            ? .fitness : input.preferredWorkoutStyle
-        var excluded = Set<String>()
-        var routines: [HomeStrengthRoutine] = []
-        for _ in 0..<2 {
-            let suggestionInput = SuggestedWorkoutInput(
-                completedSetsByMuscle: completed,
-                candidates: routineCandidates,
-                recentlyCompletedCandidateIDs: excluded,
-                trackedGroups: input.trackedMuscles,
-                preferredSetsPerExercise: input.preferredSetsPerExercise,
-                trainingGoal: input.trainingGoal,
-                preferredStyle: preferred)
-            let option = SuggestedWorkoutGenerator.generatePersonalized(input: suggestionInput)
-            guard option.isLaunchable, !option.plan.items.isEmpty else { break }
-            let routine = HomeStrengthRoutine(
-                plan: option.plan,
-                plannedSetTotal: option.plannedSetTotal,
-                style: option.style)
-            if routine.exerciseCount >= 4,
-               !routines.contains(where: { $0.exerciseNames == routine.exerciseNames }) {
-                routines.append(routine)
-            }
-            excluded.formUnion(option.exercises.map(\.candidateID))
-            if option.exercises.isEmpty { break }
-        }
-        return routines
-    }
-
     /// Builds the starter candidate projection during background store
     /// preparation. Without this the first recommendation's lazy static paid
     /// the full catalog map while the Home card was waiting to render.
     public static func prewarm() {
-        _ = routineCandidates
+        _ = ExerciseLibrary.starter
     }
-
-    private static let routineCandidates: [SuggestedExerciseCandidate] =
-        ExerciseLibrary.starter.map { SuggestedExerciseCandidate(template: $0) }
 }
 
 /// UserDefaults-backed recency history. It stores only recommendation IDs and

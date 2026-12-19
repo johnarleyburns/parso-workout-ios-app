@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
@@ -12,9 +13,9 @@ extension HomeView {
         horizontalSizeClass == .regular && !dynamicTypeSize.isAccessibilitySize
     }
 
-    /// `homeCoachPresentation` is projected once by HomeView+DashboardScroll
-    /// and passed here as `presentation`, so the card, secondary strip and
-    /// additional actions share one immutable value.
+    /// `homeCoachPresentation` and `homeWeeklyCoachHistory` are projected once
+    /// by HomeView+DashboardScroll and passed here as `presentation`/history,
+    /// so the card, weekly strip and Why share one immutable value.
     @ViewBuilder
     func dashboardTopContent(presentation: HomeCoachPresentation,
                              containerWidth: Double) -> some View {
@@ -44,7 +45,16 @@ extension HomeView {
                 onPrimary: { performHomeCoachPrimary(presentation) },
                 onAlternate: { performHomeCoachAlternate(presentation) },
                 onViewThisWeek: { rootTabSelection.wrappedValue = .progress },
-                onOpenSourceWorkout: openHomeCoachWorkoutSummary)
+                onOpenSourceWorkout: openHomeCoachWorkoutSummary,
+                onEnableWeather: { path.append(HomeRoute.coachInsightsSettings) },
+                onOpenWeatherSettings: {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        openURL(url)
+                    }
+                },
+                onRetryWeather: {
+                    Task { @MainActor in await refreshHomeRecommendation() }
+                })
         }
     }
 

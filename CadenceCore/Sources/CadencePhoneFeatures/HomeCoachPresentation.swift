@@ -2,6 +2,15 @@ import CadenceCore
 import CadenceFeatures
 import Foundation
 
+public enum HomeCoachWeatherStatus: Equatable, Sendable {
+    case hidden
+    case disabled
+    case denied
+    case checking
+    case unavailable
+    case available
+}
+
 public enum HomeCoachIntent: String, Equatable, Sendable {
     case liveOrResume
     case loading
@@ -143,6 +152,11 @@ public struct HomeCoachPresentationInput: Equatable, Sendable {
     public let sessionStateKey: String
     public let selectedPlanID: String?
     public let excludedKeys: [String]
+    public let cardioTargetMinutes: Double
+    public let yogaMinutes: Int
+    public let yogaTargetMinutes: Int
+    public let goalsKnown: Bool
+    public let weatherStatus: HomeCoachWeatherStatus
 
     public init(now: Date, calendar: Calendar, isHydrating: Bool,
                 activeSession: HomeCoachActiveSession?,
@@ -161,7 +175,12 @@ public struct HomeCoachPresentationInput: Equatable, Sendable {
                 historyRevision: String,
                 sessionStateKey: String,
                 selectedPlanID: String?,
-                excludedKeys: [String]) {
+                excludedKeys: [String],
+                cardioTargetMinutes: Double = 150,
+                yogaMinutes: Int = 0,
+                yogaTargetMinutes: Int = 0,
+                goalsKnown: Bool = true,
+                weatherStatus: HomeCoachWeatherStatus = .hidden) {
         self.now = now
         self.calendar = calendar
         self.isHydrating = isHydrating
@@ -182,6 +201,11 @@ public struct HomeCoachPresentationInput: Equatable, Sendable {
         self.sessionStateKey = sessionStateKey
         self.selectedPlanID = selectedPlanID
         self.excludedKeys = excludedKeys
+        self.cardioTargetMinutes = max(1, cardioTargetMinutes)
+        self.yogaMinutes = max(0, yogaMinutes)
+        self.yogaTargetMinutes = max(0, yogaTargetMinutes)
+        self.goalsKnown = goalsKnown
+        self.weatherStatus = weatherStatus
     }
 }
 
@@ -198,6 +222,8 @@ public struct HomeCoachPresentation: Equatable, Sendable {
     public let revision: String
     public let dayKey: String
     public let suppressesStarts: Bool
+    public let preview: HomeCoachPreview?
+    public let weatherStatus: HomeCoachWeatherStatus
 
     public var weatherAttributionVisible: Bool { weather != nil }
 
@@ -215,29 +241,58 @@ public struct HomeCoachPresentation: Equatable, Sendable {
         let scheduleKey = input.scheduledItems.map {
             "\($0.occurrenceID)@\(Int($0.scheduledDate.timeIntervalSince1970))#\($0.status.rawValue)"
         }.joined(separator: ",")
-        let revision = revision(dayKey: dayKey, bucket: bucket, weather: weather,
-                                weatherEligible: weather != nil,
-                                scheduleKey: scheduleKey, input: input)
+        let effectiveWeatherStatus: HomeCoachWeatherStatus = {
+            if weather != nil { return .available }
+            if !input.weatherPreferenceEnabled { return .disabled }
+            if !input.weatherAuthorized { return .denied }
+            switch input.weatherStatus {
+            case .available: return .unavailable
+            case .hidden, .disabled, .denied, .checking, .unavailable:
+                return input.weatherStatus
+            }
+        }()
+        let baseRevision = revision(dayKey: dayKey, bucket: bucket, weather: weather,
+                                    weatherEligible: weather != nil,
+                                    scheduleKey: scheduleKey, input: input)
+        let revision = baseRevision + "|weatherStatus=\(effectiveWeatherStatus)"
         let supporting = supportingRows(input: input)
 
         // Priority 1: any owned, parked, pending recovery or Watch session.
         if let active = input.activeSession {
             let message = historyPhrase(from: input.weeklyHistory)
+            let action = active.isWatchOwned ? "Open on Watch" : "Resume"
+            let mainRoute: HomeCoachRoute? = active.isWatchOwned
+                ? .openOnWatch
+                : active.sessionID.map { .resumeStrength($0) }
+            let activePreview = mainRoute.map { route in
+                HomeCoachPreview.status(
+                    id: "resume.\(active.sessionID?.uuidString ?? "watch")",
+                    route: route,
+                    symbol: active.isWatchOwned ? "applewatch" : "play.fill",
+                    title: active.title,
+                    summary: active.setsCount > 0
+                        ? String(localized: "\(active.setsCount) sets",
+                                 bundle: FeatureLocalization.bundle)
+                        : nil,
+                    rationale: message,
+                    actionTitle: action,
+                    actionSymbol: active.isWatchOwned ? "applewatch" : "play.fill")
+            }
             return HomeCoachPresentation(
                 intent: .liveOrResume,
                 message: message,
-                actionTitle: active.isWatchOwned ? "Open on Watch" : "Resume",
+                actionTitle: action,
                 alternateTitle: "View this week",
-                mainRoute: active.isWatchOwned
-                    ? .openOnWatch
-                    : active.sessionID.map { .resumeStrength($0) },
+                mainRoute: mainRoute,
                 alternateRoute: .viewThisWeek,
                 weather: nil,
                 supportingRows: supporting,
                 whyDetails: whyDetails(input: input, weather: nil),
                 revision: revision,
                 dayKey: dayKey,
-                suppressesStarts: true)
+                suppressesStarts: true,
+                preview: activePreview,
+                weatherStatus: effectiveWeatherStatus)
         }
 
         // Priority 2: dashboard still hydrating.
@@ -255,7 +310,9 @@ public struct HomeCoachPresentation: Equatable, Sendable {
                 whyDetails: [],
                 revision: revision,
                 dayKey: dayKey,
-                suppressesStarts: false)
+                suppressesStarts: false,
+                preview: nil,
+                weatherStatus: effectiveWeatherStatus)
         }
 
         // Priority 3: an unfinished scheduled item today.
@@ -285,6 +342,17 @@ public struct HomeCoachPresentation: Equatable, Sendable {
                 alternateTitle = String(localized: "Indoor preview",
                                         bundle: FeatureLocalization.bundle)
             }
+            let scheduleSymbol = modalitySymbol(scheduled.modality)
+            let scheduledPreview = HomeCoachPreview.status(
+                id: "scheduled.\(scheduled.occurrenceID)",
+                route: .scheduledOccurrence(scheduled.occurrenceID),
+                symbol: scheduleSymbol,
+                title: scheduled.title,
+                summary: String(localized: "\(scheduled.durationMinutes) min",
+                                bundle: FeatureLocalization.bundle),
+                rationale: message,
+                actionTitle: action,
+                actionSymbol: scheduleSymbol)
             return HomeCoachPresentation(
                 intent: .scheduled,
                 message: message,
@@ -297,12 +365,25 @@ public struct HomeCoachPresentation: Equatable, Sendable {
                 whyDetails: whyDetails(input: input, weather: weather),
                 revision: revision,
                 dayKey: dayKey,
-                suppressesStarts: false)
+                suppressesStarts: false,
+                preview: scheduledPreview,
+                weatherStatus: effectiveWeatherStatus)
         }
 
         // Priority 4: just persisted a workout with no remaining plan.
         if let saved = input.justSavedWorkoutID {
             let message = historyPhrase(from: input.weeklyHistory)
+            let savedPreview = HomeCoachPreview.status(
+                id: "saved.\(saved.uuidString)",
+                route: .workoutSummary(saved),
+                symbol: "checkmark.circle.fill",
+                title: String(localized: "View summary",
+                              bundle: FeatureLocalization.bundle),
+                summary: nil,
+                rationale: message,
+                actionTitle: String(localized: "View summary",
+                                    bundle: FeatureLocalization.bundle),
+                actionSymbol: "checkmark.circle.fill")
             return HomeCoachPresentation(
                 intent: .justSaved,
                 message: message,
@@ -315,15 +396,29 @@ public struct HomeCoachPresentation: Equatable, Sendable {
                 whyDetails: whyDetails(input: input, weather: nil),
                 revision: revision,
                 dayKey: dayKey,
-                suppressesStarts: false)
+                suppressesStarts: false,
+                preview: savedPreview,
+                weatherStatus: effectiveWeatherStatus)
         }
 
         // Priority 5: no eligible completed history and no plan.
         if !input.hasEligibleCompletedHistory && !input.hasEligiblePlan {
+            let firstUseMessage = String(localized: "Choose a routine to start, or browse exercises to build your own session.",
+                                        bundle: FeatureLocalization.bundle)
+            let firstUsePreview = HomeCoachPreview.status(
+                id: "firstUse",
+                route: .browseRoutines,
+                symbol: "sparkles",
+                title: String(localized: "Browse routines",
+                              bundle: FeatureLocalization.bundle),
+                summary: nil,
+                rationale: firstUseMessage,
+                actionTitle: String(localized: "Browse routines",
+                                    bundle: FeatureLocalization.bundle),
+                actionSymbol: "list.bullet")
             return HomeCoachPresentation(
                 intent: .firstUse,
-                message: String(localized: "Choose a routine to start, or browse exercises to build your own session.",
-                                bundle: FeatureLocalization.bundle),
+                message: firstUseMessage,
                 actionTitle: "Browse routines",
                 alternateTitle: "Find exercises",
                 mainRoute: .browseRoutines,
@@ -333,17 +428,74 @@ public struct HomeCoachPresentation: Equatable, Sendable {
                 whyDetails: [],
                 revision: revision,
                 dayKey: dayKey,
-                suppressesStarts: false)
+                suppressesStarts: false,
+                preview: firstUsePreview,
+                weatherStatus: effectiveWeatherStatus)
         }
 
-        // Priority 6: an available suggestion.
+        // Priority 6: one concrete preview and its exact route, published together.
         if let suggestion = resolvedSuggestion(input: input, weather: weather) {
+            if case .goalAchieved = suggestion.choice {
+                let preview = HomeCoachPreview.goalAchieved(
+                    recommendation: suggestion,
+                    history: input.weeklyHistory,
+                    cardioTargetMinutes: input.cardioTargetMinutes,
+                    yogaMinutes: input.yogaMinutes,
+                    yogaTargetMinutes: input.yogaTargetMinutes)
+                return HomeCoachPresentation(
+                    intent: .suggestion,
+                    message: suggestion.reason,
+                    actionTitle: preview.actionTitle,
+                    alternateTitle: nil,
+                    mainRoute: .viewThisWeek,
+                    alternateRoute: nil,
+                    weather: weather,
+                    supportingRows: supporting,
+                    whyDetails: whyDetails(input: input, weather: weather,
+                                           recommendation: suggestion),
+                    revision: revision,
+                    dayKey: dayKey,
+                    suppressesStarts: false,
+                    preview: preview,
+                    weatherStatus: effectiveWeatherStatus)
+            }
+            if case .browse = suggestion.choice {
+                let preview = HomeCoachPreview.make(
+                    recommendation: suggestion,
+                    route: .browseRoutines,
+                    actionTitle: String(localized: "Browse routines",
+                                        bundle: FeatureLocalization.bundle),
+                    history: input.weeklyHistory,
+                    cardioTargetMinutes: input.cardioTargetMinutes)
+                return HomeCoachPresentation(
+                    intent: .suggestion,
+                    message: suggestion.reason,
+                    actionTitle: preview.actionTitle,
+                    alternateTitle: nil,
+                    mainRoute: .browseRoutines,
+                    alternateRoute: nil,
+                    weather: weather,
+                    supportingRows: supporting,
+                    whyDetails: whyDetails(input: input, weather: weather,
+                                           recommendation: suggestion),
+                    revision: revision,
+                    dayKey: dayKey,
+                    suppressesStarts: false,
+                    preview: preview,
+                    weatherStatus: effectiveWeatherStatus)
+            }
             let action = actionTitle(for: suggestion)
-            let message = suggestionMessage(input: input, recommendation: suggestion,
-                                            weather: weather, bucket: bucket)
+            let preview = HomeCoachPreview.make(
+                recommendation: suggestion,
+                route: .recommendation(suggestion),
+                actionTitle: action,
+                history: input.weeklyHistory,
+                cardioTargetMinutes: input.cardioTargetMinutes,
+                yogaMinutes: input.yogaMinutes,
+                yogaTargetMinutes: input.yogaTargetMinutes)
             return HomeCoachPresentation(
                 intent: .suggestion,
-                message: message,
+                message: suggestion.reason,
                 actionTitle: action,
                 alternateTitle: "Browse routines",
                 mainRoute: .recommendation(suggestion),
@@ -354,15 +506,29 @@ public struct HomeCoachPresentation: Equatable, Sendable {
                                        recommendation: suggestion),
                 revision: revision,
                 dayKey: dayKey,
-                suppressesStarts: false)
+                suppressesStarts: false,
+                preview: preview,
+                weatherStatus: effectiveWeatherStatus)
         }
 
         // Priority 7: no eligible suggestion or unavailable history.
+        let browseMessage = String(
+            localized: "Choose a routine you have done before or browse routines.",
+            bundle: FeatureLocalization.bundle)
+        let browsePreview = HomeCoachPreview.status(
+            id: "browse.find",
+            route: .findExercises,
+            symbol: "magnifyingglass",
+            title: String(localized: "Find exercises",
+                          bundle: FeatureLocalization.bundle),
+            summary: nil,
+            rationale: browseMessage,
+            actionTitle: String(localized: "Find exercises",
+                                bundle: FeatureLocalization.bundle),
+            actionSymbol: "magnifyingglass")
         return HomeCoachPresentation(
             intent: .browse,
-            message: historyPhrase(from: input.weeklyHistory) + " " + String(
-                localized: "Find an exercise or browse routines when you are ready.",
-                bundle: FeatureLocalization.bundle),
+            message: browseMessage,
             actionTitle: "Find exercises",
             alternateTitle: "Browse routines",
             mainRoute: .findExercises,
@@ -372,7 +538,9 @@ public struct HomeCoachPresentation: Equatable, Sendable {
             whyDetails: whyDetails(input: input, weather: nil),
             revision: revision,
             dayKey: dayKey,
-            suppressesStarts: false)
+            suppressesStarts: false,
+            preview: browsePreview,
+            weatherStatus: effectiveWeatherStatus)
     }
 
     private static func localDayKey(for date: Date, calendar: Calendar) -> String {
@@ -447,6 +615,12 @@ public struct HomeCoachPresentation: Equatable, Sendable {
         case .strength:
             return String(localized: "Review workout",
                           bundle: FeatureLocalization.bundle)
+        case .yoga:
+            return String(localized: "Review yoga", bundle: FeatureLocalization.bundle)
+        case .goalAchieved:
+            return String(localized: "View this week", bundle: FeatureLocalization.bundle)
+        case .browse:
+            return String(localized: "Browse routines", bundle: FeatureLocalization.bundle)
         }
     }
 
@@ -480,29 +654,6 @@ public struct HomeCoachPresentation: Equatable, Sendable {
                       bundle: FeatureLocalization.bundle)
     }
 
-    private static func suggestionMessage(input: HomeCoachPresentationInput,
-                                          recommendation: HomeRecommendation,
-                                          weather: HomeCoachWeatherDisplay?,
-                                          bucket: WorkoutTimeOfDay) -> String {
-        var pieces = [historyPhrase(from: input.weeklyHistory)]
-        if let weather {
-            if weather.isUnsafe {
-                let reason = weather.hazardReason ?? weather.conditionText.lowercased()
-                pieces.append(String(localized: "It’s \(weather.conditionText.lowercased()) right now — \(reason), so this suggestion stays indoors.",
-                                     bundle: FeatureLocalization.bundle))
-            } else {
-                pieces.append(String(localized: "It’s \(weather.conditionText.lowercased()) this \(bucket.displayName).",
-                                     bundle: FeatureLocalization.bundle))
-            }
-        }
-        let duration = recommendation.durationMinutes.map {
-            String(localized: "a \($0)-minute ", bundle: FeatureLocalization.bundle)
-        } ?? "a "
-        pieces.append(String(localized: "Try \(duration)\(recommendation.title.lowercased()).",
-                             bundle: FeatureLocalization.bundle))
-        return pieces.joined(separator: " ")
-    }
-
     private static func supportingRows(input: HomeCoachPresentationInput) -> [HomeCoachSupportingRow] {
         input.scheduledItems
             .filter { $0.status == .scheduled || $0.status == .started || $0.status == .rescheduled }
@@ -522,16 +673,36 @@ public struct HomeCoachPresentation: Equatable, Sendable {
         var details: [String] = []
         let week = input.weeklyHistory.thisWeek
         details.append(String(
-            localized: "This week: \(week.strengthSessions) strength sessions, \(week.cardioSessions) cardio sessions, \(week.yogaSessions) yoga sessions across \(week.trainingDays) training days.",
+            localized: "This week: \(week.strengthSessions) lifts on \(week.trainingDays) days.",
+            bundle: FeatureLocalization.bundle))
+        details.append(String(
+            localized: "Cardio: \(week.cardioMinutes) of \(Int(input.cardioTargetMinutes.rounded())) moderate minutes.",
             bundle: FeatureLocalization.bundle))
         if let recommendation {
             details.append(recommendation.title)
             details.append(recommendation.reason)
             if let note = recommendation.contextNote { details.append(note) }
+            for line in recommendation.evidence where !details.contains(line) {
+                details.append(line)
+            }
         }
         if let weather {
-            details.append(String(localized: "Current conditions: \(weather.accessibilityText). Observed within the last 30 minutes. \(weather.isUnsafe ? "Outdoor conditions are flagged unsafe." : "Outdoor conditions are suitable.")",
-                                 bundle: FeatureLocalization.bundle))
+            if let observedAt = input.weather?.updatedAt {
+                let time = HomeTodaySchedulePresenter.timeText(
+                    for: observedAt, calendar: input.calendar)
+                details.append(String(
+                    localized: "Current conditions observed at \(time): \(weather.accessibilityText).",
+                    bundle: FeatureLocalization.bundle))
+            } else {
+                details.append(String(
+                    localized: "Current conditions: \(weather.accessibilityText).",
+                    bundle: FeatureLocalization.bundle))
+            }
+            details.append(weather.isUnsafe
+                ? String(localized: "Outdoor conditions are flagged unsafe.",
+                         bundle: FeatureLocalization.bundle)
+                : String(localized: "Outdoor conditions are suitable.",
+                         bundle: FeatureLocalization.bundle))
         }
         let items = input.scheduledItems.filter {
             $0.status == .scheduled || $0.status == .started || $0.status == .rescheduled
@@ -540,10 +711,24 @@ public struct HomeCoachPresentation: Equatable, Sendable {
             details.append(String(localized: "Scheduled: \(item.title) at \(HomeTodaySchedulePresenter.timeText(for: item.scheduledDate)).",
                                  bundle: FeatureLocalization.bundle))
         }
+        if !input.excludedKeys.isEmpty {
+            details.append(String(
+                localized: "Exclusions: \(input.excludedKeys.sorted().joined(separator: ", ")).",
+                bundle: FeatureLocalization.bundle))
+        }
         if !input.weatherPreferenceEnabled {
             details.append(String(localized: "Weather use is off in Settings.",
                                  bundle: FeatureLocalization.bundle))
         }
         return details
+    }
+
+    private static func modalitySymbol(_ modality: HomeWorkoutModality?) -> String {
+        switch modality {
+        case .strength: return "dumbbell.fill"
+        case .cardio: return "figure.run"
+        case .yoga: return "figure.yoga"
+        default: return "calendar"
+        }
     }
 }

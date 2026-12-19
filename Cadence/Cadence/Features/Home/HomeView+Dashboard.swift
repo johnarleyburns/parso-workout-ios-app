@@ -100,6 +100,17 @@ extension HomeView {
                     recommendation: alternative,
                     timeText: String(localized: "Indoor preview"))
             }
+            .sheet(item: $homeCoachReviewRecommendation) { recommendation in
+                HomeRecommendationDetailSheet(
+                    recommendation: recommendation,
+                    timeText: recommendation.durationMinutes.map {
+                        String(localized: "\($0) min")
+                    } ?? "",
+                    onStart: {
+                        homeCoachReviewRecommendation = nil
+                        startHomeRecommendation(recommendation)
+                    })
+            }
             .alert("Workout already in progress", isPresented: $showWorkoutConflict) {
                 if active.strengthSession != nil {
                     Button("Resume") { active.present(); showWorkoutConflict = false }

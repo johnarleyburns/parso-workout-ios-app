@@ -103,10 +103,12 @@ extension HomeRecommendationInput {
         var history: [HomeActivityHistoryEntry] = []
         for session in sessions
         where session.deletedAt == nil && session.countsAsStrengthHistory
+            && session.completedOwnerWorkingSetCount > 0
             && session.date <= now && session.date >= cutoff {
             history.append(HomeActivityHistoryEntry(
                 modality: .strength, date: session.date,
-                durationMinutes: session.duration / 60))
+                durationMinutes: session.duration / 60,
+                isOwnerOnly: true))
         }
         for workout in cardio
         where workout.deletedAt == nil && workout.end != nil

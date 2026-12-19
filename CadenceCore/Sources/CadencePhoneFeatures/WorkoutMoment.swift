@@ -207,13 +207,18 @@ public struct HomeActivityHistoryEntry: Equatable, Hashable, Sendable {
     public let date: Date
     public let durationMinutes: Double
     public let cardioType: CardioType?
+    /// False for records that belong only to a partner or were imported as a
+    /// duplicate without owner sets; the recommendation evidence skips these.
+    public let isOwnerOnly: Bool
 
     public init(modality: HomeWorkoutModality, date: Date,
-                durationMinutes: Double, cardioType: CardioType? = nil) {
+                durationMinutes: Double, cardioType: CardioType? = nil,
+                isOwnerOnly: Bool = true) {
         self.modality = modality
         self.date = date
         self.durationMinutes = max(0, durationMinutes)
         self.cardioType = cardioType
+        self.isOwnerOnly = isOwnerOnly
     }
 }
 

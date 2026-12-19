@@ -363,6 +363,10 @@ extension HomeView {
                     citationIDs: [CitationRegistry.piercy2018PhysicalActivityGuidelines.id])
                 launchSuggestedCardio(suggestion)
             }
+        case .yoga:
+            yogaHomePresented = true
+        case .goalAchieved, .browse:
+            rootTabSelection.wrappedValue = .progress
         }
     }
 }

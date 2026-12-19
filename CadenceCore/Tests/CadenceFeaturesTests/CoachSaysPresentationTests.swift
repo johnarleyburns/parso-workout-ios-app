@@ -1,5 +1,7 @@
 import Foundation
 import Testing
+import CadenceCore
+import CadencePhoneFeatures
 
 /// Structural contracts for the phone/iPad-only Coach says surfaces and the
 /// typewriter reveal. Rendered behavior is covered by the device checklist.
@@ -185,5 +187,114 @@ struct CoachSaysPresentationTests {
         #expect(actions.contains(".transaction { $0.animation = nil }"))
         let homeScroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
         #expect(homeScroll.contains(".cadenceFont(.captionSemibold)"))
+    }
+    @Test func v3CoachCardUsesImmutablePreviewWeatherStatesAndExactRoute() throws {
+        let card = try source("Cadence/Cadence/Features/Home/HomeCoachSaysCard.swift")
+        let presentation = try source("CadenceCore/Sources/CadencePhoneFeatures/HomeCoachPresentation.swift")
+        let preview = try source("CadenceCore/Sources/CadencePhoneFeatures/HomeCoachPreview.swift")
+        let wiring = try source("Cadence/Cadence/Features/Home/HomeView+CoachPresentation.swift")
+        let dashboard = try source("Cadence/Cadence/Features/Home/HomeView+Dashboard.swift")
+        #expect(!presentation.contains("suggestionMessage"))
+        #expect(!presentation.contains("Try \\(duration)"))
+        #expect(presentation.contains("HomeCoachPreview.make("))
+        #expect(card.contains("presentation.preview"))
+        #expect(card.contains("Label {"))
+        #expect(card.contains("home.coachSays.action"))
+        #expect(card.contains("home.coachSays.why"))
+        #expect(card.contains("home.coachSays.conditions"))
+        #expect(card.contains("Weather off · Enable"))
+        #expect(card.contains("Weather access off · Settings"))
+        #expect(card.contains("Weather unavailable · Retry"))
+        #expect(card.contains("Checking conditions"))
+        #expect(card.contains("onEnableWeather"))
+        #expect(card.contains("onRetryWeather"))
+        #expect(preview.contains("HomeCoachPreviewStrength"))
+        #expect(preview.contains("HomeCoachPreviewCardio"))
+        #expect(preview.contains("HomeCoachPreviewBoxing"))
+        #expect(preview.contains("HomeCoachPreviewYoga"))
+        #expect(preview.contains("case goalAchieved"))
+        #expect(wiring.contains("selectedPlanID: homeCoachSelectedPlanID"))
+        #expect(!wiring.contains("selectedPlanID: nil"))
+        #expect(wiring.contains("homeCoachReviewRecommendation = recommendation"))
+        #expect(dashboard.contains("homeCoachReviewRecommendation"))
+        #expect(dashboard.contains("HomeRecommendationDetailSheet("))
+    }
+
+    @Test func v3PreviewCoversBoxingYogaAndStrengthPrescriptions() {
+        let now = IphoneV3Fixtures.now
+        let history = IphoneV3Fixtures.weeklyHistory
+        let boxing = HomeRecommendation(
+            id: "boxing",
+            choice: .cardio(type: .boxing, indoor: true),
+            title: "Boxing",
+            reason: "Boxing works your cardio goal.",
+            symbol: "figure.boxing",
+            durationMinutes: 25,
+            isOutdoor: false,
+            timeOfDay: .morning,
+            createdAt: now,
+            mode: .intervals,
+            intensity: .moderate,
+            intervalRounds: 6,
+            intervalWorkSeconds: 120,
+            intervalRestSeconds: 60)
+        let boxingPreview = HomeCoachPreview.make(
+            recommendation: boxing, route: .recommendation(boxing),
+            actionTitle: "Review boxing", history: history, cardioTargetMinutes: 150)
+        #expect(boxingPreview.summary == "6 rounds × 120s work · 60s rest")
+        if case .boxing(let detail) = boxingPreview.detail {
+            #expect(detail.rounds == 6)
+            #expect(detail.workSeconds == 120)
+            #expect(detail.restSeconds == 60)
+        } else {
+            Issue.record("Expected boxing detail")
+        }
+
+        let yoga = HomeRecommendation(
+            id: "yoga",
+            choice: .yoga(flowName: "Evening flow", minutes: 24, poseCount: 8),
+            title: "Evening flow",
+            reason: "Yoga is 24 minutes short of your weekly goal.",
+            symbol: "figure.yoga",
+            durationMinutes: 24,
+            isOutdoor: false,
+            timeOfDay: .evening,
+            createdAt: now)
+        let yogaPreview = HomeCoachPreview.make(
+            recommendation: yoga, route: .recommendation(yoga),
+            actionTitle: "Review yoga", history: history, cardioTargetMinutes: 150)
+        #expect(yogaPreview.summary == "24 min · 8 poses")
+        if case .yoga(let detail) = yogaPreview.detail {
+            #expect(detail.flowName == "Evening flow")
+            #expect(detail.minutes == 24)
+            #expect(detail.poseCount == 8)
+        } else {
+            Issue.record("Expected yoga detail")
+        }
+
+        let routine = HomeStrengthRoutine.fallback(preferredSets: 3, goal: .hypertrophy)
+        let strength = HomeRecommendation(
+            id: "strength",
+            choice: .strength(routine: routine),
+            title: routine.title,
+            reason: "Chest has sets left this week.",
+            symbol: "dumbbell.fill",
+            durationMinutes: 40,
+            sets: routine.plannedSetTotal,
+            isOutdoor: false,
+            timeOfDay: .morning,
+            createdAt: now,
+            targetMuscleGroups: [.chest])
+        let strengthPreview = HomeCoachPreview.make(
+            recommendation: strength, route: .recommendation(strength),
+            actionTitle: "Review workout", history: history, cardioTargetMinutes: 150)
+        #expect(strengthPreview.summary == "\(routine.exerciseCount) lifts · \(routine.plannedSetTotal) sets · About 40 min")
+        if case .strength(let detail) = strengthPreview.detail {
+            #expect(detail.keyExercises == routine.exerciseNames)
+            #expect(detail.keyExerciseLine.contains("+"))
+            #expect(detail.planID == routine.plan.id)
+        } else {
+            Issue.record("Expected strength detail")
+        }
     }
 }

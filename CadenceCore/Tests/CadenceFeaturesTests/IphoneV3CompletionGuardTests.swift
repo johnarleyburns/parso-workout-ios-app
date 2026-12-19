@@ -28,8 +28,8 @@ struct IphoneV3CompletionGuardTests {
         #expect(presentation.contains("selectedPlanID: homeCoachSelectedPlanID"))
         #expect(content.contains("history: HomeWeeklyCoachHistory"))
         #expect(!content.contains("let history = homeWeeklyCoachHistory()"))
-        #expect(content.contains("dashboardTopContent(presentation: presentation,"))
         #expect(scroll.contains("let projection = homeCoachTodayProjection()"))
+        #expect(scroll.contains("dashboardTopContent(presentation: presentation,"))
         #expect(scroll.contains("history: projection.history"))
     }
 

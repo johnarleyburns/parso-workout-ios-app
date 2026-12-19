@@ -34,6 +34,8 @@ struct InlineSetEditorView: View {
     @State var effortPresented = false
     @State private var discardPresented = false
     @State private var pageGutter: CGFloat = 16
+    @State var plateMathPresented = false
+    @State var barWeightOverrideKg: Double?
 
     init(config: InlineEditorConfig, wouldBePR: ((Double, Int) -> Bool)?,
          onSave: @escaping (SetDraft) -> Void, onDelete: (() -> Void)?,
@@ -55,6 +57,7 @@ struct InlineSetEditorView: View {
         _typedReps = State(initialValue: "\(config.reps)")
         _hasExplicitWeightEntry = State(initialValue: !config.weight.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         _performerID = State(initialValue: config.performerID)
+        _barWeightOverrideKg = State(initialValue: config.isBarbell ? config.barWeightKg : nil)
     }
 
     var weightText: String {
@@ -208,96 +211,6 @@ struct InlineSetEditorView: View {
         }
     }
 
-    private var weightSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .center, spacing: 8) {
-                Text(config.bodyweight ? "Added weight" : "Weight")
-                    .cadenceFont(.bodySemibold)
-                    .fixedSize()
-                // Plate/increment chips wrap in source order instead of
-                // clipping inside a horizontal scroller.
-                CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
-                    ForEach(ExpandedSetDraftModel.increments(for: config.unit), id: \.self) { value in
-                        CadenceFilterPill(
-                            title: incrementLabel(value),
-                            isSelected: increment == value) {
-                            increment = value
-                        }
-                        .accessibilityIdentifier("setEditor.weight.increment.\(displayID(value))")
-                    }
-                }
-                .frame(minHeight: CGFloat(LayoutMetrics.chipMinHeight))
-            }
-            if config.bodyweight { Text("Bodyweight - added weight only").cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary) }
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) {
-                    weightStepButton("−", label: "Decrease weight",
-                                     identifier: "setEditor.weight.minus") {
-                        hasExplicitWeightEntry = true
-                        draft.adjustWeight(by: -increment)
-                        Haptics.selection()
-                    }
-                    Button { typedWeight = weightText; keypadPresented = true } label: {
-                        HStack(alignment: .lastTextBaseline, spacing: 6) {
-                            Text(weightText)
-                                .scaledSystemFont(32, relativeTo: .title2, weight: .bold, design: .rounded)
-                                .monospacedDigit()
-                                .fixedSize(horizontal: false, vertical: true)
-                            Text(config.unit.abbreviation).cadenceFont(.title)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("setEditor.weightValue")
-                    .accessibilityValue("\(weightText) \(config.unit.abbreviation)")
-                    weightStepButton("+", label: "Increase weight",
-                                     identifier: "setEditor.weight.plus") {
-                        hasExplicitWeightEntry = true
-                        draft.adjustWeight(by: increment)
-                        Haptics.selection()
-                    }
-                }
-                VStack(spacing: 12) {
-                    weightValueButton
-                    HStack(spacing: 12) {
-                        weightStepButton("−", label: "Decrease weight",
-                                         identifier: "setEditor.weight.minus") {
-                            hasExplicitWeightEntry = true
-                            draft.adjustWeight(by: -increment)
-                            Haptics.selection()
-                        }
-                        weightStepButton("+", label: "Increase weight",
-                                         identifier: "setEditor.weight.plus") {
-                            hasExplicitWeightEntry = true
-                            draft.adjustWeight(by: increment)
-                            Haptics.selection()
-                        }
-                    }
-                }
-            }
-            if let keypadError {
-                Text(keypadError).cadenceFont(.caption).foregroundStyle(CadenceTheme.warning)
-                    .accessibilityIdentifier("setEditor.weight.error")
-            }
-        }.cadenceCard()
-    }
-    private var weightValueButton: some View {
-        Button { typedWeight = weightText; keypadPresented = true } label: {
-            HStack(alignment: .lastTextBaseline, spacing: 6) {
-                Text(weightText)
-                    .scaledSystemFont(32, relativeTo: .title2, weight: .bold, design: .rounded)
-                    .monospacedDigit()
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(config.unit.abbreviation).cadenceFont(.title)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("setEditor.weightValue")
-        .accessibilityValue("\(weightText) \(config.unit.abbreviation)")
-    }
     private var repsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Reps").cadenceFont(.bodySemibold)
@@ -372,7 +285,8 @@ struct InlineSetEditorView: View {
                         unit: config.unit, reps: result.reps,
                         rpe: result.rpe.map { Int($0) },
                         bodyweight: config.bodyweight, performerID: performerID,
-                        repsWereEdited: draft.didEditReps))
+                        repsWereEdited: draft.didEditReps,
+                        barWeightKg: config.isBarbell ? barWeightOverrideKg : nil))
     }
     private func weightStepButton(_ title: String, label: LocalizedStringKey,
                                   identifier: String,

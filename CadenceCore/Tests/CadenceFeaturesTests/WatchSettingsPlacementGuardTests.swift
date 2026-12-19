@@ -28,7 +28,7 @@ struct WatchSettingsPlacementGuardTests {
         let settings = try #require(listChunk.range(of: "settingsRow"))
         #expect(choices.lowerBound < settings.lowerBound,
                 "Settings row must be at the bottom, after the workout choices")
-        #expect(rows.contains("private var settingsRow")
+        #expect(rows.contains("var settingsRow: some View")
                 && rows.contains("accessibilityIdentifier(\"watch.settings\")")
                 && rows.contains("WatchLauncherRowLabel("))
     }

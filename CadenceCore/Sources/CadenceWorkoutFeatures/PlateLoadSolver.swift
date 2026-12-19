@@ -149,7 +149,7 @@ public struct PlateInventory: Equatable, Sendable, Codable {
 
     public static func example(profileID: String, unit: MeasurementUnitPreference) -> PlateInventory {
         let weights: [Decimal] = unit == .pounds
-            ? [45, 25, 10, 5, 2.5] : [25, 20, 15, 10, 5, 2.5, 1.25]
+            ? [45, 25, 10, 5, Decimal(string: "2.5")!] : [25, 20, 15, 10, 5, Decimal(string: "2.5")!, Decimal(string: "1.25")!]
         return PlateInventory(
             profileID: profileID,
             unit: unit,

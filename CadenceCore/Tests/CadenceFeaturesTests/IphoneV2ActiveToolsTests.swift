@@ -10,7 +10,7 @@ struct IphoneV2ActiveToolsTests {
         PlatePairInventory(weight: 25, count: 1),
         PlatePairInventory(weight: 10, count: 1),
         PlatePairInventory(weight: 5, count: 1),
-        PlatePairInventory(weight: 2.5, count: 1)
+        PlatePairInventory(weight: Decimal(string: "2.5")!, count: 1)
     ]
 
     @Test func plateMathFixtures() {
@@ -26,7 +26,7 @@ struct IphoneV2ActiveToolsTests {
         }
         #expect(lower?.effectiveTotal == 185)
         #expect(upper?.effectiveTotal == 190)
-        #expect(upper?.perSidePlates == [45, 25, 2.5])
+        #expect(upper?.perSidePlates == [45, 25, Decimal(string: "2.5")!])
         #expect(PlateLoadSolver.option(targetTotal: 188, barWeight: 45,
                                        pairs: p64Pairs, plateTotal: 145) == upper)
 
@@ -49,7 +49,7 @@ struct IphoneV2ActiveToolsTests {
             pairs: [PlatePairInventory(weight: 25, count: 1),
                     PlatePairInventory(weight: 10, count: 1),
                     PlatePairInventory(weight: 5, count: 1),
-                    PlatePairInventory(weight: 2.5, count: 1)])
+                    PlatePairInventory(weight: Decimal(string: "2.5")!, count: 1)])
         #expect(alex.selectedOption?.perSidePlates == [25, 10])
         let me = PlateLoadSolver.solve(
             targetTotal: 185, barWeight: 45,

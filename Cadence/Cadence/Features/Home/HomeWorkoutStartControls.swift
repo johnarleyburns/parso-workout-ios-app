@@ -57,6 +57,17 @@ struct HomeWorkoutStartControls: View {
             }
         }
 
+        var tint: Color {
+            switch self {
+            case .strength: return CadenceTheme.accentText
+            case .routines: return CadenceTheme.partner
+            case .run: return CadenceTheme.textSecondary
+            case .walk: return CadenceTheme.warmUp
+            case .yoga: return CadenceTheme.yogaSoft
+            case .cycle: return CadenceTheme.textSecondary
+            }
+        }
+
         var accessibilityIdentifier: String {
             switch self {
             case .strength: return "home.start.strength.quick"
@@ -216,9 +227,9 @@ struct HomeWorkoutStartControls: View {
             HStack(spacing: 12) {
                 Image(systemName: tile.symbol)
                     .cadenceFont(.bodySemibold)
-                    .foregroundStyle(CadenceTheme.accentText)
+                    .foregroundStyle(tile.tint)
                     .frame(width: 32, height: 32)
-                    .background(CadenceTheme.accent.opacity(0.14), in: Circle())
+                    .background(tile.tint.opacity(0.14), in: Circle())
                     .accessibilityHidden(true)
                 Text(tile.title)
                     .cadenceFont(.bodySemibold)

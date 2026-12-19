@@ -22,13 +22,39 @@ extension HomeView {
             }
             coachSaysPanel
             if presentation.intent == .scheduled,
-               let item = featuredHomeCoachScheduledItem {
-                HomeTodayScheduleCard(
-                    item: item,
-                    onStart: { startTodayScheduledWorkout(item) },
-                    onReschedule: { rescheduleTodayScheduledWorkout(item) },
-                    onSkip: { skipTodayScheduledWorkout(item) })
-                    .accessibilityIdentifier("home.scheduleToday")
+               let alternate = presentation.alternateRoute,
+               case .recommendation(let alternative) = alternate {
+                Button {
+                    Haptics.selection()
+                    homeCoachIndoorPreview = alternative
+                } label: {
+                    HStack(spacing: CadenceTheme.rowGap) {
+                        Image(systemName: alternative.symbol)
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .frame(width: 36, height: 36)
+                            .background(CadenceTheme.raisedSurface, in: Circle())
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Indoor alternative")
+                                .cadenceFont(.bodySemibold)
+                                .foregroundStyle(CadenceTheme.textPrimary)
+                            Text("Preview without changing your schedule")
+                                .cadenceFont(.caption)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textTertiary)
+                            .accessibilityHidden(true)
+                    }
+                    .frame(minHeight: CadenceTheme.rowMinHeight)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .cadenceCard(inset: 12)
+                .accessibilityIdentifier("home.coachSays.indoorPreview")
             } else {
                 HomeWeeklyCompletionStrip(
                     weekStart: currentWeekStart,
@@ -53,12 +79,6 @@ extension HomeView {
                 onViewThisWeek: { rootTabSelection.wrappedValue = .progress },
                 onOpenSourceWorkout: openHomeCoachWorkoutSummary)
         }
-    }
-
-    private var featuredHomeCoachScheduledItem: HomeTodayScheduledItem? {
-        todayScheduledItems().filter {
-            $0.status == .scheduled || $0.status == .started || $0.status == .rescheduled
-        }.sorted { $0.scheduledDate < $1.scheduledDate }.first
     }
 
     private var currentWeekStart: Date {

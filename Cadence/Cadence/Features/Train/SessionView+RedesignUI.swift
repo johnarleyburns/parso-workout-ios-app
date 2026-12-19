@@ -1,10 +1,44 @@
 import SwiftUI
+import UIKit
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 extension SessionView {
+
+    /// Warm only the current (or inspected) lift and the next lift so a long
+    /// plan never decodes the entire catalog up front.
+    func preloadCurrentAndNextExerciseMedia() {
+        let contexts = cache.state.contexts
+        guard !contexts.isEmpty else { return }
+        let currentIndex = expandedExerciseID.flatMap { id in
+            contexts.firstIndex(where: { $0.exerciseID == id })
+        } ?? 0
+        let selected = [currentIndex, currentIndex + 1].compactMap { index -> SessionRenderModel.ExerciseContext? in
+            contexts.indices.contains(index) ? contexts[index] : nil
+        }
+        let scale = Double(UITraitCollection.current.displayScale)
+        let requests = selected.flatMap { ctx -> [ExerciseImageSlotRequest] in
+            let exercise = exerciseForID(ctx.exerciseID) ?? plannedExerciseIndex[ctx.name]
+            let name = exercise?.imageName
+                ?? ExerciseLibrary.byName[ctx.name.lowercased()]?.imageName
+            let count = exercise?.customPhotoData.count ?? 0
+            return (0..<2).map { position in
+                ExerciseImageSlotRequest.photo(
+                    slotID: "session.preload.\(ctx.exerciseID.uuidString)",
+                    exerciseID: exercise?.id ?? ctx.exerciseID,
+                    imageName: name,
+                    customPhotoCount: count,
+                    position: position,
+                    pointWidth: 161,
+                    pointHeight: 107,
+                    scale: scale)
+            }
+        }
+        ExerciseImagePipeline.shared.preload(requests, container: context.container)
+    }
+
     /// The exercise whose pending set is being logged. Inspection never changes
     /// this value; only the set editor and model transitions do.
     var activeExerciseID: UUID? {

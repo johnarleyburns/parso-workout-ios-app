@@ -68,6 +68,7 @@ extension SessionView {
         recentExerciseNames = background.2
         plannedLastTimeTexts = background.3
         plannedExerciseIndex = indexedPlannedExercises()
+        preloadCurrentAndNextExerciseMedia()
         refreshLiveVolume()
         updateLiveActivityNextSet()
         if !appliedInitialExpansion {

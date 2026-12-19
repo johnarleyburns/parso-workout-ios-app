@@ -15,6 +15,7 @@ struct ExercisePhotoExpansionRow<Content: View>: View {
     let accessibilityIdentifier: String
     let onToggle: () -> Void
     let content: Content
+    @State private var compactThumbnail = false
 
     init(imageName: String?, exerciseID: UUID? = nil, customPhotoCount: Int = 0,
          muscleRoles: MovementMuscleRoles? = nil,
@@ -41,6 +42,14 @@ struct ExercisePhotoExpansionRow<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top, spacing: 4) {
+                ExerciseThumbnail(
+                    imageName: imageName,
+                    exerciseID: exerciseID,
+                    customPhotoCount: customPhotoCount,
+                    compact: compactThumbnail,
+                    slotID: "picker",
+                    accessibilityIdentifierSuffix: exerciseID?.uuidString ?? imageName)
+                    .padding(.trailing, 6)
                 content
                 if hasDetail {
                     Button(action: onToggle) {
@@ -58,13 +67,20 @@ struct ExercisePhotoExpansionRow<Content: View>: View {
             }
             if isExpanded {
                 if hasPhoto {
-                    ExercisePhotoRow(imageName: imageName, exerciseID: exerciseID)
+                    ExercisePhotoRow(imageName: imageName, exerciseID: exerciseID,
+                                     customPhotoCount: customPhotoCount)
                 }
                 if let muscleRoles {
                     ExerciseMuscleCoverageMiniView(direct: muscleRoles.direct,
                                                    indirect: muscleRoles.indirect)
                 }
             }
+        }
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.width
+        } action: { width in
+            let compact = width > 0 && width < 300
+            if compact != compactThumbnail { compactThumbnail = compact }
         }
     }
 }

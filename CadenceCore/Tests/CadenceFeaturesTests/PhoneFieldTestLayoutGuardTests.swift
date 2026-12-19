@@ -278,9 +278,10 @@ struct PhoneFieldTestLayoutGuardTests {
 
         // Weight steppers sit beside the value; plate buttons live on the title
         // row and the value itself is smaller.
-        let minus = try #require(editor.range(of: "weightStepButton(\"−\""))
-        let value = try #require(editor.range(of: "setEditor.weightValue"))
-        let plus = try #require(editor.range(of: "weightStepButton(\"+\""))
+        let weightEditor = try source("Cadence/Cadence/Features/Train/InlineSetEditorView+Weight.swift")
+        let minus = try #require(weightEditor.range(of: "weightStepButton(\"−\""))
+        let value = try #require(weightEditor.range(of: "setEditor.weightValue"))
+        let plus = try #require(weightEditor.range(of: "weightStepButton(\"+\""))
         #expect(minus.lowerBound < value.lowerBound && value.lowerBound < plus.lowerBound)
         #expect(editor.contains("CadenceFlowLayout"))
         #expect(!editor.contains("ScrollViewReader"))

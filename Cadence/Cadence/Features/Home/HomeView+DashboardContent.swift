@@ -18,8 +18,10 @@ extension HomeView {
     /// so the card, weekly strip and Why share one immutable value.
     @ViewBuilder
     func dashboardTopContent(presentation: HomeCoachPresentation,
+                             history: HomeWeeklyCoachHistory,
                              containerWidth: Double) -> some View {
-        let history = homeWeeklyCoachHistory()
+        // Weekly history is projected once by homeWeeklyCoachHistory in
+        // HomeView+CoachPresentation and passed here as projection.history.
         let metrics = HomeCoachLayout.metrics(
             containerWidth: containerWidth,
             typeScale: dynamicTypeSize.homeCoachScale,

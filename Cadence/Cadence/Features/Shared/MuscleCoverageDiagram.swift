@@ -3,6 +3,31 @@ import CadenceCore
 import CadenceFeatures
 import CadencePhoneFeatures
 
+/// Bounded per-screen cache of resolved coverage masks. The diagram reads a
+/// value plan from here instead of repeatedly filtering canonical muscle
+/// groups and composing asset names in the draw path.
+@MainActor
+final class MuscleCoveragePlanCache {
+    static let shared = MuscleCoveragePlanCache()
+    private var storage: [String: MuscleCoveragePlan] = [:]
+    private var order: [String] = []
+    private let capacity = 64
+
+    func plan(direct: Set<MuscleGroup>, indirect: Set<MuscleGroup>) -> MuscleCoveragePlan {
+        let key = direct.map(\.rawValue).sorted().joined(separator: ",")
+            + "|" + indirect.map(\.rawValue).sorted().joined(separator: ",")
+        if let cached = storage[key] { return cached }
+        let resolved = MuscleCoveragePlan(direct: direct, indirect: indirect)
+        if order.count >= capacity, let oldest = order.first {
+            order.removeFirst()
+            storage.removeValue(forKey: oldest)
+        }
+        storage[key] = resolved
+        order.append(key)
+        return resolved
+    }
+}
+
 /// Compact front/back coverage drawing shared by exercise rows, routine detail,
 /// and the workout summary. Direct muscles use the productive green; indirect
 /// muscles use the supporting blue. No set-count labels live on the artwork.
@@ -16,10 +41,11 @@ struct MuscleCoverageDiagram: View {
     private var hasCoverage: Bool { !direct.isEmpty || !indirect.isEmpty }
 
     var body: some View {
+        let plan = MuscleCoveragePlanCache.shared.plan(direct: direct, indirect: indirect)
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top, spacing: 10) {
-                panel(.front)
-                panel(.back)
+                panel(plan.front)
+                panel(plan.back)
             }
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .ignore)
@@ -40,26 +66,25 @@ struct MuscleCoverageDiagram: View {
         }
     }
 
-    private func panel(_ panel: MuscleMapPanel) -> some View {
-        VStack(spacing: 4) {
+    private func panel(_ plan: MuscleCoveragePanelPlan) -> some View {
+        let panel = plan.panel
+        return VStack(spacing: 4) {
             GeometryReader { proxy in
                 let size = proxy.size
                 ZStack {
                     Image(panel == .front ? "MuscleMapFront" : "MuscleMapBack")
                         .resizable()
                         .scaledToFit()
-                    ForEach(MuscleGroup.canonicalOrder.filter(direct.contains), id: \.self) { group in
-                        mask(group, panel: panel, size: size)
+                    ForEach(plan.directMasks) { mask in
+                        maskImage(mask, size: size)
                             .foregroundStyle(CadenceTheme.muscleProductive)
                     }
-                    ForEach(MuscleGroup.canonicalOrder.filter {
-                        indirect.contains($0) && !direct.contains($0)
-                    }, id: \.self) { group in
-                        mask(group, panel: panel, size: size)
+                    ForEach(plan.supportingMasks) { mask in
+                        maskImage(mask, size: size)
                             .foregroundStyle(CadenceTheme.partner)
                             .opacity(0.9)
                     }
-                    Image(MuscleMapLayout.nonTrainingMaskAssetName(for: panel))
+                    Image(plan.nonTrainingAssetName)
                         .renderingMode(.template)
                         .resizable()
                         .scaledToFit()
@@ -78,8 +103,8 @@ struct MuscleCoverageDiagram: View {
         .frame(height: height)
     }
 
-    private func mask(_ group: MuscleGroup, panel: MuscleMapPanel, size: CGSize) -> some View {
-        Image(MuscleMapLayout.maskAssetName(for: group, panel: panel))
+    private func maskImage(_ mask: MuscleCoverageMask, size: CGSize) -> some View {
+        Image(mask.assetName)
             .renderingMode(.template)
             .resizable()
             .scaledToFit()

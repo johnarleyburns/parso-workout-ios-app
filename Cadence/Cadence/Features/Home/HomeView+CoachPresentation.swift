@@ -4,6 +4,11 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
+struct HomeCoachTodayProjection: Equatable {
+    let presentation: HomeCoachPresentation
+    let history: HomeWeeklyCoachHistory
+}
+
 enum HomeCoachWeatherFetchState: Equatable {
     case idle
     case checking
@@ -12,13 +17,28 @@ enum HomeCoachWeatherFetchState: Equatable {
 }
 
 extension HomeView {
-    /// Settled value snapshot consumed by the unified Today Coach Says card.
-    /// No persistence traversal or model inference happens in this body.
+    /// One settled projection per revision: history aggregation happens once
+    /// and the same presentation value feeds the parent, card, strip and Why.
     var homeCoachPresentation: HomeCoachPresentation {
-        let now = Date()
-        let calendar = MondayFirstCalendar.make()
-        let history = homeWeeklyCoachHistory(now: now, calendar: calendar)
+        homeCoachTodayProjection().presentation
+    }
+
+    func homeCoachTodayProjection(now: Date = Date(),
+                                 calendar: Calendar = MondayFirstCalendar.make())
+        -> HomeCoachTodayProjection {
         let scheduled = todayScheduledItems(now: now, calendar: calendar)
+        let history = homeWeeklyCoachHistory(now: now, calendar: calendar,
+                                            scheduledItems: scheduled)
+        let presentation = makeHomeCoachPresentation(history: history,
+                                                     scheduledItems: scheduled,
+                                                     now: now, calendar: calendar)
+        return HomeCoachTodayProjection(presentation: presentation, history: history)
+    }
+
+    private func makeHomeCoachPresentation(history: HomeWeeklyCoachHistory,
+                                           scheduledItems: [HomeTodayScheduledItem],
+                                           now: Date,
+                                           calendar: Calendar) -> HomeCoachPresentation {
         let activeSession = homeCoachActiveSession
         let authorized = HomeWeatherProvider.shared.isWeatherAuthorized()
         let justSaved = homeJustSavedDayKey == Self.dayString(now) ? homeJustSavedWorkoutID : nil
@@ -28,7 +48,7 @@ extension HomeView {
             calendar: calendar,
             isHydrating: !dashboardActivityReady || !displayRestoreComplete,
             activeSession: activeSession,
-            scheduledItems: scheduled,
+            scheduledItems: scheduledItems,
             indoorAlternative: indoor,
             justSavedWorkoutID: justSaved,
             hasEligibleCompletedHistory: hasEligibleCompletedHistory(now: now),
@@ -186,12 +206,14 @@ extension HomeView {
     }
 
     /// History for the unified card and extended cache key. Reuses the existing
-    /// weekly-history builder and the Monday-first calendar.
+    /// weekly-history builder once and reuses its values to build the cache key
+    /// context rather than traversing the history lists twice.
     func homeWeeklyCoachHistory(now: Date = Date(),
-                                calendar: Calendar = MondayFirstCalendar.make()) -> HomeWeeklyCoachHistory {
-        let scheduledLegacy = HomeTodaySchedulePresenter.coachItems(
-            todayScheduledItems(now: now, calendar: calendar))
-        let items = todayScheduledItems(now: now, calendar: calendar)
+                                calendar: Calendar = MondayFirstCalendar.make(),
+                                scheduledItems: [HomeTodayScheduledItem]? = nil)
+        -> HomeWeeklyCoachHistory {
+        let items = scheduledItems ?? todayScheduledItems(now: now, calendar: calendar)
+        let scheduledLegacy = HomeTodaySchedulePresenter.coachItems(items)
         let weatherDisplay = HomeWeatherEligibility.display(
             snapshot: recommendationState.weather,
             cachedAt: homeCoachWeatherCachedAt,
@@ -233,14 +255,11 @@ extension HomeView {
             displayedTemperature: weatherDisplay == nil ? nil : temperature,
             hazardReason: weatherDisplay?.hazardReason,
             consent: settings.useWeatherForCoach)
-        return HomeWeeklyCoachHistory.make(
-            sessions: sessions,
-            cardio: cardio,
-            mindfulness: mindfulnessSessions,
-            now: now,
-            weather: weatherDisplay == nil ? nil : recommendationState.weather,
-            recommendation: recommendationState.recommendation,
-            scheduledToday: scheduledLegacy,
+        return HomeWeeklyCoachHistory(
+            thisWeek: history.thisWeek,
+            lastWeek: history.lastWeek,
+            weekKey: history.weekKey,
+            moment: history.moment,
             refreshContext: context)
     }
 }

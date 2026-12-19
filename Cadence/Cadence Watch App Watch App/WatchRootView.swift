@@ -262,25 +262,6 @@ struct WatchRootView: View {
         }
     }
 
-    /// Settings lives at the very bottom of the Home list as a real,
-    /// tappable row. The old trailing gear overlay was not receiving taps on
-    /// the paged home face.
-    private var settingsRow: some View {
-        NavigationLink { WatchSettingsView() } label: {
-            WatchLauncherRowLabel(
-                title: "Settings",
-                symbol: "gearshape",
-                tint: WatchTone.secondary,
-                fill: WatchTone.surface,
-                showsDisclosure: true)
-        }
-        .buttonStyle(.plain)
-        .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
-        .accessibilityLabel(Text("Settings"))
-        .accessibilityIdentifier("watch.settings")
-    }
-
     @ViewBuilder
     private var heroCard: some View {
         let rows = WatchTodayRecommendations.visibleRows(for: watchManager.todayPlan,

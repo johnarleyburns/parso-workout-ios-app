@@ -48,6 +48,14 @@ struct ExerciseCardView: View {
         VStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.cardHeadingSpacing)) {
             headerRow
             if isExpanded {
+                ExercisePhotoRow(imageName: exercise?.imageName,
+                                 exerciseID: exercise?.id ?? context.exerciseID,
+                                 customPhotoCount: exercise?.customPhotoData.count ?? 0)
+                if let exercise {
+                    ExerciseMuscleCoverageMiniView(
+                        direct: Set(exercise.routineMuscleRoles.direct),
+                        indirect: Set(exercise.routineMuscleRoles.indirect))
+                }
                 contextLines
                 if !context.sets.isEmpty || (isInlineActive && inlineEditingSetID == nil) || context.pendingCount > 0 || ghost != nil {
                     setColumnHeader
@@ -64,12 +72,6 @@ struct ExerciseCardView: View {
                     ghostPendingRow(ghost)
                 }
                 actionButtons
-                ExercisePhotoRow(imageName: exercise?.imageName, exerciseID: exercise?.id)
-                if let exercise {
-                    ExerciseMuscleCoverageMiniView(
-                        direct: Set(exercise.routineMuscleRoles.direct),
-                        indirect: Set(exercise.routineMuscleRoles.indirect))
-                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

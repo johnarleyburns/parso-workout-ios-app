@@ -24,22 +24,39 @@ extension Color {
 /// Semi-transparent HR-zone background bands for HR charts, plus a bold white
 /// HR line. Bands follow the user's actual max HR (override, else age estimate).
 struct HRZoneChart: View {
-    let samples: [(t: Double, bpm: Double)]
+    let segments: [[(t: Double, bpm: Double)]]
     let maxHR: Double
+
+    init(samples: [(t: Double, bpm: Double)], maxHR: Double) {
+        self.segments = samples.isEmpty ? [] : [samples]
+        self.maxHR = maxHR
+    }
+
+    init(segments: [[(t: Double, bpm: Double)]], maxHR: Double) {
+        self.segments = segments
+        self.maxHR = maxHR
+    }
+
     var body: some View {
-        let domain = HRZoneBands.domain(bpms: samples.map(\.bpm), maxHR: maxHR)
+        let allSamples = segments.flatMap { $0 }
+        let domain = HRZoneBands.domain(bpms: allSamples.map(\.bpm), maxHR: maxHR)
         Chart {
             ForEach(HRZoneBands.bands(maxHR: maxHR, domain: domain), id: \.zone) { band in
                 RectangleMark(yStart: .value("Zone start", band.lower),
                               yEnd: .value("Zone end", band.upper))
                     .foregroundStyle(Color(hrZoneTint: band.tint).opacity(0.3))
             }
-            ForEach(Array(samples.enumerated()), id: \.offset) { _, sample in
-                LineMark(x: .value("Time", sample.t / 60), y: .value("BPM", sample.bpm))
-                    .foregroundStyle(.white)
-                    .lineStyle(StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round))
+            ForEach(Array(segments.enumerated()), id: \.offset) { index, segment in
+                ForEach(Array(segment.enumerated()), id: \.offset) { _, sample in
+                    LineMark(x: .value("Time", sample.t / 60),
+                             y: .value("BPM", sample.bpm),
+                             series: .value("Segment", index))
+                        .foregroundStyle(.white)
+                        .lineStyle(StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round))
+                }
             }
         }
+        .chartLegend(.hidden)
         .chartYScale(domain: domain)
         .chartXAxisLabel("min")
     }

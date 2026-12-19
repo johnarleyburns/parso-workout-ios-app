@@ -101,6 +101,10 @@ struct HomeRecommendAnotherWorkoutCard: View {
                 + " · " + String(localized: "\(routine.exerciseCount) exercises")
         case .cardio:
             return String(localized: "\(recommendation.durationMinutes ?? 30) min")
+        case .yoga(let flowName, let minutes, let poses):
+            return "\(flowName) · \(String(localized: "\(minutes) min")) · \(String(localized: "\(poses) poses"))"
+        case .goalAchieved, .browse:
+            return ""
         }
     }
 }

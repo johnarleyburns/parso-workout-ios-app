@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
@@ -41,7 +42,16 @@ extension HomeView {
                 onPrimary: { performHomeCoachPrimary(presentation) },
                 onAlternate: { performHomeCoachAlternate(presentation) },
                 onViewThisWeek: { rootTabSelection.wrappedValue = .progress },
-                onOpenSourceWorkout: openHomeCoachWorkoutSummary)
+                onOpenSourceWorkout: openHomeCoachWorkoutSummary,
+                onEnableWeather: { path.append(HomeRoute.coachInsightsSettings) },
+                onOpenWeatherSettings: {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        openURL(url)
+                    }
+                },
+                onRetryWeather: {
+                    Task { @MainActor in await refreshHomeRecommendation() }
+                })
         }
     }
 

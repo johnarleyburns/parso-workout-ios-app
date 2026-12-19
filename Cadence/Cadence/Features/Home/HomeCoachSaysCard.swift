@@ -4,11 +4,8 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
-/// Unified Today coaching card: one true observation, optional current weather,
-/// and a single compatible action. Every state renders inside the same
-/// synchronously reserved slots so loading, local, weather-enriched, scheduled,
-/// resume, saved and unavailable presentations never move the card bottom or
-/// the launcher controls below it.
+/// Unified Today coaching card: one immutable preview, optional current weather,
+/// and a single compatible action inside synchronously reserved slots.
 struct HomeCoachSaysCard: View {
     let presentation: HomeCoachPresentation
     var containerWidth: Double = HomeCoachLayout.referenceCardWidth
@@ -16,6 +13,9 @@ struct HomeCoachSaysCard: View {
     let onAlternate: () -> Void
     let onViewThisWeek: () -> Void
     let onOpenSourceWorkout: (UUID) -> Void
+    var onEnableWeather: () -> Void = {}
+    var onOpenWeatherSettings: () -> Void = {}
+    var onRetryWeather: () -> Void = {}
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showingWhy = false
 
@@ -28,8 +28,16 @@ struct HomeCoachSaysCard: View {
     }
 
     private var isLoading: Bool { presentation.intent == .loading }
-    private var contentWidth: Double {
-        max(1, containerWidth - metrics.padding * 2)
+    private var contentWidth: Double { max(1, containerWidth - metrics.padding * 2) }
+    private var preview: HomeCoachPreview? { isLoading ? nil : presentation.preview }
+    private var rationaleText: String {
+        preview?.rationale ?? presentation.message
+    }
+    private var actionTitle: String {
+        preview?.actionTitle ?? presentation.actionTitle
+    }
+    private var actionSymbol: String {
+        preview?.actionSymbol ?? "sparkles"
     }
 
     var body: some View {
@@ -52,11 +60,21 @@ struct HomeCoachSaysCard: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.coachSays.slot")
         .sheet(isPresented: $showingWhy) {
-            CoachSaysDetailSheet(text: presentation.message,
-                                 details: presentation.whyDetails)
+            CoachSaysDetailSheet(text: rationaleText,
+                                 details: whyDetails)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
+    }
+
+    private var whyDetails: [String] {
+        var details = presentation.whyDetails
+        if let preview, !preview.evidence.isEmpty {
+            for line in preview.evidence where !details.contains(line) {
+                details.append(line)
+            }
+        }
+        return details
     }
 
     // MARK: Reserved slots
@@ -106,11 +124,11 @@ struct HomeCoachSaysCard: View {
 
     private func previewSlot(_ metrics: HomeCoachSlotMetrics) -> some View {
         Group {
-            if let model = previewModel {
+            if let preview {
                 HStack(alignment: .center, spacing: 12) {
                     ZStack {
                         Circle().fill(CadenceTheme.cardBackground)
-                        Image(systemName: model.symbol)
+                        Image(systemName: preview.symbol)
                             .cadenceFont(.bodySemibold)
                             .foregroundStyle(CadenceTheme.accentText)
                     }
@@ -118,13 +136,13 @@ struct HomeCoachSaysCard: View {
                            height: CGFloat(metrics.activityIconSize))
                     .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(model.title)
+                        Text(preview.title)
                             .cadenceFont(.bodySemibold)
                             .foregroundStyle(CadenceTheme.textPrimary)
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
-                        if let detail = model.detail, !detail.isEmpty {
-                            Text(detail)
+                        if let summary = preview.summary, !summary.isEmpty {
+                            Text(summary)
                                 .cadenceFont(.caption)
                                 .foregroundStyle(CadenceTheme.textSecondary)
                                 .lineLimit(2)
@@ -169,7 +187,7 @@ struct HomeCoachSaysCard: View {
                 .accessibilityHidden(true)
                 .allowsHitTesting(false)
             } else {
-                Text(presentation.message)
+                Text(rationaleText)
                     .cadenceFont(.body)
                     .foregroundStyle(CadenceTheme.textPrimary)
                     .lineLimit(metrics.rationaleLines)
@@ -192,9 +210,7 @@ struct HomeCoachSaysCard: View {
             } else if let weather = presentation.weather {
                 weatherRow(weather)
             } else {
-                Color.clear
-                    .accessibilityHidden(true)
-                    .allowsHitTesting(false)
+                conditionsStatusRow(metrics)
             }
         }
         .frame(maxWidth: .infinity,
@@ -205,22 +221,82 @@ struct HomeCoachSaysCard: View {
         .accessibilityIdentifier("home.coachSays.conditions")
     }
 
+    @ViewBuilder
+    private func conditionsStatusRow(_ metrics: HomeCoachSlotMetrics) -> some View {
+        switch presentation.weatherStatus {
+        case .disabled:
+            Button {
+                Haptics.selection()
+                onEnableWeather()
+            } label: {
+                Text("Weather off · Enable")
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.accentText)
+                    .frame(minHeight: CGFloat(metrics.conditionsHeight))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("home.coachSays.conditions.enable")
+        case .denied:
+            Button {
+                Haptics.selection()
+                onOpenWeatherSettings()
+            } label: {
+                Text("Weather access off · Settings")
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.accentText)
+                    .frame(minHeight: CGFloat(metrics.conditionsHeight))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("home.coachSays.conditions.settings")
+        case .checking:
+            Text("Checking conditions")
+                .cadenceFont(.captionSemibold)
+                .foregroundStyle(CadenceTheme.textSecondary)
+                .accessibilityIdentifier("home.coachSays.conditions.checking")
+        case .unavailable:
+            Button {
+                Haptics.selection()
+                onRetryWeather()
+            } label: {
+                Text("Weather unavailable · Retry")
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.accentText)
+                    .frame(minHeight: CGFloat(metrics.conditionsHeight))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("home.coachSays.conditions.retry")
+        case .hidden, .available:
+            Color.clear
+                .accessibilityHidden(true)
+                .allowsHitTesting(false)
+        }
+    }
+
     private func primaryActionSlot(_ metrics: HomeCoachSlotMetrics) -> some View {
         ZStack {
-            if !isLoading, !presentation.actionTitle.isEmpty, presentation.mainRoute != nil {
+            if !isLoading, !actionTitle.isEmpty, presentation.mainRoute != nil {
                 Button {
                     Haptics.selection()
                     onPrimary()
                 } label: {
-                    Text(presentation.actionTitle)
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity, minHeight: CGFloat(metrics.actionHeight))
+                    Label {
+                        Text(actionTitle)
+                            .lineLimit(1)
+                    } icon: {
+                        Image(systemName: actionSymbol)
+                            .accessibilityHidden(true)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: CGFloat(metrics.actionHeight))
                 }
                 .buttonStyle(CadencePrimaryButtonStyle(minHeight: metrics.actionHeight))
                 .frame(maxWidth: .infinity,
                        minHeight: CGFloat(metrics.actionHeight),
                        maxHeight: CGFloat(metrics.actionHeight))
                 .accessibilityIdentifier("home.coachSays.action")
+                .accessibilityLabel(Text(actionTitle))
             } else {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .fill(CadenceTheme.accent.opacity(0.16))
@@ -238,47 +314,6 @@ struct HomeCoachSaysCard: View {
         Capsule()
             .fill(CadenceTheme.accent.opacity(0.14))
             .frame(width: max(1, CGFloat(width)), height: CGFloat(height))
-    }
-
-    // MARK: Content helpers
-
-    private struct PreviewModel {
-        let symbol: String
-        let title: String
-        let detail: String?
-    }
-
-    private var previewModel: PreviewModel? {
-        guard !isLoading, let route = presentation.mainRoute else { return nil }
-        switch route {
-        case .recommendation(let recommendation):
-            return PreviewModel(symbol: recommendation.symbol,
-                                title: recommendation.title,
-                                detail: nil)
-        case .scheduledOccurrence:
-            let row = presentation.supportingRows.first
-            return PreviewModel(symbol: "calendar",
-                                title: row?.title ?? presentation.actionTitle,
-                                detail: row?.detail)
-        case .resumeStrength:
-            return PreviewModel(symbol: "play.fill",
-                                title: presentation.actionTitle, detail: nil)
-        case .openOnWatch:
-            return PreviewModel(symbol: "applewatch",
-                                title: presentation.actionTitle, detail: nil)
-        case .workoutSummary:
-            return PreviewModel(symbol: "checkmark.circle.fill",
-                                title: presentation.actionTitle, detail: nil)
-        case .viewThisWeek:
-            return PreviewModel(symbol: "chart.bar.fill",
-                                title: presentation.actionTitle, detail: nil)
-        case .browseRoutines:
-            return PreviewModel(symbol: "list.bullet",
-                                title: presentation.actionTitle, detail: nil)
-        case .findExercises:
-            return PreviewModel(symbol: "magnifyingglass",
-                                title: presentation.actionTitle, detail: nil)
-        }
     }
 
     private func weatherRow(_ weather: HomeCoachWeatherDisplay) -> some View {

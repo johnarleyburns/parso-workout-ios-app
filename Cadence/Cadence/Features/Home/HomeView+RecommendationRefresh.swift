@@ -25,6 +25,7 @@ extension HomeView {
         // Weather is best-effort, opt-in only, and arrives after the first card
         // render so location/WeatherKit never delays Home.
         guard settings.useWeatherForCoach else {
+            homeCoachWeatherFetchState = .idle
             if recommendationState.weather != nil || homeCoachWeatherCachedAt != nil {
                 recommendationState.weather = nil
                 homeCoachWeatherCachedAt = nil
@@ -33,6 +34,7 @@ extension HomeView {
             return
         }
         guard HomeWeatherProvider.shared.isWeatherAuthorized() else {
+            homeCoachWeatherFetchState = .idle
             recommendationState.weather = nil
             homeCoachWeatherCachedAt = nil
             HomeWeatherProvider.shared.cancelOutstandingAndClearCache()
@@ -40,6 +42,7 @@ extension HomeView {
         }
         let requestToken = recommendationGenerationToken
         let revision = homeCoachPresentation.revision
+        homeCoachWeatherFetchState = .checking
         let weather = await HomeWeatherProvider.shared.currentWeather(
             preferenceEnabled: settings.useWeatherForCoach, now: Date())
         guard !Task.isCancelled,
@@ -48,6 +51,7 @@ extension HomeView {
               HomeWeatherProvider.shared.isWeatherAuthorized(),
               homeCoachPresentation.revision == revision
                 || recommendationState.recommendation == nil else { return }
+        homeCoachWeatherFetchState = weather == nil ? .unavailable : .available
         if let weather {
             recommendationState.weather = weather
             homeCoachWeatherCachedAt = Date()

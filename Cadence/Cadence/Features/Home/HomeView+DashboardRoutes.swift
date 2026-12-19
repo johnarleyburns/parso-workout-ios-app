@@ -32,6 +32,7 @@ extension HomeView {
                         onFixCustomExercises: { path.append(HomeRoute.customExercises) },
                         onInsightAction: { handleInsightAction($0) })
                 case .coachPreferences: CoachSchedulePreferencesView()
+                case .coachInsightsSettings: SettingsCoachInsightsView()
                 case .workoutEditor(let plan):
                     WorkoutPlanEditor(plan: plan, onStart: { plan in
                         handleEditorStart(plan)

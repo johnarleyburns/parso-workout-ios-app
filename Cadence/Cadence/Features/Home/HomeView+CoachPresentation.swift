@@ -4,6 +4,13 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
+enum HomeCoachWeatherFetchState: Equatable {
+    case idle
+    case checking
+    case available
+    case unavailable
+}
+
 extension HomeView {
     /// Settled value snapshot consumed by the unified Today Coach Says card.
     /// No persistence traversal or model inference happens in this body.
@@ -35,8 +42,36 @@ extension HomeView {
             unit: settings.unit,
             historyRevision: historyRefreshToken.uuidString,
             sessionStateKey: activeSession?.sessionID?.uuidString ?? (activeSession == nil ? "none" : "watch"),
-            selectedPlanID: nil,
-            excludedKeys: settings.excludedCardioTypes.map(\.rawValue)))
+            selectedPlanID: homeCoachSelectedPlanID,
+            excludedKeys: settings.excludedCardioTypes.map(\.rawValue),
+            cardioTargetMinutes: dashboard.cardioDetail.targetMinutes,
+            yogaMinutes: Int((weeklyIntent?.yogaMinutes ?? 0).rounded()),
+            yogaTargetMinutes: settings.coachSchedulePreferences.weeklyYogaGoalMinutes,
+            goalsKnown: true,
+            weatherStatus: homeCoachWeatherStatus))
+    }
+
+    /// The real plan ID for the selected strength routine so the Coach card's
+    /// revision and Why detail stay tied to the exact plan Review opens.
+    private var homeCoachSelectedPlanID: String? {
+        guard let recommendation = recommendationState.recommendation,
+              case .strength(let routine) = recommendation.choice else { return nil }
+        return routine.plan.id
+    }
+
+    private var homeCoachWeatherStatus: HomeCoachWeatherStatus {
+        guard settings.useWeatherForCoach else { return .disabled }
+        guard HomeWeatherProvider.shared.isWeatherAuthorized() else { return .denied }
+        switch homeCoachWeatherFetchState {
+        case .checking:
+            return .checking
+        case .available:
+            return recommendationState.weather == nil ? .unavailable : .available
+        case .unavailable:
+            return recommendationState.weather == nil ? .unavailable : .available
+        case .idle:
+            return recommendationState.weather == nil ? .checking : .available
+        }
     }
 
     private var homeCoachActiveSession: HomeCoachActiveSession? {
@@ -82,7 +117,7 @@ extension HomeView {
         switch recommendation.choice {
         case .cardio(let original, _):
             type = original == .swim ? .cycle : original
-        case .strength:
+        case .strength, .yoga, .goalAchieved, .browse:
             return nil
         }
         return HomeRecommendation(
@@ -136,7 +171,7 @@ extension HomeView {
         case .workoutSummary(let id):
             path.append(HomeRoute.strengthSummary(id))
         case .recommendation(let recommendation):
-            startHomeRecommendation(recommendation)
+            homeCoachReviewRecommendation = recommendation
         case .browseRoutines:
             path.append(HomeRoute.savedWorkouts)
         case .findExercises:

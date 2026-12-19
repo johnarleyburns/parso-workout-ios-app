@@ -4,6 +4,7 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 import os
+import UIKit
 import CadencePhoneFeatures
 /// Home dashboard.
 struct HomeView: View {
@@ -37,6 +38,7 @@ struct HomeView: View {
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) var reduceMotion
+    @Environment(\.openURL) var openURL
     @Environment(\.rootTabSelection) var rootTabSelection
     @Environment(WarmupCoverController.self) var warmupCover
     @Environment(WeekSurfacePresenter.self) var weekSurface: WeekSurfacePresenter?
@@ -191,6 +193,8 @@ struct HomeView: View {
     @State var weeklyIntent: HomeWeeklyIntentSnapshot?
     @State var dashboardActivityReady = false
     @State var recommendationState = HomeRecommendationViewState()
+    @State var homeCoachWeatherFetchState: HomeCoachWeatherFetchState = .idle
+    @State var homeCoachReviewRecommendation: HomeRecommendation?
     @State var recommendationGenerationToken = UUID()
     @State var homeCoachWeatherCachedAt: Date?
     @State var homeCoachWeatherAuthorizationChecked = false

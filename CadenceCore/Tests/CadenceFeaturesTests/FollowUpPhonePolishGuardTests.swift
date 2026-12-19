@@ -23,8 +23,10 @@ struct FollowUpPhonePolishGuardTests {
         #expect(detail.contains("indirect: Set(exercise.indirectMuscles)"))
         #expect(detail.contains("exercise.muscleDiagram"))
         let diagramView = try source("Cadence/Cadence/Features/Shared/MuscleCoverageDiagram.swift")
-        #expect(diagramView.contains("panel(.front)"))
-        #expect(diagramView.contains("panel(.back)"))
+        // v3 resolves the cached coverage plan first and passes the front/back
+        // plans to the panel builder.
+        #expect(diagramView.contains("panel(plan.front)"))
+        #expect(diagramView.contains("panel(plan.back)"))
     }
 
     @Test func findPosesExpandsOnlyImagesAndUsesInfoButtonForText() throws {

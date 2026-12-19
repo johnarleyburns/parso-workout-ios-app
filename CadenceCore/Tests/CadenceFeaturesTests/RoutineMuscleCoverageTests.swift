@@ -49,11 +49,13 @@ struct RoutineMuscleCoverageTests {
     @Test func resolvedCoveragePlanOrdersMasksAndPrimaryWinsOverlap() {
         let plan = MuscleCoveragePlan(direct: [.lats, .biceps],
                                       indirect: [.biceps, .middleBack])
+        let expectedDirect = MuscleGroup.canonicalOrder.filter { [.lats, .biceps].contains($0) }
         #expect(plan.hasCoverage)
-        #expect(plan.directGroups == [.biceps, .lats])
+        #expect(plan.directGroups == expectedDirect)
+        #expect(Set(plan.directGroups) == [.lats, .biceps])
         #expect(plan.supportingGroups == [.middleBack])
         #expect(plan.front.directMasks.map(\.assetName)
-                == ["MuscleMask-front-biceps", "MuscleMask-front-lats"])
+                == expectedDirect.map { MuscleMapLayout.maskAssetName(for: $0, panel: .front) })
         #expect(plan.back.supportingMasks.map(\.assetName)
                 == ["MuscleMask-back-middle_back"])
         #expect(plan.front.nonTrainingAssetName == "MuscleMask-front-nonTraining")

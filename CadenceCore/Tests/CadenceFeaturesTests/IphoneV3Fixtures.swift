@@ -74,9 +74,9 @@ enum IphoneV3Fixtures {
             cardioMinutes: 150,
             cardioTargetMinutes: 150,
             history: [],
-            availableEquipment: [.barbell],
             now: now,
-            calendar: calendar)
+            calendar: calendar,
+            availableEquipment: [.barbell])
     }
 
     static func goalsMetInput() -> HomeRecommendationInput {

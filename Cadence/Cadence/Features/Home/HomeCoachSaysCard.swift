@@ -125,7 +125,9 @@ struct HomeCoachSaysCard: View {
             .padding(.top, 4)
         }
         if let alternateTitle = presentation.alternateTitle,
-           let alternateRoute = presentation.alternateRoute {
+           let alternateRoute = presentation.alternateRoute,
+           !(presentation.intent == .scheduled
+             && { if case .recommendation = alternateRoute { return true } else { return false } }()) {
             Button {
                 Haptics.selection()
                 if alternateRoute == .viewThisWeek {

@@ -12,6 +12,9 @@ extension HomeView {
         horizontalSizeClass == .regular && !dynamicTypeSize.isAccessibilitySize
     }
 
+    /// `homeCoachPresentation` is projected once by HomeView+DashboardScroll
+    /// and passed here as `presentation`, so the card, secondary strip and
+    /// additional actions share one immutable value.
     @ViewBuilder
     func dashboardTopContent(presentation: HomeCoachPresentation,
                              containerWidth: Double) -> some View {

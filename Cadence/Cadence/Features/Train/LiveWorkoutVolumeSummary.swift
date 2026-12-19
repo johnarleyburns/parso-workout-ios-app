@@ -127,8 +127,9 @@ struct LiveWorkoutVolumeSummary: View {
     var performers: [VolumeSummaryPerformer] = []
     var performerStates: [String: LiveWorkoutVolumeState] = [:]
     @State private var selectedPerformerKey: String?
+    @State var coverageMode: StrengthCoverageMode = .trained
 
-    private var displayedState: LiveWorkoutVolumeState {
+    var displayedState: LiveWorkoutVolumeState {
         guard let selectedPerformerKey,
               let selected = performerStates[selectedPerformerKey] else { return state }
         return selected
@@ -139,11 +140,13 @@ struct LiveWorkoutVolumeSummary: View {
             HStack {
                 CadenceSectionHeader("Volume Summary")
                 Spacer(minLength: 4)
-                if presentation == .planned {
-                    Text("Planned")
-                        .cadenceFont(.caption)
-                        .foregroundStyle(CadenceTheme.textSecondary)
+                Picker("Muscle coverage mode", selection: $coverageMode) {
+                    Text("Trained").tag(StrengthCoverageMode.trained)
+                    Text("Planned").tag(StrengthCoverageMode.planned)
                 }
+                .pickerStyle(.segmented)
+                .frame(maxWidth: 160)
+                .accessibilityIdentifier("\(accessibilityPrefix).volume.mode")
                 Button {
                     withAnimation(.easeInOut(duration: 0.16)) { expanded.toggle() }
                 } label: {
@@ -189,6 +192,7 @@ struct LiveWorkoutVolumeSummary: View {
                 } else {
                     ForEach(groupsForDisplay, id: \.self) { group in
                         row(group)
+                            .overlay(alignment: .leading) { coverageMarker(for: group) }
                     }
                 }
             }

@@ -88,14 +88,14 @@ extension HomeView {
                 Group {
                     if layout.columns == 2, let leadingWidth = layout.leadingWidth {
                         HStack(alignment: .top, spacing: layout.columnGap) {
-                            todayPrimaryColumn
+                            todayPrimaryColumn(containerWidth: leadingWidth)
                                 .frame(width: leadingWidth, alignment: .topLeading)
                             todaySupportingColumn(layout: layout)
                                 .frame(maxWidth: .infinity, alignment: .topLeading)
                         }
                     } else {
                         VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-                            todayPrimaryColumn
+                            todayPrimaryColumn(containerWidth: layout.insideWidth)
                             todaySupportingColumn(layout: layout)
                         }
                     }
@@ -111,11 +111,15 @@ extension HomeView {
         }
     }
 
-    private var todayPrimaryColumn: some View {
-        VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-            dashboardTopContent
-            if !homeSuppressStarts && homeCoachPresentation.mainRoute != .openOnWatch {
+    private func todayPrimaryColumn(containerWidth: Double) -> some View {
+        let presentation = homeCoachPresentation
+        return VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+            dashboardTopContent(presentation: presentation, containerWidth: containerWidth)
+            if !homeSuppressStarts && presentation.mainRoute != .openOnWatch {
                 workoutStartControls
+                coachSaysAdditionalActions(presentation: presentation)
+            } else if !homeSuppressStarts {
+                coachSaysAdditionalActions(presentation: presentation)
             }
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)

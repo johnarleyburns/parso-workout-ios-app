@@ -32,18 +32,49 @@ public enum HomeCoachLayout {
                                typeScale: Double,
                                isAccessibilitySize: Bool,
                                localeIdentifier: String) -> HomeCoachSlotMetrics {
-        HomeCoachSlotMetrics(
-            containerWidth: containerWidth,
-            primaryHeight: 0,
-            secondaryHeight: 0,
-            padding: 0,
-            spacing: 0,
-            headerHeight: 0,
-            previewHeight: 0,
-            rationaleHeight: 0,
-            rationaleLines: 0,
-            conditionsHeight: 0,
-            actionHeight: 0,
-            activityIconSize: 0)
+        let scale = min(max(typeScale, 0.75), 3.0)
+        let width = max(0, containerWidth)
+        let padding = width < 340 ? 14.0 : 16.0
+        let spacing = 8.0
+        let lines = rationaleLineCount(containerWidth: width,
+                                       isAccessibilitySize: isAccessibilitySize,
+                                       localeIdentifier: localeIdentifier)
+        let headerHeight = max(minimumHeaderHeight, ceil(18.0 * scale + 26.0))
+        let previewHeight = max(activityIconSize, ceil(39.0 * scale))
+        let rationaleHeight = ceil(Double(lines) * 21.0 * scale)
+        let conditionsHeight = max(21.0, ceil(21.0 * scale))
+        let actionHeight = max(primaryActionHeight, ceil(24.0 * scale + 24.0))
+        let primaryHeight = padding * 2 + headerHeight + previewHeight
+            + rationaleHeight + conditionsHeight + actionHeight + spacing * 4
+        let secondaryHeight = max(minimumSecondaryHeight,
+                                  ceil(isAccessibilitySize
+                                       ? 39.0 * scale + 36.0
+                                       : 20.0 * scale + 55.0))
+        return HomeCoachSlotMetrics(
+            containerWidth: width,
+            primaryHeight: primaryHeight,
+            secondaryHeight: secondaryHeight,
+            padding: padding,
+            spacing: spacing,
+            headerHeight: headerHeight,
+            previewHeight: previewHeight,
+            rationaleHeight: rationaleHeight,
+            rationaleLines: lines,
+            conditionsHeight: conditionsHeight,
+            actionHeight: actionHeight,
+            activityIconSize: activityIconSize)
+    }
+
+    /// Bounded localized templates: default copy fits two rationale lines;
+    /// compact widths, accessibility sizes and German use a third line so core
+    /// facts are never truncated or shrunk.
+    public static func rationaleLineCount(containerWidth: Double,
+                                          isAccessibilitySize: Bool,
+                                          localeIdentifier: String) -> Int {
+        if isAccessibilitySize { return 3 }
+        if containerWidth < 340 { return 3 }
+        let lowered = localeIdentifier.lowercased()
+        if lowered.hasPrefix("de") { return 3 }
+        return 2
     }
 }

@@ -114,7 +114,7 @@ struct WatchCardioFieldTest20261218Tests {
         #expect(!interval.contains("Image(systemName: \"chevron.forward.2\")"))
         #expect(interval.contains("skipPhase()"))
         let phases = try watch("WatchIntervalPhaseViews.swift")
-        #expect(phases.contains(".accessibilityLabel(Text(\"Skip\"))"))
+        #expect(phases.contains("accessibilityLabel: Text(\"Skip\")"))
         #expect(phases.contains("watchInterval.phaseSkip"))
     }
 

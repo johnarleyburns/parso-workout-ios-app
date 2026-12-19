@@ -188,14 +188,6 @@ struct WatchRootView: View {
                     watchManager.endAbandonedSession(startedAt: startedAt)
                 }
             }
-            .overlay {
-                WatchStatusRowTrailingOverlay {
-                    NavigationLink { WatchSettingsView() } label: { Image(systemName: "gearshape").watchBodySemibold().frame(minWidth: 32, minHeight: 32) }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(Text("Settings"))
-                        .accessibilityIdentifier("watch.settings")
-                }
-            }
             .navigationDestination(isPresented: Binding(get: { plannedStrengthSession != nil },
                                                         set: { if !$0 { plannedStrengthSession = nil } })) {
                 plannedStrengthDestination
@@ -248,6 +240,7 @@ struct WatchRootView: View {
                         .accessibilityIdentifier("watch.yoga.entry")
                 }
             }
+            settingsRow
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
@@ -267,6 +260,25 @@ struct WatchRootView: View {
                 homeSelection.persist()
             }
         }
+    }
+
+    /// Settings lives at the very bottom of the Home list as a real,
+    /// tappable row. The old trailing gear overlay was not receiving taps on
+    /// the paged home face.
+    private var settingsRow: some View {
+        NavigationLink { WatchSettingsView() } label: {
+            WatchLauncherRowLabel(
+                title: "Settings",
+                symbol: "gearshape",
+                tint: WatchTone.secondary,
+                fill: WatchTone.surface,
+                showsDisclosure: true)
+        }
+        .buttonStyle(.plain)
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+        .accessibilityLabel(Text("Settings"))
+        .accessibilityIdentifier("watch.settings")
     }
 
     @ViewBuilder

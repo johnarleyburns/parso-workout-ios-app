@@ -73,17 +73,36 @@ extension WorkoutSummaryView {
     // MARK: Cardio HR chart + route
 
     var hrChart: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        let maxHR = CardioIntensityProfile.resolved(
+            userEnteredMaximumHR: settings.cardioMaximumHROverride,
+            age: settings.userAge).maximumHR ?? CardioMath.defaultMaxHR(age: settings.userAge)
+        let trace = HeartRateTracePresenter.make(
+            samples: data.hr.map { HeartRatePoint(t: $0.t, bpm: $0.bpm) },
+            maxHR: maxHR)
+        return VStack(alignment: .leading, spacing: 8) {
             Text("Heart Rate").cadenceFont(.bodySemibold)
-            HRZoneChart(samples: data.hr.map { ($0.t, $0.bpm) },
-                        maxHR: CardioIntensityProfile.resolved(
-                            userEnteredMaximumHR: settings.cardioMaximumHROverride,
-                            age: settings.userAge).maximumHR ?? CardioMath.defaultMaxHR(age: settings.userAge))
-            .frame(height: 180)
-            .accessibilityIdentifier("summary.hrChart")
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Heart rate over time")
-            .accessibilityValue(hrChartAXSummary(data.hr.map(\.bpm)))
+            if trace.sampleCount == 0 {
+                Text("No heart-rate samples were recorded for this workout.")
+                    .cadenceFont(.body)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("summary.hrChart.empty")
+            } else if let single = trace.singleSampleValue {
+                Text(single)
+                    .cadenceFont(.title)
+                    .monospacedDigit()
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .accessibilityIdentifier("summary.hrChart.single")
+            } else {
+                HRZoneChart(segments: trace.segments.map { segment in
+                    segment.points.map { (t: $0.t, bpm: $0.bpm) }
+                }, maxHR: maxHR)
+                .frame(height: 180)
+                .accessibilityIdentifier("summary.hrChart")
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Heart rate over time")
+                .accessibilityValue(hrChartAXSummary(data.hr.map(\.bpm)))
+            }
         }
     }
 

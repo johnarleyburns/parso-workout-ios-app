@@ -226,7 +226,7 @@ extension HomeView {
             displayedTotals: totals,
             scheduleKey: scheduleKey,
             sessionState: active.liveWorkout.active.map { _ in "active" } ?? "none",
-            selectedPlanID: nil,
+            selectedPlanID: homeCoachSelectedPlanID,
             excludedKeys: settings.excludedCardioTypes.map(\.rawValue),
             weatherEligible: weatherDisplay != nil,
             weatherCondition: weatherDisplay == nil ? nil : recommendationState.weather?.condition.rawValue,

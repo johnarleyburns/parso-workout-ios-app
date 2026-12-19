@@ -57,7 +57,7 @@ struct RecommendationScheduleCalendarGuardTests {
 
     @Test func recommendationCardHasSpinnerFixedHeightAndInfoSheet() throws {
         #expect(LayoutMetrics.recommendedCardHeight >= 180)
-        let actions = try source("Cadence/Cadence/Features/Home/HomeView+Recommendation.swift")
+        let actions = try source("Cadence/Cadence/Features/Home/HomeView+RecommendationRefresh.swift")
         #expect(actions.contains("HomeRecommendationLoadingPolicy"))
         #expect(actions.contains("dashboardActivityReady"))
         let card = try source("Cadence/Cadence/Features/Home/HomeRecommendedForYouCard.swift")
@@ -76,8 +76,8 @@ struct RecommendationScheduleCalendarGuardTests {
     }
 
     @Test func scheduledTodayCardReplacesRecommendedForYouWithRescheduleAndSecondaryPick() throws {
-        let scroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
-        #expect(scroll.contains("homeTodayScheduleOrRecommendationContent"))
+        let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
+        #expect(content.contains("HomeTodayScheduleCard"))
         let recommendation = try source("Cadence/Cadence/Features/Home/HomeView+Recommendation.swift")
         #expect(recommendation.contains("HomeTodaySchedulePresenter.featured"))
         #expect(recommendation.contains("HomeTodayScheduleCard"))

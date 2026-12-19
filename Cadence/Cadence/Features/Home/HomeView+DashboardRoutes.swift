@@ -41,6 +41,8 @@ extension HomeView {
                 case .equipmentRestrictions: EquipmentRestrictionsView()
                 case .runAssessment(let kind): AssessmentDetailView(kind: kind)
                 case .exerciseDetail(let id): ExerciseDetailScreenshotDestination(exerciseID: id)
+                case .strengthSummary(let id):
+                    HomeHistoryDestinationView(route: .strength(id), path: pathBinding)
                 }
             }
     }

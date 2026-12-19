@@ -43,15 +43,13 @@ struct PhoneFollowUpFieldTest20261218Tests {
     @Test func homeRestoresCoachSaysAndReservesFixedRecommendationHeight() throws {
         let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
         #expect(content.contains("coachSaysPanel"))
-        #expect(content.contains("CoachSaysView(context: CoachSaysContexts.weeklyHistory(history)"))
-        #expect(content.contains("cachePolicy: .daily"))
+        #expect(content.contains("HomeCoachSaysCard("))
+        #expect(content.contains("homeCoachPresentation"))
 
         let scroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
         let coach = try #require(scroll.range(of: "dashboardTopContent"))
-        let hero = try #require(scroll.range(of: "homeTodayScheduleOrRecommendationContent"))
         let start = try #require(scroll.range(of: "workoutStartControls"))
-        #expect(coach.lowerBound < hero.lowerBound)
-        #expect(hero.lowerBound < start.lowerBound)
+        #expect(coach.lowerBound < start.lowerBound)
 
         let cards = try source("Cadence/Cadence/Features/Home/HomeRecommendedForYouCard.swift")
         #expect(cards.components(separatedBy: ".frame(height: CGFloat(LayoutMetrics.recommendedCardHeight), alignment: .topLeading)").count - 1 == 2)

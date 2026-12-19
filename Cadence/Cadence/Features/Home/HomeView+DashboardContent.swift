@@ -14,37 +14,78 @@ extension HomeView {
 
     @ViewBuilder
     var dashboardTopContent: some View {
+        let presentation = homeCoachPresentation
+        let history = homeWeeklyCoachHistory()
         VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
+            if presentation.intent == .liveOrResume, resumeSession != nil {
+                todayResumeHeroCard
+            }
             coachSaysPanel
-                .frame(maxWidth: .infinity, alignment: .topLeading)
+            if presentation.intent == .scheduled,
+               let item = featuredHomeCoachScheduledItem {
+                HomeTodayScheduleCard(
+                    item: item,
+                    onStart: { startTodayScheduledWorkout(item) },
+                    onReschedule: { rescheduleTodayScheduledWorkout(item) },
+                    onSkip: { skipTodayScheduledWorkout(item) })
+                    .accessibilityIdentifier("home.scheduleToday")
+            } else {
+                HomeWeeklyCompletionStrip(
+                    weekStart: currentWeekStart,
+                    strength: history.thisWeek.strengthSessions,
+                    cardio: history.thisWeek.cardioSessions,
+                    yoga: history.thisWeek.yogaSessions,
+                    completedDayOffsets: homeCompletedDayOffsets,
+                    onProgress: { rootTabSelection.wrappedValue = .progress })
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
     var coachSaysPanel: some View {
-        // Home's Coach says is intentionally one thing only: this week's
-        // completed history, or last week's history plus an invitation, or a
-        // generic invitation. Observations are no longer supplied here.
         if !ScreenshotSupport.hidesCoachSays {
-            let history = homeWeeklyCoachHistory
-            CoachSaysView(context: CoachSaysContexts.weeklyHistory(history),
-                          cachePolicy: .daily,
-                          isReady: true,
-                          placeholderText: history.fallbackText,
-                          showsPlaceholderWhenEmpty: true)
+            let presentation = homeCoachPresentation
+            HomeCoachSaysCard(
+                presentation: presentation,
+                onPrimary: { performHomeCoachPrimary(presentation) },
+                onAlternate: { performHomeCoachAlternate(presentation) },
+                onViewThisWeek: { rootTabSelection.wrappedValue = .progress },
+                onOpenSourceWorkout: openHomeCoachWorkoutSummary)
         }
     }
 
-    var homeWeeklyCoachHistory: HomeWeeklyCoachHistory {
-        let now = Date()
-        let scheduled = HomeTodaySchedulePresenter.coachItems(todayScheduledItems(now: now))
-        return HomeWeeklyCoachHistory.make(sessions: sessions, cardio: cardio,
-                                           mindfulness: mindfulnessSessions,
-                                           now: now,
-                                           weather: recommendationState.weather,
-                                           recommendation: recommendationState.recommendation,
-                                           scheduledToday: scheduled)
+    private var featuredHomeCoachScheduledItem: HomeTodayScheduledItem? {
+        todayScheduledItems().filter {
+            $0.status == .scheduled || $0.status == .started || $0.status == .rescheduled
+        }.sorted { $0.scheduledDate < $1.scheduledDate }.first
+    }
+
+    private var currentWeekStart: Date {
+        MondayFirstCalendar.make()
+            .dateInterval(of: .weekOfYear, for: Date())?.start
+            ?? WeeklyStats.weekStart(now: Date())
+    }
+
+    private var homeCompletedDayOffsets: Set<Int> {
+        let calendar = MondayFirstCalendar.make()
+        let start = currentWeekStart
+        var days = Set<Date>()
+        for session in sessions where session.deletedAt == nil && session.countsAsStrengthHistory {
+            days.insert(calendar.startOfDay(for: session.date))
+        }
+        for workout in cardio where workout.deletedAt == nil && workout.end != nil {
+            days.insert(calendar.startOfDay(for: workout.start))
+        }
+        for session in mindfulnessSessions where session.kind == .yoga && session.endedAt != nil {
+            days.insert(calendar.startOfDay(for: session.start))
+        }
+        var offsets = Set<Int>()
+        for day in days {
+            let offset = calendar.dateComponents([.day], from: start, to: day).day ?? -1
+            if offset >= 0 && offset < 7 { offsets.insert(offset) }
+        }
+        return offsets
     }
 
     /// Debug-only launch hooks used by the reproducible iPad screenshot job.
@@ -86,6 +127,7 @@ extension HomeView {
         HomeWorkoutStartControls(
             recentCardioTypes: recentCardioTypes,
             onQuickLift: startQuickLift,
+            onRoutines: { path.append(HomeRoute.savedWorkouts) },
             onYoga: { yogaHomePresented = true },
             onSuggested: { openTodaySuggestion() },
             onCardio: { start($0) },

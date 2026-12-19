@@ -35,6 +35,8 @@ struct HomeRecommendationRefreshKey: Equatable {
     let trainingGoal: TrainingGoal
     let preferredWorkoutStyle: SuggestedWorkoutStyle
     let weather: WorkoutWeatherSnapshot?
+    let weatherCachedAt: Date?
+    let weatherPreferenceEnabled: Bool
     let scheduledToday: [HomeScheduledActivity]
 }
 
@@ -249,6 +251,8 @@ extension HomeView {
             trainingGoal: settings.trainingGoal,
             preferredWorkoutStyle: settings.preferredWorkoutStyle,
             weather: recommendationState.weather,
+            weatherCachedAt: homeCoachWeatherCachedAt,
+            weatherPreferenceEnabled: settings.useWeatherForCoach,
             scheduledToday: HomeTodaySchedulePresenter.recommendationContexts(
                 todayScheduledItems(now: now)))
     }
@@ -273,40 +277,6 @@ extension HomeView {
             settings.preferredWorkoutStyle.rawValue,
             scheduleKey,
         ].joined(separator: ":")
-    }
-
-    func refreshHomeRecommendation() async {
-        guard surface == .today else { return }
-        // Stay on the fixed-height spinner until the activity projection has
-        // settled. Generating on every intermediate startup key was what made
-        // the card flash several different workouts.
-        guard HomeRecommendationLoadingPolicy.canGenerate(
-            activitySettled: dashboardActivityReady) else { return }
-        let now = Date()
-        let contextKey = homeRecommendationContextKey(now: now)
-        if HomeRecommendationLoadingPolicy.shouldGenerate(
-            current: recommendationState.recommendation,
-            contextKey: recommendationState.contextKey,
-            newContextKey: contextKey,
-            activitySettled: dashboardActivityReady) {
-            await generateHomeRecommendation(weather: recommendationState.weather, now: now,
-                                             excludingCurrent: false)
-            recommendationState.contextKey = contextKey
-        }
-        // Weather is best-effort and arrives after the first card render so a
-        // location/WeatherKit wait never delays Home.
-        let weather = await HomeWeatherProvider.shared.currentWeather()
-        guard !Task.isCancelled else { return }
-        guard weather != recommendationState.weather else { return }
-        recommendationState.weather = weather
-        if let current = recommendationState.recommendation,
-           current.isOutdoor, let weather, weather.isOutdoorUnsafe {
-            await generateHomeRecommendation(weather: weather, now: Date(),
-                                             excludingCurrent: true)
-        } else if recommendationState.recommendation == nil {
-            await generateHomeRecommendation(weather: weather, now: Date(),
-                                             excludingCurrent: false)
-        }
     }
 
     func generateHomeRecommendation(weather: WorkoutWeatherSnapshot?,

@@ -12,6 +12,10 @@ extension HomeView {
                     ContributionCoordinator.recordWorkoutCompleted()
                     // A strength workout just finished — refresh the (decoupled) coach
                     // snapshot so Home reflects it when the user returns.
+                    if let id = active.finishedSummary?.session?.id {
+                        homeJustSavedWorkoutID = id
+                        homeJustSavedDayKey = Self.dayString()
+                    }
                     markWorkoutHistoryChanged()
                 }
             }

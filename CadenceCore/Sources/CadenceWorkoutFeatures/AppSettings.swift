@@ -50,7 +50,8 @@ public final class AppSettings {
                         "settings.testRecommendationSnoozes",
                         "settings.excludedEquipmentIDs",
                         "settings.showSupporterBadge",
-                        "settings.coachSaysEnabled"] {
+                        "settings.coachSaysEnabled",
+                        "settings.useWeatherForCoach"] {
                 defaults.removeObject(forKey: key)
             }
         }
@@ -125,6 +126,7 @@ public final class AppSettings {
         self.excludedEquipmentIDs = Set(defaults.stringArray(forKey: "settings.excludedEquipmentIDs") ?? [])
         self.showSupporterBadge = defaults.object(forKey: "settings.showSupporterBadge") as? Bool ?? true
         self.coachSaysEnabled = defaults.object(forKey: "settings.coachSaysEnabled") as? Bool ?? true
+        self.useWeatherForCoach = defaults.object(forKey: "settings.useWeatherForCoach") as? Bool ?? false
         self.lastIntervalSettings = Self.readWorkoutSettings(defaults, "settings.lastIntervalSettings", fallback: .cardioDefault)
         self.lastIntervalProtocolID = defaults.string(forKey: "settings.lastIntervalProtocolID")
         // In UI tests the countdown is off by default (so workout-start flows stay
@@ -329,6 +331,11 @@ public final class AppSettings {
     /// Whether the on-device Coach says messages are calculated and shown.
     public var coachSaysEnabled: Bool {
         didSet { defaults.set(coachSaysEnabled, forKey: "settings.coachSaysEnabled") }
+    }
+    /// Explicit opt-in for local weather in Coach Says. Defaults off; location
+    /// authorization alone never enables a weather claim.
+    public var useWeatherForCoach: Bool {
+        didSet { defaults.set(useWeatherForCoach, forKey: "settings.useWeatherForCoach") }
     }
     public var excludedCardioTypes: Set<CardioType> {
         Set(excludedCardioTypeRawValues.compactMap(CardioType.init(rawValue:)))

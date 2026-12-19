@@ -192,6 +192,11 @@ struct HomeView: View {
     @State var dashboardActivityReady = false
     @State var recommendationState = HomeRecommendationViewState()
     @State var recommendationGenerationToken = UUID()
+    @State var homeCoachWeatherCachedAt: Date?
+    @State var homeCoachWeatherAuthorizationChecked = false
+    @State var homeJustSavedWorkoutID: UUID?
+    @State var homeJustSavedDayKey: String?
+    @State var homeCoachIndoorPreview: HomeRecommendation?
 
     func savePlatformSnapshot(for dashboard: HomeDashboardState) {
         let todayScheduled = scheduledWorkouts.first {

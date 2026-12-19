@@ -119,6 +119,17 @@ struct AppSettingsTests {
         #expect(!c.showSupporterBadge)
     }
 
+    @Test func weatherForCoachDefaultsOffAndPersistsOnlyExplicitChoice() {
+        let defaults = freshStore()
+        let a = AppSettings(storage: defaults)
+        #expect(!a.useWeatherForCoach)
+        a.useWeatherForCoach = true
+        let b = AppSettings(storage: defaults)
+        #expect(b.useWeatherForCoach)
+        b.useWeatherForCoach = false
+        #expect(!AppSettings(storage: defaults).useWeatherForCoach)
+    }
+
     @Test func equipmentRestrictionsPersistResetAndExport() {
         let d = freshStore()
         let a = AppSettings(storage: d)

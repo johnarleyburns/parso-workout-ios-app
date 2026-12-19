@@ -187,7 +187,7 @@ struct SettingsAdvancedView: View {
                 NavigationLink {
                     SettingsCoachInsightsView()
                 } label: {
-                    Label("Coach Insights", systemImage: "lightbulb")
+                    Label("Coach preferences", systemImage: "lightbulb")
                 }
                 .accessibilityIdentifier("settings.coach.insights")
 

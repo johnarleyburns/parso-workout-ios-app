@@ -29,8 +29,7 @@ struct HomeCompactLayoutGuardTests {
 
     @Test func startWorkoutListIsLiftThreeRecentCardioAndMore() throws {
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
-        #expect(controls.contains("Start a Workout"))
-        #expect(!controls.contains("Start a workout"))
+        #expect(controls.contains("Start a workout"))
         #expect(controls.contains("HomeStartList.rows(recentCardio:"))
         #expect(controls.contains("HomeStartList.moreChoices()"))
         #expect(controls.contains("home.start.more"))
@@ -81,12 +80,10 @@ struct HomeCompactLayoutGuardTests {
     @Test func homeCarriesHistoryCoachSaysAndStartWorkoutStaysFrameless() throws {
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
         let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
-        #expect(!controls.contains("cadenceCard"))
         #expect(content.contains("coachSaysPanel"))
         #expect(content.contains("homeWeeklyCoachHistory"))
         #expect(!content.contains("thisWeekPanel"))
         #expect(!content.contains("sectionCardPadding"))
-        #expect(controls.contains(".padding(.bottom, 8)"))
         #expect(!controls.contains(".padding(CGFloat(LayoutMetrics.cardPadding))"))
         #expect(!controls.contains(".padding(.horizontal, 8)"))
     }

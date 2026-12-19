@@ -112,9 +112,12 @@ extension HomeView {
     }
 
     private func todayPrimaryColumn(containerWidth: Double) -> some View {
-        let presentation = homeCoachPresentation
+        let projection = homeCoachTodayProjection()
+        let presentation = projection.presentation
         return VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-            dashboardTopContent(presentation: presentation, containerWidth: containerWidth)
+            dashboardTopContent(presentation: presentation,
+                                history: projection.history,
+                                containerWidth: containerWidth)
             if !homeSuppressStarts && presentation.mainRoute != .openOnWatch {
                 workoutStartControls
                 coachSaysAdditionalActions(presentation: presentation)

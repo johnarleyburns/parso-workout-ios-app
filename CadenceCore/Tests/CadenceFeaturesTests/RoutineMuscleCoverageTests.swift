@@ -45,4 +45,38 @@ struct RoutineMuscleCoverageTests {
         #expect(roles.direct == [.chest])
         #expect(roles.indirect == [.triceps])
     }
+    @Test func resolvedCoveragePlanOrdersMasksAndPrimaryWinsOverlap() {
+        let plan = MuscleCoveragePlan(direct: [.lats, .biceps],
+                                      indirect: [.biceps, .middleBack])
+        #expect(plan.hasCoverage)
+        #expect(plan.directGroups == [.biceps, .lats])
+        #expect(plan.supportingGroups == [.middleBack])
+        #expect(plan.front.directMasks.map(\.assetName)
+                == ["MuscleMask-front-biceps", "MuscleMask-front-lats"])
+        #expect(plan.back.supportingMasks.map(\.assetName)
+                == ["MuscleMask-back-middle_back"])
+        #expect(plan.front.nonTrainingAssetName == "MuscleMask-front-nonTraining")
+        #expect(plan.back.nonTrainingAssetName == "MuscleMask-back-nonTraining")
+        #expect(!plan.back.directMasks.contains(where: { $0.group == .middleBack }))
+        #expect(!plan.back.supportingMasks.contains(where: { $0.group == .biceps }))
+        let empty = MuscleCoveragePlan(direct: [], indirect: [])
+        #expect(!empty.hasCoverage)
+        #expect(empty.front.directMasks.isEmpty)
+    }
+
+    @Test func coverageDiagramReadsCachedResolvedPlanInsteadOfFilteringInBody() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let source = try String(contentsOf: root.appendingPathComponent(
+            "Cadence/Cadence/Features/Shared/MuscleCoverageDiagram.swift"), encoding: .utf8)
+        #expect(source.contains("@MainActor\nfinal class MuscleCoveragePlanCache"))
+        #expect(source.contains("MuscleCoveragePlanCache.shared.plan(direct: direct, indirect: indirect)"))
+        #expect(source.contains("ForEach(plan.directMasks)"))
+        #expect(source.contains("ForEach(plan.supportingMasks)"))
+        #expect(!source.contains("MuscleGroup.canonicalOrder.filter"))
+        #expect(!source.contains("MuscleMapLayout.maskAssetName(for:"))
+    }
 }

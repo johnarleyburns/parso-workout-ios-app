@@ -40,9 +40,10 @@ struct IntervalSetupView: View {
         self.onScheduled = onScheduled
         self.onSelect = onSelect
         if type == .boxing {
-            _rounds = State(initialValue: 8)
-            _workSec = State(initialValue: 180)
-            _restSec = State(initialValue: 60)
+            let defaults = BoxingIntervalPolicy.phoneDefaults
+            _rounds = State(initialValue: defaults.rounds)
+            _workSec = State(initialValue: defaults.workSeconds)
+            _restSec = State(initialValue: defaults.restSeconds)
         } else {
             _rounds = State(initialValue: 8)
             _workSec = State(initialValue: 30)
@@ -85,10 +86,16 @@ struct IntervalSetupView: View {
     }
 
     private func customPlan() -> IntervalPlan {
-        .custom(name: type == .boxing ? "Boxing" : "HIIT",
-                warmup: TimeInterval(warmupMin * 60), rounds: rounds,
-                work: TimeInterval(workSec), rest: TimeInterval(restSec),
-                cooldown: TimeInterval(cooldownMin * 60))
+        if type == .boxing {
+            return BoxingIntervalPolicy.plan(rounds: rounds, workSeconds: workSec,
+                                             restSeconds: restSec,
+                                             warmupMinutes: warmupMin,
+                                             cooldownMinutes: cooldownMin)
+        }
+        return .custom(name: "HIIT",
+                       warmup: TimeInterval(warmupMin * 60), rounds: rounds,
+                       work: TimeInterval(workSec), rest: TimeInterval(restSec),
+                       cooldown: TimeInterval(cooldownMin * 60))
     }
     private var customSubtitle: String {
         let minutes = max(1, Int((customPlan().totalDuration / 60).rounded()))
@@ -111,10 +118,10 @@ struct IntervalSetupView: View {
                     }
                 }
                 Section(sectionTitle) {
-                    Stepper("Rounds: \(rounds)", value: $rounds, in: 1...30)
+                    Stepper("Rounds: \(rounds)", value: $rounds, in: BoxingIntervalPolicy.roundRange)
                         .accessibilityIdentifier("interval.custom.rounds")
-                    Stepper("Fighting: \(formatMinSec(workSec))", value: $workSec, in: 10...600, step: stepSize)
-                    Stepper("Rest: \(restSec) sec", value: $restSec, in: 0...300, step: stepSize)
+                    Stepper("Fighting: \(formatMinSec(workSec))", value: $workSec, in: BoxingIntervalPolicy.workRange, step: stepSize)
+                    Stepper("Rest: \(restSec) sec", value: $restSec, in: BoxingIntervalPolicy.restRange, step: stepSize)
                     Stepper("Warm-up: \(warmupMin) min", value: $warmupMin, in: 0...20)
                     Stepper("Cool-down: \(cooldownMin) min", value: $cooldownMin, in: 0...20)
                     if type == .hiit {
@@ -228,7 +235,7 @@ struct IntervalSetupView: View {
     }
 
     private var sectionTitle: String { type == .boxing ? String(localized: "Details") : String(localized: "Custom") }
-    private var stepSize: Int { type == .boxing ? 30 : 5 }
+    private var stepSize: Int { type == .boxing ? BoxingIntervalPolicy.phoneStepSeconds : 5 }
 
     private func formatMinSec(_ totalSec: Int) -> String {
         "\(totalSec / 60):\(String(format: "%02d", totalSec % 60))"

@@ -45,12 +45,39 @@ struct CardioModeSelectionContent: View {
     @Binding var showingPicker: Bool
 
     var body: some View {
-        Picker("Workout style", selection: $mode) {
-            ForEach(CardioTrainingMode.allCases) { mode in
-                Label(mode.title, systemImage: mode.symbol).tag(mode)
+        HStack(spacing: CadenceTheme.cardSpacing) {
+            ForEach(CardioTrainingMode.allCases) { option in
+                Button {
+                    mode = option
+                } label: {
+                    VStack(spacing: 8) {
+                        if option == .steady {
+                            PhoneCardioSteadyGlyph()
+                        } else {
+                            PhoneCardioIntervalsGlyph()
+                        }
+                        Text(option == .steady ? "Steady state" : "Intervals")
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(mode == option ? CadenceTheme.accentText : CadenceTheme.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 76)
+                    .padding(.vertical, 8)
+                    .background(mode == option ? CadenceTheme.accent.opacity(0.12) : CadenceTheme.raisedSurface,
+                                in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(mode == option ? CadenceTheme.accent : CadenceTheme.separator,
+                                          lineWidth: mode == option ? 2 : 1)
+                    }
+                    .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier(option == .steady ? "cardio.mode.steady" : "cardio.mode.intervals")
+                .accessibilityAddTraits(mode == option ? .isSelected : [])
             }
         }
-        .pickerStyle(.segmented)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("cardio.mode")
 
         if mode == .intervals {
@@ -193,5 +220,36 @@ struct IntervalPickerView: View {
                 IntervalInfoView(option: option)
             }
         }
+    }
+}
+
+
+/// Phone counterpart of the Watch's continuous Steady state glyph.
+struct PhoneCardioSteadyGlyph: View {
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(0..<5, id: \.self) { _ in
+                Capsule()
+                    .fill(CadenceTheme.accent)
+                    .frame(width: 16, height: 7)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Phone counterpart of the Watch's alternating work/rest bars.
+struct PhoneCardioIntervalsGlyph: View {
+    private let heights: [CGFloat] = [18, 7, 26, 12, 10]
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 4) {
+            ForEach(Array(heights.enumerated()), id: \.offset) { _, height in
+                RoundedRectangle(cornerRadius: 2, style: .continuous)
+                    .fill(CadenceTheme.accentText)
+                    .frame(width: 10, height: height)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }

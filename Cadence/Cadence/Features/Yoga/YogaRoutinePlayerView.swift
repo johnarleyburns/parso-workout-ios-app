@@ -96,6 +96,12 @@ struct YogaRoutinePlayerView: View {
         .onChange(of: runner.stepIndex) { _, _ in
             speakCurrentPose()
         }
+        .onChange(of: showInfo) { _, presented in
+            if presented && !runner.isPaused {
+                runner.pause()
+                lastTick = Date()
+            }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 lastTick = Date()

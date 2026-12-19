@@ -180,12 +180,15 @@ struct HomeCoachPresentationTests {
             cachedAt: now.addingTimeInterval(-120)))
         #expect(result.intent == .suggestion)
         #expect(result.mainRoute == .recommendation(rec))
+        #expect(result.preview?.route == result.mainRoute)
+        #expect(result.preview?.id == rec.id)
+        #expect(result.preview?.title == "Easy Run")
+        #expect(result.preview?.summary == "20 min")
         #expect(result.actionTitle == "Review run")
         #expect(result.weather?.conditionText == "Clear")
         #expect(result.weather?.temperatureText == "62°F")
-        #expect(result.message.contains("twice") || result.message.contains("2"))
-        #expect(result.message.localizedCaseInsensitiveContains("20-minute"))
-        #expect(result.message.localizedCaseInsensitiveContains("easy run"))
+        #expect(result.message.contains("two lifts"))
+        #expect(result.message.localizedCaseInsensitiveContains("aerobic"))
     }
 
     @Test func stormsReplaceOutdoorSuggestionWithIndoorAlternative() {
@@ -416,6 +419,147 @@ struct HomeCoachPresentationTests {
         changedLocale.localeIdentifier = "de_DE"
         #expect(base.cacheKey != changedLocale.cacheKey)
         #expect(base.cacheKey == context { _ in }.cacheKey)
+    }
+
+    @Test func v3P88P89P90PreviewAndWeatherStatesAreExact() {
+        // P88 clear weather: concrete 20-minute walk, exact preview route.
+        let p88Rec = HomeRecommendationEngine.recommend(
+            input: IphoneV3Fixtures.cardioGapInput(weather: IphoneV3Fixtures.clearWeather))
+        let p88 = HomeCoachPresentation.make(input: IphoneV3Fixtures.presentationInput(
+            recommendation: p88Rec,
+            weather: IphoneV3Fixtures.clearWeather,
+            cachedAt: IphoneV3Fixtures.now.addingTimeInterval(-60),
+            weatherStatus: .available))
+        #expect(p88.intent == .suggestion)
+        #expect(p88.mainRoute == .recommendation(p88Rec))
+        #expect(p88.preview?.route == p88.mainRoute)
+        #expect(p88.preview?.id == p88Rec.id)
+        #expect(p88.preview?.title == "Brisk outdoor walk")
+        #expect(p88.preview?.summary == "20 min · Steady state · Moderate")
+        #expect(p88.actionTitle == "Review walk")
+        #expect(p88.weather?.conditionText == "Clear")
+        #expect(p88.weather?.temperatureText == "62°F")
+        #expect(p88.weatherStatus == .available)
+        if case .cardio(let cardio)? = p88.preview?.detail {
+            #expect(cardio.sport == .walk)
+            #expect(!cardio.indoor)
+            #expect(cardio.minutes == 20)
+            #expect(cardio.mode == .steady)
+            #expect(cardio.intensity == .moderate)
+        } else {
+            Issue.record("Expected structured cardio preview for P88")
+        }
+
+        // P91 Why exposes arithmetic, training days and observation time.
+        let why = p88.whyDetails.joined(separator: "\n")
+        #expect(why.contains("7 lifts on 5 days"))
+        #expect(why.contains("130 of 150"))
+        #expect(why.contains("9:38"))
+        #expect(why.contains("Clear"))
+        #expect(why.contains("62°F"))
+        #expect(p88.preview?.evidence.contains(where: { $0.contains("130 of 150") }) == true)
+
+        // P89 storms: indoor cycling, weather change explained, no outdoor CTA.
+        let p89Rec = HomeRecommendationEngine.recommend(
+            input: IphoneV3Fixtures.cardioGapInput(weather: IphoneV3Fixtures.stormWeather))
+        let p89 = HomeCoachPresentation.make(input: IphoneV3Fixtures.presentationInput(
+            recommendation: p89Rec,
+            weather: IphoneV3Fixtures.stormWeather,
+            cachedAt: IphoneV3Fixtures.now.addingTimeInterval(-60),
+            weatherStatus: .available))
+        #expect(p89.mainRoute == .recommendation(p89Rec))
+        #expect(p89.preview?.route == p89.mainRoute)
+        #expect(p89.preview?.title == "Indoor cycling")
+        #expect(p89.actionTitle == "Review indoor cycle")
+        #expect(p89.weather?.isUnsafe == true)
+        #expect(p89.preview?.rationale.localizedCaseInsensitiveContains("thunderstorm") == true)
+        #expect(p89.preview?.rationale.localizedCaseInsensitiveContains("outdoor") == true)
+        if case .cardio(let cardio)? = p89.preview?.detail {
+            #expect(cardio.sport == .cycle)
+            #expect(cardio.indoor)
+            #expect(cardio.minutes == 20)
+        } else {
+            Issue.record("Expected indoor cycling preview for P89")
+        }
+
+        // P90 weather off: history-based indoor option, setting state, no location data.
+        let p90Rec = HomeRecommendationEngine.recommend(
+            input: IphoneV3Fixtures.cardioGapInput(weather: nil))
+        let p90 = HomeCoachPresentation.make(input: IphoneV3Fixtures.presentationInput(
+            recommendation: p90Rec,
+            weather: nil,
+            cachedAt: nil,
+            preference: false,
+            authorized: false,
+            weatherStatus: .disabled))
+        #expect(p90.weatherStatus == .disabled)
+        #expect(p90.weather == nil)
+        #expect(p90.preview?.rationale.localizedCaseInsensitiveContains("history") == true)
+        if case .cardio(let cardio)? = p90.preview?.detail {
+            #expect(cardio.indoor)
+            #expect(cardio.minutes == 20)
+        } else {
+            Issue.record("Expected history-based indoor preview for P90")
+        }
+        #expect(p90.whyDetails.contains(where: { $0.contains("Weather use is off") }))
+        let p90Copy = (p90.preview?.rationale ?? "") + " " + p90.message
+        #expect(!p90Copy.lowercased().contains("clear"))
+        #expect(!p90Copy.contains("°"))
+    }
+
+    @Test func v3P92StrengthPreviewCarriesExactPlanAndPrescription() {
+        let rec = HomeRecommendationEngine.recommend(input: IphoneV3Fixtures.latGapInput())
+        let result = HomeCoachPresentation.make(input: IphoneV3Fixtures.presentationInput(
+            recommendation: rec,
+            weather: IphoneV3Fixtures.clearWeather,
+            cachedAt: IphoneV3Fixtures.now.addingTimeInterval(-60),
+            weatherStatus: .available))
+        #expect(result.mainRoute == .recommendation(rec))
+        #expect(result.preview?.route == result.mainRoute)
+        #expect(result.preview?.title == "Barbell Row")
+        #expect(result.preview?.summary == "3 sets × 8 reps · Lats · Barbell")
+        #expect(result.actionTitle == "Review workout")
+        if case .strength(let strength)? = result.preview?.detail,
+           case .strength(let routine) = rec.choice {
+            #expect(strength.planID == routine.plan.id)
+            #expect(strength.exerciseCount == 1)
+            #expect(strength.totalSets == 3)
+            #expect(strength.reps == 8)
+            #expect(strength.targetMuscleGroups == [.lats])
+        } else {
+            Issue.record("Expected structured strength preview for P92")
+        }
+    }
+
+    @Test func v3P93AchievedGoalsOfferWeeklyReviewNotAnotherLift() {
+        let rec = HomeRecommendationEngine.recommend(input: IphoneV3Fixtures.goalsMetInput())
+        let metHistory = HomeWeeklyCoachHistory(
+            thisWeek: .init(strengthSessions: 7, cardioSessions: 0, yogaSessions: 0,
+                            trainingDays: 5, cardioMinutes: 150, yogaMinutes: 0),
+            lastWeek: .init(),
+            weekKey: "2026-12-14")
+        let result = HomeCoachPresentation.make(input: IphoneV3Fixtures.presentationInput(
+            recommendation: rec,
+            weather: IphoneV3Fixtures.clearWeather,
+            cachedAt: IphoneV3Fixtures.now.addingTimeInterval(-60),
+            weatherStatus: .available,
+            weeklyHistory: metHistory))
+        #expect(result.mainRoute == .viewThisWeek)
+        #expect(result.actionTitle == "View this week")
+        #expect(result.alternateRoute == nil)
+        #expect(result.preview?.route == .viewThisWeek)
+        #expect(result.preview?.actionTitle == "View this week")
+        if case .goalAchieved(let achieved)? = result.preview?.detail {
+            #expect(achieved.lifts == 7)
+            #expect(achieved.trainingDays == 5)
+            #expect(achieved.cardioMinutes == 150)
+            #expect(achieved.cardioTargetMinutes == 150)
+        } else {
+            Issue.record("Expected structured achieved totals for P93")
+        }
+        let copy = (result.preview?.title ?? "") + " " + result.message
+        #expect(!copy.lowercased().contains("try a lift"))
+        #expect(!copy.lowercased().contains("another lift"))
     }
 }
 

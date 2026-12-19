@@ -115,7 +115,10 @@ struct HomeRecommendationEngineTests {
         #expect(type != .other)
         #expect((recommendation.durationMinutes ?? 0) >= 15)
         #expect(recommendation.isOutdoor)
-        #expect(recommendation.title.localizedCaseInsensitiveContains("morning"))
+        // v3 section D uses concrete activity titles instead of a generic
+        // time-of-day prefix; the rationale still cites the cardio goal.
+        #expect(recommendation.title.localizedCaseInsensitiveContains("walk")
+                || recommendation.title.localizedCaseInsensitiveContains("run"))
         #expect(recommendation.reason.localizedCaseInsensitiveContains("cardio"))
     }
 
@@ -205,7 +208,9 @@ struct HomeRecommendationEngineTests {
             calendar: calendar)
         var rng = ConstantGenerator(value: 0)
         let recommendation = HomeRecommendationEngine.recommend(input: input, using: &rng)
-        #expect(recommendation.modality == .strength)
+        // Equal proportional gaps are broken by the least-recent modality
+        // (cardio has no history here) per v3 section D.
+        #expect(recommendation.modality == .cardio)
         #expect(recommendation.contextNote?.localizedCaseInsensitiveContains("morning") == true
                 || recommendation.contextNote?.localizedCaseInsensitiveContains("routine") == true)
     }
@@ -266,8 +271,9 @@ struct HomeRecommendationEngineTests {
         }
         #expect(firstRoutine.exerciseCount <= suggestedWorkoutMaximumExercises)
         #expect(lastRoutine.exerciseCount <= suggestedWorkoutMaximumExercises)
-        #expect(first.id != last.id,
-                "Injected RNG should vary selection among equally scored strength routines")
+        // v3 section D: unequal needs are never randomized across the top band.
+        #expect(first.id == last.id)
+        #expect(firstRoutine.exerciseNames == lastRoutine.exerciseNames)
     }
 
     @Test func surpriseRollCanPromoteAFreshSecondTierCandidate() {
@@ -283,10 +289,23 @@ struct HomeRecommendationEngineTests {
         var low = ConstantGenerator(value: 0)
         var high = ConstantGenerator(value: UInt64.max)
         let topBand = HomeRecommendationEngine.recommend(input: input, using: &low)
-        let surprise = HomeRecommendationEngine.recommend(input: input, using: &high)
-        #expect(topBand.id != surprise.id)
-        #expect(surprise.modality == .strength)
-        if case .strength(let routine) = surprise.choice {
+        let surprising = HomeRecommendationEngine.recommend(input: input, using: &high)
+        #expect(topBand.id == surprising.id,
+                "Same evidence revision must produce one deterministic choice")
+        let anotherInput = HomeRecommendationInput(
+            weeklySetsByMuscle: input.weeklySetsByMuscle,
+            trackedMuscles: input.trackedMuscles,
+            weeklySetsGoal: input.weeklySetsGoal,
+            cardioMinutes: input.cardioMinutes,
+            cardioTargetMinutes: input.cardioTargetMinutes,
+            weather: input.weather,
+            now: input.now,
+            calendar: input.calendar,
+            recentRecommendationIDs: [topBand.id])
+        let another = HomeRecommendationEngine.recommend(input: anotherInput)
+        #expect(another.id != topBand.id)
+        #expect(another.modality == .strength)
+        if case .strength(let routine) = another.choice {
             #expect(routine.exerciseCount <= suggestedWorkoutMaximumExercises)
         } else {
             Issue.record("Expected a strength routine")
@@ -424,5 +443,134 @@ struct HomeRecommendationEngineTests {
             "Morning is cool and crisp; a morning run fits your morning routine.",
             facts: history.coachFacts,
             surface: .homeHistory))
+    }
+    @Test func v3P88ClearWeatherChoosesEligibleTwentyMinuteWalk() {
+        let recommendation = HomeRecommendationEngine.recommend(
+            input: IphoneV3Fixtures.cardioGapInput(weather: IphoneV3Fixtures.clearWeather))
+        guard case .cardio(let type, let indoor) = recommendation.choice else {
+            Issue.record("Expected cardio, got \(recommendation.choice)")
+            return
+        }
+        #expect(type == .walk)
+        #expect(!indoor)
+        #expect(recommendation.durationMinutes == 20)
+        #expect(recommendation.mode == .steady)
+        #expect(recommendation.intensity == .moderate)
+        #expect(recommendation.title == "Brisk outdoor walk")
+        #expect(recommendation.reason.contains("7 lifts in 5 days"))
+        #expect(recommendation.reason.contains("20 min"))
+        #expect(recommendation.isOutdoor)
+    }
+
+    @Test func v3P89ThunderstormsChooseIndoorCyclingWithoutOutdoorCTA() {
+        let recommendation = HomeRecommendationEngine.recommend(
+            input: IphoneV3Fixtures.cardioGapInput(weather: IphoneV3Fixtures.stormWeather))
+        guard case .cardio(let type, let indoor) = recommendation.choice else {
+            Issue.record("Expected cardio, got \(recommendation.choice)")
+            return
+        }
+        #expect(type == .cycle)
+        #expect(indoor)
+        #expect(recommendation.durationMinutes == 20)
+        #expect(recommendation.title == "Indoor cycling")
+        #expect(!recommendation.isOutdoor)
+        #expect(recommendation.reason.localizedCaseInsensitiveContains("thunderstorm"))
+        #expect(recommendation.contextNote?.localizedCaseInsensitiveContains("outdoor") == true
+                || recommendation.reason.localizedCaseInsensitiveContains("outdoor"))
+    }
+
+    @Test func v3P90WeatherOffChoosesHistoryIndoorOption() {
+        let recommendation = HomeRecommendationEngine.recommend(
+            input: IphoneV3Fixtures.cardioGapInput(weather: nil))
+        guard case .cardio(let type, let indoor) = recommendation.choice else {
+            Issue.record("Expected cardio, got \(recommendation.choice)")
+            return
+        }
+        #expect(type == .cycle)
+        #expect(indoor)
+        #expect(recommendation.durationMinutes == 20)
+        #expect(recommendation.reason.contains("7 lifts in 5 days"))
+        #expect(recommendation.reason.localizedCaseInsensitiveContains("history"))
+        let lower = recommendation.reason.lowercased()
+        #expect(!lower.contains("clear"))
+        #expect(!lower.contains("°"))
+    }
+
+    @Test func v3P92LatGapChoosesEligibleBarbellRowThreeByEight() {
+        let recommendation = HomeRecommendationEngine.recommend(
+            input: IphoneV3Fixtures.latGapInput())
+        guard case .strength(let routine) = recommendation.choice else {
+            Issue.record("Expected strength, got \(recommendation.choice)")
+            return
+        }
+        #expect(routine.exerciseNames == ["Barbell Row"])
+        #expect(routine.plan.items.first?.targetSets == 3)
+        #expect(routine.plan.items.first?.reps == 8)
+        #expect(recommendation.title == "Barbell Row")
+        #expect(recommendation.sets == 3)
+        #expect(recommendation.primaryMuscle == .lats)
+        #expect(recommendation.equipment == .barbell)
+        #expect(recommendation.reason.contains("6 of 9"))
+        #expect(recommendation.reason.contains("3 sets"))
+        #expect(recommendation.reason.contains("8 reps"))
+        #expect(recommendation.reason.localizedCaseInsensitiveContains("barbell row"))
+    }
+
+    @Test func v3P93AllGoalsMetAcknowledgesWithoutAnotherLift() {
+        let recommendation = HomeRecommendationEngine.recommend(
+            input: IphoneV3Fixtures.goalsMetInput())
+        #expect(recommendation.isGoalAchievement)
+        #expect(recommendation.choice == .goalAchieved)
+        #expect(recommendation.title.localizedCaseInsensitiveContains("goals met"))
+        let lower = recommendation.title.lowercased() + " " + recommendation.reason.lowercased()
+        #expect(!lower.contains("try a lift"))
+        #expect(!lower.contains("another lift"))
+        #expect(recommendation.evidence.contains(where: { $0.contains("7 lifts on 5 days") }))
+        #expect(recommendation.evidence.contains(where: { $0.contains("130 of 150")
+                || $0.contains("150 of 150") }))
+    }
+
+    @Test func v3GenericLiftComplaintsAndInventedWeatherFail() {
+        let picks = [
+            HomeRecommendationEngine.recommend(input: IphoneV3Fixtures.cardioGapInput(weather: IphoneV3Fixtures.clearWeather)),
+            HomeRecommendationEngine.recommend(input: IphoneV3Fixtures.cardioGapInput(weather: IphoneV3Fixtures.stormWeather)),
+            HomeRecommendationEngine.recommend(input: IphoneV3Fixtures.cardioGapInput(weather: nil)),
+            HomeRecommendationEngine.recommend(input: IphoneV3Fixtures.latGapInput()),
+            HomeRecommendationEngine.recommend(input: IphoneV3Fixtures.goalsMetInput())
+        ]
+        for pick in picks {
+            let copy = (pick.title + " " + pick.reason).lowercased()
+            #expect(!copy.contains("you lifted 7 times this week, try a lift"))
+            #expect(!copy.contains("try a lift"))
+            #expect(pick.title.lowercased() != "lift")
+            #expect(!copy.contains("will rain"))
+            #expect(!copy.contains("forecast"))
+        }
+        let weatherOff = picks[2]
+        #expect(!weatherOff.reason.lowercased().contains("clear"))
+        #expect(!weatherOff.reason.contains("°"))
+    }
+
+    @Test func v3OwnerOnlyHistoryAndDuplicateImportsAreSkipped() {
+        var history = IphoneV3Fixtures.sevenLiftsFiveDaysHistory()
+        history.append(contentsOf: history)
+        history.append(HomeActivityHistoryEntry(
+            modality: .strength,
+            date: IphoneV3Fixtures.date(day: 18, hour: 9),
+            durationMinutes: 45,
+            isOwnerOnly: false))
+        let input = HomeRecommendationInput(
+            weeklySetsByMuscle: IphoneV3Fixtures.balancedSets(12),
+            trackedMuscles: MuscleGroup.defaultTracked,
+            weeklySetsGoal: 12,
+            cardioMinutes: 130,
+            cardioTargetMinutes: 150,
+            history: history,
+            weather: IphoneV3Fixtures.clearWeather,
+            now: IphoneV3Fixtures.now,
+            calendar: IphoneV3Fixtures.calendar,
+            availableCardioTypes: Set(CardioType.allCases))
+        let recommendation = HomeRecommendationEngine.recommend(input: input)
+        #expect(recommendation.reason.contains("7 lifts in 5 days"))
     }
 }

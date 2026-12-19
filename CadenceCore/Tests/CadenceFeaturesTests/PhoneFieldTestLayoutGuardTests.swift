@@ -241,6 +241,7 @@ struct PhoneFieldTestLayoutGuardTests {
 
     @Test func addSetEditorUsesAShorterContentFittedHeight() throws {
         let editor = try source("Cadence/Cadence/Features/Train/InlineSetEditorView.swift")
+            + (try source("Cadence/Cadence/Features/Train/InlineSetEditorView+Weight.swift"))
         let panels = try source("Cadence/Cadence/Features/Train/InlineSetEditorView+Panels.swift")
         let combined = editor + panels
         #expect(combined.contains(".custom(SetEditorSheetDetent.self)"))

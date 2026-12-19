@@ -108,6 +108,7 @@ struct CladironFollowUpRegressionTests {
 
     @Test func phoneSetEditorShowsRIRWrapsChipsAndGuardsDismissal() throws {
         let editor = try source("Cadence/Cadence/Features/Train/InlineSetEditorView.swift")
+            + (try source("Cadence/Cadence/Features/Train/InlineSetEditorView+Weight.swift"))
         let panels = try source("Cadence/Cadence/Features/Train/InlineSetEditorView+Panels.swift")
         #expect(editor.contains("config.effortMode == .rpe || config.effortMode == .rir"))
         #expect(panels.contains("draft.effortMode == .rir ? String(localized: \"RIR\") : String(localized: \"RPE\")"))

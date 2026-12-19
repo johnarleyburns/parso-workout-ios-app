@@ -19,7 +19,7 @@ struct InlineSetEditorView: View {
     let initialDraft: ExpandedSetDraftModel
 
     @State var draft: ExpandedSetDraftModel
-    @State private var increment: Double
+    @State var increment: Double
     @State var typedWeight: String
     @State var typedReps: String
     @State var hasExplicitWeightEntry: Bool
@@ -288,7 +288,7 @@ struct InlineSetEditorView: View {
                         repsWereEdited: draft.didEditReps,
                         barWeightKg: config.isBarbell ? barWeightOverrideKg : nil))
     }
-    private func weightStepButton(_ title: String, label: LocalizedStringKey,
+    func weightStepButton(_ title: String, label: LocalizedStringKey,
                                   identifier: String,
                                   action: @escaping () -> Void) -> some View {
         Button(action: action) {
@@ -303,8 +303,8 @@ struct InlineSetEditorView: View {
         .accessibilityLabel(label)
         .accessibilityIdentifier(identifier)
     }
-    private func display(_ value: Double) -> String { value == value.rounded() ? String(Int(value)) : String(format: "%.2f", value).replacingOccurrences(of: "0+$", with: "", options: .regularExpression) }
-    private func displayID(_ value: Double) -> String { display(value) }
-    private func incrementLabel(_ value: Double) -> String { "\(value >= 10 ? "+" : "±")\(display(value))" }
+    func display(_ value: Double) -> String { value == value.rounded() ? String(Int(value)) : String(format: "%.2f", value).replacingOccurrences(of: "0+$", with: "", options: .regularExpression) }
+    func displayID(_ value: Double) -> String { display(value) }
+    func incrementLabel(_ value: Double) -> String { "\(value >= 10 ? "+" : "±")\(display(value))" }
 
 }

@@ -64,7 +64,6 @@ struct WatchIntervalPhaseTimerFace: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            Spacer(minLength: 0)
             WatchMetricText(text: WatchIntervalTint.formatTime(runner.phaseRemaining))
                 .accessibilityIdentifier("intervalCountdown")
             HStack(spacing: 4) {
@@ -106,6 +105,8 @@ struct WatchIntervalPhaseTimerFace: View {
             }
             .padding(.bottom, 4)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .padding(.top, 4)
         .watchScreenTitle(ticker: pageTitle, showsBack: false)
         .accessibilityElement(children: .contain)
     }
@@ -209,19 +210,13 @@ struct WatchIntervalWorkRestFace: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            Spacer(minLength: 6)
-            HStack(spacing: 4) {
-                Text(phaseHeadline)
-                    .watchBodyBold()
-                    .foregroundStyle(tint)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .center)
-                Color.clear
-                    .frame(width: 38)
-                    .accessibilityHidden(true)
-            }
-            .padding(.horizontal, 4)
+            Text(phaseHeadline)
+                .watchBodyBold()
+                .foregroundStyle(tint)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.horizontal, 4)
             WatchMetricText(text: WatchIntervalTint.formatTime(runner.phaseRemaining),
                             baseSize: 32)
                 .accessibilityIdentifier("intervalCountdown")
@@ -253,6 +248,8 @@ struct WatchIntervalWorkRestFace: View {
             }
             Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .padding(.top, 2)
         .padding(.bottom, 18)
         .watchScreenTitle(ticker: titleLine, showsBack: false)
         .accessibilityElement(children: .combine)

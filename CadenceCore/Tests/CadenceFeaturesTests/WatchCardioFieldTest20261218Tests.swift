@@ -45,7 +45,8 @@ struct WatchCardioFieldTest20261218Tests {
         let review = try slice(setup, from: "private var intervalReviewContent", to: "private func startButton")
         #expect(!review.contains("ScrollView"))
         #expect(review.contains("watch.cardio.interval.change"))
-        #expect(review.contains("watch.cardio.interval.warmup"))
+        #expect(!review.contains("watch.cardio.interval.warmup"))
+        #expect(startButtonRowIsBeforeIntervalReviewStart(review))
         #expect(review.contains("startButton(title: \"Start\")"))
         #expect(review.contains(".frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)"))
 
@@ -98,19 +99,23 @@ struct WatchCardioFieldTest20261218Tests {
         #expect(cardio.contains(".watchScreenTitle(ticker: displayName, trailing: {"))
     }
 
-    @Test func intervalsHaveTopRightFloatingSkipExceptBoxingAndWarmup() throws {
+    private func startButtonRowIsBeforeIntervalReviewStart(_ review: String) -> Bool {
+        guard let change = review.range(of: "watch.cardio.interval.change"),
+              let start = review.range(of: "startButton(title: \"Start\")") else { return false }
+        return change.lowerBound < start.lowerBound
+    }
+
+    @Test func intervalsHaveNoFloatingSkipButton() throws {
         let interval = try watch("WatchIntervalView.swift")
-        #expect(interval.contains(".overlay(alignment: .topTrailing)"))
+        #expect(!interval.contains(".overlay(alignment: .topTrailing)"))
         #expect(!interval.contains(".overlay(alignment: .bottomTrailing)"))
-        #expect(interval.contains("private var showsFloatingSkip: Bool"))
-        #expect(interval.contains("guard page != .controls else { return false }"))
-        #expect(interval.contains("if isBoxingInterval { return false }"))
-        #expect(interval.contains("runner.phaseKind == .warmup || runner.phaseKind == .cooldown"))
-        #expect(interval.contains("watchInterval.skip.floating"))
-        #expect(interval.contains("Image(systemName: \"chevron.forward.2\")"))
+        #expect(!interval.contains("private var showsFloatingSkip: Bool"))
+        #expect(!interval.contains("watchInterval.skip.floating"))
+        #expect(!interval.contains("Image(systemName: \"chevron.forward.2\")"))
         #expect(interval.contains("skipPhase()"))
-        #expect(interval.contains("page = .main"))
-        #expect(interval.contains(".accessibilityLabel(Text(\"Skip phase\"))"))
+        let phases = try watch("WatchIntervalPhaseViews.swift")
+        #expect(phases.contains("accessibilityLabel: Text(\"Skip\")"))
+        #expect(phases.contains("watchInterval.phaseSkip"))
     }
 
     @Test func activeCardioTimingRowShowsElapsedLeftAndRemainingRight() throws {

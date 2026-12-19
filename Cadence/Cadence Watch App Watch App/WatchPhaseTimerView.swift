@@ -28,7 +28,6 @@ struct WatchPhaseTimerView: View {
         ZStack {
             WatchTone.canvas.ignoresSafeArea()
             VStack(spacing: 6) {
-                Spacer(minLength: 0)
                 WatchMetricText(text: formatTime(remaining))
                     .foregroundStyle(WatchTone.primary)
                 WatchLiveHeartRateBadge(bpm: bpm, zoneCode: zoneCode)
@@ -63,8 +62,9 @@ struct WatchPhaseTimerView: View {
                 }
                 .padding(.bottom, 4)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .padding(.horizontal, 8)
+            .padding(.top, 4)
         }
         .watchScreenTitle(title, showsBack: false)
         .navigationBarTitleDisplayMode(.inline)

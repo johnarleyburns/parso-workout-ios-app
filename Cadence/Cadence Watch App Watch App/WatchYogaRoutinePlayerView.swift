@@ -5,8 +5,8 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 
 /// Cladiron Watch v4 screens 069–072 — active yoga session. Swipe right to
-/// the pause/resume summary face, or use the floating bottom controls to view
-/// asana info or advance to the next pose.
+/// the pause/resume summary face; active pose details sit below the timer and
+/// scroll with the page.
 struct WatchYogaRoutinePlayerView: View {
     private enum Page: Hashable { case summary, pose }
 
@@ -25,7 +25,6 @@ struct WatchYogaRoutinePlayerView: View {
     @State private var activeSeconds = 0
     @State private var showingSummary = false
     @State private var page: Page = .pose
-    @State private var infoPose: YogaPose?
     @State private var confirmEnd = false
     @State private var didSave = false
 
@@ -62,13 +61,6 @@ struct WatchYogaRoutinePlayerView: View {
         .confirmationDialog("End practice?", isPresented: $confirmEnd, titleVisibility: .visible) {
             Button("End practice", role: .destructive) { finishSession() }
             Button("Resume", role: .cancel) { resumeAfterMenu() }
-        }
-        .overlay {
-            if let pose = infoPose {
-                WatchYogaPoseGuideView(pose: pose, onBack: { self.infoPose = nil })
-                    .transition(.identity)
-                    .zIndex(2)
-            }
         }
         .task(id: showingSummary) {
             guard !showingSummary else { return }
@@ -129,13 +121,14 @@ struct WatchYogaRoutinePlayerView: View {
 
     private var activePosePage: some View {
         ScrollView {
-            VStack(spacing: 6) {
+            VStack(spacing: 4) {
                 if let step = runner.currentStep {
                     WatchYogaMediaView(media: step.pose.media, contentMode: .fit, cornerRadius: 10)
                         .frame(maxWidth: .infinity)
                         .frame(height: 80)
                         .padding(.horizontal, 12)
-                    WatchMetricText(text: timeText(runner.remainingSeconds), baseSize: 28)
+                    WatchMetricText(text: timeText(runner.remainingSeconds),
+                                    baseSize: 24, minBaseSize: 20)
                         .contentTransition(.numericText())
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(Text("Time remaining"))
@@ -144,32 +137,17 @@ struct WatchYogaRoutinePlayerView: View {
                         .padding(.horizontal, 4)
                     statusLine(step)
                     cueBlock(step)
+                    WatchYogaPoseTextSections(pose: step.pose)
+                        .padding(.top, 2)
+                        .accessibilityIdentifier("watchYoga.active.details")
                 }
             }
             .padding(.horizontal, 8)
-            .padding(.top, 4)
-            .padding(.bottom, 48)
+            .padding(.top, 0)
+            .padding(.bottom, 12)
         }
+        .contentMargins(.top, 0, for: .scrollContent)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .overlay(alignment: .bottom) {
-            HStack {
-                WatchYogaFloatingButton(
-                    systemImage: "info.circle",
-                    accessibilityLabel: Text("Exercise info"),
-                    identifier: "watchYoga.info") {
-                        if let step = runner.currentStep { infoPose = step.pose }
-                    }
-                Spacer(minLength: 0)
-                WatchYogaFloatingButton(
-                    systemImage: "chevron.forward.2",
-                    accessibilityLabel: Text("Next pose"),
-                    identifier: "watchYoga.next") {
-                        advancePose()
-                    }
-            }
-            .padding(.horizontal, 8)
-            .padding(.bottom, 14)
-        }
     }
 
     @ViewBuilder
@@ -201,12 +179,6 @@ struct WatchYogaRoutinePlayerView: View {
         .frame(maxWidth: .infinity)
         .multilineTextAlignment(.center)
         .padding(.top, 2)
-    }
-
-    private func advancePose() {
-        runner.advance()
-        lastTick = Date()
-        if runner.isFinished { finishSession() }
     }
 
     private func beginSession() {

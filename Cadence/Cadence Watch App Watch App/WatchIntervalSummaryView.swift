@@ -14,9 +14,6 @@ struct WatchIntervalSummaryView: View {
     var body: some View {
         WatchSummaryScrollView {
             VStack(alignment: .leading, spacing: 7) {
-                Text(savedTitle)
-                    .watchBodyBold()
-                    .accessibilityIdentifier("watchCardio.summary.title")
                 if let summary = watchManager.savedSummary {
                     Text(heroLine(summary))
                         .watchBodyBold()
@@ -57,6 +54,7 @@ struct WatchIntervalSummaryView: View {
             }
             .padding(.vertical, 4)
         }
+        .watchScreenTitle(ticker: savedTitle, showsBack: false)
     }
 
     private var savedTitle: String {

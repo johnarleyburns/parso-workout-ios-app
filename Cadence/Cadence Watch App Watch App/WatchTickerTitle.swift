@@ -68,6 +68,85 @@ struct WatchTickerTitle: View {
     }
 }
 
+enum WatchAutoTickerSource {
+    case localized(LocalizedStringKey)
+    case plain(String)
+}
+
+/// Measures its actual leading toolbar space and scrolls only when the title
+/// overflows, so every Watch screen title behaves like a tickertape when long.
+struct WatchAutoTickerTitle: View {
+    let source: WatchAutoTickerSource
+
+    @State private var textWidth: CGFloat = 0
+    @State private var start = Date()
+
+    var body: some View {
+        GeometryReader { proxy in
+            let available = max(1, proxy.size.width)
+            Group {
+                if WatchTickerPresentation.needsScroll(textWidth: Double(textWidth),
+                                                       available: Double(available)) {
+                    TimelineView(.periodic(from: .now, by: 0.1)) { context in
+                        label
+                            .offset(x: CGFloat(WatchTickerPresentation.offset(
+                                elapsed: context.date.timeIntervalSince(start),
+                                textWidth: Double(textWidth),
+                                available: Double(available))))
+                    }
+                } else {
+                    label
+                }
+            }
+            .frame(width: available, height: 18, alignment: .leading)
+            .clipped()
+            .background(measurement)
+        }
+        .frame(height: 18)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityLabel)
+        .accessibilityAddTraits(.isHeader)
+        .onPreferenceChange(WatchTickerWidthKey.self) { width in
+            textWidth = width
+        }
+    }
+
+    @ViewBuilder
+    private var label: some View {
+        switch source {
+        case .localized(let title):
+            Text(title)
+                .watchBodySemibold()
+                .foregroundStyle(WatchTone.primary)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+        case .plain(let text):
+            Text(verbatim: text)
+                .watchBodySemibold()
+                .foregroundStyle(WatchTone.primary)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+        }
+    }
+
+    private var measurement: some View {
+        label
+            .hidden()
+            .fixedSize()
+            .background(GeometryReader { proxy in
+                Color.clear.preference(key: WatchTickerWidthKey.self,
+                                       value: proxy.size.width)
+            })
+    }
+
+    private var accessibilityLabel: Text {
+        switch source {
+        case .localized(let title): return Text(title)
+        case .plain(let text): return Text(verbatim: text)
+        }
+    }
+}
+
 private struct WatchTickerScreenTitleModifier<Trailing: View>: ViewModifier {
     let title: String
     let showsBack: Bool

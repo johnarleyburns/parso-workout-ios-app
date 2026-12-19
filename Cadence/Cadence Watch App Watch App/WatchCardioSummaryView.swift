@@ -49,9 +49,6 @@ struct WatchCardioSummaryView: View {
     var body: some View {
         WatchSummaryScrollView {
             VStack(alignment: .leading, spacing: 7) {
-                Text(savedTitle)
-                    .watchBodyBold()
-                    .accessibilityIdentifier("watchCardio.summary.title")
                 Text(heroLine)
                     .watchBodyBold()
                     .foregroundStyle(WatchTone.accent)
@@ -111,6 +108,7 @@ struct WatchCardioSummaryView: View {
             .padding(.vertical, 4)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle(ticker: savedTitle, showsBack: false)
     }
 
     private var savedTitle: String {

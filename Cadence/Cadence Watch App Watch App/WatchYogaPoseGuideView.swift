@@ -49,43 +49,7 @@ struct WatchYogaPoseGuideView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     hero
-                    ForEach(Array(numberedSections.enumerated()), id: \.offset) { index, section in
-                        VStack(alignment: .leading, spacing: 3) {
-                            HStack(spacing: 6) {
-                                Text(String(format: "%02d", index + 1))
-                                    .monospacedDigit()
-                                Text(LocalizedStringKey(section.title))
-                            }
-                            .watchBodyBold()
-                            .foregroundStyle(WatchTone.yoga)
-                            Text(section.body)
-                                .watchBody()
-                                .foregroundStyle(WatchTone.primary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .accessibilityElement(children: .combine)
-                        .accessibilityIdentifier("watch.yoga.guide.step.\(index)")
-                        .id("step-\(index)")
-                    }
-                    if let onResume {
-                        Button {
-                            WatchHaptics.tap()
-                            onResume()
-                            dismiss()
-                        } label: {
-                            Text("Resume")
-                                .watchBodyBold()
-                                .foregroundStyle(.black)
-                                .frame(maxWidth: .infinity, minHeight: 44)
-                                .background(Capsule().fill(WatchTone.yoga))
-                        }
-                        .buttonStyle(.plain)
-                        .handGestureShortcut(.primaryAction)
-                        .accessibilityIdentifier("watch.yoga.guide.resume")
-                        .id("resume")
-                    }
-                    notes
+                    WatchYogaPoseTextSections(pose: pose, onResume: resumeAction)
                 }
                 .padding(.horizontal, 6)
                 .padding(.vertical, 6)
@@ -93,11 +57,22 @@ struct WatchYogaPoseGuideView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background(WatchTone.canvas.ignoresSafeArea())
             .onAppear {
-                guard pausedRemaining != nil, let last = numberedSections.indices.last else { return }
+                guard pausedRemaining != nil,
+                      let last = WatchYogaPoseTextPresentation.numberedSections(
+                        for: pose, localeIdentifier: locale.identifier).indices.last else { return }
                 DispatchQueue.main.async {
                     proxy.scrollTo("step-\(last)", anchor: .top)
                 }
             }
+        }
+    }
+
+    private var resumeAction: (() -> Void)? {
+        guard let onResume else { return nil }
+        return {
+            WatchHaptics.tap()
+            onResume()
+            dismiss()
         }
     }
 
@@ -146,56 +121,6 @@ struct WatchYogaPoseGuideView: View {
         }
     }
 
-    private var numberedSections: [(title: String, body: String)] {
-        let raw = text.instructions.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !raw.isEmpty else { return [] }
-        var main = raw
-        var exitText: String?
-        if let range = raw.range(of: "To exit,", options: [.caseInsensitive]) {
-            main = String(raw[..<range.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines)
-            exitText = String(raw[range.lowerBound...]).trimmingCharacters(in: .whitespacesAndNewlines)
-        }
-        var result: [(String, String)] = [(firstSectionTitle(for: main), main)]
-        if let exitText {
-            result.append((String(localized: "Exit"), exitText))
-        }
-        return result
-    }
-
-    private func firstSectionTitle(for main: String) -> String {
-        let lower = main.lowercased()
-        if pose.category.lowercased() == "standing"
-            || lower.hasPrefix("stand") || lower.hasPrefix("balance") {
-            return String(localized: "Stand")
-        }
-        if lower.hasPrefix("from hands") || lower.hasPrefix("lie")
-            || lower.hasPrefix("sit") || lower.hasPrefix("kneel") {
-            return String(localized: "Enter")
-        }
-        return String(localized: "Start")
-    }
-
-    @ViewBuilder
-    private var notes: some View {
-        if !text.breathCue.isEmpty {
-            WatchTitleSubtitleCard(title: "Breath", subtitle: text.breathCue)
-                .accessibilityIdentifier("watch.yoga.guide.breath")
-        }
-        if !text.cues.isEmpty {
-            WatchTitleSubtitleCard(title: "Cues", subtitle: text.cues.joined(separator: " · "))
-                .accessibilityIdentifier("watch.yoga.guide.cues")
-        }
-        if !text.modifications.isEmpty {
-            WatchTitleSubtitleCard(title: "Modify", subtitle: text.modifications.joined(separator: " · "))
-                .accessibilityIdentifier("watch.yoga.guide.modifications")
-        }
-        if !text.avoidIf.isEmpty {
-            WatchTitleSubtitleCard(title: "Avoid if",
-                                   subtitle: text.avoidIf.joined(separator: " · "))
-                .accessibilityIdentifier("watch.yoga.guide.avoid")
-        }
-    }
-
     private var enlargedPhoto: some View {
         ZStack {
             Color.black.ignoresSafeArea()
@@ -219,4 +144,114 @@ struct WatchYogaPoseGuideView: View {
         return String(format: "%d:%02d", total / 60, total % 60)
     }
 
+}
+
+/// Shared pose instruction/notes content used by the full pose guide and the
+/// active yoga face (where it sits beneath the timer as scrollable detail).
+struct WatchYogaPoseTextSections: View {
+    let pose: YogaPose
+    var onResume: (() -> Void)? = nil
+    @Environment(\.locale) private var locale
+
+    private var text: YogaPoseText { pose.text(for: locale.identifier) }
+
+    private var sections: [(title: String, body: String)] {
+        WatchYogaPoseTextPresentation.numberedSections(
+            for: pose, localeIdentifier: locale.identifier)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(Array(sections.enumerated()), id: \.offset) { index, section in
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 6) {
+                        Text(String(format: "%02d", index + 1))
+                            .monospacedDigit()
+                        Text(LocalizedStringKey(section.title))
+                    }
+                    .watchBodyBold()
+                    .foregroundStyle(WatchTone.yoga)
+                    Text(section.body)
+                        .watchBody()
+                        .foregroundStyle(WatchTone.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("watch.yoga.guide.step.\(index)")
+                .id("step-\(index)")
+            }
+            if let onResume {
+                Button {
+                    onResume()
+                } label: {
+                    Text("Resume")
+                        .watchBodyBold()
+                        .foregroundStyle(.black)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(Capsule().fill(WatchTone.yoga))
+                }
+                .buttonStyle(.plain)
+                .handGestureShortcut(.primaryAction)
+                .accessibilityIdentifier("watch.yoga.guide.resume")
+                .id("resume")
+            }
+            notes
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private var notes: some View {
+        if !text.breathCue.isEmpty {
+            WatchTitleSubtitleCard(title: "Breath", subtitle: text.breathCue)
+                .accessibilityIdentifier("watch.yoga.guide.breath")
+        }
+        if !text.cues.isEmpty {
+            WatchTitleSubtitleCard(title: "Cues", subtitle: text.cues.joined(separator: " · "))
+                .accessibilityIdentifier("watch.yoga.guide.cues")
+        }
+        if !text.modifications.isEmpty {
+            WatchTitleSubtitleCard(title: "Modify", subtitle: text.modifications.joined(separator: " · "))
+                .accessibilityIdentifier("watch.yoga.guide.modifications")
+        }
+        if !text.avoidIf.isEmpty {
+            WatchTitleSubtitleCard(title: "Avoid if",
+                                   subtitle: text.avoidIf.joined(separator: " · "))
+                .accessibilityIdentifier("watch.yoga.guide.avoid")
+        }
+    }
+}
+
+enum WatchYogaPoseTextPresentation {
+    static func numberedSections(for pose: YogaPose,
+                                 localeIdentifier: String) -> [(title: String, body: String)] {
+        let raw = pose.text(for: localeIdentifier).instructions
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !raw.isEmpty else { return [] }
+        var main = raw
+        var exitText: String?
+        if let range = raw.range(of: "To exit,", options: [.caseInsensitive]) {
+            main = String(raw[..<range.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines)
+            exitText = String(raw[range.lowerBound...]).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        var result: [(title: String, body: String)] = [(firstSectionTitle(for: pose, main: main), main)]
+        if let exitText {
+            result.append((String(localized: "Exit"), exitText))
+        }
+        return result
+    }
+
+    private static func firstSectionTitle(for pose: YogaPose, main: String) -> String {
+        let lower = main.lowercased()
+        if pose.category.lowercased() == "standing"
+            || lower.hasPrefix("stand") || lower.hasPrefix("balance") {
+            return String(localized: "Stand")
+        }
+        if lower.hasPrefix("from hands") || lower.hasPrefix("lie")
+            || lower.hasPrefix("sit") || lower.hasPrefix("kneel") {
+            return String(localized: "Enter")
+        }
+        return String(localized: "Start")
+    }
 }

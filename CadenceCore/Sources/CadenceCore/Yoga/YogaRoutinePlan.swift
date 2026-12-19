@@ -228,20 +228,31 @@ public enum YogaRoutinePlanBuilder {
                 cue: step.cue,
                 section: step.section)
         }
+        // Give each variant its own authentic Hot 26 posture photo instead of
+        // repeating the base routine's cover. Prefer the opening breath and a
+        // distinct standing posture, with a catalog-order fallback.
+        let baseMediaID = base.media?.mediaID
+        let singleMedia = singleSteps.first(where: { $0.pose.id == "standing-deep-breathing" })?.pose.media
+            ?? singleSteps.first(where: { $0.pose.media?.mediaID != baseMediaID })?.pose.media
+        let fastMedia = singleSteps.first(where: { $0.pose.id == "standing-separate-leg-head-to-knee" })?.pose.media
+            ?? singleSteps.first(where: { step in
+                guard let media = step.pose.media else { return false }
+                return media.mediaID != baseMediaID && media.mediaID != singleMedia?.mediaID
+            })?.pose.media
         let single = YogaRoutinePlan(
             id: "\(base.id)-single",
             title: "\(base.title) Single",
             summary: "Each pose once.",
             level: base.level,
             steps: singleSteps,
-            media: base.media)
+            media: singleMedia)
         let fast = YogaRoutinePlan(
             id: "\(base.id)-fast",
             title: "\(base.title) Fast",
             summary: "Each pose once at half time.",
             level: base.level,
             steps: fastSteps,
-            media: base.media)
+            media: fastMedia)
         return [single, fast]
     }
 }

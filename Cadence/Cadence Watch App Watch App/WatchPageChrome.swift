@@ -220,17 +220,9 @@ struct WatchStatusRowHeader<Leading: View, Trailing: View>: View {
     private var titleView: some View {
         switch title {
         case .localized(let key):
-            Text(key)
-                .watchBodySemibold()
-                .foregroundStyle(WatchTone.primary)
-                .lineLimit(1)
-                .accessibilityAddTraits(.isHeader)
+            WatchAutoTickerTitle(source: .localized(key))
         case .plain(let text):
-            Text(verbatim: text)
-                .watchBodySemibold()
-                .foregroundStyle(WatchTone.primary)
-                .lineLimit(1)
-                .accessibilityAddTraits(.isHeader)
+            WatchAutoTickerTitle(source: .plain(text))
         case .ticker(let text, let maxWidth):
             WatchTickerTitle(text: text, maxWidth: maxWidth)
         }

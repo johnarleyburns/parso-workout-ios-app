@@ -89,15 +89,15 @@ struct OutdoorCardioView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack { WallClockLabel(); Spacer() }
-                    HStack(alignment: .top, spacing: 12) {
-                        bigMetric(Format.distance(recorder?.distanceMeters ?? 0),
-                                  String(localized: "Distance"), id: "outdoor.distance")
-                        bigMetric(CardioMath.formatPace(secPerKm: paceSecPerKm),
-                                  String(localized: "Pace"), id: "outdoor.pace")
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12),
+                                        GridItem(.flexible(), spacing: 12)],
+                              spacing: 12) {
+                        ForEach(liveMetrics.filter { $0.kind != .pulse }) { metric in
+                            bigMetric(metric.value, metric.title,
+                                      id: metric.accessibilityIdentifier,
+                                      accessibilityLabel: metric.title)
+                        }
                     }
-                    CadenceMetricText(text: Format.duration(elapsed))
-                        .frame(maxWidth: .infinity)
-                        .accessibilityIdentifier("outdoor.elapsed")
                     WatchAwareLiveHRBigView(bpm: recorder?.currentBPM, zone: recorder?.zone ?? 0,
                                   avgHR: recorder?.avgHR, idPrefix: "outdoor",
                                   intensityProfile: liveIntensityProfile)
@@ -174,13 +174,32 @@ struct OutdoorCardioView: View {
         }
     }
 
-    private func bigMetric(_ value: String, _ title: String, id: String) -> some View {
+    private var liveMetrics: [CardioLiveMetric] {
+        let distance = recorder.map { $0.distanceMeters } ?? 0
+        let hasDistance = distance > 0
+        let speed = hasDistance && elapsed > 0 ? distance / elapsed : nil
+        return CardioLiveMetricPresenter.metrics(
+            type: type,
+            indoor: false,
+            elapsed: elapsed,
+            distanceMeters: hasDistance ? distance : nil,
+            paceSecPerKm: paceSecPerKm,
+            speedMetersPerSecond: speed,
+            heartRateBPM: recorder?.currentBPM,
+            splitSecPer500m: type == .rowing ? paceSecPerKm.map { $0 / 2 } : nil)
+    }
+
+    private func bigMetric(_ value: String, _ title: String, id: String,
+                           accessibilityLabel: String? = nil) -> some View {
         VStack(spacing: 4) {
             Text(value).cadenceFont(.title).monospacedDigit()
                 .foregroundStyle(CadenceTheme.textPrimary)
                 .accessibilityIdentifier(id)
             Text(title).cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(accessibilityLabel ?? title))
+        .accessibilityValue(Text(value))
         .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight)
         .padding(.vertical, 12)
         .background(CadenceTheme.surface,

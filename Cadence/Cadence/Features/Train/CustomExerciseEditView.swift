@@ -274,6 +274,7 @@ struct CustomExerciseEditView: View {
                     customPhotoData: photoData,
                     in: context)
             }
+            ExerciseImagePipeline.shared.invalidate(exerciseID: saved.id)
             onSave?(saved)
             dismiss()
         } catch {

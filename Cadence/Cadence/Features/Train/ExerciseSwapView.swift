@@ -129,23 +129,30 @@ struct ExerciseSwapView: View {
     }
 
     private func row(_ result: ExerciseSimilarity.Result) -> some View {
-        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(result.candidate.name.localizedExerciseName)
-                    .cadenceFont(.bodySemibold)
-                    .foregroundStyle(CadenceTheme.textPrimary)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                Text("\(Int((result.score * 100).rounded()))%")
-                    .cadenceFont(.captionMonospaced)
+        HStack(alignment: .top, spacing: 10) {
+            ExerciseThumbnail(
+                imageName: ExerciseLibrary.byName[result.candidate.name.lowercased()]?.imageName,
+                exerciseID: UUID(uuidString: result.candidate.id),
+                slotID: "swap.\(result.candidate.id)",
+                accessibilityIdentifierSuffix: result.candidate.id)
+            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(result.candidate.name.localizedExerciseName)
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Text("\(Int((result.score * 100).rounded()))%")
+                        .cadenceFont(.captionMonospaced)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                }
+                Text("\(result.candidate.direct.map(\.displayName).joined(separator: ", ")) · indirect: \(result.candidate.indirect.map(\.displayName).joined(separator: ", "))")
+                    .cadenceFont(.caption)
                     .foregroundStyle(CadenceTheme.textSecondary)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Text("\(result.candidate.direct.map(\.displayName).joined(separator: ", ")) · indirect: \(result.candidate.indirect.map(\.displayName).joined(separator: ", "))")
-                .cadenceFont(.caption)
-                .foregroundStyle(CadenceTheme.textSecondary)
-                .lineLimit(3)
-                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
         .padding(.vertical, 4)

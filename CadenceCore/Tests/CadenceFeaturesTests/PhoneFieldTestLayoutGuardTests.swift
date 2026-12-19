@@ -362,8 +362,10 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(card.contains("exercise.info"))
         #expect(card.contains("exercise.changeExercise"))
         #expect(!card.contains("exercise.removeExercise"))
-        // Expanded cards show the two demonstration photos under the name.
-        #expect(card.contains("ExercisePhotoRow(imageName: exercise?.imageName, exerciseID: exercise?.id)"))
+        // Expanded cards show the two demonstration photos under the name; v3
+        // passes the resolved exercise ID and custom-photo count for slots.
+        #expect(card.contains("ExercisePhotoRow(imageName: exercise?.imageName,"))
+        #expect(card.contains("customPhotoCount: exercise?.customPhotoData.count ?? 0"))
     }
 
     @Test func suggestionsPreservePlannedAndAdHocExercises() throws {

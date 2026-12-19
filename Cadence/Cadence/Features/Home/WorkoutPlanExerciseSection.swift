@@ -72,7 +72,14 @@ struct WorkoutPlanExerciseSection: View {
     }
 
     private var header: some View {
-        HStack {
+        HStack(spacing: 10) {
+            ExerciseThumbnail(
+                imageName: exerciseInfo?.imageName,
+                exerciseID: exerciseInfo?.id,
+                customPhotoCount: exerciseInfo?.customPhotoData.count ?? 0,
+                slotID: "planSection.\(exercise.id.uuidString)",
+                onOpenDetails: { showInfo = true },
+                accessibilityIdentifierSuffix: exercise.id.uuidString)
             Text(exercise.name.localizedExerciseName).font(CadenceType.bodySemibold)
             Spacer()
             Group {

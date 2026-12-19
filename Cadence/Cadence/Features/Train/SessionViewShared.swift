@@ -14,6 +14,8 @@ struct SetDraft {
     var bodyweight: Bool
     var performerID: UUID?
     var repsWereEdited = false
+    /// Explicit bar mass (canonical kg) from Plate math for this pending set.
+    var barWeightKg: Double? = nil
 }
 
 struct InlineEditorConfig: Equatable {
@@ -46,6 +48,10 @@ struct InlineEditorConfig: Equatable {
     /// default is missing (e.g. the Me Person row has not loaded yet).
     var lastTimeText: String? = nil
     var effortMode: WatchEffortMode = .rpe
+    /// True only for resolved barbell accounting; Plate math is hidden for all
+    /// other equipment modes.
+    var isBarbell: Bool = false
+    var barWeightKg: Double? = nil
 
     static func == (lhs: InlineEditorConfig, rhs: InlineEditorConfig) -> Bool {
         lhs.id == rhs.id

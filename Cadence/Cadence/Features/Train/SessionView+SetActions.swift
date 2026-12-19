@@ -10,7 +10,8 @@ extension SessionView {
     func addSet(to exercise: Exercise, weightKg requestedWeightKg: Double, reps: Int,
                 rpe: Double?, isWarmup: Bool, usesBodyweight requestedUsesBodyweight: Bool = false,
                 note: String?, performedBy: Person? = nil,
-                kind: SetKind = .working) -> SetEntry? {
+                kind: SetKind = .working,
+                barWeightKg: Double? = nil) -> SetEntry? {
         let normalized = SessionViewModel.normalizedSetEntry(
             exercise: exercise,
             requestedWeightKg: requestedWeightKg,
@@ -40,7 +41,8 @@ extension SessionView {
                                                      reps: reps, rpe: rpe, isWarmup: isWarmup,
                                                      usesBodyweight: usesBodyweight, note: note,
                                                      completedAt: when, performedBy: person,
-                                                     kind: kind, in: context)
+                                                     kind: kind, barWeightOverrideKg: barWeightKg,
+                                                     in: context)
         if savedSet != nil {
             postVolumeChange(date: when, delta: isWarmup || person != nil ? [:] : exercise.volumeCredits)
             refreshLiveVolume()

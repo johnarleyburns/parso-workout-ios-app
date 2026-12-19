@@ -57,6 +57,7 @@ struct WorkoutSummaryAndPlanPolishTests {
 
     @Test func bodyweightHintIsShortened() throws {
         let editor = try source("Cadence/Cadence/Features/Train/InlineSetEditorView.swift")
+            + (try source("Cadence/Cadence/Features/Train/InlineSetEditorView+Weight.swift"))
         #expect(editor.contains("Bodyweight - added weight only"))
         #expect(!editor.contains("Bodyweight movement"))
     }

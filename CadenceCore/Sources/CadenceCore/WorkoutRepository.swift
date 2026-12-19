@@ -912,13 +912,14 @@ extension WorkoutRepository {
                               completedAt: Date = Date(),
                               performedBy: Person? = nil,
                               kind: SetKind = .working,
+                              barWeightOverrideKg: Double? = nil,
                               in context: ModelContext) throws -> SetEntry {
         let nextOrder = (session.sets ?? []).map(\.order).max().map { $0 + 1 } ?? 0
         // Only snapshot load accounting when the exercise has an explicit mode set
         // (seeded or user-overridden). Legacy exercises without accounting produce
         // legacy sets where effectiveLoadKg = weight.
         let mode = exercise.loadAccountingModeValue
-        let bar = exercise.effectiveDefaultBarWeightKg
+        let bar = barWeightOverrideKg ?? exercise.effectiveDefaultBarWeightKg
         let set = SetEntry(weight: weightKg, reps: reps, order: nextOrder,
                            isWarmup: isWarmup, usesBodyweight: usesBodyweight, rpe: rpe, note: note,
                            completedAt: completedAt, session: session, exercise: exercise,
@@ -1102,6 +1103,7 @@ extension WorkoutRepository {
                                  note: String?? = nil,
                                  exercise: Exercise? = nil,
                                  performedBy: Person?? = nil,
+                                 barWeightKg: Double? = nil,
                                  in context: ModelContext) throws {
         if let weightKg { set.weight = weightKg }
         if let reps { set.reps = reps }
@@ -1114,6 +1116,9 @@ extension WorkoutRepository {
         if let performedBy {
             // A "Me"/owner Person is normalized to nil so owner stats stay correct.
             set.performedBy = (performedBy?.isMe ?? true) ? nil : performedBy
+        }
+        if let barWeightKg {
+            set.barWeightKg = barWeightKg
         }
         set.refreshCrossStoreReferences()
         set.updatedAt = Date()

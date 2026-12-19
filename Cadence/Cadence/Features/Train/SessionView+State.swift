@@ -182,8 +182,17 @@ extension SessionView {
             setTotal: setTotal,
             recordedText: isEditing ? String(localized: "Recorded") : nil,
             lastTimeText: ownerLastTime,
-            effortMode: lastEffortMode
+            effortMode: lastEffortMode,
+            isBarbell: exercise.resolvedLoadAccountingMode == .barbell,
+            barWeightKg: exercise.resolvedLoadAccountingMode == .barbell
+                ? (editingSet?.barWeightKg ?? exercise.effectiveDefaultBarWeightKg)
+                : nil
         )
+    }
+
+    private func barOverrideKg(for exercise: Exercise, draft: SetDraft) -> Double? {
+        guard exercise.resolvedLoadAccountingMode == .barbell else { return nil }
+        return draft.barWeightKg
     }
 
     func closeInlineEditor() {
@@ -214,6 +223,7 @@ extension SessionView {
                                              rpe: .some(rpe),
                                              usesBodyweight: normalized.usesBodyweight,
                                              performedBy: .some(people(for: draft.performerID)),
+                                             barWeightKg: barOverrideKg(for: exercise, draft: draft),
                                              in: context)
             let after: [MuscleGroup: Double] = draft.performerID == nil ? exercise.volumeCredits : [:]
             postVolumeChange(date: editing.completedAt,
@@ -221,7 +231,8 @@ extension SessionView {
             refreshLiveVolume()
         } else {
             addSet(to: exercise, weightKg: kg, reps: draft.reps, rpe: rpe, isWarmup: false,
-                   usesBodyweight: draft.bodyweight, note: nil, performedBy: people(for: draft.performerID))
+                   usesBodyweight: draft.bodyweight, note: nil, performedBy: people(for: draft.performerID),
+                   barWeightKg: draft.barWeightKg)
         }
         focusActivePending = true
         pendingScrollExerciseID = exercise.id

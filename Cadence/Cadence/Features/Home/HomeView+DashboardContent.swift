@@ -13,6 +13,9 @@ extension HomeView {
         horizontalSizeClass == .regular && !dynamicTypeSize.isAccessibilitySize
     }
 
+    /// `homeCoachPresentation` and `homeWeeklyCoachHistory` are projected once
+    /// by HomeView+DashboardScroll and passed here as `presentation`/history,
+    /// so the card, weekly strip and Why share one immutable value.
     @ViewBuilder
     func dashboardTopContent(presentation: HomeCoachPresentation,
                              containerWidth: Double) -> some View {

@@ -12,24 +12,59 @@ extension HomeView {
         horizontalSizeClass == .regular && !dynamicTypeSize.isAccessibilitySize
     }
 
+    /// `homeCoachPresentation` is projected once by HomeView+DashboardScroll
+    /// and passed here as `presentation`, so the card, secondary strip and
+    /// additional actions share one immutable value.
     @ViewBuilder
-    var dashboardTopContent: some View {
-        let presentation = homeCoachPresentation
+    func dashboardTopContent(presentation: HomeCoachPresentation,
+                             containerWidth: Double) -> some View {
         let history = homeWeeklyCoachHistory()
+        let metrics = HomeCoachLayout.metrics(
+            containerWidth: containerWidth,
+            typeScale: dynamicTypeSize.homeCoachScale,
+            isAccessibilitySize: dynamicTypeSize.isAccessibilitySize,
+            localeIdentifier: Locale.current.identifier)
         VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
-            if presentation.intent == .liveOrResume, resumeSession != nil {
-                todayResumeHeroCard
-            }
-            coachSaysPanel
+            coachSaysPanel(presentation: presentation, containerWidth: containerWidth)
+            secondarySlot(presentation: presentation,
+                          history: history,
+                          metrics: metrics,
+                          weekStart: currentWeekStart)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    func coachSaysPanel(presentation: HomeCoachPresentation,
+                        containerWidth: Double) -> some View {
+        if !ScreenshotSupport.hidesCoachSays {
+            HomeCoachSaysCard(
+                presentation: presentation,
+                containerWidth: containerWidth,
+                onPrimary: { performHomeCoachPrimary(presentation) },
+                onAlternate: { performHomeCoachAlternate(presentation) },
+                onViewThisWeek: { rootTabSelection.wrappedValue = .progress },
+                onOpenSourceWorkout: openHomeCoachWorkoutSummary)
+        }
+    }
+
+    /// One fixed 75 pt default slot for either weekly progress or the
+    /// scheduled indoor alternative. Swapping content never resizes the slot
+    /// or moves the Start a workout controls underneath it.
+    @ViewBuilder
+    func secondarySlot(presentation: HomeCoachPresentation,
+                       history: HomeWeeklyCoachHistory,
+                       metrics: HomeCoachSlotMetrics,
+                       weekStart: Date) -> some View {
+        ZStack(alignment: .center) {
             if presentation.intent == .scheduled,
-               let alternate = presentation.alternateRoute,
-               case .recommendation(let alternative) = alternate {
+               let alternate = scheduledIndoorAlternative(from: presentation) {
                 Button {
                     Haptics.selection()
-                    homeCoachIndoorPreview = alternative
+                    homeCoachIndoorPreview = alternate
                 } label: {
                     HStack(spacing: CadenceTheme.rowGap) {
-                        Image(systemName: alternative.symbol)
+                        Image(systemName: alternate.symbol)
                             .cadenceFont(.bodySemibold)
                             .foregroundStyle(CadenceTheme.textSecondary)
                             .frame(width: 36, height: 36)
@@ -42,6 +77,7 @@ extension HomeView {
                             Text("Preview without changing your schedule")
                                 .cadenceFont(.caption)
                                 .foregroundStyle(CadenceTheme.textSecondary)
+                                .lineLimit(1)
                         }
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right")
@@ -49,15 +85,19 @@ extension HomeView {
                             .foregroundStyle(CadenceTheme.textTertiary)
                             .accessibilityHidden(true)
                     }
-                    .frame(minHeight: CadenceTheme.rowMinHeight)
-                    .contentShape(Rectangle())
+                    .frame(minHeight: 44)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(CadenceTheme.cardBackground,
+                                in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
+                    .contentShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
                 }
                 .buttonStyle(.plain)
-                .cadenceCard(inset: 12)
                 .accessibilityIdentifier("home.coachSays.indoorPreview")
             } else {
                 HomeWeeklyCompletionStrip(
-                    weekStart: currentWeekStart,
+                    weekStart: weekStart,
                     strength: history.thisWeek.strengthSessions,
                     cardio: history.thisWeek.cardioSessions,
                     yoga: history.thisWeek.yogaSessions,
@@ -65,19 +105,43 @@ extension HomeView {
                     onProgress: { rootTabSelection.wrappedValue = .progress })
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
+        .frame(minHeight: CGFloat(metrics.secondaryHeight),
+               maxHeight: CGFloat(metrics.secondaryHeight),
+               alignment: .center)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("home.coachSays.secondary")
     }
 
+    func scheduledIndoorAlternative(from presentation: HomeCoachPresentation) -> HomeRecommendation? {
+        guard let alternate = presentation.alternateRoute,
+              case .recommendation(let recommendation) = alternate else { return nil }
+        return recommendation
+    }
+
+    /// Additional Coach Says actions live below the fixed launch section so
+    /// the reserved card never grows a second action row.
     @ViewBuilder
-    var coachSaysPanel: some View {
-        if !ScreenshotSupport.hidesCoachSays {
-            let presentation = homeCoachPresentation
-            HomeCoachSaysCard(
-                presentation: presentation,
-                onPrimary: { performHomeCoachPrimary(presentation) },
-                onAlternate: { performHomeCoachAlternate(presentation) },
-                onViewThisWeek: { rootTabSelection.wrappedValue = .progress },
-                onOpenSourceWorkout: openHomeCoachWorkoutSummary)
+    func coachSaysAdditionalActions(presentation: HomeCoachPresentation) -> some View {
+        if let title = presentation.alternateTitle,
+           let route = presentation.alternateRoute,
+           presentation.intent != .loading,
+           !(presentation.intent == .scheduled && scheduledIndoorAlternative(from: presentation) != nil) {
+            Button {
+                Haptics.selection()
+                if route == .viewThisWeek {
+                    rootTabSelection.wrappedValue = .progress
+                } else {
+                    performHomeCoachAlternate(presentation)
+                }
+            } label: {
+                Text(title)
+                    .frame(maxWidth: .infinity, minHeight: CadenceTheme.hitTarget)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(CadenceTheme.accentText)
+            .cadenceFont(.bodySemibold)
+            .accessibilityIdentifier("home.coachSays.alternate")
         }
     }
 

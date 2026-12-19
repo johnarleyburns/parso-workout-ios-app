@@ -49,6 +49,21 @@ enum CadenceTheme {
     })
     static let attention = Color.orange
     static let positive = Color.green
+    static let accentSoft = adaptive(
+        light: UIColor(red: 0.894, green: 0.969, blue: 0.925, alpha: 1),
+        dark: UIColor(red: 0.043, green: 0.141, blue: 0.098, alpha: 1))
+    static let partner = adaptive(
+        light: UIColor(red: 0, green: 0.357, blue: 0.580, alpha: 1),
+        dark: UIColor(red: 0.416, green: 0.784, blue: 1.0, alpha: 1))
+    static let warmUp = adaptive(
+        light: UIColor(red: 0.584, green: 0.286, blue: 0, alpha: 1),
+        dark: UIColor(red: 1.0, green: 0.678, blue: 0.251, alpha: 1))
+    static let workout = adaptive(
+        light: UIColor(red: 0.725, green: 0.133, blue: 0.255, alpha: 1),
+        dark: UIColor(red: 1.0, green: 0.396, blue: 0.467, alpha: 1))
+    static let yogaSoft = adaptive(
+        light: UIColor(red: 0.463, green: 0.235, blue: 0.647, alpha: 1),
+        dark: UIColor(red: 0.812, green: 0.588, blue: 1.0, alpha: 1))
     static let achievement = Color(red: 0.95, green: 0.66, blue: 0.23)
     /// Text-safe aliases. The bright chart/PR fills above do not clear 4.5:1
     /// on white, so foreground copy uses these darker roles instead.

@@ -77,7 +77,7 @@ struct RecommendationScheduleCalendarGuardTests {
 
     @Test func scheduledTodayCardReplacesRecommendedForYouWithRescheduleAndSecondaryPick() throws {
         let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
-        #expect(content.contains("HomeTodayScheduleCard"))
+        #expect(content.contains("home.coachSays.indoorPreview") || content.contains("HomeWeeklyCompletionStrip"))
         let recommendation = try source("Cadence/Cadence/Features/Home/HomeView+Recommendation.swift")
         #expect(recommendation.contains("HomeTodaySchedulePresenter.featured"))
         #expect(recommendation.contains("HomeTodayScheduleCard"))

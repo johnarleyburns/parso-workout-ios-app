@@ -25,7 +25,9 @@ struct HomeCoachSaysCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cadenceCard(.hero)
+        .padding(CadenceTheme.cardInset)
+        .background(CadenceTheme.accentSoft,
+                    in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.coachSays")
         .sheet(isPresented: $showingWhy) {

@@ -1,0 +1,211 @@
+import SwiftUI
+import CadenceCore
+import CadenceFeatures
+import CadenceWorkoutFeatures
+import CadencePhoneFeatures
+
+extension HomeView {
+    /// Settled value snapshot consumed by the unified Today Coach Says card.
+    /// No persistence traversal or model inference happens in this body.
+    var homeCoachPresentation: HomeCoachPresentation {
+        let now = Date()
+        let calendar = MondayFirstCalendar.make()
+        let history = homeWeeklyCoachHistory(now: now, calendar: calendar)
+        let scheduled = todayScheduledItems(now: now, calendar: calendar)
+        let activeSession = homeCoachActiveSession
+        let authorized = HomeWeatherProvider.shared.isWeatherAuthorized()
+        let justSaved = homeJustSavedDayKey == Self.dayString(now) ? homeJustSavedWorkoutID : nil
+        let indoor = indoorAlternative(for: recommendationState.recommendation)
+        return HomeCoachPresentation.make(input: HomeCoachPresentationInput(
+            now: now,
+            calendar: calendar,
+            isHydrating: !dashboardActivityReady || !displayRestoreComplete,
+            activeSession: activeSession,
+            scheduledItems: scheduled,
+            indoorAlternative: indoor,
+            justSavedWorkoutID: justSaved,
+            hasEligibleCompletedHistory: hasEligibleCompletedHistory(now: now),
+            hasEligiblePlan: hasEligiblePlan,
+            weeklyHistory: history,
+            recommendation: recommendationState.recommendation,
+            weather: recommendationState.weather,
+            weatherCachedAt: homeCoachWeatherCachedAt,
+            weatherPreferenceEnabled: settings.useWeatherForCoach,
+            weatherAuthorized: authorized,
+            unit: settings.unit,
+            historyRevision: historyRefreshToken.uuidString,
+            sessionStateKey: activeSession?.sessionID?.uuidString ?? (activeSession == nil ? "none" : "watch"),
+            selectedPlanID: nil,
+            excludedKeys: settings.excludedCardioTypes.map(\.rawValue)))
+    }
+
+    private var homeCoachActiveSession: HomeCoachActiveSession? {
+        if let session = resumeSession {
+            return HomeCoachActiveSession(
+                sessionID: session.id,
+                title: session.title.isEmpty ? String(localized: "Workout") : session.title,
+                isWatchOwned: false,
+                setsCount: session.setsCount)
+        }
+        if active.liveWorkout.active != nil {
+            return HomeCoachActiveSession(sessionID: nil,
+                                          title: String(localized: "Workout"),
+                                          isWatchOwned: true,
+                                          setsCount: 0)
+        }
+        return nil
+    }
+
+    private func hasEligibleCompletedHistory(now: Date) -> Bool {
+        if sessions.contains(where: {
+            $0.deletedAt == nil && $0.countsAsStrengthHistory && $0.date <= now
+        }) { return true }
+        if cardio.contains(where: {
+            $0.deletedAt == nil && $0.end != nil && $0.start <= now
+        }) { return true }
+        return mindfulnessSessions.contains(where: {
+            $0.kind == .yoga && $0.endedAt != nil && $0.start <= now
+        })
+    }
+
+    private var hasEligiblePlan: Bool {
+        scheduledWorkouts.contains { $0.isVisible }
+            || workoutsTodayRows.contains {
+                if case .planned = $0.status { return true }
+                return false
+            }
+    }
+
+    private func indoorAlternative(for recommendation: HomeRecommendation?) -> HomeRecommendation? {
+        guard let recommendation, recommendation.isOutdoor else { return nil }
+        let type: CardioType
+        switch recommendation.choice {
+        case .cardio(let original, _):
+            type = original == .swim ? .cycle : original
+        case .strength:
+            return nil
+        }
+        return HomeRecommendation(
+            id: "indoor.preview.\(type.rawValue)",
+            choice: .cardio(type: type, indoor: true),
+            title: String(localized: "Indoor \(type.displayName)"),
+            reason: recommendation.reason,
+            contextNote: recommendation.contextNote,
+            symbol: "figure.indoor.cycle",
+            durationMinutes: recommendation.durationMinutes ?? 20,
+            isOutdoor: false,
+            timeOfDay: recommendation.timeOfDay,
+            weather: nil,
+            createdAt: recommendation.createdAt)
+    }
+
+    /// Handles the single primary action on the unified card, re-resolving
+    /// stable IDs at the tap boundary.
+    func performHomeCoachPrimary(_ presentation: HomeCoachPresentation) {
+        guard let route = presentation.mainRoute else { return }
+        performHomeCoachRoute(route)
+    }
+
+    func performHomeCoachAlternate(_ presentation: HomeCoachPresentation) {
+        guard let route = presentation.alternateRoute else { return }
+        if case .recommendation(let alternative) = route,
+           presentation.intent == .scheduled {
+            homeCoachIndoorPreview = alternative
+            return
+        }
+        performHomeCoachRoute(route)
+    }
+
+    private func performHomeCoachRoute(_ route: HomeCoachRoute) {
+        switch route {
+        case .resumeStrength(let id):
+            if let session = sessions.first(where: { $0.id == id })
+                ?? active.strengthSession.flatMap({ $0.id == id ? $0 : nil }) {
+                resumeWeekSession(session)
+            } else {
+                markWorkoutHistoryChanged()
+            }
+        case .openOnWatch:
+            active.present()
+        case .scheduledOccurrence(let occurrenceID):
+            guard let item = todayScheduledItems().first(where: { $0.occurrenceID == occurrenceID }) else {
+                markWorkoutHistoryChanged()
+                return
+            }
+            path.append(HomeRoute.plannedWorkoutDetail(item.recordID))
+        case .workoutSummary(let id):
+            path.append(HomeRoute.strengthSummary(id))
+        case .recommendation(let recommendation):
+            startHomeRecommendation(recommendation)
+        case .browseRoutines:
+            path.append(HomeRoute.savedWorkouts)
+        case .findExercises:
+            rootTabSelection.wrappedValue = .search
+        case .viewThisWeek:
+            rootTabSelection.wrappedValue = .progress
+        }
+    }
+
+    func openHomeCoachWorkoutSummary(_ id: UUID) {
+        path.append(HomeRoute.strengthSummary(id))
+    }
+
+    /// History for the unified card and extended cache key. Reuses the existing
+    /// weekly-history builder and the Monday-first calendar.
+    func homeWeeklyCoachHistory(now: Date = Date(),
+                                calendar: Calendar = MondayFirstCalendar.make()) -> HomeWeeklyCoachHistory {
+        let scheduledLegacy = HomeTodaySchedulePresenter.coachItems(
+            todayScheduledItems(now: now, calendar: calendar))
+        let items = todayScheduledItems(now: now, calendar: calendar)
+        let weatherDisplay = HomeWeatherEligibility.display(
+            snapshot: recommendationState.weather,
+            cachedAt: homeCoachWeatherCachedAt,
+            now: now,
+            preferenceEnabled: settings.useWeatherForCoach,
+            authorized: HomeWeatherProvider.shared.isWeatherAuthorized(),
+            unit: settings.unit)
+        let scheduleKey = items.map {
+            "\($0.occurrenceID)@\(Int($0.scheduledDate.timeIntervalSince1970))#\($0.status.rawValue)"
+        }.joined(separator: ",")
+        let history = HomeWeeklyCoachHistory.make(
+            sessions: sessions,
+            cardio: cardio,
+            mindfulness: mindfulnessSessions,
+            now: now,
+            weather: weatherDisplay == nil ? nil : recommendationState.weather,
+            recommendation: recommendationState.recommendation,
+            scheduledToday: scheduledLegacy,
+            refreshContext: nil)
+        let totals = "\(history.thisWeek.strengthSessions)/\(history.thisWeek.cardioSessions)/\(history.thisWeek.yogaSessions)/\(history.thisWeek.trainingDays)"
+        let temperature = recommendationState.weather?.temperatureCelsius.map {
+            Int(($0 * 9 / 5 + 32).rounded())
+        }
+        let context = HomeCoachRefreshContext(
+            localDayKey: Self.dayString(now),
+            timeBucket: WorkoutTimeOfDay(date: now, calendar: calendar),
+            timeZoneIdentifier: calendar.timeZone.identifier,
+            localeIdentifier: Locale.current.identifier,
+            unit: settings.unit,
+            ownerID: "owner",
+            historyRevision: historyRefreshToken.uuidString,
+            displayedTotals: totals,
+            scheduleKey: scheduleKey,
+            sessionState: active.liveWorkout.active.map { _ in "active" } ?? "none",
+            selectedPlanID: nil,
+            excludedKeys: settings.excludedCardioTypes.map(\.rawValue),
+            weatherEligible: weatherDisplay != nil,
+            weatherCondition: weatherDisplay == nil ? nil : recommendationState.weather?.condition.rawValue,
+            displayedTemperature: weatherDisplay == nil ? nil : temperature,
+            hazardReason: weatherDisplay?.hazardReason,
+            consent: settings.useWeatherForCoach)
+        return HomeWeeklyCoachHistory.make(
+            sessions: sessions,
+            cardio: cardio,
+            mindfulness: mindfulnessSessions,
+            now: now,
+            weather: weatherDisplay == nil ? nil : recommendationState.weather,
+            recommendation: recommendationState.recommendation,
+            scheduledToday: scheduledLegacy,
+            refreshContext: context)
+    }
+}

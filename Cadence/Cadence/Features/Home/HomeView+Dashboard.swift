@@ -95,6 +95,11 @@ extension HomeView {
                     WeeklyGoalsView()
                 }
             }
+            .sheet(item: $homeCoachIndoorPreview) { alternative in
+                HomeRecommendationDetailSheet(
+                    recommendation: alternative,
+                    timeText: String(localized: "Indoor preview"))
+            }
             .alert("Workout already in progress", isPresented: $showWorkoutConflict) {
                 if active.strengthSession != nil {
                     Button("Resume") { active.present(); showWorkoutConflict = false }

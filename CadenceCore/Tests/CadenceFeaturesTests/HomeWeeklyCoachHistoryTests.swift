@@ -74,10 +74,13 @@ struct HomeWeeklyCoachHistoryTests {
         let ctx = try context()
         let calendar = Calendar.current
         let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 14, hour: 8))!
-        let morning = calendar.date(from: DateComponents(year: 2026, month: 12, day: 13, hour: 7))!
-        let session = WorkoutSession(title: "Morning", date: morning,
-                                     endedAt: morning.addingTimeInterval(3600))
-        ctx.insert(session)
+        let sessions = (1...3).map { offset -> WorkoutSession in
+            let morning = calendar.date(from: DateComponents(year: 2026, month: 12, day: 15 - offset, hour: 7))!
+            let session = WorkoutSession(title: "Morning", date: morning,
+                                         endedAt: morning.addingTimeInterval(3600))
+            ctx.insert(session)
+            return session
+        }
         try ctx.save()
         let weather = WorkoutWeatherSnapshot(condition: .clear, temperatureCelsius: 12,
                                              feelsLikeCelsius: 11, precipitationChance: 0.05)
@@ -88,11 +91,11 @@ struct HomeWeeklyCoachHistoryTests {
             durationMinutes: 30, isOutdoor: true, timeOfDay: .morning,
             weather: weather, createdAt: now)
         let history = HomeWeeklyCoachHistory.make(
-            sessions: [session], cardio: [], mindfulness: [], now: now,
+            sessions: sessions, cardio: [], mindfulness: [], now: now,
             weather: weather, recommendation: recommendation)
         #expect(history.moment?.currentTimeOfDay == .morning)
         #expect(history.moment?.typicalTimeOfDay == .morning)
-        #expect(history.moment?.typicalWorkoutCount == 1)
+        #expect(history.moment?.typicalWorkoutCount == 3)
         #expect(history.coachFacts.contains { $0.localizedCaseInsensitiveContains("cool crisp") })
         #expect(history.coachFacts.contains { $0.contains("Morning Run") })
         #expect(history.fallbackText.localizedCaseInsensitiveContains("cool crisp")

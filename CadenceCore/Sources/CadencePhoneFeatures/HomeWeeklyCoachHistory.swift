@@ -38,13 +38,17 @@ public struct HomeWeeklyCoachHistory: Equatable, Sendable {
     /// Optional time/weather/recommendation context for Home's Coach says.
     /// Older callers and cached fixtures may omit it.
     public let moment: HomeCoachMoment?
+    /// Optional extended cache key context from the settled dashboard snapshot.
+    public let refreshContext: HomeCoachRefreshContext?
 
     public init(thisWeek: Week, lastWeek: Week, weekKey: String,
-                moment: HomeCoachMoment? = nil) {
+                moment: HomeCoachMoment? = nil,
+                refreshContext: HomeCoachRefreshContext? = nil) {
         self.thisWeek = thisWeek
         self.lastWeek = lastWeek
         self.weekKey = weekKey
         self.moment = moment
+        self.refreshContext = refreshContext
     }
 
     public static func make(sessions: [WorkoutSession],
@@ -53,7 +57,8 @@ public struct HomeWeeklyCoachHistory: Equatable, Sendable {
                             now: Date = Date(),
                             weather: WorkoutWeatherSnapshot? = nil,
                             recommendation: HomeRecommendation? = nil,
-                            scheduledToday: [HomeScheduledCoachItem] = []) -> HomeWeeklyCoachHistory {
+                            scheduledToday: [HomeScheduledCoachItem] = [],
+                            refreshContext: HomeCoachRefreshContext? = nil) -> HomeWeeklyCoachHistory {
         let calendar = MondayFirstCalendar.make()
         let thisStart = calendar.dateInterval(of: .weekOfYear, for: now)?.start
             ?? WeeklyStats.weekStart(now: now)
@@ -79,7 +84,8 @@ public struct HomeWeeklyCoachHistory: Equatable, Sendable {
         return HomeWeeklyCoachHistory(
             thisWeek: this, lastWeek: last,
             weekKey: HomeWeeklyIntentSnapshot.weekKey(for: thisStart, calendar: calendar),
-            moment: moment)
+            moment: moment,
+            refreshContext: refreshContext)
     }
 
     private static func activityHistory(sessions: [WorkoutSession],
@@ -197,6 +203,9 @@ public struct HomeWeeklyCoachHistory: Equatable, Sendable {
                            moment.weather.map { String(Int(($0.temperatureCelsius ?? 0).rounded())) } ?? "-",
                            moment.recommendation?.id ?? "-",
                            "s:\(scheduled)"]).joined(separator: ":"))
+        }
+        if let refreshContext {
+            parts.append("ctx:" + refreshContext.cacheKey)
         }
         return parts.joined(separator: "|")
     }

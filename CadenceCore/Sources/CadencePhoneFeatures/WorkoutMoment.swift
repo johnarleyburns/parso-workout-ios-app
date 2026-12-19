@@ -240,19 +240,27 @@ public struct WorkoutTimeHabit: Equatable, Sendable {
         let cutoff = calendar.date(byAdding: .day, value: -56, to: now) ?? now
         let recent = history.filter { $0.date <= now && $0.date >= cutoff }
         var counts: [WorkoutTimeOfDay: Int] = [:]
+        var daysByBucket: [WorkoutTimeOfDay: Set<Date>] = [:]
+        var allDays = Set<Date>()
         for entry in recent {
             let bucket = WorkoutTimeOfDay(date: entry.date, calendar: calendar)
+            let day = calendar.startOfDay(for: entry.date)
             counts[bucket, default: 0] += 1
+            daysByBucket[bucket, default: []].insert(day)
+            allDays.insert(day)
         }
         let order: [WorkoutTimeOfDay] = [.morning, .afternoon, .evening, .night]
-        let typicalTime = order.max { lhs, rhs in
-            let l = counts[lhs] ?? 0
-            let r = counts[rhs] ?? 0
+        let typicalTime = order.filter { bucket in
+            let bucketDays = daysByBucket[bucket]?.count ?? 0
+            return bucketDays >= 3 && bucketDays > allDays.count / 2
+        }.max { lhs, rhs in
+            let l = daysByBucket[lhs]?.count ?? 0
+            let r = daysByBucket[rhs]?.count ?? 0
             if l != r { return l < r }
             let li = order.firstIndex(of: lhs) ?? 0
             let ri = order.firstIndex(of: rhs) ?? 0
             return li > ri
-        }.flatMap { (counts[$0] ?? 0) > 0 ? $0 : nil }
+        }
         let typicalModality = typicalTime.flatMap { bucket in
             preferredModality(entries: recent, bucket: bucket, calendar: calendar)
         }

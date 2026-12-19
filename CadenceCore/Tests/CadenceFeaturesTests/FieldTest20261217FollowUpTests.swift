@@ -220,7 +220,7 @@ struct FieldTest20261217FollowUpTests {
 
     @Test func phoneHomeTilesAreStrengthRunWalkYogaAndOfferCardioMode() throws {
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
-        #expect(controls.contains("case strength, run, walk, yoga"))
+        #expect(controls.contains("case strength, routines, run, walk, yoga, cycle"))
         #expect(controls.contains("case .strength: return \"Strength\""))
         #expect(controls.contains("case .run: return \"Run\""))
         #expect(controls.contains("case .walk: return \"Walk\""))

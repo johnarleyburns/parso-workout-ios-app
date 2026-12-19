@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import SwiftData
 import CadenceCore
 import CadenceFeatures
@@ -11,24 +12,83 @@ import CadencePhoneFeatures
 struct SettingsCoachInsightsView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(\.cadenceModelContainer) private var container
+    @Environment(\.openURL) private var openURL
     @State private var insights: [Insight] = []
     @State private var isLoading = true
+    @State private var weatherDenied = false
 
     var body: some View {
-        Group {
-            if isLoading {
-                ProgressView("Loading coach insights…")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(CadenceTheme.groupedSurface.ignoresSafeArea())
-            } else if insights.isEmpty {
-                ContentUnavailableView("No coach insights", systemImage: "lightbulb",
-                                       description: Text("Complete a workout or readiness check-in to give Coach more context."))
-            } else {
-                CoachInsightsView(insights: insights)
+        @Bindable var settings = settings
+        ScrollView {
+            VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                Text("Coach Says")
+                    .cadenceFont(.title)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+                    Toggle("Use local weather", isOn: $settings.useWeatherForCoach)
+                        .cadenceFont(.bodySemibold)
+                        .frame(minHeight: CadenceTheme.rowMinHeight)
+                        .accessibilityIdentifier("settings.useWeatherForCoach")
+                    Text("Use approximate location while the app is open to check current conditions. You can still get suggestions from your history with weather turned off.")
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if weatherDenied {
+                        Text("Location access is off. Weather stays unavailable until you allow it in Settings.")
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button("Open Settings") {
+                            if let url = URL(string: UIApplication.openSettingsURLString) {
+                                openURL(url)
+                            }
+                        }
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.accentText)
+                        .frame(minHeight: CadenceTheme.hitTarget)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .cadenceCard()
+
+                Text("How suggestions work")
+                    .cadenceFont(.title)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                VStack(spacing: 0) {
+                    suggestionRow(number: 1, title: "Completed workouts",
+                                  detail: "This week and last week")
+                    Divider().padding(.leading, 56)
+                    suggestionRow(number: 2, title: "Time of day",
+                                  detail: "Based on your recent history")
+                    Divider().padding(.leading, 56)
+                    suggestionRow(number: 3, title: "Sources",
+                                  detail: "Weather and coaching details")
+                }
+                .cadenceCard()
+
+                if isLoading {
+                    ProgressView("Loading coach insights…")
+                        .frame(maxWidth: .infinity)
+                } else if !insights.isEmpty {
+                    Text("Insights")
+                        .cadenceFont(.title)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                    NavigationLink {
+                        CoachInsightsView(insights: insights)
+                    } label: {
+                        Label("All coach insights", systemImage: "lightbulb")
+                    }
+                    .frame(minHeight: CadenceTheme.rowMinHeight)
+                    .accessibilityIdentifier("settings.coach.insights.list")
+                }
             }
+            .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+            .padding(.top, CadenceTheme.pageTopInset)
+            .padding(.bottom, CadenceTheme.pageBottomInset)
         }
-        .navigationTitle("Coach Insights")
-        .navigationBarTitleDisplayMode(.inline)
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
+        .navigationTitle("Coach preferences")
+        .navigationBarTitleDisplayMode(.large)
         .accessibilityIdentifier("settings.coach.insights.list")
         .task {
             guard let container else {
@@ -48,6 +108,49 @@ struct SettingsCoachInsightsView: View {
             insights = snapshot.insights
             isLoading = false
         }
+        .onChange(of: settings.useWeatherForCoach) { _, enabled in
+            if enabled {
+                Task {
+                    let status = await HomeWeatherProvider.shared.requestAuthorizationIfNeeded()
+                    weatherDenied = status == .denied || status == .restricted
+                    if !HomeWeatherProvider.shared.isWeatherAuthorized() {
+                        weatherDenied = true
+                        settings.useWeatherForCoach = false
+                    }
+                }
+            } else {
+                weatherDenied = false
+                HomeWeatherProvider.shared.cancelOutstandingAndClearCache()
+            }
+        }
+        .task {
+            let status = HomeWeatherProvider.shared.currentAuthorizationStatus()
+            weatherDenied = status == .denied || status == .restricted
+        }
+    }
+
+    private func suggestionRow(number: Int, title: LocalizedStringKey,
+                               detail: LocalizedStringKey) -> some View {
+        HStack(spacing: CadenceTheme.rowGap) {
+            Text("\(number)")
+                .cadenceFont(.bodySemibold)
+                .foregroundStyle(CadenceTheme.accentText)
+                .frame(width: 32, height: 32)
+                .background(CadenceTheme.accentText.opacity(0.16), in: Circle())
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                Text(detail)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(minHeight: CadenceTheme.rowMinHeight)
+        .padding(.vertical, 8)
+        .accessibilityElement(children: .combine)
     }
 }
 

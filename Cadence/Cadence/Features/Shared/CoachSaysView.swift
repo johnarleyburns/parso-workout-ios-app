@@ -231,6 +231,7 @@ struct CoachSaysView: View {
 
 struct CoachSaysDetailSheet: View {
     let text: String
+    var details: [String] = []
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -244,6 +245,26 @@ struct CoachSaysDetailSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)
                         .cadenceCard()
+                    if !details.isEmpty {
+                        VStack(alignment: .leading, spacing: CadenceTheme.rowGap) {
+                            Text("Why this suggestion")
+                                .cadenceFont(.bodySemibold)
+                                .foregroundStyle(CadenceTheme.textPrimary)
+                            ForEach(Array(details.enumerated()), id: \.offset) { _, detail in
+                                Text(verbatim: detail)
+                                    .cadenceFont(.caption)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            Text("Built from your local workout history and, when enabled, current conditions in WeatherKit. Nothing is sent to a developer server.")
+                                .cadenceFont(.caption)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .cadenceCard()
+                        .accessibilityIdentifier("coachSays.detail.why")
+                    }
                     Text("Coach says runs only on Apple's on-device Foundation Models. Workout facts stay on this iPhone; nothing is sent to a developer server.")
                         .cadenceFont(.caption)
                         .foregroundStyle(CadenceTheme.textSecondary)

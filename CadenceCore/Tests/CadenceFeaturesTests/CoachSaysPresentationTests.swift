@@ -18,8 +18,8 @@ struct CoachSaysPresentationTests {
         // Field test 2026-12-18: Home Today restores the history-based Coach
         // says panel above the Recommended for You hero.
         #expect(home.contains("coachSaysPanel"))
-        #expect(home.contains("CoachSaysView("))
-        #expect(home.contains("CoachSaysContexts.weeklyHistory(history)"))
+        #expect(home.contains("HomeCoachSaysCard("))
+        #expect(home.contains("homeCoachPresentation"))
         #expect(!home.contains("CoachSaysContexts.observations"))
         #expect(home.contains("homeWeeklyCoachHistory"))
         #expect(!home.contains("sessionsRemaining"))
@@ -110,9 +110,12 @@ struct CoachSaysPresentationTests {
         let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
         // Home Today and Progress both keep a daily-cached Coach says surface.
         #expect(home.contains("coachSaysPanel"))
-        #expect(home.contains("CoachSaysView(context: CoachSaysContexts.weeklyHistory(history)"))
-        #expect(home.contains("cachePolicy: .daily"))
+        #expect(home.contains("HomeCoachSaysCard("))
+        #expect(home.contains("homeCoachPresentation"))
         #expect(home.contains("homeWeeklyCoachHistory"))
+        let card = try source("Cadence/Cadence/Features/Home/HomeCoachSaysCard.swift")
+        #expect(card.contains("HomeCoachWeatherDisplay"))
+        #expect(card.contains("home.coachSays"))
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()

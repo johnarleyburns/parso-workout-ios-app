@@ -188,14 +188,6 @@ struct WatchRootView: View {
                     watchManager.endAbandonedSession(startedAt: startedAt)
                 }
             }
-            .overlay {
-                WatchStatusRowTrailingOverlay {
-                    NavigationLink { WatchSettingsView() } label: { Image(systemName: "gearshape").watchBodySemibold().frame(minWidth: 32, minHeight: 32) }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(Text("Settings"))
-                        .accessibilityIdentifier("watch.settings")
-                }
-            }
             .navigationDestination(isPresented: Binding(get: { plannedStrengthSession != nil },
                                                         set: { if !$0 { plannedStrengthSession = nil } })) {
                 plannedStrengthDestination
@@ -248,6 +240,7 @@ struct WatchRootView: View {
                         .accessibilityIdentifier("watch.yoga.entry")
                 }
             }
+            settingsRow
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)

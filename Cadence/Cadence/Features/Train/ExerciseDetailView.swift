@@ -1,7 +1,9 @@
 import SwiftUI
 import SwiftData
+import CoreGraphics
 import CadenceCore
 import CadenceExerciseImages
+import CadencePhoneFeatures
 
 struct ExerciseDetailView: View {
     enum ScreenshotSection: String {
@@ -26,9 +28,11 @@ struct ExerciseDetailView: View {
     @State private var showExclusionSheet = false
     @Query private var exclusions: [ExerciseSuggestionExclusion]
 
-    private var imageURLs: [URL] { ExerciseLibrary.imageURLs(forImageName: exercise.imageName) }
-    private var customImages: [UIImage] {
-        exercise.customPhotoData.compactMap(UIImage.init(data:))
+    @Environment(\.displayScale) private var displayScale
+    @State private var detailPhotos: [CGImage?] = []
+
+    private var hasAnyMedia: Bool {
+        !(exercise.imageName ?? "").isEmpty || !exercise.customPhotoData.isEmpty
     }
 
     var body: some View {
@@ -36,7 +40,7 @@ struct ExerciseDetailView: View {
         ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-                if !imageURLs.isEmpty || !customImages.isEmpty {
+                if hasAnyMedia {
                     imageRow
                 }
                 if exercise.isCustom {
@@ -181,34 +185,53 @@ struct ExerciseDetailView: View {
     // MARK: - Image/Content Sections
 
     private var imageRow: some View {
-        HStack(spacing: CadenceTheme.cardContentGap) {
-            ForEach(imageURLs, id: \.self) { url in
-                exerciseImage(url: url)
-            }
-            ForEach(Array(customImages.enumerated()), id: \.offset) { _, image in
-                customExerciseImage(image)
+        HStack(alignment: .top, spacing: ExerciseCardLayoutPolicy.photoSpacing) {
+            ForEach(0..<2, id: \.self) { position in
+                detailPhotoSlot(position)
             }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityLabel("\(exercise.name) demonstration")
         .accessibilityIdentifier("exercise.media")
+        .task(id: photoTaskKey) {
+            let count = exercise.customPhotoData.count
+            let name = exercise.imageName
+            let id = exercise.id
+            var loaded: [CGImage?] = []
+            for position in 0..<2 {
+                let request = ExerciseImageSlotRequest.photo(
+                    slotID: "detail.\(id.uuidString)",
+                    exerciseID: id,
+                    imageName: name,
+                    customPhotoCount: count,
+                    position: position,
+                    pointWidth: 340,
+                    pointHeight: 280,
+                    scale: Double(displayScale))
+                if request.expectsBundledOrCustomMedia {
+                    loaded.append(await ExerciseImagePipeline.shared.image(
+                        for: request, container: context.container))
+                } else {
+                    loaded.append(nil)
+                }
+            }
+            guard !Task.isCancelled else { return }
+            detailPhotos = loaded
+        }
     }
 
-    private func customExerciseImage(_ image: UIImage) -> some View {
-        Image(uiImage: image)
-            .resizable()
-            .scaledToFit()
-            .frame(maxWidth: .infinity, maxHeight: 280)
-            .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
+    private var photoTaskKey: String {
+        "\(exercise.id.uuidString)|\(exercise.imageName ?? "-")|\(exercise.customPhotoData.count)|\(displayScale)"
     }
 
     @ViewBuilder
-    private func exerciseImage(url: URL) -> some View {
-        if let image = UIImage(contentsOfFile: url.path) {
-            Image(uiImage: image)
+    private func detailPhotoSlot(_ position: Int) -> some View {
+        if detailPhotos.indices.contains(position), let image = detailPhotos[position] {
+            Image(decorative: image, scale: 1, orientation: .up)
                 .resizable()
                 .scaledToFit()
                 .frame(maxWidth: .infinity, maxHeight: 280)
-                .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius))
+                .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
         } else {
             imagePlaceholder
         }

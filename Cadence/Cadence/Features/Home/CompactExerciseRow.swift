@@ -14,6 +14,7 @@ struct CompactExerciseRow: View {
     let onRemove: (() -> Void)?
     let lastTimeText: String?
     @State private var expanded = false
+    @State private var compactThumbnail = false
 
     init(exercise: EditableExercise, unit: MeasurementUnitPreference,
          exerciseInfo: Exercise? = nil, onSwap: (() -> Void)? = nil,
@@ -34,6 +35,15 @@ struct CompactExerciseRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.cardHeadingSpacing)) {
             HStack(alignment: .center, spacing: 8) {
+                ExerciseThumbnail(
+                    imageName: exerciseInfo?.imageName,
+                    exerciseID: exerciseInfo?.id,
+                    customPhotoCount: exerciseInfo?.customPhotoData.count ?? 0,
+                    compact: compactThumbnail,
+                    slotID: "plan",
+                    onOpenDetails: onInfo,
+                    accessibilityIdentifierSuffix: exercise.id.uuidString)
+                    .padding(.trailing, 2)
                 Button(action: toggleExpanded) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(exercise.name.localizedExerciseName).cadenceFont(.bodySemibold)
@@ -117,6 +127,12 @@ struct CompactExerciseRow: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .cadenceCard()
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.width
+        } action: { width in
+            let compact = width > 0 && width < 300
+            if compact != compactThumbnail { compactThumbnail = compact }
+        }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("editor.compactExercise.\(exercise.name)")
         .accessibilityValue(accessibilityValue)

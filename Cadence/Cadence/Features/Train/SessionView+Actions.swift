@@ -91,10 +91,36 @@ extension SessionView {
         }
     }
 
+    /// Leading image opens exercise details; fall back to the existing planned
+    /// editor only while the catalog index has not resolved yet.
+    func openPlannedExerciseDetails(named name: String) {
+        if let ex = plannedExerciseIndex[name] {
+            detailExercise = ex
+        } else {
+            plannedExerciseIndex = indexedPlannedExercises()
+            if let ex = plannedExerciseIndex[name] {
+                detailExercise = ex
+            } else {
+                openPlannedEditor(named: name)
+            }
+        }
+    }
+
     @ViewBuilder
     func plannedCard(_ name: String) -> some View {
+        let catalogEntry = plannedExerciseIndex[name]
+        let bundledImageName = catalogEntry?.imageName
+            ?? ExerciseLibrary.byName[name.lowercased()]?.imageName
         VStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.cardRowSpacing)) {
             HStack(spacing: 4) {
+                ExerciseThumbnail(
+                    imageName: bundledImageName,
+                    exerciseID: catalogEntry?.id,
+                    customPhotoCount: catalogEntry?.customPhotoData.count ?? 0,
+                    slotID: "planned.\(name)",
+                    onOpenDetails: { openPlannedExerciseDetails(named: name) },
+                    accessibilityIdentifierSuffix: name)
+                    .padding(.trailing, 6)
                 Text(name).cadenceFont(.bodySemibold)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)

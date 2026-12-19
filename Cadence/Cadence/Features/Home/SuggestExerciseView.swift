@@ -126,9 +126,17 @@ struct SuggestExerciseView: View {
     }
 
     private func result(_ exercise: SuggestedWorkoutExercise) -> some View {
-        ScrollView {
+        let info = exerciseForName(exercise.name)
+        return ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .firstTextBaseline) {
+                HStack(alignment: .center, spacing: 10) {
+                    ExerciseThumbnail(
+                        imageName: info?.imageName
+                            ?? ExerciseLibrary.byName[exercise.name.lowercased()]?.imageName,
+                        exerciseID: info?.id,
+                        customPhotoCount: info?.customPhotoData.count ?? 0,
+                        slotID: "suggest",
+                        accessibilityIdentifierSuffix: exercise.name)
                     Text(exercise.name.localizedExerciseName).cadenceFont(.title)
                     Spacer()
                     Group {

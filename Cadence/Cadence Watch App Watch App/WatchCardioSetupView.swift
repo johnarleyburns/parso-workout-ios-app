@@ -263,11 +263,6 @@ struct WatchCardioSetupView: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("watch.cardio.interval.change")
 
-            WatchTitleSubtitleCard(
-                title: "Warm-up",
-                subtitle: "\(watchSettings.warmupMinutes) min")
-                .accessibilityIdentifier("watch.cardio.interval.warmup")
-
             startButton(title: "Start") { start(mode: .intervals) }
                 .accessibilityIdentifier("watch.cardio.start")
         }

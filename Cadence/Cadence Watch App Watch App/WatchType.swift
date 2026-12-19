@@ -15,15 +15,17 @@ enum WatchType {
 }
 
 /// Large numeric value that scales with Dynamic Type. The default base is
-/// 44 pt; live numbers may step down to 36 or 30 only, each relative to
-/// largeTitle. Prose never shrinks.
+/// 44 pt; live numbers may step down to 36 or 30, and compact countdowns can
+/// lower `minBaseSize` for a smaller size relative to largeTitle. Prose never
+/// shrinks.
 struct WatchMetricText: View {
     let text: String
     var baseSize: CGFloat = 44
+    var minBaseSize: CGFloat = 30
     @ScaledMetric(relativeTo: .largeTitle) private var scaledSize: CGFloat = 44
 
     var body: some View {
-        let size = scaledSize * (min(44, max(30, baseSize)) / 44)
+        let size = scaledSize * (min(44, max(minBaseSize, baseSize)) / 44)
         Text(verbatim: text)
             .font(.system(size: size, weight: .bold, design: .rounded).monospacedDigit())
     }

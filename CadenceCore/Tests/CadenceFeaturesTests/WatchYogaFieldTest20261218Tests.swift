@@ -80,19 +80,19 @@ struct WatchYogaFieldTest20261218Tests {
         #expect(phoneHero.lowerBound < phoneBottom.lowerBound)
     }
 
-    @Test func activeYogaUsesPauseSummaryPagerInfoAndAdvanceFloatingButtons() throws {
+    @Test func activeYogaUsesPauseSummaryPagerAndInlineDetailsWithoutFloatingButtons() throws {
         let player = try watch("WatchYogaRoutinePlayerView.swift")
         #expect(player.contains("TabView(selection: $page)"))
         #expect(player.contains("WatchYogaPauseSummaryView("))
-        #expect(player.contains("watchYoga.info"))
-        #expect(player.contains("watchYoga.next"))
+        #expect(!player.contains("watchYoga.info"))
+        #expect(!player.contains("identifier: \"watchYoga.next\""))
         #expect(!player.contains("openGuide()"))
         #expect(!player.contains("accessibilityHint(Text(\"Pauses the timer while the guide is open\"))"))
         #expect(!player.contains(".sheet(item: $infoPose)"))
-        #expect(player.contains("if let pose = infoPose"))
-        #expect(player.contains("WatchYogaPoseGuideView(pose: pose, onBack:"))
-        #expect(player.contains(".transition(.identity)"))
-        #expect(player.contains("WatchYogaFloatingButton("))
+        #expect(!player.contains("infoPose"))
+        #expect(!player.contains("WatchYogaPoseGuideView(pose: pose, onBack:"))
+        #expect(!player.contains("WatchYogaFloatingButton("))
+        #expect(player.contains("WatchYogaPoseTextSections(pose: step.pose)"))
 
         let pause = try watch("WatchYogaPauseSummaryView.swift")
         #expect(pause.contains("watchYoga.pause"))
@@ -106,8 +106,9 @@ struct WatchYogaFieldTest20261218Tests {
         #expect(!player.contains("poseNames"))
         #expect(!player.contains("Text(step.pose.sanskritName)"))
         #expect(!player.contains("Text(step.pose.text(for: locale.identifier).name)"))
-        #expect(player.contains("WatchMetricText(text: timeText(runner.remainingSeconds), baseSize: 28)"))
-        #expect(!player.contains("WatchMetricText(text: timeText(runner.remainingSeconds), baseSize: 42)"))
+        #expect(player.contains("baseSize: 24, minBaseSize: 20"))
+        #expect(!player.contains("baseSize: 28"))
+        #expect(!player.contains("baseSize: 42"))
     }
 
     @Test func watchYogaRoutineAndPoseRowsUseConstantWidthFittedHeightImages() throws {

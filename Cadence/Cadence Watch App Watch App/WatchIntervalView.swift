@@ -108,35 +108,6 @@ struct WatchIntervalView: View {
         .tabViewStyle(.page(indexDisplayMode: .never))
         .watchPageIndex(current: pageIndex, count: 3)
         .environment(\.watchPagePosition, WatchPagePosition(current: pageIndex, count: 3))
-        .overlay(alignment: .topTrailing) {
-            if showsFloatingSkip {
-                GeometryReader { proxy in
-                    let topInset = WatchTopRowLayout.topInset(proxy.safeAreaInsets.top)
-                    HStack(spacing: 0) {
-                        Spacer(minLength: 0)
-                        Button {
-                            WatchHaptics.tap()
-                            skipPhase()
-                            page = .main
-                        } label: {
-                            Image(systemName: "chevron.forward.2")
-                                .watchBodyBold()
-                                .frame(width: 38, height: 38)
-                                .background(Circle().fill(WatchTone.surface))
-                                .overlay(Circle().stroke(WatchTone.cardio.opacity(0.6), lineWidth: 1))
-                                .contentShape(Circle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(Text("Skip phase"))
-                        .accessibilityIdentifier("watchInterval.skip.floating")
-                        .padding(.trailing, 4)
-                    }
-                    .padding(.top, topInset + 2)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                }
-                .ignoresSafeArea(edges: .top)
-            }
-        }
     }
 
     private var intervalPage: some View {
@@ -206,13 +177,6 @@ struct WatchIntervalView: View {
             hrSamples: watchManager.currentHRSamplesForSummary
         )
         showSummary = true
-    }
-
-    private var showsFloatingSkip: Bool {
-        guard page != .controls else { return false }
-        if isBoxingInterval { return false }
-        if runner.phaseKind == .warmup || runner.phaseKind == .cooldown { return false }
-        return true
     }
 
     private var isBoxingInterval: Bool {

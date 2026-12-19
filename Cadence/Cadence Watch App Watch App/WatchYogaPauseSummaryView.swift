@@ -79,28 +79,3 @@ struct WatchYogaPauseSummaryView: View {
         .accessibilityIdentifier("watchYoga.summaryFace")
     }
 }
-
-/// Floating circular control used at the bottom corners of the active Yoga face.
-struct WatchYogaFloatingButton: View {
-    let systemImage: String
-    let accessibilityLabel: Text
-    let identifier: String
-    let action: () -> Void
-
-    var body: some View {
-        Button {
-            WatchHaptics.tap()
-            action()
-        } label: {
-            Image(systemName: systemImage)
-                .watchBodyBold()
-                .frame(width: 38, height: 38)
-                .background(Circle().fill(WatchTone.surface))
-                .overlay(Circle().stroke(WatchTone.yoga.opacity(0.65), lineWidth: 1))
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(accessibilityLabel)
-        .accessibilityIdentifier(identifier)
-    }
-}

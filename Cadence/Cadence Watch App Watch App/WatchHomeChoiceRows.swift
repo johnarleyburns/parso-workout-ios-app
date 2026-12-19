@@ -256,7 +256,7 @@ extension WatchRootView {
     /// Settings lives at the very bottom of the Home list as a real,
     /// tappable row. The old trailing gear overlay was not receiving taps on
     /// the paged home face.
-    private var settingsRow: some View {
+    var settingsRow: some View {
         NavigationLink { WatchSettingsView() } label: {
             WatchLauncherRowLabel(
                 title: "Settings",

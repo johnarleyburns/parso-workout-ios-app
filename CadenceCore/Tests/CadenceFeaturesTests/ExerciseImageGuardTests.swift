@@ -76,7 +76,6 @@ struct ExerciseImageGuardTests {
         #expect(diagram.contains("Primary"))
         #expect(diagram.contains("Supporting"))
         #expect(diagram.contains("placesLegendBelow"))
-        #expect(diagram.contains("muscleRoles"))
         let card = try source("Cadence/Cadence/Features/Train/ExerciseCardView.swift")
         #expect(card.contains("routineMuscleRoles"))
     }

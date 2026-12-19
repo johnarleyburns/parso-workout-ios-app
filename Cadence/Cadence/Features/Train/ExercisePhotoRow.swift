@@ -68,6 +68,7 @@ struct ExercisePhotoRow: View {
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
+            .clipped()
             .accessibilityIdentifier("\(slotPrefix).slot.\(position)")
     }
 
@@ -162,7 +163,7 @@ private struct ExercisePhotoSlotContent: View {
 
     private var unavailableImage: some View {
         Image(systemName: "photo.badge.exclamationmark")
-            .cadenceFont(.title3)
+            .cadenceFont(.body)
             .foregroundStyle(CadenceTheme.textSecondary)
             .accessibilityHidden(true)
     }

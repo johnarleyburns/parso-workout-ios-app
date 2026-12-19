@@ -13,9 +13,12 @@ Status legend: `[ ]` not done · `[x]` implemented and audited against this file
   separate "Warm-up" row; every interval protocol already carries its built-in
   warm-up phase.
 - [x] **R3-2 — Cardio saved title lives in the top-left toolbar.** Watch > Run
-  (and every cardio type, including intervals): "Run saved" / "Intervals saved"
-  / etc. must sit in the top-left toolbar row, not as a separate line beneath
-  the toolbar.
+  (and every cardio type, including intervals): "Run saved" / "Walk saved" /
+  "Intervals saved" / etc. must sit in the top-left toolbar row (tickertaping
+  when long), not as a separate line beneath the toolbar.
+- [x] **R3-12 — Zone bar values are raw whole minutes.** Watch > cardio saved >
+  Time in zones: the value beside each zone bar is raw whole minutes with no
+  `min` suffix, colon, or seconds, so it stays inside the Watch face.
 
 ## Watch — Warm-up and interval faces
 
@@ -71,3 +74,7 @@ Status legend: `[ ]` not done · `[x]` implemented and audited against this file
    instructions and cues are scrollable beneath the active pose.
 7. Long toolbar titles across Watch screens: any dynamic or localized title that
    overflows the left toolbar space scrolls without overwriting the clock.
+8. Watch > Walk (or any cardio) > saved: "Walk saved" sits in the top-left
+   toolbar row with ticker support; each Time in zones bar value is a raw whole
+   minute number (for example `12`) with no unit, colon, or seconds and stays
+   inside the face.

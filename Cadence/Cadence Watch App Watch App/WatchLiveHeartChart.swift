@@ -55,19 +55,20 @@ struct WatchLiveHeartChart: View {
     }
 }
 
-/// Time spent in each heart zone, shown below the trace (screen 132).
+/// Time spent in each heart zone, shown below the trace (screen 132). Values
+/// are raw whole minutes (no unit or seconds) so they fit beside the bars.
 struct WatchZoneBreakdownView: View {
     let summary: CardioMinuteSummary
 
     var body: some View {
-        let zones: [(String, Double, Color)] = [
-            ("Z1", (summary.zoneDurations[.z1] ?? 0) / 60, .cyan),
-            ("Z2", (summary.zoneDurations[.z2] ?? 0) / 60, .green),
-            ("Z3", (summary.zoneDurations[.z3] ?? 0) / 60, .yellow),
-            ("Z4", (summary.zoneDurations[.z4] ?? 0) / 60, .orange),
-            ("Z5", (summary.zoneDurations[.z5] ?? 0) / 60, .red),
+        let zones: [(String, TimeInterval, Color)] = [
+            ("Z1", summary.zoneDurations[.z1] ?? 0, .cyan),
+            ("Z2", summary.zoneDurations[.z2] ?? 0, .green),
+            ("Z3", summary.zoneDurations[.z3] ?? 0, .yellow),
+            ("Z4", summary.zoneDurations[.z4] ?? 0, .orange),
+            ("Z5", summary.zoneDurations[.z5] ?? 0, .red),
         ]
-        let maxMinutes = max(1, zones.map(\.1).max() ?? 1)
+        let maxSeconds = max(1, zones.map(\.1).max() ?? 1)
         VStack(spacing: 4) {
             ForEach(Array(zones.enumerated()), id: \.offset) { _, zone in
                 HStack(spacing: 5) {
@@ -79,22 +80,17 @@ struct WatchZoneBreakdownView: View {
                         ZStack(alignment: .leading) {
                             Capsule().fill(Color.white.opacity(0.14))
                             Capsule().fill(zone.2)
-                                .frame(width: max(4, proxy.size.width * CGFloat(zone.1 / maxMinutes)))
+                                .frame(width: max(4, proxy.size.width * CGFloat(zone.1 / maxSeconds)))
                         }
                     }
                     .frame(height: 5)
-                    Text(format(zone.1))
+                    Text(WatchZoneBreakdownPresentation.label(seconds: zone.1))
                         .watchCaptionSemiboldMonospaced()
                         .foregroundStyle(WatchTone.primary)
-                        .frame(width: 34, alignment: .trailing)
+                        .frame(width: 26, alignment: .trailing)
                 }
                 .accessibilityElement(children: .combine)
             }
         }
-    }
-
-    private func format(_ minutes: Double) -> String {
-        let total = max(0, Int((minutes * 60).rounded()))
-        return String(format: "%d:%02d", total / 60, total % 60)
     }
 }

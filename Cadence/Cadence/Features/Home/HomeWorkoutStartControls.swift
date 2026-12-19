@@ -112,6 +112,7 @@ struct HomeWorkoutStartControls: View {
             HStack(alignment: .center) {
                 Text("Start a workout")
                     .cadenceFont(.bodySemibold)
+                    .accessibilityIdentifier("home.start.anchor")
                 Spacer(minLength: 8)
                 Button {
                     Haptics.selection()

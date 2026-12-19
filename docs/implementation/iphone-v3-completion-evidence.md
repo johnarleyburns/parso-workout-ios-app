@@ -114,20 +114,33 @@ Local Linux environment (Swift 6.1.3 parser only; no SwiftData/macOS runtime):
 | `git diff --check` | PASS |
 
 GitHub Actions macOS (the authoritative host-test/build/archive gate):
-- RED evidence: PR #954 Watch placement test failed on pre-fix overlay; PR #955
-  image/card layout/pipeline guards failed on baseline; PR #956 stable-Today metrics
-  and guard failed on baseline; PR #957 P88–P93 acceptance tests failed on baseline.
-- GREEN evidence: each task PR runs `ios.yml` host-tests (`ci-validate.sh --fast`
-  + `--tests`), app-build (`--build`), then merges with squash/auto-merge. Exact run
-  IDs and final main/TestFlight status are filled in below as PRs complete.
+- RED evidence: PR #954 Watch placement test failed in run `50519985256` on the old
+  overlay/missing row; PR #955 image/card/pipeline guards failed on baseline and the
+  first green attempt `50526620266` caught the unavailable font role plus three stale
+  guard assertions; PR #956 stable-Today metrics/guard RED run `50519973802`; PR #957
+  acceptance/fixture RED runs `50522900985`/`50524222141` and stale guard run
+  `50525379157`; PR #958 compile RED `50529022922` (missing Foundation import in new
+  source guard, fixed in `e0707b68`).
+- GREEN evidence: PR #954 host-tests/app-build/validate success on `001f9182`
+  (`50525350946`); PR #955 success `50527813943` on `c167e63c` (merged `65aa80bc`);
+  PR #956 success `50524026463` on `bde0d5ed` (merged `62abb3ce`); PR #957 host-tests/
+  app-build/validate success `50526657509` and `50528926272` on `5f59ba30` (merged
+  `1f2343e7`); PR #958 final CI result recorded in the PR checks and final run below.
+- Intermediate `main` archives/builds triggered by each squash merge were cancelled
+  after their PR gates passed, so the final post-#958 `main` run uploads the single
+  integrated TestFlight build (`1.1.1315` / `1315` expected from commit count).
 
 ### Final integration and TestFlight gate
 
-- Final `main` commit: _filled after PR #958 merge_.
-- Post-merge `ios.yml` run: _filled after PR #958 merge_.
-- Marketing version: `1.1.<commit-count>` (computed by workflow from `git rev-list --count HEAD`).
-- Build number / TestFlight status / tester availability: _filled from final workflow
-  and TestFlight evidence_.
+- Final `main` commit: PR #958 squash merge (final integrated commit after #953/#954/#955/#956/#957).
+- Post-merge `ios.yml` run: triggered on `main` after PR #958 merge; verify the run
+  linked on PR #958/main and its `testflight-build` + `deployment-report` jobs.
+- Marketing version: `1.1.1315` (expected: baseline `1.1.1309` + #953/#956/#954/#955/#957
+  + #958 = commit count 1315; confirm in workflow output).
+- Build number / TestFlight status / tester availability: confirm final workflow
+  success, Apple `VALID` processing and tester availability before release handoff;
+  never upload a duplicate while Apple is still processing. Intermediate main builds
+  (#956/#954/#955/#957) were cancelled after PR green gates to keep one final upload.
 
 ## Screenshot diffs, transitions and traces
 

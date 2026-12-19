@@ -71,4 +71,14 @@ struct IphoneV3CompletionGuardTests {
         #expect(evidence.contains("zh-Hans"))
         #expect(evidence.contains("RTL"))
     }
+    @Test func sessionRefreshDiscardsStaleDetachedResultsBeforeApplying() throws {
+        let refresh = try source("Cadence/Cadence/Features/Train/SessionView+Refresh.swift")
+        #expect(refresh.contains("let background = await Task.detached(priority: .userInitiated)"))
+        #expect(refresh.contains("let bg = ModelContext(container)"))
+        #expect(refresh.contains("guard !Task.isCancelled, signature == refreshSignature else { return }"))
+        let guardRange = try #require(refresh.range(of: "guard !Task.isCancelled, signature == refreshSignature"))
+        let applyRange = try #require(refresh.range(of: "cache.apply(signature: signature, state: state)"))
+        #expect(guardRange.lowerBound < applyRange.lowerBound)
+        #expect(refresh.contains("refreshLiveVolume()"))
+    }
 }

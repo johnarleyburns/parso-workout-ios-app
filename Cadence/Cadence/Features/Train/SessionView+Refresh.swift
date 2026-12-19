@@ -61,6 +61,11 @@ extension SessionView {
             return (state, general, names, plannedLastTime)
         }.value
 
+        // `.task(id:)` cancels the previous refresh when structure changes.
+        // The detached read cannot observe that cancellation, so discard its
+        // sentinel value unless this task and the current signature still own
+        // the application step.
+        guard !Task.isCancelled, signature == refreshSignature else { return }
         if let state = background.0 {
             cache.apply(signature: signature, state: state)
         }

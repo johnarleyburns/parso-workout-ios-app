@@ -69,6 +69,7 @@ struct WatchShowstopperRegressionTests {
             ".watchScreenTitle(ticker: titleLine, showsBack: false)",
             ".watchScreenTitle(ticker: pageTitle, showsBack: false)",
             ".watchScreenTitle(ticker: sport, showsBack: false)",
+            ".watchScreenTitle(ticker: savedTitle, showsBack: false)",
         ]
         let customLeadingAllowed: Set<String> = [
             "Today's sets", "Intervals", "Equipment", "Rep Scheme", "Planned",

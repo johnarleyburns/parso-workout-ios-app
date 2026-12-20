@@ -49,8 +49,15 @@ public final class PhoneStrengthHeartRateRecorder {
     public static let minimumBPM = 20.0
     public static let maximumBPM = 250.0
     public static let maximumStoredSamples = 4000
-    /// Accepted observations buffered before a write to the store.
+    /// Accepted observations buffered before a periodic write to the store.
     public static let flushBatchSize = 6
+    /// Minimum wall-clock gap between automatic writes. Watch HR can arrive in
+    /// durable batches every 10 s; committing SwiftData on every batch put a
+    /// main-actor store save on the screen's critical path every few seconds.
+    public static let minimumFlushInterval: TimeInterval = 60
+    /// Hard cap on buffered samples: forces a write even if the supplied clock
+    /// moved backwards (or tests inject synthetic timestamps).
+    public static let maximumBufferedSamples = 120
     /// Tolerance for clock skew around the session boundaries.
     public static let boundaryTolerance: TimeInterval = 5
 
@@ -64,6 +71,7 @@ public final class PhoneStrengthHeartRateRecorder {
     private var samples: [HRSamplePoint]
     private var knownIDs = Set<String>()
     private var unflushed = 0
+    private var lastFlushAt: Date
     public private(set) var source: HeartRateObservationSource?
     /// True when a write failed and data is held in memory awaiting retry.
     public private(set) var persistencePending = false
@@ -80,10 +88,14 @@ public final class PhoneStrengthHeartRateRecorder {
         self.save = save ?? {}
         #endif
         self.samples = session.hrSamplePoints.sorted { $0.t < $1.t }
+        self.lastFlushAt = Date()
     }
 
     /// Read-only live snapshot, ordered by time.
     public var snapshot: [HRSamplePoint] { samples }
+
+    /// True while accepted observations have not yet reached the store.
+    public var hasUnflushedSamples: Bool { unflushed > 0 || persistencePending }
 
     @discardableResult
     public func record(_ obs: HeartRateObservation, now: Date = Date()) -> HeartRateRecordOutcome {
@@ -120,20 +132,29 @@ public final class PhoneStrengthHeartRateRecorder {
         #if canImport(OSLog)
         Self.log.debug("observation accepted, count \(self.samples.count, privacy: .public)")
         #endif
-        if unflushed >= Self.flushBatchSize || persistencePending { _ = flush() }
+        if persistencePending
+            || unflushed >= Self.maximumBufferedSamples
+            || (unflushed >= Self.flushBatchSize
+                && now.timeIntervalSince(lastFlushAt) >= Self.minimumFlushInterval) {
+            _ = flush(at: now)
+        }
         return .accepted
     }
 
     /// Writes the series to the session and saves. Returns false (keeping the
-    /// data in memory and flagged pending) when the store write fails.
+    /// data in memory and flagged pending) when the store write fails. A no-op
+    /// when nothing new was accepted so duplicate Watch replays cannot force
+    /// an unchanged SwiftData commit.
     @discardableResult
-    public func flush() -> Bool {
+    public func flush(at now: Date = Date()) -> Bool {
+        guard unflushed > 0 || persistencePending else { return true }
         let previous = session.hrSamplesData
         session.hrSamplePoints = samples
         do {
             try save()
             unflushed = 0
             persistencePending = false
+            lastFlushAt = now
             #if canImport(OSLog)
             Self.log.debug("persisted, count \(self.samples.count, privacy: .public)")
             #endif
@@ -153,7 +174,7 @@ public final class PhoneStrengthHeartRateRecorder {
     /// the caller must not present a final zero-cardio result.
     @discardableResult
     public func finalize(profile: CardioIntensityProfile, at date: Date = Date()) -> Bool {
-        guard flush() else { return false }
+        guard flush(at: date) else { return false }
         guard !samples.isEmpty else { return true }
         if finalizedCount == samples.count { return true }
         // A user-confirmed manual cardio override stays authoritative: the

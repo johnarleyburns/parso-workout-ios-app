@@ -357,10 +357,10 @@ extension SessionView {
             guard !Task.isCancelled else { return }
             await MainActor.run { [next, states, volumePerformers, weekCount] in
                 guard liveVolumeGeneration == generation else { return }
-                liveVolumeState = next
-                liveVolumePerformerStates = states
-                liveVolumePerformers = volumePerformers
-                weeklyWorkoutCount = weekCount
+                if liveVolumeState != next { liveVolumeState = next }
+                if liveVolumePerformerStates != states { liveVolumePerformerStates = states }
+                if liveVolumePerformers != volumePerformers { liveVolumePerformers = volumePerformers }
+                if weeklyWorkoutCount != weekCount { weeklyWorkoutCount = weekCount }
             }
         }
     }

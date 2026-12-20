@@ -1408,7 +1408,12 @@ final class AppModel: NSObject, @unchecked Sendable {
         if let active = _active, let session = active.strengthSession, session.id == sessionID,
            let recorder = active.heartRateRecorder, recorder.sessionID == sessionID {
             for o in observations { recorder.record(make(o.source, o)) }
-            return recorder.flush()
+            // The recorder coalesces writes to one per `minimumFlushInterval` (or
+            // the hard sample cap). Do not force a commit per Watch batch: until
+            // the observations are committed, report not-yet-durable so the Watch
+            // keeps its outbox (and its retry/ack contract) instead of dropping
+            // data on a phone crash.
+            return !recorder.persistencePending && !recorder.hasUnflushedSamples
         }
         guard let container = _modelContainer else { return false }
         let context = ModelContext(container)
@@ -1417,8 +1422,17 @@ final class AppModel: NSObject, @unchecked Sendable {
             return bufferPreAdoptionObservations(observations, sessionID: sessionID)
         }
         let recorder = PhoneStrengthHeartRateRecorder(session: session, save: { try context.save() })
-        for o in observations { recorder.record(make(o.source, o)) }
-        guard session.endedAt != nil else { return recorder.flush() }
+        var accepted = 0
+        for o in observations {
+            if recorder.record(make(o.source, o)) == .accepted { accepted += 1 }
+        }
+        guard session.endedAt != nil else {
+            return !recorder.persistencePending && !recorder.hasUnflushedSamples
+        }
+        if accepted == 0, !recorder.persistencePending, !session.intensitySummaryData.isEmpty {
+            // Duplicate finalization replay for a session already persisted.
+            return true
+        }
         let profile = currentIntensityProfile()
         let saved = recorder.finalize(profile: profile)
         if saved { NotificationCenter.default.post(name: .workoutHistoryChanged, object: nil) }

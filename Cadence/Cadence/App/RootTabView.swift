@@ -142,11 +142,10 @@ struct RootTabView: View {
             } else if model.phoneCardio.session != nil {
                 // A live phone cardio session keeps (and refreshes) its own.
                 model.syncPhoneCardioLiveActivity()
-            } else {
-                WorkoutLiveActivityCoordinator.shared.reconcile(
-                    workoutIsActive: false, hasStrengthSession: false,
-                    hasPhoneCardioSession: false)
             }
+            // Idle launch/scene/active-boundary paths already reconcile any
+            // orphaned Live Activity. Do not touch ActivityKit from this 5 s
+            // pulse while idle: `Activity.activities` is synchronous system IPC.
         }
         .onChange(of: selection) { _, tab in
             mountedTabs.insert(tab)
@@ -203,6 +202,12 @@ struct RootTabView: View {
             // Reconcile BEFORE anything else: foregrounding is never activity, and an
             // expired workout ends at its original deadline, not at wake-up time.
             if phase == .active { reconcileStrengthInactivity(); reconcilePhoneCardio() }
+            // Leaving the foreground is the last safe main-actor turn before
+            // suspension; commit any buffered strength HR samples once instead
+            // of relying on a per-batch SwiftData save during the workout.
+            if phase != .active, active.isActive {
+                active.heartRateRecorder?.flush()
+            }
             active.writeHeartbeat()
             // End any Live Activity that outlived its workout (e.g. a finish
             // while suspended could lose the async end) on every transition.

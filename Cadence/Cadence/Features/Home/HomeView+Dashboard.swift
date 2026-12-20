@@ -14,37 +14,48 @@ extension HomeView {
         })
     }
 
+    /// Applies HealthKit display values only when they changed. Unconditional
+    /// @State assignments on every load/refresh used to invalidate the whole
+    /// Today tree even when HealthKit returned identical step/readiness values.
+    func applyLoadedHealth(today loadedToday: DayActivity,
+                           trend loadedTrend: [DayActivity],
+                           readiness loadedReadiness: [PassiveReadinessSample]) {
+        if today != loadedToday { today = loadedToday }
+        if activityTrend != loadedTrend { activityTrend = loadedTrend }
+        if passiveSamples != loadedReadiness { passiveSamples = loadedReadiness }
+        if !passiveSamplesLoaded { passiveSamplesLoaded = true }
+    }
+
+    /// Runs once per Home instance. Keeping this off the type-erased navigation
+    /// content means a body re-evaluation can never re-enter the launch health
+    /// reads or their settling sleep; the flag closes the loop even if a future
+    /// wrapper resets task identity.
+    func loadInitialHealthData() async {
+        guard !initialHealthLoadStarted else { return }
+        initialHealthLoadStarted = true
+        let loadedToday = await model.health.todayActivity()
+        guard !Task.isCancelled else { initialHealthLoadStarted = false; return }
+        await Task.yield()
+        let loadedTrend = await model.health.activityTrend(days: 7)
+        guard !Task.isCancelled else { initialHealthLoadStarted = false; return }
+        await Task.yield()
+        let loadedReadiness = await model.health.passiveReadinessSamples(days: 60)
+        guard !Task.isCancelled else { initialHealthLoadStarted = false; return }
+        applyLoadedHealth(today: loadedToday, trend: loadedTrend, readiness: loadedReadiness)
+        try? await Task.sleep(for: .milliseconds(750))
+        guard !Task.isCancelled else { initialHealthLoadStarted = false; return }
+        await syncCardioFromHealth()
+        if !coachInputsSettled { coachInputsSettled = true }
+    }
+
     private var dashboardNavigation: some View {
         AnyView(
             dashboardNavigationRoot
-            .task {
-                // HealthKit queries are asynchronous, but the old launch chain
-                // started the heaviest reads immediately. Keep each query
-                // cancellable and yield between them, publish one coherent
-                // update, and leave a short settling window before importing
-                // Watch workouts into SwiftData. This keeps the first
-                // interactive frames free without sending the main-actor
-                // HealthDataProviding value across a concurrent task.
-                let loadedToday = await model.health.todayActivity()
-                guard !Task.isCancelled else { return }
-                await Task.yield()
-                let loadedTrend = await model.health.activityTrend(days: 7)
-                guard !Task.isCancelled else { return }
-                await Task.yield()
-                let loadedReadiness = await model.health.passiveReadinessSamples(days: 60)
-                guard !Task.isCancelled else { return }
-                today = loadedToday
-                activityTrend = loadedTrend
-                passiveSamples = loadedReadiness; passiveSamplesLoaded = true
-                try? await Task.sleep(for: .milliseconds(750))
-                guard !Task.isCancelled else { return }
-                await syncCardioFromHealth()
-                coachInputsSettled = true
-            }
             .refreshable {
-                today = await model.health.todayActivity()
-                activityTrend = await model.health.activityTrend(days: 7)
-                passiveSamples = await model.health.passiveReadinessSamples(days: 60); passiveSamplesLoaded = true
+                let loadedToday = await model.health.todayActivity()
+                let loadedTrend = await model.health.activityTrend(days: 7)
+                let loadedReadiness = await model.health.passiveReadinessSamples(days: 60)
+                applyLoadedHealth(today: loadedToday, trend: loadedTrend, readiness: loadedReadiness)
                 await syncCardioFromHealth(.manualRefresh)
             }
             .sheet(isPresented: $logPickerPresented) {

@@ -13,6 +13,8 @@ private struct ProgressSessionSignature: Equatable {
 struct ProgressPreparedSnapshot: Sendable {
     let strength: StrengthProgressChartData
     let prEvents: [PREvent]
+    let weeklySummary: HomeWeeklyIntentSnapshot
+    let consistencySummary: String
 }
 /// Shell: owns navigation, the question picker, and *which data owner* is
 /// instantiated. My Workouts owns a bounded paged fetch; only analytics routes
@@ -119,25 +121,12 @@ struct ProgressAnalyticsView: View {
     @State var preparedPREvents: [PREvent] = []
     @State var preparedFacts: TrainingFacts?
     @State var preparedMuscleHistory: [HomeMuscleHistory] = []
+    @State var preparedWeeklySummary: HomeWeeklyIntentSnapshot?; @State var preparedConsistencySummary = ""
     @State var selectedStrengthNames = ProgressStrengthSelection.persisted().selectedNames
     @State private var addLiftPlan: EditablePlan?
     @State private var readinessPresented = false
     var activeSessions: [WorkoutSession] { sessions.filter { $0.deletedAt == nil } }
     var facts: TrainingFacts? { preparedFacts }
-
-    var consistencySummary: String {
-        let calendar = Calendar.current
-        let now = Date()
-        let end = calendar.date(byAdding: .day, value: 1,
-                                to: calendar.startOfDay(for: now)) ?? now
-        let rawStart = calendar.date(byAdding: .day, value: -7 * 17, to: end) ?? end
-        let start = calendar.dateInterval(of: .weekOfYear, for: rawStart)?.start
-            ?? calendar.startOfDay(for: rawStart)
-        return ConsistencyHeatmapPresenter.display(
-            sessionDates: activeSessions.map(\.date),
-            range: DateInterval(start: start, end: end),
-            calendar: calendar).summary
-    }
 
     private var progressSignature: [ProgressSessionSignature] {
         sessions.map { ProgressSessionSignature(id: $0.id, date: $0.date,
@@ -155,7 +144,7 @@ struct ProgressAnalyticsView: View {
                         setsByGroup: facts.weeklySetsByGroup,
                         tracked: settings.coachSchedulePreferences.trackedMuscleGroups),
                     experience: settings.experienceLevel,
-                    consistencySummary: consistencySummary,
+                    consistencySummary: preparedConsistencySummary,
                     muscleHistory: preparedMuscleHistory,
                     unit: settings.unit,
                     setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal)

@@ -114,6 +114,34 @@ struct PhoneStrengthHeartRateRecorderTests {
         #expect(r.snapshot.count <= PhoneStrengthHeartRateRecorder.maximumStoredSamples)
     }
 
+    @Test func periodicFlushIsTimeBoundedAndNoOpWhenClean() throws {
+        let (_, session) = try makeSession()
+        var saves = 0
+        let now = Date()
+        let r = PhoneStrengthHeartRateRecorder(session: session, save: { saves += 1 })
+        // Six accepted samples inside one minute stay in memory: the old
+        // sample-count flush wrote SwiftData every few seconds during Watch HR.
+        for i in 0..<6 {
+            #expect(r.record(obs(Double(i) * 5), now: now) == .accepted)
+        }
+        #expect(saves == 0)
+        #expect(r.hasUnflushedSamples)
+        // Once the wall-clock interval has elapsed the next batch commits once.
+        let later = now.addingTimeInterval(PhoneStrengthHeartRateRecorder.minimumFlushInterval + 1)
+        for i in 6..<12 {
+            #expect(r.record(obs(Double(i) * 5), now: later) == .accepted)
+        }
+        #expect(saves == 1)
+        #expect(r.hasUnflushedSamples)
+        // Explicit flush commits the remaining accepted samples once; a clean
+        // flush (for example a duplicate Watch batch) must not save again.
+        #expect(r.flush())
+        #expect(saves == 2)
+        #expect(!r.hasUnflushedSamples)
+        #expect(r.flush())
+        #expect(saves == 2)
+    }
+
     @Test func recordersAreKeyedToTheirSession() throws {
         let (ctx, a) = try makeSession()
         let b = WorkoutSession(title: "B", date: start)

@@ -11,7 +11,7 @@ struct WallClockLabel: View {
     }()
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
+        TimelineView(.periodic(from: .now, by: 60)) { context in
             let text = Self.formatter.string(from: context.date)
             label(text)
         }

@@ -123,6 +123,7 @@ extension HomeView {
 
     private var dashboardWithLifecycleHandlers: some View {
         dashboardContent
+            .task { await loadInitialHealthData() }
             .onAppear { applyThisWeekSectionIfNeeded() }
             .onChange(of: scenePhase) { _, newPhase in
                 guard newPhase == .active else { return }

@@ -21,16 +21,7 @@ extension ProgressAnalyticsView {
     }
 
     private var progressWeeklyDisplay: WeeklyIntentDisplay? {
-        guard let facts = preparedFacts else { return nil }
-        let now = Date()
-        let start = WeeklyStats.weekStart(now: now)
-        let summary = HomeWeeklyIntentProjection.make(
-            sessions: activeSessions,
-            cardio: cardio,
-            mindfulness: mindfulnessSessions,
-            weekStart: start,
-            now: now,
-            cardioProfile: nil)
+        guard let facts = preparedFacts, let summary = preparedWeeklySummary else { return nil }
         let goal = settings.coachSchedulePreferences.weeklySetsPerMuscleGoal
         let rows = HomeDashboardPresenter.volumeRows(
             setsByGroup: facts.weeklySetsByGroup,

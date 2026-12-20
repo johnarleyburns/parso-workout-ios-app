@@ -93,4 +93,25 @@ struct ExerciseImageAndCardLayoutTests {
         }
         #expect(Set(variants).count == variants.count)
     }
+
+    @Test func imageCacheKeyQuantizesSubpixelGeometryJitter() {
+        let id = UUID(uuidString: "22222222-2222-2222-2222-222222222222")!
+        let base = ExerciseImageCacheKey.make(
+            slotID: "exercise.photo.0", exerciseID: id, imageName: "Bench_Press",
+            assetRevision: "rev-1", position: 0, pointWidth: 161, pointHeight: 107, scale: 3)
+        let jitter = ExerciseImageCacheKey.make(
+            slotID: "exercise.photo.0", exerciseID: id, imageName: "Bench_Press",
+            assetRevision: "rev-1", position: 0,
+            pointWidth: 161.0004, pointHeight: 106.9997, scale: 2.99999)
+        #expect(jitter == base,
+                "sub-pixel GeometryReader jitter must not restart the image task")
+        let roundedUp = ExerciseImageCacheKey.make(
+            slotID: "exercise.photo.0", exerciseID: id, imageName: "Bench_Press",
+            assetRevision: "rev-1", position: 0, pointWidth: 162, pointHeight: 107, scale: 3)
+        #expect(roundedUp != base)
+        let scaleTwo = ExerciseImageCacheKey.make(
+            slotID: "exercise.photo.0", exerciseID: id, imageName: "Bench_Press",
+            assetRevision: "rev-1", position: 0, pointWidth: 161, pointHeight: 107, scale: 2)
+        #expect(scaleTwo != base)
+    }
 }

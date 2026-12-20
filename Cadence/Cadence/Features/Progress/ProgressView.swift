@@ -108,7 +108,7 @@ struct ProgressAnalyticsView: View {
     @Environment(ActiveWorkoutModel.self) private var active
     @Environment(AppSettings.self) var settings
     // Read by sibling extensions; reloaded explicitly on history/assessment/
-    // readiness changes instead of via all-history @Query arrays that a live
+    // readiness changes instead of via all-history query arrays that a live
     // workout's SwiftData HR flush would invalidate on every commit.
     @State var sessions: [WorkoutSession] = []
     @State var cardio: [CardioWorkout] = []

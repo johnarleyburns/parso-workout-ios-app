@@ -129,7 +129,7 @@ extension HomeView {
     }
 
     private var dashboardWithLifecycleHandlers: some View {
-        dashboardContent
+        dashboardWithEventHandlers
             .task { await loadInitialHealthData() }
             .onAppear { applyThisWeekSectionIfNeeded() }
             .onChange(of: scenePhase) { _, newPhase in
@@ -162,6 +162,14 @@ extension HomeView {
                 // as the Goals sheet closes.
                 publishCachedDashboard()
             }
+    }
+
+    /// Event and start-handoff receivers live in their own expression so the
+    /// SwiftUI type checker never has to solve the whole Home modifier chain at
+    /// once. Adding one notification observer previously hit the type-check
+    /// timeout in this file.
+    private var dashboardWithEventHandlers: some View {
+        dashboardContent
             .onReceive(NotificationCenter.default.publisher(for: .workoutHistoryChanged)) { _ in
                 // A past workout's date was edited (SessionView). The coach signature
                 // keys on counts + token, not per-session dates, so bump the token to
@@ -192,14 +200,14 @@ extension HomeView {
                 markWorkoutHistoryChanged()
             }
             .onReceive(NotificationCenter.default.publisher(for: .scheduledWorkoutCreated)) { _ in
-                reloadHomeHistoryRecords()
+                reloadHomeScheduledWorkouts()
                 resetHomePresentationsAfterScheduleSave()
             }
             .onReceive(NotificationCenter.default.publisher(for: .scheduledWorkoutChanged)) { _ in
                 // Reload the explicit schedule snapshot; clear any stale start
                 // target so an edited schedule cannot resume an old snapshot.
                 scheduledWorkoutBeingStarted = nil
-                reloadHomeHistoryRecords()
+                reloadHomeScheduledWorkouts()
                 Task { @MainActor in
                     await Task.yield()
                     refreshWatchTodayPlanIfNeeded()

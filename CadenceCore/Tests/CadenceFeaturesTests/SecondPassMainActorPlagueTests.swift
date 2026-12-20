@@ -151,13 +151,15 @@ struct SecondPassMainActorPlagueTests {
         #expect(mirror.contains("context.fetch(FetchDescriptor<WorkoutSession>"))
         #expect(mirror.contains("resumableSessions = loadedSessions.filter"))
         #expect(mirror.contains("FetchDescriptor<ScheduledWorkout>"))
+        #expect(mirror.contains("func reloadHomeScheduledWorkouts()"))
         let actions = try source("Cadence/Cadence/Features/Home/HomeView+Actions.swift")
         #expect(actions.contains("reloadHomeHistoryRecords()\n            historyRefreshToken = UUID()"))
+        #expect(actions.contains("NotificationCenter.default.post(name: .workoutHistoryChanged"))
         let dashboard = try source("Cadence/Cadence/Features/Home/HomeView+Dashboard.swift")
         #expect(dashboard.contains("initialHealthLoadStarted = true\n        reloadHomeHistoryRecords()"))
         let lifecycle = try source("Cadence/Cadence/Features/Home/HomeView+DashboardLifecycle.swift")
         #expect(lifecycle.contains("for: .scheduledWorkoutChanged"))
-        #expect(lifecycle.contains("reloadHomeHistoryRecords()"))
+        #expect(lifecycle.contains("reloadHomeScheduledWorkouts()"))
     }
 
     @Test func justSavedSummaryPromptIsOneShotAndClears() throws {

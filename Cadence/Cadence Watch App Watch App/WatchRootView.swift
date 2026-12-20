@@ -34,7 +34,7 @@ struct WatchRootView: View {
     @State var launcherPage = 0
     @State private var homeSelection = WatchHomeWorkoutSelection.persisted()
     @State var showingAllCardio = false
-    @Query(sort: \CardioWorkout.start, order: .reverse) var cardioWorkouts: [CardioWorkout]
+    @State var recentCardioTypes: [WorkoutType] = []
     /// Bumped on every `returnToHome()` call so nested views with their own
     /// local navigation-gating state (e.g. `WatchSentWorkoutsSection`) can
     /// reset it too, regardless of how deep they are.
@@ -88,11 +88,18 @@ struct WatchRootView: View {
         .task {
             WatchMindfulnessSync.shared.flush()
             applyScreenshotRoute(in: context)
+            await refreshRecentCardioTypes()
             watchManager.applyCustomExercisesInBackground(container: context.container)
             watchManager.applyCustomRoutinesInBackground(container: context.container)
             #if DEBUG
             await runScreenshotCatalogIfNeeded()
             #endif
+        }
+        .task(id: watchManager.cardioHistoryRevision) {
+            await refreshRecentCardioTypes()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: WatchLocalHistoryMutation.name)) { _ in
+            Task { await refreshRecentCardioTypes() }
         }
         .onChange(of: watchManager.customExercisesUpdatedAt) { _, _ in
             // Stored in the background; skipped when the phone replays an unchanged list.
@@ -163,7 +170,7 @@ struct WatchRootView: View {
                 WatchWeekView(summary: watchManager.weekSummary, overlays: watchManager.weekLocalOverlays, currentWeekKey: WatchWorkoutManager.currentWeekKey(), isActive: launcherPage == 1)
                     .tag(1)
                 WatchMuscleCoverageView(summary: watchManager.weekSummary, isActive: launcherPage == 2).tag(2)
-                WatchRoutinesLibraryView().tag(3)
+                WatchRoutinesLibraryView(isActive: launcherPage == 3).tag(3)
                 WatchMyWorkoutsView(plan: watchManager.todayPlan,
                                     pendingCardioCompletions: watchManager.pendingCardioCompletions,
                                     cardioHistoryRevision: watchManager.cardioHistoryRevision,

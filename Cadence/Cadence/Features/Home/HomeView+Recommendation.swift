@@ -254,13 +254,13 @@ extension HomeView {
             weatherCachedAt: homeCoachWeatherCachedAt,
             weatherPreferenceEnabled: settings.useWeatherForCoach,
             scheduledToday: HomeTodaySchedulePresenter.recommendationContexts(
-                todayScheduledItems(now: now)))
+                cachedTodayScheduledItems))
     }
 
     func homeRecommendationContextKey(now: Date) -> String {
         let sets = dashboard.volume.reduce(0.0) { $0 + $1.sets }
         let cardioDetail = dashboard.cardioDetail
-        let scheduleKey = todayScheduledItems(now: now).map {
+        let scheduleKey = cachedTodayScheduledItems.map {
             "\($0.recordID.uuidString)@\(Int($0.scheduledDate.timeIntervalSince1970))#\($0.title)"
         }.joined(separator: ",")
         return [
@@ -300,7 +300,7 @@ extension HomeView {
         let trainingGoal = settings.trainingGoal
         let preferredWorkoutStyle = settings.preferredWorkoutStyle
         let scheduledToday = HomeTodaySchedulePresenter.recommendationContexts(
-            todayScheduledItems(now: now))
+            cachedTodayScheduledItems)
         let container = cadenceModelContainer
         let token = UUID()
         recommendationGenerationToken = token

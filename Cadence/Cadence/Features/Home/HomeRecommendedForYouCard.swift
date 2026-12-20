@@ -165,6 +165,16 @@ struct HomeRecommendationDetailSheet: View {
 
     @Environment(\.dismiss) private var dismiss
 
+    private var primaryActionTitle: LocalizedStringKey {
+        if case .strength = recommendation.choice { return "Choose this Workout" }
+        return "Start"
+    }
+
+    private var primaryActionSymbol: String {
+        if case .strength = recommendation.choice { return "checkmark" }
+        return "play.fill"
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -225,7 +235,7 @@ struct HomeRecommendationDetailSheet: View {
                                     dismiss()
                                     onStart()
                                 } label: {
-                                    Label("Start", systemImage: "play.fill")
+                                    Label(primaryActionTitle, systemImage: primaryActionSymbol)
                                 }
                                 .buttonStyle(CadencePrimaryButtonStyle())
                                 .accessibilityIdentifier("home.recommendedForYou.detail.start")

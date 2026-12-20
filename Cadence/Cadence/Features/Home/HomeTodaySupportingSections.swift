@@ -43,7 +43,7 @@ extension HomeView {
     /// they never compete with Resume.
     @ViewBuilder
     var homeRemainingScheduleSection: some View {
-        let scheduled = todayScheduledItems()
+        let scheduled = cachedTodayScheduledItems
         let selection = todayHeroSelection(scheduled: scheduled)
         let heroID: String? = {
             if case .plan(let id) = selection { return id }

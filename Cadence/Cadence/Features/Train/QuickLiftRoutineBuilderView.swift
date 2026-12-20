@@ -1,7 +1,9 @@
 import SwiftUI
+import SwiftData
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
+import CadencePhoneFeatures
 
 /// The builder's first decision: start empty, or copy any installed or saved
 /// routine. Choosing a copy carries the plan by value into the editor.

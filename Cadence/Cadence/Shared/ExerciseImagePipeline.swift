@@ -167,7 +167,7 @@ final class ExerciseImagePipeline {
             return image
         }
         let task = Task.detached(priority: .userInitiated) { () -> ExerciseDecodedBitmap? in
-            await Self.decode(request: request, container: container)
+            await ExerciseImageDecoder.shared.decode(request: request, container: container)
         }
         inFlight[key] = task
         let bitmap = await withTaskCancellationHandler(operation: {
@@ -207,9 +207,16 @@ final class ExerciseImagePipeline {
         // exercise. The next load uses the new bytes under a new revision key.
         purge()
     }
+}
 
-    private nonisolated static func decode(request: ExerciseImageSlotRequest,
-                                           container: ModelContainer?) async -> ExerciseDecodedBitmap? {
+/// Serial actor for ImageIO HEIC decoding. Concurrent HEIC thumbnail
+/// requests on the simulator could stall with photo slots left blank; one
+/// actor executes decode/downsample calls in a deterministic order off-main.
+private actor ExerciseImageDecoder {
+    static let shared = ExerciseImageDecoder()
+
+    func decode(request: ExerciseImageSlotRequest,
+                container: ModelContainer?) -> ExerciseDecodedBitmap? {
         guard !Task.isCancelled else { return nil }
         let source: CGImageSource?
         if request.customPhotoCount > request.position,
@@ -248,7 +255,7 @@ final class ExerciseImagePipeline {
         return downsample(decoded)
     }
 
-    private nonisolated static func downsample(_ image: CGImage) -> ExerciseDecodedBitmap? {
+    private func downsample(_ image: CGImage) -> ExerciseDecodedBitmap? {
         let width = image.width
         let height = image.height
         guard width > 0, height > 0 else { return nil }
@@ -275,9 +282,9 @@ final class ExerciseImagePipeline {
                                      bytesPerRow: bytesPerRow, bytes: bytes)
     }
 
-    private nonisolated static func customPhotoData(exerciseID: UUID,
-                                                    position: Int,
-                                                    container: ModelContainer) -> Data? {
+    private func customPhotoData(exerciseID: UUID,
+                                 position: Int,
+                                 container: ModelContainer) -> Data? {
         let context = ModelContext(container)
         var descriptor = FetchDescriptor<Exercise>(
             predicate: #Predicate { $0.id == exerciseID })
@@ -286,3 +293,4 @@ final class ExerciseImagePipeline {
         return position == 0 ? exercise.customPhotoData1 : exercise.customPhotoData2
     }
 }
+

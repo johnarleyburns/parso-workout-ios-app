@@ -21,4 +21,11 @@ struct ScreenshotCaptureReliabilityTests {
         #expect(script.contains("rm -f \"$state\""))
         #expect(!script.contains("chunk_size=12"))
     }
+
+    @Test func phoneCatalogHostOwnsAnUnstructuredCatalogTask() throws {
+        let host = try source("Cadence/Cadence/App/PhoneScreenshotCatalogHost.swift")
+        #expect(host.contains("catalogStarted"))
+        #expect(host.contains("Task { @MainActor in await runCatalogIfNeeded() }"))
+        #expect(!host.contains(".task { await runCatalogIfNeeded() }"))
+    }
 }

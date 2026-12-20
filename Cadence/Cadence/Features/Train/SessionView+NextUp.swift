@@ -253,7 +253,7 @@ extension SessionView {
         if kind == .drop, rest.isRunning,
            session.orderedSets.last?.id == entry.id {
             rest.skip()
-            syncRestAlarm(to: nil)
+            syncRestEnd(to: nil)
         }
         recordActivity()
         setLoggedRevision &+= 1
@@ -339,7 +339,7 @@ extension SessionView {
         postVolumeChange(date: completedAt, delta: delta)
         refreshLiveVolume()
         rest.skip()
-        syncRestAlarm(to: nil)
+        syncRestEnd(to: nil)
         prMoment = nil
         prEvent = nil
         recordActivity()

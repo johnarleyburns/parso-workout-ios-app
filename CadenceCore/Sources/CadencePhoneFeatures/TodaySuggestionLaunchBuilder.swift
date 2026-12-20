@@ -103,7 +103,8 @@ public enum TodaySuggestionLaunchBuilder {
     public static func make(sessions: [WorkoutSession], exercises: [Exercise],
                             scheduled: [ScheduledWorkout], exclusions: Set<String>,
                             activeSessionID: UUID?, settings: TodaySuggestionSettingsSnapshot,
-                            asOf: Date = Date()) throws -> TodaySuggestionLaunchSnapshot {
+                            asOf: Date = Date(),
+                            allowAnyHistory: Bool = false) throws -> TodaySuggestionLaunchSnapshot {
         let stamps = scheduledStamps(scheduled)
         let key = earlyKey(sessions: sessions, catalogCount: exercises.count,
                            scheduledStamps: stamps, exclusions: exclusions,
@@ -111,7 +112,7 @@ public enum TodaySuggestionLaunchBuilder {
         // Zero history opens the pipeline for the day-one starter hero; exactly one
         // session stays gated (the `.needsHistory` interstitial).
         let strengthHistoryCount = sessions.lazy.filter { $0.countsAsStrengthHistory }.prefix(2).count
-        let hasMinimum = strengthHistoryCount == 0 || strengthHistoryCount >= 2
+        let hasMinimum = allowAnyHistory || strengthHistoryCount == 0 || strengthHistoryCount >= 2
         guard hasMinimum else {
             return TodaySuggestionLaunchSnapshot(earlyKey: key, hasMinimumHistory: false,
                                                  request: nil, scheduledStamps: stamps)
@@ -178,14 +179,16 @@ public enum TodaySuggestionLaunchBuilder {
 
     /// Fetches on `context` (a background context) and builds the snapshot.
     public static func load(in context: ModelContext, activeSessionID: UUID?,
-                            settings: TodaySuggestionSettingsSnapshot) throws -> TodaySuggestionLaunchSnapshot {
+                            settings: TodaySuggestionSettingsSnapshot,
+                            allowAnyHistory: Bool = false) throws -> TodaySuggestionLaunchSnapshot {
         try make(
             sessions: try WorkoutRepository.allSessions(context),
             exercises: try WorkoutRepository.allExercises(context),
             scheduled: try context.fetch(FetchDescriptor<ScheduledWorkout>(
                 sortBy: [SortDescriptor(\.scheduledDate), SortDescriptor(\.title)])),
             exclusions: try ExerciseSuggestionExclusionStore.activeKeys(in: context),
-            activeSessionID: activeSessionID, settings: settings)
+            activeSessionID: activeSessionID, settings: settings,
+            allowAnyHistory: allowAnyHistory)
     }
 }
 #endif

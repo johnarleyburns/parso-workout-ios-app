@@ -186,6 +186,43 @@ struct ActiveWorkoutModelTests {
         #expect(m.pauseOrigin == .manual)
     }
 
+    @Test func presentRePresentsWhenSurfaceAlreadyHoldsSameSession() async throws {
+        let ctx = try makeContext()
+        let session = WorkoutSession(title: "Empty", date: Date())
+        ctx.insert(session)
+        let m = ActiveWorkoutModel(defaults: testDefaults())
+        m.startStrength(session)
+        guard case .session? = m.presentedSurface else {
+            Issue.record("start must present")
+            return
+        }
+        // Simulate a stalled binding that still carries .session(session) after
+        // SwiftUI dropped the cover during a sheet-dismissal race.
+        m.present()
+        try await Task.sleep(for: .milliseconds(20))
+        guard case .session(let shown)? = m.presentedSurface else {
+            Issue.record("present must clear and re-emit the same session identity")
+            return
+        }
+        #expect(shown.id == session.id)
+    }
+
+    @Test func presentReopensMinimizedEmptyWorkout() throws {
+        let ctx = try makeContext()
+        let session = WorkoutSession(title: "Empty", date: Date())
+        ctx.insert(session)
+        let m = ActiveWorkoutModel(defaults: testDefaults())
+        m.startStrength(session)
+        m.minimize()
+        #expect(m.presentedSurface == nil)
+        m.present()
+        guard case .session(let shown)? = m.presentedSurface else {
+            Issue.record("Resume must reopen the workout cover")
+            return
+        }
+        #expect(shown.id == session.id)
+    }
+
     @Test func discardActiveClearsEverythingWithoutStampingEnd() throws {
         let ctx = try makeContext()
         let session = WorkoutSession(title: "Push", date: Date())

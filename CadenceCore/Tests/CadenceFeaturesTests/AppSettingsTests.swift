@@ -78,6 +78,15 @@ struct AppSettingsTests {
         #expect(b.coachSchedulePreferences.desiredSetsPerExercise == 4)
     }
 
+    @Test func legacyRestAlarmSettingMigratesToInAppOnly() {
+        let defaults = freshStore()
+        defaults.set("alarm", forKey: "settings.restAlertMode")
+        let settings = AppSettings(storage: defaults)
+        #expect(settings.restAlertMode == .inAppOnly)
+        #expect(RestAlertMode(rawValue: "alarm")?.rawValue == "inAppOnly")
+        #expect(!RestAlertMode.allCases.contains { $0.rawValue == "alarm" })
+    }
+
     @Test func exportImportRoundTrip() {
         let src = AppSettings(storage: freshStore())
         src.unit = .pounds
@@ -86,7 +95,6 @@ struct AppSettingsTests {
         src.userAge = 41
         src.warmupMinutes = 7
         src.celebrationStyle = .quiet
-        src.restAlertMode = .alarm
         src.coachSchedulePreferences = src.coachSchedulePreferences.withDesiredSetsPerExercise(4)
         let snapshot = src.exportPreferences()
 
@@ -98,7 +106,7 @@ struct AppSettingsTests {
         #expect(dst.userAge == 41)
         #expect(dst.warmupMinutes == 7)
         #expect(dst.celebrationStyle == .quiet)
-        #expect(dst.restAlertMode == .alarm)
+        #expect(dst.restAlertMode == .inAppOnly)
         #expect(dst.coachSchedulePreferences.desiredSetsPerExercise == 4)
     }
 

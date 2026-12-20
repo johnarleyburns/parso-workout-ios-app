@@ -317,13 +317,12 @@ struct LiveWorkoutVolumeSummary: View {
 extension SessionView {
     func refreshLiveVolume() {
         guard active.strengthSession?.id == session.id else { return }
+        liveVolumeGeneration &+= 1
+        let generation = liveVolumeGeneration
+        liveVolumeTask?.cancel()
         var credits = LiveWorkoutVolumeCalculator.CreditCache()
         let currentSets = LiveWorkoutVolumeCalculator.sets(from: session, credits: &credits)
         let weekStart = LiveWorkoutVolumeCalculator.weekStart()
-        // Only this week's sessions can contribute to weekly totals. The
-        // fetch and per-set credit walk run on a background ModelContext; the
-        // old path did them on the main actor before every set save. A day of
-        // slack keeps a session started late the previous evening.
         let windowStart = Calendar.current.date(byAdding: .day, value: -1, to: weekStart) ?? weekStart
         let container = context.container
         let creditsByName = plannedCreditsByName()
@@ -331,7 +330,7 @@ extension SessionView {
         let plannedByPerformer = Dictionary(uniqueKeysWithValues: volumePerformers.map { performer in
             (performer.id, session.plannedPrescriptions(forPerformerID: performer.personID))
         })
-        Task.detached(priority: .userInitiated) {
+        liveVolumeTask = Task.detached(priority: .userInitiated) {
             let weeklyContext = ModelContext(container)
             let weeklySessions = ((try? WorkoutRepository.sessions(since: windowStart,
                                                                    in: weeklyContext)) ?? [])
@@ -355,7 +354,9 @@ extension SessionView {
             }
             let next = states[VolumeSummaryPerformer.ownerKey] ?? LiveWorkoutVolumeState()
             let weekCount = weeklySessions.count
+            guard !Task.isCancelled else { return }
             await MainActor.run { [next, states, volumePerformers, weekCount] in
+                guard liveVolumeGeneration == generation else { return }
                 liveVolumeState = next
                 liveVolumePerformerStates = states
                 liveVolumePerformers = volumePerformers

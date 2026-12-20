@@ -1,0 +1,74 @@
+# Field fixes v3 — MainActor / render-path audit
+
+Date: 2026-12-19. Scope: Today (Home), active strength session, active cardio /
+interval / swim sessions, workout summary, Progress weekly header, Coach says,
+root tab shell, and Watch-sync observers.
+
+## Honest measurement boundary
+
+This Linux agent has no physical iPhone, Xcode Instruments, Time Profiler, or
+Animation Hitches trace tooling. Everything below is a **source-level audit**
+with deterministic unit/structural guard tests (`FieldIssuesV3RegressionTests`,
+`ActiveWorkoutModelTests`, `TodaySuggestionLaunchBuilderTests`, existing
+`HomeRenderPathGuardTests` / `HomeObservationIsolationGuardTests` /
+`HomePerformanceContractTests`). No p95 frame time, hitch count, or device
+trace is claimed. Physical-device profiling remains an owner/QA follow-up on the
+TestFlight build.
+
+## Audit method
+
+For each surface we enumerated (1) observable reads in a view body, (2) timer or
+NotificationCenter publishers that mutate observable state, (3) any
+history/persistence traversal reachable from a body or a per-event handler, and
+(4) in-flight async work without cancellation/generation guards. The failure
+mode being removed is a **periodic invalidation multiplier**: one 1 s/5 s tick
+or one set-save event that mutates shared `@Observable` state, causing SwiftUI to
+re-evaluate a large ancestor body (and its injected children) even when the
+visible change belongs to a tiny leaf.
+
+## Findings fixed
+
+| Hot path | Before (source-level) | After | Guard |
+|---|---|---|---|
+| Rest timer | `RestTimerBar` called `onChange(model.endsAt)` every tick; `syncRestAlarm` assigned `active.restEndsAt` every second, invalidating the root/session/ActiveWorkout observers while resting | `onChange` fires only when `endsAt` actually changes (start, +30s, skip, complete) | `restTimerPublishesOnlyRealEndTimeChanges` |
+| Active strength heartbeat | 5 s timer publisher lived on `SessionView` itself | Leaf `SessionIdleTicker` owns the timer; parent body is not ticked | `restTimerPublishesOnlyRealEndTimeChanges` |
+| Strength set save while Home is covered | `.workoutVolumeChanged` synchronously called `makeDashboard()` + `savePlatformSnapshot()` (Watch snapshot/context write) on every set, even though Home was behind the full-screen cover | Handler only accumulates `liveVolumeDelta`; while a live workout is active it defers dashboard/history republish to the single finish-path `historyRefreshToken` bump | `homeVolumeChangeDoesNotRebuildDashboardOrWatchSnapshotPerSet` |
+| Today completion strip | `homeCompletedDayOffsets` walked `sessions`, `cardio`, and `mindfulnessSessions` on every `HomeView` body evaluation | Computed once in the background activity projection and stored as a `Set<Int>` value (`HomeWeekCompletedOffsets`) | `completedDayOffsetsAreProjectedOffTheRenderPath` |
+| Today Coach history projection | `refreshTodayCoachProjectionCache` called `homeCoachTodayProjection()` on the main actor, walking all sessions/cardio/mindfulness through `HomeWeeklyCoachHistory.make` on every projection-key change | The history aggregation and eligible-history check run in `Task.detached` on a background `ModelContext`; only value types return to the main actor to build the presentation and refresh context | `todayCoachProjectionRunsHistoryAggregationOffMain` |
+| Live volume refresh | Every `refreshLiveVolume()` detached an uncancelled task that could overwrite state with a stale result | Monotonic `liveVolumeGeneration` + stored cancellable task; detached worker checks cancellation and the main-actor apply checks generation equality | `liveVolumeRefreshIsGenerationGuardAndCancelled` |
+| Root 5 s heartbeat | Every pulse spawned `reconcilePhoneCardio()` even with no cardio session, wrote strength heartbeat even with no workout, and synced/reconciled Live Activity while idle | Each branch is gated on a live strength/cardio session; idle pulse performs no coordinator or Live Activity work | `rootHeartbeatAndSaveObserverDoNoIdleOrSetLoopWork` |
+| `ModelContext.didSave` | Every set save scheduled the debounced Watch cardio-history scan | Observer skips while a strength workout is active; `.workoutHistoryChanged` at completion still publishes final history | `rootHeartbeatAndSaveObserverDoNoIdleOrSetLoopWork` |
+| Coach says live surfaces | Model-unavailable devices showed “Coach currently unavailable” and live cardio refreshed on a 30 s bucket (2 model attempts/min); active strength had no shared Coach says card | Grounded deterministic sentence from `CoachSaysContext.facts` renders on first frame; optional model text can only replace it when grounded. Live cardio/interval/swim buckets are 60 s; active strength shows the shared card with a refresh key bounded by set/exercise count and elapsed minutes | `coachSaysFallsBackToGroundedFactsAndNeverClaimsUnavailableWithFacts`, `liveStrengthAndCardioCoachSaysUseBoundedRefreshKeys` |
+| Empty routine / sheet dismissal | Starting from a sheet presented the root workout cover in the same transaction as sheet dismissal; Resume reassigning the same `presentedSurface` identity was a no-op | Quick Lift stores a `QuickLiftStartRequest` and launches from the outer sheet's `onDismiss`; inner sheet dismisses via `deliverPendingStart`; `ActiveWorkoutModel.present()` clears and re-emits the same session identity on the next main-actor turn when needed | `quickLiftDefersWorkoutStartUntilBothSheetsDismiss`, `ActiveWorkoutModelTests` |
+
+## Invalidation-rate arithmetic
+
+For a fixed 60 s window and a typical rest/set loop:
+
+- Root/ActiveWorkout rest-end mutations: before 60/min per resting minute
+  (1 Hz timer) → after ≤ 2/min (start/end transitions).
+- Idle foreground root heartbeat side effects: before 12/min
+  (`reconcilePhoneCardio` Task + Live Activity reconcile) → after 0/min.
+- Home dashboard/Watch snapshot rebuilds per logged set: before 1 per set,
+  each doing a full `makeDashboard()` plus snapshot save → after 0 per set while
+  the workout cover is up, with one republish on completion/history change.
+- Home per-body history scans: before `O(S + C + M)` per body evaluation where
+  `S`, `C`, `M` are total session/cardio/mindfulness counts → after `O(1)` body
+  read of a cached `Set<Int>` computed once per activity projection revision.
+- Live cardio Coach says refresh attempts: before 2/min → after 1/min per active
+  cardio surface (strength refresh keyed on set/exercise and elapsed-minute
+  buckets, not seconds).
+
+## Remaining known sources (not claimed fixed)
+
+- Cardio live screens still re-render their metric subtree each second because
+  `CardioRecorder` is `@Observable` and elapsed/distance/HR are intentionally
+  live. Fully isolating each metric leaf is a candidate for a dedicated follow-up
+  with device traces.
+- `HomeView+Dashboard.swift` uses `AnyView` at the dashboard wrapper boundaries;
+  removing those requires retructuring the large result builder and should be
+  validated with compile-time and simulator captures.
+- WatchConnectivity payload builds and HealthKit imports already run off the
+  main actor in detached tasks; they remain bounded by tracker fingerprints.
+- Physical-device p95/hitch measurements are BLOCKED on this agent and must be
+  collected on hardware before claiming a frame-time win.

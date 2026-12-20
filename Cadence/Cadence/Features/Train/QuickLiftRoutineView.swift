@@ -14,10 +14,15 @@ struct QuickLiftRoutineView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
+    @Environment(AppSettings.self) private var settings
     @Query(filter: #Predicate<CustomRoutine> { $0.deletedAt == nil },
            sort: \CustomRoutine.name) private var customRoutines: [CustomRoutine]
 
     @State private var activeSheet: QuickLiftSheet?
+    @State private var pendingStart: QuickLiftStartRequest?
+    @State private var suggestionTask: Task<Void, Never>?
+    @State private var suggestionLoading = false
+    @State private var suggestionError: String?
     @State private var pendingDelete: CustomRoutine?
     @State private var undoDelete: CustomRoutine?
     @State private var deleteError: String?
@@ -73,9 +78,17 @@ struct QuickLiftRoutineView: View {
                         .accessibilityIdentifier("quickLift.cancel")
                 }
             }
-            .sheet(item: $activeSheet) { sheet in
+            .sheet(item: $activeSheet, onDismiss: deliverPendingStart) { sheet in
                 sheetContent(sheet)
             }
+            .alert("Couldn't suggest a routine", isPresented: Binding(
+                get: { suggestionError != nil },
+                set: { if !$0 { suggestionError = nil } })) {
+                    Button("Try Again") { suggestRoutine() }
+                    Button("Cancel", role: .cancel) { suggestionError = nil }
+                } message: {
+                    Text(suggestionError ?? "")
+                }
             .alert("Delete this routine?", isPresented: Binding(
                 get: { pendingDelete != nil },
                 set: { if !$0 { pendingDelete = nil } }), presenting: pendingDelete) { routine in
@@ -102,10 +115,48 @@ struct QuickLiftRoutineView: View {
             .animation(.easeInOut(duration: 0.2), value: undoDelete?.id)
         }
         .accessibilityIdentifier("quickLift.routinePicker")
+        .onDisappear { suggestionTask?.cancel() }
     }
 
     private var customSection: some View {
         Section {
+            Button {
+                suggestRoutine()
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "wand.and.stars")
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.accentText)
+                        .frame(minWidth: 28)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Suggest a Routine")
+                            .cadenceFont(.bodySemibold)
+                        Text(suggestionLoading
+                             ? String(localized: "Building a routine from your history…")
+                             : String(localized: "Let the coach build a routine for you"))
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                    if suggestionLoading {
+                        ProgressView()
+                            .controlSize(.small)
+                            .accessibilityIdentifier("quickLift.suggestRoutine.loading")
+                    } else {
+                        Image(systemName: "chevron.right")
+                            .cadenceFont(.captionSemibold)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .frame(minHeight: CGFloat(LayoutMetrics.listRowMinHeight))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(suggestionLoading)
+            .accessibilityIdentifier("quickLift.suggestRoutine")
+
             Button {
                 activeSheet = .repScheme(emptyPlan)
             } label: {
@@ -211,21 +262,78 @@ struct QuickLiftRoutineView: View {
             }
         case .editor(let presentation):
             CustomRoutineEditorView(mode: presentation.mode) { plan in
-                activeSheet = nil
-                Task { @MainActor in
-                    await Task.yield()
-                    onStart(plan, nil)
+                start(plan: plan, ladder: nil)
+            }
+        case .suggested(let plan):
+            NavigationStack {
+                RoutineDetailView(plan: plan, onStart: { plan, ladder in
+                    start(plan: plan, ladder: ladder)
+                }, onCopy: {
+                    activeSheet = .editor(.copy(plan))
+                })
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") {
+                            activeSheet = nil
+                        }
+                        .accessibilityIdentifier("quickLift.suggested.cancel")
+                    }
                 }
             }
         }
     }
 
-    private func start(plan: WorkoutPlan?, ladder: [Int]?) {
-        activeSheet = nil
-        Task { @MainActor in
-            await Task.yield()
-            onStart(plan, ladder)
+    /// Builds a routine from the same background suggestion pipeline as
+    /// Today, but without the one-session starter gate, then opens the normal
+    /// routine page so the owner can review, edit, save, or start it.
+    private func suggestRoutine() {
+        guard !suggestionLoading else { return }
+        suggestionTask?.cancel()
+        suggestionLoading = true
+        suggestionError = nil
+        let snapshotSettings = TodaySuggestionSettingsSnapshot(
+            settings,
+            historyIndexStorageURL: ExerciseHistoryIndexStore.defaultStorageURL())
+        let container = context.container
+        suggestionTask = Task { @MainActor in
+            let plan = await Task.detached(priority: .userInitiated) { () -> WorkoutPlan? in
+                let bg = ModelContext(container)
+                guard let snapshot = try? TodaySuggestionLaunchBuilder.load(
+                    in: bg, activeSessionID: nil, settings: snapshotSettings,
+                    allowAnyHistory: true),
+                      let request = snapshot.request else { return nil }
+                let coachSnapshot = CoachSuggestionSnapshotBuilder.make(
+                    request: request, generatedAt: Date())
+                return CoachSuggestionService.generate(from: coachSnapshot)?.plan
+            }.value
+            guard !Task.isCancelled else { return }
+            suggestionLoading = false
+            suggestionTask = nil
+            if let plan {
+                activeSheet = .suggested(plan)
+            } else {
+                suggestionError = String(localized: "No routine could be built right now. Try again after logging a workout.")
+            }
         }
+    }
+
+    /// Starts immediately when no inner sheet is up; otherwise waits for that
+    /// sheet to dismiss so `onStart` (which dismisses this page and presents
+    /// the workout cover) never collides with a dismissal animation.
+    private func start(plan: WorkoutPlan?, ladder: [Int]?) {
+        let request = QuickLiftStartRequest(plan: plan, ladder: ladder)
+        if activeSheet != nil {
+            pendingStart = request
+            activeSheet = nil
+        } else {
+            onStart(request.plan, request.ladder)
+        }
+    }
+
+    private func deliverPendingStart() {
+        guard let request = pendingStart else { return }
+        pendingStart = nil
+        onStart(request.plan, request.ladder)
     }
 
     private func delete(_ routine: CustomRoutine) {
@@ -258,81 +366,14 @@ private enum QuickLiftSheet: Identifiable {
     case repScheme(WorkoutPlan)
     case createChoice
     case editor(RoutineEditorPresentation)
+    case suggested(WorkoutPlan)
 
     var id: String {
         switch self {
         case .repScheme(let plan): return "repScheme-\(plan.id)"
         case .createChoice: return "createChoice"
         case .editor(let presentation): return "editor-\(presentation.id)"
-        }
-    }
-}
-
-/// The builder's first decision: start empty, or copy any installed or saved
-/// routine. Choosing a copy carries the plan by value into the editor.
-struct RoutineBuilderStartChoiceView: View {
-    let customRoutines: [CustomRoutine]
-    let onChoose: (RoutineEditorPresentation) -> Void
-
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    Button {
-                        onChoose(.new)
-                    } label: {
-                        Label("Start from an empty routine", systemImage: "square.dashed")
-                            .frame(maxWidth: .infinity, minHeight: CGFloat(LayoutMetrics.listRowMinHeight),
-                                   alignment: .leading)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("routineBuilder.empty")
-                }
-
-                Section("Start from a copy") {
-                    ForEach(customRoutines) { routine in
-                        if let plan = try? CustomRoutineStore.plan(for: routine) {
-                            Button {
-                                onChoose(.copy(plan))
-                            } label: {
-                                RoutineBrowserRow(name: plan.name,
-                                                  exerciseCount: plan.items.count,
-                                                  isCustom: true)
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("routineBuilder.copy.custom.\(routine.id.uuidString)")
-                        }
-                    }
-
-                    ForEach(WorkoutRoutineCatalog.all) { group in
-                        ForEach(group.plans) { plan in
-                            Button {
-                                onChoose(.copy(plan))
-                            } label: {
-                                RoutineBrowserRow(name: plan.name,
-                                                  exerciseCount: plan.items.count,
-                                                  isCustom: false)
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("routineBuilder.copy.routine.\(plan.id)")
-                        }
-                    }
-                }
-            }
-            .scrollContentBackground(.hidden)
-            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
-            .navigationTitle("Create My Own Routine")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }
-                        .accessibilityIdentifier("routineBuilder.choice.cancel")
-                }
-            }
-            .accessibilityIdentifier("routineBuilder.choice")
+        case .suggested(let plan): return "suggested-\(plan.id)"
         }
     }
 }

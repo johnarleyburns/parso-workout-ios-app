@@ -216,7 +216,6 @@ extension SessionView {
         // The coordinator may already have ended this session at its inactivity deadline.
         if session.endReasonRaw == StrengthEndReason.inactivity.rawValue { return }
         WorkoutCues.endBeepSequence(enabled: settings.workoutSounds)
-        RestAlarmCoordinator.shared.cancel()
         let recorderForEnd = active.heartRateRecorder
         recorderForEnd?.flush()
         model.stopWatchWorkout()

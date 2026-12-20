@@ -18,6 +18,7 @@ struct QuickLiftRoutineFlowTests {
 
     @Test func quickLiftPutsCustomRoutinesBeforeTheBuiltInLibrary() throws {
         let picker = try source("Cadence/Cadence/Features/Train/QuickLiftRoutineView.swift")
+            + "\n" + (try source("Cadence/Cadence/Features/Train/QuickLiftRoutineBuilderView.swift"))
         let custom = try #require(picker.range(of: "customSection"))
         let library = try #require(picker.range(of: "WorkoutRoutineCatalog.all"))
         #expect(custom.lowerBound < library.lowerBound)

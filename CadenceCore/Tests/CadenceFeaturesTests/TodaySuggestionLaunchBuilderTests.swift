@@ -85,6 +85,21 @@ struct TodaySuggestionLaunchBuilderTests {
         #expect(snap.request != nil)
     }
 
+    @Test func routineSuggestionCanUseExactlyOneHistorySession() throws {
+        let context = ModelContext(try CadenceStore.makeModelContainer(inMemory: true))
+        try seed(context, workouts: 1)
+        let strict = try Self.build(context, settings: settings())
+        #expect(!strict.hasMinimumHistory)
+        #expect(strict.request == nil)
+        let sessions = try WorkoutRepository.allSessions(context)
+        let exercises = try WorkoutRepository.allExercises(context)
+        let relaxed = try TodaySuggestionLaunchBuilder.make(
+            sessions: sessions, exercises: exercises, scheduled: [], exclusions: [],
+            activeSessionID: nil, settings: settings(), asOf: asOf, allowAnyHistory: true)
+        #expect(relaxed.hasMinimumHistory)
+        #expect(relaxed.request != nil)
+    }
+
     @Test func tooLittleHistoryHasNoRequest() throws {
         let context = ModelContext(try CadenceStore.makeModelContainer(inMemory: true))
         try seed(context, workouts: 1)

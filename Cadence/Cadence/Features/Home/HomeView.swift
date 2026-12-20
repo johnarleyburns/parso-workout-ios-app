@@ -157,6 +157,7 @@ struct HomeView: View {
     /// destination while the originating sheet dismisses (generic warning page).
     @State var workoutEditorPlan: EditablePlan?
     @State var quickLiftPresented = false  // Opens the routine page first.
+    @State var pendingQuickLiftStart: QuickLiftStartRequest?
     /// Holds a start request until the launching sheet finishes dismissing.
     @State var pendingSuggestedWorkoutRequest: SuggestedWorkoutRequest?
     @State var pendingSuggestedCardioInput: CardioSuggestionInput?
@@ -188,6 +189,7 @@ struct HomeView: View {
     @State var cachedRecentCardioTypes: [WorkoutType] = []
     @State var cachedTodayHeroActivity = TodayHeroActivitySnapshot.empty
     @State var cachedDashboard: HomeDashboardState?
+    @State var cachedCompletedDayOffsets: Set<Int> = []
     // Value-only weekly cardio/dose, published by the background projection.
     @State var cachedWeeklyCardio: WeeklyCardioSummary = .empty
     @State var cachedWeeklyActivityDose: WeeklyActivitySummary?
@@ -195,7 +197,6 @@ struct HomeView: View {
     @State var dashboardActivityReady = false
     @State var recommendationState = HomeRecommendationViewState()
     @State var homeCoachWeatherFetchState: HomeCoachWeatherFetchState = .idle
-    @State var homeCoachReviewRecommendation: HomeRecommendation?
     @State var recommendationGenerationToken = UUID()
     @State var homeCoachWeatherCachedAt: Date?
     @State var homeCoachWeatherAuthorizationChecked = false

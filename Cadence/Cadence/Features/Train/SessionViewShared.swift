@@ -118,23 +118,3 @@ enum SetCol {
     static let chip: CGFloat = 24
     static let badge: CGFloat = 22
 }
-
-
-/// Leaves the live workout header visible above the Add Set editor. The old
-/// near-full-height detent left a large empty gap under Reps; this fits the
-/// editor stack and leaves the normal section margin above Log.
-struct SetEditorSheetDetent: CustomPresentationDetent {
-    static func height(in context: Context) -> CGFloat? {
-        CGFloat(SetEditorSheetMetrics.preferredHeight(maxDetent: context.maxDetentValue))
-    }
-}
-
-/// Partner sessions add the "Who did this set?" label and Change button above
-/// the number fields; pull the sheet up enough that Reps never hides under Log.
-struct SetEditorPartnerSheetDetent: CustomPresentationDetent {
-    static func height(in context: Context) -> CGFloat? {
-        CGFloat(SetEditorSheetMetrics.preferredHeight(
-            maxDetent: context.maxDetentValue,
-            extra: SetEditorSheetMetrics.partnerExtraHeight))
-    }
-}

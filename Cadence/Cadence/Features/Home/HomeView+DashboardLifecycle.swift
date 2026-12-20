@@ -164,9 +164,13 @@ extension HomeView {
                 for (group, delta) in change.delta {
                     liveVolumeDelta[group, default: 0] += delta
                 }
-        let dashboard = makeDashboard()
-        cachedDashboard = dashboard
-        savePlatformSnapshot(for: dashboard)
+                // While the workout cover is up, Home is hidden and the finish
+                // path's historyRefreshToken already republishes every
+                // projection once. Never rebuild the dashboard or write the
+                // Watch snapshot on each logged set.
+                if active.liveWorkout.active == nil {
+                    markWorkoutHistoryChanged()
+                }
             }
             .onReceive(NotificationCenter.default.publisher(for: .readinessCheckInChanged)) { _ in
                 markWorkoutHistoryChanged()

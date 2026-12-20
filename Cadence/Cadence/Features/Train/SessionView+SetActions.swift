@@ -128,23 +128,21 @@ extension SessionView {
                                                          performerID: performerID)
                 if adjusted > 0 {
                     rest.start(seconds: adjusted)
-                    syncRestAlarm(to: rest.endsAt)
+                    syncRestEnd(to: rest.endsAt)
                 } else {
                     rest.skip()
-                    syncRestAlarm(to: nil)
+                    syncRestEnd(to: nil)
                 }
             }
         }
         return savedSet
     }
 
-    func syncRestAlarm(to endsAt: Date?) {
+    /// Rest completion is in-app timer + haptic only. This publishes the
+    /// countdown to the Lock Screen Live Activity and never schedules a
+    /// system alarm.
+    func syncRestEnd(to endsAt: Date?) {
         active.restEndsAt = endsAt
-        guard settings.restAlertMode == .alarm, let endsAt else {
-            RestAlarmCoordinator.shared.cancel()
-            return
-        }
-        RestAlarmCoordinator.shared.schedule(endsAt: endsAt)
     }
 
     func postVolumeChange(date: Date, delta: [MuscleGroup: Double]) {

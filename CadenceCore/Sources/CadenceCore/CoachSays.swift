@@ -225,6 +225,36 @@ public enum CoachSaysComposer {
         return false
     }
 
+    /// A grounded, deterministic sentence built only from the screen's own
+    /// facts. Shown immediately so Coach says never reads as unavailable when
+    /// the on-device model is missing, busy, or times out; the model may still
+    /// replace it with a grounded reword.
+    public static func deterministicText(for context: CoachSaysContext) -> String {
+        var selected: [String] = []
+        for raw in context.facts {
+            let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { continue }
+            let lower = trimmed.lowercased()
+            if lower.hasPrefix("status:") { continue }
+            if lower.contains("do not give") || lower.contains("invite the user")
+                || lower.contains("encourage one") || lower.contains("encourage the user") {
+                continue
+            }
+            var cleaned = trimmed
+            for prefix in ["TOP HIGHLIGHT — ", "Observation — "] where cleaned.hasPrefix(prefix) {
+                cleaned = String(cleaned.dropFirst(prefix.count))
+            }
+            guard !cleaned.isEmpty else { continue }
+            if selected.contains(where: { $0.caseInsensitiveCompare(cleaned) == .orderedSame }) {
+                continue
+            }
+            selected.append(cleaned)
+            if selected.count == 3 { break }
+        }
+        guard !selected.isEmpty else { return "" }
+        return sanitized(selected.joined(separator: " "))
+    }
+
     public static func sanitized(_ text: String) -> String {
         var stripped = text
             .replacingOccurrences(of: "\r", with: " ")

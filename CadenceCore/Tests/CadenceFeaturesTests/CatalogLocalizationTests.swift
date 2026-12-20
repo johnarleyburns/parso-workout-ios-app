@@ -158,7 +158,7 @@ struct CatalogLocalizationTests {
         Entry(id: "P082", symbol: "RepSchemePicker", path: "Cadence/Cadence/Features/Home/RepSchemePicker.swift"),
         Entry(id: "P083", symbol: "RepSchemeSheet", path: "Cadence/Cadence/Features/Home/WorkoutPlanExerciseSection.swift"),
         Entry(id: "P084", symbol: "RootTabView", path: "Cadence/Cadence/App/RootTabView.swift"),
-        Entry(id: "P085", symbol: "RoutineBuilderStartChoiceView", path: "Cadence/Cadence/Features/Train/QuickLiftRoutineView.swift"),
+        Entry(id: "P085", symbol: "RoutineBuilderStartChoiceView", path: "Cadence/Cadence/Features/Train/QuickLiftRoutineBuilderView.swift"),
         Entry(id: "P086", symbol: "RoutineDetailView", path: "Cadence/Cadence/Features/Library/RoutineDetailView.swift"),
         Entry(id: "P087", symbol: "RoutineExerciseInfoSheet", path: "Cadence/Cadence/Features/Library/RoutineExerciseInfoSheet.swift"),
         Entry(id: "P088", symbol: "RoutineInfoSheet", path: "Cadence/Cadence/Features/Library/RoutineInfoSheet.swift"),

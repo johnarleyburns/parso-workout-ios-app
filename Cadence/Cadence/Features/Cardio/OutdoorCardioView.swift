@@ -81,7 +81,7 @@ struct OutdoorCardioView: View {
             elapsed: elapsed,
             distanceM: recorder?.distanceMeters,
             paceSecPerKm: paceSecPerKm,
-            refreshKey: "\(Int(elapsed / 30))")
+            refreshKey: "\(Int(elapsed / 60))")
     }
 
     private var liveView: some View {

@@ -31,6 +31,10 @@ struct CoachSaysPresentationTests {
         #expect(!planHeader.contains("CoachSays"))
         let liveRendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
         #expect(!liveRendering.contains("LiveCoachLine"))
+        #expect(liveRendering.contains("CoachSaysView(context: activeStrengthCoachSaysContext)"))
+        let liveCoach = try source("Cadence/Cadence/Features/Train/SessionView+StrengthCoachSays.swift")
+        #expect(liveCoach.contains("CoachSaysContexts.strength"))
+        #expect(liveCoach.contains("refreshKey"))
         #expect(try source("Cadence/Cadence/Features/Workout/WorkoutSummaryView.swift")
             .contains("CoachSaysContexts.summary(data, unit: settings.unit)"))
         for path in [
@@ -143,7 +147,7 @@ struct CoachSaysPresentationTests {
         #expect(view.contains("CoachSaysCache.store"))
     }
 
-    @Test func workoutPlanAndLiveWorkoutDroppedTheirCoachCalculators() throws {
+    @Test func workoutPlanDroppedItsCoachCalculatorAndLiveWorkoutUsesTheSharedCard() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
@@ -155,6 +159,7 @@ struct CoachSaysPresentationTests {
         let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
         #expect(!rendering.contains("LiveCoachLine"))
         #expect(!rendering.contains("CoachSaysGenerator.prewarm()"))
+        #expect(rendering.contains("CoachSaysView(context: activeStrengthCoachSaysContext)"))
         let planHeader = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Header.swift")
         #expect(!planHeader.contains("CoachSays"))
     }
@@ -215,8 +220,9 @@ struct CoachSaysPresentationTests {
         #expect(preview.contains("case goalAchieved"))
         #expect(wiring.contains("selectedPlanID: homeCoachSelectedPlanID"))
         #expect(!wiring.contains("selectedPlanID: nil"))
-        #expect(wiring.contains("homeCoachReviewRecommendation = recommendation"))
-        #expect(dashboard.contains("homeCoachReviewRecommendation"))
+        #expect(wiring.contains("startHomeRecommendation(recommendation)"))
+        #expect(!wiring.contains("homeCoachReviewRecommendation"))
+        #expect(!dashboard.contains("homeCoachReviewRecommendation"))
         #expect(dashboard.contains("HomeRecommendationDetailSheet("))
     }
 

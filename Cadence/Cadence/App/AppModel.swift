@@ -412,7 +412,15 @@ final class AppModel: NSObject, @unchecked Sendable {
             // ModelContext save; the debounce and the fingerprint keep this cheap.
             cardioHistorySaveObserver = NotificationCenter.default.addObserver(
                 forName: ModelContext.didSave, object: nil, queue: .main) { [weak self] _ in
-                    Task { @MainActor [weak self] in self?.scheduleWatchCardioHistoryPublish() }
+                    Task { @MainActor [weak self] in
+                        guard let self else { return }
+                        // Strength set saves are not cardio history: skip the
+                        // debounced history scan while a strength workout is
+                        // live. Completion posts .workoutHistoryChanged, which
+                        // publishes the final cardio history.
+                        guard self._active?.isActive != true else { return }
+                        self.scheduleWatchCardioHistoryPublish()
+                    }
                 }
         }
         drainPendingWatchImportsIfNeeded()

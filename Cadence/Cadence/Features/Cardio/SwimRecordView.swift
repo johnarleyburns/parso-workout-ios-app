@@ -215,7 +215,7 @@ struct SwimRecordView: View {
                         elapsed: elapsed,
                         laps: laps,
                         targetLaps: targetLaps,
-                        refreshKey: "\(Int(elapsed / 30))-\(laps)"))
+                        refreshKey: "\(Int(elapsed / 60))-\(laps)"))
                 }
 
                 HStack(spacing: 32) {

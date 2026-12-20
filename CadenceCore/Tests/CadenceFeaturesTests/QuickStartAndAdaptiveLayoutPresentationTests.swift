@@ -37,6 +37,7 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
         #expect(selectedLift.contains("startCue: .single"))
 
         let picker = try source("Cadence/Cadence/Features/Train/QuickLiftRoutineView.swift")
+            + (try source("Cadence/Cadence/Features/Train/QuickLiftRoutineBuilderView.swift"))
         #expect(picker.contains("Select a routine below to begin."))
         #expect(picker.contains("Custom Routines"))
         #expect(picker.contains("Empty Routine"))

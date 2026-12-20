@@ -35,10 +35,12 @@ extension HomeView {
         return HomeCoachTodayProjection(presentation: presentation, history: history)
     }
 
-    private func makeHomeCoachPresentation(history: HomeWeeklyCoachHistory,
+    func makeHomeCoachPresentation(history: HomeWeeklyCoachHistory,
                                            scheduledItems: [HomeTodayScheduledItem],
                                            now: Date,
-                                           calendar: Calendar) -> HomeCoachPresentation {
+                                           calendar: Calendar,
+                                           hasEligibleHistoryOverride: Bool? = nil)
+        -> HomeCoachPresentation {
         let activeSession = homeCoachActiveSession
         let authorized = HomeWeatherProvider.shared.isWeatherAuthorized()
         let justSaved = homeJustSavedDayKey == Self.dayString(now) ? homeJustSavedWorkoutID : nil
@@ -51,7 +53,7 @@ extension HomeView {
             scheduledItems: scheduledItems,
             indoorAlternative: indoor,
             justSavedWorkoutID: justSaved,
-            hasEligibleCompletedHistory: hasEligibleCompletedHistory(now: now),
+            hasEligibleCompletedHistory: hasEligibleHistoryOverride ?? hasEligibleCompletedHistory(now: now),
             hasEligiblePlan: hasEligiblePlan,
             weeklyHistory: history,
             recommendation: recommendationState.recommendation,
@@ -191,7 +193,9 @@ extension HomeView {
         case .workoutSummary(let id):
             path.append(HomeRoute.strengthSummary(id))
         case .recommendation(let recommendation):
-            homeCoachReviewRecommendation = recommendation
+            // Review opens the plan editor or cardio overview directly; no
+            // intermediate review sheet.
+            startHomeRecommendation(recommendation)
         case .browseRoutines:
             path.append(HomeRoute.savedWorkouts)
         case .findExercises:
@@ -221,9 +225,6 @@ extension HomeView {
             preferenceEnabled: settings.useWeatherForCoach,
             authorized: HomeWeatherProvider.shared.isWeatherAuthorized(),
             unit: settings.unit)
-        let scheduleKey = items.map {
-            "\($0.occurrenceID)@\(Int($0.scheduledDate.timeIntervalSince1970))#\($0.status.rawValue)"
-        }.joined(separator: ",")
         let history = HomeWeeklyCoachHistory.make(
             sessions: sessions,
             cardio: cardio,
@@ -233,6 +234,24 @@ extension HomeView {
             recommendation: recommendationState.recommendation,
             scheduledToday: scheduledLegacy,
             refreshContext: nil)
+        return homeCoachHistoryWithContext(
+            base: history, scheduledItems: items,
+            weatherDisplayAvailable: weatherDisplay != nil,
+            hazardReason: weatherDisplay?.hazardReason,
+            now: now, calendar: calendar)
+    }
+
+    /// Wraps a value-only weekly history built off the main actor with the
+    /// current settled dashboard refresh context.
+    func homeCoachHistoryWithContext(base history: HomeWeeklyCoachHistory,
+                                     scheduledItems items: [HomeTodayScheduledItem],
+                                     weatherDisplayAvailable: Bool,
+                                     hazardReason: String?,
+                                     now: Date,
+                                     calendar: Calendar) -> HomeWeeklyCoachHistory {
+        let scheduleKey = items.map {
+            "\($0.occurrenceID)@\(Int($0.scheduledDate.timeIntervalSince1970))#\($0.status.rawValue)"
+        }.joined(separator: ",")
         let totals = "\(history.thisWeek.strengthSessions)/\(history.thisWeek.cardioSessions)/\(history.thisWeek.yogaSessions)/\(history.thisWeek.trainingDays)"
         let temperature = recommendationState.weather?.temperatureCelsius.map {
             Int(($0 * 9 / 5 + 32).rounded())
@@ -250,10 +269,10 @@ extension HomeView {
             sessionState: active.liveWorkout.active.map { _ in "active" } ?? "none",
             selectedPlanID: homeCoachSelectedPlanID,
             excludedKeys: settings.excludedCardioTypes.map(\.rawValue),
-            weatherEligible: weatherDisplay != nil,
-            weatherCondition: weatherDisplay == nil ? nil : recommendationState.weather?.condition.rawValue,
-            displayedTemperature: weatherDisplay == nil ? nil : temperature,
-            hazardReason: weatherDisplay?.hazardReason,
+            weatherEligible: weatherDisplayAvailable,
+            weatherCondition: weatherDisplayAvailable ? recommendationState.weather?.condition.rawValue : nil,
+            displayedTemperature: weatherDisplayAvailable ? temperature : nil,
+            hazardReason: hazardReason,
             consent: settings.useWeatherForCoach)
         return HomeWeeklyCoachHistory(
             thisWeek: history.thisWeek,

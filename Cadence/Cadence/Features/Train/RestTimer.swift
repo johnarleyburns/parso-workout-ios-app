@@ -63,8 +63,12 @@ struct RestTimerBar: View {
         }
         .onReceive(timer) { _ in
             let wasRunning = model.isRunning
+            let previousEnd = model.endsAt
             model.tick()
-            onChange(model.endsAt)
+            // Publish only a real end-time change (start/extend/skip/finish).
+            // Calling onChange every second mutated ActiveWorkoutModel and
+            // re-rendered the whole root/session hierarchy while resting.
+            if model.endsAt != previousEnd { onChange(model.endsAt) }
             if wasRunning && !model.isRunning { onComplete() }
         }
     }

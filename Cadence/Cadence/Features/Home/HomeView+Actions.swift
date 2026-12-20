@@ -48,7 +48,7 @@ extension HomeView {
                                           note: nil, completedAt: session.isLogged ? session.date : Date(),
                                           performedBy: nil, in: context)
         try? context.save()
-        active.present()
+        if active.presentedSurface == nil { active.present() }
         markWorkoutHistoryChanged()
     }
 
@@ -147,6 +147,9 @@ extension HomeView {
                 let activityDose = WeeklyActivityDoseAggregator.summarize(
                     cardio: weekCardio, sessions: weekSessions, since: weekStart, profile: profile,
                     aerobic: weeklyCardio)
+                let mindful = (try? backgroundContext.fetch(FetchDescriptor<MindfulnessSession>())) ?? []
+                let completedOffsets = HomeWeekCompletedOffsets.make(
+                    sessions: sessions, cardio: cardio, mindfulness: mindful, weekStart: weekStart)
                 return HomeActivityProjection(
                     weeklyCardio: weeklyCardio,
                     activityDose: activityDose,
@@ -166,7 +169,8 @@ extension HomeView {
                         .map(HomePlannedWorkoutsSection.item),
                     recentCardioTypes: recentCardioTypes,
                     heroActivity: TodayHeroActivityPresenter.make(
-                        sessions: sessions, cardio: cardio, scheduled: scheduled, now: now))
+                        sessions: sessions, cardio: cardio, scheduled: scheduled, now: now),
+                    completedDayOffsets: completedOffsets)
             }.value
             guard !Task.isCancelled else { return }
         } else {
@@ -194,7 +198,10 @@ extension HomeView {
                 scheduledItems: scheduledWorkouts.map(HomePlannedWorkoutsSection.item),
                 recentCardioTypes: recentCardioTypesFromCurrentCardio,
                 heroActivity: TodayHeroActivityPresenter.make(
-                    sessions: sessions, cardio: cardio, scheduled: scheduledWorkouts, now: now))
+                    sessions: sessions, cardio: cardio, scheduled: scheduledWorkouts, now: now),
+                completedDayOffsets: HomeWeekCompletedOffsets.make(
+                    sessions: sessions, cardio: cardio, mindfulness: mindfulnessSessions,
+                    weekStart: WeeklyStats.weekStart(now: now)))
         }
         apply(projection)
         HomeActivityCache.shared.store(projection, for: key)
@@ -213,6 +220,7 @@ extension HomeView {
         cachedScheduledItems = projection.scheduledItems
         cachedRecentCardioTypes = projection.recentCardioTypes
         cachedTodayHeroActivity = projection.heroActivity
+        cachedCompletedDayOffsets = projection.completedDayOffsets
         if let weeklyCardio = projection.weeklyCardio {
             cachedWeeklyCardio = weeklyCardio
             cachedWeeklyActivityDose = projection.activityDose
@@ -262,6 +270,7 @@ extension HomeView {
         let scheduledItems: [PlannedWorkoutsPresenter.Item]
         let recentCardioTypes: [WorkoutType]
         let heroActivity: TodayHeroActivitySnapshot
+        let completedDayOffsets: Set<Int>
     }
     /// Tap-time lookup of today's scheduled row (never during render).
     @discardableResult

@@ -186,13 +186,19 @@ extension HomeView {
             .onReceive(NotificationCenter.default.publisher(for: .readinessCheckInChanged)) { _ in
                 markWorkoutHistoryChanged()
             }
+            .onReceive(NotificationCenter.default.publisher(for: .assessmentHistoryChanged)) { _ in
+                reloadHomeHistoryRecords()
+                markWorkoutHistoryChanged()
+            }
             .onReceive(NotificationCenter.default.publisher(for: .scheduledWorkoutCreated)) { _ in
+                reloadHomeHistoryRecords()
                 resetHomePresentationsAfterScheduleSave()
             }
             .onReceive(NotificationCenter.default.publisher(for: .scheduledWorkoutChanged)) { _ in
-                // SwiftData queries refresh the lists; clear any stale start
+                // Reload the explicit schedule snapshot; clear any stale start
                 // target so an edited schedule cannot resume an old snapshot.
                 scheduledWorkoutBeingStarted = nil
+                reloadHomeHistoryRecords()
                 Task { @MainActor in
                     await Task.yield()
                     refreshWatchTodayPlanIfNeeded()

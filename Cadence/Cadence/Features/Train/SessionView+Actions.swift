@@ -325,8 +325,16 @@ extension SessionView {
         defer { newPartnerName = "" }
         guard !name.isEmpty,
               let p = try? WorkoutRepository.findOrCreatePerson(named: name, in: context) else { return }
+        reloadSessionPeople()
         var ids = explicitRosterIDs()
         if !ids.contains(p.id.uuidString) { ids.append(p.id.uuidString); session.activePartnerIDs = normalizedRosterIDs(ids); try? context.save() }
+    }
+    /// Loads the small partner roster into plain view state instead of
+    /// observing every Person with `@Query`: a SwiftData save during a live
+    /// workout (for example the HR flush) must not re-evaluate SessionView.
+    func reloadSessionPeople() {
+        allPeople = (try? context.fetch(FetchDescriptor<Person>(
+            sortBy: [SortDescriptor(\.name)]))) ?? []
     }
     func nextPerson(for exercise: Exercise) -> Person? {
         guard hasPartners else { return nil }

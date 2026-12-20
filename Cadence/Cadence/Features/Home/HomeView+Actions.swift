@@ -18,11 +18,12 @@ extension HomeView {
     }
 
     /// Invalidates the history-derived surfaces after a save/log/ingest/delete.
-    /// Yields one main-actor turn first so the SwiftData change has propagated to
-    /// the `@Query` arrays before SwiftUI re-enters the computed Coach/week paths.
+    /// Yields one main-actor turn first so the SwiftData change has propagated
+    /// before reloading Home's explicit history snapshot and bumping the token.
     func markWorkoutHistoryChanged() {
         Task { @MainActor in
             await Task.yield()
+            reloadHomeHistoryRecords()
             historyRefreshToken = UUID()
         }
     }

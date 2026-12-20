@@ -33,6 +33,7 @@ extension HomeView {
     func loadInitialHealthData() async {
         guard !initialHealthLoadStarted else { return }
         initialHealthLoadStarted = true
+        reloadHomeHistoryRecords()
         let loadedToday = await model.health.todayActivity()
         guard !Task.isCancelled else { initialHealthLoadStarted = false; return }
         await Task.yield()

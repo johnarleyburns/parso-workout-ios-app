@@ -43,16 +43,14 @@ struct HomeView: View {
     @Environment(WarmupCoverController.self) var warmupCover
     @Environment(WeekSurfacePresenter.self) var weekSurface: WeekSurfacePresenter?
     @Environment(\.cadenceModelContainer) var cadenceModelContainer
-    @Query(sort: \WorkoutSession.date, order: .reverse) var sessions: [WorkoutSession]
-    @Query(filter: #Predicate<WorkoutSession> { $0.endedAt == nil && $0.deletedAt == nil }, sort: \WorkoutSession.date, order: .reverse) var resumableSessions: [WorkoutSession]
-    @Query(sort: \CardioWorkout.start, order: .reverse) var cardio: [CardioWorkout]
-    @Query(sort: \MindfulnessSession.start, order: .reverse) var mindfulnessSessions: [MindfulnessSession]
-    @Query(sort: \Assessment.date, order: .reverse) var assessments: [Assessment]
-    @Query(sort: \ReadinessEntry.date, order: .reverse) var readinessEntries: [ReadinessEntry]
-    @Query(sort: [SortDescriptor(\ScheduledWorkout.scheduledDate),
-                  SortDescriptor(\ScheduledWorkout.title)])
-    var scheduledWorkouts: [ScheduledWorkout]
-    @Query(filter: #Predicate<Exercise> { $0.isFavorite }, sort: \Exercise.name) var favoriteExercises: [Exercise]
+    @State var sessions: [WorkoutSession] = []
+    @State var resumableSessions: [WorkoutSession] = []
+    @State var cardio: [CardioWorkout] = []
+    @State var mindfulnessSessions: [MindfulnessSession] = []
+    @State var assessments: [Assessment] = []
+    @State var readinessEntries: [ReadinessEntry] = []
+    @State var scheduledWorkouts: [ScheduledWorkout] = []
+    @State var favoriteExercises: [Exercise] = []
     @AppStorage("home.dismissedObservationKeys.v1") var dismissedObservationKeysRaw = ""
     /// First-frame durable display restore phase; gates all history-derived Today work.
     @State var todayDisplayRestoreState: TodayDisplayRestoreState = .notStarted; @State var initialHealthLoadStarted = false

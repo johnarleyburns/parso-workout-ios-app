@@ -19,7 +19,7 @@ private func preWorkoutHRState(model: AppModel,
     switch model.watchHRRelay.state {
     case .launchingWatchApp, .connecting, .waitingForSample:
         relayBusy = true
-    case .actionRequired, .live, .timedOut, .failed:
+    default:
         break
     }
     return PreWorkoutHRState(watchBPM: watchBPM,

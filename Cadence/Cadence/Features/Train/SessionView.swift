@@ -55,7 +55,7 @@ struct SessionView: View {
     @State var showWorkoutCompletePrompt = false
 
     @State var healthSaved = false
-    @Query(sort: \Person.name) var allPeople: [Person]
+    @State var allPeople: [Person] = []
     @State var addPartnerPresented = false
     @State var newPartnerName = ""
     @State var datePickerPresented = false

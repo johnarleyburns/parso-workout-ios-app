@@ -53,6 +53,7 @@ extension SessionView {
         if isManualLog { cleanupEmptyLog() }
     }
     func handleSessionAppear() {
+        reloadSessionPeople()
         // Backstop only (not activity): the app-level coordinator owns expiry.
         if active.reconcileStrengthInactivity(enabled: settings.autoEndOnIdle,
                                               timeoutMinutes: settings.idleTimeoutMinutes) != nil {

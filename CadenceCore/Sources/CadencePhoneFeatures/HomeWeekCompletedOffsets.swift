@@ -3,8 +3,8 @@ import CadenceCore
 import Foundation
 
 /// Pure week-completion offsets so Home never scans all history in its body.
-enum HomeWeekCompletedOffsets {
-    static func make(sessions: [WorkoutSession],
+public enum HomeWeekCompletedOffsets {
+    public static func make(sessions: [WorkoutSession],
                      cardio: [CardioWorkout],
                      mindfulness: [MindfulnessSession],
                      weekStart: Date) -> Set<Int> {

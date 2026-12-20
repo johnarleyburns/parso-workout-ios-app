@@ -175,11 +175,6 @@ extension HomeView {
             .onReceive(NotificationCenter.default.publisher(for: .readinessCheckInChanged)) { _ in
                 markWorkoutHistoryChanged()
             }
-            .onChange(of: active.presentedSurface == nil) { _, homeVisible in
-                guard homeVisible else { return }
-                // Minimizing back to Home republishes sets logged while covered.
-                publishCachedDashboard()
-            }
             .onReceive(NotificationCenter.default.publisher(for: .scheduledWorkoutCreated)) { _ in
                 // A schedule can be created from a nested routine, plan, or
                 // cardio setup on Home. Clear every Home-owned presentation
@@ -311,5 +306,23 @@ private struct RoutineStartReceiver: ViewModifier {
         content.onReceive(NotificationCenter.default.publisher(for: .cadenceStartRoutinePlan)) { note in
             if let plan = note.object as? EditablePlan { onStart(plan) }
         }
+    }
+}
+
+
+/// Leaf observer that republishes Home when the root workout cover minimizes.
+/// Kept out of the large dashboard modifier chain for type-checker stability.
+struct HomeSurfaceVisibilityObserver: View {
+    @Environment(ActiveWorkoutModel.self) private var active
+    let onVisible: () -> Void
+
+    var body: some View {
+        Color.clear
+            .frame(width: 0, height: 0)
+            .accessibilityHidden(true)
+            .onChange(of: active.presentedSurface == nil) { _, homeVisible in
+                guard homeVisible else { return }
+                onVisible()
+            }
     }
 }

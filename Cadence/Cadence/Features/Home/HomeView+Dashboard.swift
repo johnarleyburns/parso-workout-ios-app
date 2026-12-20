@@ -10,6 +10,7 @@ extension HomeView {
         AnyView(ZStack {
             dashboardNavigation
             dashboardTransientOverlays
+            HomeSurfaceVisibilityObserver { publishCachedDashboard() }
         })
     }
 

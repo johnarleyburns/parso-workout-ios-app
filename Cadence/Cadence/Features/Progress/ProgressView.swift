@@ -5,7 +5,7 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
-private struct ProgressSessionSignature: Equatable {
+struct ProgressSessionSignature: Equatable {
     let id: UUID; let date: Date
     let updatedAt: Date
     let deletedAt: Date?
@@ -103,18 +103,19 @@ struct TrainingProgressView: View {
 /// Analytics data owner: holds the all-history queries; never instantiated
 /// while My Workouts is selected.
 struct ProgressAnalyticsView: View {
-    @Environment(\.modelContext) private var modelContext
+    @Environment(\.modelContext) var modelContext
     @Environment(\.cadenceModelContainer) var cadenceModelContainer
     @Environment(ActiveWorkoutModel.self) private var active
     @Environment(AppSettings.self) var settings
-    @Query(sort: \WorkoutSession.date, order: .reverse) private var sessions: [WorkoutSession]
-    // Read by the weekly header extension in ProgressView+WeeklyProgress.swift,
-    // which lives in another file and therefore cannot see `private` members.
-    @Query(sort: \CardioWorkout.start, order: .reverse) var cardio: [CardioWorkout]
-    @Query(sort: \MindfulnessSession.start, order: .reverse)
-    var mindfulnessSessions: [MindfulnessSession]
-    @Query(sort: \Assessment.date, order: .forward) var allAssessments: [Assessment]
-    @Query(sort: \ReadinessEntry.date, order: .reverse) private var readinessEntries: [ReadinessEntry]
+    // Read by sibling extensions; reloaded explicitly on history/assessment/
+    // readiness changes instead of via all-history query arrays that a live
+    // workout's SwiftData HR flush would invalidate on every commit.
+    @State var sessions: [WorkoutSession] = []
+    @State var cardio: [CardioWorkout] = []
+    @State var mindfulnessSessions: [MindfulnessSession] = []
+    @State var allAssessments: [Assessment] = []
+    @State var readinessEntries: [ReadinessEntry] = []
+    @State var progressSignature: [ProgressSessionSignature]?
     @Binding var path: NavigationPath
     let questionSelection: ProgressQuestionSelection
     @State var preparedStrengthData: StrengthProgressChartData?
@@ -127,12 +128,6 @@ struct ProgressAnalyticsView: View {
     @State private var readinessPresented = false
     var activeSessions: [WorkoutSession] { sessions.filter { $0.deletedAt == nil } }
     var facts: TrainingFacts? { preparedFacts }
-
-    private var progressSignature: [ProgressSessionSignature] {
-        sessions.map { ProgressSessionSignature(id: $0.id, date: $0.date,
-                                                 updatedAt: $0.updatedAt,
-                                                 deletedAt: $0.deletedAt) }
-    }
 
     @ViewBuilder
     var progressSummaryColumn: some View {
@@ -176,7 +171,18 @@ struct ProgressAnalyticsView: View {
             }
         }
         .task(id: progressSignature) {
+            guard progressSignature != nil else { return }
             await prepareProgressData()
+        }
+        .task { reloadProgressRecords() }
+        .onReceive(NotificationCenter.default.publisher(for: .workoutHistoryChanged)) { _ in
+            reloadProgressRecords()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .assessmentHistoryChanged)) { _ in
+            reloadProgressRecords()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .readinessCheckInChanged)) { _ in
+            reloadProgressRecords()
         }
         .onChange(of: selectedStrengthNames) { _, names in
             ProgressStrengthSelection(selectedNames: names).persist()

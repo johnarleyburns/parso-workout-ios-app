@@ -191,6 +191,9 @@ extension HomeView {
             }
             path.append(HomeRoute.plannedWorkoutDetail(item.recordID))
         case .workoutSummary(let id):
+            // The "just saved" prompt is one-shot: once the athlete opens the
+            // summary it must not stick on Today as "View summary" all day.
+            clearHomeJustSavedWorkout()
             path.append(HomeRoute.strengthSummary(id))
         case .recommendation(let recommendation):
             // Review opens the plan editor or cardio overview directly; no
@@ -206,7 +209,16 @@ extension HomeView {
     }
 
     func openHomeCoachWorkoutSummary(_ id: UUID) {
+        clearHomeJustSavedWorkout()
         path.append(HomeRoute.strengthSummary(id))
+    }
+
+    /// Clears the one-shot post-workout "View summary" state. Called when the
+    /// summary is opened, a new workout starts, or the local day rolls over.
+    func clearHomeJustSavedWorkout() {
+        guard homeJustSavedWorkoutID != nil || homeJustSavedDayKey != nil else { return }
+        homeJustSavedWorkoutID = nil
+        homeJustSavedDayKey = nil
     }
 
     /// History for the unified card and extended cache key. Reuses the existing

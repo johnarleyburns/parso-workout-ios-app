@@ -18,11 +18,12 @@ extension HomeView {
     }
 
     /// Invalidates the history-derived surfaces after a save/log/ingest/delete.
-    /// Yields one main-actor turn first so the SwiftData change has propagated to
-    /// the `@Query` arrays before SwiftUI re-enters the computed Coach/week paths.
+    /// Yields one main-actor turn first so the SwiftData change has propagated
+    /// before reloading Home's explicit history snapshot and bumping the token.
     func markWorkoutHistoryChanged() {
         Task { @MainActor in
             await Task.yield()
+            reloadHomeHistoryRecords()
             historyRefreshToken = UUID()
         }
     }
@@ -32,7 +33,9 @@ extension HomeView {
     /// HealthKit ingest (`syncCardioFromHealth`) intentionally does NOT count;
     /// strength completion is counted separately via `active.finishedSummary`.
     func workoutSaved() {
-        markWorkoutHistoryChanged()
+        // Refresh every mounted history mirror (Home + Progress + Calendar)
+        // through the shared notification; Home's receiver bumps its token.
+        NotificationCenter.default.post(name: .workoutHistoryChanged, object: nil)
         ContributionCoordinator.recordWorkoutCompleted()
     }
 
@@ -49,7 +52,7 @@ extension HomeView {
                                           performedBy: nil, in: context)
         try? context.save()
         if active.presentedSurface == nil { active.present() }
-        markWorkoutHistoryChanged()
+        NotificationCenter.default.post(name: .workoutHistoryChanged, object: nil)
     }
 
 

@@ -110,6 +110,68 @@ struct SecondPassMainActorPlagueTests {
         }
     }
 
+    @Test func preWorkoutHRGateLeavesOwnLiveObservations() throws {
+        let view = try source("Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift")
+        #expect(!view.contains("@Environment(AppModel"))
+        #expect(!view.contains("@Query"))
+        #expect(!view.contains("freshnessTick"))
+        #expect(!view.contains("while !Task.isCancelled"))
+        #expect(!view.contains("watchHRRelay"))
+        #expect(view.contains("PreWorkoutHRStrapRow()"))
+        #expect(view.contains("PreWorkoutHRWatchCard("))
+        #expect(view.contains("PreWorkoutHRActions("))
+        #expect(view.contains("Spacer(minLength: 12).frame(maxHeight: 40)"))
+        let leaves = try source("Cadence/Cadence/Features/Shared/PreWorkoutHRLeaves.swift")
+        #expect(leaves.contains("struct PreWorkoutHRStrapRow"))
+        #expect(leaves.contains("struct PreWorkoutHRWatchCard"))
+        #expect(leaves.contains("struct PreWorkoutHRIntensityEstimate"))
+        #expect(leaves.contains("struct PreWorkoutHRActions"))
+        #expect(leaves.contains("prehr.watchBPM"))
+        #expect(leaves.contains("prehr.start"))
+    }
+
+    @Test func activeStrengthSessionDoesNotObservePeopleWithQuery() throws {
+        let view = try source("Cadence/Cadence/Features/Train/SessionView.swift")
+        #expect(!view.contains("@Query(sort: \\Person.name) var allPeople"))
+        #expect(view.contains("@State var allPeople: [Person] = []"))
+        let actions = try source("Cadence/Cadence/Features/Train/SessionView+Actions.swift")
+        #expect(actions.contains("func reloadSessionPeople()"))
+        #expect(actions.contains("context.fetch(FetchDescriptor<Person>"))
+        let support = try source("Cadence/Cadence/Features/Train/SessionView+RenderingSupport.swift")
+        #expect(support.contains("reloadSessionPeople()"))
+    }
+
+    @Test func homeHistoryIsExplicitlyMirroredNotQueriedByTheRootView() throws {
+        let view = try source("Cadence/Cadence/Features/Home/HomeView.swift")
+        #expect(!view.contains("@Query"))
+        #expect(view.contains("@State var sessions: [WorkoutSession] = []"))
+        #expect(view.contains("@State var scheduledWorkouts: [ScheduledWorkout] = []"))
+        let mirror = try source("Cadence/Cadence/Features/Home/HomeHistoryMirror.swift")
+        #expect(mirror.contains("func reloadHomeHistoryRecords()"))
+        #expect(mirror.contains("context.fetch(FetchDescriptor<WorkoutSession>"))
+        #expect(mirror.contains("resumableSessions = loadedSessions.filter"))
+        #expect(mirror.contains("FetchDescriptor<ScheduledWorkout>"))
+        #expect(mirror.contains("func reloadHomeScheduledWorkouts()"))
+        let actions = try source("Cadence/Cadence/Features/Home/HomeView+Actions.swift")
+        #expect(actions.contains("reloadHomeHistoryRecords()\n            historyRefreshToken = UUID()"))
+        #expect(actions.contains("NotificationCenter.default.post(name: .workoutHistoryChanged"))
+        let dashboard = try source("Cadence/Cadence/Features/Home/HomeView+Dashboard.swift")
+        #expect(dashboard.contains("initialHealthLoadStarted = true\n        reloadHomeHistoryRecords()"))
+        let lifecycle = try source("Cadence/Cadence/Features/Home/HomeView+DashboardLifecycle.swift")
+        #expect(lifecycle.contains("for: .scheduledWorkoutChanged"))
+        #expect(lifecycle.contains("reloadHomeScheduledWorkouts()"))
+    }
+
+    @Test func justSavedSummaryPromptIsOneShotAndClears() throws {
+        let presentation = try source("Cadence/Cadence/Features/Home/HomeView+CoachPresentation.swift")
+        #expect(presentation.contains("func clearHomeJustSavedWorkout()"))
+        #expect(presentation.contains("clearHomeJustSavedWorkout()\n            path.append(HomeRoute.strengthSummary(id))"))
+        #expect(presentation.contains("clearHomeJustSavedWorkout()\n        path.append(HomeRoute.strengthSummary(id))"))
+        let lifecycle = try source("Cadence/Cadence/Features/Home/HomeView+DashboardLifecycle.swift")
+        #expect(lifecycle.contains("if isActive { clearHomeJustSavedWorkout() }"))
+        #expect(lifecycle.contains("if homeJustSavedDayKey != today { clearHomeJustSavedWorkout() }"))
+    }
+
     @Test func progressWeeklyAndConsistencyProjectionsArePreparedOffMain() throws {
         let weekly = try source("Cadence/Cadence/Features/Progress/ProgressView+WeeklyProgress.swift")
         #expect(!weekly.contains("HomeWeeklyIntentProjection.make"))
@@ -117,8 +179,14 @@ struct SecondPassMainActorPlagueTests {
         #expect(weekly.contains("preparedWeeklySummary"))
         let view = try source("Cadence/Cadence/Features/Progress/ProgressView.swift")
         #expect(!view.contains("ConsistencyHeatmapPresenter"))
+        #expect(!view.contains("@Query"))
+        #expect(view.contains("@State var sessions: [WorkoutSession] = []"))
         #expect(view.contains("preparedWeeklySummary"))
         #expect(view.contains("preparedConsistencySummary"))
+        #expect(view.contains("reloadProgressRecords()"))
+        let mirror = try source("Cadence/Cadence/Features/Progress/ProgressHistoryMirror.swift")
+        #expect(mirror.contains("func reloadProgressRecords()"))
+        #expect(mirror.contains("FetchDescriptor<WorkoutSession>"))
         let preparation = try source("Cadence/Cadence/Features/Progress/ProgressView+Preparation.swift")
         let detachedStart = try #require(preparation.range(of: "Task.detached"))
         let weeklyRange = try #require(preparation.range(of: "HomeWeeklyIntentProjection.make"))

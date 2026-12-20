@@ -72,6 +72,30 @@ struct PlatformSnapshotTests {
         #expect(CadencePlatformRequestStore.consumeLiveActivityRequest(defaults: defaults) == nil)
     }
 
+    @Test func pollingAbsentLiveActivityRequestDoesNotWriteDefaults() {
+        final class CountingDefaults: PlatformDefaultsStoring, @unchecked Sendable {
+            var values: [String: Any] = [:]
+            var removals = 0
+            func object(forKey defaultName: String) -> Any? { values[defaultName] }
+            func string(forKey defaultName: String) -> String? { values[defaultName] as? String }
+            func data(forKey defaultName: String) -> Data? { values[defaultName] as? Data }
+            func set(_ value: Any?, forKey defaultName: String) { values[defaultName] = value }
+            func removeObject(forKey defaultName: String) {
+                removals += 1
+                values.removeValue(forKey: defaultName)
+            }
+        }
+        let defaults = CountingDefaults()
+        #expect(CadencePlatformRequestStore.consumeLiveActivityRequest(defaults: defaults) == nil)
+        #expect(defaults.removals == 0,
+                "an idle heartbeat poll must not remove/write the app-group key")
+        CadencePlatformRequestStore.requestLiveActivity(.addRest, defaults: defaults)
+        #expect(CadencePlatformRequestStore.consumeLiveActivityRequest(defaults: defaults)?.action == .addRest)
+        #expect(defaults.removals == 1)
+        #expect(CadencePlatformRequestStore.consumeLiveActivityRequest(defaults: defaults) == nil)
+        #expect(defaults.removals == 1)
+    }
+
     @Test func legacySnapshotAndDeepLinkWireValuesStayCompatible() throws {
         let legacy = Data(#"{"dayKey":"2026-09-11","planTitle":"Upper","sessionTitles":["Strength"],"updatedAt":0}"#.utf8)
         let snapshot = try JSONDecoder().decode(CadenceTodaySnapshot.self, from: legacy)

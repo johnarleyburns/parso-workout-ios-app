@@ -185,67 +185,40 @@ capture_interface() {
   }
   mkdir -p "$container/Documents"
   state="$container/Documents/watch-screenshot-catalog.txt"
-  # watchOS returns the system face after ~2 minutes without wrist activity.
-  # A single launch cannot walk all 114 screens, so capture bounded chunks,
-  # each from a fresh launch that resets the frontmost timeout.
-  local chunk_size=12
-  local -a screens=()
+  # watchOS returns to the system face after ~2 minutes and a catalog
+  # transition can stall the catalog task. Capture each screen from its own
+  # fresh launch: every launch stays well inside the frontmost window and
+  # cannot strand later screens behind a stalled one.
   local raw
   while IFS= read -r raw; do
-    [ -n "$raw" ] && screens+=("$raw")
-  done < <(grep -oE 'case [A-Za-z0-9]+ = "[A-Za-z0-9]+"' "$CATALOG_SWIFT" \
-    | sed -E 's/.*= "([^"]+)"/\1/' \
-    | { if [ -n "${CADENCE_WATCH_SCREENSHOT_FILTER:-}" ]; then grep -E "$CADENCE_WATCH_SCREENSHOT_FILTER"; else cat; fi; })
-  if [ "${#screens[@]}" -eq 0 ]; then
-    echo "No Watch catalogue screens matched" >&2
-    return 1
-  fi
-  local index=0
-  while [ "$index" -lt "${#screens[@]}" ]; do
-    local filter="^("
-    local first=1
-    local chunk=()
-    local i=0
-    while [ "$i" -lt "$chunk_size" ] && [ $((index + i)) -lt "${#screens[@]}" ]; do
-      local name="${screens[$((index + i))]}"
-      chunk+=("$name")
-      if [ "$first" -eq 1 ]; then
-        first=0
-      else
-        filter="$filter|"
-      fi
-      filter="$filter$name"
-      i=$((i + 1))
-    done
-    filter="$filter)$"
+    [ -z "$raw" ] && continue
     rm -f "$state"
     xcrun simctl terminate "$watch_udid" "$bundle_id" >/dev/null 2>&1 || true
     xcrun simctl launch "$watch_udid" "$bundle_id" \
       -CadenceWatchScreenshotSeed -CadenceWatchScreenshotCatalog \
-      -CadenceWatchScreenshotFilter "$filter" "${LAUNCH_LANGUAGE_ARGS[@]}" >/dev/null
-    for raw in "${chunk[@]}"; do
-      tries=0
-      ready=0
-      while [ "$tries" -lt 480 ]; do
-        if [ -f "$state" ] && [ "$(cat "$state" 2>/dev/null || true)" = "READY:$raw" ]; then
-          ready=1
-          break
-        fi
-        sleep 0.5
-        tries=$((tries + 1))
-      done
-      if [ "$ready" -ne 1 ]; then
-        echo "Timed out waiting for catalogue screen $raw" >&2
-        return 1
+      -CadenceWatchScreenshotFilter "^${raw}$" "${LAUNCH_LANGUAGE_ARGS[@]}" >/dev/null
+    tries=0
+    ready=0
+    while [ "$tries" -lt 480 ]; do
+      if [ -f "$state" ] && [ "$(cat "$state" 2>/dev/null || true)" = "READY:$raw" ]; then
+        ready=1
+        break
       fi
-      # Let async screen loads (history, mirror suggestion) settle before capture.
-      sleep 3
-      xcrun simctl io "$watch_udid" screenshot "$dir/$raw.png" >/dev/null
-      echo "Captured $dir/$raw.png"
-      printf 'ACK:%s' "$raw" > "$state"
+      sleep 0.5
+      tries=$((tries + 1))
     done
-    index=$((index + chunk_size))
-  done
+    if [ "$ready" -ne 1 ]; then
+      echo "Timed out waiting for catalogue screen $raw" >&2
+      return 1
+    fi
+    # Let async screen loads (history, mirror suggestion) settle before capture.
+    sleep 3
+    xcrun simctl io "$watch_udid" screenshot "$dir/$raw.png" >/dev/null
+    echo "Captured $dir/$raw.png"
+    printf 'ACK:%s' "$raw" > "$state"
+  done < <(grep -oE 'case [A-Za-z0-9]+ = "[A-Za-z0-9]+"' "$CATALOG_SWIFT" \
+    | sed -E 's/.*= "([^"]+)"/\1/' \
+    | { if [ -n "${CADENCE_WATCH_SCREENSHOT_FILTER:-}" ]; then grep -E "$CADENCE_WATCH_SCREENSHOT_FILTER"; else cat; fi; })
   xcrun simctl terminate "$watch_udid" "$bundle_id" >/dev/null 2>&1 || true
 }
 

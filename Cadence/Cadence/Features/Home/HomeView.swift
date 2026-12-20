@@ -189,8 +189,7 @@ struct HomeView: View {
     @State var cachedRecentCardioTypes: [WorkoutType] = []
     @State var cachedTodayHeroActivity = TodayHeroActivitySnapshot.empty
     @State var cachedDashboard: HomeDashboardState?
-    @State var cachedCompletedDayOffsets: Set<Int> = []
-    @State var dashboardRefreshTask: Task<Void, Never>?
+    @State var cachedCompletedDayOffsets: Set<Int> = []; @State var dashboardRefreshTask: Task<Void, Never>?
     // Value-only weekly cardio/dose, published by the background projection.
     @State var cachedWeeklyCardio: WeeklyCardioSummary = .empty
     @State var cachedWeeklyActivityDose: WeeklyActivitySummary?

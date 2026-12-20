@@ -46,10 +46,16 @@ struct IphoneV3CompletionGuardTests {
         #expect(data.contains(where: { $0.hasPrefix("X001,") }))
         #expect(data.contains(where: { $0.hasPrefix("X002,") }))
         #expect(data.contains(where: { $0.hasPrefix("X003,") }))
+        var simulatorRows = 0
         for row in data {
-            #expect(row.contains(",BLOCKED,"), "every runtime row is honestly BLOCKED: \(row.prefix(20))")
-            #expect(row.contains("Pending physical-device retest"), "every row has retest ownership")
+            let simulator = row.contains(",SIMULATOR_CAPTURED,") || row.contains(",SIMULATOR_AUDITED,")
+            if simulator { simulatorRows += 1 }
+            #expect(simulator || row.contains(",BLOCKED,"), "every row records capture status honestly: \(row.prefix(20))")
+            #expect(row.contains("Physical-device"), "every row preserves physical-device ownership")
+            #expect(row.contains("physical-device profiling remains pending") || row.contains("Physical-device profile/retest"),
+                    "no row claims a physical-device profile")
         }
+        #expect(simulatorRows >= 214, "simulator captures cover the catalog and walkthrough rows")
     }
 
     @Test func implementationLedgerAndVisualEvidenceExistAndStayHonest() throws {
@@ -64,6 +70,10 @@ struct IphoneV3CompletionGuardTests {
         #expect(ledger.contains("P88") && ledger.contains("P93"))
         let evidence = try source("docs/implementation/visual-fidelity-evidence.md")
         #expect(evidence.contains("BLOCKED"))
+        #expect(evidence.contains("121/121"))
+        #expect(evidence.contains("114/114"))
+        #expect(evidence.contains("P77") && evidence.contains("P82"))
+        #expect(evidence.contains("STATE_DIFF"))
         #expect(evidence.contains("P88"))
         #expect(evidence.contains("P93"))
         #expect(evidence.contains("390"))

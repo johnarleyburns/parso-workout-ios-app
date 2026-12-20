@@ -159,7 +159,7 @@ def publish_muscle_map(input_root: Path, language: str):
     web_family = asset_root(language) / "ipad"
     left, top, right, bottom = MUSCLE_MAP_BOX
     for appearance in ("light", "dark"):
-        source = family_root / appearance / "ipad-01-home.png"
+        source = family_root / appearance / "ipad-home.png"
         if not source.is_file():
             print(f"skip missing {source}")
             continue

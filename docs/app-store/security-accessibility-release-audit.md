@@ -2,6 +2,16 @@
 
 Audit date: 2026-12-15 (App Store submission readiness)
 
+## 2026-12-19 — Rest-alarm removal follow-up
+
+- Removed the AlarmKit rest-complete alarm feature (`RestAlarmCoordinator`,
+  `RestAlarmPlanner`, the `.alarm` setting, and the Settings picker). Rest
+  completion is the in-app timer plus haptic only. Legacy `"alarm"` preference
+  and export values decode safely to `inAppOnly` without discarding user data.
+- Removed `NSAlarmKitUsageDescription` from the phone `Info.plist` and
+  `InfoPlist.xcstrings`; `scripts/check-release-safety.sh` now fails if the
+  unused permission is ever reintroduced.
+
 ## 2026-12-15 — App Store submission-readiness audit fixes
 
 - **Permission prompts:** added `NSAlarmKitUsageDescription` to the phone

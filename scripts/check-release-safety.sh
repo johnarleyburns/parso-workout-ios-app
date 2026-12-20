@@ -69,7 +69,10 @@ test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$ios_info")" = 
 test "$(/usr/libexec/PlistBuddy -c 'Print :NSHealthShareUsageDescription' "$ios_info")" != ""
 test "$(/usr/libexec/PlistBuddy -c 'Print :NSHealthUpdateUsageDescription' "$ios_info")" != ""
 test "$(/usr/libexec/PlistBuddy -c 'Print :NSBluetoothAlwaysUsageDescription' "$ios_info")" != ""
-test "$(/usr/libexec/PlistBuddy -c 'Print :NSAlarmKitUsageDescription' "$ios_info")" != ""
+if /usr/libexec/PlistBuddy -c 'Print :NSAlarmKitUsageDescription' "$ios_info" >/dev/null 2>&1; then
+  echo "release-safety: unused AlarmKit permission remains declared" >&2
+  exit 1
+fi
 test "$(/usr/libexec/PlistBuddy -c 'Print :NSLocationWhenInUseUsageDescription' "$ios_info")" != ""
 test "$(/usr/libexec/PlistBuddy -c 'Print :NSLocationAlwaysAndWhenInUseUsageDescription' "$ios_info")" != ""
 if /usr/libexec/PlistBuddy -c 'Print :UIBackgroundModes' "$ios_info" | grep -q "remote-notification"; then

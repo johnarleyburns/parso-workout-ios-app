@@ -104,23 +104,38 @@ struct AppStoreSubmissionReadinessTests {
 
     @Test func systemPermissionsAndCatalogsCoverEveryShippedAPI() throws {
         let phonePlist = try source("Cadence/Cadence/Info.plist")
-        #expect(phonePlist.contains("<key>NSAlarmKitUsageDescription</key>"))
+        // Rest-complete system alarms were removed: no AlarmKit permission or
+        // source references may remain.
+        #expect(!phonePlist.contains("NSAlarmKitUsageDescription"))
         #expect(phonePlist.contains("<key>NSBluetoothAlwaysUsageDescription</key>"))
 
         let watchPlist = try source("Cadence/Cadence Watch App Watch App/Cadence-Watch-App-Watch-App-Info.plist")
         #expect(watchPlist.contains("<key>NSBluetoothAlwaysUsageDescription</key>"))
 
-        let alarmCoordinator = try source("Cadence/Cadence/Features/Train/RestAlarmCoordinator.swift")
-        #expect(alarmCoordinator.contains("AlarmManager.shared.requestAuthorization()"))
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        #expect(!FileManager.default.fileExists(atPath: root.appendingPathComponent(
+            "Cadence/Cadence/Features/Train/RestAlarmCoordinator.swift").path))
+        let restSync = try source("Cadence/Cadence/Features/Train/SessionView+SetActions.swift")
+        #expect(!restSync.contains("RestAlarmCoordinator"))
+        #expect(!restSync.contains("AlarmKit"))
+        let appSources = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
+            + (try source("Cadence/Cadence/App/RootTabView.swift"))
+            + (try source("Cadence/Cadence/Features/Train/SessionView+Actions.swift"))
+        #expect(!appSources.contains("RestAlarmCoordinator"))
+        #expect(!appSources.contains("AlarmKit"))
         let watchBLE = try source("Cadence/Cadence Watch App Watch App/WatchHeartRateBLE.swift")
         #expect(watchBLE.contains("CBCentralManager"))
 
         let expectedLocales = Set(["en", "en-GB", "de", "es", "fr", "nl", "pt-BR", "zh-Hans", "zh-Hant"])
         let phoneStrings = try stringsCatalog("Cadence/Cadence/InfoPlist.xcstrings")
         let watchStrings = try stringsCatalog("Cadence/Cadence Watch App Watch App/InfoPlist.xcstrings")
+        #expect(phoneStrings["NSAlarmKitUsageDescription"] == nil)
 
         for (catalog, key) in [
-            (phoneStrings, "NSAlarmKitUsageDescription"),
             (phoneStrings, "NSBluetoothAlwaysUsageDescription"),
             (watchStrings, "NSBluetoothAlwaysUsageDescription"),
         ] {
@@ -156,7 +171,7 @@ struct AppStoreSubmissionReadinessTests {
         ] {
             #expect(script.contains(path), "\(path)")
         }
-        #expect(script.contains("NSAlarmKitUsageDescription"))
+        #expect(script.contains("unused AlarmKit permission remains declared"))
         #expect(script.contains("C617.1"))
         #expect(script.contains("3B52.1"))
         #expect(script.contains("1C8F.1"))

@@ -10,6 +10,10 @@ extension SessionView {
     var scrollContent: some View {
         VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
             sessionStatusGroup
+            if isActiveSession && !isManualLog {
+                CoachSaysView(context: activeStrengthCoachSaysContext)
+                    .accessibilityIdentifier("session.coachSays")
+            }
             sessionHeaderBanners
             sessionEmptyActions
             sessionExerciseList
@@ -43,7 +47,7 @@ extension SessionView {
                                          UIAccessibility.post(notification: .announcement,
                                                               argument: String(localized: "Rest complete. Ready for the next set."))
                                      },
-                                     onChange: { syncRestAlarm(to: $0) })
+                                     onChange: { syncRestEnd(to: $0) })
                     }
                     if let dock = nextUpDockPresentation {
                         NextUpDock(presentation: dock.presentation, tint: dock.tint,
@@ -233,7 +237,7 @@ extension SessionView {
                 workoutMenuPresented = false
             }
         }
-        .sheet(item: $setEditorPresentation, onDismiss: closeInlineEditor) { presentation in
+        .fullScreenCover(item: $setEditorPresentation, onDismiss: closeInlineEditor) { presentation in
             setEditorSheet(presentation)
         }
         .fullScreenCover(isPresented: $coolingDown, content: cooldownOverlay)
@@ -253,12 +257,9 @@ extension SessionView {
         }
         .onReceive(NotificationCenter.default.publisher(for: .cadenceLiveActivityActionRequested), perform: handleLiveActivityRequest)
         .onDisappear(perform: handleSessionDisappear)
-        // Keep the Date publisher closure explicit. Passing the method as a
-        // `perform:` witness makes Swift 6.3 emit an oversized reabstraction
-        // thunk for this view's generic modifier chain.
-        .onReceive(idleTimer) { date in
-            handleIdleTimer(date)
-        }
+        // Isolated leaf ticker: the 5-second timer never invalidates this
+        // view's large body; only the callback runs.
+        .background(SessionIdleTicker { handleIdleTimer(Date()) })
         .modifier(SessionFinishConfirmationModifier(
             isPresented: $showFinishConfirm,
             onFinish: endWorkout,

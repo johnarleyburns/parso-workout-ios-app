@@ -130,10 +130,16 @@ struct RootTabView: View {
         // (e.g. crash-recovered onto Home), which shouldn't burn the screen.
         .keepAwake(active.isActive && !(active.isPaused && active.presentedSurface == nil))
         .onReceive(heartbeatTimer) { _ in
-            // Bounded foreground backstop; reconciling is not activity.
-            reconcileStrengthInactivity()
-            reconcilePhoneCardio()
-            active.writeHeartbeat()
+            // Bounded foreground backstop; reconciling is not activity. Do no
+            // work at all when no workout is live so the 5s pulse never wakes
+            // the cardio coordinator or Live Activity while idle.
+            if active.isActive {
+                reconcileStrengthInactivity()
+                active.writeHeartbeat()
+            }
+            if model.phoneCardio.session != nil {
+                reconcilePhoneCardio()
+            }
             if let request = CadencePlatformRequestStore.consumeLiveActivityRequest() {
                 NotificationCenter.default.post(name: .cadenceLiveActivityActionRequested,
                                                 object: request)
@@ -147,13 +153,13 @@ struct RootTabView: View {
                     nextExercise: active.nextExercise,
                     nextSetSummary: active.nextSetSummary,
                     nextSetToken: active.nextSetToken)
-            } else {
-                // Heartbeat backstop: no active workout means no Live Activity.
+            } else if model.phoneCardio.session != nil {
                 // A live phone cardio session keeps (and refreshes) its own.
                 model.syncPhoneCardioLiveActivity()
+            } else {
                 WorkoutLiveActivityCoordinator.shared.reconcile(
-                    workoutIsActive: active.isActive, hasStrengthSession: active.strengthSession != nil,
-                    hasPhoneCardioSession: PhoneCardioLiveActivityContent.isLive(model.phoneCardio.session))
+                    workoutIsActive: false, hasStrengthSession: false,
+                    hasPhoneCardioSession: false)
             }
         }
         .onChange(of: selection) { _, tab in
@@ -349,7 +355,6 @@ struct RootTabView: View {
             guard reason == .inactivity else { return }
             let recorder = active.heartRateRecorder
             recorder?.flush()
-            RestAlarmCoordinator.shared.cancel()
             model.stopWatchWorkout()
             if let scheduledID = session.scheduledWorkoutID,
                !session.orderedSets.isEmpty,

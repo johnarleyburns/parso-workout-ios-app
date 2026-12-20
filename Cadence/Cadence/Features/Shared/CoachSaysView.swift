@@ -7,10 +7,10 @@ enum CoachSaysCachePolicy {
     case daily
 }
 
-/// The shared, tappable Coach says section. The title uses the app's normal
-/// section-header type; the model writes the copy. Nothing is derived while the
-/// setting is off, and a timeout shows an honest unavailable state instead of
-/// canned coaching text.
+/// The shared, tappable Coach says section. The deterministic sentence from
+/// the screen's own facts is shown immediately, so the card never claims the
+/// coach is unavailable when facts exist; Apple's on-device model may reword it
+/// when available. Nothing is derived while the setting is off.
 struct CoachSaysView: View {
     /// An autoclosure so nothing is derived when the feature is off.
     private let contextProvider: () -> CoachSaysContext
@@ -19,9 +19,7 @@ struct CoachSaysView: View {
     private let cachePolicy: CoachSaysCachePolicy
     private let isReady: Bool
     /// Home supplies a plain, non-coaching orientation line so the card remains
-    /// useful on devices where Apple's Foundation Model is unavailable (for
-    /// example, screenshots and CI runners). Live surfaces keep the honest
-    /// unavailable state instead.
+    /// useful on devices where Apple's Foundation Model is unavailable.
     private let placeholderText: String?
     /// Today reserves this space only for real coaching. When false, the card
     /// renders nothing until the model returns an insight.
@@ -30,8 +28,10 @@ struct CoachSaysView: View {
     @Environment(AppSettings.self) private var settings
     @State private var text: String?
     @State private var textKey: String?
+    @State private var fallbackText = ""
     @State private var unavailable = false
     @State private var showingFullText = false
+    @State private var detailText = ""
     @State private var attempt = 0
 
     init(context: @autoclosure @escaping () -> CoachSaysContext,
@@ -54,9 +54,12 @@ struct CoachSaysView: View {
         if settings.coachSaysEnabled {
             let context = contextProvider()
             let key = context.cacheKey
+            let fallback = (textKey == key && !fallbackText.isEmpty)
+                ? fallbackText
+                : CoachSaysComposer.deterministicText(for: context)
             ZStack(alignment: .topLeading) {
-                if shouldShow(for: key) {
-                    Button(action: { handleTap(for: key) }) {
+                if shouldShow(for: key, fallback: fallback) {
+                    Button(action: { handleTap(for: key, fallback: fallback) }) {
                         VStack(alignment: .leading, spacing: 0) {
                             if showsTitle {
                                 Text("Coach says")
@@ -65,9 +68,6 @@ struct CoachSaysView: View {
                                     .padding(.bottom, 8)
                                     .accessibilityAddTraits(.isHeader)
                             }
-                            // Verified PR/top-set line above the generated copy. The
-                            // model may omit it; this row cannot, and it still names the
-                            // exercise and the exact load/reps.
                             if let highlight = context.highlight {
                                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                                     Image(systemName: highlight.kind == .personalRecord
@@ -90,62 +90,73 @@ struct CoachSaysView: View {
                                 .accessibilityElement(children: .combine)
                                 .accessibilityIdentifier("coachSays.highlight")
                             }
-                            preview(for: key)
+                            preview(for: key, fallback: fallback)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("coachSays")
-                    .accessibilityHint(textKey == key && unavailable
-                                       ? Text("Retries Coach says")
-                                       : Text("Shows the full Coach says message"))
+                    .accessibilityHint(hasDisplayedText(for: key, fallback: fallback)
+                                       ? Text("Shows the full Coach says message")
+                                       : Text("Retries Coach says"))
                 }
             }
             // The task lives outside the visibility check: Today suppresses the
-            // placeholder, so hiding the button must not stop the request that
-            // will eventually make it visible.
+            // placeholder, so hiding the button must not stop the request.
             .task(id: "\(key)|\(attempt)|\(isReady)") {
-                await load(context)
+                await load(context, fallback: fallback)
             }
             .task {
                 if settings.coachSaysEnabled { CoachSaysGenerator.prewarm() }
             }
             .sheet(isPresented: $showingFullText) {
-                CoachSaysDetailSheet(text: text ?? placeholderText ?? "")
+                CoachSaysDetailSheet(text: detailText)
                     .presentationDetents([.medium, .large])
                     .presentationDragIndicator(.visible)
             }
         }
     }
 
-    private func shouldShow(for key: String) -> Bool {
+    private func hasDisplayedText(for key: String, fallback: String) -> Bool {
+        if textKey == key, let text, !text.isEmpty { return true }
+        return !fallback.isEmpty
+    }
+
+    private func shouldShow(for key: String, fallback: String) -> Bool {
         if textKey == key, text != nil { return true }
+        if !fallback.isEmpty { return showsPlaceholderWhenEmpty }
         if textKey == key, unavailable { return showsPlaceholderWhenEmpty }
         if placeholderText != nil { return showsPlaceholderWhenEmpty }
         return showsPlaceholderWhenEmpty
     }
 
     @ViewBuilder
-    private func preview(for key: String) -> some View {
-        // Reserve four lines from the first frame. The hidden copy uses the
-        // same font and line limit as the generated text, so loading, failure,
-        // the placeholder, and the final message all keep one exact height.
+    private func preview(for key: String, fallback: String) -> some View {
         ZStack(alignment: .topLeading) {
             Text(verbatim: "Coach\nCoach\nCoach\nCoach")
                 .cadenceFont(.body)
                 .lineLimit(CoachSaysPreviewMetrics.lineLimit)
                 .hidden()
                 .accessibilityHidden(true)
-            previewContent(for: key)
+            previewContent(for: key, fallback: fallback)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
-    private func previewContent(for key: String) -> some View {
+    private func previewContent(for key: String, fallback: String) -> some View {
         if textKey == key, let text {
             TypewriterText(text: text)
+                .cadenceFont(.body)
+                .foregroundStyle(tint ?? Color.primary)
+                .lineLimit(CoachSaysPreviewMetrics.lineLimit)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("coachSays.text")
+        } else if !fallback.isEmpty {
+            // Show the grounded deterministic sentence on the first frame; the
+            // model reword replaces it only if it arrives grounded.
+            Text(verbatim: fallback)
                 .cadenceFont(.body)
                 .foregroundStyle(tint ?? Color.primary)
                 .lineLimit(CoachSaysPreviewMetrics.lineLimit)
@@ -181,8 +192,12 @@ struct CoachSaysView: View {
         }
     }
 
-    private func handleTap(for key: String) {
-        if textKey == key, text != nil {
+    private func handleTap(for key: String, fallback: String) {
+        if textKey == key, let text {
+            detailText = text
+            showingFullText = true
+        } else if !fallback.isEmpty {
+            detailText = fallback
             showingFullText = true
         } else if textKey == key, unavailable {
             unavailable = false
@@ -190,12 +205,15 @@ struct CoachSaysView: View {
         }
     }
 
-    private func load(_ context: CoachSaysContext) async {
+    private func load(_ context: CoachSaysContext, fallback: String) async {
         let key = context.cacheKey
         if textKey != key {
             textKey = key
             text = nil
             unavailable = false
+            fallbackText = fallback
+        } else if fallbackText.isEmpty, !fallback.isEmpty {
+            fallbackText = fallback
         }
         guard isReady else { return }
 
@@ -208,10 +226,7 @@ struct CoachSaysView: View {
 
         let generated = await CoachSaysGenerator.text(for: context)
         if Task.isCancelled {
-            // A cancelled task must never leave an indefinite spinner. Only
-            // claim the state when this task still owns the current key; a
-            // replacement task will have already moved textKey forward.
-            if textKey == key, text == nil {
+            if textKey == key, text == nil, fallback.isEmpty {
                 unavailable = true
             }
             return
@@ -224,7 +239,7 @@ struct CoachSaysView: View {
             }
         } else {
             text = nil
-            unavailable = true
+            unavailable = fallback.isEmpty
         }
     }
 }

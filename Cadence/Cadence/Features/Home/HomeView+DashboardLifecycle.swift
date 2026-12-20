@@ -164,35 +164,19 @@ extension HomeView {
                 for (group, delta) in change.delta {
                     liveVolumeDelta[group, default: 0] += delta
                 }
-        let dashboard = makeDashboard()
-        cachedDashboard = dashboard
-        savePlatformSnapshot(for: dashboard)
+                // While the workout cover is up, Home is hidden and the finish
+                // path's historyRefreshToken already republishes every
+                // projection once. Never rebuild the dashboard or write the
+                // Watch snapshot on each logged set.
+                if active.presentedSurface == nil {
+                    scheduleLiveVolumeDashboardRefresh()
+                }
             }
             .onReceive(NotificationCenter.default.publisher(for: .readinessCheckInChanged)) { _ in
                 markWorkoutHistoryChanged()
             }
             .onReceive(NotificationCenter.default.publisher(for: .scheduledWorkoutCreated)) { _ in
-                // A schedule can be created from a nested routine, plan, or
-                // cardio setup on Home. Clear every Home-owned presentation
-                // layer so the user lands back on Home after saving. When the
-                // user is in the Calendar tab, leave Home's stack intact.
-                guard rootTabSelection.wrappedValue == .home else { return }
-                path = NavigationPath()
-                workoutControlsPresented = false
-                strengthDraftPresented = false
-                scheduledWorkoutBeingStarted = nil
-                workoutEditorPlan = nil
-                suggestedWorkoutPlan = nil
-                quickLiftPresented = false
-                cardioGoalFor = nil
-                intervalType = nil
-                timerCardioSetup = nil
-                suggestedCardio = nil
-                todayCardioReviewPresented = false
-                Task { @MainActor in
-                    await Task.yield()
-                    refreshWatchTodayPlanIfNeeded()
-                }
+                resetHomePresentationsAfterScheduleSave()
             }
             .onReceive(NotificationCenter.default.publisher(for: .scheduledWorkoutChanged)) { _ in
                 // SwiftData queries refresh the lists; clear any stale start
@@ -274,10 +258,45 @@ extension HomeView {
                                                    payloads: scheduledPayloads())
     }
 
+    /// A schedule can be created from a nested routine, plan, or cardio setup
+    /// on Home. Clear every Home-owned presentation layer so the user lands
+    /// back on Home after saving; leave Home's stack intact from other tabs.
+    func resetHomePresentationsAfterScheduleSave() {
+        guard rootTabSelection.wrappedValue == .home else { return }
+        path = NavigationPath()
+        workoutControlsPresented = false
+        strengthDraftPresented = false
+        scheduledWorkoutBeingStarted = nil
+        workoutEditorPlan = nil
+        suggestedWorkoutPlan = nil
+        quickLiftPresented = false
+        cardioGoalFor = nil
+        intervalType = nil
+        timerCardioSetup = nil
+        suggestedCardio = nil
+        todayCardioReviewPresented = false
+        Task { @MainActor in
+            await Task.yield()
+            refreshWatchTodayPlanIfNeeded()
+        }
+    }
+
     func refreshWatchTodayPlanIfNeeded() {
         guard coachSnapshotReady else { return }
         model.updateWatchTodayPlan(watchTodayPlan(from: coachDecision,
                                                   suggestedStrength: todaySuggestedPlan))
+    }
+
+    /// Coalesces set-save volume deltas into one dashboard republish when Home
+    /// is actually visible (e.g. logged from Watch while minimized). While the
+    /// workout cover is up the finish path republishes once instead.
+    func scheduleLiveVolumeDashboardRefresh() {
+        dashboardRefreshTask?.cancel()
+        dashboardRefreshTask = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(350))
+            guard !Task.isCancelled, active.presentedSurface == nil else { return }
+            publishCachedDashboard()
+        }
     }
 }
 
@@ -290,5 +309,23 @@ private struct RoutineStartReceiver: ViewModifier {
         content.onReceive(NotificationCenter.default.publisher(for: .cadenceStartRoutinePlan)) { note in
             if let plan = note.object as? EditablePlan { onStart(plan) }
         }
+    }
+}
+
+
+/// Leaf observer that republishes Home when the root workout cover minimizes.
+/// Kept out of the large dashboard modifier chain for type-checker stability.
+struct HomeSurfaceVisibilityObserver: View {
+    @Environment(ActiveWorkoutModel.self) private var active
+    let onVisible: () -> Void
+
+    var body: some View {
+        Color.clear
+            .frame(width: 0, height: 0)
+            .accessibilityHidden(true)
+            .onChange(of: active.presentedSurface == nil) { _, homeVisible in
+                guard homeVisible else { return }
+                onVisible()
+            }
     }
 }

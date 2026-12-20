@@ -28,9 +28,10 @@ Before submission, confirm on a clean checkout:
   declare `CA92.1` + `1C8F.1` UserDefaults reasons; the phone manifest declares
   FileTimestamp `C617.1` + `3B52.1`; the Watch manifest declares SystemBootTime
   `35F9.1`.
-- The phone `Info.plist` has `NSAlarmKitUsageDescription`; the Watch
-  `Info.plist` has `NSBluetoothAlwaysUsageDescription`; both are localized in
-  their `InfoPlist.xcstrings` catalogs and stale microphone/speech keys are gone.
+- The phone `Info.plist` has no `NSAlarmKitUsageDescription` (rest alarms were
+  removed; rest completion is in-app timer + haptic only) and the Watch
+  `Info.plist` has `NSBluetoothAlwaysUsageDescription`; stale microphone, speech,
+  and AlarmKit catalog keys are gone.
 
 ## Identifiers, provisioning, and certificates after removing iCloud
 

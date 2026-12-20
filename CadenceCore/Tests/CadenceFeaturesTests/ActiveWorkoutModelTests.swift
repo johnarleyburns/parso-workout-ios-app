@@ -186,6 +186,49 @@ struct ActiveWorkoutModelTests {
         #expect(m.pauseOrigin == .manual)
     }
 
+    @Test func presentRePresentsWhenSurfaceAlreadyHoldsSameSession() async throws {
+        let ctx = try makeContext()
+        let session = WorkoutSession(title: "Empty", date: Date())
+        ctx.insert(session)
+        let m = ActiveWorkoutModel(defaults: testDefaults())
+        m.startStrength(session)
+        guard case .session? = m.presentedSurface else {
+            Issue.record("start must present")
+            return
+        }
+        // Simulate a stalled binding that still carries .session(session) after
+        // SwiftUI dropped the cover during a sheet-dismissal race.
+        m.present()
+        // The model clears the stale binding synchronously and re-emits on the
+        // next main-actor turn. Poll with yields so a loaded CI runner cannot
+        // resume the test before that turn runs.
+        for _ in 0..<100 {
+            if case .session(let shown)? = m.presentedSurface {
+                #expect(shown.id == session.id)
+                return
+            }
+            await Task.yield()
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        Issue.record("present must clear and re-emit the same session identity")
+    }
+
+    @Test func presentReopensMinimizedEmptyWorkout() throws {
+        let ctx = try makeContext()
+        let session = WorkoutSession(title: "Empty", date: Date())
+        ctx.insert(session)
+        let m = ActiveWorkoutModel(defaults: testDefaults())
+        m.startStrength(session)
+        m.minimize()
+        #expect(m.presentedSurface == nil)
+        m.present()
+        guard case .session(let shown)? = m.presentedSurface else {
+            Issue.record("Resume must reopen the workout cover")
+            return
+        }
+        #expect(shown.id == session.id)
+    }
+
     @Test func discardActiveClearsEverythingWithoutStampingEnd() throws {
         let ctx = try makeContext()
         let session = WorkoutSession(title: "Push", date: Date())

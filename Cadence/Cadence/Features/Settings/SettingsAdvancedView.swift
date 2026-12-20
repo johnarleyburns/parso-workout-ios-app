@@ -46,12 +46,6 @@ struct SettingsAdvancedView: View {
                     }
                 }
                 .accessibilityIdentifier("settings.celebrationStyle")
-                Picker("Rest alerts", selection: $settings.restAlertMode) {
-                    ForEach(RestAlertMode.allCases) { mode in
-                        Text(mode.displayName).tag(mode)
-                    }
-                }
-                .accessibilityIdentifier("settings.restAlertMode")
             }
 
             settingsSection(String(localized: "Health & Sensors"),

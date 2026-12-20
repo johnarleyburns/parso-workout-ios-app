@@ -10,6 +10,7 @@ extension HomeView {
         AnyView(ZStack {
             dashboardNavigation
             dashboardTransientOverlays
+            HomeSurfaceVisibilityObserver { publishCachedDashboard() }
         })
     }
 
@@ -99,17 +100,6 @@ extension HomeView {
                 HomeRecommendationDetailSheet(
                     recommendation: alternative,
                     timeText: String(localized: "Indoor preview"))
-            }
-            .sheet(item: $homeCoachReviewRecommendation) { recommendation in
-                HomeRecommendationDetailSheet(
-                    recommendation: recommendation,
-                    timeText: recommendation.durationMinutes.map {
-                        String(localized: "\($0) min")
-                    } ?? "",
-                    onStart: {
-                        homeCoachReviewRecommendation = nil
-                        startHomeRecommendation(recommendation)
-                    })
             }
             .alert("Workout already in progress", isPresented: $showWorkoutConflict) {
                 if active.strengthSession != nil {
@@ -275,13 +265,10 @@ extension HomeView {
                 }
                 .accessibilityIdentifier("workoutEditor.plan")
             }
-            .sheet(isPresented: $quickLiftPresented) {
+            .sheet(isPresented: $quickLiftPresented, onDismiss: launchPendingQuickLiftIfNeeded) {
                 QuickLiftRoutineView { plan, ladder in
+                    pendingQuickLiftStart = QuickLiftStartRequest(plan: plan, ladder: ladder)
                     quickLiftPresented = false
-                    Task { @MainActor in
-                        await Task.yield()
-                        startQuickLift(plan: plan, ladder: ladder)
-                    }
                 }
             }
             .alert("Couldn't open this workout", isPresented: Binding(

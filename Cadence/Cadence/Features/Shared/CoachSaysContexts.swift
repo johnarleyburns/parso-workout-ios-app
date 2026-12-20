@@ -68,6 +68,28 @@ enum CoachSaysContexts {
                                 refreshKey: refreshKey, cacheKeyUsesFacts: false)
     }
 
+    static func strength(title: String,
+                         elapsed: TimeInterval,
+                         workingSets: Int,
+                         exerciseCount: Int,
+                         lastSet: String? = nil,
+                         refreshKey: String = "") -> CoachSaysContext {
+        var facts = [
+            "Activity: Strength workout \(title).",
+            "Elapsed: \(Format.duration(elapsed)).",
+            "Working sets logged: \(workingSets).",
+            "Exercises logged: \(exerciseCount).",
+        ]
+        if let lastSet, !lastSet.isEmpty {
+            facts.append("Most recent set: \(lastSet).")
+        }
+        if workingSets == 0 {
+            facts.append("No sets have been logged yet.")
+        }
+        return CoachSaysContext(surface: .strength, facts: facts,
+                                refreshKey: refreshKey, cacheKeyUsesFacts: false)
+    }
+
     static func summary(_ data: WorkoutSummaryData,
                         unit: MeasurementUnitPreference) -> CoachSaysContext {
         let minutes = max(0, Int(data.durationSec / 60))

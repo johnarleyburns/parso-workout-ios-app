@@ -155,6 +155,8 @@ public final class ActiveWorkoutModel {
     /// adoption and outlives any SwiftUI view. Retained after `endStrength` so
     /// the caller can run the final flush; replaced when another session starts.
     @ObservationIgnored private var recorder: PhoneStrengthHeartRateRecorder?
+    /// Pending re-present after clearing a stale same-identity cover.
+    @ObservationIgnored private var representTask: Task<Void, Never>?
     public var heartRateRecorder: PhoneStrengthHeartRateRecorder? {
         if let session = strengthSession {
             if recorder?.sessionID != session.id { recorder = PhoneStrengthHeartRateRecorder(session: session) }
@@ -236,8 +238,29 @@ public final class ActiveWorkoutModel {
     }
 
     /// Presents the workout cover for the active session (Resume card tap).
+    /// If the cover's binding still carries this exact session (for example
+    /// after a sheet-dismissal race dropped the presentation), clear it and
+    /// re-present on the next main-actor turn so Resume never becomes a no-op.
     public func present() {
         guard let session = strengthSession else { return }
+        let sameSessionShown: Bool = {
+            if case .session(let shown)? = presentedSurface { return shown.id == session.id }
+            return false
+        }()
+        if sameSessionShown {
+            presentedSurface = nil
+            representTask?.cancel()
+            let sessionID = session.id
+            representTask = Task { @MainActor [weak self] in
+                await Task.yield()
+                guard let self, !Task.isCancelled,
+                      self.strengthSession?.id == sessionID,
+                      self.presentedSurface == nil,
+                      let active = self.strengthSession else { return }
+                self.presentedSurface = .session(active)
+            }
+            return
+        }
         presentedSurface = .session(session)
     }
 
@@ -254,14 +277,16 @@ public final class ActiveWorkoutModel {
         if isPaused, pauseOrigin == .auto {
             recordActivityAutoResume(now: now)
         }
-        if let active = strengthSession {
-            presentedSurface = .session(active)
+        if strengthSession != nil {
+            present()
         }
     }
 
     /// Hides the workout cover WITHOUT ending anything — the only way to Home
     /// mid-workout. The session stays active; Home shows the Resume card.
     public func minimize() {
+        representTask?.cancel()
+        representTask = nil
         if case .session = presentedSurface { presentedSurface = nil }
     }
 
@@ -336,6 +361,8 @@ public final class ActiveWorkoutModel {
     /// summary (via `finishedSummary`) so the cover swaps without a Home flash.
     public func endStrength(now: Date = Date()) {
         guard let session = strengthSession else { return }
+        representTask?.cancel()
+        representTask = nil
         clock.end(now: now)
         session.endedAt = clock.endedAt
         session.updatedAt = Date()
@@ -353,6 +380,8 @@ public final class ActiveWorkoutModel {
     /// Clears the active workout and its cover without stamping `endedAt`
     /// (delete flow — the session model is being soft-deleted by the caller).
     public func discardActive() {
+        representTask?.cancel()
+        representTask = nil
         if strengthSession != nil, let lease = liveWorkout.lease { _ = liveWorkout.release(lease) }
         strengthSession = nil
         restEndsAt = nil

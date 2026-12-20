@@ -4,6 +4,14 @@ import CadenceCore
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
+/// Value handoff from the routine sheet to the root workout cover. Kept
+/// until the sheet's dismissal completes so the cover can never collide with
+/// the sheet transition.
+struct QuickLiftStartRequest {
+    let plan: WorkoutPlan?
+    let ladder: [Int]?
+}
+
 extension HomeView {
     /// Quick Lift is selection-first: it opens the routine page and starts
     /// nothing until the owner picks Empty Routine, a saved custom routine, or
@@ -16,6 +24,15 @@ extension HomeView {
         pendingPlan = nil
         startWarmupAfterHRGate = false
         quickLiftPresented = true
+    }
+
+    /// Called after the routine sheet has fully dismissed. Starts the chosen
+    /// plan (or Empty Routine) without racing the sheet's presentation
+    /// transaction, so the active workout cover always appears.
+    func launchPendingQuickLiftIfNeeded() {
+        guard let request = pendingQuickLiftStart else { return }
+        pendingQuickLiftStart = nil
+        startQuickLift(plan: request.plan, ladder: request.ladder)
     }
 
     /// The selection page hands back a concrete plan (or nil for Empty

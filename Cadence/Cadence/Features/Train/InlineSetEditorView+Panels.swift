@@ -165,13 +165,6 @@ extension InlineSetEditorView {
         }
     }
 
-    var detents: Set<PresentationDetent> {
-        config.hasPartners
-            ? [.custom(SetEditorPartnerSheetDetent.self)]
-            : [.custom(SetEditorSheetDetent.self)]
-    }
-
-
     var selectedPerformerName: String {
         guard let performerID else { return "Me" }
         return config.roster.first(where: { $0.personID == performerID })?.name ?? String(localized: "Partner")

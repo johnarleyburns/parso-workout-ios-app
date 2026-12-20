@@ -44,11 +44,11 @@ extension SessionView {
         case .addRest:
             rest.add(30)
             active.restEndsAt = rest.endsAt
-            syncRestAlarm(to: rest.endsAt)
+            syncRestEnd(to: rest.endsAt)
         case .skipRest:
             rest.skip()
             active.restEndsAt = nil
-            syncRestAlarm(to: nil)
+            syncRestEnd(to: nil)
         }
     }
 }

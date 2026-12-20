@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
@@ -137,10 +138,61 @@ extension HomeView {
     func refreshTodayCoachProjectionCache() async {
         await Task.yield()
         guard !Task.isCancelled else { return }
-        let projection = homeCoachTodayProjection()
+        guard let container = cadenceModelContainer else {
+            let projection = homeCoachTodayProjection()
+            guard !Task.isCancelled else { return }
+            if cachedCoachProjection != projection { cachedCoachProjection = projection }
+            return
+        }
+        let now = Date()
+        let calendar = MondayFirstCalendar.make()
+        let items = todayScheduledItems(now: now, calendar: calendar)
+        let scheduledLegacy = HomeTodaySchedulePresenter.coachItems(items)
+        let weatherDisplay = HomeWeatherEligibility.display(
+            snapshot: recommendationState.weather,
+            cachedAt: homeCoachWeatherCachedAt,
+            now: now,
+            preferenceEnabled: settings.useWeatherForCoach,
+            authorized: HomeWeatherProvider.shared.isWeatherAuthorized(),
+            unit: settings.unit)
+        let weather = weatherDisplay == nil ? nil : recommendationState.weather
+        let recommendation = recommendationState.recommendation
+        let hazardReason = weatherDisplay?.hazardReason
+        let weatherAvailable = weatherDisplay != nil
+        let background = await Task.detached(priority: .utility) { () -> HomeCoachBackgroundHistory in
+            let bg = ModelContext(container)
+            let bgSessions = (try? WorkoutRepository.allSessions(bg)) ?? []
+            let bgCardio = (try? WorkoutRepository.allCardio(bg)) ?? []
+            let bgMindful = (try? bg.fetch(FetchDescriptor<MindfulnessSession>())) ?? []
+            let history = HomeWeeklyCoachHistory.make(
+                sessions: bgSessions, cardio: bgCardio, mindfulness: bgMindful,
+                now: now, weather: weather, recommendation: recommendation,
+                scheduledToday: scheduledLegacy, refreshContext: nil)
+            let hasEligible = bgSessions.contains {
+                $0.deletedAt == nil && $0.countsAsStrengthHistory && $0.date <= now
+            } || bgCardio.contains {
+                $0.deletedAt == nil && $0.end != nil && $0.start <= now
+            } || bgMindful.contains {
+                $0.kind == .yoga && $0.endedAt != nil && $0.start <= now
+            }
+            return HomeCoachBackgroundHistory(history: history, hasEligibleHistory: hasEligible)
+        }.value
         guard !Task.isCancelled else { return }
+        let history = homeCoachHistoryWithContext(
+            base: background.history, scheduledItems: items,
+            weatherDisplayAvailable: weatherAvailable, hazardReason: hazardReason,
+            now: now, calendar: calendar)
+        let presentation = makeHomeCoachPresentation(
+            history: history, scheduledItems: items, now: now, calendar: calendar,
+            hasEligibleHistoryOverride: background.hasEligibleHistory)
+        let projection = HomeCoachTodayProjection(presentation: presentation, history: history)
         if cachedCoachProjection != projection {
             cachedCoachProjection = projection
         }
     }
+}
+
+private struct HomeCoachBackgroundHistory: Sendable {
+    let history: HomeWeeklyCoachHistory
+    let hasEligibleHistory: Bool
 }

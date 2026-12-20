@@ -81,7 +81,6 @@ struct SessionView: View {
     @State var recentExerciseSelection: String?
     /// Planned-only rows read this cache instead of fetching in the view body.
     @State var plannedLastTimeTexts: [String: String] = [:]
-    let idleTimer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
     @State var cache = SessionHistoryCache()
     /// Each performer's rep pattern across every movement they have logged, keyed
     /// by `SessionRenderModel.performerKey`. Refreshed with the render cache, so a
@@ -93,6 +92,8 @@ struct SessionView: View {
     /// every redraw (field test 2026-08-19 #4).
     @State var plannedExerciseIndex: [String: Exercise] = [:]
     @State var liveVolumeState = LiveWorkoutVolumeState()
+    @State var liveVolumeGeneration = 0
+    @State var liveVolumeTask: Task<Void, Never>?
     @State var liveVolumePerformers: [VolumeSummaryPerformer] = []
     @State var liveVolumePerformerStates: [String: LiveWorkoutVolumeState] = [:]
     /// Number of strength sessions in the current week, used by the live Coach

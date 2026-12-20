@@ -132,7 +132,7 @@ struct RecordCardioView: View {
             elapsed: TimeInterval(recorder.elapsed),
             distanceM: recorder.usesGPS ? recorder.distanceMeters : nil,
             paceSecPerKm: recorder.usesGPS ? recorder.pace : nil,
-            refreshKey: "\(recorder.elapsed / 30)")
+            refreshKey: "\(recorder.elapsed / 60)")
     }
 
     private func startRecorder(_ type: CardioType) {

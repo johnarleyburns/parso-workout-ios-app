@@ -117,7 +117,7 @@ struct InlineSetEditorView: View {
             }
             .safeAreaInset(edge: .bottom) { footer }
             .background(CadenceTheme.groupedSurface.ignoresSafeArea())
-            .navigationTitle(Text("\(config.exerciseName.localizedExerciseName) · \(config.setNumberText)"))
+            .navigationTitle(Text("Set Entry"))
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled(hasUnsavedChanges)
             .toolbar {
@@ -149,13 +149,9 @@ struct InlineSetEditorView: View {
             .sheet(isPresented: $keypadPresented) { keypad }
             .sheet(isPresented: $repsKeypadPresented) { repsKeypad }
         }
-        // Leave the live workout header (elapsed / BPM / Work-Rest) visible
-        // above the editor instead of covering it with a full-height sheet.
-        // Partner sessions carry one extra selector row, so the detent grows
-        // rather than letting Reps hide behind the Log footer.
-        .presentationDetents(detents)
-        .presentationDragIndicator(.visible)
-        .accessibilityIdentifier("setEditor.sheet")
+        // Full-page editor: the exercise name and set gauge live in the
+        // header context row underneath the "Set Entry" navigation title.
+        .accessibilityIdentifier("setEditor.screen")
         // Performer selection changes attribution/history only. The current
         // reps and load are the user's in-progress set, so switching the partner
         // at the end of entry must never overwrite work already typed.

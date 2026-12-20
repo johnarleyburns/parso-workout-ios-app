@@ -115,7 +115,7 @@ struct CladironFollowUpRegressionTests {
         #expect(editor.contains(".interactiveDismissDisabled(hasUnsavedChanges)"))
         #expect(editor.contains("CadenceFlowLayout"))
         #expect(!editor.contains("ScrollViewReader"))
-        #expect(editor.contains(".navigationTitle(Text(\"\\(config.exerciseName.localizedExerciseName) · \\(config.setNumberText)\"))"))
+        #expect(editor.contains(".navigationTitle(Text(\"Set Entry\"))"))
         #expect(editor.contains(".frame(width: 44, height: 44)"))
         #expect(editor.contains("DashboardLayoutPolicy.centeredMaxWidth"))
         #expect(!editor.contains("lineLimit(2)"))

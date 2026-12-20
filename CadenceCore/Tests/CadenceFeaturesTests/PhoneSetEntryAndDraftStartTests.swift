@@ -35,26 +35,18 @@ struct PhoneSetEntryAndDraftStartTests {
         #expect(!routes.contains("PlanningDraft"))
     }
 
-    @Test func setEditorSheetIsShorterThanTheOldNearFullHeightDetent() {
-        let tallPhone = SetEditorSheetMetrics.preferredHeight(maxDetent: 844)
-        #expect(tallPhone >= 500)
-        #expect(tallPhone <= 570)
-        #expect(abs(tallPhone - 540.16) < 0.01)
-        #expect(SetEditorSheetMetrics.preferredHeight(maxDetent: 200) == 420)
-        #expect(SetEditorSheetMetrics.preferredHeight(maxDetent: 2_000) == 600)
-    }
-
-    @Test func partnerSetEditorDetentIsTaller() {
-        let solo = SetEditorSheetMetrics.preferredHeight(maxDetent: 844)
-        let partner = SetEditorSheetMetrics.preferredHeight(
-            maxDetent: 844, extra: SetEditorSheetMetrics.partnerExtraHeight)
-        #expect(partner > solo)
-        #expect(partner <= 844)
-    }
-
-    @Test func setEditorDetentUsesTheSharedHeightMetric() throws {
+    @Test func setEditorIsAFullPageWithTheSetEntryTitle() throws {
+        let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
+        #expect(rendering.contains(".fullScreenCover(item: $setEditorPresentation"))
+        let editor = try source("Cadence/Cadence/Features/Train/InlineSetEditorView.swift")
+        let panels = try source("Cadence/Cadence/Features/Train/InlineSetEditorView+Panels.swift")
+        let combined = editor + panels
+        #expect(editor.contains(".navigationTitle(Text(\"Set Entry\"))"))
+        #expect(!combined.contains("presentationDetents"))
+        #expect(!combined.contains("SetEditorSheetDetent"))
+        #expect(!combined.contains("SetEditorPartnerSheetDetent"))
         let shared = try source("Cadence/Cadence/Features/Train/SessionViewShared.swift")
-        #expect(shared.contains("SetEditorSheetMetrics.preferredHeight(maxDetent: context.maxDetentValue)"))
+        #expect(!shared.contains("CustomPresentationDetent"))
     }
 
     /// The first "+" used to block on several redundant SwiftData history scans
@@ -85,13 +77,13 @@ struct PhoneSetEntryAndDraftStartTests {
         #expect(builder.contains("recentExerciseNames"))
     }
 
-    @Test func partnerSetEditorHasItsOwnHeaderAndTallerSheet() throws {
+    @Test func partnerSetEditorHasItsOwnHeader() throws {
         let editor = try source("Cadence/Cadence/Features/Train/InlineSetEditorView.swift")
             + (try source("Cadence/Cadence/Features/Train/InlineSetEditorView+Weight.swift"))
         let panels = try source("Cadence/Cadence/Features/Train/InlineSetEditorView+Panels.swift")
         let combined = editor + panels
         #expect(combined.contains("Who did this set?"))
-        #expect(combined.contains("SetEditorPartnerSheetDetent.self"))
+        #expect(!combined.contains("SetEditorPartnerSheetDetent"))
         #expect(editor.components(separatedBy: "scaledSystemFont(32").count - 1 >= 2)
         #expect(!editor.contains("scaledSystemFont(40"))
         #expect(!editor.contains("scaledSystemFont(42"))
@@ -125,7 +117,7 @@ struct PhoneSetEntryAndDraftStartTests {
         #expect(state.contains("editorConfig(for: exercise"))
         #expect(!state.contains("setEditorRoute"))
         let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
-        #expect(rendering.contains(".sheet(item: $setEditorPresentation"))
+        #expect(rendering.contains(".fullScreenCover(item: $setEditorPresentation"))
         #expect(rendering.contains("setEditorSheet(presentation)"))
         let support = try source("Cadence/Cadence/Features/Train/SessionView+RenderingSupport.swift")
         #expect(support.contains("func setEditorSheet(_ presentation: SetEditorPresentation)"))

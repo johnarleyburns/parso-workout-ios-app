@@ -26,7 +26,7 @@ struct WatchStrengthReviewFieldTest20261218Tests {
         let today = try #require(root.range(of: "launcherList"))
         let week = try #require(root.range(of: "WatchWeekView("))
         let muscles = try #require(root.range(of: "WatchMuscleCoverageView(summary:"))
-        let routines = try #require(root.range(of: "WatchRoutinesLibraryView()"))
+        let routines = try #require(root.range(of: "WatchRoutinesLibraryView("))
         let history = try #require(root.range(of: "WatchMyWorkoutsView("))
         #expect(today.lowerBound < week.lowerBound)
         #expect(week.lowerBound < muscles.lowerBound)

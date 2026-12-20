@@ -168,12 +168,17 @@ extension HomeView {
                 // path's historyRefreshToken already republishes every
                 // projection once. Never rebuild the dashboard or write the
                 // Watch snapshot on each logged set.
-                if active.liveWorkout.active == nil {
-                    markWorkoutHistoryChanged()
+                if active.presentedSurface == nil {
+                    scheduleLiveVolumeDashboardRefresh()
                 }
             }
             .onReceive(NotificationCenter.default.publisher(for: .readinessCheckInChanged)) { _ in
                 markWorkoutHistoryChanged()
+            }
+            .onChange(of: active.presentedSurface == nil) { _, homeVisible in
+                guard homeVisible else { return }
+                // Minimizing back to Home republishes sets logged while covered.
+                publishCachedDashboard()
             }
             .onReceive(NotificationCenter.default.publisher(for: .scheduledWorkoutCreated)) { _ in
                 // A schedule can be created from a nested routine, plan, or
@@ -282,6 +287,18 @@ extension HomeView {
         guard coachSnapshotReady else { return }
         model.updateWatchTodayPlan(watchTodayPlan(from: coachDecision,
                                                   suggestedStrength: todaySuggestedPlan))
+    }
+
+    /// Coalesces set-save volume deltas into one dashboard republish when Home
+    /// is actually visible (e.g. logged from Watch while minimized). While the
+    /// workout cover is up the finish path republishes once instead.
+    func scheduleLiveVolumeDashboardRefresh() {
+        dashboardRefreshTask?.cancel()
+        dashboardRefreshTask = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(350))
+            guard !Task.isCancelled, active.presentedSurface == nil else { return }
+            publishCachedDashboard()
+        }
     }
 }
 

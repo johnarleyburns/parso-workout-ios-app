@@ -191,8 +191,11 @@ struct FieldIssuesV3RegressionTests {
         let handler = String(lifecycle[start.lowerBound..<end.lowerBound])
         #expect(!handler.contains("makeDashboard()"))
         #expect(!handler.contains("savePlatformSnapshot"))
-        #expect(handler.contains("if active.liveWorkout.active == nil"))
-        #expect(handler.contains("markWorkoutHistoryChanged()"))
+        #expect(handler.contains("if active.presentedSurface == nil"))
+        #expect(handler.contains("scheduleLiveVolumeDashboardRefresh()"))
+        let helper = try source("Cadence/Cadence/Features/Home/HomeView+DashboardLifecycle.swift")
+        #expect(helper.contains("func scheduleLiveVolumeDashboardRefresh()"))
+        #expect(helper.contains("try? await Task.sleep(for: .milliseconds(350))"))
     }
 
     @Test func completedDayOffsetsAreProjectedOffTheRenderPath() throws {

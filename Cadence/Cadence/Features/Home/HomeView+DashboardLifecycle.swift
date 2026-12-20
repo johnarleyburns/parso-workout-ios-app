@@ -176,27 +176,7 @@ extension HomeView {
                 markWorkoutHistoryChanged()
             }
             .onReceive(NotificationCenter.default.publisher(for: .scheduledWorkoutCreated)) { _ in
-                // A schedule can be created from a nested routine, plan, or
-                // cardio setup on Home. Clear every Home-owned presentation
-                // layer so the user lands back on Home after saving. When the
-                // user is in the Calendar tab, leave Home's stack intact.
-                guard rootTabSelection.wrappedValue == .home else { return }
-                path = NavigationPath()
-                workoutControlsPresented = false
-                strengthDraftPresented = false
-                scheduledWorkoutBeingStarted = nil
-                workoutEditorPlan = nil
-                suggestedWorkoutPlan = nil
-                quickLiftPresented = false
-                cardioGoalFor = nil
-                intervalType = nil
-                timerCardioSetup = nil
-                suggestedCardio = nil
-                todayCardioReviewPresented = false
-                Task { @MainActor in
-                    await Task.yield()
-                    refreshWatchTodayPlanIfNeeded()
-                }
+                resetHomePresentationsAfterScheduleSave()
             }
             .onReceive(NotificationCenter.default.publisher(for: .scheduledWorkoutChanged)) { _ in
                 // SwiftData queries refresh the lists; clear any stale start
@@ -276,6 +256,29 @@ extension HomeView {
         return ScheduledWatchTodayBridge.todayPlan(coach: base,
                                                    records: snapshots,
                                                    payloads: scheduledPayloads())
+    }
+
+    /// A schedule can be created from a nested routine, plan, or cardio setup
+    /// on Home. Clear every Home-owned presentation layer so the user lands
+    /// back on Home after saving; leave Home's stack intact from other tabs.
+    func resetHomePresentationsAfterScheduleSave() {
+        guard rootTabSelection.wrappedValue == .home else { return }
+        path = NavigationPath()
+        workoutControlsPresented = false
+        strengthDraftPresented = false
+        scheduledWorkoutBeingStarted = nil
+        workoutEditorPlan = nil
+        suggestedWorkoutPlan = nil
+        quickLiftPresented = false
+        cardioGoalFor = nil
+        intervalType = nil
+        timerCardioSetup = nil
+        suggestedCardio = nil
+        todayCardioReviewPresented = false
+        Task { @MainActor in
+            await Task.yield()
+            refreshWatchTodayPlanIfNeeded()
+        }
     }
 
     func refreshWatchTodayPlanIfNeeded() {

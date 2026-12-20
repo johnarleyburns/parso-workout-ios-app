@@ -54,9 +54,7 @@ extension HomeView {
                         openURL(url)
                     }
                 },
-                onRetryWeather: {
-                    Task { @MainActor in await refreshHomeRecommendation() }
-                })
+                onRetryWeather: { retryHomeWeather() })
         }
     }
 

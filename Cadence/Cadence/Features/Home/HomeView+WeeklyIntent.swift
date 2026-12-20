@@ -9,8 +9,9 @@ extension HomeView {
     /// Cheap, date-bounded recompute of just the weekly rings, independent of
     /// `refreshHomeActivitySnapshot`'s full-history projection. Must never call
     /// `WorkoutRepository.allSessions` or `.allCardio`.
-    func refreshWeeklyIntentSnapshot() async {
-        guard let container = cadenceModelContainer else { return }
+    @discardableResult
+    func refreshWeeklyIntentSnapshot() async -> Bool {
+        guard let container = cadenceModelContainer else { return false }
         let now = Date()
         let weekStart = WeeklyStats.weekStart(now: now)
         let passiveSamples = self.passiveSamples
@@ -28,9 +29,10 @@ extension HomeView {
                 sessions: sessions, cardio: cardio, mindfulness: mindfulness,
                 weekStart: weekStart, now: now, cardioProfile: profile)
         }.value
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled else { return false }
+        guard weeklyIntent != snapshot else { return false }
         weeklyIntent = snapshot
-        publishCachedDashboard()
         await HomeWeeklyIntentCache.store.save(snapshot)
+        return true
     }
 }

@@ -28,7 +28,6 @@ struct RootTabView: View {
     /// TabView content, which pulled in Progress's all-history @Query and the
     /// Find catalog loader before the first Home frame appeared.
     @State private var mountedTabs: Set<Tab> = [.home]
-    @State private var watchSyncToast: WatchSyncToast?
     @State private var warmupCover = WarmupCoverController()
     @State private var weekSurface = WeekSurfacePresenter()
     /// Liveness heartbeat for crash/upgrade recovery (launch-blockers Phase 1e).
@@ -61,23 +60,10 @@ struct RootTabView: View {
             }
 
             // Explicit Watch action results use one non-layout-affecting host.
-            // Keep transient state out of the launch layout.
-            if watchSyncToast != nil {
-                GeometryReader { proxy in
-                    VStack(spacing: 8) {
-                        if let watchSyncToast {
-                            WatchSyncToastView(toast: watchSyncToast)
-                                .transition(.move(edge: .top).combined(with: .opacity))
-                        }
-                        Spacer()
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .padding(.top, proxy.safeAreaInsets.top + 52)
-                }
-                .ignoresSafeArea()
-                .allowsHitTesting(false)
+            // The observer lives in a leaf so Watch handshake updates never
+            // invalidate the root tab shell or its mounted tab bodies.
+            WatchSyncToastHost()
                 .zIndex(20)
-            }
 
         }
         .environment(\.rootTabSelection, $selection)
@@ -247,9 +233,6 @@ struct RootTabView: View {
             Text(inactivityNoticeMessage)
         }
         .modifier(WatchSettingsContextSync(settings: settings, model: model))
-        .onChange(of: model.watchSyncState) { _, state in
-            showWatchSyncToast(for: state)
-        }
         .onReceive(NotificationCenter.default.publisher(for: .cadenceShowThisWeek)) { _ in
             selection = .strength
         }
@@ -374,6 +357,39 @@ struct RootTabView: View {
                     active.finalizeHeartRate(profile: profile, sessionID: sessionID)
                 }
             }
+        }
+    }
+
+}
+
+/// Leaf observer/host for transient Watch-sync action results. Keeping the
+/// `watchSyncState` observation here means Watch handshake acknowledgements do
+/// not re-evaluate `RootTabView` and every mounted tab with it.
+private struct WatchSyncToastHost: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var watchSyncToast: WatchSyncToast?
+
+    var body: some View {
+        Group {
+            if watchSyncToast != nil {
+                GeometryReader { proxy in
+                    VStack(spacing: 8) {
+                        if let watchSyncToast {
+                            WatchSyncToastView(toast: watchSyncToast)
+                                .transition(.move(edge: .top).combined(with: .opacity))
+                        }
+                        Spacer()
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .padding(.top, proxy.safeAreaInsets.top + 52)
+                }
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+            }
+        }
+        .onChange(of: model.watchSyncState) { _, state in
+            showWatchSyncToast(for: state)
         }
     }
 

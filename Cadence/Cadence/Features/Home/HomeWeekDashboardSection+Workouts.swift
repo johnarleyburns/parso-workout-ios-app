@@ -45,7 +45,8 @@ extension HomeWeekDashboardSection {
     }
 
     var myWorkoutsList: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let groupedEntries = completedEntriesByDay
+        return VStack(alignment: .leading, spacing: 0) {
             if plannedItems.isEmpty && inProgressSessions.isEmpty && completedEntries.isEmpty {
                 Text("No workouts this week.")
                     .cadenceFont(.body)
@@ -71,8 +72,8 @@ extension HomeWeekDashboardSection {
                 .accessibilityHint("Resumes the workout")
                 .accessibilityIdentifier("home.week.inProgress.\(session.id.uuidString)")
             }
-            ForEach(completedEntriesByDay.indices, id: \.self) { index in
-                let group = completedEntriesByDay[index]
+            ForEach(groupedEntries.indices, id: \.self) { index in
+                let group = groupedEntries[index]
                 Text(verbatim: group.day.formatted(date: .abbreviated, time: .omitted))
                     .cadenceFont(.captionSemibold)
                     .foregroundStyle(CadenceTheme.textSecondary)

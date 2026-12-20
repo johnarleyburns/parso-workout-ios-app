@@ -14,6 +14,11 @@ struct HomeWeeklyCompletionStrip: View {
     let yoga: Int
     let completedDayOffsets: Set<Int>
     let onProgress: () -> Void
+    private static let weekdayFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.setLocalizedDateFormatFromTemplate("EEE")
+        return formatter
+    }()
     private var calendar: Calendar { MondayFirstCalendar.make() }
 
     var body: some View {
@@ -66,10 +71,7 @@ struct HomeWeeklyCompletionStrip: View {
     }
 
     private func dayLabel(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale.current
-        formatter.setLocalizedDateFormatFromTemplate("EEE")
-        return formatter.string(from: date)
+        Self.weekdayFormatter.string(from: date)
     }
 }
 

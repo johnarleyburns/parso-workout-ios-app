@@ -34,9 +34,12 @@ struct HomeRecommendationRefreshKey: Equatable {
     let preferredSetsPerExercise: Int
     let trainingGoal: TrainingGoal
     let preferredWorkoutStyle: SuggestedWorkoutStyle
-    let weather: WorkoutWeatherSnapshot?
-    let weatherCachedAt: Date?
     let weatherPreferenceEnabled: Bool
+    let weatherAuthorized: Bool
+    /// Weather is refreshed only at a bounded wall-clock slot or explicit retry,
+    /// never as a consequence of writing the fetched weather back into state.
+    let weatherRefreshSlot: Int
+    let weatherRetryToken: UUID
     let scheduledToday: [HomeScheduledActivity]
 }
 
@@ -250,11 +253,18 @@ extension HomeView {
             preferredSetsPerExercise: settings.coachSchedulePreferences.desiredSetsPerExercise,
             trainingGoal: settings.trainingGoal,
             preferredWorkoutStyle: settings.preferredWorkoutStyle,
-            weather: recommendationState.weather,
-            weatherCachedAt: homeCoachWeatherCachedAt,
             weatherPreferenceEnabled: settings.useWeatherForCoach,
+            weatherAuthorized: HomeWeatherProvider.shared.isWeatherAuthorized(),
+            weatherRefreshSlot: Self.weatherRefreshSlot(for: now),
+            weatherRetryToken: homeWeatherRetryToken,
             scheduledToday: HomeTodaySchedulePresenter.recommendationContexts(
                 cachedTodayScheduledItems))
+    }
+
+    /// 20-minute wall-clock slot. It is only a refresh budget; reading the
+    /// clock here does not schedule a timer or invalidate the view.
+    static func weatherRefreshSlot(for date: Date) -> Int {
+        Int(date.timeIntervalSince1970 / (20 * 60))
     }
 
     func homeRecommendationContextKey(now: Date) -> String {
@@ -324,6 +334,7 @@ extension HomeView {
             return HomeRecommendationEngine.recommend(input: input)
         }.value
         guard !Task.isCancelled, recommendationGenerationToken == token else { return }
+        guard recommendationState.recommendation != recommendation else { return }
         recommendationState.recommendation = recommendation
         HomeRecommendationHistoryStore.record(id: recommendation.id, now: now)
     }

@@ -25,7 +25,6 @@ struct SwimRecordView: View {
 
     @State private var started = false
     @State private var startDate = Date()
-    @State private var now = Date()
     @State private var targetLaps = 20
     @State private var laps = 0
     @State private var mode: CardioTrainingMode = .steady
@@ -38,7 +37,6 @@ struct SwimRecordView: View {
     @State private var cancelled = false
     /// Coordinator session id; inactivity is owned by `AppModel.phoneCardio`, not this view.
     @State private var phoneSessionID: UUID?
-    private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
         Group {
@@ -57,7 +55,20 @@ struct SwimRecordView: View {
             } else {
                 NavigationStack {
                     Group {
-                        if started { liveScreen } else { setupScreen }
+                        if started {
+                            SwimLiveScreen(
+                                startDate: startDate,
+                                pausedAt: pausedAt,
+                                pausedTotal: pausedTotal,
+                                laps: $laps,
+                                targetLaps: targetLaps,
+                                showsCoachSays: showsCoachSays,
+                                onPauseToggle: togglePause,
+                                onEnd: endSwim,
+                                onTick: phoneTick)
+                        } else {
+                            setupScreen
+                        }
                     }
                     .navigationTitle(started ? "Swimming" : "Swim")
                     .navigationBarTitleDisplayMode(.inline)
@@ -83,12 +94,6 @@ struct SwimRecordView: View {
             model.phoneCardioUserAction()
         }
         .keepAwake(started && finishedSummary == nil)
-        .onReceive(tick) { now = $0; phoneTick() }
-    }
-
-    private var elapsed: TimeInterval {
-        let ref = pausedAt ?? now
-        return max(0, ref.timeIntervalSince(startDate) - pausedTotal)
     }
 
     private func adoptParked() {
@@ -99,7 +104,6 @@ struct SwimRecordView: View {
         targetLaps = parked.targetLaps
         pausedTotal = parked.clock.pausedAccumulated
         pausedAt = parked.clock.pausedSince
-        now = Date()
         started = true
         phoneSessionID = model.phoneCardio.session?.id
     }
@@ -172,7 +176,7 @@ struct SwimRecordView: View {
                         intervalPlan = interval.plan
                         return
                     }
-                    startDate = Date(); now = Date(); started = true
+                    startDate = Date(); started = true
                     let ctx = PhoneCardioContext(recorder: nil)
                     ctx.targetLaps = targetLaps
                     phoneSessionID = model.beginPhoneCardio(
@@ -190,74 +194,6 @@ struct SwimRecordView: View {
             .padding(.vertical, CadenceTheme.pageTopInset)
         }
         .background(CadenceTheme.groupedSurface.ignoresSafeArea())
-    }
-
-    private var liveScreen: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack { WallClockLabel(); Spacer() }
-                CadenceMetricText(text: Format.duration(elapsed))
-                    .frame(maxWidth: .infinity)
-                    .accessibilityIdentifier("swim.elapsed")
-                VStack(spacing: 4) {
-                    Text("\(laps)/\(targetLaps)")
-                        .cadenceFont(.title)
-                        .foregroundStyle(CadenceTheme.textPrimary)
-                        .monospacedDigit()
-                        .accessibilityIdentifier("swim.laps")
-                    Text("laps").cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
-                }
-                .frame(maxWidth: .infinity)
-
-                if showsCoachSays {
-                    CoachSaysView(context: CoachSaysContexts.cardio(
-                        title: String(localized: "Swim"),
-                        elapsed: elapsed,
-                        laps: laps,
-                        targetLaps: targetLaps,
-                        refreshKey: "\(Int(elapsed / 60))-\(laps)"))
-                }
-
-                HStack(spacing: 32) {
-                    Button { if laps > 0 { laps -= 1 } } label: {
-                        Image(systemName: "minus.circle.fill")
-                            .scaledSystemFont(48, relativeTo: .largeTitle)
-                            .frame(minWidth: CadenceTheme.hitTarget,
-                                   minHeight: CadenceTheme.hitTarget)
-                            .contentShape(Rectangle())
-                    }
-                    .accessibilityIdentifier("swim.lapMinus")
-                    .accessibilityLabel("Remove a lap")
-                    Button { laps += 1 } label: {
-                        Image(systemName: "plus.circle.fill")
-                            .scaledSystemFont(48, relativeTo: .largeTitle)
-                            .frame(minWidth: CadenceTheme.hitTarget,
-                                   minHeight: CadenceTheme.hitTarget)
-                            .contentShape(Rectangle())
-                    }
-                    .accessibilityIdentifier("swim.lapPlus")
-                    .accessibilityLabel("Add a lap")
-                }
-                .frame(maxWidth: .infinity)
-                .tint(CadenceTheme.accent)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, CadenceTheme.pagePaddingCompact)
-            .padding(.vertical, CadenceTheme.pageTopInset)
-        }
-        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            CadenceBottomBar {
-                VStack(spacing: CadenceTheme.bottomBarGap) {
-                    WorkoutControlBar(isPaused: pausedAt != nil, onPauseToggle: togglePause,
-                                      onEnd: endSwim, idPrefix: "swim")
-                    if pausedAt != nil && model.phoneCardioAutoPaused { AutoPausedBanner(idPrefix: "swim") }
-                    if pausedAt != nil {
-                        ReturnToTodayButton(idPrefix: "swim") { dismiss() }
-                    }
-                }
-            }
-        }
     }
 
     private func endSwim() {
@@ -298,6 +234,139 @@ struct SwimRecordView: View {
             } else {
                 dismiss()
             }
+        }
+    }
+}
+
+// MARK: - Live surface (isolated observations)
+
+private struct SwimLiveScreen: View {
+    let startDate: Date
+    let pausedAt: Date?
+    let pausedTotal: TimeInterval
+    @Binding var laps: Int
+    let targetLaps: Int
+    let showsCoachSays: Bool
+    let onPauseToggle: () -> Void
+    let onEnd: () -> Void
+    let onTick: () -> Void
+    @Environment(\.dismiss) private var dismiss
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack { WallClockLabel(); Spacer() }
+                SwimElapsedView(startDate: startDate, pausedAt: pausedAt, pausedTotal: pausedTotal)
+                SwimLapsView(laps: laps, targetLaps: targetLaps)
+
+                if showsCoachSays {
+                    SwimCoachSaysHost(startDate: startDate, pausedAt: pausedAt,
+                                      pausedTotal: pausedTotal, laps: laps, targetLaps: targetLaps)
+                }
+
+                HStack(spacing: 32) {
+                    Button { if laps > 0 { laps -= 1 } } label: {
+                        Image(systemName: "minus.circle.fill")
+                            .scaledSystemFont(48, relativeTo: .largeTitle)
+                            .frame(minWidth: CadenceTheme.hitTarget,
+                                   minHeight: CadenceTheme.hitTarget)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityIdentifier("swim.lapMinus")
+                    .accessibilityLabel("Remove a lap")
+                    Button { laps += 1 } label: {
+                        Image(systemName: "plus.circle.fill")
+                            .scaledSystemFont(48, relativeTo: .largeTitle)
+                            .frame(minWidth: CadenceTheme.hitTarget,
+                                   minHeight: CadenceTheme.hitTarget)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityIdentifier("swim.lapPlus")
+                    .accessibilityLabel("Add a lap")
+                }
+                .frame(maxWidth: .infinity)
+                .tint(CadenceTheme.accent)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+            .padding(.vertical, CadenceTheme.pageTopInset)
+        }
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            CadenceBottomBar {
+                VStack(spacing: CadenceTheme.bottomBarGap) {
+                    WorkoutControlBar(isPaused: pausedAt != nil, onPauseToggle: onPauseToggle,
+                                      onEnd: onEnd, idPrefix: "swim")
+                    if pausedAt != nil && model.phoneCardioAutoPaused { AutoPausedBanner(idPrefix: "swim") }
+                    if pausedAt != nil {
+                        ReturnToTodayButton(idPrefix: "swim") { dismiss() }
+                    }
+                }
+            }
+        }
+        .background(PhoneCardioTickTicker(onTick: onTick))
+    }
+}
+
+private enum SwimElapsedMath {
+    static func elapsed(startDate: Date, pausedAt: Date?, pausedTotal: TimeInterval,
+                        now: Date) -> TimeInterval {
+        let ref = pausedAt ?? now
+        return max(0, ref.timeIntervalSince(startDate) - pausedTotal)
+    }
+}
+
+private struct SwimElapsedView: View {
+    let startDate: Date
+    let pausedAt: Date?
+    let pausedTotal: TimeInterval
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            let elapsed = SwimElapsedMath.elapsed(startDate: startDate, pausedAt: pausedAt,
+                                                  pausedTotal: pausedTotal, now: context.date)
+            CadenceMetricText(text: Format.duration(elapsed))
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("swim.elapsed")
+        }
+    }
+}
+
+private struct SwimLapsView: View {
+    let laps: Int
+    let targetLaps: Int
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Text("\(laps)/\(targetLaps)")
+                .cadenceFont(.title)
+                .foregroundStyle(CadenceTheme.textPrimary)
+                .monospacedDigit()
+                .accessibilityIdentifier("swim.laps")
+            Text("laps").cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+private struct SwimCoachSaysHost: View {
+    let startDate: Date
+    let pausedAt: Date?
+    let pausedTotal: TimeInterval
+    let laps: Int
+    let targetLaps: Int
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            let elapsed = SwimElapsedMath.elapsed(startDate: startDate, pausedAt: pausedAt,
+                                                  pausedTotal: pausedTotal, now: context.date)
+            CoachSaysView(context: CoachSaysContexts.cardio(
+                title: String(localized: "Swim"),
+                elapsed: elapsed,
+                laps: laps,
+                targetLaps: targetLaps,
+                refreshKey: "\(Int(elapsed / 60))-\(laps)"))
         }
     }
 }

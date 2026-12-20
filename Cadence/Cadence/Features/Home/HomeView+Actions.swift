@@ -87,11 +87,11 @@ extension HomeView {
     /// a background context so a Home refresh cannot fault a large history graph
     /// on the main actor. Active set-entry changes do not alter these rows;
     /// completion and edits bump `historyRefreshToken`.
-    func refreshHomeActivitySnapshot() async {
+    @discardableResult
+    func refreshHomeActivitySnapshot() async -> Bool {
         let key = activityCacheKey
         if let cached = HomeActivityCache.shared.cached(for: key) {
-            apply(cached)
-            return
+            return apply(cached)
         }
         let signpostID = OSSignpostID(log: Self.healthIngestLog)
         os_signpost(.begin, log: Self.healthIngestLog, name: "homeActivityProjection", signpostID: signpostID)
@@ -103,7 +103,9 @@ extension HomeView {
             let passiveSamples = self.passiveSamples
             let userAge = settings.userAge
             let maximumHROverride = settings.cardioMaximumHROverride
-            dashboardActivityReady = false
+            // Keep the last settled projection visible while a newer history
+            // snapshot is computed off-main. Flipping ready false here made the
+            // Coach card and skeleton flash on every completion/edit refresh.
             projection = await Task.detached(priority: .utility) { [container, now, passiveSamples, userAge, maximumHROverride] in
                 let backgroundContext = ModelContext(container)
                 let sessions = (try? WorkoutRepository.allSessions(backgroundContext)) ?? []
@@ -172,7 +174,7 @@ extension HomeView {
                         sessions: sessions, cardio: cardio, scheduled: scheduled, now: now),
                     completedDayOffsets: completedOffsets)
             }.value
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled else { return false }
         } else {
             let week = TodayActivityPresenter.weekEntries(sessions: sessions, cardio: cardio, now: now)
             let weeklyVolume = HomeWeeklyVolumeProjection.make(
@@ -203,33 +205,36 @@ extension HomeView {
                     sessions: sessions, cardio: cardio, mindfulness: mindfulnessSessions,
                     weekStart: WeeklyStats.weekStart(now: now)))
         }
-        apply(projection)
+        let applied = apply(projection)
         HomeActivityCache.shared.store(projection, for: key)
+        return applied
     }
 
-    private func apply(_ projection: HomeActivityProjection) {
-        cachedWorkoutsTodayRows = projection.today
-        cachedWeekStrengthEntries = projection.weekStrength
-        cachedWeekCardioEntries = projection.weekCardio
-        cachedWeeklyVolumeKg = projection.weeklyVolumeKg
-        cachedMuscleHistory = projection.muscleHistory
-        cachedWeeklyVolumeByPerformer = projection.weeklyVolumeByPerformer
-        cachedWeeklyVolumeKgByPerformer = projection.weeklyVolumeKgByPerformer
-        cachedWeeklyVolumePerformers = projection.weeklyVolumePerformers
-        cachedMuscleHistoryByPerformer = projection.muscleHistoryByPerformer
-        cachedScheduledItems = projection.scheduledItems
-        cachedRecentCardioTypes = projection.recentCardioTypes
-        cachedTodayHeroActivity = projection.heroActivity
-        cachedCompletedDayOffsets = projection.completedDayOffsets
+    /// Applies one background projection using value comparisons so a cache hit
+    /// or identical refresh never publishes no-op state mutations into SwiftUI.
+    @discardableResult
+    private func apply(_ projection: HomeActivityProjection) -> Bool {
+        var changed = false
+        if cachedWorkoutsTodayRows != projection.today { cachedWorkoutsTodayRows = projection.today; changed = true }
+        if cachedWeekStrengthEntries != projection.weekStrength { cachedWeekStrengthEntries = projection.weekStrength; changed = true }
+        if cachedWeekCardioEntries != projection.weekCardio { cachedWeekCardioEntries = projection.weekCardio; changed = true }
+        if cachedWeeklyVolumeKg != projection.weeklyVolumeKg { cachedWeeklyVolumeKg = projection.weeklyVolumeKg; changed = true }
+        if cachedMuscleHistory != projection.muscleHistory { cachedMuscleHistory = projection.muscleHistory; changed = true }
+        if cachedWeeklyVolumeByPerformer != projection.weeklyVolumeByPerformer { cachedWeeklyVolumeByPerformer = projection.weeklyVolumeByPerformer; changed = true }
+        if cachedWeeklyVolumeKgByPerformer != projection.weeklyVolumeKgByPerformer { cachedWeeklyVolumeKgByPerformer = projection.weeklyVolumeKgByPerformer; changed = true }
+        if cachedWeeklyVolumePerformers != projection.weeklyVolumePerformers { cachedWeeklyVolumePerformers = projection.weeklyVolumePerformers; changed = true }
+        if cachedMuscleHistoryByPerformer != projection.muscleHistoryByPerformer { cachedMuscleHistoryByPerformer = projection.muscleHistoryByPerformer; changed = true }
+        if cachedScheduledItems != projection.scheduledItems { cachedScheduledItems = projection.scheduledItems; changed = true }
+        if cachedRecentCardioTypes != projection.recentCardioTypes { cachedRecentCardioTypes = projection.recentCardioTypes; changed = true }
+        if cachedTodayHeroActivity != projection.heroActivity { cachedTodayHeroActivity = projection.heroActivity; changed = true }
+        if cachedCompletedDayOffsets != projection.completedDayOffsets { cachedCompletedDayOffsets = projection.completedDayOffsets; changed = true }
         if let weeklyCardio = projection.weeklyCardio {
-            cachedWeeklyCardio = weeklyCardio
-            cachedWeeklyActivityDose = projection.activityDose
-            dashboardActivityReady = true
-            publishCachedDashboard()
-        } else {
-            dashboardActivityReady = true
+            if cachedWeeklyCardio != weeklyCardio { cachedWeeklyCardio = weeklyCardio; changed = true }
+            if cachedWeeklyActivityDose != projection.activityDose { cachedWeeklyActivityDose = projection.activityDose; changed = true }
         }
-        homeActivityReady = true
+        if !dashboardActivityReady { dashboardActivityReady = true; changed = true }
+        if !homeActivityReady { homeActivityReady = true }
+        return changed
     }
 
     private var recentCardioTypesFromCurrentCardio: [WorkoutType] {

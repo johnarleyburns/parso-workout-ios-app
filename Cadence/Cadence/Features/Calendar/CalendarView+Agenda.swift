@@ -4,19 +4,21 @@ import CadenceFeatures
 import CadencePhoneFeatures
 
 extension CalendarView {
-    var selectedAgenda: some View {
-        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+    func selectedAgenda(occurrencesByDay: [Date: [ScheduledWorkoutOccurrence]]) -> some View {
+        let day = calendar.startOfDay(for: selectedDate)
+        let occurrences = (occurrencesByDay[day] ?? []).sorted { $0.date < $1.date }
+        return VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
             Text(selectedDate.formatted(date: .complete, time: .omitted))
                 .cadenceFont(.bodySemibold)
                 .foregroundStyle(CadenceTheme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
-            if selectedDayOccurrences.isEmpty {
+            if occurrences.isEmpty {
                 Text("No planned workouts")
                     .cadenceFont(.caption)
                     .foregroundStyle(CadenceTheme.textSecondary)
             } else {
                 CalendarAgendaCard(
-                    occurrences: selectedDayOccurrences,
+                    occurrences: occurrences,
                     onOpen: openOccurrence,
                     onReschedule: rescheduleOccurrence,
                     onSkip: skipOccurrence,
@@ -25,7 +27,7 @@ extension CalendarView {
         }
     }
 
-    var groupedAgenda: some View {
+    func groupedAgenda(occurrencesByDay: [Date: [ScheduledWorkoutOccurrence]]) -> some View {
         Group {
             if occurrencesByDay.isEmpty {
                 Text("No scheduled workouts this month")

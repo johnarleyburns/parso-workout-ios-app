@@ -72,3 +72,44 @@ For a fixed 60 s window and a typical rest/set loop:
   main actor in detached tasks; they remain bounded by tracker fingerprints.
 - Physical-device p95/hitch measurements are BLOCKED on this agent and must be
   collected on hardware before claiming a frame-time win.
+
+## Follow-up: Today feedback loop & active-cardio parent invalidations (2026-12-20)
+
+Physical-device profiling remains BLOCKED on this Linux agent; no frame-time or
+hitch number is claimed. This pass removes deterministic source-level loops:
+
+- **Today weather self-restart loop**: `HomeRecommendationRefreshKey` embedded
+  the fetched `weather` and `weatherCachedAt` values while
+  `refreshHomeRecommendation()` wrote a fresh `Date()` back into
+  `homeCoachWeatherCachedAt` on every run. Because SwiftUI cancels and restarts
+  a `.task(id:)` whenever its identity changes, one weather read immediately
+  cancelled its own task and started another, toggling
+  `homeCoachWeatherFetchState` between `.checking` and `.available` (and
+  re-running the Coach projection) indefinitely. The task identity now contains
+  only bounded weather trigger data (20-minute wall-clock slot + explicit retry
+  token); a still-valid snapshot is reused without writing state, and weather
+  state writes are guarded by equality.
+- **Projection churn**: the Coach projection key no longer embeds the whole
+  dashboard/weekly snapshot, and the expensive weekly-history aggregation is
+  cached by a content key (history token + counts + day/time bucket + schedule +
+  weather eligibility + recommendation). Transient weather/projection state
+  changes reuse the cached history instead of fetching all sessions/cardio/
+  mindfulness again.
+- **History refresh flash**: `refreshHomeActivitySnapshot()` no longer flips
+  `dashboardActivityReady` back to `false` at the start of every refresh; the
+  last settled projection stays visible while a cache miss computes off-main.
+  Value-equality guards prevent no-op state writes, and the activity task
+  performs one coherent dashboard/Watch publish after both projections land.
+- **Active cardio parents**: `RecordCardioView`, `OutdoorCardioView`, and
+  `SwimRecordView` no longer write a 1 Hz `now` state or observe recorder
+  elapsed/distance/HR properties in their parent bodies. The timer is a leaf
+  `PhoneCardioTickTicker`, and elapsed/distance/pace/HR/map/Coach says live in
+  small leaf views/TimelineViews so only those subtrees redraw each second.
+- **Root/other surfaces**: Watch-sync toast observation moved into a leaf host
+  so Watch handshake updates do not re-evaluate `RootTabView` and every mounted
+  tab; Calendar computes the month occurrence map/grid/dates once per body
+  instead of re-expanding every schedule inside each of 42 day cells; the
+  weekly workout list groups entries once; Home completion-strip weekday labels
+  reuse a static formatter; and `WorkoutSummaryView` builds its sections lazily.
+
+Regression guards live in `MainActorPlagueRegressionTests`.

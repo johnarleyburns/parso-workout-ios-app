@@ -22,6 +22,7 @@ struct PhoneScreenshotCatalogHost: View {
     @State private var weekSurface = WeekSurfacePresenter()
     @State private var catalogScreen: PhoneScreenshotScreen? = PhoneScreenshotSupport.interfaceScreen
     @State private var readyScreen: PhoneScreenshotScreen?
+    @State private var catalogStarted = false
     @State private var fixtures = PhoneScreenshotFixtures()
 
     var body: some View {
@@ -36,8 +37,16 @@ struct PhoneScreenshotCatalogHost: View {
         .environment(warmupCover)
         .environment(weekSurface)
         .environment(\.rootTabSelection, $selection)
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
-        .task { await runCatalogIfNeeded() }
+        .onAppear {
+            UIApplication.shared.isIdleTimerDisabled = true
+            guard !catalogStarted else { return }
+            catalogStarted = true
+            // Unstructured task: a SwiftUI .task can be cancelled by a
+            // transient view update while a heavy workout screen is mounting,
+            // which stranded the catalogue at PREPARING. The catalogue owns
+            // its own lifetime until it publishes READY/ACK transitions.
+            Task { @MainActor in await runCatalogIfNeeded() }
+        }
     }
 
     @MainActor

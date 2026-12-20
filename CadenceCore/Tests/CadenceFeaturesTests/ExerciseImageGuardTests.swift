@@ -33,6 +33,8 @@ struct ExerciseImageGuardTests {
         #expect(pipeline.contains("NSCache"))
         #expect(pipeline.contains("didReceiveMemoryWarningNotification"))
         #expect(pipeline.contains("Task.detached"))
+        #expect(pipeline.contains("actor ExerciseImageDecoder"))
+        #expect(pipeline.contains("ExerciseImageDecoder.shared.decode"))
     }
 
     @Test func everyRequiredSurfaceUsesTheSharedLeadingThumbnail() throws {

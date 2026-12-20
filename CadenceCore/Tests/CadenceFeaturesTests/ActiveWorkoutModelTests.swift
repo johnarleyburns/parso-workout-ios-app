@@ -199,12 +199,18 @@ struct ActiveWorkoutModelTests {
         // Simulate a stalled binding that still carries .session(session) after
         // SwiftUI dropped the cover during a sheet-dismissal race.
         m.present()
-        try await Task.sleep(for: .milliseconds(20))
-        guard case .session(let shown)? = m.presentedSurface else {
-            Issue.record("present must clear and re-emit the same session identity")
-            return
+        // The model clears the stale binding synchronously and re-emits on the
+        // next main-actor turn. Poll with yields so a loaded CI runner cannot
+        // resume the test before that turn runs.
+        for _ in 0..<100 {
+            if case .session(let shown)? = m.presentedSurface {
+                #expect(shown.id == session.id)
+                return
+            }
+            await Task.yield()
+            try await Task.sleep(for: .milliseconds(5))
         }
-        #expect(shown.id == session.id)
+        Issue.record("present must clear and re-emit the same session identity")
     }
 
     @Test func presentReopensMinimizedEmptyWorkout() throws {

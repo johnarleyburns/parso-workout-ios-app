@@ -157,3 +157,38 @@ hitch number is claimed. This pass traced the remaining periodic producers:
 
 Regression guards live in `SecondPassMainActorPlagueTests` and
 `PhoneStrengthHeartRateRecorderTests`.
+
+## Third pass: explicit history mirrors and leaf-owned live observations (2026-12-20)
+
+Physical-device profiling remains BLOCKED on this Linux agent; no frame-time or
+hitch number is claimed. This pass removes the remaining reactive query and
+periodic-observation paths around Today, Progress, the active strength session
+and the pre-workout HR gate:
+
+- **Today all-history queries**: `HomeView` no longer owns `@Query` arrays for
+  sessions, cardio, mindfulness, assessments, readiness, schedules or favorites.
+  A single explicit `HomeHistoryMirror` reloads those snapshots only after real
+  history/schedule/assessment/readiness changes (plus the one-shot launch load),
+  so a live strength HR flush no longer re-evaluates the whole Today tree.
+  Schedule-only edits reload just the small schedule set.
+- **Progress all-history queries**: `ProgressAnalyticsView` uses the same
+  explicit history mirror instead of five all-history `@Query` arrays, and its
+  session signature is derived on reload rather than mapped in every body.
+  Completion/save paths now broadcast `.workoutHistoryChanged` so every mounted
+  mirror refreshes together.
+- **Active strength session**: `SessionView` loads its small partner roster into
+  plain state on appear/partner add instead of observing `Person` with `@Query`,
+  removing another query invalidation from the live workout cover.
+- **Pre-workout HR gate**: the root `PreWorkoutHRView` is observation-free; the
+  strap row, Watch card, intensity estimate and Continue/Cancel actions are leaf
+  views, and only the Watch card owns the 1 s freshness tick. Strap/Watch HR
+  samples no longer redraw the whole gate.
+- **One-shot Today summary prompt**: the post-workout "View summary" Coach state
+  clears when the summary opens, another workout starts, or the local day rolls
+  over instead of sticking for the rest of the day.
+- **Idle heartbeat writes**: the 5 s root heartbeat's Live Activity request poll
+  returns without removing/writing the app-group defaults key when no request is
+  present.
+
+Regression guards live in `SecondPassMainActorPlagueTests`,
+`PlatformSnapshotTests` and the existing MainActor audit suites.

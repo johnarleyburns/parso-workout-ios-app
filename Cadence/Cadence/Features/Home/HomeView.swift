@@ -198,12 +198,12 @@ struct HomeView: View {
     @State var recommendationState = HomeRecommendationViewState()
     @State var homeCoachWeatherFetchState: HomeCoachWeatherFetchState = .idle
     @State var recommendationGenerationToken = UUID()
-    @State var homeCoachWeatherCachedAt: Date?
+    @State var homeCoachWeatherCachedAt: Date?; @State var homeWeatherRetryToken = UUID(); @State var homeWeatherLastAttemptSlot: Int?; @State var homeWeatherHandledRetryToken: UUID?
     @State var homeCoachWeatherAuthorizationChecked = false
     @State var homeJustSavedWorkoutID: UUID?
     @State var homeJustSavedDayKey: String?
     @State var homeCoachIndoorPreview: HomeRecommendation?
-    @State var cachedTodayScheduledItems: [HomeTodayScheduledItem] = []; @State var cachedCoachProjection: HomeCoachTodayProjection?
+    @State var cachedTodayScheduledItems: [HomeTodayScheduledItem] = []; @State var cachedCoachProjection: HomeCoachTodayProjection?; @State var cachedCoachHistoryKey: HomeCoachHistoryComputeKey?; @State var cachedCoachHistoryBase: HomeWeeklyCoachHistory?; @State var cachedCoachHasEligibleHistory = false
 
     func savePlatformSnapshot(for dashboard: HomeDashboardState) {
         let todayScheduled = scheduledWorkouts.first {

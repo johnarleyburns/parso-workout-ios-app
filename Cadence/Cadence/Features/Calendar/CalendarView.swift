@@ -65,25 +65,33 @@ struct CalendarView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        // Derive the month's occurrence map and grid once per body evaluation.
+        // Looking these computed properties up inside each of the 42 day cells
+        // re-expanded every scheduled record 42 times per render.
+        let occurrences = occurrencesByDay
+        let skipped = skippedOccurrences
+        let gridDates = dynamicTypeSize.isAccessibilitySize ? [] : month.dates(calendar: calendar)
+        let weekdaySymbols = dynamicTypeSize.isAccessibilitySize ? [] : month.weekdaySymbols(calendar: calendar)
+        let monthTitle = month.title(calendar: calendar)
+        return NavigationStack {
             CadenceAdaptivePage { _ in
                 ScrollView {
                     VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-                        monthHeader
+                        monthHeader(title: monthTitle)
                         if dynamicTypeSize.isAccessibilitySize {
-                            groupedAgenda
+                            groupedAgenda(occurrencesByDay: occurrences)
                         } else {
-                            weekdayHeader
-                            monthGrid
-                            if !occurrencesByDay.isEmpty {
-                                selectedAgenda
+                            weekdayHeader(symbols: weekdaySymbols)
+                            monthGrid(dates: gridDates, occurrencesByDay: occurrences)
+                            if !occurrences.isEmpty {
+                                selectedAgenda(occurrencesByDay: occurrences)
                             }
                         }
                         CalendarSkippedOccurrencesSection(
-                            occurrences: skippedOccurrences) { occurrence in
+                            occurrences: skipped) { occurrence in
                                 restoreOccurrence(occurrence)
                             }
-                        if occurrencesByDay.isEmpty && skippedOccurrences.isEmpty
+                        if occurrences.isEmpty && skipped.isEmpty
                             && !dynamicTypeSize.isAccessibilitySize {
                             Text("No scheduled workouts this month")
                                 .cadenceFont(.body)
@@ -180,7 +188,7 @@ struct CalendarView: View {
         }
     }
 
-    private var monthHeader: some View {
+    private func monthHeader(title: String) -> some View {
         HStack(alignment: .center, spacing: 12) {
             Button {
                 changeMonth(month.previous(calendar: calendar))
@@ -196,7 +204,7 @@ struct CalendarView: View {
             .accessibilityIdentifier("calendar.previousMonth")
 
             Spacer(minLength: 0)
-            Text(month.title(calendar: calendar))
+            Text(verbatim: title)
                 .cadenceFont(.title)
                 .foregroundStyle(CadenceTheme.textPrimary)
                 .multilineTextAlignment(.center)
@@ -218,9 +226,8 @@ struct CalendarView: View {
         }
     }
 
-    private var weekdayHeader: some View {
+    private func weekdayHeader(symbols: [String]) -> some View {
         LazyVGrid(columns: gridColumns, spacing: 4) {
-            let symbols = month.weekdaySymbols(calendar: calendar)
             ForEach(Array(symbols.enumerated()), id: \.offset) { _, symbol in
                 Text(verbatim: symbol)
                     .cadenceFont(.captionSemibold)
@@ -231,15 +238,17 @@ struct CalendarView: View {
         .accessibilityHidden(true)
     }
 
-    private var monthGrid: some View {
+    private func monthGrid(dates: [Date],
+                           occurrencesByDay: [Date: [ScheduledWorkoutOccurrence]]) -> some View {
         LazyVGrid(columns: gridColumns, spacing: 6) {
-            ForEach(month.dates(calendar: calendar), id: \.self) { date in
-                dayCell(date)
+            ForEach(dates, id: \.self) { date in
+                dayCell(date, occurrencesByDay: occurrencesByDay)
             }
         }
     }
 
-    private func dayCell(_ date: Date) -> some View {
+    private func dayCell(_ date: Date,
+                         occurrencesByDay: [Date: [ScheduledWorkoutOccurrence]]) -> some View {
         let day = calendar.component(.day, from: date)
         let inMonth = month.contains(date, calendar: calendar)
         let dayStart = calendar.startOfDay(for: date)

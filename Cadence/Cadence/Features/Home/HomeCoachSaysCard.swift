@@ -28,7 +28,9 @@ struct HomeCoachSaysCard: View {
     }
 
     private var isLoading: Bool { presentation.intent == .loading }
-    private var contentWidth: Double { max(1, containerWidth - metrics.padding * 2) }
+    private func contentWidth(_ metrics: HomeCoachSlotMetrics) -> Double {
+        max(1, containerWidth - metrics.padding * 2)
+    }
     private var preview: HomeCoachPreview? { isLoading ? nil : presentation.preview }
     private var rationaleText: String {
         preview?.rationale ?? presentation.message
@@ -158,8 +160,8 @@ struct HomeCoachSaysCard: View {
                         .frame(width: CGFloat(metrics.activityIconSize),
                                height: CGFloat(metrics.activityIconSize))
                     VStack(alignment: .leading, spacing: 6) {
-                        skeletonBar(width: contentWidth * 0.38, height: 12)
-                        skeletonBar(width: contentWidth * 0.52, height: 10)
+                        skeletonBar(width: contentWidth(metrics) * 0.38, height: 12)
+                        skeletonBar(width: contentWidth(metrics) * 0.52, height: 10)
                     }
                     Spacer(minLength: 0)
                 }
@@ -179,9 +181,9 @@ struct HomeCoachSaysCard: View {
         ZStack(alignment: .topLeading) {
             if isLoading {
                 VStack(alignment: .leading, spacing: 8) {
-                    skeletonBar(width: contentWidth * 0.58, height: 12)
+                    skeletonBar(width: contentWidth(metrics) * 0.58, height: 12)
                     if metrics.rationaleLines > 2 {
-                        skeletonBar(width: contentWidth * 0.40, height: 12)
+                        skeletonBar(width: contentWidth(metrics) * 0.40, height: 12)
                     }
                 }
                 .accessibilityHidden(true)
@@ -204,7 +206,7 @@ struct HomeCoachSaysCard: View {
     private func conditionsSlot(_ metrics: HomeCoachSlotMetrics) -> some View {
         Group {
             if isLoading {
-                skeletonBar(width: contentWidth * 0.35, height: 10)
+                skeletonBar(width: contentWidth(metrics) * 0.35, height: 10)
                     .accessibilityHidden(true)
                     .allowsHitTesting(false)
             } else if let weather = presentation.weather {

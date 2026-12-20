@@ -40,6 +40,10 @@ extension HomeView {
                 await Task.yield()
                 await refreshWeeklyIntentSnapshot()
                 await refreshHomeActivitySnapshot()
+                // One coherent publish after both value projections land. The
+                // two intermediate publishes used to rebuild the dashboard and
+                // Watch snapshot twice per refresh and churn dependent tasks.
+                publishCachedDashboard()
                 refreshWatchTodayPlanIfNeeded()
             }
             .onChange(of: todaySuggestedPlan?.id) { _, _ in

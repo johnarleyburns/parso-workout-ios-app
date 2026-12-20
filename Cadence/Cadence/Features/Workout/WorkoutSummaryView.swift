@@ -52,7 +52,7 @@ struct WorkoutSummaryView: View {
     private var content: some View {
         CadenceAdaptivePage { _ in
             ScrollView {
-                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                LazyVStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
                     header
                     metricsGrid
                     resultsSection

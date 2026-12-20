@@ -28,8 +28,8 @@ struct HomeCoachProjectionRefreshKey: Equatable {
     let plannedTodayCount: Int
     let dashboardReady: Bool
     let restoreComplete: Bool
-    let weeklyIntent: HomeWeeklyIntentSnapshot?
-    let dashboard: HomeDashboardState?
+    let yogaMinutes: Int
+    let cardioTargetMinutes: Double
     let recommendation: HomeRecommendation?
     let weather: WorkoutWeatherSnapshot?
     let weatherCachedAt: Date?
@@ -42,6 +42,23 @@ struct HomeCoachProjectionRefreshKey: Equatable {
     let justSavedDayKey: String?
     let justSavedWorkoutID: UUID?
     let yogaTargetMinutes: Int
+}
+
+/// Content key for the expensive all-history weekly Coach projection. Weather
+/// fetch-state transitions, dashboard rebuilds and other presentation-only
+/// changes do not alter it, so they cannot re-run the background history walk.
+struct HomeCoachHistoryComputeKey: Equatable {
+    let historyToken: UUID
+    let sessionCount: Int
+    let cardioCount: Int
+    let mindfulnessCount: Int
+    let dayKey: String
+    let timeBucket: String
+    let timeZoneIdentifier: String
+    let scheduledToday: [HomeScheduledCoachItem]
+    let weather: WorkoutWeatherSnapshot?
+    let weatherDisplayAvailable: Bool
+    let recommendation: HomeRecommendation?
 }
 
 extension HomeView {
@@ -70,8 +87,8 @@ extension HomeView {
             },
             dashboardReady: dashboardActivityReady,
             restoreComplete: displayRestoreComplete,
-            weeklyIntent: weeklyIntent,
-            dashboard: cachedDashboard,
+            yogaMinutes: Int((weeklyIntent?.yogaMinutes ?? 0).rounded()),
+            cardioTargetMinutes: cachedDashboard?.cardioDetail.targetMinutes ?? 150,
             recommendation: recommendationState.recommendation,
             weather: recommendationState.weather,
             weatherCachedAt: homeCoachWeatherCachedAt,
@@ -159,25 +176,47 @@ extension HomeView {
         let recommendation = recommendationState.recommendation
         let hazardReason = weatherDisplay?.hazardReason
         let weatherAvailable = weatherDisplay != nil
-        let background = await Task.detached(priority: .utility) { () -> HomeCoachBackgroundHistory in
-            let bg = ModelContext(container)
-            let bgSessions = (try? WorkoutRepository.allSessions(bg)) ?? []
-            let bgCardio = (try? WorkoutRepository.allCardio(bg)) ?? []
-            let bgMindful = (try? bg.fetch(FetchDescriptor<MindfulnessSession>())) ?? []
-            let history = HomeWeeklyCoachHistory.make(
-                sessions: bgSessions, cardio: bgCardio, mindfulness: bgMindful,
-                now: now, weather: weather, recommendation: recommendation,
-                scheduledToday: scheduledLegacy, refreshContext: nil)
-            let hasEligible = bgSessions.contains {
-                $0.deletedAt == nil && $0.countsAsStrengthHistory && $0.date <= now
-            } || bgCardio.contains {
-                $0.deletedAt == nil && $0.end != nil && $0.start <= now
-            } || bgMindful.contains {
-                $0.kind == .yoga && $0.endedAt != nil && $0.start <= now
-            }
-            return HomeCoachBackgroundHistory(history: history, hasEligibleHistory: hasEligible)
-        }.value
-        guard !Task.isCancelled else { return }
+        let historyKey = HomeCoachHistoryComputeKey(
+            historyToken: historyRefreshToken,
+            sessionCount: sessions.count,
+            cardioCount: cardio.count,
+            mindfulnessCount: mindfulnessSessions.count,
+            dayKey: Self.dayString(now),
+            timeBucket: WorkoutTimeOfDay(date: now, calendar: calendar).rawValue,
+            timeZoneIdentifier: calendar.timeZone.identifier,
+            scheduledToday: scheduledLegacy,
+            weather: weather,
+            weatherDisplayAvailable: weatherAvailable,
+            recommendation: recommendation)
+        let background: HomeCoachBackgroundHistory
+        if cachedCoachHistoryKey == historyKey, let cachedHistory = cachedCoachHistoryBase {
+            background = HomeCoachBackgroundHistory(
+                history: cachedHistory,
+                hasEligibleHistory: cachedCoachHasEligibleHistory)
+        } else {
+            background = await Task.detached(priority: .utility) { () -> HomeCoachBackgroundHistory in
+                let bg = ModelContext(container)
+                let bgSessions = (try? WorkoutRepository.allSessions(bg)) ?? []
+                let bgCardio = (try? WorkoutRepository.allCardio(bg)) ?? []
+                let bgMindful = (try? bg.fetch(FetchDescriptor<MindfulnessSession>())) ?? []
+                let history = HomeWeeklyCoachHistory.make(
+                    sessions: bgSessions, cardio: bgCardio, mindfulness: bgMindful,
+                    now: now, weather: weather, recommendation: recommendation,
+                    scheduledToday: scheduledLegacy, refreshContext: nil)
+                let hasEligible = bgSessions.contains {
+                    $0.deletedAt == nil && $0.countsAsStrengthHistory && $0.date <= now
+                } || bgCardio.contains {
+                    $0.deletedAt == nil && $0.end != nil && $0.start <= now
+                } || bgMindful.contains {
+                    $0.kind == .yoga && $0.endedAt != nil && $0.start <= now
+                }
+                return HomeCoachBackgroundHistory(history: history, hasEligibleHistory: hasEligible)
+            }.value
+            guard !Task.isCancelled else { return }
+            cachedCoachHistoryKey = historyKey
+            cachedCoachHistoryBase = background.history
+            cachedCoachHasEligibleHistory = background.hasEligibleHistory
+        }
         let history = homeCoachHistoryWithContext(
             base: background.history, scheduledItems: items,
             weatherDisplayAvailable: weatherAvailable, hazardReason: hazardReason,

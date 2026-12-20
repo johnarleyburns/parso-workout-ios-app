@@ -67,7 +67,8 @@ struct TodayFollowUp20261219Tests {
 
     @Test func chooseThisWorkoutIsLocalizedInEveryShippedLocale() throws {
         let raw = try source("Cadence/Cadence/Localizable.xcstrings")
-        let root = try #require(try JSONSerialization.jsonObject(with: Data(raw.utf8)) as? [String: Any])
+        let object = try JSONSerialization.jsonObject(with: Data(raw.utf8))
+        let root = try #require(object as? [String: Any])
         let strings = try #require(root["strings"] as? [String: Any])
         let entry = try #require(strings["Choose this Workout"] as? [String: Any],
                                  "Choose this Workout missing from the phone catalog")

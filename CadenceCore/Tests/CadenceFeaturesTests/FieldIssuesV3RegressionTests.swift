@@ -57,7 +57,7 @@ struct FieldIssuesV3RegressionTests {
         let model = try source("CadenceCore/Sources/CadencePhoneFeatures/ActiveWorkoutModel.swift")
         #expect(model.contains("representTask"))
         #expect(model.contains("if sameSessionShown"))
-        #expect(model.contains("self.presentedSurface = .session(session)"))
+        #expect(model.contains("self.presentedSurface = .session(active)"))
     }
 
     // MARK: Routine suggestion

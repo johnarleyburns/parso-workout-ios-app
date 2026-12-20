@@ -110,6 +110,36 @@ struct SecondPassMainActorPlagueTests {
         }
     }
 
+    @Test func preWorkoutHRGateLeavesOwnLiveObservations() throws {
+        let view = try source("Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift")
+        #expect(!view.contains("@Environment(AppModel"))
+        #expect(!view.contains("@Query"))
+        #expect(!view.contains("freshnessTick"))
+        #expect(!view.contains("while !Task.isCancelled"))
+        #expect(!view.contains("watchHRRelay"))
+        #expect(view.contains("PreWorkoutHRStrapRow()"))
+        #expect(view.contains("PreWorkoutHRWatchCard("))
+        #expect(view.contains("PreWorkoutHRActions("))
+        #expect(view.contains("Spacer(minLength: 12).frame(maxHeight: 40)"))
+        let leaves = try source("Cadence/Cadence/Features/Shared/PreWorkoutHRLeaves.swift")
+        #expect(leaves.contains("struct PreWorkoutHRStrapRow"))
+        #expect(leaves.contains("struct PreWorkoutHRWatchCard"))
+        #expect(leaves.contains("struct PreWorkoutHRIntensityEstimate"))
+        #expect(leaves.contains("struct PreWorkoutHRActions"))
+        #expect(leaves.contains("prehr.watchBPM"))
+        #expect(leaves.contains("prehr.start"))
+    }
+
+    @Test func justSavedSummaryPromptIsOneShotAndClears() throws {
+        let presentation = try source("Cadence/Cadence/Features/Home/HomeView+CoachPresentation.swift")
+        #expect(presentation.contains("func clearHomeJustSavedWorkout()"))
+        #expect(presentation.contains("clearHomeJustSavedWorkout()\n            path.append(HomeRoute.strengthSummary(id))"))
+        #expect(presentation.contains("clearHomeJustSavedWorkout()\n        path.append(HomeRoute.strengthSummary(id))"))
+        let lifecycle = try source("Cadence/Cadence/Features/Home/HomeView+DashboardLifecycle.swift")
+        #expect(lifecycle.contains("if isActive { clearHomeJustSavedWorkout() }"))
+        #expect(lifecycle.contains("if homeJustSavedDayKey != today { clearHomeJustSavedWorkout() }"))
+    }
+
     @Test func progressWeeklyAndConsistencyProjectionsArePreparedOffMain() throws {
         let weekly = try source("Cadence/Cadence/Features/Progress/ProgressView+WeeklyProgress.swift")
         #expect(!weekly.contains("HomeWeeklyIntentProjection.make"))

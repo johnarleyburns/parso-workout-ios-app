@@ -19,6 +19,11 @@ extension HomeView {
                     markWorkoutHistoryChanged()
                 }
             }
+            .onChange(of: active.isActive) { _, isActive in
+                // Starting/resuming another workout supersedes the finished
+                // workout's "View summary" prompt.
+                if isActive { clearHomeJustSavedWorkout() }
+            }
             // Recompute the coach pipeline off the render/tap path, only when history
             // or coach-relevant settings actually change.
             .task(id: TodayDisplayRestoreID(dayKey: Self.dayString(), isToday: surface == .today)) {
@@ -128,6 +133,7 @@ extension HomeView {
             .onChange(of: scenePhase) { _, newPhase in
                 guard newPhase == .active else { return }
                 let today = Self.dayString()
+                if homeJustSavedDayKey != today { clearHomeJustSavedWorkout() }
                 if settings.lastCoachComputeDay != today {
                     settings.lastCoachComputeDay = today
                     historyRefreshToken = UUID()

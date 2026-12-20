@@ -203,6 +203,10 @@ public enum CadencePlatformRequestStore {
 
     public static func consumeLiveActivityRequest(defaults: PlatformDefaultsStoring? = nil) -> LiveActivityRequest? {
         let defaults = store(defaults)
+        // The foreground 5 s heartbeat polls this while idle. Return before any
+        // read-modify-write when nothing was requested: an unconditional
+        // `removeObject` wrote the app-group plist every pulse.
+        guard defaults.object(forKey: liveActivityActionKey) != nil else { return nil }
         guard let data = defaults.data(forKey: liveActivityActionKey),
               let request = try? JSONDecoder().decode(LiveActivityRequest.self, from: data) else {
             // Remove pre-release string values after a version upgrade rather

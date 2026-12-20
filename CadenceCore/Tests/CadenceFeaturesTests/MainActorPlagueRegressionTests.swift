@@ -214,8 +214,12 @@ struct MainActorPlagueRegressionTests {
 
     @Test func rootWatchToastObservationIsLeafIsolated() throws {
         let rootTab = try source("Cadence/Cadence/App/RootTabView.swift")
-        #expect(!rootTab.contains(".onChange(of: model.watchSyncState)"))
-        #expect(rootTab.contains("WatchSyncToastHost()"))
+        let rootShell = try chunk(rootTab,
+                                  from: "struct RootTabView",
+                                  to: "private struct WatchSyncToastHost")
+        #expect(!rootShell.contains(".onChange(of: model.watchSyncState)"),
+                "Watch handshake updates must be observed by the leaf host, not the root shell")
+        #expect(rootShell.contains("WatchSyncToastHost()"))
         let host = try chunk(rootTab,
                              from: "private struct WatchSyncToastHost",
                              to: "private struct MinimizeTabBarOnScrollDown")

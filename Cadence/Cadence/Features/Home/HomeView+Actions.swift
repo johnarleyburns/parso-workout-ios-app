@@ -33,7 +33,9 @@ extension HomeView {
     /// HealthKit ingest (`syncCardioFromHealth`) intentionally does NOT count;
     /// strength completion is counted separately via `active.finishedSummary`.
     func workoutSaved() {
-        markWorkoutHistoryChanged()
+        // Refresh every mounted history mirror (Home + Progress + Calendar)
+        // through the shared notification; Home's receiver bumps its token.
+        NotificationCenter.default.post(name: .workoutHistoryChanged, object: nil)
         ContributionCoordinator.recordWorkoutCompleted()
     }
 
@@ -50,7 +52,7 @@ extension HomeView {
                                           performedBy: nil, in: context)
         try? context.save()
         if active.presentedSurface == nil { active.present() }
-        markWorkoutHistoryChanged()
+        NotificationCenter.default.post(name: .workoutHistoryChanged, object: nil)
     }
 
 

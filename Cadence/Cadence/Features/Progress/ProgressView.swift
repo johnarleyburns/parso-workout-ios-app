@@ -115,8 +115,7 @@ struct ProgressAnalyticsView: View {
     @State var mindfulnessSessions: [MindfulnessSession] = []
     @State var allAssessments: [Assessment] = []
     @State var readinessEntries: [ReadinessEntry] = []
-    @State var progressSignature: [ProgressSessionSignature] = []
-    @State var progressRecordsLoaded = false
+    @State var progressSignature: [ProgressSessionSignature]?
     @Binding var path: NavigationPath
     let questionSelection: ProgressQuestionSelection
     @State var preparedStrengthData: StrengthProgressChartData?
@@ -172,7 +171,7 @@ struct ProgressAnalyticsView: View {
             }
         }
         .task(id: progressSignature) {
-            guard progressRecordsLoaded else { return }
+            guard progressSignature != nil else { return }
             await prepareProgressData()
         }
         .task { reloadProgressRecords() }

@@ -16,7 +16,9 @@ extension HomeView {
                         homeJustSavedWorkoutID = id
                         homeJustSavedDayKey = Self.dayString()
                     }
-                    markWorkoutHistoryChanged()
+                    // One notification refreshes Home and every mounted tab
+                    // (Progress/Calendar) that no longer relies on @Query.
+                    NotificationCenter.default.post(name: .workoutHistoryChanged, object: nil)
                 }
             }
             .onChange(of: active.isActive) { _, isActive in
@@ -187,7 +189,6 @@ extension HomeView {
                 markWorkoutHistoryChanged()
             }
             .onReceive(NotificationCenter.default.publisher(for: .assessmentHistoryChanged)) { _ in
-                reloadHomeHistoryRecords()
                 markWorkoutHistoryChanged()
             }
             .onReceive(NotificationCenter.default.publisher(for: .scheduledWorkoutCreated)) { _ in

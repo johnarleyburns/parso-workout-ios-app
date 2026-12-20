@@ -26,7 +26,6 @@ extension ProgressAnalyticsView {
                                      updatedAt: $0.updatedAt,
                                      deletedAt: $0.deletedAt)
         }
-        if nextSignature != progressSignature { progressSignature = nextSignature }
-        if !progressRecordsLoaded { progressRecordsLoaded = true }
+        if progressSignature != nextSignature { progressSignature = nextSignature }
     }
 }

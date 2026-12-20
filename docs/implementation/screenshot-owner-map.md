@@ -44,6 +44,9 @@ Catalog screens (121 from `MainActor-Audit.csv` C rows) map through
 - The 93 P states are the design walkthrough states; several share a single screen
   owner with injected data/state. P76–P93 are the primary v3 visual gates and are
   specified in the implementation ledger.
-- Runtime `simctl` capture requires macOS/Xcode and is BLOCKED in this Linux agent;
-  every fixture/catalog change is still added to the application and guarded by
-  host tests.
+- Runtime `simctl` full-inventory capture was regenerated on GitHub Actions
+  macOS simulators on 2026-12-20 (App Screenshots runs 50568680706 for iPhone,
+  50568682909 for iPad and 50566828437 for Watch);
+  all 121 iPhone, 121 iPad and 114 Watch screens are published under `docs/assets/`.
+  Side-by-side audit results and remaining exact-fixture/physical-device limits are in
+  `docs/implementation/visual-fidelity-evidence.md`.

@@ -55,7 +55,7 @@ struct HomeView: View {
     @Query(filter: #Predicate<Exercise> { $0.isFavorite }, sort: \Exercise.name) var favoriteExercises: [Exercise]
     @AppStorage("home.dismissedObservationKeys.v1") var dismissedObservationKeysRaw = ""
     /// First-frame durable display restore phase; gates all history-derived Today work.
-    @State var todayDisplayRestoreState: TodayDisplayRestoreState = .notStarted
+    @State var todayDisplayRestoreState: TodayDisplayRestoreState = .notStarted; @State var initialHealthLoadStarted = false
     @State var logPickerPresented = false
     @State var workoutControlsPresented = false
     @State var recoveryOptionsPresented = false

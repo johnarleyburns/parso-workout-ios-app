@@ -345,7 +345,7 @@ private struct OutdoorCoachSaysHost: View {
     let recorder: CardioRecorder?
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { _ in
+        TimelineView(.periodic(from: .now, by: 60)) { _ in
             CoachSaysView(context: Self.liveCoachSays(type: type, clock: clock, recorder: recorder))
         }
     }

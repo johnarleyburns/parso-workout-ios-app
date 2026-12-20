@@ -358,7 +358,7 @@ private struct SwimCoachSaysHost: View {
     let targetLaps: Int
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
+        TimelineView(.periodic(from: .now, by: 60)) { context in
             let elapsed = SwimElapsedMath.elapsed(startDate: startDate, pausedAt: pausedAt,
                                                   pausedTotal: pausedTotal, now: context.date)
             CoachSaysView(context: CoachSaysContexts.cardio(

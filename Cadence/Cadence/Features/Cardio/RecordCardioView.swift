@@ -232,7 +232,7 @@ private struct RecordCardioLiveScreen: View {
                 RecordCardioStrapRow(recorder: recorder)
 
                 if showsCoachSays {
-                    TimelineView(.periodic(from: .now, by: 1)) { _ in
+                    TimelineView(.periodic(from: .now, by: 60)) { _ in
                         CoachSaysView(context: Self.liveCoachSays(recorder))
                     }
                 }

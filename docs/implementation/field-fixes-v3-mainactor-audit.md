@@ -113,3 +113,47 @@ hitch number is claimed. This pass removes deterministic source-level loops:
   reuse a static formatter; and `WorkoutSummaryView` builds its sections lazily.
 
 Regression guards live in `MainActorPlagueRegressionTests`.
+
+## Second pass: residual periodic writes and active interval redraws (2026-12-20)
+
+Physical-device profiling remains BLOCKED on this Linux agent; no frame-time or
+hitch number is claimed. This pass traced the remaining periodic producers:
+
+- **Watch HR write amplification**: every durable Watch HR batch called
+  `PhoneStrengthHeartRateRecorder.flush()` and the recorder also flushed every
+  six accepted samples. During a Watch-HR strength workout that committed
+  SwiftData on the main actor every 6–10 s, invalidating Home/Progress/Calendar
+  `@Query` arrays and redrawing the live session while scrolling. The recorder
+  now coalesces automatic writes to a 60 s wall-clock floor (hard-capped at 120
+  buffered samples), treats a clean flush as a no-op, and `AppModel` reports
+  not-yet-durable to the Watch outbox until the commit actually lands so the
+  Watch retains and retries the batch instead of acknowledging dropped data.
+  Leaving the foreground flushes the active recorder once; finalization and
+  duplicate finalization replays no longer commit unchanged summaries.
+- **Launch HealthKit task identity**: the Today health-read `.task` lived inside
+  `HomeView`'s `AnyView` navigation wrapper. It now runs once from the stable
+  outer lifecycle wrapper with an explicit one-shot flag, and all loaded values
+  are equality-guarded before publishing, so a body evaluation can never
+  re-enter the launch reads/settling sleep.
+- **Root idle heartbeat**: the 5 s pulse no longer calls
+  `WorkoutLiveActivityCoordinator.reconcile` while idle (it touched ActivityKit's
+  synchronous `Activity.activities` IPC every 5 s). Launch, scene transitions
+  and workout-boundary hooks still perform orphan reconciliation.
+- **Active interval screen**: the 0.5 s runner clock drove the whole interval
+  `ScrollView` (Coach says, map, HR, progress) through a parent body that read
+  `runner.now`. The parent now reads only static/rare state; phase background,
+  phase/countdown, round, progress, HR, route, add-minute, phase-change observer
+  and countdown overlay are leaf views, and the last-3 s flash is rendered from
+  the background leaf's timeline instead of parent `flashOn` state. HR samples
+  live in a non-view `IntervalHRTracker` so appending them does not invalidate
+  the parent.
+- **Progress render-path projections**: the weekly rings projection and 17-week
+  consistency summary moved out of `ProgressView` body evaluations into the
+  existing detached preparation task; `progressWeeklyDisplay` now reads the
+  prepared values.
+- **Leaf timelines**: `WallClockLabel` updates once per minute (matching its
+  copy), live Coach says hosts on steady cardio refresh on a minute bucket, and
+  the guided warm-up/cool-down clock no longer redraws at 4 Hz.
+
+Regression guards live in `SecondPassMainActorPlagueTests` and
+`PhoneStrengthHeartRateRecorderTests`.

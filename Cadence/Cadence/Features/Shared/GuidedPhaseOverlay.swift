@@ -205,10 +205,10 @@ struct GuidedPhaseOverlay: View {
             finished = false
             WorkoutCues.singleStart(enabled: soundsEnabled)
         }
-        // A view-owned sleep loop refreshes four times a second so the visible
-        // second changes every second even if a shared Timer publisher is
-        // coalesced by the system. The clock itself is wall-clock based, so
-        // backgrounding cannot make it drift.
+        // A view-owned sleep loop refreshes once a second so the visible
+        // second changes even if a shared Timer publisher is coalesced by the
+        // system, without redrawing the whole overlay four times a second.
+        // The clock itself is wall-clock based, so backgrounding cannot drift.
         .task {
             while !Task.isCancelled {
                 let date = Date()
@@ -217,7 +217,7 @@ struct GuidedPhaseOverlay: View {
                     finished = true
                     onFinish(total)
                 }
-                try? await Task.sleep(for: .milliseconds(250))
+                try? await Task.sleep(for: .seconds(1))
             }
         }
         .onChange(of: scenePhase) { _, phase in

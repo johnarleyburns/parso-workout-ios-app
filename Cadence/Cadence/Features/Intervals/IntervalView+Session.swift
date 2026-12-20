@@ -20,7 +20,7 @@ extension IntervalView {
         let end = Date()
         let interval = IntervalSummary.from(plan: plan, elapsed: elapsedOverride ?? runner.elapsed)
         // Real HR captured from the strap during the workout (feedback batch 5).
-        let hr = HRSampling.downsample(hrSamples)
+        let hr = HRSampling.downsample(hrTracker.samples)
         let bpms = hr.map(\.bpm).filter { $0 > 0 }
         let avgHR = bpms.isEmpty ? nil : bpms.reduce(0, +) / Double(bpms.count)
         let recorded = recorder?.end()
@@ -65,28 +65,4 @@ extension IntervalView {
             .background(Color.black.opacity(0.25), in: Capsule())
     }
 
-    var background: Color {
-        // Color-blind-safe palette swaps green/red for blue/purple (decision #20);
-        // meaning is also carried by the label + icon, never colour alone.
-        let cb = settings.intervalColorBlind
-        switch state {
-        case .work: return cb ? .blue : .green
-        case .warning: return .yellow
-        case .imminent: return reduceMotion ? .yellow : (flashOn ? .yellow : .orange)
-        case .rest: return cb ? .purple : .red
-        case .neutral: return cb ? .gray : .blue
-        }
-    }
-
-    var icon: String {
-        switch state {
-        case .work, .warning, .imminent: return "bolt.fill"
-        case .rest: return "pause.circle.fill"
-        case .neutral: return "figure.cooldown"
-        }
-    }
-
-    var label: String {
-        runner.phaseLabel.isEmpty ? String(localized: "Get Ready") : runner.phaseLabel
-    }
 }

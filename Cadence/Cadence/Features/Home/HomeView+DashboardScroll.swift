@@ -109,10 +109,16 @@ extension HomeView {
         .task(id: homeRecommendationRefreshKey) {
             await refreshHomeRecommendation()
         }
+        .task(id: homeTodayScheduleRefreshKey) {
+            await refreshTodayScheduleCache()
+        }
+        .task(id: homeCoachProjectionRefreshKey) {
+            await refreshTodayCoachProjectionCache()
+        }
     }
 
     private func todayPrimaryColumn(containerWidth: Double) -> some View {
-        let projection = homeCoachTodayProjection()
+        let projection = displayedCoachProjection
         let presentation = projection.presentation
         return VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
             dashboardTopContent(presentation: presentation,

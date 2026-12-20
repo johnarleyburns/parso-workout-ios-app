@@ -144,7 +144,7 @@ struct HomeObservationsBar: View {
                 .cadenceFont(.bodySemibold)
                 .foregroundStyle(.purple)
                 .accessibilityHidden(true)
-                .frame(minWidth: 38, minHeight: 38)
+                .frame(width: CadenceTheme.rowIconColumn, height: CadenceTheme.rowIconColumn)
                 .background(.purple.opacity(0.14), in: Circle())
             VStack(alignment: .leading, spacing: 2) {
                 Text(presentation.title)

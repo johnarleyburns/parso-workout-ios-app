@@ -13,7 +13,8 @@ extension HomeView {
     }
 
     static func dayString(_ date: Date = Date()) -> String {
-        let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; return f.string(from: date)
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 
     /// Invalidates the history-derived surfaces after a save/log/ingest/delete.

@@ -8,7 +8,19 @@ import CadenceWorkoutFeatures
 /// and Workouts. Strength opens built-in lifting plans, Yoga opens guided
 /// flows, and Saved lists the athlete's personal routines from phone/Watch.
 struct WatchRoutinesLibraryView: View {
+    /// Page-style TabView builds every sibling page; keep the destination
+    /// links out of the tree until Routines is actually on screen.
+    var isActive: Bool = true
+
     var body: some View {
+        if isActive {
+            content
+        } else {
+            Color.clear
+        }
+    }
+
+    private var content: some View {
         List {
             NavigationLink {
                 WatchStrengthRoutinesView()

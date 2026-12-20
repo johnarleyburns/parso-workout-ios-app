@@ -133,6 +133,7 @@ struct HomeWorkoutStartControls: View {
                 .accessibilityIdentifier("home.start.more")
                 .accessibilityHint("Shows every activity and custom activity creation")
             }
+            .padding(.horizontal, CadenceTheme.cardInset)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12),
                                      count: columnCount),
                       alignment: .leading,
@@ -229,7 +230,7 @@ struct HomeWorkoutStartControls: View {
                 Image(systemName: tile.symbol)
                     .cadenceFont(.bodySemibold)
                     .foregroundStyle(tile.tint)
-                    .frame(width: 32, height: 32)
+                    .frame(width: CadenceTheme.rowIconColumn, height: CadenceTheme.rowIconColumn)
                     .background(tile.tint.opacity(0.14), in: Circle())
                     .accessibilityHidden(true)
                 Text(tile.title)

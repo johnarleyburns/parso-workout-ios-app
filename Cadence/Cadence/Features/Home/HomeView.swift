@@ -44,6 +44,7 @@ struct HomeView: View {
     @Environment(WeekSurfacePresenter.self) var weekSurface: WeekSurfacePresenter?
     @Environment(\.cadenceModelContainer) var cadenceModelContainer
     @Query(sort: \WorkoutSession.date, order: .reverse) var sessions: [WorkoutSession]
+    @Query(filter: #Predicate<WorkoutSession> { $0.endedAt == nil && $0.deletedAt == nil }, sort: \WorkoutSession.date, order: .reverse) var resumableSessions: [WorkoutSession]
     @Query(sort: \CardioWorkout.start, order: .reverse) var cardio: [CardioWorkout]
     @Query(sort: \MindfulnessSession.start, order: .reverse) var mindfulnessSessions: [MindfulnessSession]
     @Query(sort: \Assessment.date, order: .reverse) var assessments: [Assessment]
@@ -201,6 +202,7 @@ struct HomeView: View {
     @State var homeJustSavedWorkoutID: UUID?
     @State var homeJustSavedDayKey: String?
     @State var homeCoachIndoorPreview: HomeRecommendation?
+    @State var cachedTodayScheduledItems: [HomeTodayScheduledItem] = []; @State var cachedCoachProjection: HomeCoachTodayProjection?
 
     func savePlatformSnapshot(for dashboard: HomeDashboardState) {
         let todayScheduled = scheduledWorkouts.first {
@@ -390,7 +392,7 @@ struct HomeView: View {
     /// Resume card source: in-memory active session, or a persisted `isResumable`
     /// candidate that ActiveWorkoutModel hasn't yet adopted.
     var resumeSession: WorkoutSession? {
-        active.strengthSession ?? ActiveSessionRecovery.candidate(in: sessions)
+        active.strengthSession ?? resumableSessions.first(where: \.isResumable)
     }
     var todayStrength: (hasStrength: Bool, exerciseNames: [String]) { TodayLogHelper.completedStrength(sessions: sessions) }
     var weeklyVolumeKg: Double { cachedWeeklyVolumeKg }

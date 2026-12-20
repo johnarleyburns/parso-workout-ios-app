@@ -20,7 +20,7 @@ extension HomeView {
     /// One settled projection per revision: history aggregation happens once
     /// and the same presentation value feeds the parent, card, strip and Why.
     var homeCoachPresentation: HomeCoachPresentation {
-        homeCoachTodayProjection().presentation
+        cachedCoachProjection?.presentation ?? homeCoachTodayProjection().presentation
     }
 
     func homeCoachTodayProjection(now: Date = Date(),
@@ -94,7 +94,7 @@ extension HomeView {
         }
     }
 
-    private var homeCoachActiveSession: HomeCoachActiveSession? {
+    var homeCoachActiveSession: HomeCoachActiveSession? {
         if let session = resumeSession {
             return HomeCoachActiveSession(
                 sessionID: session.id,

@@ -109,15 +109,22 @@ public enum ExerciseImageCacheKey {
                             pointHeight: Double,
                             scale: Double,
                             customPhotoCount: Int = 0) -> String {
-        [
+        // Quantize to whole points and whole display scale for cache identity.
+        // GeometryReader can report tiny sub-pixel width/height changes between
+        // layout passes; raw doubles in `.task(id:)` would restart the image
+        // load forever and leave photo slots permanently blank.
+        let width = max(1, Int(pointWidth.rounded()))
+        let height = max(1, Int(pointHeight.rounded()))
+        let scaleValue = max(1, Int(scale.rounded()))
+        return [
             "slot=\(slotID)",
             "exercise=\(exerciseID?.uuidString ?? "-")",
             "image=\(imageName ?? "-")",
             "rev=\(assetRevision)",
             "custom=\(customPhotoCount)",
             "pos=\(position)",
-            "pt=\(pointWidth)x\(pointHeight)",
-            "scale=\(scale)"
+            "pt=\(width)x\(height)",
+            "scale=\(scaleValue)"
         ].joined(separator: "|")
     }
 }

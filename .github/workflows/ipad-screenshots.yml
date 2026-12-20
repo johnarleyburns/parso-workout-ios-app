@@ -59,6 +59,10 @@ jobs:
           xcrun simctl spawn booted log show --last 15m --style compact \
             --predicate 'process == "Cadence"' > "$OUT/cadence-simulator-log.txt" 2>&1 || true
           ps aux | grep -i -E 'Cadence|Simulator' > "$OUT/processes.txt" 2>&1 || true
+          C=$(xcrun simctl get_app_container booted guru.parso.ios-workout-app data 2>/dev/null || true)
+          if [ -n "$C" ]; then
+            cp "$C/Documents/phone-screenshot-catalog.txt" "$OUT/phone-catalog-state.txt" 2>/dev/null || true
+          fi
 
       - name: Upload ${{ matrix.device }} screenshots
         if: always()
@@ -93,9 +97,23 @@ jobs:
             --appearance "${{ inputs.appearance }}" \
             --output "$RUNNER_TEMP/screenshots-watch-${{ inputs.language }}"
 
+      - name: Capture Watch simulator diagnostics
+        if: always()
+        run: |
+          OUT="$RUNNER_TEMP/screenshots-watch-${{ inputs.language }}"
+          mkdir -p "$OUT"
+          xcrun simctl spawn booted log show --last 20m --style compact \
+            --predicate 'process == "Cadence"' > "$OUT/cadence-watch-simulator-log.txt" 2>&1 || true
+          ps aux | grep -i -E 'Cadence|Simulator' > "$OUT/watch-processes.txt" 2>&1 || true
+          C=$(xcrun simctl get_app_container booted guru.parso.ios-workout-app.watchkitapp data 2>/dev/null || true)
+          if [ -n "$C" ]; then
+            cp "$C/Documents/watch-screenshot-catalog.txt" "$OUT/watch-catalog-state.txt" 2>/dev/null || true
+          fi
+
       - name: Upload Apple Watch screenshots
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: cadence-watch-${{ inputs.language }}-screenshots
           path: ${{ runner.temp }}/screenshots-watch-${{ inputs.language }}
-          if-no-files-found: ignore
+          if-no-files-found: warn

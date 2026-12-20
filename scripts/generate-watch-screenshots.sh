@@ -197,7 +197,7 @@ capture_interface() {
     [ -z "$raw" ] && continue
     tries=0
     ready=0
-    while [ "$tries" -lt 240 ]; do
+    while [ "$tries" -lt 480 ]; do
       if [ -f "$state" ] && [ "$(cat "$state" 2>/dev/null || true)" = "READY:$raw" ]; then
         ready=1
         break
@@ -280,7 +280,14 @@ capture_last() {
 capture_appearance() {
   local appearance="$1"
   xcrun simctl ui "$watch_udid" appearance "$appearance" 2>/dev/null || true
+  # Walk the interface catalogue first from a fresh install. Marketing captures
+  # launch and persist live workouts; leaving that state behind made the later
+  # catalogue launch stall before WatchStrengthPreview on CI.
+  install_app
+  capture_interface "$appearance"
   if [ "${CADENCE_WATCH_SCREENSHOT_SKIP_MARKETING:-0}" != "1" ]; then
+    install_app
+    prewarm
     capture_best "$appearance" home "6 9 12"
     prewarm_route -CadenceWatchScreenshotHowTo
     capture_last "$appearance" howto 10 -CadenceWatchScreenshotHowTo
@@ -296,19 +303,16 @@ capture_appearance() {
     # show the real draining-ring rest screen.
     capture_best "$appearance" rest "12 20 30 45 60" -CadenceWatchScreenshotRest
   fi
-  capture_interface "$appearance"
 }
 
 install_app
 if [ "$appearance_mode" != "dark" ]; then
   xcrun simctl ui "$watch_udid" appearance light 2>/dev/null || true
-  prewarm
   capture_appearance light
   install_app
 fi
 if [ "$appearance_mode" != "light" ]; then
   xcrun simctl ui "$watch_udid" appearance dark 2>/dev/null || true
-  prewarm
   capture_appearance dark
 fi
 

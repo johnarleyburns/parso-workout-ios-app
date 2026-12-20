@@ -143,6 +143,7 @@ struct WatchRootView: View {
             #if DEBUG
             if let screen = screenshotCatalogScreen, screen != .watchRootView {
                 WatchScreenshotCatalogView(screen: screen)
+                    .id(screen)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Color.black.ignoresSafeArea())
             }

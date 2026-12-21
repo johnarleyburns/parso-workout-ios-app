@@ -4,125 +4,215 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
+/// Settings root (SPEC §4.14): Weekly goals, Restrict equipment, Training
+/// partners, Coach says, then the ADVANCED group. Every existing setting stays
+/// reachable in its grouped destination.
 struct SettingsView: View {
     @Environment(ContributionCoordinator.self) private var contributions
     @Environment(AppSettings.self) private var settingsObject
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         @Bindable var settings = settingsObject
-        List {
-            settingsSection("Training preferences",
-                            identifier: "settings.section.preferences") {
-                NavigationLink {
-                    WeeklyGoalsView()
-                } label: {
-                    Label("Weekly Goals", systemImage: "target")
+        CadenceAdaptivePage { _ in
+            ScrollView {
+                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                    primaryGroup(coachSaysEnabled: $settings.coachSaysEnabled)
+                    coachSaysPrivacyNote
+                    advancedGroup
+                    SupportDevelopmentCard(store: contributions.store)
+                        .cadenceCard()
+                        .accessibilityIdentifier("settings.section.support")
                 }
-                .accessibilityIdentifier("settings.weeklyGoals")
+                .padding(.top, CadenceTheme.pageTopInset)
+                .padding(.bottom, CadenceTabBarClearance.scrollContentBottom)
+                .frame(maxWidth: 680, alignment: .leading)
+                .frame(maxWidth: .infinity)
             }
-
-            settingsSection("Equipment",
-                            identifier: "settings.section.equipment") {
-                NavigationLink {
-                    EquipmentRestrictionsView()
-                } label: {
-                    Label("Restrict Equipment", systemImage: "checklist")
+        }
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
+        .navigationTitle("Settings")
+        .navigationBarTitleDisplayMode(.large)
+        .navigationBarBackButtonHidden(true)
+        .toolbar(.visible, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                CadenceCircleButton(systemImage: "chevron.left",
+                                    label: "Back",
+                                    accessibilityIdentifier: "settings.back") {
+                    dismiss()
                 }
-                .accessibilityIdentifier("settings.equipmentRestrictions")
-                Text("Choose what is available when Cladiron suggests workouts, adds exercises, and searches Find.")
-                    .cadenceFont(.caption)
+            }
+        }
+        .accessibilityIdentifier("settings.root")
+    }
+
+    private func primaryGroup(coachSaysEnabled: Binding<Bool>) -> some View {
+        VStack(spacing: 0) {
+            NavigationLink {
+                WeeklyGoalsView()
+            } label: {
+                settingsRowLabel(title: "Weekly goals", value: nil)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("settings.weeklyGoals")
+            Divider().padding(.leading, CadenceTheme.cardInset)
+            NavigationLink {
+                EquipmentRestrictionsView()
+            } label: {
+                settingsRowLabel(title: "Restrict equipment", value: nil)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Restrict Equipment")
+            .accessibilityIdentifier("settings.equipmentRestrictions")
+            Divider().padding(.leading, CadenceTheme.cardInset)
+            NavigationLink {
+                TrainingPartnersSettingsDestination()
+            } label: {
+                settingsRowLabel(title: "Training partners", value: nil)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("settings.trainingPartners")
+            Divider().padding(.leading, CadenceTheme.cardInset)
+            HStack(spacing: 8) {
+                Text("Coach says")
+                    .cadenceFont(.bodyMedium)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                Spacer(minLength: 8)
+                Text(verbatim: RedesignSettingsPresenter.coachSaysValue(
+                    enabled: coachSaysEnabled.wrappedValue))
+                    .cadenceFont(.body)
                     .foregroundStyle(CadenceTheme.textSecondary)
-            }
-
-            TrainingPartnersSettingsSection()
-
-            settingsSection("Coaching",
-                            identifier: "settings.section.guidance") {
-                Toggle("Enable Coach says", isOn: $settings.coachSaysEnabled)
-                    .frame(minHeight: CadenceTheme.rowMinHeight)
+                Toggle("", isOn: coachSaysEnabled)
+                    .labelsHidden()
+                    .tint(CadenceTheme.strength)
+                    .accessibilityLabel("Enable Coach says")
                     .accessibilityIdentifier("settings.coachSaysEnabled")
-                Text("Coach says uses only Apple’s on-device Foundation Models. Your information is never sent to an external provider.")
-                    .cadenceFont(.caption)
-                    .foregroundStyle(CadenceTheme.textSecondary)
-                    .accessibilityIdentifier("settings.coachSaysPrivacy")
             }
+            .padding(.horizontal, CadenceTheme.cardInset)
+            .frame(minHeight: CadenceTheme.rowMinHeight)
+        }
+        .background(CadenceTheme.card,
+                    in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
+                                         style: .continuous))
+    }
 
-            settingsSection("Data and privacy",
-                            identifier: "settings.section.privacy") {
+    private var coachSaysPrivacyNote: some View {
+        Text("Coach says uses only Apple’s on-device Foundation Models. Your information is never sent to an external provider.")
+            .cadenceFont(.caption)
+            .foregroundStyle(CadenceTheme.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("settings.coachSaysPrivacy")
+    }
+
+    private var advancedGroup: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("ADVANCED")
+                .textCase(.uppercase)
+                .tracking(CadenceTheme.sectionLabelTracking)
+                .cadenceFont(.sectionLabel)
+                .foregroundStyle(CadenceTheme.textSecondary)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("settings.section.advanced")
+            VStack(spacing: 0) {
                 NavigationLink {
-                    TransparencyCenterView()
+                    UnitsAndEffortSettingsView()
                 } label: {
-                    Label("Transparency & Control", systemImage: "eye")
+                    settingsRowLabel(
+                        title: "Units and effort",
+                        value: RedesignSettingsPresenter.unitsSummary(
+                            unit: settingsObject.unit,
+                            distanceUnit: settingsObject.distanceUnit))
                 }
-                .accessibilityIdentifier("settings.transparency")
-                Text("See what Cladiron is doing automatically, why it happened, and how to edit, stop, retry, undo, or restore it when supported.")
-                    .cadenceFont(.caption)
-                    .foregroundStyle(CadenceTheme.textSecondary)
-                Divider()
-                HStack(spacing: CadenceTheme.rowGap) {
-                    Label("On this device", systemImage: "iphone")
-                    Spacer()
-                    Text("Local only")
-                        .cadenceFont(.caption)
-                        .foregroundStyle(CadenceTheme.textSecondary)
-                        .accessibilityIdentifier("settings.storage.status")
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("settings.measurementUnits")
+                Divider().padding(.leading, CadenceTheme.cardInset)
+                NavigationLink {
+                    PlatesAndBarSettingsView()
+                } label: {
+                    settingsRowLabel(title: "Plates and bar", value: nil)
                 }
-                .frame(minHeight: CadenceTheme.rowMinHeight)
-                Text("Your training history is stored on this iPhone. Cladiron does not send it to a server. Use Backup & Restore to export a complete copy or move it to a new device.")
-                    .cadenceFont(.caption)
-                    .foregroundStyle(CadenceTheme.textSecondary)
-            }
-
-            Section {
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("settings.platesAndBar")
+                Divider().padding(.leading, CadenceTheme.cardInset)
+                NavigationLink {
+                    HRMSettingsView()
+                } label: {
+                    settingsRowLabel(title: "Heart rate sensors", value: nil)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("settings.heartRateSensors")
+                Divider().padding(.leading, CadenceTheme.cardInset)
+                NavigationLink {
+                    AppleWatchAndHealthSettingsView()
+                } label: {
+                    settingsRowLabel(title: "Apple Watch and Health", value: nil)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("settings.appleWatchAndHealth")
+                Divider().padding(.leading, CadenceTheme.cardInset)
+                NavigationLink {
+                    BackupRestoreCenterView()
+                } label: {
+                    settingsRowLabel(title: "Backup and export", value: nil)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("settings.backupAndExport")
+                Divider().padding(.leading, CadenceTheme.cardInset)
                 NavigationLink {
                     SettingsAdvancedView()
                 } label: {
-                    Label("Advanced Settings", systemImage: "slider.horizontal.3")
+                    settingsRowLabel(
+                        title: "More",
+                        value: RedesignSettingsPresenter.moreSummary(
+                            prRule: settingsObject.prRule,
+                            formula: settingsObject.formula,
+                            workoutSounds: settingsObject.workoutSounds))
                 }
+                .buttonStyle(.plain)
                 .accessibilityIdentifier("settings.advanced")
-            } header: {
-                CadenceSectionHeader("Advanced")
-                    .accessibilityIdentifier("settings.section.advanced")
-            } footer: {
-                Text("Units, workout defaults, health and sensors, Watch sync, coach controls, exercises, and backup.")
             }
-
-            settingsSection("About and support",
-                            identifier: "settings.section.about") {
-                NavigationLink {
-                    AboutView()
-                } label: {
-                    Label("About", systemImage: "info.circle")
-                }
-                .accessibilityIdentifier("settings.about")
-
-                Text("Cladiron is open source and ad-free. A one-time tip is an optional way to support development — never required.")
-                    .cadenceFont(.caption)
-                    .foregroundStyle(CadenceTheme.textSecondary)
-            }
-
-            Section {
-                SupportDevelopmentCard(store: contributions.store)
-            }
-            .accessibilityIdentifier("settings.section.support")
+            .background(CadenceTheme.card,
+                        in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
+                                             style: .continuous))
         }
-        .listStyle(.insetGrouped)
-        .navigationTitle("Settings")
-        .navigationBarTitleDisplayMode(.large)
     }
 
-    @ViewBuilder
-    private func settingsSection<Content: View>(
-        _ title: LocalizedStringKey,
-        identifier: String,
-        @ViewBuilder content: @escaping () -> Content
-    ) -> some View {
-        Section {
-            content()
-        } header: {
-            CadenceSectionHeader(title)
-                .accessibilityIdentifier(identifier)
+    private func settingsRowLabel(title: LocalizedStringKey,
+                                  value: String?) -> some View {
+        HStack(spacing: 8) {
+            Text(title)
+                .cadenceFont(.bodyMedium)
+                .foregroundStyle(CadenceTheme.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            if let value, !value.isEmpty {
+                Text(verbatim: value)
+                    .cadenceFont(.body)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .multilineTextAlignment(.trailing)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Image(systemName: "chevron.right")
+                .cadenceFont(.captionSemibold)
+                .foregroundStyle(CadenceTheme.textSecondary)
+                .accessibilityHidden(true)
         }
+        .padding(.horizontal, CadenceTheme.cardInset)
+        .frame(minHeight: CadenceTheme.rowMinHeight)
+        .contentShape(Rectangle())
+    }
+}
+
+private struct TrainingPartnersSettingsDestination: View {
+    var body: some View {
+        List {
+            TrainingPartnersSettingsSection()
+        }
+        .listStyle(.insetGrouped)
+        .navigationTitle("Training partners")
+        .navigationBarTitleDisplayMode(.inline)
+        .accessibilityIdentifier("settings.trainingPartners.detail")
     }
 }
 

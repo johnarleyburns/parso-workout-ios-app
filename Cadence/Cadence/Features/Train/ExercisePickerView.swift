@@ -116,6 +116,10 @@ struct ExercisePickerView: View {
     @State var equipmentRestrictionToast = false
     @State var showingAllExercises = false
     @State var findContent: FindContentKind = .exercises
+    @State var findShowsLanding = true
+    @State var findRootSearch = ""
+    @State var findSettingsPresented = false
+    @State var addToWorkoutPlan: EditablePlan?
     @State var yogaCatalog: YogaCatalog?
     @State var yogaCatalogFailed = false
     @State var yogaEditor: YogaRoutineEditorPresentation?
@@ -286,26 +290,23 @@ struct ExercisePickerView: View {
         }
     }
 
+    var findListBody: some View {
+        List {
+            catalogListContent
+        }
+        .listStyle(.insetGrouped)
+        .listSectionSpacing(.compact)
+        .scrollDismissesKeyboard(usesFindLayout ? .interactively : .immediately)
+        .searchable(text: $query,
+                    placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: Text(isFind ? findSearchPrompt
+                                        : String(localized: "Search name, muscle, or equipment")))
+        .searchFocused($isSearchFocused)
+    }
+
     private var standardBody: some View {
         NavigationStack(path: $path) {
-            VStack(spacing: 0) {
-                List {
-                    catalogListContent
-                }
-                .listStyle(.insetGrouped)
-                .listSectionSpacing(.compact)
-            }
-            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
-            .navigationTitle(isFind ? String(localized: "Find") : action.navigationTitle)
-            .navigationBarTitleDisplayMode(usesFindLayout ? .large : .inline)
-            .scrollDismissesKeyboard(usesFindLayout ? .interactively : .immediately)
-            .searchable(text: $query,
-                        placement: .navigationBarDrawer(displayMode: .always),
-                        prompt: Text(isFind ? findSearchPrompt
-                                            : String(localized: "Search name, muscle, or equipment")))
-            .searchFocused($isSearchFocused)
-            .navigationDestination(for: ExerciseDetailRoute.self) { routeDestination($0) }
-            .toolbar { findToolbar }
+            standardBodyRoot
         }
         .accessibilityIdentifier(isFind ? "find.root" : "picker.search")
         .task(id: searchLoadKey) {
@@ -354,6 +355,14 @@ struct ExercisePickerView: View {
             YogaPoseInfoView(pose: pose, locale: locale)
         }
         .sheet(isPresented: $showingAllExercises) { allExercisesSheet }
+        .sheet(item: $addToWorkoutPlan) { plan in
+            NavigationStack {
+                WorkoutPlanEditor(plan: plan) { startedPlan in
+                    addToWorkoutPlan = nil
+                    startRoutinePlan(startedPlan)
+                }
+            }
+        }
         .sheet(isPresented: $equipmentRestrictionsPresented,
                onDismiss: { equipmentRestrictionToast = true }) {
             equipmentRestrictionsSheet
@@ -365,6 +374,9 @@ struct ExercisePickerView: View {
             }
         }
         .task(id: findContent) {
+            await loadYogaCatalogIfNeeded()
+        }
+        .task(id: findShowsLanding) {
             await loadYogaCatalogIfNeeded()
         }
         .onAppear {

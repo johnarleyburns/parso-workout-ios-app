@@ -25,8 +25,8 @@ enum CalendarCategory {
 
     var tint: Color {
         switch self {
-        case .strength: return CadenceTheme.success
-        case .cardio: return CadenceTheme.accentText
+        case .strength: return CadenceTheme.strength
+        case .cardio: return CadenceTheme.cardio
         case .yoga: return CadenceTheme.yoga
         case .other: return CadenceTheme.textSecondary
         }
@@ -53,51 +53,52 @@ struct CalendarAgendaCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ForEach(Array(occurrences.enumerated()), id: \.element.id) { index, occurrence in
+            ForEach(Array(occurrences.enumerated()), id: \.offset) { index, occurrence in
                 row(occurrence)
                 if index < occurrences.count - 1 {
-                    Divider().padding(.leading, 68)
+                    Divider().padding(.leading, CadenceTheme.cardInset)
                 }
             }
         }
-        .cadenceCard()
+        .background(CadenceTheme.card,
+                    in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
+                                         style: .continuous))
     }
 
     private func row(_ occurrence: ScheduledWorkoutOccurrence) -> some View {
         let status = calendarStatusTitle(for: occurrence.status)
+        let display = RedesignCalendarPresenter.agendaRow(for: occurrence)
+        let category = CalendarCategory(occurrence)
         return Button {
             onOpen(occurrence)
         } label: {
-            HStack(alignment: .top, spacing: CadenceTheme.rowGap) {
-                Text(occurrence.date.formatted(date: .omitted, time: .shortened))
-                    .cadenceFont(.captionMedium)
+            HStack(alignment: .center, spacing: CadenceTheme.rowGap) {
+                Circle()
+                    .fill(category.tint)
+                    .frame(width: 9, height: 9)
+                    .accessibilityHidden(true)
+                Text(display.title)
+                    .cadenceFont(.bodyMedium)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                if display.isRepeating {
+                    Image(systemName: "repeat")
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .accessibilityHidden(true)
+                }
+                Text(display.durationText)
+                    .cadenceFont(.body)
                     .monospacedDigit()
                     .foregroundStyle(CadenceTheme.textSecondary)
-                    .frame(minWidth: 52, alignment: .leading)
-                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
-                    Text(occurrence.title)
-                        .cadenceFont(.bodySemibold)
-                        .foregroundStyle(CadenceTheme.textPrimary)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: 6) {
-                        if occurrence.isRepeating {
-                            Image(systemName: "repeat")
-                                .cadenceFont(.caption)
-                                .foregroundStyle(CadenceTheme.textSecondary)
-                                .accessibilityHidden(true)
-                        }
-                        Text(status)
-                            .cadenceFont(.caption)
-                            .foregroundStyle(CadenceTheme.textSecondary)
-                    }
-                }
-                Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
                     .cadenceFont(.captionSemibold)
-                    .foregroundStyle(CadenceTheme.textTertiary)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                     .accessibilityHidden(true)
             }
+            .padding(.horizontal, CadenceTheme.cardInset)
             .padding(.vertical, CadenceTheme.rowVerticalPadding)
             .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
             .contentShape(Rectangle())
@@ -117,7 +118,7 @@ struct CalendarAgendaCard: View {
         .accessibilityAction(named: Text("Reschedule")) {
             onReschedule?(occurrence)
         }
-        .accessibilityLabel(Text("\(occurrence.title), \(occurrence.date.formatted(date: .omitted, time: .shortened)), \(status)"))
+        .accessibilityLabel(Text("\(occurrence.title), \(occurrence.date.formatted(date: .omitted, time: .shortened)), \(display.durationText), \(status)"))
         .accessibilityIdentifier("calendar.item.\(occurrence.id)")
     }
 }

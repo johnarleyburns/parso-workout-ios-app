@@ -152,7 +152,7 @@ struct ScheduleWorkoutSection: View {
                 Button {
                     save()
                 } label: {
-                    Label("Schedule", systemImage: "calendar.badge.plus")
+                    Label(saveButtonTitle, systemImage: "calendar.badge.plus")
                 }
                 .buttonStyle(CadencePrimaryButtonStyle())
                 .disabled(!canSave)
@@ -310,6 +310,12 @@ struct ScheduleWorkoutSection: View {
                     }
             }
         }
+    }
+
+    private var saveButtonTitle: LocalizedStringKey {
+        forcedOn && existingRecordID == nil
+            ? LocalizedStringKey("Add to calendar")
+            : LocalizedStringKey("Schedule")
     }
 
     private func save() {

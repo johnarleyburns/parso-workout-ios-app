@@ -49,10 +49,12 @@ private func progressConsistencySummary(sessions: [WorkoutSession], now: Date,
     let rawStart = calendar.date(byAdding: .day, value: -7 * 17, to: end) ?? end
     let start = calendar.dateInterval(of: .weekOfYear, for: rawStart)?.start
         ?? calendar.startOfDay(for: rawStart)
-    return ConsistencyHeatmapPresenter.display(
+    let display = ConsistencyHeatmapPresenter.display(
         sessionDates: sessions.filter { $0.deletedAt == nil }.map(\.date),
         range: DateInterval(start: start, end: end),
-        calendar: calendar).summary
+        calendar: calendar)
+    return String(localized: "\(display.trainedDays) days trained",
+                  bundle: FeatureLocalization.bundle)
 }
 
 extension ProgressAnalyticsView {

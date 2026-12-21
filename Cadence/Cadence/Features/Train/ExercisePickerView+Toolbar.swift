@@ -3,34 +3,53 @@ import CadenceCore
 import CadenceFeatures
 
 extension ExercisePickerView {
-    /// Find switches the trailing control with the selected content kind:
-    /// strength and Yoga routines create a new routine, exercises keep the
-    /// filter menu, and poses have no trailing action.
+    /// Find's root has Settings; each section has a circular back control and
+    /// the existing create/filter action for that content kind.
     @ToolbarContentBuilder
     var findToolbar: some ToolbarContent {
         if isFind {
-            if findContent == .strengthRoutines {
+            if findShowsLanding {
                 ToolbarItem(placement: .topBarTrailing) {
                     CadenceToolbarIconButton(
-                        systemImage: "plus",
-                        label: "New Strength Routine",
-                        accessibilityIdentifier: "find.newRoutine") {
-                            routineEditor = .new
+                        systemImage: "slider.horizontal.3",
+                        label: "Settings",
+                        accessibilityIdentifier: "find.settings") {
+                            Haptics.selection()
+                            findSettingsPresented = true
                         }
                 }
-            } else if findContent == .yogaRoutines {
-                ToolbarItem(placement: .topBarTrailing) {
+            } else {
+                ToolbarItem(placement: .topBarLeading) {
                     CadenceToolbarIconButton(
-                        systemImage: "plus",
-                        label: "New Yoga Routine",
-                        isEnabled: yogaCatalog != nil,
-                        accessibilityIdentifier: "find.newYogaRoutine") {
-                            yogaEditor = .new
+                        systemImage: "chevron.left",
+                        label: "Back",
+                        accessibilityIdentifier: "find.section.back") {
+                            returnToFindLanding()
                         }
                 }
-            } else if findContent == .exercises {
-                ToolbarItem(placement: .topBarTrailing) {
-                    filterMenu
+                if findContent == .strengthRoutines {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        CadenceToolbarIconButton(
+                            systemImage: "plus",
+                            label: "New Strength Routine",
+                            accessibilityIdentifier: "find.newRoutine") {
+                                routineEditor = .new
+                            }
+                    }
+                } else if findContent == .yogaRoutines {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        CadenceToolbarIconButton(
+                            systemImage: "plus",
+                            label: "New Yoga Routine",
+                            isEnabled: yogaCatalog != nil,
+                            accessibilityIdentifier: "find.newYogaRoutine") {
+                                yogaEditor = .new
+                            }
+                    }
+                } else if findContent == .exercises {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        filterMenu
+                    }
                 }
             }
         } else {

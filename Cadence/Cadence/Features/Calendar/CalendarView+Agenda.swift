@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 import CadenceCore
 import CadenceFeatures
 import CadencePhoneFeatures
@@ -8,9 +9,13 @@ extension CalendarView {
         let day = calendar.startOfDay(for: selectedDate)
         let occurrences = (occurrencesByDay[day] ?? []).sorted { $0.date < $1.date }
         return VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
-            Text(selectedDate.formatted(date: .complete, time: .omitted))
-                .cadenceFont(.bodySemibold)
-                .foregroundStyle(CadenceTheme.textPrimary)
+            Text(verbatim: RedesignCalendarPresenter.dayHeader(for: selectedDate,
+                                                               calendar: calendar,
+                                                               locale: .current))
+                .textCase(.uppercase)
+                .tracking(CadenceTheme.sectionLabelTracking)
+                .cadenceFont(.sectionLabel)
+                .foregroundStyle(CadenceTheme.textSecondary)
                 .accessibilityAddTraits(.isHeader)
             if occurrences.isEmpty {
                 Text("No planned workouts")
@@ -41,9 +46,13 @@ extension CalendarView {
                         let occurrences = (occurrencesByDay[day] ?? [])
                             .sorted { $0.date < $1.date }
                         VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
-                            Text(day.formatted(date: .complete, time: .omitted))
-                                .cadenceFont(.bodySemibold)
-                                .foregroundStyle(CadenceTheme.textPrimary)
+                            Text(verbatim: RedesignCalendarPresenter.dayHeader(for: day,
+                                                                               calendar: calendar,
+                                                                               locale: .current))
+                                .textCase(.uppercase)
+                                .tracking(CadenceTheme.sectionLabelTracking)
+                                .cadenceFont(.sectionLabel)
+                                .foregroundStyle(CadenceTheme.textSecondary)
                                 .accessibilityAddTraits(.isHeader)
                             CalendarAgendaCard(
                                 occurrences: occurrences,
@@ -76,5 +85,26 @@ extension CalendarView {
         return calendar.startOfDay(for: month.monthStart(calendar: calendar))
     }
 
+    func scheduleMenuButton(_ title: String,
+                            kind: CalendarScheduleKind,
+                            systemImage: String,
+                            identifier: String) -> some View {
+        Button {
+            openSchedule(kind)
+        } label: {
+            Label(LocalizedStringKey(title), systemImage: systemImage)
+        }
+        .accessibilityIdentifier(identifier)
+    }
 
+    /// Keeps the tapped calendar day and the current local time of day.
+    func scheduledDefaultDate(on day: Date) -> Date {
+        let time = calendar.dateComponents([.hour, .minute], from: Date())
+        var comps = calendar.dateComponents([.year, .month, .day], from: day)
+        comps.hour = time.hour
+        comps.minute = time.minute
+        comps.second = 0
+        return ScheduledWorkoutDefaults.roundedToNearestQuarterHour(
+            calendar.date(from: comps) ?? day, calendar: calendar)
+    }
 }

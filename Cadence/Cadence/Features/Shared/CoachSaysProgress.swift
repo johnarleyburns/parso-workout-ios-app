@@ -7,7 +7,7 @@ import CadencePhoneFeatures
 extension CoachSaysContexts {
     /// Facts for the Progress tab's currently selected section. The model gets
     /// the same numbers the cards below it show, so the message can name the
-    /// lift, streak, test, PR, intensity, effort, or readiness result.
+    /// lift, test, PR, intensity, effort, or readiness result.
     static func progress(question: ProgressQuestion,
                          sessions: [WorkoutSession],
                          assessments: [Assessment],
@@ -50,7 +50,6 @@ extension CoachSaysContexts {
                 range: DateInterval(start: start, end: end),
                 calendar: calendar)
             lines.append("Trained \(display.trainedDays) days in the heatmap window.")
-            lines.append("Current streak: \(display.currentStreak) days; longest streak: \(display.longestStreak) days.")
             let recent = sessions.filter {
                 $0.deletedAt == nil && $0.date >= (calendar.date(byAdding: .day, value: -28, to: now) ?? now)
             }.count

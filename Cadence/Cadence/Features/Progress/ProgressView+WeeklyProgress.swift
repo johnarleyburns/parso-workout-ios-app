@@ -5,18 +5,23 @@ import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 extension ProgressAnalyticsView {
-    /// The weekly summary moved off Home. Coach says remains first, followed by
-    /// the compact rings and then the existing muscle-coverage detail.
+    /// Progress root top card: the existing compact three-ring weekly card.
     @ViewBuilder
     var progressWeeklyHeader: some View {
+        if let display = progressWeeklyDisplay {
+            ProgressWeeklyIntentCard(display: display)
+        }
+    }
+
+    /// Coach says remains on Progress (SPEC §4.11), using the same daily cache
+    /// and prepared section data as before.
+    @ViewBuilder
+    var progressCoachSaysCard: some View {
         if !ScreenshotSupport.hidesCoachSays {
             CoachSaysView(context: progressCoachSaysContext,
                           cachePolicy: .daily,
                           isReady: progressCoachSaysReady)
                 .padding(.top, 20)
-        }
-        if let display = progressWeeklyDisplay {
-            ProgressWeeklyIntentCard(display: display)
         }
     }
 

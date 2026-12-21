@@ -12,15 +12,20 @@ extension ExercisePickerView {
         case .exercise(let id):
             if let exercise = ExerciseCatalogSnapshot.exercise(id: id, in: context) {
                 if isFind {
-                    ExerciseDetailView(exercise: exercise)
+                    ExerciseDetailView(
+                        exercise: exercise,
+                        actionTitle: String(localized: "Add to workout"),
+                        actionSystemImage: "plus",
+                        onAddToWorkout: { addToWorkoutPlan = addToWorkoutDraft(for: exercise) })
                         .navigationTransition(.zoom(sourceID: id, in: searchTransition))
                 } else {
                     ExerciseDetailView(exercise: exercise,
                                        actionTitle: action.detailActionTitle,
-                                       actionSystemImage: action.detailActionSystemImage) { picked in
+                                       actionSystemImage: action.detailActionSystemImage,
+                                       onPick: { picked in
                         completion?(picked)
                         dismiss()
-                    }
+                    })
                     .navigationTransition(.zoom(sourceID: id, in: searchTransition))
                 }
             } else {
@@ -76,6 +81,21 @@ extension ExercisePickerView {
             onEdit: { plan in
                 routineEditor = .edit(routineID: routineID, plan: plan)
             })
+    }
+
+    func addToWorkoutDraft(for exercise: Exercise) -> EditablePlan {
+        EditablePlan(
+            title: String(localized: "Workout"),
+            warmupMinutes: settings.warmupMinutes,
+            cooldownMinutes: settings.cooldownMinutes,
+            exercises: [EditableExercise(
+                name: exercise.name,
+                sets: [
+                    EditableSet(targetReps: 8, targetWeight: nil),
+                    EditableSet(targetReps: 8, targetWeight: nil),
+                    EditableSet(targetReps: 8, targetWeight: nil)
+                ],
+                notes: "")])
     }
 
     func editablePlan(_ plan: WorkoutPlan, ladder: [Int]?) -> EditablePlan {

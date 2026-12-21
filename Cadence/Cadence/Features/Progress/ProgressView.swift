@@ -5,36 +5,39 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
+
 struct ProgressSessionSignature: Equatable {
     let id: UUID; let date: Date
     let updatedAt: Date
     let deletedAt: Date?
 }
+
 struct ProgressPreparedSnapshot: Sendable {
     let strength: StrengthProgressChartData
     let prEvents: [PREvent]
     let weeklySummary: HomeWeeklyIntentSnapshot
     let consistencySummary: String
 }
-/// Shell: owns navigation, the question picker, and *which data owner* is
-/// instantiated. My Workouts owns a bounded paged fetch; only analytics routes
-/// hold the all-history queries.
+
+enum ProgressDetailRoute: Hashable {
+    case strength, records, consistency, weeklyVolume, muscles, tests
+}
+
+/// Shell: owns navigation and the question-selection persistence; the
+/// analytics owner holds the paged/all-history prepared data.
 struct TrainingProgressView: View {
     @Environment(\.modelContext) private var modelContext
     @State var path = NavigationPath()
     @State private var questionSelection = ProgressQuestionSelection.persisted()
+    @State private var settingsPresented = false
 
     var body: some View {
         NavigationStack(path: $path) {
             VStack(spacing: 0) {
                 switch ProgressDataOwner.owner(for: questionSelection.selected) {
-                case .pagedHistory:
-                    ProgressAnalyticsView(path: $path, questionSelection: questionSelection)
-                case .observations, .analytics:
-                    // Observations moved to Home's Yoga band; the legacy owner
-                    // case remains only so old persisted selections cannot trap
-                    // Progress on an empty screen.
-                    ProgressAnalyticsView(path: $path, questionSelection: questionSelection)
+                case .pagedHistory, .observations, .analytics:
+                    ProgressAnalyticsView(path: $path,
+                                          questionSelection: $questionSelection)
                 }
             }
             .background(CadenceTheme.groupedSurface.ignoresSafeArea())
@@ -42,12 +45,20 @@ struct TrainingProgressView: View {
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    ProgressSectionMenuButton(selection: $questionSelection)
+                    CadenceCircleButton(systemImage: "slider.horizontal.3",
+                                        label: "Settings",
+                                        accessibilityIdentifier: "progress.settings") {
+                        Haptics.selection()
+                        settingsPresented = true
+                    }
                 }
             }
             .navigationDestination(for: AssessmentKind.self) { AssessmentDetailView(kind: $0) }
             .navigationDestination(for: HistorySummaryRoute.self) { route in
                 historyDestination(route)
+            }
+            .sheet(isPresented: $settingsPresented) {
+                NavigationStack { SettingsView() }
             }
         }
         .onChange(of: questionSelection) { _, selection in
@@ -100,16 +111,15 @@ struct TrainingProgressView: View {
     }
 }
 
-/// Analytics data owner: holds the all-history queries; never instantiated
-/// while My Workouts is selected.
+/// Analytics data owner: holds the all-history projections; executes the
+/// settled work off-main. Body renders the redesigned Progress root (SPEC
+/// §4.11): this-week rings, one row per section, then Coach says.
 struct ProgressAnalyticsView: View {
     @Environment(\.modelContext) var modelContext
     @Environment(\.cadenceModelContainer) var cadenceModelContainer
-    @Environment(ActiveWorkoutModel.self) private var active
+    @Environment(ActiveWorkoutModel.self) var active
     @Environment(AppSettings.self) var settings
-    // Read by sibling extensions; reloaded explicitly on history/assessment/
-    // readiness changes instead of via all-history query arrays that a live
-    // workout's SwiftData HR flush would invalidate on every commit.
+    @Environment(\.rootTabSelection) var rootTabSelection
     @State var sessions: [WorkoutSession] = []
     @State var cardio: [CardioWorkout] = []
     @State var mindfulnessSessions: [MindfulnessSession] = []
@@ -117,58 +127,33 @@ struct ProgressAnalyticsView: View {
     @State var readinessEntries: [ReadinessEntry] = []
     @State var progressSignature: [ProgressSessionSignature]?
     @Binding var path: NavigationPath
-    let questionSelection: ProgressQuestionSelection
+    @Binding var questionSelection: ProgressQuestionSelection
     @State var preparedStrengthData: StrengthProgressChartData?
     @State var preparedPREvents: [PREvent] = []
     @State var preparedFacts: TrainingFacts?
     @State var preparedMuscleHistory: [HomeMuscleHistory] = []
-    @State var preparedWeeklySummary: HomeWeeklyIntentSnapshot?; @State var preparedConsistencySummary = ""
+    @State var preparedWeeklySummary: HomeWeeklyIntentSnapshot?
+    @State var preparedConsistencySummary = ""
     @State var selectedStrengthNames = ProgressStrengthSelection.persisted().selectedNames
-    @State private var addLiftPlan: EditablePlan?
-    @State private var readinessPresented = false
+    @State var addLiftPlan: EditablePlan?
+    @State var readinessPresented = false
     var activeSessions: [WorkoutSession] { sessions.filter { $0.deletedAt == nil } }
     var facts: TrainingFacts? { preparedFacts }
 
-    @ViewBuilder
-    var progressSummaryColumn: some View {
-        VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-            progressWeeklyHeader
-            if let facts = preparedFacts {
-                ProgressThisWeekCard(
-                    rows: HomeDashboardPresenter.volumeRows(
-                        setsByGroup: facts.weeklySetsByGroup,
-                        tracked: settings.coachSchedulePreferences.trackedMuscleGroups),
-                    experience: settings.experienceLevel,
-                    consistencySummary: preparedConsistencySummary,
-                    muscleHistory: preparedMuscleHistory,
-                    unit: settings.unit,
-                    setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal)
+    var body: some View {
+        CadenceAdaptivePage { _ in
+            ScrollView {
+                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                    progressWeeklyHeader
+                    progressSectionRowsCard
+                    progressCoachSaysCard
+                }
+                .padding(.bottom, CadenceTabBarClearance.scrollContentBottom)
+                .frame(maxWidth: .infinity, alignment: .topLeading)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    var body: some View {
-        CadenceAdaptivePage { layout in
-            ScrollView {
-                Group {
-                    if layout.columns == 2, let leadingWidth = layout.leadingWidth {
-                        HStack(alignment: .top, spacing: layout.columnGap) {
-                            progressSummaryColumn
-                                .frame(width: leadingWidth, alignment: .topLeading)
-                            progressDetailColumn
-                                .frame(maxWidth: .infinity, alignment: .topLeading)
-                        }
-                    } else {
-                        VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-                            progressSummaryColumn
-                            progressDetailColumn
-                        }
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .topLeading)
-                .padding(.bottom, CadenceTabBarClearance.scrollContentBottom)
-            }
+        .navigationDestination(for: ProgressDetailRoute.self) { route in
+            progressDetailDestination(route)
         }
         .task(id: progressSignature) {
             guard progressSignature != nil else { return }
@@ -200,195 +185,101 @@ struct ProgressAnalyticsView: View {
     }
 
     @ViewBuilder
-    func progressQuestionContent(for question: ProgressQuestion) -> some View {
-        switch question {
-        case .strengthOverTime:
-            strengthCard
-        case .tests:
-            VStack(alignment: .leading, spacing: 10) {
-                NavigationLink { TestsView() } label: {
-                    Label("Perform a Test…", systemImage: "checkmark.seal")
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.bordered)
-                .accessibilityIdentifier("progress.performTest")
-                testResultsCard
-            }
-        case .personalRecords:
-            PRTimelineView(events: preparedPREvents)
-        case .intensity:
-            intensityCard
-        case .effort:
-            effortCard
-        case .readiness:
-            readinessCard
-        case .consistency:
-            EmptyView()
-        case .workoutHistory, .observations:
-            EmptyView()
-        }
-    }
-
-    var todayReadiness: ReadinessEntry? {
-        let calendar = Calendar.current
-        return readinessEntries.first { calendar.isDateInToday($0.date) }
-    }
-
-    private var readinessCard: some View {
-        card(title: "Readiness", subtitle: "Optional check-in for your coach", tint: .orange) {
-            Button {
-                readinessPresented = true
-            } label: {
-                HStack(spacing: CadenceTheme.rowGap) {
-                    Image(systemName: todayReadiness == nil ? "heart.text.square" : "checkmark.circle.fill")
-                        .cadenceFont(.title)
-                        .foregroundStyle(todayReadiness == nil ? CadenceTheme.warning : CadenceTheme.success)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(todayReadiness == nil ? "How are you feeling?" : "Today's readiness")
-                            .cadenceFont(.bodySemibold)
-                        Text(todayReadiness.map { ReadinessCheckInPresenter.summary(for: $0) }
-                             ?? "Optional context for the coach")
-                            .cadenceFont(.body)
+    private var progressSectionRowsCard: some View {
+        VStack(spacing: 0) {
+            let rows = progressRootRows
+            ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+                Button {
+                    Haptics.selection()
+                    if let route = progressDetailRoute(for: row.section) {
+                        path.append(route)
+                    }
+                } label: {
+                    HStack(spacing: 8) {
+                        Text(verbatim: row.title)
+                            .cadenceFont(.bodyMedium)
+                            .foregroundStyle(CadenceTheme.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 8)
+                        if let value = row.value, !value.isEmpty {
+                            Text(verbatim: value)
+                                .cadenceFont(.body)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                                .multilineTextAlignment(.trailing)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Image(systemName: "chevron.right")
+                            .cadenceFont(.captionSemibold)
                             .foregroundStyle(CadenceTheme.textSecondary)
+                            .accessibilityHidden(true)
                     }
-                    Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(CadenceTheme.textTertiary)
+                    .padding(.horizontal, CadenceTheme.cardInset)
+                    .frame(minHeight: CadenceTheme.rowMinHeight)
+                    .contentShape(Rectangle())
                 }
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("progress.readiness")
-        }
-    }
-
-    @ViewBuilder
-    func card<Content: View>(title: String, subtitle: String? = nil,
-                                     citation: Citation? = nil, compact: Bool = false,
-                                     tint: Color? = nil, equalHeight: Bool = false,
-                                     @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
-            Text(title).cadenceFont(.bodySemibold)
-            if let subtitle {
-                Text(subtitle).cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
-            }
-            content()
-            if let citation {
-                Divider().padding(.top, 8)
-                CitationLink(citation: citation, compact: true)
-            }
-        }
-        // `equalHeight` fills the row so side-by-side cards match the taller one.
-        .frame(maxWidth: .infinity, maxHeight: equalHeight ? .infinity : nil, alignment: .leading)
-        .cadenceCard()
-    }
-
-    func emptyNote(_ text: String) -> some View {
-        Text(text).cadenceFont(.caption).foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    // MARK: - Lifts
-
-    @ViewBuilder private var strengthCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if let preparedStrengthData {
-                ProgressStrengthChartView(data: preparedStrengthData,
-                                          unit: settings.unit,
-                                          selectedNames: $selectedStrengthNames,
-                                          onAddLift: addLift)
-            } else {
-                ProgressView()
-                    .frame(maxWidth: .infinity, minHeight: 110)
-                    .accessibilityLabel("Preparing lifts chart")
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cadenceCard()
-    }
-
-    private func addLift(_ name: String) {
-        addLiftPlan = EditablePlan(
-            title: String(localized: "\(name) plan"),
-            warmupMinutes: 0,
-            cooldownMinutes: 0,
-            exercises: [EditableExercise(name: name,
-                                         sets: [EditableSet(targetReps: 5, targetWeight: nil)],
-                                         notes: "")])
-    }
-
-    private func startAddedPlan(_ plan: EditablePlan) {
-        guard active.strengthSession == nil else {
-            addLiftPlan = nil
-            return
-        }
-        do {
-            let session = try WorkoutRepository.startSession(
-                from: plan.unifiedSession(),
-                athlete: AthleteExecutionSnapshot(),
-                exerciseNameByKey: Dictionary(plan.exercises.map {
-                    (ExerciseLibrary.template(matching: $0.name)?.sourceExerciseID
-                        ?? ExerciseLibrary.lookupKey($0.name), $0.name)
-                }, uniquingKeysWith: { first, _ in first }),
-                in: modelContext)
-            plan.apply(to: session)
-            try modelContext.save()
-            addLiftPlan = nil
-            _ = active.startStrength(session)
-        } catch {
-            addLiftPlan = nil
-        }
-    }
-
-    // MARK: - §4 Load intensity
-
-    @ViewBuilder private var intensityCard: some View {
-        card(title: String(localized: "Load intensity"),
-             subtitle: "vs. your goal \u{2014} \(settings.trainingGoal.displayName.lowercased())",
-             citation: CitationRegistry.schoenfeld2021, tint: .blue) {
-            if let i = facts?.intensity, i.sampleCount > 0 {
-                GeometryReader { geo in
-                    let w = geo.size.width
-                    HStack(spacing: 0) {
-                        Rectangle().fill(Color.blue.opacity(0.25)).frame(width: w * CGFloat(i.heavy))
-                        Rectangle().fill(Color.green.opacity(0.25)).frame(width: w * CGFloat(i.moderate))
-                        Rectangle().fill(Color.gray.opacity(0.20)).frame(width: w * CGFloat(i.light))
-                    }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier(row.accessibilityIdentifier)
+                if index < rows.count - 1 {
+                    Divider().padding(.leading, CadenceTheme.cardInset)
                 }
-                .frame(height: 22)
-                .clipShape(RoundedRectangle(cornerRadius: 7))
-                .accessibilityHidden(true)
-                HStack {
-                    Text("heavy \(pct(i.heavy))").foregroundStyle(.blue)
-                    Spacer(); Text("moderate \(pct(i.moderate))").foregroundStyle(.green)
-                    Spacer(); Text("light \(pct(i.light))").foregroundStyle(.secondary)
-                }
-                .cadenceFont(.caption).padding(.top, 5)
-                Text(ProgressPresenter.intensityRead(i, goal: settings.trainingGoal))
-                    .cadenceFont(.caption).foregroundStyle(.secondary).padding(.top, 8)
-            } else {
-                emptyNote(String(localized: "Log the weight on your sets and we'll show how your work splits across heavy, moderate, and light loads \u{2014} and whether that matches your goal's rep range."))
             }
         }
+        .background(CadenceTheme.card,
+                    in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
+                                         style: .continuous))
+        .accessibilityIdentifier("progress.sections")
     }
 
-    private func pct(_ f: Double) -> String { "\(Int((f * 100).rounded()))%" }
-
-    // MARK: - §5 Effort + Frequency
-
-    @ViewBuilder private var effortCard: some View {
-        card(title: String(localized: "Effort"), citation: CitationRegistry.rpeAutoregulation, compact: true, tint: .orange, equalHeight: true) {
-            if let rir = facts?.avgRIR {
-                HStack(spacing: 0) {
-                    Text(String(format: "%.1f", rir)).cadenceFont(.title)
-                    Text(" RIR").cadenceFont(.caption).foregroundStyle(.secondary)
-                }
-                Text(ProgressPresenter.effortRead(rir, goal: settings.trainingGoal))
-                    .cadenceFont(.caption).foregroundStyle(.secondary).padding(.top, 3)
-            } else {
-                emptyNote(String(localized: "Log RPE on your sets to track how close to failure you train."))
-            }
+    private var progressRootRows: [RedesignProgressSectionRow] {
+        let volumeRows = progressVolumeRows
+        let goal = settings.coachSchedulePreferences.weeklySetsPerMuscleGoal
+        let strengthSeries = preparedStrengthData?.series.first {
+            selectedStrengthNames.isEmpty || selectedStrengthNames.contains($0.exercise)
         }
-        .accessibilityIdentifier("progress.effortCard")
+        return RedesignProgressPresenter.rows(
+            strength: RedesignProgressPresenter.strengthHeadline(
+                series: strengthSeries, unit: settings.unit)?.deltaText,
+            records: RedesignProgressPresenter.recordsValue(
+                events: preparedPREvents, now: Date()),
+            muscles: RedesignProgressPresenter.muscleBehindText(
+                rows: volumeRows, goal: goal),
+            tests: RedesignProgressPresenter.testsValue(
+                dueForRetest: preparedFacts?.assessmentsDueForRetest ?? []))
+    }
+
+    var progressVolumeRows: [HomeDashboardState.VolumeRow] {
+        HomeDashboardPresenter.volumeRows(
+            setsByGroup: preparedFacts?.weeklySetsByGroup ?? [:],
+            tracked: settings.coachSchedulePreferences.trackedMuscleGroups)
+    }
+
+    private func progressDetailRoute(for section: RedesignProgressSection)
+        -> ProgressDetailRoute? {
+        switch section {
+        case .strength: return .strength
+        case .records: return .records
+        case .consistency: return .consistency
+        case .weeklyVolume: return .weeklyVolume
+        case .muscles: return .muscles
+        case .tests: return .tests
+        }
+    }
+}
+
+/// Detail-screen "…" menu that reuses the existing section picker.
+struct ProgressDetailSectionMenu: View {
+    @State private var selection: ProgressQuestionSelection
+    let onSelect: (ProgressQuestion) -> Void
+
+    init(current: ProgressQuestion, onSelect: @escaping (ProgressQuestion) -> Void) {
+        _selection = State(initialValue: ProgressQuestionSelection(selected: current))
+        self.onSelect = onSelect
+    }
+
+    var body: some View {
+        ProgressSectionMenuButton(selection: $selection)
+            .onChange(of: selection) { _, newValue in
+                onSelect(newValue.selected)
+            }
     }
 }

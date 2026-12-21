@@ -41,7 +41,7 @@ struct ConsistencyHeatmapView: View {
                     .foregroundStyle(CadenceTheme.textSecondary)
             }
 
-            let weekdaySymbols = calendar.veryShortStandaloneWeekdaySymbols ?? ["S", "M", "T", "W", "T", "F", "S"]
+            let weekdaySymbols = calendar.veryShortStandaloneWeekdaySymbols
             LazyVGrid(columns: columns, spacing: 6) {
                 ForEach(Array(weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
                     Text(verbatim: symbol)

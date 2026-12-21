@@ -4,7 +4,7 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
-/// "Use a Workout Routine" picker for the empty Quick Lift state. Every routine
+/// "Use a Workout Routine" picker for the empty Strength state. Every routine
 /// comes from free-exercise-db++'s evidence-annotated routine library; each
 /// family keeps a tappable "The science" link and an Info sheet with its
 /// citations and evidence caveat.
@@ -40,7 +40,7 @@ struct WorkoutRoutinePicker: View {
             }
             .scrollContentBackground(.hidden)
             .background(CadenceTheme.groupedSurface.ignoresSafeArea())
-            .navigationTitle("Workout Routines")
+            .navigationTitle("Strength routines")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

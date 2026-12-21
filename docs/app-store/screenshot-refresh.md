@@ -89,7 +89,7 @@ frame is captured only after the real SwiftUI view mounts. Production launches
 ignore the hook.
 
 `-CadenceWatchScreenshotSeed` seeds Watch-local history.
-`-CadenceWatchScreenshotStrength` opens a Quick Lift set card and
+`-CadenceWatchScreenshotStrength` opens a Strength set card and
 `-CadenceWatchScreenshotCardio` opens Quick Cardio with deterministic demo
 metrics. `-CadenceWatchScreenshotCatalog` walks every case in
 `WatchScreenshotCatalog.swift` in one launch; the app writes

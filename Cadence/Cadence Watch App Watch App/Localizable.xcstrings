@@ -23152,59 +23152,6 @@
         }
       }
     },
-    "Quick Lift": {
-      "comment": "Watch redesign UI text (plans/watch-redesign/2026-09-30/DESIGN.md).",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Schnelles Training"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Quick Lift"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Levantamiento rápido"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Séance rapide"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Snelle training"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Treino rápido"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "快速力量训练"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "快速重訓"
-          }
-        }
-      }
-    },
     "Quick Talk": {
       "comment": "Watch redesign UI text (plans/watch-redesign/2026-09-30/DESIGN.md).",
       "localizations": {
@@ -23254,59 +23201,6 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Quick Talk"
-          }
-        }
-      }
-    },
-    "Quick lift": {
-      "comment": "Watch redesign UI text (plans/watch-redesign/2026-09-30/DESIGN.md).",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Schnelles Training"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Quick lift"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Levantamiento rápido"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Séance rapide"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Snelle training"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Treino rápido"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "快速力量训练"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "快速重訓"
           }
         }
       }
@@ -29544,55 +29438,55 @@
         }
       }
     },
-    "Starts today's planned workout, or a quick lift.": {
+    "Starts today's planned workout, or a Strength session.": {
       "comment": "Watch redesign UI text (plans/watch-redesign/2026-09-30/DESIGN.md).",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Startet das heute geplante Workout oder ein schnelles Training."
+            "value": "Startet das heute geplante Workout oder eine Krafteinheit."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Starts today's planned workout, or a quick lift."
+            "value": "Starts today's planned workout, or a Strength session."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Empieza el entrenamiento planificado de hoy o un levantamiento rápido."
+            "value": "Empieza el entrenamiento planificado de hoy o una sesión de fuerza."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Lance la séance prévue aujourd’hui, ou une séance rapide."
+            "value": "Lance la séance prévue aujourd’hui, ou une séance de force."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Start de geplande workout van vandaag, of een snelle training."
+            "value": "Start de geplande workout van vandaag, of een krachttraining."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Inicia o treino planejado de hoje ou um treino rápido."
+            "value": "Inicia o treino planejado de hoje ou uma sessão de força."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "开始今天计划的训练，或一次快速力量训练。"
+            "value": "开始今天计划的训练，或一次力量训练。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "開始今天計畫的訓練，或一次快速重訓。"
+            "value": "開始今天計畫的訓練，或一次力量訓練。"
           }
         }
       }

@@ -160,7 +160,7 @@ extension ExercisePickerView {
                 }
             } else {
                 if !findCustomYogaPlans.isEmpty {
-                    Section("My Yoga Routines") {
+                    Section("My yoga routines") {
                         ForEach(findCustomYogaPlans) { row in
                             NavigationLink {
                                 CustomYogaRoutineDetailView(
@@ -180,7 +180,7 @@ extension ExercisePickerView {
                 }
 
                 if !findYogaRoutinePlans.isEmpty {
-                    Section("Yoga Routines") {
+                    Section("Yoga routines") {
                         ForEach(findYogaRoutinePlans) { plan in
                             NavigationLink {
                                 YogaRoutineDetailView(plan: plan, catalog: catalog)

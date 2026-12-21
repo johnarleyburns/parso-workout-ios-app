@@ -15,7 +15,7 @@ private struct HomeStartWidthKey: PreferenceKey {
 /// Today's six two-column launch tiles. Each tile opens its existing reviewed
 /// setup flow; All activities lists every remaining supported sport once plus
 /// custom activity creation. Nothing here starts a recording directly except
-/// Strength, which keeps its established Quick Lift path.
+/// Strength, which keeps its established Strength start path.
 struct HomeWorkoutStartControls: View {
     let recentCardioTypes: [WorkoutType]
     let onQuickLift: () -> Void

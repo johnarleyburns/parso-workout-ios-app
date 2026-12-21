@@ -67,7 +67,7 @@ struct YogaHomeView: View {
         }
         .scrollContentBackground(.hidden)
         .background(CadenceTheme.groupedSurface.ignoresSafeArea())
-        .navigationTitle("Yoga")
+        .navigationTitle("Yoga routines")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 CadenceToolbarIconButton(systemImage: "xmark", label: "Close") { onFinish() }

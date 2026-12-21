@@ -23,6 +23,46 @@ enum CadenceTheme {
         })
     }
 
+    private static func designToken(
+        _ keyPath: KeyPath<CadenceDesignTokenColors, CadenceRGB>) -> Color {
+        Color(uiColor: UIColor { traits in
+            let colors = CadenceDesignTokens.colors(
+                for: traits.userInterfaceStyle == .dark ? .dark : .light)
+            let rgb = colors[keyPath: keyPath]
+            return UIColor(red: rgb.red, green: rgb.green, blue: rgb.blue, alpha: 1)
+        })
+    }
+
+    // MARK: Redesign tokens (SPEC §3)
+
+    /// Screen canvas (#000000 dark / grouped light).
+    static let background = designToken(\.background)
+    /// Grouped rows and cards (#1C1C1E dark).
+    static let card = designToken(\.card)
+    /// Sheet rows, pressed controls and dividers (#2C2C2E dark).
+    static let elevated = designToken(\.elevated)
+    static let pressed = elevated
+    static let strength = designToken(\.strength)
+    static let cardio = designToken(\.cardio)
+    static let time = designToken(\.time)
+    static let heartRate = designToken(\.heartRate)
+    static let pace = designToken(\.pace)
+    static let distance = designToken(\.distance)
+    /// Alias for the redesign's secondary-text role.
+    static let secondaryText = designToken(\.secondaryText)
+
+    // MARK: Redesign geometry (§3)
+
+    static let heroRadius: CGFloat = 28
+    static let groupedCardRadius: CGFloat = 24
+    static let primaryButtonHeight: CGFloat = 60
+    static let circleButtonDiameter: CGFloat = 44
+    static let sheetTopRadius: CGFloat = 32
+    static let sheetGrabberWidth: CGFloat = 38
+    static let sheetGrabberHeight: CGFloat = 5
+    static let chipHeight: CGFloat = 40
+    static let sectionLabelTracking: CGFloat = 1.04
+
     // Contrast-tested semantic text and surfaces. These replace ad-hoc
     // `.white`/`.red`/hard-coded greys on custom controls.
     static let textPrimary = semantic(\.primary)
@@ -104,11 +144,11 @@ enum CadenceTheme {
         default: return muscleAbove
         }
     }
-    /// Cards use the surface role; the root uses groupedSurface.
-    static let cardBackground = surface
+    /// Cards use the redesign card surface; the root uses groupedSurface.
+    static let cardBackground = card
     /// Kept for source compatibility with the pre-redesign hero card; the
     /// redesign uses one surface and a semantic accent stroke, never a gradient.
-    static let heroFill = surface
+    static let heroFill = card
     static let heroStroke = accent.opacity(0.45)
 
     // MARK: Shared geometry roles (§2)

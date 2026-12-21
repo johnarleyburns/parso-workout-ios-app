@@ -15,8 +15,9 @@ struct FindYogaPlanRow: Identifiable {
 extension ExercisePickerView {
     func loadYogaCatalogIfNeeded() async {
         guard isFind,
-              findContent == .poses || findContent == .yogaRoutines,
-              yogaCatalog == nil else { return }
+              yogaCatalog == nil,
+              findShowsLanding || findContent == .poses || findContent == .yogaRoutines
+        else { return }
         yogaCatalogFailed = false
         do {
             yogaCatalog = try await YogaCatalogCache.shared.catalog()
@@ -73,6 +74,15 @@ extension ExercisePickerView {
         if activeYogaCatalog == nil {
             yogaCatalogStatusSection
         } else {
+            if let countText = RedesignFindPresenter.poseCountText(
+                activeYogaCatalog?.poses.count) {
+                Section {
+                    Text(verbatim: countText)
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .accessibilityIdentifier("find.poses.count")
+                }
+            }
             Section {
                 Button {
                     creator = .pose

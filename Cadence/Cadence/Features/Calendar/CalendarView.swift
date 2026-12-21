@@ -15,11 +15,11 @@ struct CalendarScheduleFlow: Identifiable {
     let initialDate: Date
 }
 
-/// Phone Calendar tab. Month view by default with back/forward month
-/// navigation, scheduled workout occurrences, a toolbar add dropdown,
-/// a selected-day agenda, and edit/remove for any tapped scheduled item.
+/// Phone Calendar tab (SPEC §4.10). Month grid with activity-colored rings,
+/// selected day in white, agenda below, circular add and Settings actions.
+/// Tapping a day only selects it; "+" opens the Schedule flow.
 struct CalendarView: View {
-    @Environment(\.modelContext) private var context
+    @Environment(\.modelContext) var context
     @Environment(AppSettings.self) private var settings
     @Environment(\.rootTabSelection) private var rootTabSelection
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -33,8 +33,9 @@ struct CalendarView: View {
     @State private var scheduleFlow: CalendarScheduleFlow?
     @State var editTarget: CalendarEditTarget?
     @State private var rescheduleTarget: OccurrenceRescheduleTarget?
-    @State private var scheduleActionError: String?
+    @State var scheduleActionError: String?
     @State private var scheduleRefreshToken = UUID()
+    @State private var settingsPresented = false
 
     var calendar: Calendar { .current }
 
@@ -65,9 +66,6 @@ struct CalendarView: View {
     }
 
     var body: some View {
-        // Derive the month's occurrence map and grid once per body evaluation.
-        // Looking these computed properties up inside each of the 42 day cells
-        // re-expanded every scheduled record 42 times per render.
         let occurrences = occurrencesByDay
         let skipped = skippedOccurrences
         let gridDates = dynamicTypeSize.isAccessibilitySize ? [] : month.dates(calendar: calendar)
@@ -77,6 +75,7 @@ struct CalendarView: View {
             CadenceAdaptivePage { _ in
                 ScrollView {
                     VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                        calendarTopHeader
                         monthHeader(title: monthTitle)
                         if dynamicTypeSize.isAccessibilitySize {
                             groupedAgenda(occurrencesByDay: occurrences)
@@ -101,37 +100,12 @@ struct CalendarView: View {
                         }
                     }
                     .padding(.top, CadenceTheme.pageTopInset)
-                    .padding(.bottom, CadenceTheme.pageBottomInset)
+                    .padding(.bottom, CadenceTabBarClearance.scrollContentBottom)
                     .frame(maxWidth: DashboardLayoutPolicy.centeredMaxWidth, alignment: .leading)
                     .frame(maxWidth: .infinity, alignment: .top)
                 }
             }
-            .navigationTitle("Calendar")
-            .navigationBarTitleDisplayMode(.large)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        scheduleMenuButton("Strength routine", kind: .strength,
-                                           systemImage: "dumbbell.fill",
-                                           identifier: "calendar.add.strength")
-                        scheduleMenuButton("Yoga routine", kind: .yoga,
-                                           systemImage: "figure.yoga",
-                                           identifier: "calendar.add.yoga")
-                        scheduleMenuButton("Cardio workout", kind: .cardio,
-                                           systemImage: "heart.fill",
-                                           identifier: "calendar.add.cardio")
-                    } label: {
-                        Image(systemName: "plus")
-                            .font(CadenceType.bodySemibold)
-                            .foregroundStyle(CadenceTheme.accentText)
-                            .frame(minWidth: 44, minHeight: 44)
-                            .contentShape(Circle())
-                    }
-                    .cadenceStableMenu()
-                    .accessibilityLabel(Text("Add workout"))
-                    .accessibilityIdentifier("calendar.addWorkout")
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $scheduleFlow) { flow in
                 CalendarScheduleFlowView(kind: flow.kind,
                                          initialDate: flow.initialDate,
@@ -171,6 +145,9 @@ struct CalendarView: View {
                 }
                 .environment(\.modelContext, context)
             }
+            .sheet(isPresented: $settingsPresented) {
+                NavigationStack { SettingsView() }
+            }
             .alert("Schedule", isPresented: Binding(
                 get: { scheduleActionError != nil },
                 set: { if !$0 { scheduleActionError = nil } })) {
@@ -188,6 +165,49 @@ struct CalendarView: View {
         }
     }
 
+    @ViewBuilder
+    private var calendarTopHeader: some View {
+        HStack(alignment: .center, spacing: CadenceTheme.chipGap) {
+            Text("Calendar")
+                .cadenceFont(.screenTitle)
+                .foregroundStyle(CadenceTheme.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            Menu {
+                scheduleMenuButton("Strength routine", kind: .strength,
+                                   systemImage: "dumbbell.fill",
+                                   identifier: "calendar.add.strength")
+                scheduleMenuButton("Yoga routine", kind: .yoga,
+                                   systemImage: "figure.yoga",
+                                   identifier: "calendar.add.yoga")
+                scheduleMenuButton("Cardio workout", kind: .cardio,
+                                   systemImage: "heart.fill",
+                                   identifier: "calendar.add.cardio")
+            } label: {
+                Image(systemName: "plus")
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .frame(width: CadenceTheme.circleButtonDiameter,
+                           height: CadenceTheme.circleButtonDiameter)
+                    .background(CadenceTheme.card, in: Circle())
+                    .contentShape(Circle())
+            } primaryAction: {
+                openSchedule(.strength)
+            }
+            .cadenceStableMenu()
+            .accessibilityLabel(Text("Add workout"))
+            .accessibilityIdentifier("calendar.addWorkout")
+            CadenceCircleButton(systemImage: "slider.horizontal.3",
+                                label: "Settings",
+                                accessibilityIdentifier: "calendar.settings") {
+                Haptics.selection()
+                settingsPresented = true
+            }
+        }
+        .accessibilityIdentifier("calendar.header")
+    }
+
     private func monthHeader(title: String) -> some View {
         HStack(alignment: .center, spacing: 12) {
             Button {
@@ -195,7 +215,7 @@ struct CalendarView: View {
             } label: {
                 Image(systemName: "chevron.left")
                     .cadenceFont(.bodySemibold)
-                    .foregroundStyle(CadenceTheme.accentText)
+                    .foregroundStyle(CadenceTheme.textPrimary)
                     .frame(minWidth: CadenceTheme.hitTarget, minHeight: CadenceTheme.hitTarget)
                     .contentShape(Rectangle())
             }
@@ -205,7 +225,7 @@ struct CalendarView: View {
 
             Spacer(minLength: 0)
             Text(verbatim: title)
-                .cadenceFont(.title)
+                .cadenceFont(.bodySemibold)
                 .foregroundStyle(CadenceTheme.textPrimary)
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier("calendar.monthTitle")
@@ -216,7 +236,7 @@ struct CalendarView: View {
             } label: {
                 Image(systemName: "chevron.right")
                     .cadenceFont(.bodySemibold)
-                    .foregroundStyle(CadenceTheme.accentText)
+                    .foregroundStyle(CadenceTheme.textPrimary)
                     .frame(minWidth: CadenceTheme.hitTarget, minHeight: CadenceTheme.hitTarget)
                     .contentShape(Rectangle())
             }
@@ -240,7 +260,7 @@ struct CalendarView: View {
 
     private func monthGrid(dates: [Date],
                            occurrencesByDay: [Date: [ScheduledWorkoutOccurrence]]) -> some View {
-        LazyVGrid(columns: gridColumns, spacing: 6) {
+        LazyVGrid(columns: gridColumns, spacing: 8) {
             ForEach(dates, id: \.self) { date in
                 dayCell(date, occurrencesByDay: occurrencesByDay)
             }
@@ -253,71 +273,65 @@ struct CalendarView: View {
         let inMonth = month.contains(date, calendar: calendar)
         let dayStart = calendar.startOfDay(for: date)
         let occurrences = (occurrencesByDay[dayStart] ?? []).sorted { $0.date < $1.date }
+        let activities = RedesignCalendarPresenter.activities(for: occurrences)
         let isToday = calendar.isDateInToday(date)
         let isSelected = calendar.isDate(date, inSameDayAs: selectedDate)
-        return VStack(alignment: .leading, spacing: 4) {
-            Button {
-                selectedDate = dayStart
-            } label: {
-                Text(verbatim: "\(day)")
-                    .cadenceFont(.bodyMedium)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .foregroundStyle(isToday ? CadenceTheme.accentText
-                        : (inMonth ? CadenceTheme.textPrimary : CadenceTheme.textSecondary))
-                    .frame(maxWidth: .infinity, minHeight: CadenceTheme.hitTarget, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text(date.formatted(date: .complete, time: .omitted)))
-            .accessibilityAddTraits(isSelected ? .isSelected : [])
-            .accessibilityIdentifier("calendar.day.\(Int(dayStart.timeIntervalSince1970))")
-
-            HStack(spacing: 4) {
-                ForEach(Array(occurrences.prefix(3))) { occurrence in
-                    let category = CalendarCategory(occurrence)
-                    Image(systemName: category.symbol)
-                        .cadenceFont(.caption)
-                        .foregroundStyle(category.tint)
-                        .contextMenu {
-                            Button("Reschedule") { rescheduleOccurrence(occurrence) }
-                            if occurrence.canSkipOccurrence {
-                                Button("Skip") { skipOccurrence(occurrence) }
-                            }
-                            if occurrence.canRestoreOccurrence {
-                                Button("Restore") { restoreOccurrence(occurrence) }
-                            }
-                            Button("Edit schedule") {
-                                editTarget = CalendarEditTarget(id: occurrence.recordID)
-                            }
-                        }
+        return Button {
+            selectedDate = dayStart
+        } label: {
+            Text(verbatim: "\(day)")
+                .cadenceFont(.bodyMedium)
+                .monospacedDigit()
+                .lineLimit(1)
+                .foregroundStyle(isSelected ? Color.black
+                    : (isToday ? CadenceTheme.strength
+                        : (inMonth ? CadenceTheme.textPrimary : CadenceTheme.textSecondary)))
+                .frame(width: 38, height: 38)
+                .background(isSelected ? Color.white : Color.clear, in: Circle())
+                .overlay {
+                    Circle()
+                        .strokeBorder(ringColor(for: activities, inMonth: inMonth),
+                                      lineWidth: 2)
+                        .opacity(isSelected || activities.isEmpty ? 0 : 1)
                 }
-            }
-            .frame(minHeight: 16, alignment: .leading)
-            .accessibilityHidden(true)
-
-            if occurrences.isEmpty {
-                Button {
-                    selectedDate = dayStart
-                } label: {
-                    Color.clear
-                        .frame(maxWidth: .infinity, minHeight: 8)
-                        .contentShape(Rectangle())
+                .frame(maxWidth: .infinity, minHeight: CadenceTheme.hitTarget)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            ForEach(occurrences) { occurrence in
+                Button("Edit schedule") {
+                    editTarget = CalendarEditTarget(id: occurrence.recordID)
                 }
-                .buttonStyle(.plain)
-                .accessibilityHidden(true)
-                .accessibilityIdentifier("calendar.dayBackground.\(Int(dayStart.timeIntervalSince1970))")
+                Button("Reschedule") { rescheduleOccurrence(occurrence) }
             }
         }
-        .padding(6)
-        .frame(maxWidth: .infinity, minHeight: 68, alignment: .topLeading)
-        .background(inMonth ? CadenceTheme.surface : Color.clear,
-                    in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(isSelected ? CadenceTheme.accent : Color.clear, lineWidth: 1.5)
-        }
+        .accessibilityLabel(Text(date.formatted(date: .complete, time: .omitted)))
+        .accessibilityValue(Text(activityAccessibilityValue(activities)))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier("calendar.day.\(Int(dayStart.timeIntervalSince1970))")
         .opacity(inMonth ? 1 : 0.55)
+    }
+
+    private func ringColor(for activities: [RedesignCalendarActivity], inMonth: Bool) -> Color {
+        guard inMonth, let first = activities.first else { return Color.clear }
+        switch first {
+        case .strength: return CadenceTheme.strength
+        case .cardio: return CadenceTheme.cardio
+        case .yoga: return CadenceTheme.yoga
+        case .other: return CadenceTheme.textSecondary
+        }
+    }
+
+    private func activityAccessibilityValue(_ activities: [RedesignCalendarActivity]) -> String {
+        activities.map { activity in
+            switch activity {
+            case .strength: return String(localized: "Strength")
+            case .cardio: return String(localized: "Cardio")
+            case .yoga: return String(localized: "Yoga")
+            case .other: return String(localized: "Workout")
+            }
+        }.joined(separator: ", ")
     }
 
     func rescheduleOccurrence(_ occurrence: ScheduledWorkoutOccurrence) {
@@ -363,19 +377,10 @@ struct CalendarView: View {
         }
     }
 
-    private func scheduleMenuButton(_ title: String,
-                                    kind: CalendarScheduleKind,
-                                    systemImage: String,
-                                    identifier: String) -> some View {
-        Button {
-            Haptics.selection()
-            scheduleFlow = CalendarScheduleFlow(
-                kind: kind,
-                initialDate: scheduleMenuDate())
-        } label: {
-            Label(LocalizedStringKey(title), systemImage: systemImage)
-        }
-        .accessibilityIdentifier(identifier)
+    func openSchedule(_ kind: CalendarScheduleKind) {
+        Haptics.selection()
+        scheduleFlow = CalendarScheduleFlow(kind: kind,
+                                            initialDate: scheduleMenuDate())
     }
 
     private func scheduleMenuDate() -> Date {
@@ -383,16 +388,5 @@ struct CalendarView: View {
             return ScheduledWorkoutDefaults.defaultDate(calendar: calendar)
         }
         return scheduledDefaultDate(on: selectedDate)
-    }
-
-    /// Keeps the tapped calendar day and the current local time of day.
-    private func scheduledDefaultDate(on day: Date) -> Date {
-        let time = calendar.dateComponents([.hour, .minute], from: Date())
-        var comps = calendar.dateComponents([.year, .month, .day], from: day)
-        comps.hour = time.hour
-        comps.minute = time.minute
-        comps.second = 0
-        return ScheduledWorkoutDefaults.roundedToNearestQuarterHour(
-            calendar.date(from: comps) ?? day, calendar: calendar)
     }
 }

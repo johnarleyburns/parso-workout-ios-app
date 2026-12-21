@@ -38,9 +38,6 @@ extension ExercisePickerView {
     @ViewBuilder
     var catalogListContent: some View {
         if isFind {
-            findContentPills
-        }
-        if isFind {
             switch findContent {
             case .exercises:
                 exerciseCatalogContent

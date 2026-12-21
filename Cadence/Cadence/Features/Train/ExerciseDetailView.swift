@@ -3,6 +3,10 @@ import SwiftData
 import CadenceCore
 import CadencePhoneFeatures
 
+/// Exercise page (SPEC §4.13): large name, muscle pill, always-present large
+/// Start/Finish pair, MAIN/HELPING muscles, Steps and History rows, and one
+/// primary Add to workout action. Existing detail sections stay reachable in
+/// sheets and in the top-right menu.
 struct ExerciseDetailView: View {
     enum ScreenshotSection: String {
         case muscles
@@ -10,165 +14,294 @@ struct ExerciseDetailView: View {
     }
 
     let exercise: Exercise
-    var actionTitle: String = "Add"
+    var actionTitle: String = "Add to workout"
     var actionSystemImage: String = "plus"
     var onPick: ((Exercise) -> Void)?
     /// Modal pickers pop after picking; Find's read-only detail stays put.
     var dismissesAfterPick = true
+    var onAddToWorkout: (() -> Void)? = nil
     /// Debug-only anchor used by the marketing screenshot route.
     var screenshotSection: ScreenshotSection? = nil
 
-    @Environment(\.modelContext) private var context
+    @Environment(\.modelContext) var context
     @Environment(\.dismiss) private var dismiss
-    @Environment(AppModel.self) private var appModel
+    @Environment(AppModel.self) var appModel
+    @Environment(AppSettings.self) var settings
 
-    @State private var showEditSheet = false
-    @State private var showExclusionSheet = false
-    @Query private var exclusions: [ExerciseSuggestionExclusion]
+    @State var showEditSheet = false
+    @State var showExclusionSheet = false
+    @State var showStepsSheet = false
+    @State var showDetailsSheet = false
+    @State var showPreferencesSheet = false
+    @State private var historyDate: Date?
+    @Query var exclusions: [ExerciseSuggestionExclusion]
+
+    private var displayedName: String { exercise.name.localizedExerciseName }
+
+    private var musclePills: RedesignExerciseMusclePills {
+        RedesignExerciseDetailPresenter.musclePills(
+            direct: exercise.directMuscles,
+            indirect: exercise.indirectMuscles)
+    }
+
+    private var historyText: String {
+        RedesignExerciseDetailPresenter.historyValue(latestDate: historyDate)
+    }
+
+    private var hasAddAction: Bool { onPick != nil || onAddToWorkout != nil }
 
     var body: some View {
         CadenceAdaptivePage { _ in
-        ScrollViewReader { proxy in
-        ScrollView {
-            VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-                imageRow
-                if exercise.isCustom {
-                    customEditBanner
+            ScrollView {
+                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                    header
+                    imageRow
+                    muscleCard
+                    rowsCard
+                    if !exercise.localizedInstructions.isEmpty {
+                        Color.clear.frame(height: 1)
+                            .id(ScreenshotSection.instructions.rawValue)
+                    }
+                    if !volumeMuscles.isEmpty {
+                        Color.clear.frame(height: 1)
+                            .id(ScreenshotSection.muscles.rawValue)
+                    }
+                    attribution
                 }
-                if !exercise.localizedInstructions.isEmpty {
-                    instructions.id(ScreenshotSection.instructions.rawValue)
-                }
-                if !exercise.directMuscles.isEmpty || !exercise.indirectMuscles.isEmpty {
-                    MuscleCoverageDiagram(
-                        direct: Set(exercise.directMuscles),
-                        indirect: Set(exercise.indirectMuscles),
-                        height: 190)
-                        .accessibilityIdentifier("exercise.muscleDiagram")
-                }
-                if !volumeMuscles.isEmpty {
-                    volumeSection.id(ScreenshotSection.muscles.rawValue)
-                }
-                if !exercise.volumeEligible {
-                    volumeEligibilityNotice
-                }
-                if !exercise.directMuscles.isEmpty || !exercise.indirectMuscles.isEmpty || !exercise.stabilizerMuscles.isEmpty {
-                    muscles
-                }
-                evidence
-                facets
-                suggestionPreference
-                NavigationLink {
-                    ExerciseProgressView(exercise: exercise)
-                } label: {
-                    Label("View Progress", systemImage: "chart.line.uptrend.xyaxis")
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .buttonStyle(CadenceSecondaryButtonStyle())
-                .accessibilityIdentifier("exercise.progress.open")
-                attribution
+                .padding(.top, CadenceTheme.pageTopInset)
+                .padding(.bottom, hasAddAction ? 96 : CadenceTheme.pageBottomInset)
+                .frame(maxWidth: 680, alignment: .leading)
+                .frame(maxWidth: .infinity)
             }
-            .frame(maxWidth: 680, alignment: .leading)
-            .padding(.top, CadenceTheme.pageTopInset)
-            // The marketing how-to capture needs enough room below the
-            // instructions for them to align at the top of a tall phone.
-            .padding(.bottom, screenshotSection == .instructions ? 420 : 0)
         }
-        .task {
-            #if DEBUG
-            guard let screenshotSection else { return }
-            try? await Task.sleep(for: .seconds(1.2))
-            withAnimation(nil) {
-                proxy.scrollTo(screenshotSection.rawValue, anchor: .top)
-            }
-            #endif
-        }
-        }
-        }
-        .navigationTitle(exercise.name.localizedExerciseName)
+        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(true)
+        .toolbar(.visible, for: .navigationBar)
         .toolbar {
-            ToolbarItemGroup(placement: .primaryAction) {
-                CadenceToolbarIconButton(
-                    systemImage: exercise.isFavorite ? "heart.fill" : "heart",
-                    label: exercise.isFavorite ? "Remove from favorites" : "Add to favorites",
-                    tint: exercise.isFavorite ? .pink : CadenceTheme.textSecondary,
-                    accessibilityIdentifier: "detail.favorite") {
+            ToolbarItem(placement: .topBarLeading) {
+                CadenceCircleButton(systemImage: "chevron.left",
+                                    label: "Back",
+                                    accessibilityIdentifier: "detail.back") {
+                    dismiss()
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button {
                         exercise.isFavorite.toggle()
                         try? context.save()
+                    } label: {
+                        Label(exercise.isFavorite ? "Remove from favorites" : "Add to favorites",
+                              systemImage: exercise.isFavorite ? "heart.fill" : "heart")
                     }
-                if let onPick {
-                    CadenceToolbarIconButton(
-                        systemImage: actionSystemImage,
-                        label: LocalizedStringKey(actionTitle),
-                        accessibilityIdentifier: "detail.add") {
+                    .accessibilityIdentifier("detail.favorite")
+                    Button {
+                        showPreferencesSheet = true
+                    } label: {
+                        Label("Suggestion Preferences", systemImage: "hand.raised")
+                    }
+                    if exercise.isCustom {
+                        Button {
+                            showEditSheet = true
+                        } label: {
+                            Label("Edit custom exercise", systemImage: "pencil")
+                        }
+                    }
+                    Button {
+                        showDetailsSheet = true
+                    } label: {
+                        Label("Details", systemImage: "info.circle")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .frame(width: CadenceTheme.circleButtonDiameter,
+                               height: CadenceTheme.circleButtonDiameter)
+                        .background(CadenceTheme.card, in: Circle())
+                        .contentShape(Circle())
+                }
+                .cadenceStableMenu()
+                .accessibilityLabel("More")
+                .accessibilityIdentifier("detail.more")
+            }
+        }
+        .safeAreaInset(edge: .bottom) {
+            if hasAddAction {
+                CadenceBottomBar {
+                    CadencePrimaryButton(title: LocalizedStringKey(actionTitle),
+                                         systemImage: actionSystemImage,
+                                         tint: CadenceTheme.strength) {
+                        Haptics.selection()
+                        if let onAddToWorkout {
+                            onAddToWorkout()
+                        } else if let onPick {
                             onPick(exercise)
                             if dismissesAfterPick { dismiss() }
                         }
+                    }
+                    .accessibilityIdentifier("detail.add")
                 }
             }
         }
-        .accessibilityIdentifier("exercise.detail")
+        .task(id: exercise.id) {
+            let points = WorkoutRepository.trendSeries(
+                for: exercise, rule: settings.prRule, formula: settings.formula)
+            historyDate = points.map(\.date).max()
+        }
         .sheet(isPresented: $showEditSheet) {
             CustomExerciseEditView(exercise: exercise)
         }
         .sheet(isPresented: $showExclusionSheet) {
             ExerciseSuggestionExclusionSheet(exercise: exercise)
         }
-    }
-
-    // MARK: Sections
-
-    private var customEditBanner: some View {
-        HStack {
-            Image(systemName: "pencil.circle.fill")
-                .foregroundStyle(CadenceTheme.accentText)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Custom Exercise")
-                    .cadenceFont(.bodySemibold)
-                Text("Tag muscles, equipment, and region so it counts in your stats.")
-                    .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
-            }
-            Spacer()
-            Button("Edit") { showEditSheet = true }
-                .buttonStyle(.borderedProminent).controlSize(.small)
+        .sheet(isPresented: $showStepsSheet) {
+            detailSheet(title: "Steps") { instructions }
         }
-        .cadenceCard()
+        .sheet(isPresented: $showPreferencesSheet) {
+            detailSheet(title: "Suggestion Preferences") {
+                suggestionPreference
+            }
+        }
+        .sheet(isPresented: $showDetailsSheet) {
+            detailSheet(title: "Details") { detailsContent }
+        }
+        .accessibilityIdentifier("exercise.detail")
     }
 
-    private var suggestionPreference: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Suggestion Preferences")
-                .cadenceFont(.bodySemibold)
-            if let record = activeExclusion {
-                Label("Excluded from automatic suggestions", systemImage: "hand.raised.fill")
-                    .cadenceFont(.body)
-                    .foregroundStyle(.orange)
-                Text("Reason: \(record.reason.displayName)")
-                    .cadenceFont(.caption)
-                    .foregroundStyle(CadenceTheme.textSecondary)
-                Button("Allow This Exercise in Suggestions") {
-                    try? ExerciseSuggestionExclusionStore.allow(record, in: context)
-                    appModel.pushSettingsContext()
-                }
-                .buttonStyle(.bordered)
-            } else {
-                Text("This affects automatic suggestions only. The exercise remains available for manual plans and logging.")
-                    .cadenceFont(.caption)
-                    .foregroundStyle(CadenceTheme.textSecondary)
-                Button("Don't Suggest This Exercise") {
-                    showExclusionSheet = true
-                }
-                .buttonStyle(.bordered)
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(verbatim: displayedName)
+                .cadenceFont(.screenTitle)
+                .foregroundStyle(CadenceTheme.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("exercise.name")
+            if let main = musclePills.main.first {
+                Text(verbatim: main)
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.strength)
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 28)
+                    .background(CadenceTheme.strength.opacity(0.16), in: Capsule())
+                    .accessibilityIdentifier("exercise.mainMusclePill")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cadenceCard()
-        .accessibilityIdentifier("exercise.suggestionPreferences")
     }
 
-    private var activeExclusion: ExerciseSuggestionExclusion? {
-        let key = ExerciseSuggestionExclusionKey.forExercise(exercise)
-        return exclusions.first { $0.isActive && $0.exerciseKey == key }
+    private var muscleCard: some View {
+        HStack(alignment: .center, spacing: CadenceTheme.cardInset) {
+            MuscleCoverageDiagram(
+                direct: Set(exercise.directMuscles),
+                indirect: Set(exercise.indirectMuscles),
+                height: 140,
+                showsLabels: false,
+                showsLegend: false)
+                .accessibilityIdentifier("exercise.muscleDiagram")
+                .frame(maxWidth: 150)
+            VStack(alignment: .leading, spacing: 10) {
+                if !musclePills.main.isEmpty {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("MAIN")
+                            .cadenceFont(.captionSemibold)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                        CadenceFlowLayout(spacing: 6) {
+                            ForEach(musclePills.main, id: \.self) { name in
+                                musclePill(name, main: true)
+                            }
+                        }
+                    }
+                }
+                if !musclePills.helping.isEmpty {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("HELPING")
+                            .cadenceFont(.captionSemibold)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                        CadenceFlowLayout(spacing: 6) {
+                            ForEach(musclePills.helping, id: \.self) { name in
+                                musclePill(name, main: false)
+                            }
+                        }
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(CadenceTheme.cardInset)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(CadenceTheme.card,
+                    in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
+                                         style: .continuous))
+        .accessibilityIdentifier("exercise.muscleCard")
+    }
+
+    private func musclePill(_ name: String, main: Bool) -> some View {
+        Text(verbatim: name)
+            .cadenceFont(.captionSemibold)
+            .foregroundStyle(main ? CadenceTheme.strength : CadenceTheme.textPrimary)
+            .padding(.horizontal, 10)
+            .frame(minHeight: 28)
+            .background(main ? CadenceTheme.strength : CadenceTheme.elevated, in: Capsule())
+    }
+
+    private var rowsCard: some View {
+        VStack(spacing: 0) {
+            rowButton(title: "Steps", value: nil, identifier: "exercise.row.steps") {
+                showStepsSheet = true
+            }
+            Divider().padding(.leading, CadenceTheme.cardInset)
+            NavigationLink {
+                ExerciseProgressView(exercise: exercise)
+            } label: {
+                rowLabel(title: "History", value: historyText, showsChevron: true)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("exercise.progress.open")
+            Divider().padding(.leading, CadenceTheme.cardInset)
+            rowButton(title: "Details", value: nil, identifier: "exercise.row.details") {
+                showDetailsSheet = true
+            }
+        }
+        .background(CadenceTheme.card,
+                    in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
+                                         style: .continuous))
+    }
+
+    private func rowButton(title: LocalizedStringKey, value: String?,
+                           identifier: String,
+                           action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            rowLabel(title: title, value: value, showsChevron: true)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(identifier)
+    }
+
+    private func rowLabel(title: LocalizedStringKey, value: String?,
+                          showsChevron: Bool) -> some View {
+        HStack(spacing: 8) {
+            Text(title)
+                .cadenceFont(.bodyMedium)
+                .foregroundStyle(CadenceTheme.textPrimary)
+            Spacer(minLength: 8)
+            if let value, !value.isEmpty {
+                Text(verbatim: value)
+                    .cadenceFont(.body)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+            }
+            if showsChevron {
+                Image(systemName: "chevron.right")
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(.horizontal, CadenceTheme.cardInset)
+        .frame(minHeight: CadenceTheme.rowMinHeight)
+        .contentShape(Rectangle())
     }
 
     // MARK: - Image/Content Sections
@@ -199,12 +332,10 @@ struct ExerciseDetailView: View {
         .accessibilityIdentifier("exercise.media")
     }
 
-    private var facets: some View {
+    var facets: some View {
         FlowLayout(spacing: 8) {
             ForEach(exercise.displayFacetTags, id: \.self) { tag($0) }
         }
         .accessibilityElement(children: .combine)
     }
-
-
 }

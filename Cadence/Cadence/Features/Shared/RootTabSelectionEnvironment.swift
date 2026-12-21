@@ -17,4 +17,6 @@ extension Notification.Name {
     /// Carries an `EditablePlan` from Find's routine detail to Today's start
     /// flow. Named for the routine hand-off now that the workout draft is gone.
     static let cadenceStartRoutinePlan = Notification.Name("cadence.startRoutinePlan")
+    /// Progress › Muscles shortcut: opens Find exercises with this query.
+    static let cadenceFindExerciseSearch = Notification.Name("cadence.findExerciseSearch")
 }

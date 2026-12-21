@@ -64,7 +64,7 @@ extension PhoneScreenshotCatalogContent {
             NavigationStack {
                 ProgressAnalyticsView(
                     path: .constant(NavigationPath()),
-                    questionSelection: ProgressQuestionSelection())
+                    questionSelection: .constant(ProgressQuestionSelection()))
             }
         case .exerciseProgressView:
             if let exercise = fixtures.exercise(named: "Bench Press", in: context) {

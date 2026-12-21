@@ -24,6 +24,7 @@ struct ScheduleWorkoutSection: View {
     var isSaveDisabled: Bool = false
     var beforeSave: (() -> Bool)? = nil
     var onSaved: (() -> Void)? = nil
+    var showsCheckbox: Bool = true
 
     @Environment(\.modelContext) private var context
     @State private var isExpanded: Bool
@@ -55,7 +56,8 @@ struct ScheduleWorkoutSection: View {
          dateBeforeRepeat: Bool = false,
          isSaveDisabled: Bool = false,
          beforeSave: (() -> Bool)? = nil,
-         onSaved: (() -> Void)? = nil) {
+         onSaved: (() -> Void)? = nil,
+         showsCheckbox: Bool = true) {
         self.title = title
         self.payloadData = payloadData
         self.payloadVersion = payloadVersion
@@ -72,6 +74,7 @@ struct ScheduleWorkoutSection: View {
         self.isSaveDisabled = isSaveDisabled
         self.beforeSave = beforeSave
         self.onSaved = onSaved
+        self.showsCheckbox = showsCheckbox
 
         let start = initialDate ?? ScheduledWorkoutDefaults.defaultDate()
         let estimate = hasDurationEstimate ? defaultDurationMinutes : nil
@@ -107,26 +110,28 @@ struct ScheduleWorkoutSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            checkboxButton(
-                label: String(localized: "Schedule this workout"),
-                isOn: isExpanded,
-                disabled: false,
-                identifier: "schedule.checkbox") {
-                guard !forcedOn else { return }
-                withAnimation(.easeInOut(duration: 0.18)) {
-                    if !isExpanded {
-                        if !hasExpandedOnce {
-                            selectedDate = ScheduledWorkoutDefaults.defaultDate()
-                            hasExpandedOnce = true
+            if showsCheckbox {
+                checkboxButton(
+                    label: String(localized: "Schedule this workout"),
+                    isOn: isExpanded,
+                    disabled: false,
+                    identifier: "schedule.checkbox") {
+                    guard !forcedOn else { return }
+                    withAnimation(.easeInOut(duration: 0.18)) {
+                        if !isExpanded {
+                            if !hasExpandedOnce {
+                                selectedDate = ScheduledWorkoutDefaults.defaultDate()
+                                hasExpandedOnce = true
+                            }
+                            if !isRepeating && repeatDays.isEmpty {
+                                repeatDays = [ScheduleWeekday.isoWeekday(for: selectedDate)]
+                            }
                         }
-                        if !isRepeating && repeatDays.isEmpty {
-                            repeatDays = [ScheduleWeekday.isoWeekday(for: selectedDate)]
-                        }
+                        isExpanded.toggle()
                     }
-                    isExpanded.toggle()
                 }
+                .disabled(forcedOn)
             }
-            .disabled(forcedOn)
 
             if isExpanded {
                 if dateBeforeRepeat {

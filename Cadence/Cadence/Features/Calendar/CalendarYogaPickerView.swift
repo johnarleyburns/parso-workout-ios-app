@@ -9,7 +9,9 @@ struct CalendarYogaPickerView: View {
     let initialDate: Date
     var scheduleOnly: Bool = true
     let onFinished: () -> Void
+    var onSelectChoice: ((RedesignScheduleChoice) -> Void)? = nil
 
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     @Query(filter: #Predicate<CustomYogaRoutine> { $0.deletedAt == nil },
            sort: \CustomYogaRoutine.name)
@@ -64,22 +66,7 @@ struct CalendarYogaPickerView: View {
                         ForEach(customRoutines) { routine in
                             if let plan = try? CustomYogaRoutineStore.plan(for: routine,
                                                                            catalog: catalog) {
-                                NavigationLink {
-                                    CustomYogaRoutineDetailView(
-                                        routineID: routine.id,
-                                        catalog: catalog,
-                                        onFinish: onFinished,
-                                        onEdit: { payload in
-                                            editorPresentation = .edit(routineID: routine.id,
-                                                                       payload: payload)
-                                        },
-                                        scheduleOnly: scheduleOnly,
-                                        initialScheduleDate: initialDate,
-                                        onScheduled: onFinished)
-                                } label: {
-                                    YogaRoutineSummaryRow(plan: plan, isCustom: true)
-                                }
-                                .accessibilityIdentifier("calendar.yoga.custom.\(routine.id.uuidString)")
+                                customRoutineRow(routine, plan: plan, catalog: catalog)
                             }
                         }
                     } header: {
@@ -90,17 +77,7 @@ struct CalendarYogaPickerView: View {
                 Section {
                     ForEach(YogaRoutinePlanBuilder.plans(catalog: catalog,
                                                          locale: locale.identifier)) { plan in
-                        NavigationLink {
-                            YogaRoutineDetailView(
-                                plan: plan,
-                                catalog: catalog,
-                                scheduleOnly: scheduleOnly,
-                                initialScheduleDate: initialDate,
-                                onScheduled: onFinished)
-                        } label: {
-                            YogaRoutineSummaryRow(plan: plan, isCustom: false)
-                        }
-                        .accessibilityIdentifier("calendar.yoga.routine.\(plan.id)")
+                        routineRow(plan, catalog: catalog)
                     }
                 } header: {
                     CadenceSectionHeader("Routines")
@@ -134,6 +111,71 @@ struct CalendarYogaPickerView: View {
                     onFinish: onFinished)
             }
         }
+    }
+
+    @ViewBuilder
+    private func customRoutineRow(_ routine: CustomYogaRoutine,
+                                  plan: YogaRoutinePlan,
+                                  catalog: YogaCatalog) -> some View {
+        if onSelectChoice != nil {
+            Button {
+                select(plan)
+            } label: {
+                YogaRoutineSummaryRow(plan: plan, isCustom: true)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("calendar.yoga.custom.\(routine.id.uuidString)")
+        } else {
+            NavigationLink {
+                CustomYogaRoutineDetailView(
+                    routineID: routine.id,
+                    catalog: catalog,
+                    onFinish: onFinished,
+                    onEdit: { payload in
+                        editorPresentation = .edit(routineID: routine.id,
+                                                   payload: payload)
+                    },
+                    scheduleOnly: scheduleOnly,
+                    initialScheduleDate: initialDate,
+                    onScheduled: onFinished)
+            } label: {
+                YogaRoutineSummaryRow(plan: plan, isCustom: true)
+            }
+            .accessibilityIdentifier("calendar.yoga.custom.\(routine.id.uuidString)")
+        }
+    }
+
+    @ViewBuilder
+    private func routineRow(_ plan: YogaRoutinePlan, catalog: YogaCatalog) -> some View {
+        if onSelectChoice != nil {
+            Button {
+                select(plan)
+            } label: {
+                YogaRoutineSummaryRow(plan: plan, isCustom: false)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("calendar.yoga.routine.\(plan.id)")
+        } else {
+            NavigationLink {
+                YogaRoutineDetailView(
+                    plan: plan,
+                    catalog: catalog,
+                    scheduleOnly: scheduleOnly,
+                    initialScheduleDate: initialDate,
+                    onScheduled: onFinished)
+            } label: {
+                YogaRoutineSummaryRow(plan: plan, isCustom: false)
+            }
+            .accessibilityIdentifier("calendar.yoga.routine.\(plan.id)")
+        }
+    }
+
+    private func select(_ plan: YogaRoutinePlan) {
+        guard let onSelectChoice,
+              let choice = RedesignSchedulePresenter.yogaChoice(plan: plan) else { return }
+        Haptics.selection()
+        onSelectChoice(choice)
+        dismiss()
     }
 
     private func load() async {

@@ -19,7 +19,7 @@ struct ProgVolumeDetailView: View {
         ProgressDetailScaffold(
             title: String(localized: "Weekly volume"),
             subtitle: String(localized: "Sets per week"),
-            current: .strengthOverTime,
+            current: nil,
             onSelectSection: onSelectSection
         ) {
             if trackedRows.isEmpty {
@@ -59,10 +59,13 @@ struct ProgVolumeDetailView: View {
                     .foregroundStyle(row.zone == .productive
                                      ? CadenceTheme.textSecondary : CadenceTheme.warning)
             }
-            VolumeLandmarkBar(group: row.group, sets: row.sets, bands: bands, zone: zone)
+            VolumeLandmarkBar(group: row.group, sets: row.sets, bands: bands,
+                              zone: zone, showsLabels: false)
         }
         .padding(.horizontal, CadenceTheme.cardInset)
         .padding(.vertical, CadenceTheme.rowVerticalPadding)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(row.displayName): \(Format.sets(row.sets)) sets, \(status)")
         .accessibilityIdentifier("progress.volume.row.\(row.group.rawValue)")
     }
 }
@@ -90,7 +93,7 @@ struct ProgMusclesDetailView: View {
         ProgressDetailScaffold(
             title: String(localized: "Muscles"),
             subtitle: String(localized: "Sets this week"),
-            current: .intensity,
+            current: nil,
             onSelectSection: onSelectSection
         ) {
             VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {

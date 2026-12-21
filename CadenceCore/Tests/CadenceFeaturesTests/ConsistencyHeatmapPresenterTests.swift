@@ -77,4 +77,24 @@ struct ConsistencyHeatmapPresenterTests {
         #expect(ConsistencyHeatmapPresenter.Shade.allCases.count == 5)
         #expect(ConsistencyHeatmapPresenter.Shade(rawValue: 4) == .peak)
     }
+
+    @Test func weeksDisplayFillsExactRowsAlignedToFirstWeekday() {
+        var cal = utcCalendar()
+        cal.firstWeekday = 2 // Monday
+        let now = date("2026-01-07T12:00:00Z") // Wednesday
+        let sessions = [date("2026-01-05T09:00:00Z")]
+        let d = ConsistencyHeatmapPresenter.display(sessionDates: sessions,
+                                                    weeks: 5, now: now,
+                                                    calendar: cal)
+        #expect(d.cells.count == 35)
+        #expect(cal.component(.weekday, from: d.cells.first!.date) == 2)
+        #expect(cal.isDate(d.cells.first!.date,
+                           inSameDayAs: date("2025-12-08T00:00:00Z")))
+        #expect(cal.isDate(d.cells.last!.date,
+                           inSameDayAs: date("2026-01-11T00:00:00Z")))
+        let trained = d.cells.first {
+            cal.isDate($0.date, inSameDayAs: date("2026-01-05T00:00:00Z"))
+        }
+        #expect(trained?.sessionCount == 1)
+    }
 }

@@ -18,9 +18,9 @@ public struct ProgressSectionMenuItem: Identifiable, Equatable, Sendable {
 public enum ProgressSectionMenu {
     /// The horizontal chip scroller is gone; the same order now lives in the
     /// overflow menu, with exactly one selected item.
-    public static func items(for selection: ProgressQuestionSelection) -> [ProgressSectionMenuItem] {
+    public static func items(for selection: ProgressQuestionSelection?) -> [ProgressSectionMenuItem] {
         ProgressQuestion.alphabetical.map {
-            ProgressSectionMenuItem(question: $0, isSelected: $0 == selection.selected)
+            ProgressSectionMenuItem(question: $0, isSelected: selection?.selected == $0)
         }
     }
 }

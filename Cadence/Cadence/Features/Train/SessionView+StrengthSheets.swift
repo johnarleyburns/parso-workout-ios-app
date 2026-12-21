@@ -1,0 +1,326 @@
+import SwiftUI
+import SwiftData
+import CadenceCore
+import CadenceFeatures
+import CadenceWorkoutFeatures
+import CadencePhoneFeatures
+
+extension SessionView {
+    func strengthFocusSheets<Content: View>(_ content: Content) -> some View {
+        content
+            .sheet(isPresented: $strengthKeypadPresented) { strengthKeypadSheetView }
+            .sheet(isPresented: $strengthLastTimePresented) { strengthLastTimeSheetView }
+            .sheet(isPresented: $strengthPlatesPresented) { strengthPlatesSheetView }
+            .sheet(isPresented: $strengthHowToPresented, onDismiss: { markStrengthHowToSeen() }) {
+                strengthHowToSheetView
+            }
+            .sheet(isPresented: $strengthPlanPresented) { strengthPlanSheetView }
+            .sheet(isPresented: strengthSetsSheetBinding) { strengthSetsSheetView }
+            .sheet(item: $strengthRemoveTarget) { exercise in
+                StrengthRemoveConfirmationSheet(
+                    exerciseName: exercise.name.localizedExerciseName,
+                    onRemove: { confirmStrengthRemove(exercise) },
+                    onCancel: { strengthRemoveTarget = nil })
+            }
+            .sheet(isPresented: $strengthAddPresented) { strengthAddSheetView }
+            .sheet(isPresented: $strengthOptionsPresented) { strengthOptionsSheetView }
+            .sheet(isPresented: $strengthFinishPresented) { strengthFinishSheetView }
+            .sheet(isPresented: $strengthWorkoutDetailsPresented) { strengthWorkoutDetailsSheetView }
+    }
+
+    var strengthSetsSheetBinding: Binding<Bool> {
+        Binding(
+            get: { strengthSetsExerciseID != nil },
+            set: { presented in
+                if !presented { strengthSetsExerciseID = nil }
+            })
+    }
+
+    @ViewBuilder
+    var strengthKeypadSheetView: some View {
+        if let draft = strengthFocusDraft, let exercise = strengthFocusExercise() {
+            StrengthKeypadSheet(
+                exerciseName: exercise.name.localizedExerciseName,
+                setNumber: draft.setNumber,
+                unit: draft.unit,
+                initialMode: strengthKeypadMode,
+                initialWeightText: draft.weightDisplayText,
+                initialReps: draft.reps,
+                onApplyWeight: { applyStrengthWeight($0) },
+                onApplyReps: { applyStrengthReps($0) })
+        }
+    }
+
+    @ViewBuilder
+    var strengthLastTimeSheetView: some View {
+        if let draft = strengthFocusDraft, let exercise = strengthFocusExercise() {
+            StrengthLastTimeSheet(
+                exerciseName: exercise.name.localizedExerciseName,
+                sets: strengthLastTimeSets(for: draft),
+                unit: draft.unit,
+                onUse: { applyStrengthLastTime($0) })
+        }
+    }
+
+    @ViewBuilder
+    var strengthPlatesSheetView: some View {
+        if let draft = strengthFocusDraft, let exercise = strengthFocusExercise() {
+            StrengthPlatesSheet(
+                exerciseName: exercise.name.localizedExerciseName,
+                unit: draft.unit,
+                targetDisplayWeight: draft.weight,
+                barWeightKg: draft.barWeightKg ?? exercise.effectiveDefaultBarWeightKg,
+                profileID: "barbell",
+                onApplyPlateMath: { plates, barKg in
+                    applyStrengthPlateMath(plates: plates, barWeightKg: barKg)
+                })
+        }
+    }
+
+    @ViewBuilder
+    var strengthHowToSheetView: some View {
+        if let exercise = strengthHowToExercise() {
+            StrengthHowToSheet(exercise: exercise) {
+                strengthHowToPresented = false
+            }
+        }
+    }
+
+    @ViewBuilder
+    var strengthPlanSheetView: some View {
+        StrengthPlanSheet(
+            sessionTitle: session.title.isEmpty ? String(localized: "Workout") : session.title,
+            elapsedSubtitle: strengthPlanElapsedSubtitle,
+            rows: strengthPlanRows(),
+            exercisesByID: strengthPlanExercisesByID(),
+            hasWorkoutDetails: plan != nil,
+            isEditing: $strengthPlanEditing,
+            onSelect: { openStrengthSetsFromPlan($0) },
+            onMove: { id, offset in moveStrengthExercise(id: id, by: offset) },
+            onRemoveRequest: { id in
+                strengthPlanPresented = false
+                refreshStrengthSheetsAfterTransition { requestStrengthRemove(exerciseID: id) }
+            },
+            onAddExercise: { presentStrengthAdd(fromPlan: true) },
+            onFinish: {
+                strengthPlanPresented = false
+                refreshStrengthSheetsAfterTransition { strengthFinishPresented = true }
+            },
+            onClose: { strengthPlanPresented = false },
+            onVolumeSummary: {
+                strengthPlanPresented = false
+                refreshStrengthSheetsAfterTransition { volumeSummaryPresented = true }
+            },
+            onWorkoutDetails: {
+                strengthPlanPresented = false
+                refreshStrengthSheetsAfterTransition { strengthWorkoutDetailsPresented = true }
+            },
+            coachSays: AnyView(CoachSaysView(context: activeStrengthCoachSaysContext)))
+    }
+
+    @ViewBuilder
+    var strengthSetsSheetView: some View {
+        if let id = strengthSetsExerciseID, let exercise = exerciseForID(id) {
+            let context = cache.state.contexts.first { $0.exerciseID == id }
+            StrengthSetsSheet(
+                exercise: exercise,
+                context: context,
+                unit: settings.unit,
+                repScheme: currentRepScheme,
+                onRepSchemeChange: { setRepScheme($0) },
+                onTapSet: { setID in editStrengthSet(exerciseID: id, setID: setID) },
+                onAddSet: { startStrengthAddSet(exerciseID: id) },
+                onSwap: {
+                    let target: ExerciseSwap.SwapTarget = session.exercisesInOrder.contains {
+                        $0.id == id
+                    } ? .logged(exerciseID: id) : .planned(name: exercise.name)
+                    strengthSetsExerciseID = nil
+                    strengthPlanPresented = false
+                    refreshStrengthSheetsAfterTransition { swapTarget = target }
+                },
+                onRemove: {
+                    strengthSetsExerciseID = nil
+                    refreshStrengthSheetsAfterTransition { requestStrengthRemove(exerciseID: id) }
+                },
+                onBack: { backToStrengthPlanFromSets() },
+                onContinue: { continueFromStrengthSets(id) })
+        }
+    }
+
+    @ViewBuilder
+    var strengthAddSheetView: some View {
+        if let request = strengthAddRequest {
+            StrengthAddExerciseSheet(
+                request: request,
+                recentNames: recentExerciseNames,
+                exerciseForName: { name in
+                    exerciseForName(named: name) ?? plannedExerciseIndex[name]
+                },
+                onAddSuggested: { suggestion in
+                    addSuggestedExercise(suggestion)
+                    strengthAddPresented = false
+                    handleStrengthAdded(name: suggestion.name)
+                },
+                onAddExercise: { exercise in
+                    handleExercisePickerSelection(exercise)
+                    strengthAddPresented = false
+                    handleStrengthAdded(name: exercise.name)
+                },
+                onClose: { strengthAddPresented = false })
+        }
+    }
+
+    func handleStrengthAdded(name: String) {
+        let added = exerciseForName(named: name)
+        if strengthAddFromPlan {
+            strengthAddFromPlan = false
+            refreshStrengthSheetsAfterTransition { strengthPlanPresented = true }
+            return
+        }
+        strengthFocusExerciseID = added?.id
+        strengthFocusEditingSetID = nil
+        strengthExtraSetExerciseID = nil
+        strengthFocusDraft = nil
+        refreshStrengthFocusDraftSoon()
+    }
+
+    func presentStrengthAdd(fromPlan: Bool) {
+        guard let request = makeSuggestedExerciseRequest() else {
+            suggestExerciseFailed = true
+            return
+        }
+        strengthAddRequest = request
+        strengthAddFromPlan = fromPlan
+        let needsTransition = strengthPlanPresented || strengthOptionsPresented
+        strengthPlanPresented = false
+        strengthOptionsPresented = false
+        if needsTransition {
+            refreshStrengthSheetsAfterTransition { strengthAddPresented = true }
+        } else {
+            strengthAddPresented = true
+        }
+    }
+
+    @ViewBuilder
+    var strengthOptionsSheetView: some View {
+        let exerciseName = strengthFocusExercise()?.name.localizedExerciseName ?? ""
+        StrengthOptionsSheet(
+            exerciseName: exerciseName,
+            currentKind: strengthFocusCurrentKind,
+            restSeconds: settings.restSeconds,
+            healthSaved: healthSaved,
+            hasSets: session.hasSets,
+            isPaused: active.isPaused,
+            effortModeLabel: lastEffortMode.displayName,
+            heartRateValue: strengthHeartRateValue,
+            onSelect: { performStrengthOption($0) })
+    }
+
+    var strengthHeartRateValue: String {
+        switch model.hrm.source {
+        case .appleWatch: return String(localized: "Watch")
+        case .bluetooth: return String(localized: "Strap")
+        default: return "—"
+        }
+    }
+
+    func performStrengthOption(_ action: StrengthOptionsAction) {
+        switch action {
+        case .swapExercise:
+            let exercise = strengthFocusExercise()
+            strengthOptionsPresented = false
+            guard let exercise else { return }
+            let target: ExerciseSwap.SwapTarget = session.exercisesInOrder.contains {
+                $0.id == exercise.id
+            } ? .logged(exerciseID: exercise.id) : .planned(name: exercise.name)
+            refreshStrengthSheetsAfterTransition { swapTarget = target }
+        case .addSet:
+            strengthOptionsPresented = false
+            if let id = strengthFocusExercise()?.id { startStrengthAddSet(exerciseID: id) }
+        case .removeExercise:
+            let id = strengthFocusExercise()?.id
+            strengthOptionsPresented = false
+            guard let id else { return }
+            refreshStrengthSheetsAfterTransition { requestStrengthRemove(exerciseID: id) }
+        case .addExercise:
+            presentStrengthAdd(fromPlan: false)
+        case .restTimer, .workoutSettings:
+            strengthOptionsPresented = false
+            workoutSettings = settings.lastStrengthSettings
+            refreshStrengthSheetsAfterTransition { workoutSettingsPresented = true }
+        case .setType(let kind):
+            strengthOptionsPresented = false
+            applyStrengthSetKind(kind)
+        case .partners:
+            strengthOptionsPresented = false
+            refreshStrengthSheetsAfterTransition { managePartnersPresented = true }
+        case .heartRate:
+            strengthOptionsPresented = false
+            refreshStrengthSheetsAfterTransition { showHRInfo = true }
+        case .restrictEquipment:
+            strengthOptionsPresented = false
+            refreshStrengthSheetsAfterTransition { equipmentRestrictionsPresented = true }
+        case .startCoolDown:
+            strengthOptionsPresented = false
+            startCooldownAfterDialog()
+        case .finishWorkout:
+            strengthOptionsPresented = false
+            refreshStrengthSheetsAfterTransition { strengthFinishPresented = true }
+        case .saveHealth:
+            strengthOptionsPresented = false
+            Task { await saveToHealth() }
+        case .pause:
+            strengthOptionsPresented = false
+            togglePause()
+        case .toggleEffortMode:
+            setStrengthEffortMode(lastEffortMode == .rir ? .rpe : .rir)
+        }
+    }
+
+    func applyStrengthSetKind(_ kind: SetKind) {
+        if let editingID = strengthFocusEditingSetID,
+           let entry = session.orderedSets.first(where: { $0.id == editingID }) {
+            try? WorkoutRepository.updateSet(entry, isWarmup: kind == .warmup, kind: kind,
+                                             in: context)
+            refreshLiveVolume()
+            recordActivity()
+            setLoggedRevision &+= 1
+        } else {
+            strengthNextSetKind = kind
+        }
+    }
+
+    @ViewBuilder
+    var strengthFinishSheetView: some View {
+        StrengthFinishSheet(
+            onCoolDown: {
+                strengthFinishPresented = false
+                startCooldownAfterDialog()
+            },
+            onFinish: {
+                strengthFinishPresented = false
+                refreshStrengthSheetsAfterTransition { endWorkout() }
+            },
+            onDelete: {
+                strengthFinishPresented = false
+                refreshStrengthSheetsAfterTransition { showDeleteConfirm = true }
+            },
+            onCancel: { strengthFinishPresented = false })
+    }
+
+    @ViewBuilder
+    var strengthWorkoutDetailsSheetView: some View {
+        if let plan {
+            NavigationStack {
+                RoutineDetailView(plan: plan)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") {
+                                strengthWorkoutDetailsPresented = false
+                            }
+                        }
+                    }
+            }
+        }
+    }
+}

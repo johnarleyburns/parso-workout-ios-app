@@ -316,8 +316,8 @@ extension SessionView {
     // MARK: Undo
 
     func beginQuickLogUndo(setID: UUID, exerciseName: String, weightKg: Double, reps: Int) {
-        let load = weightKg <= 0.001 ? "BW" : Format.weight(weightKg, unit: settings.unit)
-        let label = "\(exerciseName) · \(load) × \(reps)"
+        let load = weightKg <= 0.001 ? "BW" : Format.weightValue(weightKg, unit: settings.unit)
+        let label = "Logged \(load) × \(reps)"
         withAnimation(reduceMotion ? nil : .snappy(duration: 0.24)) {
             quickLogUndo = QuickLogUndo(setID: setID, label: label)
         }
@@ -344,6 +344,14 @@ extension SessionView {
         prEvent = nil
         recordActivity()
         setLoggedRevision &+= 1
+        if usesStrengthFocusFlow {
+            strengthRestVisible = false
+            strengthFocusDraft = nil
+            strengthFocusEditingSetID = nil
+            strengthFocusExerciseID = nil
+            strengthExtraSetExerciseID = nil
+            strengthSetFlow = StrengthSetFlowState()
+        }
         withAnimation { quickLogUndo = nil }
         UIAccessibility.post(notification: .announcement,
                              argument: String(localized: "Set removed."))

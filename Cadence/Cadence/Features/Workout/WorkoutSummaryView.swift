@@ -28,7 +28,6 @@ struct WorkoutSummaryView: View {
     /// Strength history only: save hand-entered moderate / vigorous cardio minutes
     /// (for when the heart-rate connection failed). `nil` ⇒ no editor.
     var onEditCardioMinutes: ((Int, Int) throws -> Void)? = nil
-
     @State private var editingMinutes = false
     @State private var minutesSaveFailed = false
     @State private var moderateInput = 0
@@ -40,7 +39,6 @@ struct WorkoutSummaryView: View {
     @State private var summaryVolumeExpanded = false
     @State private var intensityExpanded = false
     @State private var didFinish = false
-
     var body: some View {
         if onDone != nil {
             NavigationStack { content }
@@ -48,23 +46,28 @@ struct WorkoutSummaryView: View {
             content
         }
     }
-
     private var content: some View {
         CadenceAdaptivePage { _ in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-                    header
-                    metricsGrid
-                    resultsSection
-                    CoachSaysView(context: CoachSaysContexts.summary(data, unit: settings.unit))
-                    muscleSummary
-                    hrSummary
-                    detailSections
-                    exportSection
+                if data.kind == .strength {
+                    StrengthSummaryRedesign(data: data, repairSession: repairSession)
+                        .padding(.top, CadenceTheme.pageTopInset)
+                        .padding(.bottom, CadenceTheme.pageBottomInset)
+                } else {
+                    LazyVStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                        header
+                        metricsGrid
+                        resultsSection
+                        CoachSaysView(context: CoachSaysContexts.summary(data, unit: settings.unit))
+                        muscleSummary
+                        hrSummary
+                        detailSections
+                        exportSection
+                    }
+                    .frame(maxWidth: 680, alignment: .leading)
+                    .padding(.top, CadenceTheme.pageTopInset)
+                    .padding(.bottom, CadenceTheme.pageBottomInset)
                 }
-                .frame(maxWidth: 680, alignment: .leading)
-                .padding(.top, CadenceTheme.pageTopInset)
-                .padding(.bottom, CadenceTheme.pageBottomInset)
             }
         }
         .navigationTitle("Summary")
@@ -102,7 +105,7 @@ struct WorkoutSummaryView: View {
                         .accessibilityIdentifier("summary.edit")
                 }
             }
-            if let onDone {
+            if let onDone, data.kind != .strength {
                 ToolbarItem(placement: .confirmationAction) {
                     CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") {
                         guard !didFinish else { return }
@@ -114,7 +117,30 @@ struct WorkoutSummaryView: View {
         }
         .sheet(isPresented: $editingMinutes) { minutesEditor }
         .safeAreaInset(edge: .bottom) {
-            if let onSaveHealth {
+            if data.kind == .strength {
+                if onSaveHealth != nil || onDone != nil {
+                    CadenceBottomBar {
+                        if let onSaveHealth {
+                            Button {
+                                Task { await onSaveHealth(); withAnimation { healthSaved = true } }
+                            } label: {
+                                Label(healthSaved ? "Saved to Apple Health" : "Save to Apple Health",
+                                      systemImage: healthSaved ? "checkmark.circle.fill" : "heart.text.square")
+                            }
+                            .buttonStyle(CadenceSecondaryButtonStyle(tint: healthSaved ? CadenceTheme.success : CadenceTheme.accentText))
+                            .disabled(healthSaved)
+                            .accessibilityIdentifier("summary.saveHealth")
+                        }
+                        if let onDone {
+                            CadencePrimaryButton(title: "Done", tint: CadenceTheme.strength) {
+                                guard !didFinish else { return }
+                                didFinish = true
+                                onDone()
+                            }.accessibilityIdentifier("summary.done")
+                        }
+                    }
+                }
+            } else if let onSaveHealth {
                 CadenceBottomBar {
                     Button {
                         Task { await onSaveHealth(); withAnimation { healthSaved = true } }
@@ -129,7 +155,6 @@ struct WorkoutSummaryView: View {
             }
         }
     }
-
     @ViewBuilder
     private var muscleSummary: some View {
         if data.kind == .strength, !data.volume.isEmpty || !data.volumeByPerformer.isEmpty {
@@ -143,7 +168,6 @@ struct WorkoutSummaryView: View {
         }
         summaryMuscleCoverage
     }
-
     @ViewBuilder
     private var hrSummary: some View {
         if data.kind == .cardio, !data.hr.isEmpty { hrChart }
@@ -165,7 +189,6 @@ struct WorkoutSummaryView: View {
         }
         if data.kind == .strength, let repairSession { HeartRateRepairSection(session: repairSession) }
     }
-
     @ViewBuilder
     private var detailSections: some View {
         if data.kind == .strength, !data.exercises.isEmpty { strengthSection }
@@ -173,14 +196,11 @@ struct WorkoutSummaryView: View {
         if let interval = data.interval { intervalSection(interval) }
         if data.route.count > 1 { routeMap }
     }
-
     @ViewBuilder
     private var exportSection: some View {
         if data.kind == .strength, let repairSession { GarminFITExportButton(session: repairSession) }
     }
-
     // MARK: Header
-
     private var header: some View {
         VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
             HStack(spacing: CadenceTheme.rowGap) {
@@ -206,9 +226,7 @@ struct WorkoutSummaryView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
-
     // MARK: Metrics
-
     private var metricsGrid: some View {
         let metrics = summaryMetrics
         return ViewThatFits(in: .horizontal) {
@@ -227,7 +245,6 @@ struct WorkoutSummaryView: View {
             }
         }
     }
-
     private func hrCoverageRow(_ coverage: HeartRateCoveragePresentation) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             LabeledContent("Heart-rate coverage") { Text(coverage.text).multilineTextAlignment(.trailing) }
@@ -245,7 +262,6 @@ struct WorkoutSummaryView: View {
             #endif
         }
     }
-
     private func cardioIntensitySection(_ summary: CardioMinuteSummary,
                                         showsHeader: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -286,7 +302,6 @@ struct WorkoutSummaryView: View {
         .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
         .accessibilityIdentifier("summary.cardio.intensity")
     }
-
     private func beginEditingCardioMinutes() {
         // History can finish Health/Watch HR repair after this value snapshot was
         // created. Prefer the live session summary when available so Edit starts
@@ -297,7 +312,6 @@ struct WorkoutSummaryView: View {
         vigorousInput = existing?.vigorous ?? 0
         editingMinutes = true
     }
-
     private var minutesEditor: some View {
         NavigationStack {
             Form {
@@ -336,7 +350,6 @@ struct WorkoutSummaryView: View {
             Text("Your previous minutes were kept. Try saving again.")
         }
     }
-
     private func summaryRow(_ title: String, _ value: String) -> some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -353,11 +366,9 @@ struct WorkoutSummaryView: View {
             }
         }
     }
-
     private func wholeMinutes(_ seconds: TimeInterval) -> String {
         String(Int((seconds / 60).rounded()))
     }
-
     private func metric(_ title: String, _ value: String, id: String) -> some View {
         VStack(spacing: 4) {
             Text(title).cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
@@ -371,9 +382,7 @@ struct WorkoutSummaryView: View {
         .background(CadenceTheme.raisedSurface,
                     in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
     }
-
 }
-
 /// A small "Logged" chip distinguishing a manually-logged workout from a
 /// live-recorded one (feedback batch 6). Live workouts show no tag.
 struct LoggedTag: View {

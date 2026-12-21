@@ -41,6 +41,25 @@ struct ExerciseImageCatalogTests {
         #expect(importedWithImages.count == 873)
     }
 
+
+    @Test func everyStarterExerciseWithImageryResolvesBundledFrames() {
+        let starterImageNames = ExerciseLibrary.starter.compactMap(\.imageName)
+        #expect(!starterImageNames.isEmpty)
+        for name in starterImageNames {
+            #expect(!ExerciseImageCatalog.imageURLs(forImageName: name).isEmpty,
+                    "starter exercise image '\(name)' has no bundled frames")
+        }
+        for movement in ["Bench Press", "Overhead Press", "Barbell Row", "Lat Pulldown",
+                         "Machine Shoulder Press", "Machine Reverse Fly", "Seated Dip Machine",
+                         "Machine Crunch", "Machine Fly"] {
+            let template = ExerciseLibrary.template(matching: movement)
+            #expect(template?.imageName != nil, "\(movement) lost its image mapping")
+            let urls = ExerciseLibrary.imageURLs(forImageName: template?.imageName)
+            #expect(!urls.isEmpty,
+                    "\(movement) image does not resolve from the bundle")
+        }
+    }
+
     @Test func exerciseLibraryBridge() throws {
         #expect(ExerciseLibrary.imageURLs(forImageName: nil) == [])
         #expect(ExerciseLibrary.imageURLs(forImageName: "") == [])

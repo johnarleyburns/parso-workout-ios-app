@@ -14,7 +14,8 @@ extension SessionView {
                 isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
             Group {
                 if usesStrengthFocusFlow {
-                    strengthFocusAdaptiveLayout(layout)
+                    strengthFocusAdaptiveLayout(layout,
+                                               compactHeight: proxy.size.height < 750)
                 } else if layout.columns == 2, let leadingWidth = layout.leadingWidth {
                     VStack(alignment: .leading, spacing: 0) {
                         sessionStatusGroup

@@ -34,13 +34,26 @@ extension SessionView {
         if let override = strengthFocusExerciseID, let exercise = exerciseForID(override) {
             return exercise
         }
-        if let target = nextUpTarget, let exercise = exerciseForID(target.ctx.exerciseID) {
+        if let target = nextPlannedTarget, let exercise = exerciseForID(target.ctx.exerciseID) {
             return exercise
         }
-        if let context = cache.state.contexts.first, let exercise = exerciseForID(context.exerciseID) {
+        // Enter-as-you-go work (no planned sets for the movement) still uses
+        // its existing ghost row. A finished planned workout does not fall
+        // back to a ghost or to its first exercise.
+        if let context = cache.state.contexts.first(where: { !$0.hasPlannedWork }),
+           let exercise = exerciseForID(context.exerciseID) {
             return exercise
         }
-        return session.exercisesInOrder.first
+        return nil
+    }
+
+    /// Exercise for the Options sheet actions. During Rest after the last
+    /// planned set there is no next planned exercise, but the just-logged
+    /// exercise must still be the target of Swap / Add set / Remove exercise.
+    var strengthOptionsExercise: Exercise? {
+        if let exercise = strengthFocusExercise() { return exercise }
+        guard let logged = strengthSetFlow.loggedSet else { return nil }
+        return exerciseForID(logged.exerciseID)
     }
 
     func strengthFocusContext(for exercise: Exercise) -> SessionRenderModel.ExerciseContext? {
@@ -303,14 +316,14 @@ extension SessionView {
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(500))
             guard !Task.isCancelled, isActiveSession, !strengthRestVisible,
-                  strengthFocusDraft == nil, nextUpTarget == nil,
+                  strengthFocusDraft == nil, nextPlannedTarget == nil,
                   !isEmptySession else { return }
             showWorkoutCompletePrompt = true
         }
     }
 
     var strengthNextRestSetTitle: String {
-        if let target = nextUpTarget {
+        if let target = nextPlannedTarget {
             return "Start set \(target.ctx.workingSetNumber(for: target.pending))"
         }
         return String(localized: "Finish workout")
@@ -326,7 +339,7 @@ extension SessionView {
         strengthFocusEditingSetID = nil
         strengthExtraSetExerciseID = nil
         strengthFocusDraft = nil
-        if nextUpTarget == nil {
+        if nextPlannedTarget == nil {
             maybePromptStrengthCompletion()
         } else {
             refreshStrengthFocusDraftSoon()
@@ -349,7 +362,7 @@ extension SessionView {
     }
 
     func strengthRestNextSetText(_ logged: LoggedSetRestState) -> String {
-        if let target = nextUpTarget,
+        if let target = nextPlannedTarget,
            let exercise = exerciseForID(target.ctx.exerciseID) {
             let number = target.ctx.workingSetNumber(for: target.pending)
             let load = loadText(target.pending, exercise: exercise)
@@ -357,7 +370,8 @@ extension SessionView {
         }
         let load = logged.weightKg <= 0.001
             ? "BW" : Format.weightValue(logged.weightKg, unit: settings.unit)
-        return "Set \(logged.nextSetNumber) · \(load) × \(logged.reps)"
+        let completedSet = max(1, logged.nextSetNumber - 1)
+        return "Set \(completedSet) · \(load) × \(logged.reps)"
     }
 
 

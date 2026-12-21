@@ -1,8 +1,6 @@
 import SwiftUI
 import SwiftData
-import CoreGraphics
 import CadenceCore
-import CadenceExerciseImages
 import CadencePhoneFeatures
 
 struct ExerciseDetailView: View {
@@ -28,21 +26,12 @@ struct ExerciseDetailView: View {
     @State private var showExclusionSheet = false
     @Query private var exclusions: [ExerciseSuggestionExclusion]
 
-    @Environment(\.displayScale) private var displayScale
-    @State private var detailPhotos: [CGImage?] = []
-
-    private var hasAnyMedia: Bool {
-        !(exercise.imageName ?? "").isEmpty || !exercise.customPhotoData.isEmpty
-    }
-
     var body: some View {
         CadenceAdaptivePage { _ in
         ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-                if hasAnyMedia {
-                    imageRow
-                }
+                imageRow
                 if exercise.isCustom {
                     customEditBanner
                 }
@@ -184,72 +173,30 @@ struct ExerciseDetailView: View {
 
     // MARK: - Image/Content Sections
 
+    /// Always shows the Start/Finish pair with neutral placeholders when no
+    /// bundled or custom photo exists (SPEC §4.13 / §9.5).
     private var imageRow: some View {
-        HStack(alignment: .top, spacing: ExerciseCardLayoutPolicy.photoSpacing) {
-            ForEach(0..<2, id: \.self) { position in
-                detailPhotoSlot(position)
+        VStack(spacing: 6) {
+            ExercisePhotoRow(
+                imageName: exercise.imageName
+                    ?? ExerciseLibrary.template(matching: exercise.name)?.imageName,
+                exerciseID: exercise.id,
+                customPhotoCount: exercise.customPhotoData.count,
+                slotPrefix: "detail.photo",
+                fixedHeight: 168)
+            HStack(spacing: ExerciseCardLayoutPolicy.photoSpacing) {
+                Text("Start")
+                    .cadenceFont(.caption)
+                    .frame(maxWidth: .infinity)
+                Text("Finish")
+                    .cadenceFont(.caption)
+                    .frame(maxWidth: .infinity)
             }
+            .foregroundStyle(CadenceTheme.textSecondary)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(exercise.name) demonstration")
         .accessibilityIdentifier("exercise.media")
-        .task(id: photoTaskKey) {
-            let count = exercise.customPhotoData.count
-            let name = exercise.imageName
-            let id = exercise.id
-            var loaded: [CGImage?] = []
-            for position in 0..<2 {
-                let request = ExerciseImageSlotRequest.photo(
-                    slotID: "detail.\(id.uuidString)",
-                    exerciseID: id,
-                    imageName: name,
-                    customPhotoCount: count,
-                    position: position,
-                    pointWidth: 340,
-                    pointHeight: 280,
-                    scale: Double(displayScale))
-                if request.expectsBundledOrCustomMedia {
-                    loaded.append(await ExerciseImagePipeline.shared.image(
-                        for: request, container: context.container))
-                } else {
-                    loaded.append(nil)
-                }
-            }
-            guard !Task.isCancelled else { return }
-            detailPhotos = loaded
-        }
-    }
-
-    private var photoTaskKey: String {
-        "\(exercise.id.uuidString)|\(exercise.imageName ?? "-")|\(exercise.customPhotoData.count)|\(displayScale)"
-    }
-
-    @ViewBuilder
-    private func detailPhotoSlot(_ position: Int) -> some View {
-        if detailPhotos.indices.contains(position), let image = detailPhotos[position] {
-            Image(decorative: image, scale: 1, orientation: .up)
-                .resizable()
-                .scaledToFit()
-                .frame(maxWidth: .infinity, maxHeight: 280)
-                .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
-        } else {
-            imagePlaceholder
-        }
-    }
-
-    private var imagePlaceholder: some View {
-        Color(.secondarySystemBackground)
-            .overlay {
-                VStack(spacing: 4) {
-                    Image(systemName: "photo.slash")
-                        .cadenceFont(.title).foregroundStyle(CadenceTheme.textSecondary)
-                    Text("Image not available")
-                        .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: 280, alignment: .center)
-            .frame(minHeight: 160)
-            .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius))
     }
 
     private var facets: some View {

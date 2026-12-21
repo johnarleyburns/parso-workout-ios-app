@@ -50,14 +50,51 @@ extension HomeView {
         startQuickLift(plan: request.plan, ladder: request.ladder)
     }
 
-    /// Hero exercise shown on Strength start. Uses the existing Today suggestion
-    /// when present, otherwise the settled strength preview, otherwise the
-    /// existing starter catalog.
-    var strengthStartExerciseName: String {
-        RedesignStrengthStartPresenter.suggestedExerciseName(
-            plan: todaySuggestedPlan,
-            preview: displayedCoachProjection.presentation.preview,
-            fallbackNames: ExerciseLibrary.starter.prefix(1).map(\.name))
+    /// TODAY'S WORKOUT hero on Strength start (SPEC §4.4). It resolves from the
+    /// same settled Today hero source: a scheduled strength occurrence first,
+    /// otherwise the Coach's strength recommendation. Hidden when today is not
+    /// a multi-exercise strength plan.
+    var strengthStartTodayWorkout: StrengthStartTodayWorkout? {
+        let presentation = displayedCoachProjection.presentation
+        var scheduledStrength: StrengthStartScheduledWorkout?
+        if presentation.intent == .scheduled,
+           case .scheduledOccurrence(let occurrenceID)? = presentation.mainRoute,
+           let item = todayScheduledItems().first(where: { $0.occurrenceID == occurrenceID }),
+           item.modality == .some(.strength),
+           let record = scheduledWorkouts.first(where: { $0.id == item.recordID }),
+           let plan = try? ScheduledWorkoutStore.decode(record.payloadData,
+                                                         version: record.payloadVersion) {
+            scheduledStrength = StrengthStartScheduledWorkout(
+                recordID: record.id,
+                occurrenceDayKey: item.occurrenceDayKey,
+                title: item.title,
+                plan: plan)
+        }
+        return RedesignStrengthStartPresenter.todayWorkout(
+            presentation: presentation,
+            scheduledStrength: scheduledStrength,
+            unit: settings.unit,
+            warmupMinutes: settings.warmupMinutes,
+            cooldownMinutes: settings.cooldownMinutes)
+    }
+
+    /// Starts the complete plan behind Strength start's TODAY'S WORKOUT hero.
+    /// The plan is handed through the same pending start boundary as routines,
+    /// and a scheduled occurrence keeps its existing started/completed link.
+    func startStrengthStartToday(_ workout: StrengthStartTodayWorkout) {
+        guard active.liveWorkout.active == nil else {
+            showWorkoutConflict = true
+            return
+        }
+        if let recordID = workout.scheduledRecordID {
+            scheduledWorkoutBeingStarted = ScheduledWorkoutStartTarget(
+                recordID: recordID,
+                occurrenceDayKey: workout.occurrenceDayKey)
+        } else {
+            scheduledWorkoutBeingStarted = nil
+        }
+        pendingStrengthStartEditable = workout.plan
+        quickLiftPresented = false
     }
 
     /// The selection page hands back a concrete plan (or nil for Empty

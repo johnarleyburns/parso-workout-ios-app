@@ -203,7 +203,7 @@ extension SessionView {
 
     @ViewBuilder
     var strengthOptionsSheetView: some View {
-        let exerciseName = strengthFocusExercise()?.name.localizedExerciseName ?? ""
+        let exerciseName = strengthOptionsExercise?.name.localizedExerciseName ?? ""
         StrengthOptionsSheet(
             exerciseName: exerciseName,
             currentKind: strengthFocusCurrentKind,
@@ -227,7 +227,7 @@ extension SessionView {
     func performStrengthOption(_ action: StrengthOptionsAction) {
         switch action {
         case .swapExercise:
-            let exercise = strengthFocusExercise()
+            let exercise = strengthOptionsExercise
             strengthOptionsPresented = false
             guard let exercise else { return }
             let target: ExerciseSwap.SwapTarget = session.exercisesInOrder.contains {
@@ -236,9 +236,9 @@ extension SessionView {
             refreshStrengthSheetsAfterTransition { swapTarget = target }
         case .addSet:
             strengthOptionsPresented = false
-            if let id = strengthFocusExercise()?.id { startStrengthAddSet(exerciseID: id) }
+            if let id = strengthOptionsExercise?.id { startStrengthAddSet(exerciseID: id) }
         case .removeExercise:
-            let id = strengthFocusExercise()?.id
+            let id = strengthOptionsExercise?.id
             strengthOptionsPresented = false
             guard let id else { return }
             refreshStrengthSheetsAfterTransition { requestStrengthRemove(exerciseID: id) }
@@ -251,6 +251,9 @@ extension SessionView {
         case .setType(let kind):
             strengthOptionsPresented = false
             applyStrengthSetKind(kind)
+        case .minimizeWorkout:
+            strengthOptionsPresented = false
+            refreshStrengthSheetsAfterTransition { active.minimize() }
         case .partners:
             strengthOptionsPresented = false
             refreshStrengthSheetsAfterTransition { managePartnersPresented = true }

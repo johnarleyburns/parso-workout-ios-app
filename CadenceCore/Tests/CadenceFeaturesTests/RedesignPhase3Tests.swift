@@ -165,33 +165,6 @@ struct RedesignPhase3Tests {
         #expect(why.title == "Easy run")
     }
 
-    // MARK: Strength start
-
-    @Test func strengthStartBuildsASingleExercisePlanAndPicksAHeroName() {
-        let plan = RedesignStrengthStartPresenter.singleExercisePlan(
-            name: "Bench Press", sets: 3, reps: 8)
-        #expect(plan.movementNames == ["Bench Press"])
-        #expect(plan.items.first?.targetSets == 3)
-        #expect(plan.items.first?.reps == 8)
-        #expect(plan.name == "Bench Press")
-
-        let suggested = EditablePlan(
-            title: "Suggested",
-            warmupMinutes: 0,
-            cooldownMinutes: 0,
-            exercises: [
-                EditableExercise(name: "Goblet Squat", sets: [], notes: "")
-            ])
-        #expect(RedesignStrengthStartPresenter.suggestedExerciseName(
-            plan: suggested,
-            preview: presentation(recommendation()).preview,
-            fallbackNames: ["Fallback"]) == "Goblet Squat")
-        #expect(RedesignStrengthStartPresenter.suggestedExerciseName(
-            plan: nil,
-            preview: presentation(recommendation()).preview,
-            fallbackNames: ["Fallback"]) == "Fallback")
-    }
-
     // MARK: History
 
     @Test func historyRowsKeepTheWorkoutTitleDateAndActivityKind() {

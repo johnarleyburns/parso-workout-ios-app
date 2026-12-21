@@ -183,7 +183,7 @@ struct ExerciseSwapView: View {
     private func row(_ result: ExerciseSimilarity.Result) -> some View {
         HStack(alignment: .center, spacing: 12) {
             ExerciseThumbnail(
-                imageName: ExerciseLibrary.byName[result.candidate.name.lowercased()]?.imageName,
+                imageName: ExerciseLibrary.template(matching: result.candidate.name)?.imageName,
                 exerciseID: UUID(uuidString: result.candidate.id),
                 compact: true,
                 slotID: "swap.\(result.candidate.id)",

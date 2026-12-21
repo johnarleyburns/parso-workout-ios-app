@@ -1,42 +1,37 @@
 import SwiftUI
 import SwiftData
 import CadenceCore
+import CadenceExerciseImages
 import CadencePhoneFeatures
 
-/// The two ordered demonstration positions for an expanded exercise card.
-/// At the 390 pt reference width the two equal columns are 161 × ~107 pt with
-/// an 8 pt gap. One photo keeps one genuine position plus a same-size
-/// unavailable slot; no photos render one neutral placeholder in the exact
-/// same reserved height. Images load asynchronously from `ExerciseImagePipeline`
-/// and never change the row height, focus, rest deadline or dock position.
+/// The two ordered demonstration positions for an expanded exercise card or
+/// an exercise-info surface. At the 390 pt reference width the two equal
+/// columns are 161 × ~107 pt with an 8 pt gap. Both frames are always rendered:
+/// a missing photo becomes a same-size neutral placeholder, never a collapsed
+/// row. Images load asynchronously from `ExerciseImagePipeline` and never
+/// change the row height, focus, rest deadline or dock position.
 struct ExercisePhotoRow: View {
     let imageName: String?
     var exerciseID: UUID? = nil
     var customPhotoCount: Int = 0
     var slotPrefix: String = "exercise.photo"
+    /// Fixed band height for the strength set card / exercise detail; nil
+    /// keeps the existing 3:2 expanded-card geometry.
+    var fixedHeight: CGFloat? = nil
+    var allowsPhotoZoom: Bool = true
 
     @Environment(\.modelContext) private var context
     @Environment(\.displayScale) private var displayScale
     @State private var zoomed: ZoomedExercisePhoto?
 
-    private var hasAnyMedia: Bool {
-        !(imageName ?? "").isEmpty || customPhotoCount > 0
-    }
-
     var body: some View {
-        Group {
-            if hasAnyMedia {
-                HStack(alignment: .top, spacing: ExerciseCardLayoutPolicy.photoSpacing) {
-                    ForEach(0..<2, id: \.self) { position in
-                        slot(position)
-                    }
-                }
-                .accessibilityElement(children: .contain)
-                .accessibilityIdentifier("\(slotPrefix).pair")
-            } else {
-                noPhotoPlaceholder
+        HStack(alignment: .top, spacing: ExerciseCardLayoutPolicy.photoSpacing) {
+            ForEach(0..<2, id: \.self) { position in
+                slot(position)
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("\(slotPrefix).pair")
         .fullScreenCover(item: $zoomed) { item in
             ExercisePhotoZoomView(image: item.image,
                                   isStart: item.position == 0,
@@ -44,61 +39,81 @@ struct ExercisePhotoRow: View {
         }
     }
 
-    private func slot(_ position: Int) -> some View {
-        let aspect = ExerciseCardLayoutPolicy.photoAspectRatio
-        return Color.clear
-            .aspectRatio(aspect, contentMode: .fit)
-            .overlay {
-                GeometryReader { proxy in
-                    ExercisePhotoSlotContent(
-                        request: ExerciseImageSlotRequest.photo(
-                            slotID: "\(slotPrefix).\(position)",
-                            exerciseID: exerciseID,
-                            imageName: imageName,
-                            customPhotoCount: customPhotoCount,
-                            position: position,
-                            pointWidth: Double(proxy.size.width),
-                            pointHeight: Double(proxy.size.height),
-                            scale: Double(displayScale)),
-                        container: context.container,
-                        position: position,
-                        onZoom: { image in
-                            zoomed = ZoomedExercisePhoto(position: position, image: image)
-                        })
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
-            .clipped()
-            .accessibilityIdentifier("\(slotPrefix).slot.\(position)")
+    private var hasBundledMedia: Bool {
+        guard let imageName, !imageName.isEmpty else { return false }
+        return ExerciseImageCatalog.hasImages(forImageName: imageName)
     }
 
-    private var noPhotoPlaceholder: some View {
-        ZStack {
-            // Invisible two-column scaffold owns the exact height of the paid
-            // row so absent media never changes the card's geometry.
-            HStack(spacing: ExerciseCardLayoutPolicy.photoSpacing) {
-                Color.clear.aspectRatio(ExerciseCardLayoutPolicy.photoAspectRatio, contentMode: .fit)
-                Color.clear.aspectRatio(ExerciseCardLayoutPolicy.photoAspectRatio, contentMode: .fit)
+    private func hasMedia(at position: Int) -> Bool {
+        customPhotoCount > position || hasBundledMedia
+    }
+
+    @ViewBuilder
+    private func slot(_ position: Int) -> some View {
+        if hasMedia(at: position) {
+            photoSlot(position)
+        } else {
+            noPhotoFrame(position: position)
+        }
+    }
+
+    private func photoSlot(_ position: Int) -> some View {
+        slotContainer {
+            GeometryReader { proxy in
+                ExercisePhotoSlotContent(
+                    request: ExerciseImageSlotRequest.photo(
+                        slotID: "\(slotPrefix).\(position)",
+                        exerciseID: exerciseID,
+                        imageName: imageName,
+                        customPhotoCount: customPhotoCount,
+                        position: position,
+                        pointWidth: Double(proxy.size.width),
+                        pointHeight: Double(proxy.size.height),
+                        scale: Double(displayScale)),
+                    container: context.container,
+                    position: position,
+                    allowsZoom: allowsPhotoZoom,
+                    onZoom: { image in
+                        zoomed = ZoomedExercisePhoto(position: position, image: image)
+                    })
             }
-            .hidden()
-            .accessibilityHidden(true)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
+        .clipped()
+        .accessibilityIdentifier("\(slotPrefix).slot.\(position)")
+    }
+
+    private func noPhotoFrame(position: Int) -> some View {
+        slotContainer {
             RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous)
                 .fill(CadenceTheme.raisedSurface)
                 .overlay {
-                    VStack(spacing: 6) {
-                        Image(systemName: "photo")
-                            .cadenceFont(.title)
-                            .foregroundStyle(CadenceTheme.textSecondary)
-                            .accessibilityHidden(true)
-                        Text("No photos")
-                            .cadenceFont(.caption)
-                            .foregroundStyle(CadenceTheme.textSecondary)
-                    }
+                    Image(systemName: "photo")
+                        .cadenceFont(.title)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .accessibilityHidden(true)
                 }
         }
+        .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
+        .clipped()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("No photos"))
-        .accessibilityIdentifier("\(slotPrefix).placeholder")
+        .accessibilityLabel(position == 0 ? Text("Start position") : Text("Finish position"))
+        .accessibilityValue(Text("Image not available"))
+        .accessibilityIdentifier("\(slotPrefix).placeholder.\(position)")
+    }
+
+    @ViewBuilder
+    private func slotContainer<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        if let fixedHeight {
+            Color.clear
+                .frame(maxWidth: .infinity)
+                .frame(height: max(1, fixedHeight))
+                .overlay { content() }
+        } else {
+            Color.clear
+                .aspectRatio(ExerciseCardLayoutPolicy.photoAspectRatio, contentMode: .fit)
+                .overlay { content() }
+        }
     }
 }
 
@@ -112,24 +127,19 @@ private struct ExercisePhotoSlotContent: View {
     let request: ExerciseImageSlotRequest
     let container: ModelContainer?
     let position: Int
+    let allowsZoom: Bool
     let onZoom: (CGImage) -> Void
 
     @State private var image: CGImage?
     @State private var loadedKey: String?
 
     var body: some View {
-        content
-            .contentShape(Rectangle())
-            .onTapGesture {
-                guard let image, loadedKey == request.cacheKey else { return }
-                Haptics.selection()
-                onZoom(image)
-            }
+        interactiveContent
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityLabelText)
             .accessibilityValue(accessibilityValueText)
             .accessibilityAddTraits(accessibilityTraits)
-            .accessibilityHint("Enlarge photo")
+            .accessibilityHint(allowsZoom ? Text("Enlarge photo") : Text(""))
             .accessibilityIdentifier(frameIdentifier)
             .task(id: request.cacheKey) {
                 let next = request
@@ -140,6 +150,21 @@ private struct ExercisePhotoSlotContent: View {
                 image = decoded
                 loadedKey = next.cacheKey
             }
+    }
+
+    @ViewBuilder
+    private var interactiveContent: some View {
+        if allowsZoom {
+            content
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    guard let image, loadedKey == request.cacheKey else { return }
+                    Haptics.selection()
+                    onZoom(image)
+                }
+        } else {
+            content
+        }
     }
 
     private var content: some View {
@@ -179,7 +204,8 @@ private struct ExercisePhotoSlotContent: View {
     }
 
     private var accessibilityTraits: AccessibilityTraits {
-        image != nil && loadedKey == request.cacheKey ? .isButton : AccessibilityTraits()
+        allowsZoom && image != nil && loadedKey == request.cacheKey
+            ? .isButton : AccessibilityTraits()
     }
 
     private var frameIdentifier: String {

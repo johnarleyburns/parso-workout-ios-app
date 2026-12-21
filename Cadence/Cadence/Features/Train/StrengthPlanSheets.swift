@@ -176,7 +176,8 @@ struct StrengthPlanSheet: View {
             statusIcon(row.status)
             if let exercise = exercisesByID[row.id] {
                 ExerciseThumbnail(
-                    imageName: exercise.imageName,
+                    imageName: exercise.imageName
+                        ?? ExerciseLibrary.template(matching: exercise.name)?.imageName,
                     exerciseID: exercise.id,
                     customPhotoCount: exercise.customPhotoData.count,
                     compact: true,

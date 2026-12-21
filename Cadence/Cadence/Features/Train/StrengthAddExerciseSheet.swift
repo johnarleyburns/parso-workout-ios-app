@@ -309,7 +309,7 @@ struct StrengthAddExerciseSheet: View {
         let exercise = exerciseForName(name)
         return ExerciseThumbnail(
             imageName: exercise?.imageName
-                ?? ExerciseLibrary.byName[name.lowercased()]?.imageName,
+                ?? ExerciseLibrary.template(matching: name)?.imageName,
             exerciseID: exercise?.id,
             customPhotoCount: exercise?.customPhotoData.count ?? 0,
             compact: true,

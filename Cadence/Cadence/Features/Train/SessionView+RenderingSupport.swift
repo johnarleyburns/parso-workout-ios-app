@@ -66,6 +66,21 @@ extension SessionView {
                 inspectedExerciseID = initiallyExpandedExerciseID
             }
         }
+        autoPresentEmptyWorkoutAddIfNeeded()
+    }
+
+    /// Empty workout (SPEC §4.4 `Empty`) starts a real session with no
+    /// exercises and opens Add exercise once the cover is on screen.
+    func autoPresentEmptyWorkoutAddIfNeeded() {
+        guard isActiveSession, !isManualLog, isEmptySession,
+              !autoPresentedEmptyAdd else { return }
+        autoPresentedEmptyAdd = true
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(250))
+            guard !Task.isCancelled, isActiveSession, !isManualLog,
+                  isEmptySession else { return }
+            presentStrengthAdd(fromPlan: false)
+        }
     }
 
     func handleExercisePickerSelection(_ exercise: Exercise) {

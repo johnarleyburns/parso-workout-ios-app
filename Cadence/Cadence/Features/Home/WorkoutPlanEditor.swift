@@ -56,6 +56,7 @@ struct WorkoutPlanEditor: View {
     @State var repStructurePerformer: EditablePerformerPlan?
     @State var showRepStructureInfo = false
     @State var exercisePickerIntent: ExercisePickerIntent?
+    @State var didPresentInitialExercisePicker = false
 
     @State private var restSeconds: Int
     @State private var autoStartRest: Bool
@@ -99,16 +100,19 @@ struct WorkoutPlanEditor: View {
     @Environment(AppModel.self) var model
     @State var suggestExerciseFailed = false
     let allowsStart: Bool
+    let startsWithExercisePicker: Bool
 
     init(plan: EditablePlan, allowsStart: Bool = true,
          onExcludeAndRegenerate: ((String) async -> EditablePlan?)? = nil,
          suggestedStrength: SuggestedStrengthEditorHooks? = nil,
+         startWithExercisePicker: Bool = false,
          onStart: @escaping (EditablePlan) -> Void) {
         self.suggestedStrength = suggestedStrength
         self._plan = State(initialValue: plan)
         self.onStart = onStart
         self.onExcludeAndRegenerate = onExcludeAndRegenerate
         self.allowsStart = allowsStart
+        self.startsWithExercisePicker = startWithExercisePicker
 
         let ws = WorkoutSettings.default
         self._restSeconds = State(initialValue: ws.restSeconds)
@@ -187,6 +191,7 @@ struct WorkoutPlanEditor: View {
             guard !Task.isCancelled else { return }
             refreshPlanHistory()
         }
+        .task { await presentInitialExercisePickerIfNeeded() }
         .navigationTitle("Workout Plan")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

@@ -257,10 +257,12 @@ private struct SwimLiveScreen: View {
     let showsCoachSays: Bool
     let onPauseToggle: () -> Void
     let onEnd: () -> Void
+    let onCancel: () -> Void
     let onTick: () -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(AppModel.self) private var model
     @State private var confirmEnd = false
+    @State private var confirmingCancel = false
 
     var body: some View {
         ScrollView {

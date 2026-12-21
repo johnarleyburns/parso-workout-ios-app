@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures

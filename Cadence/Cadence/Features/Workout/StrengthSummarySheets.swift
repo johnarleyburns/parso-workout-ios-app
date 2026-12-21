@@ -310,3 +310,4 @@ extension StrengthSummaryRedesign {
     private func wholeMinutes(_ seconds: TimeInterval) -> String {
         String(Int((seconds / 60).rounded()))
     }
+}

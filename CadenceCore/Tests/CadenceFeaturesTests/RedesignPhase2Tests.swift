@@ -111,7 +111,8 @@ struct RedesignPhase2Tests {
             trainingGoal: .hypertrophy)
         var cycler = BestFitSuggestionCycler()
         let first = try #require(cycler.suggestion(input: input, style: .fitness))
-        let second = try #require(cycler.advance(input: input, style: .fitness, after: first))
+        let advanced = cycler.advance(input: input, style: .fitness, after: first)
+        let second = try #require(advanced)
         #expect(second.candidateID != first.candidateID)
         #expect(cycler.excludedCandidateIDs.contains(first.candidateID))
         // Cycling through all candidates yields distinct choices and then nil.

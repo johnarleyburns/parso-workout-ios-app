@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import CadenceCore
+import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 /// Exercise page (SPEC §4.13): large name, muscle pill, always-present large

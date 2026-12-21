@@ -5,7 +5,7 @@ import CadencePhoneFeatures
 
 extension ExerciseDetailView {
     func detailSheet<Content: View>(title: LocalizedStringKey,
-                                    @ViewBuilder content: () -> Content) -> some View {
+                                    @ViewBuilder content: @escaping () -> Content) -> some View {
         NavigationStack {
             CadenceAdaptivePage { _ in
                 ScrollView {

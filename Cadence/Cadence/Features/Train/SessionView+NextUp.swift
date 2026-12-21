@@ -119,8 +119,11 @@ extension SessionView {
 
     // MARK: Next-up dock
 
-    var nextUpTarget: (ctx: SessionRenderModel.ExerciseContext,
-                       pending: SessionRenderModel.PendingSetDisplay)? {
+    /// Outstanding planned work only (warm-ups, working sets and legacy rep
+    /// ladders). Ghost suggestions are excluded: after the last planned set
+    /// the Strength flow finishes instead of offering endless sets.
+    var nextPlannedTarget: (ctx: SessionRenderModel.ExerciseContext,
+                            pending: SessionRenderModel.PendingSetDisplay)? {
         for ctx in cache.state.contexts where !ctx.pendingSets.isEmpty {
             if let pending = ctx.pendingSets.first { return (ctx, pending) }
         }
@@ -132,6 +135,12 @@ extension SessionView {
                     targetReps: reps, targetWeightKg: nil))
             }
         }
+        return nil
+    }
+
+    var nextUpTarget: (ctx: SessionRenderModel.ExerciseContext,
+                       pending: SessionRenderModel.PendingSetDisplay)? {
+        if let planned = nextPlannedTarget { return planned }
         for ctx in cache.state.contexts {
             if let ghost = ghostPending(for: ctx) { return (ctx, ghost) }
         }

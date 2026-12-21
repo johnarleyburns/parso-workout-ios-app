@@ -281,8 +281,8 @@ extension HomeView {
             }
             .sheet(isPresented: $quickLiftPresented, onDismiss: launchPendingQuickLiftIfNeeded) {
                 StrengthStartView(
-                    suggestedExerciseName: strengthStartExerciseName,
-                    setsPerExercise: settings.coachSchedulePreferences.desiredSetsPerExercise,
+                    todayWorkout: strengthStartTodayWorkout,
+                    onStartToday: { startStrengthStartToday($0) },
                     onStartPlan: { plan, ladder in
                         pendingQuickLiftStart = QuickLiftStartRequest(plan: plan, ladder: ladder)
                         quickLiftPresented = false

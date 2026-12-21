@@ -22,6 +22,22 @@ struct WorkoutRepositoryTests {
         #expect(try WorkoutRepository.allExercises(ctx).count == ExerciseLibrary.starter.count)
     }
 
+
+    @Test func findOrCreateExerciseCarriesBundledImageAndCatalogData() throws {
+        let ctx = try makeContext()
+        let bench = try WorkoutRepository.findOrCreateExercise(named: "Bench Press", in: ctx)
+        #expect(bench.imageName == "Barbell_Bench_Press_-_Medium_Grip")
+        #expect(!bench.instructions.isEmpty)
+        #expect(!bench.directMuscles.isEmpty)
+        #expect(bench.sourceExerciseID == "Barbell_Bench_Press_-_Medium_Grip")
+
+        // A legacy built-in row missing its image is repaired when resolved.
+        bench.imageName = nil
+        try ctx.save()
+        let repaired = try WorkoutRepository.findOrCreateExercise(named: "Bench Press", in: ctx)
+        #expect(repaired.imageName == "Barbell_Bench_Press_-_Medium_Grip")
+    }
+
     @Test func searchExercises() throws {
         let ctx = try makeContext()
         try WorkoutRepository.seedStarterLibraryIfNeeded(ctx)

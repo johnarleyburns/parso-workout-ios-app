@@ -199,52 +199,98 @@ public enum RedesignWhyPresenter {
 
 // MARK: - Strength start (SPEC §4.4)
 
+/// A scheduled strength workout today, resolved by Home from the existing
+/// scheduled-workout snapshot. The presenter only formats and validates it.
+public struct StrengthStartScheduledWorkout: Equatable, Sendable {
+    public let recordID: UUID
+    public let occurrenceDayKey: String
+    public let title: String
+    public let plan: EditablePlan
+
+    public init(recordID: UUID, occurrenceDayKey: String,
+                title: String, plan: EditablePlan) {
+        self.recordID = recordID
+        self.occurrenceDayKey = occurrenceDayKey
+        self.title = title
+        self.plan = plan
+    }
+}
+
+/// TODAY'S WORKOUT hero on Strength start (SPEC §4.4 `Empty`). It carries the
+/// same complete multi-exercise plan the Today hero points at, never a
+/// synthetic single-exercise session.
+public struct StrengthStartTodayWorkout: Equatable, Sendable {
+    public let title: String
+    public let detail: String
+    public let plan: EditablePlan
+    public let scheduledRecordID: UUID?
+    public let occurrenceDayKey: String
+
+    public init(title: String, detail: String, plan: EditablePlan,
+                scheduledRecordID: UUID?, occurrenceDayKey: String) {
+        self.title = title
+        self.detail = detail
+        self.plan = plan
+        self.scheduledRecordID = scheduledRecordID
+        self.occurrenceDayKey = occurrenceDayKey
+    }
+}
+
 public enum RedesignStrengthStartPresenter {
-    /// The hero names the exercise the existing Today suggestion would start
-    /// with, then the first strength preview exercise, then the existing
-    /// starter-catalog fallback.
-    public static func suggestedExerciseName(plan: EditablePlan?,
-                                             preview: HomeCoachPreview?,
-                                             fallbackNames: [String]) -> String {
-        if let name = plan?.exercises.first?.name
-            .trimmingCharacters(in: .whitespacesAndNewlines),
-           !name.isEmpty {
-            return name
-        }
-        if let preview, case .strength(let strength) = preview.detail {
-            if let key = strength.keyExercises.first?.trimmingCharacters(in: .whitespacesAndNewlines),
-               !key.isEmpty {
-                return key
-            }
-            let routine = strength.routineName
+    /// Resolves the same workout the Today hero would offer when it is a
+    /// strength workout: a scheduled strength occurrence first, otherwise the
+    /// settled Coach recommendation. Returns nil when today is cardio/yoga,
+    /// loading, or not a multi-exercise strength plan so the hero hides.
+    public static func todayWorkout(presentation: HomeCoachPresentation,
+                                    scheduledStrength: StrengthStartScheduledWorkout?,
+                                    unit: MeasurementUnitPreference,
+                                    warmupMinutes: Int,
+                                    cooldownMinutes: Int)
+        -> StrengthStartTodayWorkout? {
+        if presentation.intent == .scheduled,
+           case .scheduledOccurrence? = presentation.mainRoute,
+           let scheduledStrength {
+            let title = scheduledStrength.title
                 .trimmingCharacters(in: .whitespacesAndNewlines)
-            if !routine.isEmpty { return routine }
+            return make(title: title.isEmpty
+                            ? (presentation.preview?.title ?? String(localized: "Workout"))
+                            : title,
+                        plan: scheduledStrength.plan,
+                        scheduledRecordID: scheduledStrength.recordID,
+                        occurrenceDayKey: scheduledStrength.occurrenceDayKey)
         }
-        if let fallback = fallbackNames.first(where: {
-            !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        }) {
-            return fallback
+        if presentation.intent == .suggestion,
+           case .recommendation(let recommendation)? = presentation.mainRoute,
+           case .strength(let routine) = recommendation.choice {
+            let plan = EditablePlan.from(plan: routine.plan, ladder: nil,
+                                         unit: unit,
+                                         warmupMinutes: warmupMinutes,
+                                         cooldownMinutes: cooldownMinutes)
+            return make(title: presentation.preview?.title ?? routine.title,
+                        plan: plan, scheduledRecordID: nil, occurrenceDayKey: "")
         }
-        return String(localized: "Workout", bundle: FeatureLocalization.bundle)
+        return nil
     }
 
-    /// Builds the one-exercise plan behind the Strength start hero's primary
-    /// button. The existing start path materializes it like any other plan.
-    public static func singleExercisePlan(name: String,
-                                           sets: Int,
-                                           reps: Int) -> WorkoutPlan {
-        let setCount = max(1, sets)
-        let repCount = max(1, reps)
-        return WorkoutPlan(
-            id: "strength-start-single-\(name.lowercased())",
-            name: name,
-            source: .user,
-            scheme: .strength,
-            items: [
-                PlanItem(id: 0, movement: name,
-                         reps: repCount, targetSets: setCount)
-            ],
-            flexibleScheme: false)
+    private static func make(title: String,
+                             plan: EditablePlan,
+                             scheduledRecordID: UUID?,
+                             occurrenceDayKey: String) -> StrengthStartTodayWorkout? {
+        // Strength is a workout (a plan with several exercises), never a
+        // single-exercise start (SPEC §4.4 / §5 rule 0).
+        guard plan.exercises.count > 1 else { return nil }
+        let exerciseCount = plan.exercises.count
+        let totalSets = plan.exercises.reduce(0) { $0 + $1.sets.count }
+        let exerciseText = String(localized: "\(exerciseCount) exercises",
+                                  bundle: FeatureLocalization.bundle)
+        let setText = String(localized: "\(totalSets) sets",
+                             bundle: FeatureLocalization.bundle)
+        return StrengthStartTodayWorkout(
+            title: title,
+            detail: "\(exerciseText) · \(setText)",
+            plan: plan,
+            scheduledRecordID: scheduledRecordID,
+            occurrenceDayKey: occurrenceDayKey)
     }
 }
 

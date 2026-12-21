@@ -7,15 +7,17 @@ import CadencePhoneFeatures
 
 extension SessionView {
     @ViewBuilder
-    func strengthFocusAdaptiveLayout(_ layout: DashboardLayoutPolicy.Layout) -> some View {
+    func strengthFocusAdaptiveLayout(_ layout: DashboardLayoutPolicy.Layout,
+                                     compactHeight: Bool) -> some View {
         strengthFocusSheets(
-            strengthFocusLayout(layout)
+            strengthFocusLayout(layout, compactHeight: compactHeight)
                 .task(id: strengthFocusSyncIdentity) { syncStrengthFocusDraft() }
         )
     }
 
     @ViewBuilder
-    func strengthFocusLayout(_ layout: DashboardLayoutPolicy.Layout) -> some View {
+    func strengthFocusLayout(_ layout: DashboardLayoutPolicy.Layout,
+                             compactHeight: Bool) -> some View {
         if layout.columns == 2, let leadingWidth = layout.leadingWidth {
             VStack(spacing: 0) {
                 strengthTopBar
@@ -31,7 +33,8 @@ extension SessionView {
                     }
                     .frame(width: leadingWidth)
                     ScrollView {
-                        strengthFocusMainContent(isLarge: true)
+                        strengthFocusMainContent(isLarge: true,
+                                                 compactHeight: compactHeight)
                             .padding(.top, 12)
                             .padding(.bottom, CadenceTheme.pageBottomInset)
                     }
@@ -49,7 +52,8 @@ extension SessionView {
                     .frame(maxWidth: layout.insideWidth, alignment: .leading)
                     .frame(maxWidth: .infinity)
                 ScrollView {
-                    strengthFocusMainContent(isLarge: false)
+                    strengthFocusMainContent(isLarge: false,
+                                             compactHeight: compactHeight)
                         .padding(.bottom, CadenceTheme.pageBottomInset)
                 }
                 .frame(maxWidth: layout.insideWidth, alignment: .leading)
@@ -63,13 +67,12 @@ extension SessionView {
         StrengthFocusTopBar(
             segments: strengthTopBarSegments(),
             planAccessibilityLabel: strengthPlanAccessibilityLabel,
-            onMinimize: { active.minimize() },
             onPlan: { strengthPlanPresented = true },
             onOptions: { strengthOptionsPresented = true })
     }
 
     @ViewBuilder
-    func strengthFocusMainContent(isLarge: Bool) -> some View {
+    func strengthFocusMainContent(isLarge: Bool, compactHeight: Bool) -> some View {
         if strengthRestVisible, let logged = strengthSetFlow.loggedSet {
             StrengthRestSurface(
                 rest: rest,
@@ -101,6 +104,7 @@ extension SessionView {
                 showsPlates: draft.isBarbell,
                 isEditing: draft.editingSetID != nil,
                 isLarge: isLarge,
+                isCompactHeight: compactHeight,
                 onTapHowTo: { openStrengthHowTo(for: exercise) },
                 onDecreaseWeight: { strengthStepWeight(direction: -1) },
                 onIncreaseWeight: { strengthStepWeight(direction: 1) },
@@ -127,6 +131,10 @@ extension SessionView {
                 .accessibilityIdentifier("strength.focus.addExercise")
             }
             .padding(.top, CadenceTheme.pageTopInset)
+        } else if !cache.state.contexts.isEmpty, nextPlannedTarget == nil {
+            ContentUnavailableView("Workout complete",
+                                   systemImage: "checkmark.circle.fill")
+                .accessibilityIdentifier("strength.focus.complete")
         } else {
             ProgressView()
                 .frame(maxWidth: .infinity, minHeight: 180)
@@ -136,16 +144,18 @@ extension SessionView {
 
     @ViewBuilder
     var strengthFocusBottomBar: some View {
-        if strengthRestVisible, let logged = strengthSetFlow.loggedSet {
+        if strengthRestVisible, strengthSetFlow.loggedSet != nil {
             CadenceBottomBar {
-                if nextUpTarget == nil {
+                switch StrengthSetFlowRouter.restPrimaryAction(
+                    contexts: cache.state.contexts) {
+                case .finish:
                     CadencePrimaryButton(title: "Finish workout",
                                          tint: CadenceTheme.strength) {
                         showFinishConfirm = true
                     }
                     .accessibilityIdentifier("strength.rest.finish")
-                } else {
-                    CadencePrimaryButton(title: LocalizedStringKey("Start set \(logged.nextSetNumber)"),
+                case .startSet(let number):
+                    CadencePrimaryButton(title: LocalizedStringKey("Start set \(number)"),
                                          tint: CadenceTheme.strength) {
                         startStrengthNextSet()
                     }
@@ -198,7 +208,8 @@ extension SessionView {
                                 .opacity(row.status == .done ? 1 : 0)
                             if let exercise = strengthPlanExercisesByID()[row.id] {
                                 ExerciseThumbnail(
-                                    imageName: exercise.imageName,
+                                    imageName: exercise.imageName
+                                        ?? ExerciseLibrary.template(matching: exercise.name)?.imageName,
                                     exerciseID: exercise.id,
                                     customPhotoCount: exercise.customPhotoData.count,
                                     compact: true,

@@ -5,12 +5,12 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
-/// Top bar for the redesigned strength surfaces (SPEC §4.6): circular minimize,
-/// segmented exercise progress bar that opens Plan, and circular options.
+/// Top bar for the redesigned strength surfaces (SPEC §4.6): segmented
+/// exercise progress bar that opens Plan and the circular options button.
+/// Minimizing lives in the options sheet (no always-visible collapse chevron).
 struct StrengthFocusTopBar: View {
     let segments: [Double]
     let planAccessibilityLabel: String
-    let onMinimize: () -> Void
     let onPlan: () -> Void
     let onOptions: () -> Void
 
@@ -20,10 +20,10 @@ struct StrengthFocusTopBar: View {
 
     var body: some View {
         HStack(spacing: CadenceTheme.rowGap) {
-            CadenceCircleButton(systemImage: "chevron.down",
-                                label: "Minimize workout",
-                                accessibilityIdentifier: "session.minimize",
-                                action: onMinimize)
+            Color.clear
+                .frame(width: CadenceTheme.circleButtonDiameter,
+                       height: CadenceTheme.circleButtonDiameter)
+                .accessibilityHidden(true)
             Button(action: onPlan) {
                 HStack(spacing: 4) {
                     ForEach(Array(values.enumerated()), id: \.offset) { _, progress in
@@ -57,6 +57,7 @@ private struct StrengthStepperBlock: View {
     let decreaseLabel: LocalizedStringKey
     let increaseLabel: LocalizedStringKey
     let identifierPrefix: String
+    let metricPointSize: Double
     let onDecrease: () -> Void
     let onIncrease: () -> Void
     let onTapValue: () -> Void
@@ -67,7 +68,8 @@ private struct StrengthStepperBlock: View {
                 stepButton("minus", label: decreaseLabel,
                            identifier: "\(identifierPrefix).minus", action: onDecrease)
                 Button(action: onTapValue) {
-                    CadenceMetricText(text: valueText, weight: .heavy)
+                    CadenceMetricText(text: valueText, weight: .heavy,
+                                      pointSize: metricPointSize)
                         .foregroundStyle(CadenceTheme.textPrimary)
                         .frame(minWidth: CadenceTheme.hitTarget, minHeight: 64)
                         .contentShape(Rectangle())
@@ -113,6 +115,7 @@ struct StrengthSetCardSurface: View {
     let showsPlates: Bool
     let isEditing: Bool
     let isLarge: Bool
+    var isCompactHeight: Bool = false
     let onTapHowTo: () -> Void
     let onDecreaseWeight: () -> Void
     let onIncreaseWeight: () -> Void
@@ -143,47 +146,56 @@ struct StrengthSetCardSurface: View {
         exercise?.name.localizedExerciseName ?? ""
     }
 
+    private var metricSize: Double {
+        StrengthSetCardLayoutPolicy.metricSize(isCompactHeight: isCompactHeight)
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: isLarge ? 32 : 24) {
-            HStack(alignment: .center, spacing: 14) {
-                ExerciseThumbnail(
-                    imageName: exercise?.imageName,
+        VStack(alignment: .leading, spacing: isLarge ? 28 : (isCompactHeight ? 14 : 20)) {
+            Button(action: onTapHowTo) {
+                ExercisePhotoRow(
+                    imageName: exercise?.imageName
+                        ?? ExerciseLibrary.template(matching: exercise?.name ?? "")?.imageName,
                     exerciseID: exercise?.id ?? draft.exerciseID,
                     customPhotoCount: exercise?.customPhotoData.count ?? 0,
-                    compact: true,
-                    slotID: "strength.set.card",
-                    onOpenDetails: onTapHowTo,
-                    accessibilityIdentifierSuffix: draft.exerciseID.uuidString)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: name)
-                        .cadenceFont(.title)
-                        .foregroundStyle(CadenceTheme.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: 8) {
-                        Text(verbatim: setProgressText)
-                            .cadenceFont(.caption)
-                            .foregroundStyle(CadenceTheme.textSecondary)
-                        if let mainMuscle {
-                            Button(action: onTapHowTo) {
-                                Text(verbatim: mainMuscle)
-                                    .cadenceFont(.captionSemibold)
-                                    .foregroundStyle(CadenceTheme.strength)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 3)
-                                    .background(CadenceTheme.strength.opacity(0.16), in: Capsule())
-                                    .frame(minHeight: CadenceTheme.hitTarget)
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(Text("Main muscle \(mainMuscle)"))
-                            .accessibilityHint("Shows how-to and muscles")
+                    slotPrefix: "strength.set.photo",
+                    fixedHeight: CGFloat(StrengthSetCardLayoutPolicy.bandHeight),
+                    allowsPhotoZoom: false)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("How to do \(name)"))
+            .accessibilityIdentifier("strength.set.photo")
+            .frame(maxWidth: .infinity)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: name)
+                    .cadenceFont(.title)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 8) {
+                    Text(verbatim: setProgressText)
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                    if let mainMuscle {
+                        Button(action: onTapHowTo) {
+                            Text(verbatim: mainMuscle)
+                                .cadenceFont(.captionSemibold)
+                                .foregroundStyle(CadenceTheme.strength)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 3)
+                                .background(CadenceTheme.strength.opacity(0.16), in: Capsule())
+                                .frame(minHeight: CadenceTheme.hitTarget)
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("Muscle focus: \(mainMuscle)"))
+                        .accessibilityHint("Shows how-to and muscles")
                     }
                 }
-                Spacer(minLength: 0)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .contain)
 
-            VStack(spacing: 22) {
+            VStack(spacing: isCompactHeight ? 12 : 20) {
                 StrengthStepperBlock(
                     valueText: displayWeight,
                     caption: draft.unit.abbreviation,
@@ -192,10 +204,11 @@ struct StrengthSetCardSurface: View {
                     decreaseLabel: "Decrease weight",
                     increaseLabel: "Increase weight",
                     identifierPrefix: "strength.set.weight",
+                    metricPointSize: metricSize,
                     onDecrease: onDecreaseWeight,
                     onIncrease: onIncreaseWeight,
                     onTapValue: onTapWeight)
-               StrengthStepperBlock(
+                StrengthStepperBlock(
                     valueText: "\(draft.reps)",
                     caption: String(localized: "reps"),
                     valueAccessibilityLabel: "Reps",
@@ -203,6 +216,7 @@ struct StrengthSetCardSurface: View {
                     decreaseLabel: "Decrease reps",
                     increaseLabel: "Increase reps",
                     identifierPrefix: "strength.set.reps",
+                    metricPointSize: metricSize,
                     onDecrease: onDecreaseReps,
                     onIncrease: onIncreaseReps,
                     onTapValue: onTapReps)
@@ -309,10 +323,12 @@ struct StrengthRestSurface: View {
 
             HStack(spacing: 12) {
                 ExerciseThumbnail(
-                    imageName: exercise?.imageName,
+                    imageName: exercise?.imageName
+                        ?? ExerciseLibrary.template(matching: exercise?.name ?? "")?.imageName,
                     exerciseID: exercise?.id ?? restState.exerciseID,
                     customPhotoCount: exercise?.customPhotoData.count ?? 0,
                     compact: true,
+                    customSize: CGFloat(StrengthSetCardLayoutPolicy.restImageSize),
                     slotID: "strength.rest.card",
                     accessibilityIdentifierSuffix: restState.exerciseID.uuidString)
                 VStack(alignment: .leading, spacing: 2) {

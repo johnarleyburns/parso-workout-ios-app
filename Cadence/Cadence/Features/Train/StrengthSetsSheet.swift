@@ -47,7 +47,8 @@ struct StrengthSetsSheet: View {
                 HStack(alignment: .center, spacing: 12) {
                     if let exercise {
                         ExerciseThumbnail(
-                            imageName: exercise.imageName,
+                            imageName: exercise.imageName
+                                ?? ExerciseLibrary.template(matching: exercise.name)?.imageName,
                             exerciseID: exercise.id,
                             customPhotoCount: exercise.customPhotoData.count,
                             compact: true,

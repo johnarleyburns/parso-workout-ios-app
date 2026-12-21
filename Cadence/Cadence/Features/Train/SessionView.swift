@@ -98,6 +98,7 @@ struct SessionView: View {
     @State var strengthOptionsPresented = false
     @State var strengthFinishPresented = false
     @State var strengthWorkoutDetailsPresented = false
+    @State var autoPresentedEmptyAdd = false
 
     @State var prMoment: PRMoment?
     @State var prEvent: PREvent?

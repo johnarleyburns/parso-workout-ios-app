@@ -283,3 +283,78 @@ public enum StrengthPlanChecklistPresenter {
         }
     }
 }
+
+// MARK: - Rest primary action (SPEC §4.6 / §9.2)
+
+public enum StrengthRestPrimaryAction: Equatable, Sendable {
+    case startSet(number: Int)
+    case finish
+}
+
+public struct StrengthNextPlannedSet: Equatable, Sendable {
+    public let exerciseID: UUID
+    public let exerciseName: String
+    public let setNumber: Int
+    public let targetReps: Int
+
+    public init(exerciseID: UUID, exerciseName: String,
+                setNumber: Int, targetReps: Int) {
+        self.exerciseID = exerciseID
+        self.exerciseName = exerciseName
+        self.setNumber = setNumber
+        self.targetReps = targetReps
+    }
+}
+
+/// Applies the "a session ends after the last planned set" correction without
+/// changing the render engine. Ghost suggestions (enter-as-you-go work) are
+/// intentionally not part of this query; more work is only added explicitly.
+public enum StrengthSetFlowRouter {
+    public static func nextPlannedSet(contexts: [SessionRenderModel.ExerciseContext])
+        -> StrengthNextPlannedSet? {
+        for context in contexts where !context.pendingSets.isEmpty {
+            if let pending = context.pendingSets.first {
+                return StrengthNextPlannedSet(
+                    exerciseID: context.exerciseID,
+                    exerciseName: context.name,
+                    setNumber: context.workingSetNumber(for: pending),
+                    targetReps: pending.targetReps)
+            }
+        }
+        for context in contexts where !context.pendingReps.isEmpty {
+            if let reps = context.pendingReps.first {
+                let index = context.sets.filter { !$0.isWarmup }.count
+                return StrengthNextPlannedSet(
+                    exerciseID: context.exerciseID,
+                    exerciseName: context.name,
+                    setNumber: index + 1,
+                    targetReps: reps)
+            }
+        }
+        return nil
+    }
+
+    public static func restPrimaryAction(contexts: [SessionRenderModel.ExerciseContext])
+        -> StrengthRestPrimaryAction {
+        guard let next = nextPlannedSet(contexts: contexts) else { return .finish }
+        return .startSet(number: next.setNumber)
+    }
+}
+
+/// Set-card geometry contract (SPEC §4.6 / §9.4): the two-frame band stays at
+/// least 110 pt tall on short phones; numerals shrink first.
+public enum StrengthSetCardLayoutPolicy {
+    public static let bandHeight: Double = 130
+    public static let minimumBandHeight: Double = 110
+    public static let restImageSize: Double = 64
+    public static let regularMetricSize: Double = 76
+    public static let compactMetricSize: Double = 54
+
+    public static func metricSize(isCompactHeight: Bool) -> Double {
+        isCompactHeight ? compactMetricSize : regularMetricSize
+    }
+
+    public static func resolvedBandHeight(isCompactHeight: Bool) -> Double {
+        max(minimumBandHeight, isCompactHeight ? minimumBandHeight : bandHeight)
+    }
+}

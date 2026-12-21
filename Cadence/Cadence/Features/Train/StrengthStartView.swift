@@ -5,29 +5,33 @@ import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 /// Strength start (SPEC §4.4 `Empty`): a modal flow with a dismiss chevron,
-/// a Start-with hero, and rows for Repeat last workout, Strength routines and
-/// Search exercises. Everything reuses the existing start, routine editor,
-/// previous-workout and exercise picker surfaces.
+/// TODAY'S WORKOUT hero (the Today hero's strength source), and routine-first
+/// rows. Empty workout starts a real empty session that opens Add exercise;
+/// Search exercises opens a multi-exercise plan editor and never starts a
+/// session by itself.
 struct StrengthStartView: View {
-    let suggestedExerciseName: String
-    let setsPerExercise: Int
+    let todayWorkout: StrengthStartTodayWorkout?
+    let onStartToday: (StrengthStartTodayWorkout) -> Void
     let onStartPlan: (WorkoutPlan?, [Int]?) -> Void
     let onStartEditable: (EditablePlan) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppSettings.self) private var settings
     @State private var path = NavigationPath()
-    @State private var searchPresented = false
 
     private enum Route: Hashable {
         case routines
         case previous
+        case searchExercises
     }
 
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-                    heroCard
+                    if let todayWorkout {
+                        heroCard(todayWorkout)
+                    }
                     rowsCard
                 }
                 .padding(.horizontal, CadenceTheme.pagePaddingCompact)
@@ -56,35 +60,40 @@ struct StrengthStartView: View {
                                          onStartEditable: onStartEditable)
                 case .previous:
                     PreviousWorkoutsView(onEditorStart: onStartEditable)
-                }
-            }
-            .sheet(isPresented: $searchPresented) {
-                ExercisePickerView(action: .use,
-                                   autoFocusSearch: true,
-                                   directPick: true) { exercise in
-                    searchPresented = false
-                    startSingle(exercise.name)
+                case .searchExercises:
+                    WorkoutPlanEditor(
+                        plan: .empty(warmup: settings.warmupMinutes,
+                                     cooldown: settings.cooldownMinutes),
+                        startWithExercisePicker: true) { plan in
+                            onStartEditable(plan)
+                        }
                 }
             }
         }
         .accessibilityIdentifier("strength.start")
     }
 
-    private var heroCard: some View {
+    private func heroCard(_ workout: StrengthStartTodayWorkout) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Start with")
+            Text("TODAY’S WORKOUT")
                 .textCase(.uppercase)
                 .tracking(CadenceTheme.sectionLabelTracking)
                 .cadenceFont(.sectionLabel)
                 .foregroundStyle(CadenceTheme.strength)
                 .accessibilityIdentifier("strength.start.heroLabel")
-            Text(verbatim: suggestedExerciseName.localizedExerciseName)
+            Text(verbatim: workout.title)
                 .cadenceFont(.title)
                 .foregroundStyle(CadenceTheme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("strength.start.heroExercise")
+                .accessibilityIdentifier("strength.start.heroTitle")
+            Text(verbatim: workout.detail)
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("strength.start.heroDetail")
             CadencePrimaryButton(title: "Start", tint: CadenceTheme.strength) {
-                startSingle(suggestedExerciseName)
+                Haptics.selection()
+                onStartToday(workout)
             }
             .accessibilityIdentifier("strength.start.go")
         }
@@ -99,19 +108,24 @@ struct StrengthStartView: View {
 
     private var rowsCard: some View {
         VStack(spacing: 0) {
-            rowButton(title: "Repeat last workout",
-                      identifier: "strength.start.repeat") {
-                path.append(Route.previous)
-            }
-            Divider()
             rowButton(title: "Strength routines",
                       identifier: "strength.start.routines") {
                 path.append(Route.routines)
             }
             Divider()
+            rowButton(title: "Empty workout",
+                      identifier: "strength.start.empty") {
+                onStartPlan(nil, nil)
+            }
+            Divider()
+            rowButton(title: "Repeat last workout",
+                      identifier: "strength.start.repeat") {
+                path.append(Route.previous)
+            }
+            Divider()
             rowButton(title: "Search exercises",
                       identifier: "strength.start.search") {
-                searchPresented = true
+                path.append(Route.searchExercises)
             }
         }
         .background(CadenceTheme.card,
@@ -144,14 +158,5 @@ struct StrengthStartView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier)
-    }
-
-    private func startSingle(_ name: String) {
-        let plan = RedesignStrengthStartPresenter.singleExercisePlan(
-            name: name,
-            sets: setsPerExercise,
-            reps: WorkoutRepScheme.fallback.first ?? 8)
-        Haptics.selection()
-        onStartPlan(plan, nil)
     }
 }

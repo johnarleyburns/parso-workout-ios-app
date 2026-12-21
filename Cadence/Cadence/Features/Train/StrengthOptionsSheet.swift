@@ -11,6 +11,7 @@ enum StrengthOptionsAction: Hashable {
     case addExercise
     case restTimer
     case setType(SetKind)
+    case minimizeWorkout
     case partners
     case heartRate
     case restrictEquipment
@@ -82,6 +83,11 @@ struct StrengthOptionsSheet: View {
                         .buttonStyle(.plain)
                         .cadenceStableMenu()
                         .accessibilityIdentifier("strength.options.setType")
+                    }
+                    card {
+                        optionRow("Minimize workout", identifier: "strength.options.minimize") {
+                            onSelect(.minimizeWorkout)
+                        }
                         divider
                         optionRow("Partners", identifier: "strength.options.partners") {
                             onSelect(.partners)
@@ -115,8 +121,7 @@ struct StrengthOptionsSheet: View {
                             onSelect(.saveHealth)
                         }
                         .disabled(!hasSets)
-                    }
-                    card {
+                        divider
                         optionRow("Start cool-down", identifier: "session.startCoolDown") {
                             onSelect(.startCoolDown)
                         }

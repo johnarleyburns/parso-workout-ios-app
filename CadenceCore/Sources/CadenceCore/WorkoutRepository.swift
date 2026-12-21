@@ -517,12 +517,18 @@ extension WorkoutRepository {
                 try context.save()
                 return builtIn
             }
+            if !existing.isCustom, let template, backfillBuiltIn(existing, from: template) {
+                try context.save()
+            }
             return existing
         }
         if let template,
            let existing = all.first(where: {
                !$0.isCustom && $0.name.compare(template.name, options: .caseInsensitive) == .orderedSame
            }) {
+            if backfillBuiltIn(existing, from: template) {
+                try context.save()
+            }
             return existing
         }
         // Backfill facets from the built-in catalog when the caller didn't supply
@@ -554,20 +560,83 @@ extension WorkoutRepository {
             resolvedSecondary = []
         }
         let resolvedName = template?.name ?? trimmed
-        let keywords = ExerciseSearch.keywords(name: resolvedName, equipment: resolvedEquipment, isLateral: resolvedLateral,
-                                               force: resolvedForce, mechanics: resolvedMechanics,
-                                               primaryMuscles: resolvedPrimary, secondaryMuscles: resolvedSecondary,
-                                               trainingTypes: template?.trainingTypes ?? [],
-                                               sportContexts: template?.sportContexts ?? [],
-                                               category: resolvedCategory)
-        let ex = Exercise(name: resolvedName, category: resolvedCategory, muscleGroups: resolvedPrimary + resolvedSecondary,
+        let ex: Exercise
+        if let template {
+            // A built-in created by name (plan launch, routine reuse, preview)
+            // must carry the catalog's bundled image, instructions and DB++
+            // roles immediately, not wait for a later seed pass.
+            ex = ExerciseLibrary.makeExercise(from: template)
+            if let category { ex.categoryValue = category }
+            if let equipment { ex.equipmentValue = equipment }
+            if isLateral { ex.isLateral = true }
+            if let mechanics { ex.mechanicsValue = mechanics }
+            if let force { ex.forceValue = force }
+            if !primaryMuscles.isEmpty || !secondaryMuscles.isEmpty {
+                let primary = primaryMuscles.isEmpty ? ex.primaryMuscles : primaryMuscles
+                let secondary = secondaryMuscles.isEmpty ? ex.secondaryMuscles : secondaryMuscles
+                ex.primaryMuscles = primary
+                ex.secondaryMuscles = secondary
+                ex.muscleGroups = primary + secondary
+            }
+            ex.searchKeywords = ExerciseSearch.keywords(
+                name: resolvedName, equipment: ex.equipmentValue,
+                isLateral: ex.isLateral, force: ex.forceValue,
+                mechanics: ex.mechanicsValue,
+                primaryMuscles: ex.primaryMuscles,
+                secondaryMuscles: ex.secondaryMuscles,
+                trainingTypes: ex.trainingTypes,
+                sportContexts: ex.sportContexts,
+                category: ex.categoryValue)
+        } else {
+            let keywords = ExerciseSearch.keywords(name: resolvedName, equipment: resolvedEquipment, isLateral: resolvedLateral,
+                                                   force: resolvedForce, mechanics: resolvedMechanics,
+                                                   primaryMuscles: resolvedPrimary, secondaryMuscles: resolvedSecondary,
+                                                   trainingTypes: template?.trainingTypes ?? [],
+                                                   sportContexts: template?.sportContexts ?? [],
+                                                   category: resolvedCategory)
+            ex = Exercise(name: resolvedName, category: resolvedCategory, muscleGroups: resolvedPrimary + resolvedSecondary,
                           isCustom: template == nil, equipment: resolvedEquipment, isLateral: resolvedLateral,
                           mechanics: resolvedMechanics, force: resolvedForce,
                           primaryMuscles: resolvedPrimary, secondaryMuscles: resolvedSecondary,
                           searchKeywords: keywords)
+        }
         context.insert(ex)
         try context.save()
         return ex
+    }
+
+    /// Repairs an older built-in row that was created by name before the
+    /// catalog carried images/instructions/roles (SPEC §9.5 data path).
+    @discardableResult
+    private static func backfillBuiltIn(_ exercise: Exercise,
+                                        from template: ExerciseTemplate) -> Bool {
+        var changed = false
+        if exercise.instructions.isEmpty, !template.instructions.isEmpty {
+            exercise.instructions = template.instructions
+            changed = true
+        }
+        if exercise.imageName == nil, let imageName = template.imageName {
+            exercise.imageName = imageName
+            changed = true
+        }
+        if exercise.level == nil, let level = template.level {
+            exercise.level = level
+            changed = true
+        }
+        if applyAnnotation(of: template, to: exercise) { changed = true }
+        if exercise.loadAccountingMode == nil, !exercise.loadAccountingUserOverride,
+           let mode = Exercise.defaultLoadAccountingMode(equipment: exercise.equipmentValue,
+                                                         isLateral: exercise.isLateral,
+                                                         name: exercise.name) {
+            exercise.loadAccountingModeValue = mode
+            changed = true
+        }
+        if exercise.equipmentValue == .barbell && exercise.defaultBarWeightKg == 0 {
+            exercise.defaultBarWeightKg = Exercise.defaultBarWeightKg
+            changed = true
+        }
+        if changed { exercise.updatedAt = Date() }
+        return changed
     }
 
     /// Updates facets on a custom exercise (Phase 5). Only custom exercises can be

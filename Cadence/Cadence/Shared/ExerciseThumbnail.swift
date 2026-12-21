@@ -12,6 +12,7 @@ struct ExerciseThumbnail: View {
     let exerciseID: UUID?
     var customPhotoCount: Int = 0
     var compact: Bool = false
+    var customSize: CGFloat? = nil
     var slotID: String = "row"
     var onOpenDetails: (() -> Void)? = nil
     var accessibilityIdentifierSuffix: String? = nil
@@ -36,7 +37,8 @@ struct ExerciseThumbnail: View {
             imageName: imageName,
             customPhotoCount: customPhotoCount,
             compact: compact,
-            scale: Double(displayScale))
+            scale: Double(displayScale),
+            dimension: customSize.map(Double.init))
     }
 
     var body: some View {
@@ -91,7 +93,8 @@ struct ExerciseThumbnail: View {
                     .accessibilityHidden(true)
             }
         }
-        .frame(width: CGFloat(layout.width), height: CGFloat(layout.height))
+        .frame(width: customSize ?? CGFloat(layout.width),
+               height: customSize ?? CGFloat(layout.height))
         .clipShape(RoundedRectangle(cornerRadius: layout.cornerRadius, style: .continuous))
         .contentShape(RoundedRectangle(cornerRadius: layout.cornerRadius, style: .continuous))
     }

@@ -132,7 +132,7 @@ struct SuggestExerciseView: View {
                 HStack(alignment: .center, spacing: 10) {
                     ExerciseThumbnail(
                         imageName: info?.imageName
-                            ?? ExerciseLibrary.byName[exercise.name.lowercased()]?.imageName,
+                            ?? ExerciseLibrary.template(matching: exercise.name)?.imageName,
                         exerciseID: info?.id,
                         customPhotoCount: info?.customPhotoData.count ?? 0,
                         slotID: "suggest",

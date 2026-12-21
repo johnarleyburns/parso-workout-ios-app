@@ -9,13 +9,7 @@ import CadencePhoneFeatures
 extension SessionView {
     @ToolbarContentBuilder
     var toolbarContent: some ToolbarContent {
-        if active.strengthSession?.id == session.id {
-            ToolbarItem(placement: .topBarLeading) {
-                Button { active.minimize() } label: { Image(systemName: "chevron.down") }
-                    .accessibilityIdentifier("session.minimize")
-                    .accessibilityLabel("Minimize workout")
-            }
-        } else {
+        if active.strengthSession?.id != session.id {
             // Historical workouts can be opened in the root full-screen cover
             // from Summary. That presentation has no navigation Back button,
             // so always provide an explicit escape hatch for non-live editing.

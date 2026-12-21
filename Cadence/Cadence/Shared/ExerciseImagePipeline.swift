@@ -42,8 +42,10 @@ struct ExerciseImageSlotRequest: Hashable, Sendable {
                           customPhotoCount: Int,
                           compact: Bool,
                           scale: Double,
-                          assetRevision: String = "asset-v1") -> ExerciseImageSlotRequest {
+                          assetRevision: String = "asset-v1",
+                          dimension: Double? = nil) -> ExerciseImageSlotRequest {
         let layout = ExerciseThumbnailLayout.resolve(compact: compact)
+        let side = dimension ?? 0
         return ExerciseImageSlotRequest(
             slotID: slotID,
             exerciseID: exerciseID,
@@ -51,8 +53,8 @@ struct ExerciseImageSlotRequest: Hashable, Sendable {
             customPhotoCount: customPhotoCount,
             assetRevision: assetRevision,
             position: 0,
-            pointWidth: layout.width,
-            pointHeight: layout.height,
+            pointWidth: dimension == nil ? layout.width : side,
+            pointHeight: dimension == nil ? layout.height : side,
             scale: max(1, scale))
     }
 

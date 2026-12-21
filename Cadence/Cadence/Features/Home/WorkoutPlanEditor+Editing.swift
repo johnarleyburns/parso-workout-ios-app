@@ -6,6 +6,16 @@ import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 extension WorkoutPlanEditor {
+    /// Strength start's Search exercises row opens a blank plan editor and
+    /// immediately offers the catalog picker; nothing starts until Start.
+    func presentInitialExercisePickerIfNeeded() async {
+        guard startsWithExercisePicker, !didPresentInitialExercisePicker else { return }
+        didPresentInitialExercisePicker = true
+        try? await Task.sleep(for: .milliseconds(250))
+        guard !Task.isCancelled, exercisePickerIntent == nil else { return }
+        exercisePickerIntent = .add
+    }
+
     /// A generated Personalized plan carries goal-range reps and set count but
     /// no loads. Seed both the reps and loads from the owner's own last workout
     /// so the preview shows what they actually did. Explicit plan loads and

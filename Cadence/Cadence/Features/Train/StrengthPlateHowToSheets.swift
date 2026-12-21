@@ -167,7 +167,8 @@ struct StrengthHowToSheet: View {
     var body: some View {
         StrengthSheetChrome(title: exercise.name.localizedExerciseName) {
             VStack(alignment: .leading, spacing: 14) {
-                ExercisePhotoRow(imageName: exercise.imageName,
+                ExercisePhotoRow(imageName: exercise.imageName
+                                     ?? ExerciseLibrary.template(matching: exercise.name)?.imageName,
                                  exerciseID: exercise.id,
                                  customPhotoCount: exercise.customPhotoData.count,
                                  slotPrefix: "strength.howto.photo")

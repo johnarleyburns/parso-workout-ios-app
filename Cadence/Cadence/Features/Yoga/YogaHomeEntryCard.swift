@@ -15,7 +15,7 @@ struct YogaHomeEntryCard: View {
         .accessibilityIdentifier("home.yoga")
         .fullScreenCover(isPresented: $presented) {
             NavigationStack {
-                YogaHomeView(onFinish: { presented = false })
+                YogaStartView(onFinish: { presented = false })
             }
         }
     }
@@ -67,7 +67,7 @@ struct YogaWeekRow<RowLabel: View>: View {
         .buttonStyle(.plain)
         .fullScreenCover(isPresented: $presented) {
             NavigationStack {
-                YogaHomeView(onFinish: { presented = false })
+                YogaStartView(onFinish: { presented = false })
             }
         }
     }

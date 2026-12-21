@@ -7,178 +7,117 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
-/// Purpose-built outdoor GPS screen for Run / Walk / Cycle (field-testing §05).
-/// Live map with a growing route polyline, big distance + pace, HR/zone, and
-/// wall-clock elapsed that survives backgrounding (a call / the phone in a
-/// pocket). Reuses `CardioRecorder` + the shared `LocationTracker`.
-///
-/// Shows a pre-workout HR gate before starting, letting the user connect a
-/// Bluetooth chest strap for live HR.
+/// Purpose-built outdoor GPS screen for Run / Walk / Cycle (field-testing §05)
+/// restyled for the redesign (SPEC §4.8 `CardioLive`/`CardioPaused`).
 struct OutdoorCardioView: View {
     let type: CardioType
-    /// Free-text label for an "Other Cardio" workout (feedback batch 6), else nil.
     var customTitle: String? = nil
-    /// Optional distance goal in meters (feedback batch 8): shows live progress and
-    /// is saved on the workout. nil ⇒ no goal.
     var goalMeters: Double? = nil
     var captureHR = false
     var estimatedIntensity: EstimatedCardioIntensity? = nil
     var showsCoachSays = true
-    /// Notifies the presenter (Home) the instant a workout is persisted, so its
-    /// history-derived surfaces refresh without waiting for app re-entry.
+    var warmupMinutes: Int = 0
+    var cooldownMinutes: Int = 0
     var onSaved: (CardioWorkout) -> Void = { _ in }
 
-    @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
-    @Environment(AppModel.self) private var model
-    @Environment(AppSettings.self) private var settings
-    @Environment(\.rootTabSelection) private var rootTabSelection
+    @Environment(\.modelContext) var context
+    @Environment(\.dismiss) var dismiss
+    @Environment(AppModel.self) var model
+    @Environment(AppSettings.self) var settings
+    @Environment(\.rootTabSelection) var rootTabSelection
 
-    @State private var recorder: CardioRecorder?
-    @State private var clock = WorkoutClock()
-    @State private var finishedSummary: WorkoutSummaryData?
-    /// Set by Cancel so a discard is never mistaken for a minimize.
-    @State private var cancelled = false
-    /// Coordinator session id; inactivity is owned by `AppModel.phoneCardio`, not this view.
-    @State private var phoneSessionID: UUID?
+    @State var recorder: CardioRecorder?
+    @State var clock = WorkoutClock()
+    @State var finishedSummary: WorkoutSummaryData?
+    @State var cancelled = false
+    @State var phoneSessionID: UUID?
+    @State private var didConfigureStart = false
+    @State var showWarmup = false
+    @State var showCooldown = false
+    @State var cooldownDone = false
 
     var body: some View {
-        if let finishedSummary {
-            WorkoutSummaryView(data: finishedSummary, onDone: {
-                rootTabSelection.wrappedValue = .home
-                dismiss()
-            })
-        } else {
-            OutdoorCardioLiveScreen(
-                type: type,
-                goalMeters: goalMeters,
-                showsCoachSays: showsCoachSays,
-                clock: clock,
-                recorder: recorder,
-                onPauseToggle: togglePause,
-                onEnd: { Task { await end() } },
-                onCancel: {
-                    cancelled = true
-                    if let id = phoneSessionID { model.endPhoneCardio(id) }
-                    model.stopWatchWorkout()
-                    _ = recorder?.end()
+        Group {
+            if let finishedSummary {
+                WorkoutSummaryView(data: finishedSummary, onDone: {
+                    rootTabSelection.wrappedValue = .home
                     dismiss()
-                },
-                onTick: { recorder?.tick(); phoneTick() })
+                })
+            } else if showWarmup {
+                CardioGuidedPhaseOverlay(
+                    phase: .warmup,
+                    minutes: warmupMinutes,
+                    type: type,
+                    idPrefix: "warmupCardio") { _ in
+                        showWarmup = false
+                        startIfNeeded()
+                    }
+            } else {
+                ZStack {
+                    OutdoorCardioLiveScreen(
+                        type: type,
+                        goalMeters: goalMeters,
+                        showsCoachSays: showsCoachSays,
+                        clock: clock,
+                        recorder: recorder,
+                        onPauseToggle: togglePause,
+                        onEnd: requestEnd,
+                        onCancel: {
+                            cancelled = true
+                            if let id = phoneSessionID { model.endPhoneCardio(id) }
+                            model.stopWatchWorkout()
+                            _ = recorder?.end()
+                            dismiss()
+                        },
+                        onTick: { recorder?.tick(); phoneTick() })
+                    if showCooldown {
+                        CardioGuidedPhaseOverlay(
+                            phase: .cooldown,
+                            minutes: cooldownMinutes,
+                            type: type,
+                            idPrefix: "cooldownCardio",
+                            liveMetric: AnyView(OutdoorLiveHRView(
+                                recorder: recorder,
+                                intensityProfile: liveIntensityProfile))) { _ in
+                                cooldownDone = true
+                                showCooldown = false
+                                Task { await end() }
+                            }
+                    }
+                }
                 .keepAwake()
-                .onAppear { model.phoneCardioHasLiveView = true; if !adoptParked() { startIfNeeded() } }
-                // Safety net: background GPS must never outlive this screen. The
-                // End/Cancel paths already stop the tracker; this guards any other
-                // dismissal so location is only ever active during a live workout.
+                .onAppear {
+                    guard !didConfigureStart else { return }
+                    didConfigureStart = true
+                    model.phoneCardioHasLiveView = true
+                    if adoptParked() { return }
+                    if warmupMinutes > 0 {
+                        showWarmup = true
+                    } else {
+                        startIfNeeded()
+                    }
+                }
                 .onDisappear {
                     model.phoneCardioHasLiveView = false
-                    if parkIfMinimized() { return } // minimized: GPS/route stay live
+                    if parkIfMinimized() { return }
                     if recorder?.isRecording == true { model.location.stop() }
                 }
-        }
-    }
-
-    private func adoptParked() -> Bool {
-        guard recorder == nil, let parked = model.parkedCardio.session, parked.route == .outdoor,
-              let r = parked.recorder else { return false }
-        _ = model.parkedCardio.take()
-        recorder = r
-        clock = parked.clock
-        phoneSessionID = model.phoneCardio.session?.id
-        return true
-    }
-
-    /// Paused dismissal minimizes: the recorder, clock and GPS route are handed
-    /// to the parked store untouched. Returns whether the session was parked.
-    private func parkIfMinimized() -> Bool {
-        guard let r = recorder, !cancelled, finishedSummary == nil,
-              r.isRecording, clock.isPaused else { return false }
-        return model.parkedCardio.park(ParkedCardioSession(
-            route: .outdoor, type: type, recorder: r, clock: clock,
-            customTitle: customTitle, goalMeters: goalMeters, captureHR: captureHR))
-    }
-
-    private func startIfNeeded() {
-        guard recorder == nil else { return }
-        model.location.setHighAccuracy(settings.gpsHighAccuracy)
-        model.location.requestAuthorization()
-        let r = CardioRecorder(location: model.location, hrm: model.hrm)
-        r.start(type: type)
-        recorder = r
-        clock = WorkoutClock(startedAt: r.startDate)
-        phoneSessionID = model.beginPhoneCardio(
-            type: type, route: "outdoor", start: r.startDate, profile: .outdoor,
-            autoPauseEnabled: settings.lastCardioSettings.autoPause,
-            context: PhoneCardioContext(recorder: r, customTitle: customTitle, goalMeters: goalMeters))
-        WorkoutCues.startBeepSequence(enabled: settings.workoutSounds)
-    }
-
-    private func togglePause() {
-        guard let r = recorder else { return }
-        if clock.isPaused {
-            guard model.phoneCardioMayResume(phoneSessionID) else { phoneTick(); return }
-            clock.resume(); r.resume()
-        } else {
-            if let id = phoneSessionID { model.phoneCardioManualPause(id) }
-            clock.pause(); r.pause()
-        }
-    }
-
-    /// Reconcile first (a tick or foreground is never activity), mirror an automatic
-    /// pause onto the wall clock at its original deadline, then feed real evidence.
-    private func phoneTick() {
-        guard let r = recorder, let id = phoneSessionID else { return }
-        Task {
-            await model.reconcilePhoneCardio()
-            if let w = model.claimAutoEnded(id) {
-                onSaved(w); finishedSummary = WorkoutSummaryData.from(cardio: w); return
-            }
-            if let pausedAt = model.phoneCardioAutoPausedAt(id), !clock.isPaused { clock.pause(now: pausedAt) }
-            if !clock.isPaused {
-                model.feedPhoneCardioEvidence(distanceMeters: r.distanceMeters, bpm: r.currentBPM)
             }
         }
     }
 
-    private func end() async {
-        guard let r = recorder else { dismiss(); return }
-        // A watch session started at the HR gate outlives the recorder unless we
-        // tear it down here (field-test batch 2026-08-20 issue 5).
-        if let id = phoneSessionID { model.endPhoneCardio(id) }
-        model.stopWatchWorkout()
-        WorkoutCues.endBeepSequence(enabled: settings.workoutSounds)
-        clock.end()
-        var summary = r.end()
-        summary.customTitle = customTitle
-        summary.targetDistanceMeters = goalMeters
-        let profile = await cardioIntensityProfile(model: model, settings: settings)
-        summary.intensityProfile = profile
-        summary.intensitySummary = CardioMinuteAccumulator.summarize(
-            duration: summary.end.timeIntervalSince(summary.start),
-            samples: summary.hrSamples, profile: profile)
-        summary.applyEstimatedIntensity(estimatedIntensity)
-        summary.metEstimate = METEstimator.cardio(type: summary.type,
-                                                   duration: summary.end.timeIntervalSince(summary.start))
-        let saved = try? WorkoutRepository.saveRecordedCardio(summary, source: .iphone,
-                                                               healthKitWorkoutUUID: nil, in: context)
-        if let saved {
-            let report = await model.healthBackup.enqueueAndDrain(cardio: saved)
-            if let hkID = report.savedObjectIDs[saved.id] {
-                saved.healthKitWorkoutUUID = hkID
-                try? context.save()
-            }
-            onSaved(saved)
-            finishedSummary = WorkoutSummaryData.from(cardio: saved)
-        } else {
-            dismiss()
+    private var liveIntensityProfile: CardioIntensityProfile {
+        if let maximum = settings.cardioMaximumHROverride, maximum > 0 {
+            return CardioIntensityProfile(restingHR: nil, maximumHR: maximum,
+                                          maximumHRSource: .userEntered)
         }
+        return .ageEstimated(age: settings.userAge)
     }
+
 }
 
 // MARK: - Live surface (isolated observations)
 
-/// Shell reads only pause state from the clock; all per-second/GPS metrics live
-/// in child views that observe the recorder or location directly.
 private struct OutdoorCardioLiveScreen: View {
     let type: CardioType
     let goalMeters: Double?
@@ -189,60 +128,96 @@ private struct OutdoorCardioLiveScreen: View {
     let onEnd: () -> Void
     let onCancel: () -> Void
     let onTick: () -> Void
-    @Environment(\.dismiss) private var dismiss
-    @Environment(AppModel.self) private var model
-    @Environment(AppSettings.self) private var settings
+    @Environment(\.dismiss) var dismiss
+    @Environment(AppModel.self) var model
+    @Environment(AppSettings.self) var settings
+
+    @State private var showingRoute = false
+    @State private var showingHR = false
+    @State private var showingCoach = false
+    @State private var showingSounds = false
+    @State private var confirmingCancel = false
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    HStack { WallClockLabel(); Spacer() }
+                VStack(alignment: .leading, spacing: 20) {
+                    CardioLiveTopBar(onDismiss: { if clock.isPaused { dismiss() } },
+                                     canDismiss: clock.isPaused) {
+                        Button("Route") { showingRoute = true }
+                            .accessibilityIdentifier("outdoor.menu.route")
+                        Button("Heart rate") { showingHR = true }
+                            .accessibilityIdentifier("outdoor.menu.hr")
+                        if showsCoachSays {
+                            Button("Coach says") { showingCoach = true }
+                                .accessibilityIdentifier("outdoor.menu.coach")
+                        }
+                        Button("Workout sounds") { showingSounds = true }
+                            .accessibilityIdentifier("outdoor.menu.sounds")
+                        Button("Cancel", role: .destructive) { confirmingCancel = true }
+                            .accessibilityIdentifier("outdoor.menu.cancel")
+                    }
+                    if clock.isPaused && model.phoneCardioAutoPaused {
+                        AutoPausedBanner(idPrefix: "outdoor")
+                    }
                     OutdoorLiveMetricsSection(type: type, clock: clock, recorder: recorder)
-                    OutdoorLiveHRView(recorder: recorder, intensityProfile: liveIntensityProfile)
                     if let goalMeters {
                         OutdoorGoalView(recorder: recorder, goalMeters: goalMeters)
                     }
-                    if showsCoachSays {
-                        OutdoorCoachSaysHost(type: type, clock: clock, recorder: recorder)
-                    }
-                    OutdoorRouteMapView(location: model.location, recorder: recorder)
-                        .frame(maxWidth: .infinity, minHeight: 200)
-                        .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
-                        .accessibilityIdentifier("outdoor.map")
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, CadenceTheme.pagePaddingCompact)
-                .padding(.vertical, CadenceTheme.pageTopInset)
+                .padding(.top, CadenceTheme.pageTopInset)
+                .padding(.bottom, CadenceTheme.pageBottomInset)
             }
-            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
-            .navigationTitle(type.displayName)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { onCancel() }
-                        .accessibilityIdentifier("outdoor.cancel")
-                }
-            }
+            .background(CadenceTheme.background.ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 CadenceBottomBar {
-                    VStack(spacing: CadenceTheme.bottomBarGap) {
-                        WorkoutControlBar(
-                            isPaused: clock.isPaused,
-                            onPauseToggle: onPauseToggle,
-                            onEnd: onEnd,
-                            idPrefix: "outdoor"
-                        )
-                        if clock.isPaused && model.phoneCardioAutoPaused { AutoPausedBanner(idPrefix: "outdoor") }
-                        if clock.isPaused {
-                            ReturnToTodayButton(idPrefix: "outdoor") { dismiss() }
-                        }
-                    }
+                    CardioLiveActionBar(
+                        isPaused: clock.isPaused,
+                        onPauseToggle: onPauseToggle,
+                        onEnd: onEnd,
+                        onMinimize: { dismiss() },
+                        idPrefix: "outdoor")
+                }
+            }
+            .sheet(isPresented: $showingRoute) {
+                CardioInfoSheet(title: "Route") {
+                    OutdoorRouteMapView(location: model.location, recorder: recorder)
+                        .frame(minHeight: 300)
+                        .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius,
+                                                    style: .continuous))
+                        .accessibilityIdentifier("outdoor.map")
+                }
+            }
+            .sheet(isPresented: $showingHR) {
+                CardioInfoSheet(title: "Heart rate") {
+                    OutdoorLiveHRView(recorder: recorder,
+                                      intensityProfile: liveIntensityProfile)
+                }
+            }
+            .sheet(isPresented: $showingCoach) {
+                CardioInfoSheet(title: "Coach says") {
+                    OutdoorCoachSaysHost(type: type, clock: clock, recorder: recorder)
+                }
+            }
+            .sheet(isPresented: $showingSounds) {
+                CardioInfoSheet(title: "Sounds") {
+                    Toggle("Workout sounds", isOn: Binding(
+                        get: { settings.workoutSounds },
+                        set: { settings.workoutSounds = $0 }))
+                        .frame(minHeight: CadenceTheme.rowMinHeight)
                 }
             }
         }
         .interactiveDismissDisabled(!CardioPresentation.live(isPaused: clock.isPaused).allowsInteractiveMinimize)
         .onChange(of: clock.isPaused) { _, paused in announceCardioPaused(paused) }
+        .confirmationDialog("Discard this workout?", isPresented: $confirmingCancel,
+                            titleVisibility: .visible) {
+            Button("Discard Workout", role: .destructive) { onCancel() }
+            Button("Keep going", role: .cancel) {}
+        }
         .background(PhoneCardioTickTicker(onTick: onTick))
     }
 
@@ -266,7 +241,7 @@ private struct OutdoorLiveMetricsSection: View {
             let elapsed = clock.elapsed(now: now)
             let distance = recorder?.distanceMeters ?? 0
             let pace = CardioMath.paceSecPerKm(distanceMeters: distance, seconds: elapsed)
-            let metrics = CardioLiveMetricPresenter.metrics(
+            let base = CardioLiveMetricPresenter.metrics(
                 type: type,
                 indoor: false,
                 elapsed: elapsed,
@@ -275,33 +250,9 @@ private struct OutdoorLiveMetricsSection: View {
                 speedMetersPerSecond: distance > 0 && elapsed > 0 ? distance / elapsed : nil,
                 heartRateBPM: recorder?.currentBPM,
                 splitSecPer500m: type == .rowing ? pace.map { $0 / 2 } : nil)
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12),
-                                GridItem(.flexible(), spacing: 12)],
-                      spacing: 12) {
-                ForEach(metrics.filter { $0.kind != .pulse }) { metric in
-                    bigMetric(metric.value, metric.title,
-                              id: metric.accessibilityIdentifier,
-                              accessibilityLabel: metric.title)
-                }
-            }
+            let metrics = RedesignCardioLivePresenter.metrics(from: base)
+            CardioLiveMetricStack(metrics: metrics, idPrefix: "outdoor")
         }
-    }
-
-    private func bigMetric(_ value: String, _ title: String, id: String,
-                           accessibilityLabel: String? = nil) -> some View {
-        VStack(spacing: 4) {
-            Text(value).cadenceFont(.title).monospacedDigit()
-                .foregroundStyle(CadenceTheme.textPrimary)
-                .accessibilityIdentifier(id)
-            Text(title).cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text(accessibilityLabel ?? title))
-        .accessibilityValue(Text(value))
-        .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight)
-        .padding(.vertical, 12)
-        .background(CadenceTheme.surface,
-                    in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
     }
 }
 

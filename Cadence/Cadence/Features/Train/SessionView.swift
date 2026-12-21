@@ -41,6 +41,7 @@ struct SessionView: View {
     @State var lastEffortMode: WatchEffortMode = .rir
     @State var showWeightInfo = false
     @State var showHRInfo = false
+    @State var showHRConnect = false
     @State var workoutMenuPresented = false
     @State var pendingWorkoutMenuAction: WorkoutOptionsAction?
     @State var showDumbbellInfo = false

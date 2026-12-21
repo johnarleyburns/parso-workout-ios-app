@@ -65,6 +65,11 @@ struct SwimRecordView: View {
                                 showsCoachSays: showsCoachSays,
                                 onPauseToggle: togglePause,
                                 onEnd: endSwim,
+                                onCancel: {
+                                    cancelled = true
+                                    if let id = phoneSessionID { model.endPhoneCardio(id) }
+                                    dismiss()
+                                },
                                 onTick: phoneTick)
                         } else {
                             setupScreen
@@ -72,9 +77,12 @@ struct SwimRecordView: View {
                     }
                     .navigationTitle(started ? "Swimming" : "Swim")
                     .navigationBarTitleDisplayMode(.inline)
+                    .toolbar(started ? .hidden : .visible, for: .navigationBar)
                     .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { cancelled = true; if let id = phoneSessionID { model.endPhoneCardio(id) }; dismiss() }.accessibilityIdentifier("swim.cancel")
+                        if !started {
+                            ToolbarItem(placement: .cancellationAction) {
+                                CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { cancelled = true; if let id = phoneSessionID { model.endPhoneCardio(id) }; dismiss() }.accessibilityIdentifier("swim.cancel")
+                            }
                         }
                     }
                 }
@@ -252,58 +260,65 @@ private struct SwimLiveScreen: View {
     let onTick: () -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(AppModel.self) private var model
+    @State private var confirmEnd = false
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack { WallClockLabel(); Spacer() }
+            VStack(alignment: .leading, spacing: 20) {
+                CardioLiveTopBar(onDismiss: {
+                    if pausedAt != nil { dismiss() }
+                }, canDismiss: pausedAt != nil) {
+                    Button(pausedAt == nil ? "Pause" : "Resume") { onPauseToggle() }
+                        .accessibilityIdentifier("swim.menu.pause")
+                    Button("Remove a lap") { if laps > 0 { laps -= 1 } }
+                        .accessibilityIdentifier("swim.menu.removeLap")
+                    Button("End workout", role: .destructive) { confirmEnd = true }
+                        .accessibilityIdentifier("swim.menu.end")
+                    Button("Cancel", role: .destructive) { confirmingCancel = true }
+                        .accessibilityIdentifier("swim.menu.cancel")
+                }
+                if pausedAt != nil && model.phoneCardioAutoPaused {
+                    AutoPausedBanner(idPrefix: "swim")
+                }
                 SwimElapsedView(startDate: startDate, pausedAt: pausedAt, pausedTotal: pausedTotal)
                 SwimLapsView(laps: laps, targetLaps: targetLaps)
-
                 if showsCoachSays {
                     SwimCoachSaysHost(startDate: startDate, pausedAt: pausedAt,
                                       pausedTotal: pausedTotal, laps: laps, targetLaps: targetLaps)
                 }
-
-                HStack(spacing: 32) {
-                    Button { if laps > 0 { laps -= 1 } } label: {
-                        Image(systemName: "minus.circle.fill")
-                            .scaledSystemFont(48, relativeTo: .largeTitle)
-                            .frame(minWidth: CadenceTheme.hitTarget,
-                                   minHeight: CadenceTheme.hitTarget)
-                            .contentShape(Rectangle())
-                    }
-                    .accessibilityIdentifier("swim.lapMinus")
-                    .accessibilityLabel("Remove a lap")
-                    Button { laps += 1 } label: {
-                        Image(systemName: "plus.circle.fill")
-                            .scaledSystemFont(48, relativeTo: .largeTitle)
-                            .frame(minWidth: CadenceTheme.hitTarget,
-                                   minHeight: CadenceTheme.hitTarget)
-                            .contentShape(Rectangle())
-                    }
-                    .accessibilityIdentifier("swim.lapPlus")
-                    .accessibilityLabel("Add a lap")
-                }
-                .frame(maxWidth: .infinity)
-                .tint(CadenceTheme.accent)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, CadenceTheme.pagePaddingCompact)
-            .padding(.vertical, CadenceTheme.pageTopInset)
+            .padding(.top, CadenceTheme.pageTopInset)
+            .padding(.bottom, CadenceTheme.pageBottomInset)
         }
-        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
+        .background(CadenceTheme.background.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) {
             CadenceBottomBar {
-                VStack(spacing: CadenceTheme.bottomBarGap) {
-                    WorkoutControlBar(isPaused: pausedAt != nil, onPauseToggle: onPauseToggle,
-                                      onEnd: onEnd, idPrefix: "swim")
-                    if pausedAt != nil && model.phoneCardioAutoPaused { AutoPausedBanner(idPrefix: "swim") }
-                    if pausedAt != nil {
-                        ReturnToTodayButton(idPrefix: "swim") { dismiss() }
+                if pausedAt != nil {
+                    CardioLiveActionBar(isPaused: true, onPauseToggle: onPauseToggle,
+                                        onEnd: onEnd, onMinimize: { dismiss() }, idPrefix: "swim")
+                } else {
+                    CadencePrimaryButton(title: "Lap", tint: CadenceTheme.cardio) {
+                        Haptics.selection()
+                        laps += 1
                     }
+                    .accessibilityIdentifier("swim.lap")
+                    .accessibilityLabel("Lap")
                 }
             }
+        }
+        .confirmationDialog("End workout?", isPresented: $confirmEnd,
+                            titleVisibility: .visible) {
+            Button("End workout", role: .destructive) { onEnd() }
+                .accessibilityIdentifier("workout.endConfirm")
+            Button("Keep going", role: .cancel) {}
+                .accessibilityIdentifier("workout.endCancel")
+        }
+        .confirmationDialog("Discard this workout?", isPresented: $confirmingCancel,
+                            titleVisibility: .visible) {
+            Button("Discard Workout", role: .destructive) { onCancel() }
+            Button("Keep going", role: .cancel) {}
         }
         .background(PhoneCardioTickTicker(onTick: onTick))
     }
@@ -326,9 +341,8 @@ private struct SwimElapsedView: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let elapsed = SwimElapsedMath.elapsed(startDate: startDate, pausedAt: pausedAt,
                                                   pausedTotal: pausedTotal, now: context.date)
-            CadenceMetricText(text: Format.duration(elapsed))
-                .frame(maxWidth: .infinity)
-                .accessibilityIdentifier("swim.elapsed")
+            RedesignLiveMetric(title: "Time", value: Format.duration(elapsed),
+                               tint: CadenceTheme.time, identifier: "swim.elapsed")
         }
     }
 }
@@ -338,15 +352,15 @@ private struct SwimLapsView: View {
     let targetLaps: Int
 
     var body: some View {
-        VStack(spacing: 4) {
-            Text("\(laps)/\(targetLaps)")
-                .cadenceFont(.title)
-                .foregroundStyle(CadenceTheme.textPrimary)
-                .monospacedDigit()
-                .accessibilityIdentifier("swim.laps")
-            Text("laps").cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
+        VStack(alignment: .leading, spacing: 4) {
+            RedesignLiveMetric(title: "Laps", value: "\(laps)",
+                               tint: CadenceTheme.cardio, identifier: "swim.laps")
+            Text(verbatim: "\(targetLaps) target")
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textSecondary)
+                .accessibilityLabel(Text("Target \(targetLaps) laps"))
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

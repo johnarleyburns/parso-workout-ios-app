@@ -289,6 +289,12 @@ extension SessionView {
         } message: {
             Text(model.watchHRStatusText)
         }
+        .sheet(isPresented: $showHRConnect) {
+            HRConnectView(workoutType: nil, showsIntensityEstimate: false,
+                          startsStrengthWatch: true) { _, _ in
+                showHRConnect = false
+            }
+        }
         .modifier(ExerciseRemovalConfirmationModifier(isPresented: exerciseRemovalPresented,
                                                        onRemove: removeExerciseFromConfirmation))
     }

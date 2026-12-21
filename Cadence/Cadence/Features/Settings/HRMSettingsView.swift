@@ -12,9 +12,18 @@ struct HRMSettingsView: View {
     private var defaultDevice: HRMDevice? { savedDevices.first { $0.isDefault } }
     /// True when a scan has completed and found nothing (UC-5 alt 2a).
     @State private var scanTriedEmpty = false
+    @State private var showingConnect = false
 
     var body: some View {
         List {
+            Section {
+                Button {
+                    showingConnect = true
+                } label: {
+                    Label("Connect heart rate", systemImage: "heart.fill")
+                }
+                .accessibilityIdentifier("settings.hrm.connect")
+            }
             if let device = defaultDevice {
                 Section("My Device") {
                     VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
@@ -134,6 +143,11 @@ struct HRMSettingsView: View {
             }
         }
         .onDisappear { hrm.stopScanning() }
+        .sheet(isPresented: $showingConnect) {
+            HRConnectView(workoutType: nil, showsIntensityEstimate: false) { _, _ in
+                showingConnect = false
+            }
+        }
         .onChange(of: hrm.battery) { _, newValue in
             guard let device = defaultDevice, let battery = newValue else { return }
             device.lastBattery = battery

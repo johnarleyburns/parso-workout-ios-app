@@ -1,8 +1,11 @@
 import SwiftUI
 import CadenceCore
+import CadenceFeatures
 import CadencePhoneFeatures
 
-/// Post-routine receipt. Save happens in the player before this screen appears.
+/// Yoga summary (SPEC §4.12 `YogaDone`): Flow complete, routine name, TIME and
+/// POSES numbers, and the preserved rows. Save happens in the player before
+/// this screen appears.
 struct YogaSessionSummaryView: View {
     let plan: YogaRoutinePlan
     let practiceSeconds: Int
@@ -10,30 +13,49 @@ struct YogaSessionSummaryView: View {
     let onDone: () -> Void
 
     var body: some View {
-        CadenceAdaptivePage { _ in
+        let display = RedesignYogaPresenter.summary(
+            plan: plan, practiceSeconds: practiceSeconds, completedSteps: completedSteps)
+        return CadenceAdaptivePage { _ in
             ScrollView {
                 VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-                    VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
-                        Image(systemName: "checkmark.circle.fill")
-                            .cadenceFont(.display)
-                            .foregroundStyle(CadenceTheme.success)
-                            .accessibilityHidden(true)
-                        Text("Session complete")
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(verbatim: display.title)
                             .cadenceFont(.title)
                             .foregroundStyle(CadenceTheme.textPrimary)
-                        Text(plan.title)
-                            .cadenceFont(.bodySemibold)
+                            .accessibilityAddTraits(.isHeader)
+                            .accessibilityIdentifier("yoga.summary.title")
+                        Text(verbatim: display.routineTitle)
+                            .cadenceFont(.body)
                             .foregroundStyle(CadenceTheme.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 12)],
-                              alignment: .leading, spacing: 12) {
-                        summaryMetric("Practice", value: timeText(practiceSeconds))
-                        summaryMetric("Poses", value: "\(completedSteps)/\(plan.steps.count)")
-                        summaryMetric("Planned", value: "\(plan.durationMinutes) min")
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12),
+                                        GridItem(.flexible(), spacing: 12)],
+                              alignment: .leading, spacing: 16) {
+                        metricCell(display.metrics[0], tint: CadenceTheme.time,
+                                   id: "yoga.summary.time")
+                        metricCell(display.metrics[1], tint: CadenceTheme.yoga,
+                                   id: "yoga.summary.poses")
                     }
-                    .cadenceFont(.bodySemibold)
+                    RedesignGroupedCard {
+                        ForEach(Array(display.rows.enumerated()), id: \.element.id) { index, row in
+                            HStack(spacing: 8) {
+                                Text(verbatim: row.title)
+                                    .cadenceFont(.bodyMedium)
+                                    .foregroundStyle(CadenceTheme.textPrimary)
+                                Spacer(minLength: 8)
+                                Text(verbatim: row.value)
+                                    .cadenceFont(.body)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
+                            }
+                            .padding(.horizontal, CadenceTheme.cardInset)
+                            .frame(minHeight: CadenceTheme.rowMinHeight)
+                            .accessibilityElement(children: .combine)
+                            if index < display.rows.count - 1 {
+                                Divider().overlay(CadenceTheme.separator)
+                            }
+                        }
+                    }
                 }
                 .frame(maxWidth: 680, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .center)
@@ -43,38 +65,30 @@ struct YogaSessionSummaryView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             CadenceBottomBar {
-                Button {
+                CadencePrimaryButton(title: "Done", tint: CadenceTheme.yoga) {
                     onDone()
-                } label: {
-                    Text("Done")
-                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(CadencePrimaryButtonStyle())
                 .accessibilityIdentifier("yoga.summary.done")
             }
         }
-        .navigationTitle("Practice")
-        .navigationBarTitleDisplayMode(.inline)
+        .background(CadenceTheme.background.ignoresSafeArea())
+        .navigationBarBackButtonHidden(true)
+        .accessibilityIdentifier("yoga.summary")
     }
 
-    private func summaryMetric(_ label: LocalizedStringKey, value: String) -> some View {
+    private func metricCell(_ metric: RedesignYogaSummaryMetric, tint: Color,
+                            id: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label)
+            Text(verbatim: metric.title)
+                .textCase(.uppercase)
+                .cadenceFont(.captionSemibold)
                 .foregroundStyle(CadenceTheme.textSecondary)
-            Text(value)
-                .foregroundStyle(CadenceTheme.textPrimary)
-                .monospacedDigit()
+            Text(verbatim: metric.value)
+                .cadenceFont(.summaryMetric)
+                .foregroundStyle(tint)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier(id)
         }
-        .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(CadenceTheme.surface,
-                    in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
-        .accessibilityElement(children: .combine)
-    }
-
-    private func timeText(_ seconds: Int) -> String {
-        let total = max(0, seconds)
-        return String(format: "%d:%02d", total / 60, total % 60)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

@@ -1,10 +1,12 @@
 import SwiftUI
 import SwiftData
 import CadenceCore
+import CadenceFeatures
 import CadencePhoneFeatures
 
-/// Wall-clock yoga player. The same runner powers iPhone and Watch, so pause,
-/// skip, previous, and finish semantics stay identical.
+/// Wall-clock yoga player redesigned for SPEC §4.12 `YogaPose`: photo, pose
+/// name + side, big violet countdown, Back/Skip chips, Pause, with voice cues,
+/// info, End session, and Next pose preserved behind the "…" menu.
 struct YogaRoutinePlayerView: View {
     let plan: YogaRoutinePlan
     let catalog: YogaCatalog
@@ -50,33 +52,7 @@ struct YogaRoutinePlayerView: View {
         }
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .tabBar)
-        .toolbar {
-            if !showingSummary {
-                ToolbarItem(placement: .topBarLeading) {
-                    CadenceToolbarIconButton(
-                        systemImage: spokenCuesEnabled ? "speaker.wave.2" : "speaker.slash",
-                        label: spokenCuesEnabled
-                            ? LocalizedStringKey("Audible") : LocalizedStringKey("Silenced"),
-                        accessibilityIdentifier: "yoga.spokenCues") {
-                            spokenCuesEnabled.toggle()
-                            if spokenCuesEnabled {
-                                speakCurrentPose()
-                            } else {
-                                voice.stop()
-                            }
-                        }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showInfo = true
-                    } label: {
-                        Image(systemName: "info.circle")
-                    }
-                    .accessibilityLabel(Text("Info"))
-                    .accessibilityIdentifier("yoga.poseInfo")
-                }
-            }
-        }
+        .toolbar(.hidden, for: .navigationBar)
         .confirmationDialog("End session?", isPresented: $confirmEnd, titleVisibility: .visible) {
             Button("End session", role: .destructive) { finishSession() }
             Button("Resume", role: .cancel) { resumeAfterEndPrompt() }
@@ -113,8 +89,6 @@ struct YogaRoutinePlayerView: View {
         .onDisappear {
             voice.stop()
             if !didSave && !showingSummary {
-                // Leaving via the navigation stack must still keep the partial
-                // practice and release the audio session.
                 finishSession()
             }
         }
@@ -123,14 +97,18 @@ struct YogaRoutinePlayerView: View {
     private var playerContent: some View {
         CadenceAdaptivePage { _ in
             ScrollView {
-                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                VStack(alignment: .leading, spacing: 20) {
+                    topBar
+                    progressSegments
                     if let step = runner.currentStep {
-                        currentAsana(step)
+                        poseCard(step)
                     }
-                    timerCard
+                    timer
+                    chips
                     if let next = runner.nextStep {
                         nextPose(next)
                     }
+                    Spacer(minLength: 0)
                 }
                 .frame(maxWidth: 680, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .center)
@@ -140,103 +118,122 @@ struct YogaRoutinePlayerView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             CadenceBottomBar {
-                controls
+                CadencePrimaryButton(
+                    title: runner.isPaused ? "Resume" : "Pause",
+                    tint: CadenceTheme.yoga) {
+                        Haptics.selection()
+                        runner.togglePause()
+                        lastTick = Date()
+                    }
+                    .accessibilityIdentifier("yoga.pause")
             }
         }
     }
 
-    private var timerCard: some View {
-        VStack(spacing: 12) {
-            CadenceMetricText(text: timeText(runner.remainingSeconds))
-                .contentTransition(.numericText())
-                .accessibilityLabel(Text("Time remaining"))
-                .accessibilityValue(Text(verbatim: timeText(runner.remainingSeconds)))
-            ProgressView(value: runner.progress)
-                .tint(CadenceTheme.yoga)
+    private var topBar: some View {
+        HStack {
+            CadenceCircleButton(systemImage: "chevron.down", label: "End session",
+                                accessibilityIdentifier: "yoga.end") {
+                endWithPrompt()
+            }
+            Spacer(minLength: 0)
+            Menu {
+                Button {
+                    spokenCuesEnabled.toggle()
+                    if spokenCuesEnabled {
+                        speakCurrentPose()
+                    } else {
+                        voice.stop()
+                    }
+                } label: {
+                    Label(spokenCuesEnabled ? "Voice cues on" : "Voice cues off",
+                          systemImage: spokenCuesEnabled ? "speaker.wave.2" : "speaker.slash")
+                }
+                .accessibilityIdentifier("yoga.spokenCues")
+                Button {
+                    showInfo = true
+                } label: {
+                    Label("Info", systemImage: "info.circle")
+                }
+                .accessibilityIdentifier("yoga.poseInfo")
+                Button(role: .destructive) {
+                    endWithPrompt()
+                } label: {
+                    Label("End session", systemImage: "stop.fill")
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .frame(width: CadenceTheme.circleButtonDiameter,
+                           height: CadenceTheme.circleButtonDiameter)
+                    .background(CadenceTheme.card, in: Circle())
+                    .contentShape(Circle())
+            }
+            .accessibilityLabel(Text("More"))
+            .accessibilityIdentifier("yoga.more")
         }
-        .frame(maxWidth: .infinity)
-        .cadenceCard()
     }
 
-    private func currentAsana(_ step: YogaRoutinePlan.Step) -> some View {
-        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+    private var progressSegments: some View {
+        let count = max(1, plan.steps.count)
+        return HStack(spacing: 4) {
+            ForEach(0..<count, id: \.self) { index in
+                Capsule()
+                    .fill(index <= runner.stepIndex ? CadenceTheme.yoga : CadenceTheme.elevated)
+                    .frame(height: 4)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Pose \(runner.stepIndex + 1) of \(count)"))
+    }
+
+    private func poseCard(_ step: YogaRoutinePlan.Step) -> some View {
+        let display = RedesignYogaPresenter.poseDisplay(
+            step: step, remainingSeconds: runner.remainingSeconds, nextStep: runner.nextStep,
+            progress: runner.progress, isPaused: runner.isPaused, locale: locale)
+        return VStack(spacing: 10) {
             YogaPhotoView(media: step.pose.media,
                           height: min(CGFloat(LayoutMetrics.artworkHeroHeight), 280))
-            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
-                Text(step.pose.text(for: locale.identifier).name)
-                    .cadenceFont(.bodySemibold)
-                    .foregroundStyle(CadenceTheme.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                if !step.pose.sanskritName.isEmpty {
-                    Text(step.pose.sanskritName)
-                        .cadenceFont(.body)
-                        .italic()
-                        .foregroundStyle(CadenceTheme.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
-                    if !step.section.isEmpty {
-                        Text(step.section)
-                    }
-                    if step.side != "none", !step.side.isEmpty {
-                        Text(step.side.capitalized)
-                    }
-                }
-                .cadenceFont(.captionSemibold)
-                .foregroundStyle(CadenceTheme.textSecondary)
-                if !step.cue.isEmpty {
-                    Text(step.cue)
-                        .cadenceFont(.caption)
-                        .foregroundStyle(CadenceTheme.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cadenceCard()
-    }
-
-    private func nextPose(_ next: YogaRoutinePlan.Step) -> some View {
-        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
-            Text("Next pose")
-                .cadenceFont(.captionSemibold)
-                .foregroundStyle(CadenceTheme.textSecondary)
-            CadenceFlowLayout(spacing: 8) {
-                Text(next.pose.text(for: locale.identifier).name)
-                    .cadenceFont(.bodySemibold)
-                    .foregroundStyle(CadenceTheme.textPrimary)
-                Text("\(next.holdSeconds) sec")
-                    .cadenceFont(.captionMonospaced)
+                .padding(12)
+                .frame(maxWidth: .infinity)
+                .background(CadenceTheme.yoga.opacity(0.16),
+                            in: RoundedRectangle(cornerRadius: CadenceTheme.heroRadius,
+                                                 style: .continuous))
+            Text(verbatim: display.name)
+                .cadenceFont(.title)
+                .foregroundStyle(CadenceTheme.textPrimary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            if let side = display.sideLabel {
+                Text(verbatim: side)
+                    .cadenceFont(.body)
                     .foregroundStyle(CadenceTheme.textSecondary)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cadenceCard(inset: 12)
+        .frame(maxWidth: .infinity)
     }
 
-    private var controls: some View {
-        CadenceFlowLayout(spacing: 12) {
-            controlButton("Previous", systemImage: "backward.fill") {
+    private var timer: some View {
+        CadenceMetricText(text: timeText(runner.remainingSeconds), weight: .heavy)
+            .foregroundStyle(CadenceTheme.yoga)
+            .contentTransition(.numericText())
+            .frame(maxWidth: .infinity)
+            .accessibilityLabel(Text("Time remaining"))
+            .accessibilityValue(Text(verbatim: timeText(runner.remainingSeconds)))
+            .accessibilityIdentifier("yoga.remaining")
+    }
+
+    private var chips: some View {
+        HStack(spacing: 12) {
+            chip("Back", systemImage: "chevron.left", identifier: "yoga.back",
+                 disabled: runner.stepIndex == 0) {
                 runner.goBack()
                 lastTick = Date()
             }
-            .disabled(runner.stepIndex == 0)
-
-            Button {
-                Haptics.selection()
-                runner.togglePause()
-                lastTick = Date()
-            } label: {
-                Image(systemName: runner.isPaused ? "play.fill" : "pause.fill")
-                    .cadenceFont(.body)
-                    .frame(minWidth: 48, minHeight: 48)
-                    .background(CadenceTheme.raisedSurface, in: Circle())
-                    .contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text(runner.isPaused ? LocalizedStringKey("Resume") : LocalizedStringKey("Pause")))
-
-            controlButton("Next", systemImage: "forward.fill") {
+            chip("Skip", systemImage: "chevron.right", identifier: "yoga.skip",
+                 disabled: false) {
                 let wasPaused = runner.isPaused
                 if wasPaused { runner.resume() }
                 runner.advance()
@@ -244,40 +241,61 @@ struct YogaRoutinePlayerView: View {
                 lastTick = Date()
                 if runner.isFinished { finishSession() }
             }
-
-            Button {
-                endDialogWasPaused = runner.isPaused
-                if !runner.isPaused {
-                    runner.pause()
-                }
-                lastTick = Date()
-                confirmEnd = true
-            } label: {
-                Text("End")
-                    .cadenceFont(.captionSemibold)
-                    .foregroundStyle(CadenceTheme.destructive)
-                    .frame(minWidth: CadenceTheme.hitTarget,
-                           minHeight: CadenceTheme.hitTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("yoga.end")
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
     }
 
-    private func controlButton(_ title: LocalizedStringKey,
-                               systemImage: String,
-                               action: @escaping () -> Void) -> some View {
+    private func chip(_ title: LocalizedStringKey, systemImage: String, identifier: String,
+                      disabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: systemImage)
-                .cadenceFont(.body)
-                .frame(minWidth: CadenceTheme.hitTarget,
-                       minHeight: CadenceTheme.hitTarget)
-                .contentShape(Rectangle())
+            HStack(spacing: 4) {
+                Image(systemName: systemImage)
+                    .cadenceFont(.captionSemibold)
+                    .accessibilityHidden(true)
+                Text(title)
+                    .cadenceFont(.bodySemibold)
+            }
+            .foregroundStyle(disabled ? CadenceTheme.textTertiary : CadenceTheme.textPrimary)
+            .padding(.horizontal, 18)
+            .frame(minHeight: CadenceTheme.hitTarget)
+            .background(CadenceTheme.card, in: Capsule())
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text(title))
+        .disabled(disabled)
+        .accessibilityIdentifier(identifier)
+    }
+
+    private func nextPose(_ next: YogaRoutinePlan.Step) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Next pose")
+                .cadenceFont(.captionSemibold)
+                .foregroundStyle(CadenceTheme.textSecondary)
+            HStack(spacing: 8) {
+                Text(verbatim: next.pose.text(for: locale.identifier).name)
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                Text(verbatim: "\(next.holdSeconds) sec")
+                    .cadenceFont(.captionMonospaced)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, CadenceTheme.cardInset)
+        .padding(.vertical, 10)
+        .background(CadenceTheme.card,
+                    in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
+                                         style: .continuous))
+        .accessibilityIdentifier("yoga.nextPose")
+    }
+
+    private func endWithPrompt() {
+        endDialogWasPaused = runner.isPaused
+        if !runner.isPaused {
+            runner.pause()
+        }
+        lastTick = Date()
+        confirmEnd = true
     }
 
     private func runClock() async {

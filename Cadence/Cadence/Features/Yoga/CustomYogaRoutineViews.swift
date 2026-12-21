@@ -157,17 +157,16 @@ struct YogaRoutineSummaryRow: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: CadenceTheme.rowGap) {
-            YogaPhotoView(
-                media: coverMedia,
-                height: CGFloat(LayoutMetrics.artworkThumbnailSize))
+        HStack(spacing: CadenceTheme.rowGap) {
+            YogaPhotoView(media: coverMedia,
+                          height: CGFloat(LayoutMetrics.artworkThumbnailSize))
                 .frame(width: CGFloat(LayoutMetrics.artworkThumbnailSize),
                        height: CGFloat(LayoutMetrics.artworkThumbnailSize))
                 .clipped()
-            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+            VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(plan.title)
-                        .cadenceFont(.bodySemibold)
+                    Text(verbatim: plan.title)
+                        .cadenceFont(.bodyMedium)
                         .foregroundStyle(CadenceTheme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                     if isCustom {
@@ -176,26 +175,21 @@ struct YogaRoutineSummaryRow: View {
                             .foregroundStyle(CadenceTheme.textSecondary)
                     }
                 }
-                if !plan.summary.isEmpty {
-                    Text(plan.summary)
-                        .cadenceFont(.caption)
-                        .foregroundStyle(CadenceTheme.textSecondary)
-                        .lineLimit(2)
-                }
-                CadenceFlowLayout(spacing: 6) {
-                    Text(verbatim: "\(plan.durationMinutes) min")
-                    Text(verbatim: "·")
-                    Text(verbatim: "\(plan.poseCount) poses")
-                    Text(verbatim: "·")
-                    Text(YogaLevelLabel.localized(plan.level))
-                }
+                Text(verbatim: "\(plan.durationMinutes) min · \(plan.poseCount) poses")
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+            }
+            Spacer(minLength: 8)
+            Image(systemName: "chevron.right")
                 .cadenceFont(.captionSemibold)
                 .foregroundStyle(CadenceTheme.textSecondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity, minHeight: CGFloat(LayoutMetrics.listRowMinHeight),
                alignment: .leading)
         .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(verbatim: plan.title))
+        .accessibilityValue(Text(verbatim: "\(plan.durationMinutes) min"))
     }
 }

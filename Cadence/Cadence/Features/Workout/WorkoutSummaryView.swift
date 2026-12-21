@@ -33,6 +33,9 @@ struct WorkoutSummaryView: View {
     @State private var summaryVolumeExpanded = false
     @State private var intensityExpanded = false
     @State private var didFinish = false
+    private var summaryCoachSaysContext: CoachSaysContext {
+        CoachSaysContexts.summary(data, unit: settings.unit)
+    }
     var body: some View {
         if onDone != nil {
             NavigationStack { content }
@@ -50,14 +53,11 @@ struct WorkoutSummaryView: View {
                         .padding(.bottom, CadenceTheme.pageBottomInset)
                 } else {
                     LazyVStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-                        header
-                        metricsGrid
-                        resultsSection
-                        CoachSaysView(context: CoachSaysContexts.summary(data, unit: settings.unit))
-                        muscleSummary
-                        hrSummary
-                        detailSections
-                        exportSection
+                        CardioSummaryRedesign(
+                            data: data,
+                            onDone: onDone.map { done in
+                                { guard !didFinish else { return }; didFinish = true; done() }
+                            })
                     }
                     .frame(maxWidth: 680, alignment: .leading)
                     .padding(.top, CadenceTheme.pageTopInset)

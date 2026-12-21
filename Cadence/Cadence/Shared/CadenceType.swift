@@ -49,27 +49,30 @@ enum CadenceFontRole {
     case primaryAction, sectionLabel
     case bodyMonospaced, bodySemiboldMonospaced, captionMonospaced
     case captionSemiboldMonospaced, titleMonospaced
+
+    var font: Font {
+        switch self {
+        case .display: return CadenceType.display
+        case .title: return CadenceType.title
+        case .body: return CadenceType.body
+        case .bodyMedium: return CadenceType.bodyMedium
+        case .bodySemibold: return CadenceType.bodySemibold
+        case .caption: return CadenceType.caption
+        case .captionMedium: return CadenceType.captionMedium
+        case .captionSemibold: return CadenceType.captionSemibold
+        case .primaryAction: return CadenceType.primaryAction
+        case .sectionLabel: return CadenceType.sectionLabel
+        case .bodyMonospaced: return CadenceType.body.monospacedDigit()
+        case .bodySemiboldMonospaced: return CadenceType.bodySemibold.monospacedDigit()
+        case .captionMonospaced: return CadenceType.caption.monospacedDigit()
+        case .captionSemiboldMonospaced: return CadenceType.captionSemibold.monospacedDigit()
+        case .titleMonospaced: return CadenceType.title.monospacedDigit()
+        }
+    }
 }
 
 extension View {
-    @ViewBuilder
     func cadenceFont(_ role: CadenceFontRole) -> some View {
-        switch role {
-        case .display: font(CadenceType.display)
-        case .title: font(CadenceType.title)
-        case .body: font(CadenceType.body)
-        case .bodyMedium: font(CadenceType.bodyMedium)
-        case .bodySemibold: font(CadenceType.bodySemibold)
-        case .caption: font(CadenceType.caption)
-        case .captionMedium: font(CadenceType.captionMedium)
-        case .captionSemibold: font(CadenceType.captionSemibold)
-        case .primaryAction: font(CadenceType.primaryAction)
-        case .sectionLabel: font(CadenceType.sectionLabel)
-        case .bodyMonospaced: font(CadenceType.body.monospacedDigit())
-        case .bodySemiboldMonospaced: font(CadenceType.bodySemibold.monospacedDigit())
-        case .captionMonospaced: font(CadenceType.caption.monospacedDigit())
-        case .captionSemiboldMonospaced: font(CadenceType.captionSemibold.monospacedDigit())
-        case .titleMonospaced: font(CadenceType.title.monospacedDigit())
-        }
+        font(role.font)
     }
 }

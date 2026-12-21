@@ -50,6 +50,23 @@ public enum ConsistencyHeatmapPresenter {
         }
     }
 
+    /// Trailing full calendar weeks ending with the week containing `now`.
+    /// Always produces exactly `weeks * 7` day-aligned cells so the grid has
+    /// `weeks` rows from the calendar's first weekday.
+    public static func display(sessionDates: [Date],
+                               weeks: Int,
+                               now: Date = Date(),
+                               calendar: Calendar = .current) -> Display {
+        let count = max(1, weeks)
+        let today = calendar.startOfDay(for: now)
+        let weekStart = calendar.dateInterval(of: .weekOfYear, for: today)?.start ?? today
+        let start = calendar.date(byAdding: .day, value: -7 * (count - 1), to: weekStart) ?? weekStart
+        let end = calendar.date(byAdding: .day, value: 7, to: weekStart) ?? weekStart
+        return display(sessionDates: sessionDates,
+                       range: DateInterval(start: start, end: end),
+                       calendar: calendar)
+    }
+
     public static func display(sessionDates: [Date],
                                range: DateInterval,
                                calendar: Calendar = .current) -> Display {

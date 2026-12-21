@@ -269,15 +269,19 @@ struct ProgressAnalyticsView: View {
 /// Detail-screen "…" menu that reuses the existing section picker.
 struct ProgressDetailSectionMenu: View {
     @State private var selection: ProgressQuestionSelection
+    let marksSelection: Bool
     let onSelect: (ProgressQuestion) -> Void
 
-    init(current: ProgressQuestion, onSelect: @escaping (ProgressQuestion) -> Void) {
-        _selection = State(initialValue: ProgressQuestionSelection(selected: current))
+    init(current: ProgressQuestion?, onSelect: @escaping (ProgressQuestion) -> Void) {
+        let resolved = current ?? .strengthOverTime
+        _selection = State(initialValue: ProgressQuestionSelection(selected: resolved))
+        marksSelection = current != nil
         self.onSelect = onSelect
     }
 
     var body: some View {
-        ProgressSectionMenuButton(selection: $selection)
+        ProgressSectionMenuButton(selection: $selection,
+                                  marksSelection: marksSelection)
             .onChange(of: selection) { _, newValue in
                 onSelect(newValue.selected)
             }

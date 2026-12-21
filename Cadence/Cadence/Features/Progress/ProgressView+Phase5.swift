@@ -81,7 +81,7 @@ extension ProgressAnalyticsView {
 struct ProgressDetailScaffold<Content: View>: View {
     let title: String
     let subtitle: String?
-    let current: ProgressQuestion
+    let current: ProgressQuestion?
     let onSelectSection: (ProgressQuestion) -> Void
     @ViewBuilder let content: () -> Content
     @Environment(\.dismiss) private var dismiss

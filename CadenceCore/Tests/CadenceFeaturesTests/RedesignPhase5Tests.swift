@@ -88,6 +88,32 @@ struct RedesignPhase5Tests {
         #expect(summary == "Sun, Dec 20")
     }
 
+    @Test func scheduleChoicesFreezeExistingStrengthYogaAndCardioPayloads() throws {
+        let plan = try #require(WorkoutRoutineCatalog.all.first?.plans.first)
+        let strength = try #require(RedesignSchedulePresenter.strengthChoice(
+            plan: plan, unit: .kilograms, warmupMinutes: 5, cooldownMinutes: 5))
+        #expect(strength.kind == .strength)
+        #expect(strength.title == plan.name)
+        let decodedStrength = try ScheduledWorkoutStore.decode(
+            strength.payloadData, version: strength.payloadVersion)
+        #expect(decodedStrength.title == plan.name)
+
+        let cardio = try #require(RedesignSchedulePresenter.cardioChoice(
+            type: .run, title: "Easy run", estimateMinutes: 30))
+        #expect(cardio.kind == .cardio)
+        #expect(cardio.defaultDurationMinutes == 30)
+        #expect(cardio.hasDurationEstimate)
+        #expect(try ScheduledWorkoutStore.decodeCardioType(
+            cardio.payloadData, version: cardio.payloadVersion) == .run)
+
+        let yogaPlan = YogaRoutinePlan(id: "test-flow", title: "Morning flow",
+                                       summary: "", level: "beginner", steps: [])
+        let yoga = try #require(RedesignSchedulePresenter.yogaChoice(plan: yogaPlan))
+        #expect(yoga.kind == .yoga)
+        #expect(try ScheduledWorkoutStore.decodePayload(
+            yoga.payloadData, version: yoga.payloadVersion).isYoga)
+    }
+
     // MARK: Progress (SPEC §4.11)
 
     @Test func progressRootListsTheSixSectionsInOrderWithExactTitles() {

@@ -289,10 +289,9 @@ struct CalendarView: View {
                 .frame(width: 38, height: 38)
                 .background(isSelected ? Color.white : Color.clear, in: Circle())
                 .overlay {
-                    Circle()
-                        .strokeBorder(ringColor(for: activities, inMonth: inMonth),
-                                      lineWidth: 2)
-                        .opacity(isSelected || activities.isEmpty ? 0 : 1)
+                    if inMonth && !isSelected && !activities.isEmpty {
+                        activityRing(for: activities)
+                    }
                 }
                 .frame(maxWidth: .infinity, minHeight: CadenceTheme.hitTarget)
                 .contentShape(Rectangle())
@@ -311,16 +310,6 @@ struct CalendarView: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("calendar.day.\(Int(dayStart.timeIntervalSince1970))")
         .opacity(inMonth ? 1 : 0.55)
-    }
-
-    private func ringColor(for activities: [RedesignCalendarActivity], inMonth: Bool) -> Color {
-        guard inMonth, let first = activities.first else { return Color.clear }
-        switch first {
-        case .strength: return CadenceTheme.strength
-        case .cardio: return CadenceTheme.cardio
-        case .yoga: return CadenceTheme.yoga
-        case .other: return CadenceTheme.textSecondary
-        }
     }
 
     private func activityAccessibilityValue(_ activities: [RedesignCalendarActivity]) -> String {

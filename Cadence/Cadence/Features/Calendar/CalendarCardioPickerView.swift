@@ -10,7 +10,9 @@ struct CalendarCardioPickerView: View {
     let initialDate: Date
     var scheduleOnly: Bool = true
     let onFinished: () -> Void
+    var onSelectChoice: ((RedesignScheduleChoice) -> Void)? = nil
 
+    @Environment(\.dismiss) private var dismiss
     @State private var selectedType: WorkoutType?
 
     var body: some View {
@@ -18,7 +20,16 @@ struct CalendarCardioPickerView: View {
             Section {
                 ForEach(WorkoutType.selectableCardio) { type in
                     Button {
-                        selectedType = type
+                        if let onSelectChoice, let cardioType = type.cardioType,
+                           let choice = RedesignSchedulePresenter.cardioChoice(
+                            type: cardioType,
+                            title: RedesignCardioStartPresenter.activityTitle(for: cardioType)) {
+                            Haptics.selection()
+                            onSelectChoice(choice)
+                            dismiss()
+                        } else {
+                            selectedType = type
+                        }
                     } label: {
                         HStack(spacing: CadenceTheme.rowGap) {
                             Image(systemName: type.symbol)

@@ -15,19 +15,22 @@ struct ConsistencyHeatmapView: View {
     var showsHeader = true
 
     private var display: ConsistencyHeatmapPresenter.Display {
-        let now = Date()
-        let end = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
-        let rawStart = calendar.date(byAdding: .day, value: -7 * weeks, to: end) ?? end
-        let start = startOfWeek(for: rawStart)
         let dates = sessions.filter { $0.deletedAt == nil }.map(\.date)
         return ConsistencyHeatmapPresenter.display(
             sessionDates: dates,
-            range: DateInterval(start: start, end: end),
+            weeks: weeks,
             calendar: calendar)
     }
 
     private var columns: [GridItem] {
         Array(repeating: GridItem(.flexible(), spacing: 6), count: 7)
+    }
+
+    private var weekdaySymbols: [String] {
+        let symbols = calendar.veryShortStandaloneWeekdaySymbols
+        guard symbols.count == 7 else { return symbols }
+        let leading = max(0, min(6, calendar.firstWeekday - 1))
+        return Array(symbols[leading...]) + Array(symbols[..<leading])
     }
 
     var body: some View {
@@ -41,7 +44,6 @@ struct ConsistencyHeatmapView: View {
                     .foregroundStyle(CadenceTheme.textSecondary)
             }
 
-            let weekdaySymbols = calendar.veryShortStandaloneWeekdaySymbols
             LazyVGrid(columns: columns, spacing: 6) {
                 ForEach(Array(weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
                     Text(verbatim: symbol)
@@ -130,7 +132,4 @@ struct ConsistencyHeatmapView: View {
         }
     }
 
-    private func startOfWeek(for date: Date) -> Date {
-        calendar.dateInterval(of: .weekOfYear, for: date)?.start ?? calendar.startOfDay(for: date)
-    }
 }

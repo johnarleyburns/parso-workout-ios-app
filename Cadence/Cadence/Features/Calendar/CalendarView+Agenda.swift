@@ -97,6 +97,29 @@ extension CalendarView {
         .accessibilityIdentifier(identifier)
     }
 
+    func activityRing(for activities: [RedesignCalendarActivity]) -> some View {
+        let count = max(1, activities.count)
+        return ZStack {
+            ForEach(Array(activities.enumerated()), id: \.offset) { index, activity in
+                Circle()
+                    .trim(from: CGFloat(index) / CGFloat(count),
+                          to: CGFloat(index + 1) / CGFloat(count))
+                    .stroke(activityColor(activity),
+                            style: StrokeStyle(lineWidth: 2, lineCap: .butt))
+                    .rotationEffect(.degrees(-90))
+            }
+        }
+    }
+
+    private func activityColor(_ activity: RedesignCalendarActivity) -> Color {
+        switch activity {
+        case .strength: return CadenceTheme.strength
+        case .cardio: return CadenceTheme.cardio
+        case .yoga: return CadenceTheme.yoga
+        case .other: return CadenceTheme.textSecondary
+        }
+    }
+
     /// Keeps the tapped calendar day and the current local time of day.
     func scheduledDefaultDate(on day: Date) -> Date {
         let time = calendar.dateComponents([.hour, .minute], from: Date())

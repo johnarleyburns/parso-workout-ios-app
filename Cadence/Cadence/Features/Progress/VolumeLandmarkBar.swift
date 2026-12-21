@@ -8,17 +8,20 @@ struct VolumeLandmarkBar: View {
     let sets: Double
     let bands: VolumeBands
     let zone: VolumeZone
+    var showsLabels = true
 
     private var scaleMax: Double { max(bands.mrv * 1.25, sets * 1.05, 1) }
     private func frac(_ v: Double) -> CGFloat { CGFloat(min(max(v / scaleMax, 0), 1)) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(group.displayName).font(CadenceType.caption)
-                Spacer()
-                Text("\(setsText) sets \u{00b7} \(zone.label)")
-                    .font(CadenceType.caption).foregroundStyle(zone.tint)
+            if showsLabels {
+                HStack {
+                    Text(group.displayName).font(CadenceType.caption)
+                    Spacer()
+                    Text("\(setsText) sets \u{00b7} \(zone.label)")
+                        .font(CadenceType.caption).foregroundStyle(zone.tint)
+                }
             }
             GeometryReader { geo in
                 let w = geo.size.width
@@ -39,6 +42,7 @@ struct VolumeLandmarkBar: View {
             .clipShape(RoundedRectangle(cornerRadius: 6))
         }
         .accessibilityElement(children: .combine)
+        .accessibilityHidden(!showsLabels)
         .accessibilityIdentifier("progress.volume.\(group.rawValue)")
         .accessibilityLabel("\(group.displayName): \(setsText) sets, \(zone.label)")
     }

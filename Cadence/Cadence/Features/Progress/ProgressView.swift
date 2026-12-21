@@ -117,7 +117,7 @@ struct TrainingProgressView: View {
 struct ProgressAnalyticsView: View {
     @Environment(\.modelContext) var modelContext
     @Environment(\.cadenceModelContainer) var cadenceModelContainer
-    @Environment(ActiveWorkoutModel.self) private var active
+    @Environment(ActiveWorkoutModel.self) var active
     @Environment(AppSettings.self) var settings
     @Environment(\.rootTabSelection) var rootTabSelection
     @State var sessions: [WorkoutSession] = []

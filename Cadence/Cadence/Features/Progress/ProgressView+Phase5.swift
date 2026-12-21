@@ -15,7 +15,12 @@ extension ProgressAnalyticsView {
                 selectedNames: $selectedStrengthNames,
                 unit: settings.unit,
                 onAddLift: addLift,
-                onSelectSection: openProgressSection)
+                onSelectSection: openProgressSection,
+                extraCards: {
+                    intensityCard
+                    effortCard
+                    readinessCard
+                })
         case .records:
             ProgRecordsDetailView(
                 events: preparedPREvents,
@@ -127,13 +132,28 @@ struct ProgressDetailScaffold<Content: View>: View {
 
 // MARK: - Strength
 
-struct ProgStrengthDetailView: View {
+struct ProgStrengthDetailView<ExtraCards: View>: View {
     let data: StrengthProgressChartData?
     @Binding var selectedNames: Set<String>
     let unit: MeasurementUnitPreference
     let onAddLift: (String) -> Void
     let onSelectSection: (ProgressQuestion) -> Void
+    let extraCards: () -> ExtraCards
     @State private var months = 3
+
+    init(data: StrengthProgressChartData?,
+         selectedNames: Binding<Set<String>>,
+         unit: MeasurementUnitPreference,
+         onAddLift: @escaping (String) -> Void,
+         onSelectSection: @escaping (ProgressQuestion) -> Void,
+         @ViewBuilder extraCards: @escaping () -> ExtraCards) {
+        self.data = data
+        self._selectedNames = selectedNames
+        self.unit = unit
+        self.onAddLift = onAddLift
+        self.onSelectSection = onSelectSection
+        self.extraCards = extraCards
+    }
 
     private var primarySeries: E1RMSeries? {
         guard let data else { return nil }
@@ -193,9 +213,7 @@ struct ProgStrengthDetailView: View {
                     rangeChip("1Y", value: 12)
                 }
                 .frame(maxWidth: .infinity, alignment: .center)
-                intensityCard
-                effortCard
-                readinessCard
+                extraCards()
             }
         }
     }

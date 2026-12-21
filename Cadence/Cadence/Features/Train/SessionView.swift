@@ -38,7 +38,7 @@ struct SessionView: View {
     /// presentation ownership.
     @State var returningSetEditorExercise: Exercise?
     @State var returningSetEditorSetID: UUID?
-    @State var lastEffortMode: WatchEffortMode = .rpe
+    @State var lastEffortMode: WatchEffortMode = .rir
     @State var showWeightInfo = false
     @State var showHRInfo = false
     @State var workoutMenuPresented = false
@@ -72,6 +72,31 @@ struct SessionView: View {
     /// Volume summary lives in the workout menu, not the scrolling body.
     @State var volumeSummaryPresented = false
     @State var coolingDown = false
+
+    // MARK: Redesign strength set flow (SPEC §4.6)
+    @State var strengthSetFlow = StrengthSetFlowState()
+    @State var strengthFocusDraft: StrengthFocusDraft?
+    @State var strengthFocusExerciseID: UUID?
+    @State var strengthFocusEditingSetID: UUID?
+    @State var strengthExtraSetExerciseID: UUID?
+    @State var strengthNextSetKind: SetKind = .working
+    @State var strengthRestVisible = false
+    @State var strengthKeypadPresented = false
+    @State var strengthKeypadMode: StrengthKeypadMode = .weight
+    @State var strengthLastTimePresented = false
+    @State var strengthPlatesPresented = false
+    @State var strengthHowToPresented = false
+    @State var strengthHowToExerciseID: UUID?
+    @State var strengthPlanPresented = false
+    @State var strengthPlanEditing = false
+    @State var strengthSetsExerciseID: UUID?
+    @State var strengthRemoveTarget: Exercise?
+    @State var strengthAddPresented = false
+    @State var strengthAddFromPlan = false
+    @State var strengthAddRequest: SuggestedExerciseRequest?
+    @State var strengthOptionsPresented = false
+    @State var strengthFinishPresented = false
+    @State var strengthWorkoutDetailsPresented = false
 
     @State var prMoment: PRMoment?
     @State var prEvent: PREvent?

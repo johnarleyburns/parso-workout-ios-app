@@ -441,11 +441,19 @@ public enum SessionRenderModel {
 
         let loggedExercises = session.exercisesInOrder
         let loggedIDs = Set(loggedExercises.map(\.id))
+        let plannedOrder = Dictionary(uniqueKeysWithValues: session.plannedExerciseNames.enumerated().map {
+            ($0.element.lowercased(), $0.offset)
+        })
         let planned = plannedExercises.filter { exercise in
             guard !loggedIDs.contains(exercise.id) else { return false }
             return session.plannedExerciseNames.contains {
                 $0.caseInsensitiveCompare(exercise.name) == .orderedSame
             }
+        }.sorted { lhs, rhs in
+            let left = plannedOrder[lhs.name.lowercased()] ?? Int.max
+            let right = plannedOrder[rhs.name.lowercased()] ?? Int.max
+            if left != right { return left < right }
+            return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
         }
 
         for exercise in loggedExercises + planned {

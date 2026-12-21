@@ -8,17 +8,23 @@ extension SessionView {
     /// Opens Add Exercise. The live workout surfaces it as the "+" in the
     /// grouped trailing toolbar; manual logs still use it from the body.
     func suggestExercise() {
-        do {
-            suggestExerciseRequest = try SuggestedExerciseRequestFactory.make(
-                context: context,
-                settings: settings,
-                style: .personalized,
-                existingExerciseNames: sessionExerciseNames,
-                alreadyAllocatedByMuscle: activeAllocatedVolume(),
-                excludingSessionID: session.id)
-        } catch {
+        if let request = makeSuggestedExerciseRequest() {
+            suggestExerciseRequest = request
+        } else {
             suggestExerciseFailed = true
         }
+    }
+
+    /// Shared request construction for the legacy Suggest sheet and the
+    /// redesign's Add exercise sheet (BEST FIT / Another / More ideas).
+    func makeSuggestedExerciseRequest() -> SuggestedExerciseRequest? {
+        try? SuggestedExerciseRequestFactory.make(
+            context: context,
+            settings: settings,
+            style: .personalized,
+            existingExerciseNames: sessionExerciseNames,
+            alreadyAllocatedByMuscle: activeAllocatedVolume(),
+            excludingSessionID: session.id)
     }
 
     private var sessionExerciseNames: [String] {
@@ -32,7 +38,7 @@ extension SessionView {
     /// Planned prescriptions are the allocation budget for a live workout. If
     /// an older/manual session has no prescriptions, its saved working sets are
     /// the best available budget instead.
-    private func activeAllocatedVolume() -> [String: Double] {
+    func activeAllocatedVolume() -> [String: Double] {
         let sets = LiveWorkoutVolumeCalculator.totals(
             LiveWorkoutVolumeCalculator.sets(from: session))
         guard !session.plannedPrescriptions.isEmpty else {

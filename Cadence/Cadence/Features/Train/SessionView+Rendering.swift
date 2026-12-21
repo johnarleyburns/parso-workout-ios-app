@@ -35,7 +35,9 @@ extension SessionView {
 
     @ViewBuilder
     var sessionBottomBar: some View {
-        if isActiveSession {
+        if usesStrengthFocusFlow {
+            strengthFocusBottomBar
+        } else if isActiveSession {
             CadenceBottomBar {
                 VStack(alignment: .leading, spacing: 8) {
                     if rest.isRunning {
@@ -79,6 +81,7 @@ extension SessionView {
         .navigationTitle(Text(verbatim: ""))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbarContent }
+        .toolbar(usesStrengthFocusFlow ? Visibility.hidden : Visibility.visible, for: .navigationBar)
         .overlay { sessionTopOverlay }
         .overlay(alignment: .bottom) {
             if isActiveSession && !settings.hasSeenFirstSetCoachMark &&

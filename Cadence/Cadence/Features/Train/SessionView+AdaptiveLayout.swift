@@ -13,7 +13,9 @@ extension SessionView {
                 availableWidth: proxy.size.width,
                 isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
             Group {
-                if layout.columns == 2, let leadingWidth = layout.leadingWidth {
+                if usesStrengthFocusFlow {
+                    strengthFocusAdaptiveLayout(layout)
+                } else if layout.columns == 2, let leadingWidth = layout.leadingWidth {
                     VStack(alignment: .leading, spacing: 0) {
                         sessionStatusGroup
                             .padding(.top, CadenceTheme.pageTopInset)
@@ -40,7 +42,8 @@ extension SessionView {
                 }
             }
         }
-        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
+        .background((usesStrengthFocusFlow ? CadenceTheme.background : CadenceTheme.groupedSurface)
+            .ignoresSafeArea())
     }
 
     @ViewBuilder

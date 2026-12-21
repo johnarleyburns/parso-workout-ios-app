@@ -3,6 +3,7 @@ import SwiftData
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
+import CadencePhoneFeatures
 
 struct ExerciseSwapView: View {
     let source: Exercise
@@ -23,75 +24,87 @@ struct ExerciseSwapView: View {
         _selectedType = State(initialValue: source.trainingTypes.first ?? .strength)
     }
 
+    private var topAlternatives: [ExerciseSimilarity.Result] {
+        Array(results.filter { !$0.borrowed }.prefix(3))
+    }
+
     var body: some View {
         if showSearch {
             ExercisePickerView(action: .swap, source: nil, onPick: onPick)
         } else {
             NavigationStack {
-                List {
-                    Section {
-                        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
-                            Text("Swap with a similar exercise")
-                                .cadenceFont(.bodySemibold)
-                                .foregroundStyle(CadenceTheme.textPrimary)
-                            Text("Replacing: \(source.name.localizedExerciseName)")
-                                .cadenceFont(.body)
-                                .foregroundStyle(CadenceTheme.textSecondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
-                        .padding(.vertical, 4)
-                    }
-                    if let presenter {
-                        Section {
-                            CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
-                                ForEach(presenter.availableTypes, id: \.self) { type in
-                                    CadenceFilterPill(
-                                        title: type.displayName,
-                                        isSelected: selectedType == type) {
-                                            selectedType = type
-                                        }
-                                        .accessibilityIdentifier("swap.type.\(type.rawValue)")
+                ScrollView {
+                    VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                        Text("Swap \(source.name.localizedExerciseName)")
+                            .cadenceFont(.title)
+                            .foregroundStyle(CadenceTheme.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+                        if let presenter {
+                            typePicker(presenter)
+                            if topAlternatives.isEmpty {
+                                Text("No similar exercises found")
+                                    .cadenceFont(.body)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
+                                    .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+                            } else {
+                                VStack(spacing: 0) {
+                                    ForEach(Array(topAlternatives.enumerated()), id: \.offset) { index, result in
+                                        Button { pick(result) } label: { row(result) }
+                                            .buttonStyle(.plain)
+                                            .accessibilityIdentifier("swap.similar.\(result.candidate.name)")
+                                        if index < topAlternatives.count - 1 { Divider() }
+                                    }
                                 }
+                                .background(CadenceTheme.card,
+                                            in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
+                                                                 style: .continuous))
+                                .padding(.horizontal, CadenceTheme.pagePaddingCompact)
                             }
-                        }
-                        Section("Most similar") {
-                            ForEach(results.filter { !$0.borrowed }) { result in
-                                Button { pick(result) } label: { row(result) }
-                                    .buttonStyle(.plain)
-                                    .accessibilityIdentifier("swap.similar.\(result.candidate.name)")
-                            }
-                        }
-                        if results.contains(where: \.borrowed) {
-                            Section("Other types") {
-                                ForEach(results.filter(\.borrowed)) { result in
-                                    Button { pick(result) } label: { row(result) }
-                                        .buttonStyle(.plain)
-                                }
-                            }
-                        }
-                    } else {
-                        Section {
+                        } else {
                             HStack(spacing: CadenceTheme.rowGap) {
                                 ProgressView()
                                 Text("Finding similar exercises…")
                                     .foregroundStyle(CadenceTheme.textSecondary)
                             }
+                            .frame(maxWidth: .infinity, minHeight: 120)
                             .accessibilityElement(children: .combine)
                             .accessibilityIdentifier("swap.loading")
                         }
-                    }
-                    Section {
-                        Button { showSearch = true } label: {
-                            Label("Search all exercises", systemImage: "magnifyingglass")
-                                .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight,
-                                       alignment: .leading)
+                        Button {
+                            showSearch = true
+                        } label: {
+                            HStack {
+                                Text("Search all")
+                                    .cadenceFont(.bodySemibold)
+                                    .foregroundStyle(CadenceTheme.strength)
+                                Spacer(minLength: 0)
+                            }
+                            .padding(.horizontal, CadenceTheme.cardInset)
+                            .frame(minHeight: CadenceTheme.rowMinHeight)
+                            .background(CadenceTheme.card,
+                                        in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
+                                                             style: .continuous))
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
+                        .padding(.horizontal, CadenceTheme.pagePaddingCompact)
                         .accessibilityIdentifier("swap.searchAll")
+                        Button(role: .destructive) {
+                            dismiss()
+                        } label: {
+                            Text("Cancel")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(CadenceSecondaryButtonStyle())
+                        .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+                        .accessibilityIdentifier("swap.cancel")
                     }
+                    .padding(.top, CadenceTheme.pageTopInset)
+                    .padding(.bottom, CadenceTheme.pageBottomInset)
                 }
-                .listStyle(.insetGrouped)
-                .navigationTitle("Swap Exercise")
+                .background(CadenceTheme.background.ignoresSafeArea())
+                .navigationTitle(Text(verbatim: ""))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -101,6 +114,45 @@ struct ExerciseSwapView: View {
             }
             .task(id: selectedType) { await refreshResults() }
         }
+    }
+
+    private func typePicker(_ presenter: ExerciseSwapPresenter) -> some View {
+        Menu {
+            ForEach(presenter.availableTypes, id: \.self) { type in
+                Button {
+                    selectedType = type
+                } label: {
+                    if type == selectedType {
+                        Label(type.displayName, systemImage: "checkmark")
+                    } else {
+                        Text(type.displayName)
+                    }
+                }
+            }
+        } label: {
+            HStack {
+                Text("Type")
+                    .cadenceFont(.body)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                Spacer(minLength: 8)
+                Text(selectedType.displayName)
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                Image(systemName: "chevron.up.chevron.down")
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+            }
+            .padding(.horizontal, CadenceTheme.cardInset)
+            .frame(minHeight: CadenceTheme.rowMinHeight)
+            .background(CadenceTheme.card,
+                        in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
+                                             style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .cadenceStableMenu()
+        .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+        .accessibilityIdentifier("swap.type")
     }
 
     /// Prepares the candidates once, then ranks for the selected type off the
@@ -129,33 +181,43 @@ struct ExerciseSwapView: View {
     }
 
     private func row(_ result: ExerciseSimilarity.Result) -> some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .center, spacing: 12) {
             ExerciseThumbnail(
                 imageName: ExerciseLibrary.byName[result.candidate.name.lowercased()]?.imageName,
                 exerciseID: UUID(uuidString: result.candidate.id),
+                compact: true,
                 slotID: "swap.\(result.candidate.id)",
                 accessibilityIdentifierSuffix: result.candidate.id)
             VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(result.candidate.name.localizedExerciseName)
-                        .cadenceFont(.bodySemibold)
-                        .foregroundStyle(CadenceTheme.textPrimary)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    Text("\(Int((result.score * 100).rounded()))%")
-                        .cadenceFont(.captionMonospaced)
-                        .foregroundStyle(CadenceTheme.textSecondary)
-                }
-                Text("\(result.candidate.direct.map(\.displayName).joined(separator: ", ")) · indirect: \(result.candidate.indirect.map(\.displayName).joined(separator: ", "))")
+                Text(result.candidate.name.localizedExerciseName)
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: reasonLine(result))
                     .cadenceFont(.caption)
                     .foregroundStyle(CadenceTheme.textSecondary)
-                    .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right")
+                .cadenceFont(.captionSemibold)
+                .foregroundStyle(CadenceTheme.textSecondary)
+                .accessibilityHidden(true)
         }
-        .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
-        .padding(.vertical, 4)
+        .padding(.horizontal, CadenceTheme.cardInset)
+        .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
         .contentShape(Rectangle())
+    }
+
+    private func reasonLine(_ result: ExerciseSimilarity.Result) -> String {
+        let direct = result.candidate.direct.map(\.displayName)
+        let indirect = result.candidate.indirect.map(\.displayName)
+        if !direct.isEmpty {
+            return String(localized: "Trains \(direct.joined(separator: " · "))")
+        }
+        if !indirect.isEmpty {
+            return String(localized: "Helps \(indirect.joined(separator: " · "))")
+        }
+        return String(localized: "Similar movement")
     }
 }

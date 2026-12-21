@@ -5,12 +5,6 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
-private struct HistoryDayGroup: Identifiable {
-    let day: Date
-    let entries: [TodayActivityPresenter.Entry]
-    var id: Date { day }
-}
-
 struct HistoryView: View {
     @Binding var path: NavigationPath
     /// When embedded in the Progress tab, the parent owns the navigation title.
@@ -18,6 +12,7 @@ struct HistoryView: View {
 
     @Environment(\.modelContext) private var context
     @Environment(ActiveWorkoutModel.self) private var active
+    @Environment(\.dismiss) private var dismiss
 
     @State private var sessionToDelete: WorkoutSession?
     @State private var cardioToDelete: CardioWorkout?
@@ -43,39 +38,53 @@ struct HistoryView: View {
                                               includeDeleted: showDeleted)
     }
 
-    private var dayGroups: [HistoryDayGroup] {
-        let calendar = Calendar.current
-        var order: [Date] = []
-        var grouped: [Date: [TodayActivityPresenter.Entry]] = [:]
-        for entry in timelineEntries {
-            let day = calendar.startOfDay(for: entry.occurredAt)
-            if grouped[day] == nil { order.append(day) }
-            grouped[day, default: []].append(entry)
-        }
-        return order.map { HistoryDayGroup(day: $0, entries: grouped[$0] ?? []) }
-    }
-
     var body: some View {
         workoutTimeline
         .modifier(HistoryChrome(embedded: embedded))
         .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                if let control = paging?.deletedControl {
-                    CadenceToolbarIconButton(
-                        systemImage: control.nextVisibility == .deleted
-                            ? "trash" : "arrow.uturn.backward",
-                        label: LocalizedStringKey(control.title),
-                        accessibilityIdentifier: "history.toggleDeleted") {
+            if !embedded {
+                ToolbarItem(placement: .topBarLeading) {
+                    CadenceCircleButton(systemImage: "chevron.left",
+                                        label: "Back",
+                                        accessibilityIdentifier: "history.back") {
+                        dismiss()
+                    }
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    if let control = paging?.deletedControl {
+                        // Archive item keeps the existing wording: label: LocalizedStringKey(control.title)
+                        Button {
                             withAnimation { paging?.toggleDeleted() }
+                        } label: {
+                            Label {
+                                Text(LocalizedStringKey(control.title))
+                            } icon: {
+                                Image(systemName: control.nextVisibility == .deleted
+                                      ? "trash" : "arrow.uturn.backward")
+                            }
                         }
+                        .accessibilityIdentifier("history.toggleDeleted")
                         .accessibilityHint("Switches between active and deleted workouts")
-                }
-                Button { showExport = true } label: {
-                    Image(systemName: "square.and.arrow.up")
-                }
-                    .accessibilityLabel("Share workout archive")
+                    }
+                    Button { showExport = true } label: {
+                        Label("Share workout archive", systemImage: "square.and.arrow.up")
+                    }
                     .accessibilityIdentifier("history.export")
                     .accessibilityHint("Exports your complete workout archive")
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .frame(width: CadenceTheme.circleButtonDiameter,
+                               height: CadenceTheme.circleButtonDiameter)
+                        .background(CadenceTheme.card, in: Circle())
+                        .contentShape(Circle())
+                }
+                .cadenceStableMenu()
+                .accessibilityLabel("More")
+                .accessibilityIdentifier("history.more")
             }
         }
         .sheet(isPresented: $showExport) {
@@ -134,16 +143,9 @@ struct HistoryView: View {
                     .foregroundStyle(CadenceTheme.textSecondary)
                     .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
             } else {
-                ForEach(dayGroups) { group in
-                    Section {
-                        ForEach(group.entries) { entry in
-                            timelineRow(entry)
-                        }
-                    } header: {
-                        Text(group.day.formatted(date: .complete, time: .omitted))
-                            .cadenceFont(.bodySemibold)
-                            .foregroundStyle(CadenceTheme.textSecondary)
-                            .textCase(nil)
+                Section {
+                    ForEach(timelineEntries) { entry in
+                        timelineRow(entry)
                     }
                 }
                 if paging?.hasMore == true {
@@ -161,7 +163,7 @@ struct HistoryView: View {
     }
 
     private func timelineRow(_ entry: TodayActivityPresenter.Entry) -> some View {
-        HomeWeekWorkoutRow(entry: entry, showsTimestamp: false) { open(entry) }
+        HomeWeekWorkoutRow(entry: entry, showsTimestamp: false, style: .history) { open(entry) }
             .contextMenu { timelineActions(for: entry) }
             .swipeActions(edge: .trailing) {
                 if entry.isDeleted {
@@ -327,7 +329,9 @@ private struct HistoryChrome: ViewModifier {
         } else {
             content
                 .navigationTitle("History")
-                .navigationBarTitleDisplayMode(.inline)
+                .navigationBarTitleDisplayMode(.large)
+                .navigationBarBackButtonHidden(true)
+                .toolbar(.visible, for: .navigationBar)
         }
     }
 }

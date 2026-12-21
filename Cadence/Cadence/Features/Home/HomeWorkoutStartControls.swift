@@ -59,12 +59,9 @@ struct HomeWorkoutStartControls: View {
 
         var tint: Color {
             switch self {
-            case .strength: return CadenceTheme.accentText
-            case .routines: return CadenceTheme.partner
-            case .run: return CadenceTheme.textSecondary
-            case .walk: return CadenceTheme.warmUp
-            case .yoga: return CadenceTheme.yogaSoft
-            case .cycle: return CadenceTheme.textSecondary
+            case .strength, .routines: return CadenceTheme.strength
+            case .run, .walk, .cycle: return CadenceTheme.cardio
+            case .yoga: return CadenceTheme.yoga
             }
         }
 
@@ -104,14 +101,16 @@ struct HomeWorkoutStartControls: View {
     }
 
     private var columnCount: Int {
-        dynamicTypeSize.isAccessibilitySize || usableWidth < 320 ? 1 : 2
+        if dynamicTypeSize.isAccessibilitySize { return 1 }
+        if usableWidth < 280 { return 2 }
+        return 3
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
             HStack(alignment: .center) {
-                Text("Start a workout")
-                    .cadenceFont(.bodySemibold)
+                CadenceSectionLabel("Start")
+                    .accessibilityLabel(Text("Start a workout"))
                     .accessibilityIdentifier("home.start.anchor")
                 Spacer(minLength: 8)
                 Button {
@@ -226,29 +225,26 @@ struct HomeWorkoutStartControls: View {
             case .cycle: onCardio(.cycle)
             }
         } label: {
-            HStack(spacing: 12) {
+            VStack(spacing: 6) {
                 Image(systemName: tile.symbol)
                     .cadenceFont(.bodySemibold)
                     .foregroundStyle(tile.tint)
                     .frame(width: CadenceTheme.rowIconColumn, height: CadenceTheme.rowIconColumn)
-                    .background(tile.tint.opacity(0.14), in: Circle())
                     .accessibilityHidden(true)
                 Text(tile.title)
                     .cadenceFont(.bodySemibold)
                     .foregroundStyle(CadenceTheme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
+                    .multilineTextAlignment(.center)
             }
-            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
-            .padding(.horizontal, CadenceTheme.actionHorizontalPadding)
+            .frame(maxWidth: .infinity, minHeight: 72, alignment: .center)
+            .padding(.horizontal, CadenceTheme.chipGap)
             .padding(.vertical, 10)
-            .background(CadenceTheme.cardBackground,
-                        in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous)
-                    .strokeBorder(CadenceTheme.separator, lineWidth: 1)
-            }
-            .contentShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
+            .background(CadenceTheme.card,
+                        in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
+                                             style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
+                                           style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(tile.accessibilityIdentifier)

@@ -155,7 +155,9 @@ struct HomeView: View {
     /// destination while the originating sheet dismisses (generic warning page).
     @State var workoutEditorPlan: EditablePlan?
     @State var quickLiftPresented = false  // Opens the routine page first.
+    @State var strengthRoutinesPresented = false
     @State var pendingQuickLiftStart: QuickLiftStartRequest?
+    @State var pendingStrengthStartEditable: EditablePlan?
     /// Holds a start request until the launching sheet finishes dismissing.
     @State var pendingSuggestedWorkoutRequest: SuggestedWorkoutRequest?
     @State var pendingSuggestedCardioInput: CardioSuggestionInput?

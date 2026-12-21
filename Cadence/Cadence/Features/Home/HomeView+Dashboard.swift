@@ -278,9 +278,31 @@ extension HomeView {
                 .accessibilityIdentifier("workoutEditor.plan")
             }
             .sheet(isPresented: $quickLiftPresented, onDismiss: launchPendingQuickLiftIfNeeded) {
-                QuickLiftRoutineView { plan, ladder in
-                    pendingQuickLiftStart = QuickLiftStartRequest(plan: plan, ladder: ladder)
-                    quickLiftPresented = false
+                StrengthStartView(
+                    suggestedExerciseName: strengthStartExerciseName,
+                    setsPerExercise: settings.coachSchedulePreferences.desiredSetsPerExercise,
+                    onStartPlan: { plan, ladder in
+                        pendingQuickLiftStart = QuickLiftStartRequest(plan: plan, ladder: ladder)
+                        quickLiftPresented = false
+                    },
+                    onStartEditable: { plan in
+                        pendingStrengthStartEditable = plan
+                        quickLiftPresented = false
+                    })
+            }
+            .sheet(isPresented: $strengthRoutinesPresented,
+                   onDismiss: launchPendingQuickLiftIfNeeded) {
+                NavigationStack {
+                    QuickLiftRoutineView(
+                        embedded: true,
+                        onStart: { plan, ladder in
+                            pendingQuickLiftStart = QuickLiftStartRequest(plan: plan, ladder: ladder)
+                            strengthRoutinesPresented = false
+                        },
+                        onStartEditable: { plan in
+                            pendingStrengthStartEditable = plan
+                            strengthRoutinesPresented = false
+                        })
                 }
             }
             .alert("Couldn't open this workout", isPresented: Binding(

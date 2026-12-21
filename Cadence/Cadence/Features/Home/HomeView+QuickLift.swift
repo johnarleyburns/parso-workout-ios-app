@@ -26,13 +26,38 @@ extension HomeView {
         quickLiftPresented = true
     }
 
+    func startStrengthRoutines() {
+        guard active.liveWorkout.active == nil else {
+            showWorkoutConflict = true
+            return
+        }
+        pendingPlan = nil
+        startWarmupAfterHRGate = false
+        strengthRoutinesPresented = true
+    }
+
     /// Called after the routine sheet has fully dismissed. Starts the chosen
     /// plan (or Empty Routine) without racing the sheet's presentation
     /// transaction, so the active workout cover always appears.
     func launchPendingQuickLiftIfNeeded() {
+        if let editable = pendingStrengthStartEditable {
+            pendingStrengthStartEditable = nil
+            handleEditorStart(editable)
+            return
+        }
         guard let request = pendingQuickLiftStart else { return }
         pendingQuickLiftStart = nil
         startQuickLift(plan: request.plan, ladder: request.ladder)
+    }
+
+    /// Hero exercise shown on Strength start. Uses the existing Today suggestion
+    /// when present, otherwise the settled strength preview, otherwise the
+    /// existing starter catalog.
+    var strengthStartExerciseName: String {
+        RedesignStrengthStartPresenter.suggestedExerciseName(
+            plan: todaySuggestedPlan,
+            preview: displayedCoachProjection.presentation.preview,
+            fallbackNames: ExerciseLibrary.starter.prefix(1).map(\.name))
     }
 
     /// The selection page hands back a concrete plan (or nil for Empty

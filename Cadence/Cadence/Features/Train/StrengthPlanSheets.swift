@@ -59,6 +59,7 @@ struct StrengthPlanSheet: View {
                                    minHeight: CadenceTheme.hitTarget)
                     }
                     .buttonStyle(.plain)
+                    .cadenceStableMenu()
                     .accessibilityLabel("Plan options")
                     .accessibilityIdentifier("strength.plan.menu")
                     Button {

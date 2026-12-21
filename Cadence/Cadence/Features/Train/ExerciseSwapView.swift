@@ -150,6 +150,7 @@ struct ExerciseSwapView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .cadenceStableMenu()
         .padding(.horizontal, CadenceTheme.pagePaddingCompact)
         .accessibilityIdentifier("swap.type")
     }

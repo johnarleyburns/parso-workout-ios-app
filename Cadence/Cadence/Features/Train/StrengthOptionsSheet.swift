@@ -1,5 +1,6 @@
 import SwiftUI
 import CadenceCore
+import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
@@ -79,6 +80,7 @@ struct StrengthOptionsSheet: View {
                             rowContent("Set type", value: currentKind.displayName, chevron: true)
                         }
                         .buttonStyle(.plain)
+                        .cadenceStableMenu()
                         .accessibilityIdentifier("strength.options.setType")
                         divider
                         optionRow("Partners", identifier: "strength.options.partners") {

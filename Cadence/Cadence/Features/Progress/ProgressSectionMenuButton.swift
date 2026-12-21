@@ -7,10 +7,11 @@ import CadenceWorkoutFeatures
 /// checked.
 struct ProgressSectionMenuButton: View {
     @Binding var selection: ProgressQuestionSelection
+    var marksSelection = true
 
     var body: some View {
         Menu {
-            ForEach(ProgressSectionMenu.items(for: selection)) { item in
+            ForEach(ProgressSectionMenu.items(for: marksSelection ? selection : nil)) { item in
                 Button {
                     withAnimation(.easeInOut(duration: 0.15)) {
                         selection.select(item.question)

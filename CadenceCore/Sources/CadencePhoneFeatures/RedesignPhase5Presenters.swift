@@ -94,6 +94,28 @@ public enum RedesignScheduleKind: String, CaseIterable, Identifiable, Sendable, 
     }
 }
 
+public struct RedesignScheduleChoice: Equatable, Sendable, Identifiable {
+    public let id: String
+    public let kind: RedesignScheduleKind
+    public let title: String
+    public let payloadData: Data
+    public let payloadVersion: Int
+    public let defaultDurationMinutes: Int
+    public let hasDurationEstimate: Bool
+
+    public init(id: String, kind: RedesignScheduleKind, title: String,
+                payloadData: Data, payloadVersion: Int,
+                defaultDurationMinutes: Int, hasDurationEstimate: Bool) {
+        self.id = id
+        self.kind = kind
+        self.title = title
+        self.payloadData = payloadData
+        self.payloadVersion = payloadVersion
+        self.defaultDurationMinutes = defaultDurationMinutes
+        self.hasDurationEstimate = hasDurationEstimate
+    }
+}
+
 public enum RedesignSchedulePresenter {
     public static let kinds = RedesignScheduleKind.allCases
 
@@ -112,6 +134,67 @@ public enum RedesignSchedulePresenter {
         formatter.locale = locale
         formatter.setLocalizedDateFormatFromTemplate("EEEMMMd")
         return formatter.string(from: date)
+    }
+
+    /// Builds the frozen schedule payload and duration default for a strength
+    /// routine using the same conversion as its detail page.
+    public static func strengthChoice(plan: WorkoutPlan,
+                                      unit: MeasurementUnitPreference,
+                                      warmupMinutes: Int,
+                                      cooldownMinutes: Int) -> RedesignScheduleChoice? {
+        let editable = EditablePlan.from(plan: plan, ladder: plan.repLadder,
+                                         unit: unit,
+                                         warmupMinutes: warmupMinutes,
+                                         cooldownMinutes: cooldownMinutes)
+        let customRoutineID: UUID? = {
+            guard plan.id.hasPrefix(CustomRoutineFactory.planIDPrefix) else { return nil }
+            return UUID(uuidString: String(plan.id.dropFirst(CustomRoutineFactory.planIDPrefix.count)))
+        }()
+        guard let payload = try? ScheduledWorkoutStore.encode(
+            editable, customRoutineID: customRoutineID) else { return nil }
+        let estimate = WorkoutDurationEstimator.estimate(
+            plan: editable, workSecondsSamples: [])?.minutes
+        return RedesignScheduleChoice(
+            id: "strength:\(plan.id)",
+            kind: .strength,
+            title: plan.name,
+            payloadData: payload,
+            payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
+            defaultDurationMinutes: ScheduledWorkoutDefaults.minutes(estimate: estimate),
+            hasDurationEstimate: estimate != nil)
+    }
+
+    public static func yogaChoice(plan: YogaRoutinePlan) -> RedesignScheduleChoice? {
+        guard let payload = try? ScheduledWorkoutStore.encode(yogaPlan: plan) else {
+            return nil
+        }
+        let hasEstimate = plan.plannedDurationSeconds > 0
+        return RedesignScheduleChoice(
+            id: "yoga:\(plan.id)",
+            kind: .yoga,
+            title: plan.title,
+            payloadData: payload,
+            payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
+            defaultDurationMinutes: ScheduledWorkoutDefaults.yogaMinutes(
+                plannedDurationSeconds: plan.plannedDurationSeconds),
+            hasDurationEstimate: hasEstimate)
+    }
+
+    public static func cardioChoice(type: CardioType,
+                                    title: String? = nil,
+                                    estimateMinutes: Int? = nil) -> RedesignScheduleChoice? {
+        let resolvedTitle = title ?? type.displayName
+        guard let payload = try? ScheduledWorkoutStore.encode(
+            cardioType: type, title: resolvedTitle) else { return nil }
+        return RedesignScheduleChoice(
+            id: "cardio:\(type.rawValue):\(resolvedTitle)",
+            kind: .cardio,
+            title: resolvedTitle,
+            payloadData: payload,
+            payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
+            defaultDurationMinutes: ScheduledWorkoutDefaults.minutes(
+                estimate: estimateMinutes),
+            hasDurationEstimate: estimateMinutes != nil)
     }
 }
 

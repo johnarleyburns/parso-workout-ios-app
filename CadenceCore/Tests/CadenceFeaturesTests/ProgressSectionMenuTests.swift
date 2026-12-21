@@ -24,4 +24,10 @@ struct ProgressSectionMenuTests {
         #expect(items.first { $0.question == .strengthOverTime }?.accessibilityIdentifier
                 == "progress.question.strengthOverTime")
     }
+
+    @Test func menuWithoutACurrentQuestionMarksNothingSelected() {
+        let items = ProgressSectionMenu.items(for: nil)
+        #expect(items.map(\.question) == ProgressQuestion.alphabetical)
+        #expect(items.allSatisfy { !$0.isSelected })
+    }
 }

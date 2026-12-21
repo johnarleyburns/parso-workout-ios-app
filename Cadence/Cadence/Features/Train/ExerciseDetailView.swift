@@ -261,10 +261,6 @@ struct ExerciseDetailView: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("exercise.progress.open")
-            Divider().padding(.leading, CadenceTheme.cardInset)
-            rowButton(title: "Details", value: nil, identifier: "exercise.row.details") {
-                showDetailsSheet = true
-            }
         }
         .background(CadenceTheme.card,
                     in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,

@@ -571,6 +571,11 @@ extension WorkoutRepository {
             if isLateral { ex.isLateral = true }
             if let mechanics { ex.mechanicsValue = mechanics }
             if let force { ex.forceValue = force }
+            // Preserve the pre-existing resolution semantics: load-accounting
+            // defaults are applied by seedStarterLibraryIfNeeded, not when a
+            // plan/routine resolves a movement by name.
+            ex.loadAccountingMode = nil
+            ex.defaultBarWeightKg = 0
             if !primaryMuscles.isEmpty || !secondaryMuscles.isEmpty {
                 let primary = primaryMuscles.isEmpty ? ex.primaryMuscles : primaryMuscles
                 let secondary = secondaryMuscles.isEmpty ? ex.secondaryMuscles : secondaryMuscles
@@ -624,17 +629,6 @@ extension WorkoutRepository {
             changed = true
         }
         if applyAnnotation(of: template, to: exercise) { changed = true }
-        if exercise.loadAccountingMode == nil, !exercise.loadAccountingUserOverride,
-           let mode = Exercise.defaultLoadAccountingMode(equipment: exercise.equipmentValue,
-                                                         isLateral: exercise.isLateral,
-                                                         name: exercise.name) {
-            exercise.loadAccountingModeValue = mode
-            changed = true
-        }
-        if exercise.equipmentValue == .barbell && exercise.defaultBarWeightKg == 0 {
-            exercise.defaultBarWeightKg = Exercise.defaultBarWeightKg
-            changed = true
-        }
         if changed { exercise.updatedAt = Date() }
         return changed
     }

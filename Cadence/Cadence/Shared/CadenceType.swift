@@ -36,7 +36,8 @@ struct CadenceMetricText: View {
     var weight: Font.Weight = .bold
     var design: Font.Design = .rounded
     var tracking: CGFloat = 0
-    @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat
+    @ScaledMetric(relativeTo: .largeTitle) private var size =
+        CGFloat(LayoutMetrics.displayPointSize)
 
     init(text: String, weight: Font.Weight = .bold, design: Font.Design = .rounded,
          tracking: CGFloat = 0, pointSize: Double? = nil) {

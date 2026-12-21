@@ -30,6 +30,7 @@ struct CardioLiveTopBar<MenuContent: View>: View {
                     .background(CadenceTheme.card, in: Circle())
                     .contentShape(Circle())
             }
+            .cadenceStableMenu()
             .accessibilityLabel(Text("More"))
             .accessibilityIdentifier("cardioLive.more")
         }

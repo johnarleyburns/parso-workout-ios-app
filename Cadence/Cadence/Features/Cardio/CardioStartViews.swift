@@ -183,9 +183,11 @@ struct CardioGoalPickerView: View {
                                              : Format.distance(meters)
                                          },
                                          identifier: "cardioGoal.custom") {
-                            customKm = selectedGoalMeters
-                                .filter { meters in !presets.contains { $0.meters == meters } }
-                                .map { String(format: "%.1f", $0 / 1000) } ?? ""
+                            customKm = selectedGoalMeters.flatMap { meters -> String? in
+                                presets.contains { $0.meters == meters }
+                                    ? nil
+                                    : String(format: "%.1f", meters / 1000)
+                            } ?? ""
                             showingCustom = true
                         }
                     }

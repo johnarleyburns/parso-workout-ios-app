@@ -170,6 +170,7 @@ struct YogaRoutinePlayerView: View {
                     .background(CadenceTheme.card, in: Circle())
                     .contentShape(Circle())
             }
+            .cadenceStableMenu()
             .accessibilityLabel(Text("More"))
             .accessibilityIdentifier("yoga.more")
         }

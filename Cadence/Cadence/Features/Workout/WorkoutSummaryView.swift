@@ -8,33 +8,27 @@ import CadencePhoneFeatures
 
 /// The always-on post-workout summary (field-testing Round 4 A3). Renders a pure
 /// `WorkoutSummaryData` — strength rolls up exercises + set count; cardio shows
-/// distance/pace/calories/HR plus an HR chart and route map when present. Every
-/// in-workout screen shows this after a confirmed End. Formatting lives here
-/// (`Format.*`, `CardioMath.formatPace`); the value type stays formatting-free.
+/// distance/pace/calories/HR plus an HR chart and route map when present.
 struct WorkoutSummaryView: View {
     let data: WorkoutSummaryData
     @Environment(AppSettings.self) var settings
     @Environment(\.dismiss) private var dismiss
-    /// Strength only: persist a summary `HKWorkout`. `nil` ⇒ no button (a recorded
-    /// cardio workout is already saved to Health when it ends).
+    /// Strength only: persist a summary `HKWorkout`. `nil` ⇒ no button.
     var onSaveHealth: (() async -> Void)? = nil
     /// Strength history only: open the set editor. `nil` ⇒ no Edit button.
     var onEdit: (() -> Void)? = nil
-    var repairSession: WorkoutSession? = nil   // history detail: HR reload from Apple Health
-    /// Modal (post-workout) presentation: shows a Done button and wraps itself in
-    /// a `NavigationStack`. `nil` ⇒ the view is *pushed* (history), so it relies on
-    /// the ambient stack's Back button instead.
+    var repairSession: WorkoutSession? = nil
+    /// Modal presentation wraps itself in a `NavigationStack`; nil ⇒ pushed.
     var onDone: (() -> Void)? = nil
-    /// Strength history only: save hand-entered moderate / vigorous cardio minutes
-    /// (for when the heart-rate connection failed). `nil` ⇒ no editor.
+    /// Strength history only: save hand-entered cardio minutes.
     var onEditCardioMinutes: ((Int, Int) throws -> Void)? = nil
+    var historyDetail: Bool = false
+    var onRepeat: (() -> Void)? = nil
     @State private var editingMinutes = false
     @State private var minutesSaveFailed = false
     @State private var moderateInput = 0
     @State private var vigorousInput = 0
     @State private var healthSaved = false
-    /// Which exercises are showing their read-only set detail. Per-exercise, so
-    /// several can be open at once (field test 2026-08-18 #1).
     @State var expandedExerciseIDs: Set<String> = []
     @State private var summaryVolumeExpanded = false
     @State private var intensityExpanded = false
@@ -50,7 +44,8 @@ struct WorkoutSummaryView: View {
         CadenceAdaptivePage { _ in
             ScrollView {
                 if data.kind == .strength {
-                    StrengthSummaryRedesign(data: data, repairSession: repairSession)
+                    StrengthSummaryRedesign(data: data, repairSession: repairSession,
+                                            historyDetail: historyDetail)
                         .padding(.top, CadenceTheme.pageTopInset)
                         .padding(.bottom, CadenceTheme.pageBottomInset)
                 } else {
@@ -118,7 +113,7 @@ struct WorkoutSummaryView: View {
         .sheet(isPresented: $editingMinutes) { minutesEditor }
         .safeAreaInset(edge: .bottom) {
             if data.kind == .strength {
-                if onSaveHealth != nil || onDone != nil {
+                if onSaveHealth != nil || onDone != nil || onRepeat != nil {
                     CadenceBottomBar {
                         if let onSaveHealth {
                             Button {
@@ -137,6 +132,12 @@ struct WorkoutSummaryView: View {
                                 didFinish = true
                                 onDone()
                             }.accessibilityIdentifier("summary.done")
+                        }
+                        if let onRepeat {
+                            CadencePrimaryButton(title: "Repeat workout", tint: CadenceTheme.strength) {
+                                Haptics.selection()
+                                onRepeat()
+                            }.accessibilityIdentifier("dayDetail.repeat")
                         }
                     }
                 }

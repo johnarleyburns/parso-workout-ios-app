@@ -6,6 +6,17 @@ import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 extension HomeView {
+    /// The redesigned weekly rings + muscle-balance projection. Pure mapping
+    /// over the already-prepared dashboard values and existing ring presenter.
+    var redesignedWeekDisplay: RedesignWeekDisplay {
+        RedesignWeekPresenter.make(
+            strength: dashboard.strength,
+            cardio: dashboard.cardio,
+            yoga: dashboard.yoga,
+            rows: dashboard.volume,
+            setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal)
+    }
+
     /// Cheap, date-bounded recompute of just the weekly rings, independent of
     /// `refreshHomeActivitySnapshot`'s full-history projection. Must never call
     /// `WorkoutRepository.allSessions` or `.allCardio`.

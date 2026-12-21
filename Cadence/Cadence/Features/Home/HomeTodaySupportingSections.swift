@@ -96,6 +96,35 @@ extension HomeView {
             rootTabSelection.wrappedValue = .progress
         }
     }
+
+    /// Existing below-the-fold Today entries kept reachable by the redesign.
+    var homeHistorySection: some View {
+        HomeMyHistorySection(
+            entries: homeWeekHistoryEntries,
+            onOpen: openWeekWorkout,
+            onShowMore: {
+                Haptics.selection()
+                path.append(HomeRoute.history)
+            })
+    }
+
+    var homeFillGapsRow: some View {
+        HomeTodayModuleRow(title: "Fill the Gaps",
+                           systemImage: "plus.circle",
+                           identifier: "home.fillGaps") {
+            Haptics.selection()
+            fillGapsPresented = true
+        }
+    }
+
+    var homeEasyOptionsRow: some View {
+        HomeTodayModuleRow(title: "Easy options",
+                           systemImage: "leaf",
+                           identifier: "home.easyOptions") {
+            Haptics.selection()
+            recoveryOptionsPresented = true
+        }
+    }
 }
 
 private struct HomeRemainingScheduleRow: View {

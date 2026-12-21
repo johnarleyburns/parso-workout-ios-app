@@ -3,6 +3,7 @@ import SwiftData
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
+import CadencePhoneFeatures
 
 extension HomeView {
     @ViewBuilder
@@ -15,6 +16,8 @@ extension HomeView {
                 switch route {
                 case .settings: SettingsView()
                 case .history: HistoryView(path: pathBinding)
+                case .thisWeek: thisWeekDestination()
+                case .whyWorkout: whyWorkoutDestination()
                 case .plannedWorkouts: PlannedWorkoutsListView()
                 case .plannedWorkoutDetail(let id):
                     PlannedWorkoutDetailView(id: id, onStart: { record in
@@ -46,6 +49,40 @@ extension HomeView {
                     HomeHistoryDestinationView(route: .strength(id), path: pathBinding)
                 }
             }
+    }
+
+    @ViewBuilder
+    private func thisWeekDestination() -> some View {
+        ThisWeekDetailView(
+            week: redesignedWeekDisplay,
+            dashboard: dashboard,
+            muscleHistory: cachedMuscleHistory,
+            isLoading: !homeActivityReady,
+            unit: settings.unit,
+            setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal,
+            onOpenMuscleBalance: {
+                Haptics.selection()
+                path = NavigationPath()
+                rootTabSelection.wrappedValue = .progress
+            })
+    }
+
+    @ViewBuilder
+    private func whyWorkoutDestination() -> some View {
+        let presentation = displayedCoachProjection.presentation
+        let planTitle = todaySuggestedPlan?.title
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        WhyWorkoutView(
+            presentation: presentation,
+            rationale: todaySuggestedPlan?.recommendationRationale,
+            workoutTitle: planTitle?.isEmpty == false ? planTitle : nil,
+            onStart: {
+                path = NavigationPath()
+                Task { @MainActor in
+                    await Task.yield()
+                    performHomeCoachPrimary(presentation)
+                }
+            })
     }
 }
 

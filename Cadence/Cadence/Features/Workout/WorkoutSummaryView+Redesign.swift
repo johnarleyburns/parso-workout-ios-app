@@ -21,6 +21,7 @@ enum StrengthSummarySheet: String, Identifiable {
 struct StrengthSummaryRedesign: View {
     let data: WorkoutSummaryData
     let repairSession: WorkoutSession?
+    var historyDetail = false
 
     @Environment(AppSettings.self) var settings
     @State var activeSheet: StrengthSummarySheet? = nil
@@ -46,17 +47,32 @@ struct StrengthSummaryRedesign: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Workout complete")
-                    .cadenceFont(.title)
-                    .foregroundStyle(CadenceTheme.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("summary.title")
-                Text(verbatim: data.title)
-                    .cadenceFont(.body)
-                    .foregroundStyle(CadenceTheme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                if data.isLogged { LoggedTag() }
+            if historyDetail {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: data.title)
+                        .cadenceFont(.title)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("dayDetail.title")
+                    Text(verbatim: data.date.formatted(
+                        .dateTime.weekday(.wide).month(.abbreviated).day()))
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .accessibilityIdentifier("dayDetail.date")
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Workout complete")
+                        .cadenceFont(.title)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("summary.title")
+                    Text(verbatim: data.title)
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if data.isLogged { LoggedTag() }
+                }
             }
             metricsGrid
             if !data.personalRecords.isEmpty { newBestCard }

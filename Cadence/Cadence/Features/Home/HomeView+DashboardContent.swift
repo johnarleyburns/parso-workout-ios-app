@@ -44,10 +44,15 @@ extension HomeView {
             HomeCoachSaysCard(
                 presentation: presentation,
                 containerWidth: containerWidth,
+                coachSaysEnabled: settings.coachSaysEnabled,
                 onPrimary: { performHomeCoachPrimary(presentation) },
                 onAlternate: { performHomeCoachAlternate(presentation) },
                 onViewThisWeek: { rootTabSelection.wrappedValue = .progress },
                 onOpenSourceWorkout: openHomeCoachWorkoutSummary,
+                onWhy: {
+                    Haptics.selection()
+                    path.append(HomeRoute.whyWorkout)
+                },
                 onEnableWeather: { path.append(HomeRoute.coachInsightsSettings) },
                 onOpenWeatherSettings: {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -58,67 +63,31 @@ extension HomeView {
         }
     }
 
-    /// One fixed 75 pt default slot for either weekly progress or the
-    /// scheduled indoor alternative. Swapping content never resizes the slot
-    /// or moves the Start a workout controls underneath it.
+    /// The second Today card is the weekly rings card (SPEC §4.2), or the
+    /// scheduled indoor alternative when one exists. The identifier stays so
+    /// the existing Today anchors remain stable.
     @ViewBuilder
     func secondarySlot(presentation: HomeCoachPresentation,
                        history: HomeWeeklyCoachHistory,
                        metrics: HomeCoachSlotMetrics,
                        weekStart: Date) -> some View {
-        ZStack(alignment: .center) {
+        Group {
             if presentation.intent == .scheduled,
                let alternate = scheduledIndoorAlternative(from: presentation) {
-                Button {
+                TodayIndoorAlternativeCard(alternative: alternate) {
                     Haptics.selection()
                     homeCoachIndoorPreview = alternate
-                } label: {
-                    HStack(spacing: CadenceTheme.rowGap) {
-                        Image(systemName: alternate.symbol)
-                            .cadenceFont(.bodySemibold)
-                            .foregroundStyle(CadenceTheme.textSecondary)
-                            .frame(width: 36, height: 36)
-                            .background(CadenceTheme.raisedSurface, in: Circle())
-                            .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Indoor alternative")
-                                .cadenceFont(.bodySemibold)
-                                .foregroundStyle(CadenceTheme.textPrimary)
-                            Text("Preview without changing your schedule")
-                                .cadenceFont(.caption)
-                                .foregroundStyle(CadenceTheme.textSecondary)
-                                .lineLimit(1)
-                        }
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.right")
-                            .cadenceFont(.caption)
-                            .foregroundStyle(CadenceTheme.textTertiary)
-                            .accessibilityHidden(true)
-                    }
-                    .frame(minHeight: 44)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(CadenceTheme.cardBackground,
-                                in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
-                    .contentShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
                 }
-                .buttonStyle(.plain)
                 .accessibilityIdentifier("home.coachSays.indoorPreview")
             } else {
-                HomeWeeklyCompletionStrip(
-                    weekStart: weekStart,
-                    strength: history.thisWeek.strengthSessions,
-                    cardio: history.thisWeek.cardioSessions,
-                    yoga: history.thisWeek.yogaSessions,
-                    completedDayOffsets: homeCompletedDayOffsets,
-                    onProgress: { rootTabSelection.wrappedValue = .progress })
+                TodayWeekRingsCard(display: redesignedWeekDisplay.display,
+                                   workoutCount: history.thisWeek.workoutCount) {
+                    Haptics.selection()
+                    path.append(HomeRoute.thisWeek)
+                }
             }
         }
-        .frame(maxWidth: .infinity)
-        .frame(minHeight: CGFloat(metrics.secondaryHeight),
-               maxHeight: CGFloat(metrics.secondaryHeight),
-               alignment: .center)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.coachSays.secondary")
     }
@@ -204,7 +173,7 @@ extension HomeView {
         HomeWorkoutStartControls(
             recentCardioTypes: recentCardioTypes,
             onQuickLift: startQuickLift,
-            onRoutines: { path.append(HomeRoute.savedWorkouts) },
+            onRoutines: startStrengthRoutines,
             onYoga: { yogaHomePresented = true },
             onSuggested: { openTodaySuggestion() },
             onCardio: { start($0) },

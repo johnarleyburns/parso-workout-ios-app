@@ -11,6 +11,8 @@ enum CadenceType {
         weight: .bold,
         design: .rounded).monospacedDigit()
     static let title = Font.title2.weight(.bold)
+    /// Root screen title (§3: 34 pt bold).
+    static let screenTitle = Font.largeTitle.weight(.bold)
     static let body = Font.body
     static let bodyMedium = Font.body.weight(.medium)
     static let bodySemibold = Font.body.weight(.semibold)
@@ -45,7 +47,7 @@ struct CadenceMetricText: View {
 /// View-side role mapper so screens do not scatter raw `.font(...)` calls.
 /// The actual font construction remains centralized in this token file.
 enum CadenceFontRole {
-    case display, title, body, bodyMedium, bodySemibold, caption, captionMedium, captionSemibold
+    case display, title, screenTitle, body, bodyMedium, bodySemibold, caption, captionMedium, captionSemibold
     case primaryAction, sectionLabel
     case bodyMonospaced, bodySemiboldMonospaced, captionMonospaced
     case captionSemiboldMonospaced, titleMonospaced
@@ -54,6 +56,7 @@ enum CadenceFontRole {
         switch self {
         case .display: return CadenceType.display
         case .title: return CadenceType.title
+        case .screenTitle: return CadenceType.screenTitle
         case .body: return CadenceType.body
         case .bodyMedium: return CadenceType.bodyMedium
         case .bodySemibold: return CadenceType.bodySemibold

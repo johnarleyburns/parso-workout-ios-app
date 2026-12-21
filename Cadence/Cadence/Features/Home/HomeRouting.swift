@@ -54,6 +54,7 @@ enum HomeRoute: Hashable {
     case settings, coach, coachPreferences, savedWorkouts
     case coachInsightsSettings
     case history, plannedWorkouts
+    case thisWeek, whyWorkout
     case plannedWorkoutDetail(UUID)
     case workoutEditor(EditablePlan)
     case customExercises
@@ -98,6 +99,7 @@ struct HomeHistoryDestinationView: View {
     @Binding var path: NavigationPath
 
     @Environment(\.modelContext) private var context
+    @Environment(ActiveWorkoutModel.self) private var active
     @Query(sort: \WorkoutSession.date, order: .reverse)
     private var sessions: [WorkoutSession]
     @Query(sort: \CardioWorkout.start, order: .reverse)
@@ -114,7 +116,9 @@ struct HomeHistoryDestinationView: View {
                         try ManualCardioMinutesSaver.save(
                             session: session, moderate: mod, vigorous: vig,
                             persist: { try context.save() }).get()
-                    })
+                    },
+                    historyDetail: true,
+                    onRepeat: { repeatWorkout(session) })
             } else {
                 MissingWorkoutRouteView()
             }
@@ -129,6 +133,17 @@ struct HomeHistoryDestinationView: View {
                 CardioDetailView(workout: workout)
             } else {
                 MissingWorkoutRouteView()
+            }
+        }
+    }
+
+    private func repeatWorkout(_ past: WorkoutSession) {
+        guard active.liveWorkout.active == nil else { return }
+        if let session = try? WorkoutRepository.reuseSession(from: past, in: context) {
+            if active.startStrength(session) {
+                path.append(HistorySummaryRoute.strengthFocused(session.id, nil))
+            } else {
+                session.deletedAt = Date()
             }
         }
     }

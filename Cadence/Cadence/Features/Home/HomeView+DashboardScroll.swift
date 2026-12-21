@@ -41,6 +41,7 @@ extension HomeView {
         .onAppear { applyScreenshotLaunchRoute() }
         .navigationTitle(surface.title)
         .navigationBarTitleDisplayMode(.large)
+        .modifier(TodayNavigationBarModifier(hidden: surface == .today))
         .toolbar {
             if surface == .today {
                 // The Supporter badge is a status mark at the leading edge. The
@@ -85,18 +86,27 @@ extension HomeView {
     private var todayDashboardContent: some View {
         CadenceAdaptivePage { layout in
             ScrollView {
-                Group {
-                    if layout.columns == 2, let leadingWidth = layout.leadingWidth {
-                        HStack(alignment: .top, spacing: layout.columnGap) {
-                            todayPrimaryColumn(containerWidth: leadingWidth)
-                                .frame(width: leadingWidth, alignment: .topLeading)
-                            todaySupportingColumn(layout: layout)
-                                .frame(maxWidth: .infinity, alignment: .topLeading)
-                        }
-                    } else {
-                        VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-                            todayPrimaryColumn(containerWidth: layout.insideWidth)
-                            todaySupportingColumn(layout: layout)
+                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                    TodayScreenHeader(
+                        dateText: headerDateText,
+                        supporterBadge: HomeHeaderPresentation(
+                            isSupporter: contributions.store.isSupporter,
+                            showSupporterBadge: settings.showSupporterBadge).supporterBadge,
+                        onHistory: { path.append(HomeRoute.history) },
+                        onSettings: { path.append(HomeRoute.settings) })
+                    Group {
+                        if layout.columns == 2, let leadingWidth = layout.leadingWidth {
+                            HStack(alignment: .top, spacing: layout.columnGap) {
+                                todayPrimaryColumn(containerWidth: leadingWidth)
+                                    .frame(width: leadingWidth, alignment: .topLeading)
+                                todaySupportingColumn(layout: layout)
+                                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                            }
+                        } else {
+                            VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                                todayPrimaryColumn(containerWidth: layout.insideWidth)
+                                todaySupportingColumn(layout: layout)
+                            }
                         }
                     }
                 }
@@ -136,22 +146,44 @@ extension HomeView {
 
     @ViewBuilder
     private func todaySupportingColumn(layout: DashboardLayoutPolicy.Layout) -> some View {
+        let presentation = displayedCoachProjection.presentation
         VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
             homeRemainingScheduleSection
+            if let skipped = HomeTodaySchedulePresenter.featured(todaySkippedItems()) {
+                HomeTodaySkippedScheduleRow(item: skipped) {
+                    restoreTodayScheduledWorkout(skipped)
+                }
+            }
+            if presentation.intent == .scheduled,
+               recommendationState.recommendation != nil {
+                homeRecommendAnotherWorkoutCard
+            }
             homeSavedRoutinesRow
             homeWeeklySummaryRow
+            HomeWeeklyCompletionStrip(
+                weekStart: MondayFirstCalendar.make()
+                    .dateInterval(of: .weekOfYear, for: Date())?.start
+                    ?? WeeklyStats.weekStart(now: Date()),
+                strength: displayedCoachProjection.history.thisWeek.strengthSessions,
+                cardio: displayedCoachProjection.history.thisWeek.cardioSessions,
+                yoga: displayedCoachProjection.history.thisWeek.yogaSessions,
+                completedDayOffsets: cachedCompletedDayOffsets,
+                onProgress: { rootTabSelection.wrappedValue = .progress })
+            homeHistorySection
             if !homeSuppressStarts {
                 YogaHomeEntryCard()
             }
             HomeObservationsBar(dismissedKeysRaw: dismissedObservationKeysRaw,
                                 passiveSamples: passiveSamples,
                                 onClearAll: clearAllHomeObservations)
+            homeFillGapsRow
+            homeEasyOptionsRow
             if layout.columns == 1 {
                 TodayMuscleCoverageCard(rows: dashboard.volume,
                                         coverage: dashboard.muscleCoverage(
                                             setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal),
                                         setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal) {
-                    rootTabSelection.wrappedValue = .progress
+                    path.append(HomeRoute.thisWeek)
                 }
             } else {
                 HomeMuscleMapPairView(

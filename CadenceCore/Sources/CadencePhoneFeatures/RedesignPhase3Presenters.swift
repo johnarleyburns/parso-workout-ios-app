@@ -212,8 +212,7 @@ public enum RedesignStrengthStartPresenter {
             return name
         }
         if let preview, case .strength(let strength) = preview.detail {
-            if let key = strength.keyExercises.first
-                .trimmingCharacters(in: .whitespacesAndNewlines),
+            if let key = strength.keyExercises.first?.trimmingCharacters(in: .whitespacesAndNewlines),
                !key.isEmpty {
                 return key
             }

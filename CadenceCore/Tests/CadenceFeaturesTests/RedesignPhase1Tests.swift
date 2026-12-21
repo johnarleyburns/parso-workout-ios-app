@@ -123,4 +123,13 @@ struct RedesignPhase1Tests {
         }
         #expect(components.contains("accessibilityLabel"))
     }
+
+    @Test func cadenceFontUsesSingleUniformModifierType() throws {
+        // A @ViewBuilder switch in cadenceFont grows the opaque View type with
+        // every role and overflows Swift's type substitution in Release WMO.
+        let type = try source("Cadence/Cadence/Shared/CadenceType.swift")
+        #expect(type.contains("var font: Font"))
+        #expect(type.contains("font(role.font)"))
+        #expect(!type.contains("@ViewBuilder\n    func cadenceFont"))
+    }
 }

@@ -13,7 +13,7 @@ struct QuickLiftStartRequest {
 }
 
 extension HomeView {
-    /// Quick Lift is selection-first: it opens the routine page and starts
+    /// Strength is selection-first: it opens the routine page and starts
     /// nothing until the owner picks Empty Routine, a saved custom routine, or
     /// an installed routine.
     func startQuickLift() {
@@ -36,7 +36,7 @@ extension HomeView {
     }
 
     /// The selection page hands back a concrete plan (or nil for Empty
-    /// Routine) plus the rep scheme chosen before the workout. Quick Lift still
+    /// Routine) plus the rep scheme chosen before the workout. Strength still
     /// skips the plan preview and heart-rate gate, but the session now carries
     /// the owner's chosen reps from the first set.
     func startQuickLift(plan: WorkoutPlan?, ladder: [Int]?) {

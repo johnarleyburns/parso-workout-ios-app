@@ -5,7 +5,7 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
-/// Quick Lift's routine-selection page. Nothing starts until the owner chooses
+/// Strength routines selection page. Nothing starts until the owner chooses
 /// a routine. Custom routines come first, then the installed evidence-annotated
 /// library; only custom rows can be swiped away.
 struct QuickLiftRoutineView: View {
@@ -70,7 +70,7 @@ struct QuickLiftRoutineView: View {
             }
             .scrollContentBackground(.hidden)
             .background(CadenceTheme.groupedSurface.ignoresSafeArea())
-            .navigationTitle("Workout Routines")
+            .navigationTitle("Strength routines")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

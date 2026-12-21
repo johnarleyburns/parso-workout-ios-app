@@ -97,10 +97,11 @@ struct CadenceFlowLayout: Layout {
 struct CadencePrimaryButtonStyle: ButtonStyle {
     var tint: Color? = nil
     var minHeight: Double = max(CadenceTheme.actionMinHeight, LayoutMetrics.actionButtonHeight)
+    var labelFont: Font = CadenceType.bodySemibold
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(CadenceType.bodySemibold)
+            .font(labelFont)
             .foregroundStyle(CadenceTheme.onAccent)
             .padding(.horizontal, CadenceTheme.actionHorizontalPadding)
             .frame(maxWidth: .infinity, minHeight: CGFloat(minHeight))

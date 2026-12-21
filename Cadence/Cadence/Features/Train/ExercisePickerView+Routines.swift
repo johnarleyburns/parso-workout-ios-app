@@ -64,9 +64,9 @@ extension ExercisePickerView.FindContentKind {
     var title: String {
         switch self {
         case .exercises: return String(localized: "Exercises")
-        case .strengthRoutines: return String(localized: "Strength Routines")
+        case .strengthRoutines: return String(localized: "Strength routines")
         case .poses: return String(localized: "Poses")
-        case .yogaRoutines: return String(localized: "Yoga Routines")
+        case .yogaRoutines: return String(localized: "Yoga routines")
         }
     }
 

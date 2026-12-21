@@ -9,7 +9,7 @@
     {
       "appearances" : [ { "appearance" : "luminosity", "value" : "dark" } ],
       "color" : { "color-space" : "srgb", "components" : {
-        "alpha" : "1.000", "blue" : "0.514", "green" : "0.863", "red" : "0.239"
+        "alpha" : "1.000", "blue" : "0.518", "green" : "0.863", "red" : "0.239"
       } },
       "idiom" : "universal"
     },

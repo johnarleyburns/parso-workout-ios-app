@@ -15,7 +15,7 @@ enum CladironWorkoutStyle: String, AppEnum {
 
 struct StartCladironWorkoutIntent: StartWorkoutIntent {
     static let title: LocalizedStringResource = "Start Workout"
-    static let description = IntentDescription("Starts today's planned workout, or a quick lift.")
+    static let description = IntentDescription("Starts today's planned workout, or a Strength session.")
 
     @Parameter(title: "Workout") var workoutStyle: CladironWorkoutStyle
 

@@ -17,6 +17,10 @@ enum CadenceType {
     static let caption = Font.caption
     static let captionMedium = Font.caption.weight(.medium)
     static let captionSemibold = Font.caption.weight(.semibold)
+    /// Primary full-width action label (§3: 19–20 pt bold).
+    static let primaryAction = Font.title3.weight(.bold)
+    /// Uppercase section label (§3: 13 pt semibold).
+    static let sectionLabel = Font.footnote.weight(.semibold)
 }
 
 /// A large metric value that scales with Dynamic Type instead of using a fixed
@@ -42,6 +46,7 @@ struct CadenceMetricText: View {
 /// The actual font construction remains centralized in this token file.
 enum CadenceFontRole {
     case display, title, body, bodyMedium, bodySemibold, caption, captionMedium, captionSemibold
+    case primaryAction, sectionLabel
     case bodyMonospaced, bodySemiboldMonospaced, captionMonospaced
     case captionSemiboldMonospaced, titleMonospaced
 }
@@ -58,6 +63,8 @@ extension View {
         case .caption: font(CadenceType.caption)
         case .captionMedium: font(CadenceType.captionMedium)
         case .captionSemibold: font(CadenceType.captionSemibold)
+        case .primaryAction: font(CadenceType.primaryAction)
+        case .sectionLabel: font(CadenceType.sectionLabel)
         case .bodyMonospaced: font(CadenceType.body.monospacedDigit())
         case .bodySemiboldMonospaced: font(CadenceType.bodySemibold.monospacedDigit())
         case .captionMonospaced: font(CadenceType.caption.monospacedDigit())

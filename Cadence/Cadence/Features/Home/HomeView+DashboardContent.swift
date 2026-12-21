@@ -80,7 +80,7 @@ extension HomeView {
                 }
                 .accessibilityIdentifier("home.coachSays.indoorPreview")
             } else {
-                TodayWeekRingsCard(display: redesignedWeekDisplay,
+                TodayWeekRingsCard(display: redesignedWeekDisplay.display,
                                    workoutCount: history.thisWeek.workoutCount) {
                     Haptics.selection()
                     path.append(HomeRoute.thisWeek)

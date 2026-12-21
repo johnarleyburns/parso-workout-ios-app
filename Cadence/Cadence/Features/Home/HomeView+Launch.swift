@@ -68,8 +68,11 @@ extension HomeView {
         }
 
         guard acquireCardio(.timerCardio(id: UUID(), type: suggestion.type)) else { return }
+        pendingCardioWarmupMinutes = 0
+        pendingCardioCooldownMinutes = 0
         timerCardioSetup = TimerCardioSetup(type: suggestion.type,
-                                            suggestedMinutes: suggestion.durationMinutes)
+                                            suggestedMinutes: suggestion.durationMinutes,
+                                            suggestion: suggestion)
     }
 
     /// Launches a strength/plan workout chosen from the Start sheet without a Home
@@ -152,6 +155,8 @@ extension HomeView {
             cardioType = c
         case .swim:
             guard acquireCardio(.swim(id: UUID())) else { return }
+            pendingCardioWarmupMinutes = 0
+            pendingCardioCooldownMinutes = 0
             swimPresented = true
         case .cardioSetup(let type):
             // Defensive: the HR gate handles this before launch. If a countdown
@@ -262,6 +267,8 @@ extension HomeView {
         cardioTracksGPS = nil
         quickCardioFlow = false
         pendingCardioEstimate = nil
+        pendingCardioWarmupMinutes = 0
+        pendingCardioCooldownMinutes = 0
         cardioSetupAfterHR = false
         model.stopWatchWorkout(); if let lease = active.liveWorkout.lease { _ = active.liveWorkout.release(lease) }
     }

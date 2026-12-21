@@ -2,27 +2,10 @@ import SwiftUI
 import Combine
 import CadenceCore
 
-/// A guided warm-up / cool-down timer shown over a workout (feedback batch 4).
-/// Generalizes the get-ready countdown: the phase name, +1 minute,
-/// Pause/Resume, and the phase's finish action (Skip for warm-up, End for
-/// cool-down). When the timer reaches zero — or the user taps that finish
-/// action — `onFinish` fires (warm-up → opens the session; cool-down →
-/// finishes it). Warm-up promotes a caller-owned live metric (BPM) above a
-/// smaller countdown because the phase is primarily cardio; cool-down keeps
-/// the countdown as the hero.
-///
-/// Timing is wall-clock based via `PhaseCountdownClock`, so the countdown **keeps
-/// running while the app is backgrounded** and is correct on return; it only
-/// freezes when the user explicitly taps Pause. The 1 Hz timer is a display
-/// refresh only.
-///
-/// `idPrefix` namespaces the accessibility ids ("warmup"/"cooldown") so the two
-/// surfaces are individually addressable in UI tests:
-/// `<prefix>.remaining`, `<prefix>.pause`, `<prefix>.skip`.
-///
-/// `onFinish` reports the **actual seconds consumed** (configured length minus what
-/// was left when it ended) so history can show the real warm-up/cool-down time —
-/// e.g. skipping a 10:00 cool-down at 3:00 reports 180 (feedback batch 6).
+/// A guided warm-up / cool-down timer shown over a workout (SPEC §4.8
+/// `CardioWarm`/`CardioCool`): phase pill, hero countdown, optional live HR and
+/// next label, +1 min / Pause chips, and one full-width Skip (warm-up) or End
+/// (cool-down). Timing stays wall-clock based via `PhaseCountdownClock`.
 struct GuidedPhaseOverlay: View {
     /// Warm-up is primarily a cardio task, so it promotes the live metric and
     /// demotes the countdown. Cool-down keeps the timer as the hero.
@@ -54,6 +37,8 @@ struct GuidedPhaseOverlay: View {
     /// clock as `<prefix>.liveHR`. The HR source stays at the call site; the
     /// overlay adds no acquisition of its own.
     let liveMetric: AnyView?
+    var subtitle: String? = nil
+    var nextLabel: String? = nil
     @Environment(\.scenePhase) private var scenePhase
 
     private let total: Int
@@ -70,8 +55,12 @@ struct GuidedPhaseOverlay: View {
          finishTint: Color = .red,
          onFinish: @escaping (_ elapsedSeconds: Int) -> Void,
          onSkip: ((_ elapsedSeconds: Int) -> Void)? = nil,
-         liveMetric: AnyView? = nil) {
+         liveMetric: AnyView? = nil,
+         subtitle: String? = nil,
+         nextLabel: String? = nil) {
         self.liveMetric = liveMetric
+        self.subtitle = subtitle
+        self.nextLabel = nextLabel
         self.title = title
         self.minutes = minutes
         self.tint = tint
@@ -103,7 +92,7 @@ struct GuidedPhaseOverlay: View {
     }
 
     private var phaseAccent: Color {
-        tint == .orange ? Color(red: 1, green: 0.624, blue: 0.039) : tint
+        tint == .orange ? CadenceTheme.cardio : tint
     }
 
     private var finishFill: Color {
@@ -112,29 +101,72 @@ struct GuidedPhaseOverlay: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
-            VStack(spacing: 20) {
+            CadenceTheme.background.ignoresSafeArea()
+            VStack(spacing: 0) {
                 Spacer(minLength: 0)
-                VStack(spacing: 8) {
-                    Text(verbatim: title)
-                        .cadenceFont(.bodySemibold)
-                        .foregroundStyle(.white)
-                        .accessibilityIdentifier("\(idPrefix).title")
-                    Capsule()
-                        .fill(phaseAccent)
-                        .frame(width: 44, height: 3)
-                        .accessibilityHidden(true)
-                }
+                Text(verbatim: title)
+                    .textCase(.uppercase)
+                    .tracking(CadenceTheme.sectionLabelTracking)
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(phaseAccent)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 30)
+                    .background(phaseAccent.opacity(0.16), in: Capsule())
+                    .accessibilityIdentifier("\(idPrefix).title")
                 CadenceMetricText(text: clock)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(CadenceTheme.time)
                     .contentTransition(.numericText())
+                    .padding(.top, 12)
                     .accessibilityIdentifier("\(idPrefix).remaining")
-                if let liveMetric {
-                    liveMetric
-                        .accessibilityIdentifier("\(idPrefix).liveHR")
+                if let subtitle, !subtitle.isEmpty {
+                    Text(verbatim: subtitle)
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .padding(.top, 4)
                 }
                 Spacer(minLength: 0)
-                HStack(spacing: 10) {
+                if liveMetric != nil || nextLabel != nil {
+                    HStack(alignment: .top, spacing: 16) {
+                        if let liveMetric {
+                            VStack(alignment: .leading, spacing: 4) {
+                                CadenceSectionLabel("Heart rate")
+                                liveMetric
+                                    .accessibilityIdentifier("\(idPrefix).liveHR")
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        if let nextLabel, !nextLabel.isEmpty {
+                            VStack(alignment: .leading, spacing: 4) {
+                                CadenceSectionLabel("Next")
+                                Text(verbatim: nextLabel)
+                                    .cadenceFont(.title)
+                                    .foregroundStyle(CadenceTheme.cardio)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                    .padding(.bottom, 24)
+                }
+                HStack(spacing: 12) {
+                    Button {
+                        addTime(60)
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "plus")
+                                .cadenceFont(.captionSemibold)
+                            Text("+1 min")
+                                .cadenceFont(.bodySemibold)
+                        }
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: CadenceTheme.hitTarget)
+                        .background(CadenceTheme.card, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("\(idPrefix).addMinute")
+                    .accessibilityLabel("Add 1 minute")
+
                     Button {
                         let ref = Date()
                         if countdown.isPaused { countdown.resume(now: ref) }
@@ -142,56 +174,49 @@ struct GuidedPhaseOverlay: View {
                         now = ref
                     } label: {
                         if pauseShowsTitle {
-                            Label(paused ? "Resume" : "Pause",
-                                  systemImage: paused ? "play.fill" : "pause.fill")
-                                .frame(maxWidth: .infinity)
+                            Text(paused ? "Resume" : "Pause")
+                                .cadenceFont(.bodySemibold)
+                                .foregroundStyle(CadenceTheme.textPrimary)
+                                .padding(.horizontal, 18)
+                                .frame(minHeight: CadenceTheme.hitTarget)
+                                .background(CadenceTheme.card, in: Capsule())
                         } else {
                             Image(systemName: paused ? "play.fill" : "pause.fill")
-                                .cadenceFont(.title)
-                                .frame(maxWidth: .infinity)
+                                .cadenceFont(.captionSemibold)
+                                .foregroundStyle(CadenceTheme.textPrimary)
+                                .frame(minWidth: CadenceTheme.hitTarget,
+                                       minHeight: CadenceTheme.hitTarget)
+                                .background(CadenceTheme.card, in: Capsule())
                         }
                     }
-                    .buttonStyle(GuidedPhaseButtonStyle(fill: Color(red: 0.145, green: 0.145, blue: 0.161),
-                                                        ink: .white))
+                    .buttonStyle(.plain)
                     .accessibilityIdentifier("\(idPrefix).pause")
                     .accessibilityLabel(paused ? "Resume" : "Pause")
-
-                    Button {
-                        guard !finished else { return }
-                        finished = true
-                        (onSkip ?? onFinish)(consumedSeconds)
-                    } label: {
-                        if finishTitle.isEmpty {
-                            Image(systemName: finishSystemImage)
-                                .cadenceFont(.title)
-                                .frame(maxWidth: .infinity)
-                        } else {
-                            Label(finishTitle, systemImage: finishSystemImage)
-                                .frame(maxWidth: .infinity)
-                        }
-                    }
-                    .buttonStyle(GuidedPhaseButtonStyle(fill: finishFill,
-                                                        ink: finishSystemImage == "stop.fill" ? .white : .black))
-                    .accessibilityIdentifier("\(idPrefix).skip")
-                    .accessibilityLabel(finishTitle.isEmpty ? "Finish" : finishTitle)
-
-                    Button {
-                        addTime(60)
-                    } label: {
-                        Image(systemName: "plus")
+                }
+                .padding(.bottom, 18)
+                Button {
+                    guard !finished else { return }
+                    finished = true
+                    (onSkip ?? onFinish)(consumedSeconds)
+                } label: {
+                    if finishTitle.isEmpty {
+                        Image(systemName: finishSystemImage)
                             .cadenceFont(.title)
                             .frame(maxWidth: .infinity)
+                    } else {
+                        Text(verbatim: finishTitle)
+                            .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(GuidedPhaseButtonStyle(fill: Color(red: 0.145, green: 0.145, blue: 0.161),
-                                                        ink: .white))
-                    .accessibilityIdentifier("\(idPrefix).addMinute")
-                    .accessibilityLabel("Add 1 minute")
                 }
-                .cadenceFont(.bodySemibold)
-                .lineLimit(1)
+                .buttonStyle(CadencePrimaryButtonStyle(
+                    tint: finishFill,
+                    minHeight: CGFloat(CadenceTheme.primaryButtonHeight),
+                    labelFont: CadenceType.primaryAction))
+                .accessibilityIdentifier("\(idPrefix).skip")
+                .accessibilityLabel(finishTitle.isEmpty ? "Finish" : finishTitle)
             }
             .multilineTextAlignment(.center)
-            .foregroundStyle(.white)
+            .foregroundStyle(CadenceTheme.textPrimary)
             .padding(CadenceTheme.pagePaddingCompact)
         }
         // Keep the screen awake through the whole warm-up / cool-down timer.
@@ -232,21 +257,5 @@ struct GuidedPhaseOverlay: View {
         let ref = Date()
         countdown.addTime(seconds, now: ref)
         now = ref
-    }
-}
-
-private struct GuidedPhaseButtonStyle: ButtonStyle {
-    let fill: Color
-    let ink: Color
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .cadenceFont(.bodySemibold)
-            .foregroundStyle(ink)
-            .padding(.horizontal, CadenceTheme.actionHorizontalPadding)
-            .frame(maxWidth: .infinity, minHeight: CadenceTheme.actionMinHeight)
-            .background(fill, in: Capsule())
-            .opacity(configuration.isPressed ? 0.82 : 1)
-            .contentShape(Capsule())
     }
 }

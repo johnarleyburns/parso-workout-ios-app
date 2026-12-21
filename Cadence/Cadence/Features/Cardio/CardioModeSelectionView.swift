@@ -2,11 +2,11 @@ import SwiftUI
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
+import CadencePhoneFeatures
 
-/// The Steady State / Intervals choice shown on every cardio setup surface,
-/// with the selected interval and its Change action. Place it inside a Form or
-/// List section; `CardioModeSelectionContent` is the same content for custom
-/// layouts such as the Watch-sized swim setup.
+/// The Steady / Intervals segmented choice shown on every cardio setup surface
+/// (SPEC §4.8). Choosing Intervals opens the existing interval setup flow
+/// (Intervals → protocols / Boxing / Custom).
 struct CardioModeSelectionView: View {
     @Binding var mode: CardioTrainingMode
     @Binding var interval: CardioIntervalSelection
@@ -14,28 +14,15 @@ struct CardioModeSelectionView: View {
     @State private var showingPicker = false
 
     var body: some View {
-        Section {
-            CardioModeSelectionContent(mode: $mode, interval: $interval,
-                                       showingPicker: $showingPicker)
-        } header: {
-            Text("Workout style")
-        } footer: {
-            Text(mode == .steady
-                 ? "Continuous cardio at one effort."
-                 : "Alternating work and recovery periods with audio and haptic cues.")
-                .foregroundStyle(CadenceTheme.textSecondary)
-        }
-        .sheet(isPresented: $showingPicker) {
-            IntervalPickerView(
-                selectedID: interval.protocolID,
-                onSelect: { id in
-                    interval.select(id)
-                    settings.lastIntervalProtocolID = id
+        CardioModeSelectionContent(mode: $mode, interval: $interval,
+                                   showingPicker: $showingPicker)
+            .sheet(isPresented: $showingPicker) {
+                IntervalSetupView(type: .hiit) { plan in
+                    interval.select(plan: plan)
+                    settings.lastIntervalProtocolID = interval.protocolID
                     showingPicker = false
-                },
-                onClose: { showingPicker = false }
-            )
-        }
+                }
+            }
     }
 }
 
@@ -45,80 +32,86 @@ struct CardioModeSelectionContent: View {
     @Binding var showingPicker: Bool
 
     var body: some View {
-        HStack(spacing: CadenceTheme.cardSpacing) {
-            ForEach(CardioTrainingMode.allCases) { option in
-                Button {
-                    mode = option
-                } label: {
-                    VStack(spacing: 8) {
-                        if option == .steady {
-                            PhoneCardioSteadyGlyph()
-                        } else {
-                            PhoneCardioIntervalsGlyph()
-                        }
-                        Text(option == .steady ? "Steady state" : "Intervals")
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 0) {
+                ForEach(CardioTrainingMode.allCases) { option in
+                    Button {
+                        Haptics.selection()
+                        mode = option
+                    } label: {
+                        Text(option == .steady ? "Steady" : "Intervals")
                             .cadenceFont(.bodySemibold)
-                            .foregroundStyle(mode == option ? CadenceTheme.accentText : CadenceTheme.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
+                            .foregroundStyle(mode == option
+                                             ? CadenceTheme.onAccent
+                                             : CadenceTheme.textSecondary)
+                            .frame(maxWidth: .infinity, minHeight: CadenceTheme.chipHeight)
+                            .background {
+                                if mode == option {
+                                    Capsule().fill(CadenceTheme.cardio)
+                                }
+                            }
+                            .contentShape(Capsule())
                     }
-                    .frame(maxWidth: .infinity, minHeight: 76)
-                    .padding(.vertical, 8)
-                    .background(mode == option ? CadenceTheme.accent.opacity(0.12) : CadenceTheme.raisedSurface,
-                                in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .strokeBorder(mode == option ? CadenceTheme.accent : CadenceTheme.separator,
-                                          lineWidth: mode == option ? 2 : 1)
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier(option == .steady
+                                             ? "cardio.mode.steady"
+                                             : "cardio.mode.intervals")
+                    .accessibilityLabel(option == .steady
+                                        ? Text("Steady state")
+                                        : Text("Intervals"))
+                    .accessibilityAddTraits(mode == option ? .isSelected : [])
+                }
+            }
+            .padding(4)
+            .background(CadenceTheme.card, in: Capsule())
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("cardio.mode")
+
+            if mode == .intervals {
+                Button {
+                    Haptics.selection()
+                    showingPicker = true
+                } label: {
+                    HStack(spacing: CadenceTheme.rowGap) {
+                        Image(systemName: "timer")
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.accentText)
+                            .frame(width: CadenceTheme.rowIconColumn)
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                            Text(interval.title)
+                                .cadenceFont(.bodySemibold)
+                                .foregroundStyle(CadenceTheme.textPrimary)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(interval.subtitle)
+                                .cadenceFont(.caption)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 8)
+                        Text("Change…")
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.accentText)
+                            .fixedSize(horizontal: true, vertical: false)
                     }
-                    .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .padding(.horizontal, CadenceTheme.cardInset)
+                    .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
+                    .background(CadenceTheme.card,
+                                in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
+                                                     style: .continuous))
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityIdentifier(option == .steady ? "cardio.mode.steady" : "cardio.mode.intervals")
-                .accessibilityAddTraits(mode == option ? .isSelected : [])
+                .accessibilityIdentifier("cardio.interval.change")
+                .accessibilityLabel("Change interval, currently \(interval.title), \(interval.subtitle)")
             }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("cardio.mode")
-
-        if mode == .intervals {
-            Button {
-                showingPicker = true
-            } label: {
-                HStack(spacing: CadenceTheme.rowGap) {
-                    Image(systemName: "timer")
-                        .cadenceFont(.title)
-                        .foregroundStyle(CadenceTheme.accentText)
-                        .frame(width: CadenceTheme.rowIconColumn)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
-                        Text(interval.title)
-                            .cadenceFont(.bodySemibold)
-                            .foregroundStyle(CadenceTheme.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(interval.subtitle)
-                            .cadenceFont(.caption)
-                            .foregroundStyle(CadenceTheme.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 8)
-                    Text("Change…")
-                        .cadenceFont(.bodySemibold)
-                        .foregroundStyle(CadenceTheme.accentText)
-                        .fixedSize(horizontal: true, vertical: false)
-                }
-                .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("cardio.interval.change")
-            .accessibilityLabel("Change interval, currently \(interval.title), \(interval.subtitle)")
         }
     }
 }
 
 /// Compact version for screens laid out with a plain VStack rather than a Form
-/// (the pre-workout HR gate and the Watch setup). It owns the picker sheet so
-/// every entry point persists the same last-used interval.
+/// (the pre-workout HR gate, swim, and the Watch-sized setup). It owns the
+/// interval setup sheet so every entry point persists the same last-used interval.
 struct CardioModeCompactPicker: View {
     @Binding var mode: CardioTrainingMode
     @Binding var interval: CardioIntervalSelection
@@ -126,25 +119,15 @@ struct CardioModeCompactPicker: View {
     @State private var showingPicker = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
-            CardioModeSelectionContent(mode: $mode, interval: $interval,
-                                       showingPicker: $showingPicker)
-        }
-        .padding(CadenceTheme.cardInset)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(CadenceTheme.raisedSurface,
-                    in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
-        .sheet(isPresented: $showingPicker) {
-            IntervalPickerView(
-                selectedID: interval.protocolID,
-                onSelect: { id in
-                    interval.select(id)
-                    settings.lastIntervalProtocolID = id
+        CardioModeSelectionContent(mode: $mode, interval: $interval,
+                                   showingPicker: $showingPicker)
+            .sheet(isPresented: $showingPicker) {
+                IntervalSetupView(type: .hiit) { plan in
+                    interval.select(plan: plan)
+                    settings.lastIntervalProtocolID = interval.protocolID
                     showingPicker = false
-                },
-                onClose: { showingPicker = false }
-            )
-        }
+                }
+            }
     }
 }
 

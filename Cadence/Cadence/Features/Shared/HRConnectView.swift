@@ -1,0 +1,274 @@
+import SwiftUI
+import SwiftData
+import CadenceCore
+import CadenceFeatures
+import CadenceWorkoutFeatures
+import CadencePhoneFeatures
+
+/// Connect heart rate (SPEC §4.9 `HRConnect`): Apple Watch live HR, a Bluetooth
+/// chest strap (0x180D) with Connected state, the nearby devices list, the
+/// estimate-intensity fallback, and Done. Reuses the existing HRM model,
+/// `PreWorkoutHRPresenter` decisions, and Watch relay state.
+struct HRConnectView: View {
+    let workoutType: CardioType?
+    var showsIntensityEstimate = true
+    /// Strength has no cardio watch-workout type, so its options sheet starts
+    /// the Watch strength HR session instead. Yoga/Settings leave this false.
+    var startsStrengthWatch = false
+    let onDone: (_ hasLiveHR: Bool, _ estimate: EstimatedCardioIntensity?) -> Void
+
+    @Environment(\.modelContext) private var context
+    @Environment(AppModel.self) private var model
+    @Query private var savedDevices: [HRMDevice]
+    @State private var showsEstimatePicker = false
+    @State private var estimate: EstimatedCardioIntensity = .moderate
+    @State private var now = Date()
+
+    private var hrm: HeartRateMonitor { model.hrm }
+    private var defaultDevice: HRMDevice? { savedDevices.first { $0.isDefault } }
+    private var strapConnected: Bool {
+        if case .connected = hrm.state, hrm.source == .bluetooth { return true }
+        return false
+    }
+    private var watchBPM: Int? {
+        guard model.watchAvailable else { return nil }
+        return model.watchHRRelay.freshBPM(at: now)
+    }
+    private var hasLiveHR: Bool { watchBPM != nil || strapConnected }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Heart rate")
+                            .cadenceFont(.screenTitle)
+                            .foregroundStyle(CadenceTheme.textPrimary)
+                            .accessibilityAddTraits(.isHeader)
+                            .accessibilityIdentifier("hrConnect.title")
+                        Text("Connect a sensor for zones and effort")
+                            .cadenceFont(.body)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    sourcesCard
+                    if !discoveredDevices.isEmpty {
+                        nearbySection
+                    }
+                    if showsEstimateRow {
+                        estimateSection
+                    }
+                    Spacer(minLength: 12).frame(maxHeight: 40)
+                    CadencePrimaryButton(title: "Done", tint: CadenceTheme.cardio) {
+                        finish()
+                    }
+                    .accessibilityIdentifier("hrConnect.done")
+                }
+                .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+                .padding(.top, CadenceTheme.pageTopInset)
+                .padding(.bottom, CadenceTheme.pageBottomInset)
+                .frame(maxWidth: 680, alignment: .leading)
+                .frame(maxWidth: .infinity)
+            }
+            .background(CadenceTheme.background.ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
+        }
+        .onAppear {
+            hrm.startScanning()
+            if let id = defaultDevice?.id { hrm.connect(id) }
+        }
+        .onDisappear { hrm.stopScanning() }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                now = Date()
+            }
+        }
+        .accessibilityIdentifier("hrConnect.screen")
+    }
+
+    private var sourcesCard: some View {
+        RedesignGroupedCard {
+            VStack(spacing: 0) {
+                HStack(spacing: 12) {
+                    Circle()
+                        .fill(watchBPM != nil ? CadenceTheme.success : CadenceTheme.textTertiary)
+                        .frame(width: 10, height: 10)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Apple Watch")
+                            .cadenceFont(.bodyMedium)
+                            .foregroundStyle(CadenceTheme.textPrimary)
+                        if let bpm = watchBPM {
+                            Text(verbatim: "\(bpm) bpm")
+                                .cadenceFont(.caption)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                                .accessibilityIdentifier("hrConnect.watchBPM")
+                        }
+                    }
+                    Spacer(minLength: 8)
+                    Text(verbatim: RedesignHRConnectPresenter.appleWatchStatus(
+                        available: model.watchAvailable, bpm: watchBPM))
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                    Image(systemName: "chevron.right")
+                        .cadenceFont(.captionSemibold)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .accessibilityHidden(true)
+                }
+                .padding(.horizontal, CadenceTheme.cardInset)
+                .frame(minHeight: CadenceTheme.rowMinHeight)
+                .contentShape(Rectangle())
+                .onTapGesture { requestWatchHR() }
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityIdentifier("hrConnect.appleWatch")
+                Divider().overlay(CadenceTheme.separator)
+                HStack(spacing: 12) {
+                    Circle()
+                        .fill(strapConnected ? CadenceTheme.success : CadenceTheme.textTertiary)
+                        .frame(width: 10, height: 10)
+                        .accessibilityHidden(true)
+                    Text(verbatim: defaultDevice?.name ?? String(localized: "Chest strap"))
+                        .cadenceFont(.bodyMedium)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    Text(verbatim: RedesignHRConnectPresenter.chestStrapStatus(
+                        connected: strapConnected))
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                    Image(systemName: "chevron.right")
+                        .cadenceFont(.captionSemibold)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .accessibilityHidden(true)
+                }
+                .padding(.horizontal, CadenceTheme.cardInset)
+                .frame(minHeight: CadenceTheme.rowMinHeight)
+                .contentShape(Rectangle())
+                .onTapGesture { connectDefaultStrap() }
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityIdentifier("hrConnect.chestStrap")
+            }
+        }
+    }
+
+    private var discoveredDevices: [DiscoveredHRM] {
+        hrm.discovered.filter { device in
+            guard let id = defaultDevice?.id, strapConnected else { return true }
+            return device.id != id
+        }
+    }
+
+    private var nearbySection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            CadenceSectionLabel("Nearby")
+            RedesignGroupedCard {
+                ForEach(Array(discoveredDevices.enumerated()), id: \.element.id) { index, device in
+                    HStack(spacing: 8) {
+                        Text(verbatim: device.name)
+                            .cadenceFont(.bodyMedium)
+                            .foregroundStyle(CadenceTheme.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 8)
+                        Text("Connect")
+                            .cadenceFont(.body)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                        Image(systemName: "chevron.right")
+                            .cadenceFont(.captionSemibold)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .accessibilityHidden(true)
+                    }
+                    .padding(.horizontal, CadenceTheme.cardInset)
+                    .frame(minHeight: CadenceTheme.rowMinHeight)
+                    .contentShape(Rectangle())
+                    .onTapGesture { connect(device) }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityIdentifier("hrConnect.nearby.\(device.id.uuidString)")
+                    if index < discoveredDevices.count - 1 {
+                        Divider().overlay(CadenceTheme.separator)
+                    }
+                }
+            }
+        }
+    }
+
+    private var showsEstimateRow: Bool {
+        RedesignHRConnectPresenter.showsEstimate(
+            watchBPM: watchBPM, strapConnected: strapConnected,
+            allowsEstimate: showsIntensityEstimate)
+    }
+
+    @ViewBuilder
+    private var estimateSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            RedesignGroupedCard {
+                RedesignValueRow(
+                    title: "No heart rate? Estimate intensity",
+                    value: showsEstimatePicker ? estimate.displayName : nil,
+                    identifier: "hrConnect.estimate") {
+                        showsEstimatePicker.toggle()
+                    }
+            }
+            if showsEstimatePicker {
+                Picker("Estimate intensity", selection: $estimate) {
+                    ForEach(EstimatedCardioIntensity.allCases) { intensity in
+                        Text(intensity.displayName).tag(intensity)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("hrConnect.estimateIntensity")
+                Text("The workout's minutes will be credited at this intensity.")
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func requestWatchHR() {
+        guard model.watchAvailable else { return }
+        if let workoutType {
+            model.startWatchWorkout(type: workoutType)
+        } else if startsStrengthWatch {
+            model.startWatchStrength()
+        }
+    }
+
+    private func connectDefaultStrap() {
+        if let id = defaultDevice?.id {
+            hrm.connect(id)
+        } else if let first = hrm.discovered.first {
+            connect(first)
+        } else {
+            hrm.startScanning()
+        }
+    }
+
+    private func connect(_ device: DiscoveredHRM) {
+        hrm.connect(device.id)
+        hrm.rememberDevice(device.id)
+        for d in savedDevices { d.isDefault = false }
+        if let existing = savedDevices.first(where: { $0.id == device.id }) {
+            existing.isDefault = true
+            existing.lastConnectedAt = Date()
+        } else {
+            context.insert(HRMDevice(id: device.id, name: device.name,
+                                     isDefault: true, lastConnectedAt: Date()))
+        }
+        try? context.save()
+        now = Date()
+    }
+
+    private func finish() {
+        if watchBPM == nil {
+            model.stopWatchWorkout()
+            model.cancelWatchPreflight()
+        }
+        hrm.stopScanning()
+        let chosen = (!hasLiveHR && showsEstimatePicker) ? estimate : nil
+        onDone(hasLiveHR, chosen)
+    }
+}

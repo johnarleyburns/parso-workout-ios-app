@@ -30,71 +30,78 @@ final class IntervalHRTracker {
     }
 }
 
-private func intervalInk(_ state: FullScreenColorState) -> Color {
-    switch state {
-    case .work, .warning, .imminent: return .black
-    case .rest, .neutral: return .white
-    }
-}
-
-/// Bright phase background plus the last-3s flash. Uses only its own timeline
-/// clock for the blink; no parent @State toggle thrashes the whole screen.
+/// Dark-first interval stage with an optional phase tint band. The high-
+/// visibility phase meaning is carried by the WORK/REST pill and text, never
+/// color alone.
 struct IntervalPhaseBackground: View {
     let runner: IntervalRunner
     let colorBlind: Bool
     let reduceMotion: Bool
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 0.5)) { context in
-            phaseColor(at: context.date)
+        ZStack {
+            CadenceTheme.background
+            VStack(spacing: 0) {
+                Spacer()
+                Rectangle()
+                    .fill(bandColor)
+                    .frame(height: 6)
+                Spacer()
+            }
         }
     }
 
-    private func phaseColor(at date: Date) -> Color {
+    private var bandColor: Color {
         switch runner.colorState {
-        case .work: return colorBlind ? .blue : .green
-        case .warning: return .yellow
-        case .imminent:
-            if reduceMotion { return .yellow }
-            let halfSeconds = Int((date.timeIntervalSince1970 * 2).rounded(.down))
-            return halfSeconds.isMultiple(of: 2) ? .yellow : .orange
-        case .rest: return colorBlind ? .purple : .red
-        case .neutral: return colorBlind ? .gray : .blue
+        case .work: return colorBlind ? CadenceTheme.pace : CadenceTheme.cardio
+        case .warning: return CadenceTheme.warning
+        case .imminent: return reduceMotion ? CadenceTheme.warning : CadenceTheme.destructive
+        case .rest: return colorBlind ? CadenceTheme.yoga : CadenceTheme.pace
+        case .neutral: return CadenceTheme.textSecondary
         }
     }
 }
 
-/// Icon, phase label and countdown. The only subtree that reads the runner's
-/// wall-clock phase values every 0.5 s.
+/// Phase pill and countdown. The only subtree that reads the runner's
+/// wall-clock phase values every tick.
 struct IntervalPhaseReadout: View {
     let runner: IntervalRunner
 
     var body: some View {
         let state = runner.colorState
-        let ink = intervalInk(state)
         let label = runner.phaseLabel.isEmpty ? String(localized: "Get Ready") : runner.phaseLabel
-        VStack(spacing: 10) {
-            Image(systemName: icon(state))
-                .scaledSystemFont(64, relativeTo: .largeTitle, weight: .bold)
-            Text(label.uppercased())
-                .cadenceFont(.title)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+        VStack(spacing: 14) {
+            Text(pillText(label))
+                .textCase(.uppercase)
+                .tracking(CadenceTheme.sectionLabelTracking)
+                .cadenceFont(.captionSemibold)
+                .foregroundStyle(CadenceTheme.onAccent)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 30)
+                .background(pillColor(state), in: Capsule())
                 .accessibilityIdentifier("interval.phaseLabel")
-            CadenceMetricText(text: Format.duration(runner.phaseRemaining))
+            CadenceMetricText(text: Format.duration(runner.phaseRemaining), weight: .heavy)
+                .foregroundStyle(CadenceTheme.textPrimary)
                 .contentTransition(.numericText())
-                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("interval.countdown")
                 .accessibilityValue("\(Int(runner.phaseRemaining)) seconds left")
         }
-        .foregroundStyle(ink)
+        .frame(maxWidth: .infinity)
     }
 
-    private func icon(_ state: FullScreenColorState) -> String {
+    private func pillText(_ label: String) -> String {
+        if label.hasPrefix("Warm") { return String(localized: "Warm-up") }
+        if label.hasPrefix("Cool") { return String(localized: "Cool-down") }
+        if label.hasPrefix("Rest") || label.hasPrefix("Recover") { return String(localized: "Rest") }
+        if label.hasPrefix("Work") || label.hasPrefix("Effort") { return String(localized: "Work") }
+        return label
+    }
+
+    private func pillColor(_ state: FullScreenColorState) -> Color {
         switch state {
-        case .work, .warning, .imminent: return "bolt.fill"
-        case .rest: return "pause.circle.fill"
-        case .neutral: return "figure.cooldown"
+        case .work, .warning, .imminent: return CadenceTheme.cardio
+        case .rest: return CadenceTheme.pace
+        case .neutral: return CadenceTheme.textSecondary
         }
     }
 }
@@ -106,25 +113,75 @@ struct IntervalRoundReadout: View {
     var body: some View {
         let round = plan.currentWorkRound(atElapsed: runner.elapsed)
         VStack(spacing: 4) {
-            Text("Round \(round)/\(plan.workRounds)")
+            Text("Round \(round) of \(plan.workRounds)")
+                .cadenceFont(.body)
+                .foregroundStyle(CadenceTheme.textSecondary)
             Text("Total left \(Format.duration(runner.overallRemaining))")
+                .cadenceFont(.caption)
+                .foregroundStyle(CadenceTheme.textTertiary)
         }
-        .cadenceFont(.bodySemibold)
-        .opacity(0.9)
-        .foregroundStyle(intervalInk(runner.colorState))
+        .frame(maxWidth: .infinity)
     }
 }
 
+/// Segmented round progress in the top bar (one capsule per work round).
 struct IntervalProgressReadout: View {
     let plan: IntervalPlan
     let runner: IntervalRunner
 
     var body: some View {
-        let elapsed = runner.elapsed
-        let progress = plan.totalDuration > 0
-            ? min(1, max(0, elapsed / plan.totalDuration)) : 0
-        ProgressView(value: progress)
-            .tint(intervalInk(runner.colorState))
+        let round = plan.currentWorkRound(atElapsed: runner.elapsed)
+        HStack(spacing: 4) {
+            ForEach(1...max(1, plan.workRounds), id: \.self) { index in
+                Capsule()
+                    .fill(index <= round ? CadenceTheme.time
+                                         : CadenceTheme.elevated)
+                    .frame(height: 4)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Round \(round) of \(plan.workRounds)")
+    }
+}
+
+/// Next phase readout: phase name and its countdown.
+struct IntervalNextPhaseReadout: View {
+    let plan: IntervalPlan
+    let runner: IntervalRunner
+
+    var body: some View {
+        let boundary = runner.elapsed + runner.phaseRemaining + 0.001
+        let next = plan.state(atElapsed: boundary)
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Next")
+                .textCase(.uppercase)
+                .tracking(CadenceTheme.sectionLabelTracking)
+                .cadenceFont(.sectionLabel)
+                .foregroundStyle(CadenceTheme.textSecondary)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(verbatim: nextPhaseName(next?.phase.kind))
+                    .cadenceFont(.title)
+                    .foregroundStyle(CadenceTheme.time)
+                if let next {
+                    Text(verbatim: Format.duration(next.phaseRemaining - 0.001))
+                        .cadenceFont(.title)
+                        .monospacedDigit()
+                        .foregroundStyle(CadenceTheme.time)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func nextPhaseName(_ kind: IntervalPhaseKind?) -> String {
+        switch kind {
+        case .work: return String(localized: "Work")
+        case .rest: return String(localized: "Rest")
+        case .warmup: return String(localized: "Warm-up")
+        case .cooldown: return String(localized: "Cool-down")
+        case nil: return String(localized: "Done")
+        }
     }
 }
 
@@ -133,17 +190,42 @@ struct IntervalHRReadout: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        let bpm = model.hrm.currentBPM
-        let zone: Int = {
-            guard let bpm, bpm > 0 else { return 0 }
-            return CardioMath.hrZone(bpm: bpm, maxHR: CardioMath.defaultMaxHR(age: nil))
-        }()
-        WatchAwareLiveHRBigView(
-            bpm: bpm,
-            zone: zone,
-            avgHR: tracker.avgHR,
-            idPrefix: "interval",
-            label: String(localized: "Interval heart rate"))
+        TimelineView(.periodic(from: .now, by: 5)) { context in
+            let bpm = model.hrm.currentBPM
+            let note = LiveHRPresenter.connectionNote(
+                isAppleWatchSource: model.hrm.source == .appleWatch,
+                isSampleFresh: model.watchHRConnection.isSampleFresh(now: context.date),
+                statusText: model.watchHRStatusText)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Heart rate")
+                    .textCase(.uppercase)
+                    .tracking(CadenceTheme.sectionLabelTracking)
+                    .cadenceFont(.sectionLabel)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                HStack(alignment: .lastTextBaseline, spacing: 6) {
+                    CadenceMetricText(text: bpm.map { "\(Int($0.rounded()))" } ?? "—",
+                                      weight: .heavy)
+                        .foregroundStyle(CadenceTheme.heartRate)
+                    if bpm != nil {
+                        Text("bpm")
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.heartRate)
+                    }
+                }
+                if let note {
+                    Text(verbatim: note)
+                        .cadenceFont(.captionSemibold)
+                        .foregroundStyle(CadenceTheme.warning)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("interval.hr.connectionNote")
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Interval heart rate"))
+            .accessibilityValue(Text(verbatim: bpm.map { "\(Int($0.rounded())) bpm" } ?? "No heart rate"))
+            .accessibilityIdentifier("interval.hr")
+        }
     }
 }
 
@@ -156,9 +238,7 @@ struct IntervalAddMinuteButton: View {
                 runner.addTime(60)
             } label: {
                 Label("1 min", systemImage: "plus")
-                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(CadenceSecondaryButtonStyle())
             .accessibilityIdentifier("interval.addMinute")
             .accessibilityLabel("Add one minute")
         }

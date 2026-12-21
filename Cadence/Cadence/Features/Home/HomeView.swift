@@ -104,7 +104,7 @@ struct HomeView: View {
     @State var strengthDraftPresented = false
     @State var fillGapsPresented = false
     @State var cardioGoalFor: CardioType?
-    @State var cardioRecommendation: CoachSession?
+    @State var cardioRecommendation: CoachSession?; @State var pendingCardioWarmupMinutes = 0; @State var pendingCardioCooldownMinutes = 0; @State var pendingSwimAfterCardioStart = false
     @State var warnAddOn: (session: CoachSession, status: CoachAddOnStatus)?
     @State var outdoorGoalMeters: Double?
     @State var showAlternatives = false

@@ -26,8 +26,8 @@ struct HomeWorkoutStartControls: View {
     let onCustomCardio: (String, Bool, CardioTrainingMode, String) -> Void
     let onSuggestedCardio: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @State private var showingCustomCardio = false
     @State private var showingAllActivities = false
+    @State private var showingCustomCardio = false
     @State private var usableWidth: CGFloat = .infinity
 
     private enum LaunchTile: String, CaseIterable, Identifiable {
@@ -153,61 +153,24 @@ struct HomeWorkoutStartControls: View {
         }
         .sheet(isPresented: $showingAllActivities) {
             NavigationStack {
-                List {
-                    if !recentChoices.isEmpty {
-                        Section("Recent") {
-                            ForEach(recentChoices) { choice in
-                                Button {
-                                    Haptics.selection()
-                                    showingAllActivities = false
-                                    start(choice)
-                                } label: {
-                                    Label(LocalizedStringKey(choice.title), systemImage: choice.symbol)
-                                }
-                            }
-                        }
-                    }
-                    Section("Activities") {
-                        ForEach(allActivities, id: \.id) { type in
-                            Button {
-                                Haptics.selection()
-                                showingAllActivities = false
-                                onCardio(type)
-                            } label: {
-                                Label(LocalizedStringKey(type.displayName), systemImage: type.symbol)
-                            }
-                            .accessibilityIdentifier("home.start.activity.\(type.rawValue)")
-                        }
-                    }
-                    Section {
-                        Button {
-                            Haptics.selection()
-                            showingAllActivities = false
-                            showingCustomCardio = true
-                        } label: {
-                            Label("Custom activity", systemImage: "plus.circle")
-                        }
-                        .accessibilityIdentifier("home.start.activity.custom")
-                    }
-                }
-                .navigationTitle("All activities")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        CadenceToolbarIconButton(systemImage: "xmark", label: "Close") {
-                            showingAllActivities = false
-                        }
-                    }
-                }
+                CardioTypePickerView(
+                    onSelect: { type in
+                        showingAllActivities = false
+                        onCardio(type)
+                    },
+                    onOther: { description, gps, mode, protocolID in
+                        showingAllActivities = false
+                        onCustomCardio(description, gps, mode, protocolID)
+                    })
             }
             .accessibilityIdentifier("home.start.moreList")
         }
         .sheet(isPresented: $showingCustomCardio) {
             NavigationStack {
-                OtherCardioEntryView { description, gps, mode, protocolID in
+                OtherCardioEntryView(onStart: { description, gps, mode, protocolID in
                     showingCustomCardio = false
                     onCustomCardio(description, gps, mode, protocolID)
-                }
+                })
             }
         }
         .accessibilityIdentifier("home.start.workoutList")

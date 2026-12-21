@@ -12,7 +12,50 @@ extension HomeView {
         cardioRecommendation = recommendation
         otherCardioTitle = nil
         outdoorGoalMeters = nil
+        pendingCardioWarmupMinutes = 0
+        pendingCardioCooldownMinutes = 0
+        pendingSwimAfterCardioStart = false
         cardioGoalFor = type
+    }
+
+    /// Redesigned Cardio start handoff: the selection screen carries the chosen
+    /// activity, custom title, interval plan, and optional guided phases.
+    func startCardioFromStart(type: CardioType, customTitle: String?, goalMeters: Double?,
+                              indoors: Bool, mode: CardioTrainingMode,
+                              interval: CardioIntervalSelection,
+                              warmupMinutes: Int, cooldownMinutes: Int,
+                              estimatedIntensity: EstimatedCardioIntensity? = nil) {
+        pendingCardioWarmupMinutes = warmupMinutes
+        pendingCardioCooldownMinutes = cooldownMinutes
+        if let estimatedIntensity { pendingCardioEstimate = estimatedIntensity }
+        if type == .swim && mode == .steady {
+            cardioGoalFor = nil
+            pendingSwimAfterCardioStart = true
+            return
+        }
+        startCardioSetup(type: type, goalMeters: goalMeters, indoors: indoors,
+                         mode: mode, intervalProtocolID: interval.protocolID,
+                         customTitle: customTitle,
+                         intervalOverride: interval.customPlan)
+    }
+
+    func handleCardioGoalDismiss() {
+        if pendingSwimAfterCardioStart {
+            pendingSwimAfterCardioStart = false
+            let setupAfterHR = cardioSetupAfterHR
+            Task { @MainActor in
+                await Task.yield()
+                if setupAfterHR {
+                    cardioSetupAfterHR = false
+                    launch(.swim)
+                } else {
+                    guard acquireCardio(.swim(id: UUID())) else { return }
+                    swimPresented = true
+                }
+            }
+            return
+        }
+        resetAbandonedQuickCardio()
     }
 
     /// "Other Cardio" chosen (feedback batch 6 item 3): stash its description, then
@@ -22,6 +65,8 @@ extension HomeView {
                           intervalProtocolID: String = IntervalProtocolCatalog.fallbackID) {
         outdoorGoalMeters = nil   // Other Cardio carries no distance goal.
         cardioTracksGPS = nil
+        pendingCardioWarmupMinutes = 0
+        pendingCardioCooldownMinutes = 0
         let trimmed = description.trimmingCharacters(in: .whitespacesAndNewlines)
         otherCardioTitle = trimmed.isEmpty ? nil : trimmed
         startCardioSetup(type: .other, goalMeters: nil, indoors: !gps,
@@ -35,16 +80,27 @@ extension HomeView {
     func startCardioSetup(type: CardioType, goalMeters: Double?, indoors: Bool,
                           mode: CardioTrainingMode, intervalProtocolID: String,
                           customTitle: String? = nil,
-                          usesGPSOverride: Bool? = nil) {
+                          usesGPSOverride: Bool? = nil,
+                          intervalOverride: IntervalPlan? = nil) {
         outdoorGoalMeters = goalMeters
         cardioGoalFor = nil
         cardioTracksGPS = indoors ? false : nil
-        if let customTitle, !customTitle.isEmpty { otherCardioTitle = customTitle }
+        if let customTitle, !customTitle.isEmpty {
+            otherCardioTitle = customTitle
+        } else if type != .other {
+            otherCardioTitle = nil
+        }
         if mode == .intervals {
-            settings.lastIntervalProtocolID = intervalProtocolID
+            if intervalOverride == nil {
+                settings.lastIntervalProtocolID = intervalProtocolID
+            }
+            let plan = intervalOverride
+                ?? CardioIntervalSelection(storedID: intervalProtocolID).plan
+            // saveType: type for every modality; the Boxing plan saves as boxing.
+            let saveType: CardioType = plan.name == "Boxing" ? .boxing : type
             let intervalLaunchValue = IntervalLaunch(
-                plan: CardioIntervalSelection(storedID: intervalProtocolID).plan,
-                saveType: type,
+                plan: plan,
+                saveType: saveType,
                 captureHR: captureHR,
                 usesGPS: usesGPSOverride ?? (type.usesGPS && !indoors),
                 goalMeters: goalMeters,

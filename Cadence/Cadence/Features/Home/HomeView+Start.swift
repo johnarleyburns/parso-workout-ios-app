@@ -11,6 +11,9 @@ extension HomeView {
     func start(_ type: WorkoutType) {
         // Only "Other Cardio" carries a custom title; clear any stale one first.
         otherCardioTitle = nil
+        pendingCardioWarmupMinutes = 0
+        pendingCardioCooldownMinutes = 0
+        pendingSwimAfterCardioStart = false
         if type.isStrength {
             // Strength uses the empty-session launch path.
             launchFromPicker(.strength)

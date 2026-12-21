@@ -74,12 +74,14 @@ extension HomeView {
                                  customTitle: otherCardioTitle, captureHR: captureHR,
                                  estimatedIntensity: pendingCardioEstimate,
                                  showsCoachSays: !quickCardioFlow,
+                                 warmupMinutes: pendingCardioWarmupMinutes,
+                                 cooldownMinutes: pendingCardioCooldownMinutes,
                                  onSaved: { _ in workoutSaved(); releaseCardioWorkout() })
             }
-            .fullScreenCover(item: $outdoorType, onDismiss: releaseCardioWorkout) { OutdoorCardioView(type: $0, customTitle: otherCardioTitle, goalMeters: outdoorGoalMeters, captureHR: captureHR, estimatedIntensity: pendingCardioEstimate, showsCoachSays: !quickCardioFlow, onSaved: { _ in workoutSaved(); releaseCardioWorkout() }) }
+            .fullScreenCover(item: $outdoorType, onDismiss: releaseCardioWorkout) { OutdoorCardioView(type: $0, customTitle: otherCardioTitle, goalMeters: outdoorGoalMeters, captureHR: captureHR, estimatedIntensity: pendingCardioEstimate, showsCoachSays: !quickCardioFlow, warmupMinutes: pendingCardioWarmupMinutes, cooldownMinutes: pendingCardioCooldownMinutes, onSaved: { _ in workoutSaved(); releaseCardioWorkout() }) }
             .sheet(item: $timerCardioSetup, onDismiss: releaseCardioWorkout) { setup in
                 TimerCardioSetupView(type: setup.type, suggestedMinutes: setup.suggestedMinutes,
-
+                                     suggestion: setup.suggestion,
                                      onSaved: { _ in workoutSaved(); releaseCardioWorkout() })
             }
             .sheet(isPresented: $showAlternatives) {
@@ -315,12 +317,23 @@ extension HomeView {
             } message: {
                 Text(routeFailure?.message ?? "")
             }
-            // Optional distance goal before a run/walk/cycle (batch 8).
-            .sheet(item: $cardioGoalFor, onDismiss: resetAbandonedQuickCardio) { type in
-                CardioGoalSheet(type: type, recommendation: cardioRecommendation) { goal, indoors, mode, protocolID in
-                    startCardioSetup(type: type, goalMeters: goal, indoors: indoors,
-                                     mode: mode, intervalProtocolID: protocolID)
-                }
+            // Redesigned Cardio start (SPEC §4.8): hero, Steady/Intervals,
+            // Activity → All activities, Warm-up, Cool-down, Heart rate, Goal.
+            .sheet(item: $cardioGoalFor, onDismiss: handleCardioGoalDismiss) { type in
+                CardioGoalSheet(
+                    type: type,
+                    recommendation: cardioRecommendation,
+                    onStartSelection: { selectedType, customTitle, goal, indoors, mode, interval, warmup, cooldown, estimate in
+                        startCardioFromStart(type: selectedType, customTitle: customTitle,
+                                             goalMeters: goal, indoors: indoors, mode: mode,
+                                             interval: interval, warmupMinutes: warmup,
+                                             cooldownMinutes: cooldown,
+                                             estimatedIntensity: estimate)
+                    },
+                    onStart: { goal, indoors, mode, protocolID in
+                        startCardioSetup(type: type, goalMeters: goal, indoors: indoors,
+                                         mode: mode, intervalProtocolID: protocolID)
+                    })
             }
             .sheet(item: $intervalType, onDismiss: resetAbandonedQuickCardio) { wType in
                 IntervalSetupView(type: wType) { plan in
@@ -359,7 +372,7 @@ extension HomeView {
             }
             .fullScreenCover(isPresented: $yogaHomePresented) {
                 NavigationStack {
-                    YogaHomeView(onFinish: { yogaHomePresented = false })
+                    YogaStartView(onFinish: { yogaHomePresented = false })
                 }
             }
             .confirmationDialog(

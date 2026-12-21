@@ -42,6 +42,9 @@ struct IntervalView: View {
     @State var finishedSummary: WorkoutSummaryData?
     @State var hrTracker = IntervalHRTracker()
     @State private var showSkipConfirmation = false
+    @State private var showEndConfirmation = false
+    @State private var showingCoach = false
+    @State private var showingRoute = false
     /// GPS/HR recorder for the chosen cardio modality. Started with the interval
     /// clock so a run/walk/cycle/row interval also saves its route and distance.
     @State var recorder: CardioRecorder?
@@ -157,57 +160,49 @@ struct IntervalView: View {
                 .ignoresSafeArea()
 
             ScrollView {
-                VStack(alignment: .center, spacing: 16) {
-                    HStack {
-                        WallClockLabel()
-                        Spacer()
+                VStack(alignment: .leading, spacing: 20) {
+                    CardioLiveTopBar(onDismiss: {
+                        if runner.isPaused { dismiss() }
+                    }, canDismiss: runner.isPaused) {
+                        IntervalAddMinuteButton(runner: runner)
+                        Button("Skip phase") { showSkipConfirmation = true }
+                            .accessibilityIdentifier("interval.skip")
+                        if showsCoachSays {
+                            Button("Coach says") { showingCoach = true }
+                                .accessibilityIdentifier("interval.menu.coach")
+                        }
+                        if usesGPS {
+                            Button("Route") { showingRoute = true }
+                                .accessibilityIdentifier("interval.menu.route")
+                        }
+                        Button("End workout", role: .destructive) {
+                            showEndConfirmation = true
+                        }
+                        .accessibilityIdentifier("interval.menu.end")
                     }
-                    planNamePill
-                        .accessibilityIdentifier("interval.planName")
-                    if showsCoachSays {
-                        IntervalCoachSaysHost(plan: plan, runner: runner)
-                    }
+                    IntervalProgressReadout(plan: plan, runner: runner)
                     IntervalPhaseReadout(runner: runner)
                     IntervalRoundReadout(plan: plan, runner: runner)
-                    IntervalProgressReadout(plan: plan, runner: runner)
-                    IntervalHRReadout(tracker: hrTracker)
-                    if usesGPS {
-                        IntervalRouteReadout(location: model.location, recorder: recorder)
-                            .frame(maxHeight: 170)
-                            .accessibilityIdentifier("interval.routePanel")
+                    HStack(alignment: .top, spacing: 16) {
+                        IntervalHRReadout(tracker: hrTracker)
+                        IntervalNextPhaseReadout(plan: plan, runner: runner)
                     }
+                    Spacer(minLength: 0)
                 }
                 .padding(.horizontal, CadenceTheme.pagePaddingCompact)
-                .padding(.vertical, CadenceTheme.pageTopInset)
+                .padding(.top, CadenceTheme.pageTopInset)
+                .padding(.bottom, CadenceTheme.pageBottomInset)
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: CadenceTheme.bottomBarGap) {
-                    HStack(spacing: 16) {
-                        Button(action: { showSkipConfirmation = true }) {
-                            Label("Skip", systemImage: "forward.fill")
-                                .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(CadenceSecondaryButtonStyle())
-                        .accessibilityIdentifier("interval.skip")
-                        .accessibilityLabel("Skip phase")
-
-                        IntervalAddMinuteButton(runner: runner)
-                    }
-                    WorkoutControlBar(
+                CadenceBottomBar {
+                    CardioLiveActionBar(
                         isPaused: runner.isPaused,
                         onPauseToggle: togglePause,
                         onEnd: { Task { await finish() } },
+                        onMinimize: { dismiss() },
                         idPrefix: "interval",
-                        endTint: .black.opacity(0.4),
-                        pauseTint: .black.opacity(0.4)
-                    )
-                    if runner.isPaused {
-                        ReturnToTodayButton(idPrefix: "interval") { dismiss() }
-                    }
+                        pauseTint: CadenceTheme.time)
                 }
-                .padding(.horizontal, CadenceTheme.pagePaddingCompact)
-                .padding(.vertical, CadenceTheme.bottomBarVerticalPadding)
-                .background(Color.black.opacity(0.22))
             }
             IntervalPhaseChangeObserver(runner: runner, onChange: handlePhaseChange)
         }
@@ -220,6 +215,24 @@ struct IntervalView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("This will advance to the next phase.")
+        }
+        .confirmationDialog("End workout?", isPresented: $showEndConfirmation,
+                            titleVisibility: .visible) {
+            Button("End workout", role: .destructive) { Task { await finish() } }
+                .accessibilityIdentifier("workout.endConfirm")
+            Button("Keep going", role: .cancel) {}
+                .accessibilityIdentifier("workout.endCancel")
+        }
+        .sheet(isPresented: $showingCoach) {
+            CardioInfoSheet(title: "Coach says") {
+                IntervalCoachSaysHost(plan: plan, runner: runner)
+            }
+        }
+        .sheet(isPresented: $showingRoute) {
+            CardioInfoSheet(title: "Route") {
+                IntervalRouteReadout(location: model.location, recorder: recorder)
+                    .frame(minHeight: 280)
+            }
         }
         .onAppear {
             cues.spokenEnabled = settings.spokenCues

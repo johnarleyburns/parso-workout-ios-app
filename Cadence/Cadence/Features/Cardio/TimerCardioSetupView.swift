@@ -8,11 +8,13 @@ struct TimerCardioSetup: Identifiable {
     let id = UUID()
     let type: CardioType
     let suggestedMinutes: Int?
+    var suggestion: CardioSuggestion? = nil
 }
 
 struct TimerCardioSetupView: View {
     let type: CardioType
     var suggestedMinutes: Int? = nil
+    var suggestion: CardioSuggestion? = nil
     var scheduleOnly: Bool = false
     var initialScheduleDate: Date = Date()
     var onScheduled: (() -> Void)? = nil
@@ -21,168 +23,322 @@ struct TimerCardioSetupView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(\.dismiss) private var dismiss
     @State private var started = false
+    @State private var startedSwim = false
     @State private var preWorkoutCountdown: Int
     @State private var useHR: Bool
     @State private var indoors = true
     @State private var mode: CardioTrainingMode = .steady
     @State private var interval = CardioIntervalSelection(storedID: nil)
     @State private var intervalPlan: IntervalPlan?
+    @State private var selectedType: CardioType
+    @State private var customTitle: String?
+    @State private var warmupEnabled = false
+    @State private var cooldownEnabled = false
+    @State private var warmupMinutes: Int
+    @State private var cooldownMinutes: Int
+    @State private var showingActivities = false
+    @State private var showingCustomActivity = false
+    @State private var showingHR = false
+    @State private var showingWarmup = false
+    @State private var showingCooldown = false
+    @State private var showingOptions = false
+    @State private var estimatedIntensity: EstimatedCardioIntensity?
+    @State private var hrConnected = false
 
     init(type: CardioType, suggestedMinutes: Int? = nil,
+         suggestion: CardioSuggestion? = nil,
          scheduleOnly: Bool = false,
          initialScheduleDate: Date = Date(),
          onScheduled: (() -> Void)? = nil,
          onSaved: @escaping (CardioWorkout) -> Void = { _ in }) {
         self.type = type
         self.suggestedMinutes = suggestedMinutes
+        self.suggestion = suggestion
         self.scheduleOnly = scheduleOnly
         self.initialScheduleDate = initialScheduleDate
         self.onScheduled = onScheduled
         self.onSaved = onSaved
         let ws = WorkoutSettings.default
-        self._preWorkoutCountdown = State(initialValue: ws.preWorkoutCountdown)
-        self._useHR = State(initialValue: ws.useHRMonitoring)
+        _preWorkoutCountdown = State(initialValue: ws.preWorkoutCountdown)
+        _useHR = State(initialValue: ws.useHRMonitoring)
+        _selectedType = State(initialValue: type)
+        _indoors = State(initialValue: !type.usesGPS)
+        _warmupMinutes = State(initialValue: max(1, suggestion?.warmupMinutes ?? ws.warmupMinutes))
+        _cooldownMinutes = State(initialValue: max(1, suggestion?.cooldownMinutes ?? ws.cooldownMinutes))
     }
 
     var body: some View {
         if let intervalPlan {
-            IntervalView(plan: intervalPlan, saveType: type,
+            IntervalView(plan: intervalPlan,
+                         saveType: intervalPlan.name == "Boxing" ? .boxing : selectedType,
                          captureHR: settings.useHRMonitoring,
+                         customTitle: customTitle,
+                         estimatedIntensity: estimatedIntensity,
                          onSaved: onSaved)
+        } else if startedSwim {
+            SwimRecordView(estimatedIntensity: estimatedIntensity, onSaved: onSaved)
         } else if started {
-            RecordCardioView(initialType: type, tracksGPS: type.usesGPS ? !indoors : nil,
-                             captureHR: settings.useHRMonitoring, onSaved: onSaved)
+            RecordCardioView(initialType: selectedType,
+                             tracksGPS: selectedType.usesGPS ? !indoors : nil,
+                             customTitle: customTitle,
+                             captureHR: settings.useHRMonitoring,
+                             estimatedIntensity: estimatedIntensity,
+                             warmupMinutes: warmupEnabled ? warmupMinutes : 0,
+                             cooldownMinutes: cooldownEnabled ? cooldownMinutes : 0,
+                             onSaved: onSaved)
         } else {
             setupScreen
         }
+    }
+
+    private var hero: RedesignCardioStartHero {
+        RedesignCardioStartPresenter.hero(
+            type: selectedType, suggestion: suggestion, suggestedMinutes: suggestedMinutes)
     }
 
     private var setupScreen: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-                    VStack(spacing: CadenceTheme.cardContentGap) {
-                        Image(systemName: type.symbol)
-                            .scaledSystemFont(64, relativeTo: .largeTitle)
-                            .foregroundStyle(CadenceTheme.accentText)
-                            .accessibilityHidden(true)
-                        Text(type.displayName).cadenceFont(.title)
-                            .foregroundStyle(CadenceTheme.textPrimary)
+                    HStack {
+                        CadenceCircleButton(systemImage: "chevron.down", label: "Close",
+                                            accessibilityIdentifier: "timerCardio.cancel") {
+                            dismiss()
+                        }
+                        Spacer(minLength: 0)
+                        CadenceCircleButton(systemImage: "slider.horizontal.3", label: "Options",
+                                            accessibilityIdentifier: "timerCardio.options") {
+                            showingOptions = true
+                        }
                     }
-                    .frame(maxWidth: .infinity)
-
-                    if let suggestedMinutes {
-                        Label("Coach suggests \(suggestedMinutes) min", systemImage: "clock")
-                            .cadenceFont(.body).foregroundStyle(CadenceTheme.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityIdentifier("timerCardio.suggested")
-                    }
-
+                    Text("Cardio")
+                        .cadenceFont(.screenTitle)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityIdentifier("timerCardio.title")
+                    RedesignHeroCard(
+                        title: hero.title,
+                        detail: hero.detail,
+                        rationale: hero.rationale,
+                        citationIDs: suggestion?.citationIDs ?? [],
+                        tint: CadenceTheme.cardio,
+                        showsAction: !scheduleOnly,
+                        actionIdentifier: "timerCardio.start",
+                        action: saveAndStart)
                     CardioModeCompactPicker(mode: $mode, interval: $interval)
-
-                    VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
-                        Stepper("Get-ready countdown: \(preWorkoutCountdown > 0 ? "\(preWorkoutCountdown)s" : "off")",
-                                value: $preWorkoutCountdown, in: 0...60, step: 5)
-                            .accessibilityIdentifier("timerCardio.countdown")
-                            .frame(minHeight: CadenceTheme.rowMinHeight)
-                        Toggle("Use HR monitoring", isOn: $useHR)
-                            .accessibilityIdentifier("timerCardio.hrToggle")
-                            .frame(minHeight: CadenceTheme.rowMinHeight)
+                    rowsCard
+                    if scheduleOnly {
+                        scheduleSection
+                    } else if !scheduleOnly {
+                        EmptyView()
                     }
-                    .padding(CadenceTheme.cardInset)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(CadenceTheme.surface,
-                                in: RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
+                }
+                .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+                .padding(.top, CadenceTheme.pageTopInset)
+                .padding(.bottom, CadenceTheme.pageBottomInset)
+                .frame(maxWidth: 680, alignment: .leading)
+                .frame(maxWidth: .infinity)
+            }
+            .background(CadenceTheme.background.ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
+            .sheet(isPresented: $showingActivities) {
+                NavigationStack {
+                    CardioAllActivitiesView(
+                        selectedType: selectedType,
+                        onSelect: { type in
+                            selectedType = type
+                            if !type.usesGPS { indoors = true }
+                            showingActivities = false
+                        },
+                        onCustom: {
+                            showingActivities = false
+                            Task { @MainActor in
+                                await Task.yield()
+                                showingCustomActivity = true
+                            }
+                        },
+                        onClose: { showingActivities = false })
+                }
+            }
+            .sheet(isPresented: $showingCustomActivity) {
+                NavigationStack {
+                    OtherCardioEntryView(onStart: { description, gps, mode, protocolID in
+                        let trimmed = description.trimmingCharacters(in: .whitespacesAndNewlines)
+                        customTitle = trimmed.isEmpty ? nil : trimmed
+                        selectedType = .other
+                        indoors = !gps
+                        self.mode = mode
+                        interval.select(protocolID)
+                        showingCustomActivity = false
+                    })
+                }
+            }
+            .sheet(isPresented: $showingHR) {
+                HRConnectView(workoutType: selectedType,
+                              showsIntensityEstimate: true) { hasHR, estimate in
+                    hrConnected = hasHR
+                    if hasHR { useHR = true }
+                    if let estimate { estimatedIntensity = estimate }
+                    showingHR = false
+                }
+            }
+            .sheet(isPresented: $showingWarmup) {
+                CardioPhaseDurationSheet(title: "Warm-up",
+                                         isEnabled: $warmupEnabled,
+                                         minutes: $warmupMinutes,
+                                         onClose: { showingWarmup = false })
+            }
+            .sheet(isPresented: $showingCooldown) {
+                CardioPhaseDurationSheet(title: "Cool-down",
+                                         isEnabled: $cooldownEnabled,
+                                         minutes: $cooldownMinutes,
+                                         onClose: { showingCooldown = false })
+            }
+            .sheet(isPresented: $showingOptions) { optionsSheet }
+            .onAppear { loadSettings() }
+        }
+        .accessibilityIdentifier("timerCardio.screen")
+    }
 
-                    if type.usesGPS {
+    private var rowsCard: some View {
+        RedesignGroupedCard {
+            RedesignValueRow(
+                title: "Activity",
+                value: activityValue,
+                showsChevron: !scheduleOnly,
+                identifier: "timerCardio.activity") {
+                    showingActivities = true
+                }
+            Divider().overlay(CadenceTheme.separator)
+            RedesignValueRow(
+                title: "Warm-up",
+                value: RedesignCardioStartPresenter.phaseValue(
+                    enabled: warmupEnabled, minutes: warmupMinutes),
+                identifier: "timerCardio.warmup") {
+                    showingWarmup = true
+                }
+            Divider().overlay(CadenceTheme.separator)
+            RedesignValueRow(
+                title: "Cool-down",
+                value: RedesignCardioStartPresenter.phaseValue(
+                    enabled: cooldownEnabled, minutes: cooldownMinutes),
+                identifier: "timerCardio.cooldown") {
+                    showingCooldown = true
+                }
+            Divider().overlay(CadenceTheme.separator)
+            RedesignValueRow(
+                title: "Heart rate",
+                value: hrConnected ? String(localized: "Connected")
+                                   : String(localized: "Connect"),
+                identifier: "timerCardio.heartRate") {
+                    showingHR = true
+                }
+        }
+    }
+
+    private var activityValue: String {
+        if selectedType == .other, let customTitle, !customTitle.isEmpty {
+            return customTitle
+        }
+        return RedesignCardioStartPresenter.activityValue(
+            type: selectedType, indoor: indoors)
+    }
+
+    @ViewBuilder
+    private var scheduleSection: some View {
+        ScheduleWorkoutSection(
+            title: scheduleTitle,
+            payloadData: schedulePayloadData,
+            payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
+            defaultDurationMinutes: scheduleDefaultMinutes,
+            hasDurationEstimate: hasScheduleEstimate,
+            initialDate: scheduleOnly ? initialScheduleDate : nil,
+            forcedOn: scheduleOnly,
+            onSaved: scheduleOnly ? { onScheduled?() } : nil)
+    }
+
+    private var optionsSheet: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Stepper("Get-ready countdown: \(preWorkoutCountdown > 0 ? "\(preWorkoutCountdown)s" : "off")",
+                            value: $preWorkoutCountdown, in: 0...60, step: 5)
+                        .accessibilityIdentifier("timerCardio.countdown")
+                    Toggle("Use HR monitoring", isOn: $useHR)
+                        .accessibilityIdentifier("timerCardio.hrToggle")
+                }
+                if selectedType.usesGPS {
+                    Section {
                         Menu {
                             Button("Indoors") { indoors = true }
                                 .accessibilityIdentifier("timerCardio.indoors")
                             Button("Outdoors — use GPS") { indoors = false }
                                 .accessibilityIdentifier("timerCardio.outdoors")
                         } label: {
-                            HStack(spacing: CadenceTheme.rowTextGap) {
-                                Label("Indoors/Outdoors", systemImage: indoors ? "house.fill" : "location.fill")
+                            HStack {
+                                Label("Indoors/Outdoors",
+                                      systemImage: indoors ? "house.fill" : "location.fill")
                                 Spacer(minLength: 8)
                                 Text(indoors ? "Indoors" : "Outdoors")
                                     .foregroundStyle(CadenceTheme.textSecondary)
                                 Image(systemName: "chevron.up.chevron.down")
-                                    .cadenceFont(.captionSemibold)
                                     .foregroundStyle(CadenceTheme.textSecondary)
                             }
                             .cadenceFont(.bodySemibold)
                             .foregroundStyle(CadenceTheme.textPrimary)
-                            .padding(.horizontal, CadenceTheme.actionHorizontalPadding)
-                            .frame(maxWidth: .infinity, minHeight: CadenceTheme.actionMinHeight)
-                            .background(CadenceTheme.raisedSurface, in: Capsule())
-                            .overlay { Capsule().strokeBorder(CadenceTheme.separator, lineWidth: 1) }
-                            .contentShape(Capsule())
                         }
                         .cadenceStableMenu()
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("timerCardio.indoorsOutdoors")
                     }
-
-                    ScheduleWorkoutSection(
-                        title: scheduleTitle,
-                        payloadData: schedulePayloadData,
-                        payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
-                        defaultDurationMinutes: scheduleDefaultMinutes,
-                        hasDurationEstimate: hasScheduleEstimate,
-                        initialDate: scheduleOnly ? initialScheduleDate : nil,
-                        forcedOn: scheduleOnly,
-                        onSaved: scheduleOnly ? { onScheduled?() } : nil)
                 }
-                .padding(.horizontal, CadenceTheme.pagePaddingCompact)
-                .padding(.vertical, CadenceTheme.pageTopInset)
-            }
-            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                if !scheduleOnly {
-                    CadenceBottomBar {
-                        CadenceActionButton(
-                            title: mode == .intervals
-                                ? String(localized: "Start \(interval.title)")
-                                : String(localized: "Start \(type.displayName)"),
-                            systemImage: "play.fill") {
-                            saveAndStart()
-                        }
-                        .accessibilityIdentifier("timerCardio.start")
-                    }
+                Section {
+                    scheduleSection
                 }
             }
-            .navigationTitle("\(type.displayName) setup")
+            .scrollContentBackground(.hidden)
+            .background(CadenceTheme.background.ignoresSafeArea())
+            .navigationTitle("Options")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() }.accessibilityIdentifier("timerCardio.cancel")
+                    CadenceCircleButton(systemImage: "chevron.down", label: "Close") {
+                        showingOptions = false
+                    }
                 }
             }
-            .onAppear { loadSettings() }
         }
     }
 
     private var scheduleTitle: String {
-        if mode == .intervals {
-            return "\(type.displayName) · \(interval.title)"
+        let base: String
+        if selectedType == .other, let customTitle, !customTitle.isEmpty {
+            base = customTitle
+        } else {
+            base = RedesignCardioStartPresenter.activityTitle(for: selectedType)
         }
-        return type.displayName
+        if mode == .intervals {
+            return "\(base) · \(interval.title)"
+        }
+        return base
     }
 
     private var schedulePayloadData: Data {
-        (try? ScheduledWorkoutStore.encode(cardioType: type, title: scheduleTitle)) ?? Data()
+        (try? ScheduledWorkoutStore.encode(cardioType: selectedType,
+                                           title: scheduleTitle)) ?? Data()
     }
 
     private var hasScheduleEstimate: Bool {
         if mode == .intervals { return interval.plan.totalDuration > 0 }
-        return (suggestedMinutes ?? 0) > 0
+        return (suggestion?.durationMinutes ?? suggestedMinutes ?? 0) > 0
     }
 
     private var scheduleDefaultMinutes: Int {
         if mode == .intervals {
             return ScheduledWorkoutDefaults.cardioMinutes(intervalPlan: interval.plan)
         }
-        return ScheduledWorkoutDefaults.minutes(estimate: suggestedMinutes)
+        return ScheduledWorkoutDefaults.minutes(
+            estimate: suggestion?.durationMinutes ?? suggestedMinutes)
     }
 
     private func loadSettings() {
@@ -204,8 +360,8 @@ struct TimerCardioSetupView: View {
             autoPause: settings.lastCardioSettings.autoPause,
             intervalColorBlind: settings.lastCardioSettings.intervalColorBlind,
             spokenCues: settings.lastCardioSettings.spokenCues,
-            warmupMinutes: settings.lastCardioSettings.warmupMinutes,
-            cooldownMinutes: settings.lastCardioSettings.cooldownMinutes,
+            warmupMinutes: warmupMinutes,
+            cooldownMinutes: cooldownMinutes,
             useHRMonitoring: useHR
         )
         settings.lastCardioSettings = ws
@@ -214,6 +370,8 @@ struct TimerCardioSetupView: View {
         if mode == .intervals {
             settings.lastIntervalProtocolID = interval.protocolID
             intervalPlan = interval.plan
+        } else if selectedType == .swim {
+            startedSwim = true
         } else {
             started = true
         }

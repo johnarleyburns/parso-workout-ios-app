@@ -3,15 +3,13 @@ import SwiftData
 import CadenceCore
 import CadencePhoneFeatures
 
-/// Yoga landing surface. Custom routines come first, then the pinned fydb++
-/// catalog; completed sessions are local SwiftData rows. Presented as a
-/// full-screen flow so Done can return to Home rather than the routine list.
-/// The builder persists a saved routine before starting it, so Save and Start
-/// share one non-destructive write path.
+/// Yoga routines (SPEC §4.12 `YogaRoutines`): my routines + Create routine,
+/// then the pinned fydb++ catalog. Completed sessions stay local SwiftData rows.
 struct YogaHomeView: View {
     let onFinish: () -> Void
 
     @Environment(\.locale) private var locale
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Query(sort: \MindfulnessSession.start, order: .reverse)
     private var sessions: [MindfulnessSession]
@@ -38,42 +36,56 @@ struct YogaHomeView: View {
     }
 
     var body: some View {
-        List {
-            if isLoading {
-                Section {
-                    HStack(spacing: CadenceTheme.rowGap) {
-                        ProgressView()
-                        Text("Loading...")
-                            .foregroundStyle(CadenceTheme.textSecondary)
-                    }
-                    .frame(minHeight: CadenceTheme.rowMinHeight)
-                    .accessibilityIdentifier("yoga.loading")
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: CadenceTheme.rowGap) {
+                CadenceCircleButton(systemImage: "chevron.left", label: "Back",
+                                    accessibilityIdentifier: "yoga.close") {
+                    dismiss()
                 }
-            } else if let catalog = activeCatalog {
-                customRoutinesSection(catalog)
-                routinesSection(catalog)
-                recentSection
-            } else {
-                Section {
-                    ContentUnavailableView {
-                        Label("Try Again", systemImage: "exclamationmark.triangle")
-                    } description: {
-                        Text(verbatim: "The bundled yoga catalog could not be loaded.")
-                    } actions: {
-                        Button("Try Again") { Task { await load() } }
+                Text("Yoga routines")
+                    .cadenceFont(.screenTitle)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+            .padding(.top, CadenceTheme.pageTopInset)
+            .padding(.bottom, 8)
+            List {
+                if isLoading {
+                    Section {
+                        HStack(spacing: CadenceTheme.rowGap) {
+                            ProgressView()
+                            Text("Loading...")
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                        }
+                        .frame(minHeight: CadenceTheme.rowMinHeight)
+                        .accessibilityIdentifier("yoga.loading")
+                    }
+                } else if let catalog = activeCatalog {
+                    customRoutinesSection(catalog)
+                    routinesSection(catalog)
+                    recentSection
+                } else {
+                    Section {
+                        ContentUnavailableView {
+                            Label("Try Again", systemImage: "exclamationmark.triangle")
+                        } description: {
+                            Text(verbatim: "The bundled yoga catalog could not be loaded.")
+                        } actions: {
+                            Button("Try Again") { Task { await load() } }
+                        }
                     }
                 }
             }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .background(CadenceTheme.background)
         }
-        .scrollContentBackground(.hidden)
-        .background(CadenceTheme.groupedSurface.ignoresSafeArea())
+        .background(CadenceTheme.background.ignoresSafeArea())
+        .navigationBarBackButtonHidden(true)
+        .toolbar(.hidden, for: .navigationBar)
         .navigationTitle("Yoga routines")
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                CadenceToolbarIconButton(systemImage: "xmark", label: "Close") { onFinish() }
-                    .accessibilityIdentifier("yoga.close")
-            }
-        }
         .task { await load() }
         .sheet(item: $activeSheet) { sheet in
             if let catalog = activeCatalog {
@@ -107,36 +119,7 @@ struct YogaHomeView: View {
     }
 
     private func customRoutinesSection(_ catalog: YogaCatalog) -> some View {
-        Section("Custom Routines") {
-            Button {
-                activeSheet = .createChoice
-            } label: {
-                HStack(spacing: CadenceTheme.rowGap) {
-                    Image(systemName: "plus.circle.fill")
-                        .cadenceFont(.captionSemibold)
-                        .foregroundStyle(CadenceTheme.yoga)
-                        .frame(width: CadenceTheme.rowIconColumn)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
-                        Text("Create My Own Routine")
-                            .cadenceFont(.bodySemibold)
-                            .foregroundStyle(CadenceTheme.textPrimary)
-                        Text("Start from an empty routine or a copy")
-                            .cadenceFont(.caption)
-                            .foregroundStyle(CadenceTheme.textSecondary)
-                    }
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right")
-                        .cadenceFont(.captionSemibold)
-                        .foregroundStyle(CadenceTheme.textSecondary)
-                        .accessibilityHidden(true)
-                }
-                .frame(minHeight: CGFloat(LayoutMetrics.listRowMinHeight))
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("yoga.createRoutine")
-
+        Section {
             ForEach(customRoutines) { routine in
                 if let plan = try? CustomYogaRoutineStore.plan(for: routine, catalog: catalog) {
                     NavigationLink {
@@ -151,6 +134,8 @@ struct YogaHomeView: View {
                     } label: {
                         YogaRoutineSummaryRow(plan: plan, isCustom: true)
                     }
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                     .accessibilityIdentifier("yoga.customRoutine.\(routine.id.uuidString)")
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         Button(role: .destructive) {
@@ -162,7 +147,35 @@ struct YogaHomeView: View {
                     }
                 }
             }
+            Button {
+                activeSheet = .createChoice
+            } label: {
+                HStack(spacing: CadenceTheme.rowGap) {
+                    Image(systemName: "plus")
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.yoga)
+                        .frame(width: CadenceTheme.rowIconColumn)
+                        .accessibilityHidden(true)
+                    Text("Create routine")
+                        .cadenceFont(.bodyMedium)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .cadenceFont(.captionSemibold)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .accessibilityHidden(true)
+                }
+                .frame(minHeight: CadenceTheme.rowMinHeight)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .listRowBackground(Color.clear)
+            .accessibilityIdentifier("yoga.createRoutine")
+        } header: {
+            CadenceSectionLabel("My routines")
         }
+        .listRowInsets(EdgeInsets(top: 0, leading: CadenceTheme.pagePaddingCompact,
+                                  bottom: 0, trailing: CadenceTheme.pagePaddingCompact))
     }
 
     @ViewBuilder
@@ -173,7 +186,7 @@ struct YogaHomeView: View {
                 catalog: catalog,
                 customRoutines: customRoutines) { presentation in
                     activeSheet = .editor(presentation)
-                }
+            }
         case .editor(let presentation):
             YogaRoutineBuilderView(
                 mode: presentation.mode,
@@ -183,25 +196,32 @@ struct YogaHomeView: View {
     }
 
     private func routinesSection(_ catalog: YogaCatalog) -> some View {
-        Section("Routines") {
+        Section {
             ForEach(YogaRoutinePlanBuilder.plans(catalog: catalog, locale: locale.identifier)) { plan in
                 NavigationLink {
                     YogaRoutineDetailView(plan: plan, catalog: catalog, onFinish: onFinish)
                 } label: {
                     YogaRoutineSummaryRow(plan: plan, isCustom: false)
                 }
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
                 .accessibilityIdentifier("yoga.routine.\(plan.id)")
             }
+        } header: {
+            CadenceSectionLabel("Routines")
         }
+        .listRowInsets(EdgeInsets(top: 0, leading: CadenceTheme.pagePaddingCompact,
+                                  bottom: 0, trailing: CadenceTheme.pagePaddingCompact))
     }
 
     @ViewBuilder
     private var recentSection: some View {
-        Section("Recent") {
+        Section {
             if yogaSessions.isEmpty {
                 Text("No sessions yet")
                     .foregroundStyle(CadenceTheme.textSecondary)
                     .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
+                    .listRowBackground(Color.clear)
             } else {
                 ForEach(yogaSessions.prefix(5)) { session in
                     VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
@@ -219,9 +239,14 @@ struct YogaHomeView: View {
                         .foregroundStyle(CadenceTheme.textSecondary)
                     }
                     .frame(minHeight: CGFloat(LayoutMetrics.listRowMinHeight), alignment: .leading)
+                    .listRowBackground(Color.clear)
                 }
             }
+        } header: {
+            CadenceSectionLabel("Recent")
         }
+        .listRowInsets(EdgeInsets(top: 0, leading: CadenceTheme.pagePaddingCompact,
+                                  bottom: 0, trailing: CadenceTheme.pagePaddingCompact))
     }
 
     private func load() async {

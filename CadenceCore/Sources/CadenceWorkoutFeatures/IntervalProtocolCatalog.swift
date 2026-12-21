@@ -129,18 +129,42 @@ public enum IntervalProtocolCatalog {
 /// phone and Watch can share the exact fallback and plan logic.
 public struct CardioIntervalSelection: Equatable, Sendable {
     public private(set) var protocolID: String
+    /// A Boxing or Custom interval built on the Intervals screen. Preset
+    /// choices continue to resolve through `protocolID` (and persist there).
+    public private(set) var customPlan: IntervalPlan?
 
     public init(storedID: String?) {
         protocolID = IntervalProtocolCatalog.resolvedProtocolID(storedID)
+        customPlan = nil
     }
 
     public var option: IntervalProtocolOption { IntervalProtocolCatalog.option(id: protocolID) }
-    public var plan: IntervalPlan { option.plan }
-    public var title: String { option.title }
-    public var subtitle: String { option.subtitle }
+    public var plan: IntervalPlan { customPlan ?? option.plan }
+    public var title: String { customPlan?.name ?? option.title }
+    public var subtitle: String {
+        if let customPlan {
+            let minutes = max(1, Int((customPlan.totalDuration / 60).rounded()))
+            return "~ \(minutes) min"
+        }
+        return option.subtitle
+    }
 
     public mutating func select(_ id: String) {
         protocolID = IntervalProtocolCatalog.resolvedProtocolID(id)
+        customPlan = nil
+    }
+
+    /// Selects a full interval plan. Catalog presets keep their id; Boxing
+    /// and Custom plans are held as the active selection for this setup.
+    public mutating func select(plan: IntervalPlan) {
+        if let option = IntervalProtocolCatalog.all.first(where: {
+            $0.plan == plan || $0.plan.name == plan.name
+        }) {
+            protocolID = option.id
+            customPlan = nil
+        } else {
+            customPlan = plan
+        }
     }
 }
 

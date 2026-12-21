@@ -256,7 +256,7 @@ extension SessionView {
             refreshStrengthSheetsAfterTransition { managePartnersPresented = true }
         case .heartRate:
             strengthOptionsPresented = false
-            refreshStrengthSheetsAfterTransition { showHRInfo = true }
+            refreshStrengthSheetsAfterTransition { showHRConnect = true }
         case .restrictEquipment:
             strengthOptionsPresented = false
             refreshStrengthSheetsAfterTransition { equipmentRestrictionsPresented = true }

@@ -165,6 +165,7 @@ struct YogaRoutinePlayerView: View {
                 Image(systemName: "ellipsis")
                     .cadenceFont(.bodySemibold)
                     .foregroundStyle(CadenceTheme.textPrimary)
+                    .accessibilityHidden(true)
                     .frame(width: CadenceTheme.circleButtonDiameter,
                            height: CadenceTheme.circleButtonDiameter)
                     .background(CadenceTheme.card, in: Circle())

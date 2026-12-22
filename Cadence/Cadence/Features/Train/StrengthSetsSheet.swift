@@ -93,6 +93,7 @@ struct StrengthSetsSheet: View {
                                 HStack(spacing: 10) {
                                     Image(systemName: "plus")
                                         .cadenceFont(.bodySemibold)
+                                        .accessibilityHidden(true)
                                     Text("Add set").cadenceFont(.bodyMedium)
                                     Spacer(minLength: 0)
                                 }
@@ -113,6 +114,7 @@ struct StrengthSetsSheet: View {
                                     Image(systemName: "chevron.right")
                                         .cadenceFont(.captionSemibold)
                                         .foregroundStyle(CadenceTheme.textSecondary)
+                                        .accessibilityHidden(true)
                                 }
                                 .padding(.horizontal, CadenceTheme.cardInset)
                                 .frame(minHeight: CadenceTheme.rowMinHeight)
@@ -169,6 +171,7 @@ struct StrengthSetsSheet: View {
                 Image(systemName: "checkmark.circle.fill")
                     .cadenceFont(.title)
                     .foregroundStyle(CadenceTheme.strength)
+                    .accessibilityHidden(true)
             case .current:
                 ZStack {
                     Circle().stroke(CadenceTheme.strength, lineWidth: 2)

@@ -19,6 +19,8 @@ extension PhoneScreenshotCatalogContent {
     @ViewBuilder
     private func yogaContent(catalog: YogaCatalog, plan: YogaRoutinePlan) -> some View {
         switch screen {
+        case .yogaStartView:
+            NavigationStack { YogaStartView(onFinish: {}) }
         case .yogaHomeView:
             NavigationStack { YogaHomeView(onFinish: {}) }
         case .yogaRoutineDetailView:

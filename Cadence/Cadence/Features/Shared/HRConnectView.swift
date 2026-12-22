@@ -90,65 +90,71 @@ struct HRConnectView: View {
     private var sourcesCard: some View {
         RedesignGroupedCard {
             VStack(spacing: 0) {
-                HStack(spacing: 12) {
-                    Circle()
-                        .fill(watchBPM != nil ? CadenceTheme.success : CadenceTheme.textTertiary)
-                        .frame(width: 10, height: 10)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Apple Watch")
-                            .cadenceFont(.bodyMedium)
-                            .foregroundStyle(CadenceTheme.textPrimary)
-                        if let bpm = watchBPM {
-                            Text(verbatim: "\(bpm) bpm")
-                                .cadenceFont(.caption)
-                                .foregroundStyle(CadenceTheme.textSecondary)
-                                .accessibilityIdentifier("hrConnect.watchBPM")
+                Button {
+                    requestWatchHR()
+                } label: {
+                    HStack(spacing: 12) {
+                        Circle()
+                            .fill(watchBPM != nil ? CadenceTheme.success : CadenceTheme.textTertiary)
+                            .frame(width: 10, height: 10)
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Apple Watch")
+                                .cadenceFont(.bodyMedium)
+                                .foregroundStyle(CadenceTheme.textPrimary)
+                            if let bpm = watchBPM {
+                                Text(verbatim: "\(bpm) bpm")
+                                    .cadenceFont(.caption)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
+                                    .accessibilityIdentifier("hrConnect.watchBPM")
+                            }
                         }
+                        Spacer(minLength: 8)
+                        Text(verbatim: RedesignHRConnectPresenter.appleWatchStatus(
+                            available: model.watchAvailable, bpm: watchBPM))
+                            .cadenceFont(.body)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                        Image(systemName: "chevron.right")
+                            .cadenceFont(.captionSemibold)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .accessibilityHidden(true)
                     }
-                    Spacer(minLength: 8)
-                    Text(verbatim: RedesignHRConnectPresenter.appleWatchStatus(
-                        available: model.watchAvailable, bpm: watchBPM))
-                        .cadenceFont(.body)
-                        .foregroundStyle(CadenceTheme.textSecondary)
-                    Image(systemName: "chevron.right")
-                        .cadenceFont(.captionSemibold)
-                        .foregroundStyle(CadenceTheme.textSecondary)
-                        .accessibilityHidden(true)
+                    .padding(.horizontal, CadenceTheme.cardInset)
+                    .frame(minHeight: CadenceTheme.rowMinHeight)
+                    .contentShape(Rectangle())
                 }
-                .padding(.horizontal, CadenceTheme.cardInset)
-                .frame(minHeight: CadenceTheme.rowMinHeight)
-                .contentShape(Rectangle())
-                .onTapGesture { requestWatchHR() }
+                .buttonStyle(.plain)
                 .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(.isButton)
                 .accessibilityIdentifier("hrConnect.appleWatch")
                 Divider().overlay(CadenceTheme.separator)
-                HStack(spacing: 12) {
-                    Circle()
-                        .fill(strapConnected ? CadenceTheme.success : CadenceTheme.textTertiary)
-                        .frame(width: 10, height: 10)
-                        .accessibilityHidden(true)
-                    Text(verbatim: defaultDevice?.name ?? String(localized: "Chest strap"))
-                        .cadenceFont(.bodyMedium)
-                        .foregroundStyle(CadenceTheme.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 8)
-                    Text(verbatim: RedesignHRConnectPresenter.chestStrapStatus(
-                        connected: strapConnected))
-                        .cadenceFont(.body)
-                        .foregroundStyle(CadenceTheme.textSecondary)
-                    Image(systemName: "chevron.right")
-                        .cadenceFont(.captionSemibold)
-                        .foregroundStyle(CadenceTheme.textSecondary)
-                        .accessibilityHidden(true)
+                Button {
+                    connectDefaultStrap()
+                } label: {
+                    HStack(spacing: 12) {
+                        Circle()
+                            .fill(strapConnected ? CadenceTheme.success : CadenceTheme.textTertiary)
+                            .frame(width: 10, height: 10)
+                            .accessibilityHidden(true)
+                        Text(verbatim: defaultDevice?.name ?? String(localized: "Chest strap"))
+                            .cadenceFont(.bodyMedium)
+                            .foregroundStyle(CadenceTheme.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 8)
+                        Text(verbatim: RedesignHRConnectPresenter.chestStrapStatus(
+                            connected: strapConnected))
+                            .cadenceFont(.body)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                        Image(systemName: "chevron.right")
+                            .cadenceFont(.captionSemibold)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .accessibilityHidden(true)
+                    }
+                    .padding(.horizontal, CadenceTheme.cardInset)
+                    .frame(minHeight: CadenceTheme.rowMinHeight)
+                    .contentShape(Rectangle())
                 }
-                .padding(.horizontal, CadenceTheme.cardInset)
-                .frame(minHeight: CadenceTheme.rowMinHeight)
-                .contentShape(Rectangle())
-                .onTapGesture { connectDefaultStrap() }
+                .buttonStyle(.plain)
                 .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(.isButton)
                 .accessibilityIdentifier("hrConnect.chestStrap")
             }
         }
@@ -166,26 +172,29 @@ struct HRConnectView: View {
             CadenceSectionLabel("Nearby")
             RedesignGroupedCard {
                 ForEach(Array(discoveredDevices.enumerated()), id: \.element.id) { index, device in
-                    HStack(spacing: 8) {
-                        Text(verbatim: device.name)
-                            .cadenceFont(.bodyMedium)
-                            .foregroundStyle(CadenceTheme.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 8)
-                        Text("Connect")
-                            .cadenceFont(.body)
-                            .foregroundStyle(CadenceTheme.textSecondary)
-                        Image(systemName: "chevron.right")
-                            .cadenceFont(.captionSemibold)
-                            .foregroundStyle(CadenceTheme.textSecondary)
-                            .accessibilityHidden(true)
+                    Button {
+                        connect(device)
+                    } label: {
+                        HStack(spacing: 8) {
+                            Text(verbatim: device.name)
+                                .cadenceFont(.bodyMedium)
+                                .foregroundStyle(CadenceTheme.textPrimary)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 8)
+                            Text("Connect")
+                                .cadenceFont(.body)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                            Image(systemName: "chevron.right")
+                                .cadenceFont(.captionSemibold)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                                .accessibilityHidden(true)
+                        }
+                        .padding(.horizontal, CadenceTheme.cardInset)
+                        .frame(minHeight: CadenceTheme.rowMinHeight)
+                        .contentShape(Rectangle())
                     }
-                    .padding(.horizontal, CadenceTheme.cardInset)
-                    .frame(minHeight: CadenceTheme.rowMinHeight)
-                    .contentShape(Rectangle())
-                    .onTapGesture { connect(device) }
+                    .buttonStyle(.plain)
                     .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(.isButton)
                     .accessibilityIdentifier("hrConnect.nearby.\(device.id.uuidString)")
                     if index < discoveredDevices.count - 1 {
                         Divider().overlay(CadenceTheme.separator)

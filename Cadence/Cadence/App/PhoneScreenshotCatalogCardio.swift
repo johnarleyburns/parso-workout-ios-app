@@ -16,6 +16,21 @@ extension PhoneScreenshotCatalogContent {
             } else {
                 EmptyView()
             }
+        case .cardioAllActivitiesView:
+            NavigationStack {
+                CardioAllActivitiesView(
+                    selectedType: .run,
+                    onSelect: { _ in },
+                    onCustom: {},
+                    onClose: {})
+            }
+        case .cardioGoalPickerView:
+            CardioGoalPickerView(
+                type: .run,
+                selectedGoalMeters: Binding<Double?>.constant(5000.0),
+                onClose: {})
+        case .hrConnectView:
+            HRConnectView(workoutType: .run, onDone: { _, _ in })
         case .cardioGoalSheet:
             CardioGoalSheet(type: .run, onStart: { _, _, _, _ in })
         case .logWorkoutPicker:

@@ -27,6 +27,7 @@ struct ScheduleWorkoutSection: View {
     var showsCheckbox: Bool = true
 
     @Environment(\.modelContext) private var context
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isExpanded: Bool
     @State private var isRepeating: Bool
     @State private var repeatDays: Set<Int>
@@ -117,7 +118,7 @@ struct ScheduleWorkoutSection: View {
                     disabled: false,
                     identifier: "schedule.checkbox") {
                     guard !forcedOn else { return }
-                    withAnimation(.easeInOut(duration: 0.18)) {
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) {
                         if !isExpanded {
                             if !hasExpandedOnce {
                                 selectedDate = ScheduledWorkoutDefaults.defaultDate()
@@ -190,7 +191,7 @@ struct ScheduleWorkoutSection: View {
                 isOn: isRepeating,
                 disabled: false,
                 identifier: "schedule.repeating") {
-                withAnimation(.easeInOut(duration: 0.18)) {
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) {
                     isRepeating.toggle()
                     if isRepeating && repeatDays.isEmpty {
                         repeatDays = [ScheduleWeekday.isoWeekday(for: selectedDate)]
@@ -224,7 +225,7 @@ struct ScheduleWorkoutSection: View {
                     isOn: hasRepeatEndDate,
                     disabled: false,
                     identifier: "schedule.repeatEnd") {
-                    withAnimation(.easeInOut(duration: 0.18)) {
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) {
                         hasRepeatEndDate.toggle()
                         if hasRepeatEndDate
                             && ScheduleDayKey.format(repeatEndDate)

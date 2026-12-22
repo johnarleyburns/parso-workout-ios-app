@@ -71,7 +71,7 @@ struct StrengthAddExerciseSheet: View {
                 HStack(spacing: 10) {
                     HStack(spacing: 8) {
                         Image(systemName: "magnifyingglass")
-                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .foregroundStyle(CadenceTheme.textSecondary).accessibilityHidden(true)
                         TextField("Search", text: $query)
                             .cadenceFont(.body)
                             .foregroundStyle(CadenceTheme.textPrimary)
@@ -246,7 +246,7 @@ struct StrengthAddExerciseSheet: View {
                 Spacer(minLength: 0)
                 Image(systemName: "plus")
                     .cadenceFont(.bodySemibold)
-                    .foregroundStyle(CadenceTheme.strength)
+                    .foregroundStyle(CadenceTheme.strength).accessibilityHidden(true)
             }
             .padding(.horizontal, CadenceTheme.cardInset)
             .frame(minHeight: CadenceTheme.rowMinHeight)
@@ -273,7 +273,7 @@ struct StrengthAddExerciseSheet: View {
                 Spacer(minLength: 0)
                 Image(systemName: "plus")
                     .cadenceFont(.bodySemibold)
-                    .foregroundStyle(CadenceTheme.strength)
+                    .foregroundStyle(CadenceTheme.strength).accessibilityHidden(true)
             }
             .padding(.horizontal, CadenceTheme.cardInset)
             .frame(minHeight: CadenceTheme.rowMinHeight)
@@ -298,7 +298,7 @@ struct StrengthAddExerciseSheet: View {
             Spacer(minLength: 0)
             Image(systemName: "plus")
                 .cadenceFont(.bodySemibold)
-                .foregroundStyle(CadenceTheme.strength)
+                .foregroundStyle(CadenceTheme.strength).accessibilityHidden(true)
         }
         .padding(.horizontal, CadenceTheme.cardInset)
         .frame(minHeight: CadenceTheme.rowMinHeight)

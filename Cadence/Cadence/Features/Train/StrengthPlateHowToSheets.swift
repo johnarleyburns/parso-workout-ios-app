@@ -61,6 +61,7 @@ struct StrengthPlatesSheet: View {
                         Image(systemName: "chevron.right")
                             .cadenceFont(.captionSemibold)
                             .foregroundStyle(CadenceTheme.textSecondary)
+                            .accessibilityHidden(true)
                     }
                     .padding(.horizontal, CadenceTheme.cardInset)
                     .frame(minHeight: CadenceTheme.rowMinHeight)

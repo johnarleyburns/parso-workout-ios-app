@@ -25,6 +25,7 @@ struct StrengthPlanSheet: View {
     let onWorkoutDetails: () -> Void
     var coachSays: AnyView? = nil
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pendingRemoveID: UUID? = nil
 
     var body: some View {
@@ -63,7 +64,7 @@ struct StrengthPlanSheet: View {
                     .accessibilityLabel("Plan options")
                     .accessibilityIdentifier("strength.plan.menu")
                     Button {
-                        withAnimation(.easeInOut(duration: 0.15)) {
+                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.15)) {
                             isEditing.toggle()
                             pendingRemoveID = nil
                         }
@@ -118,6 +119,7 @@ struct StrengthPlanSheet: View {
                                 HStack(spacing: 10) {
                                     Image(systemName: "plus")
                                         .cadenceFont(.bodySemibold)
+                                        .accessibilityHidden(true)
                                     Text("Add exercise")
                                         .cadenceFont(.bodyMedium)
                                     Spacer(minLength: 0)

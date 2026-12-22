@@ -11,6 +11,7 @@ struct YogaHomeView: View {
     @Environment(\.locale) private var locale
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query(sort: \MindfulnessSession.start, order: .reverse)
     private var sessions: [MindfulnessSession]
     @Query(filter: #Predicate<CustomYogaRoutine> { $0.deletedAt == nil },
@@ -115,7 +116,7 @@ struct YogaHomeView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .animation(.easeInOut(duration: 0.16), value: undoDelete?.id)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.16), value: undoDelete?.id)
     }
 
     private func customRoutinesSection(_ catalog: YogaCatalog) -> some View {
@@ -262,12 +263,12 @@ struct YogaHomeView: View {
     private func delete(_ routine: CustomYogaRoutine) {
         do {
             try CustomYogaRoutineStore.softDelete(routine, in: context)
-            withAnimation { undoDelete = routine }
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.16)) { undoDelete = routine }
             let id = routine.id
             Task { @MainActor in
                 try? await Task.sleep(for: .seconds(6))
                 if undoDelete?.id == id {
-                    withAnimation { undoDelete = nil }
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.16)) { undoDelete = nil }
                 }
             }
         } catch {
@@ -278,7 +279,7 @@ struct YogaHomeView: View {
     private func restore(_ routine: CustomYogaRoutine) {
         do {
             try CustomYogaRoutineStore.restore(routine, in: context)
-            withAnimation { undoDelete = nil }
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.16)) { undoDelete = nil }
         } catch {
             deleteError = error.localizedDescription
         }

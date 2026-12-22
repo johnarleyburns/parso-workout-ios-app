@@ -47,6 +47,27 @@ extension PhoneScreenshotCatalogContent {
         switch screen {
         case .homeView:
             HomeView()
+        case .thisWeekDetailView:
+            NavigationStack {
+                ThisWeekDetailView(
+                    week: fixtures.weekDisplayFixture,
+                    dashboard: fixtures.dashboardFixture,
+                    muscleHistory: fixtures.muscleHistory.map { [$0] } ?? [],
+                    isLoading: false,
+                    unit: .kilograms,
+                    setsPerMuscleGoal: 12,
+                    onOpenMuscleBalance: {})
+            }
+        case .whyWorkoutView:
+            NavigationStack {
+                WhyWorkoutView(
+                    presentation: fixtures.coachPresentationFixture,
+                    rationale: SuggestedWorkoutRationale(
+                        whyWorkout: "Back and chest are due.",
+                        exercises: []),
+                    workoutTitle: "Upper Body Strength",
+                    onStart: {})
+            }
         case .strengthView:
             StrengthView()
         case .cardioWeekView:

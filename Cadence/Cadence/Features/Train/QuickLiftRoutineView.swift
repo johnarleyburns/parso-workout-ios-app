@@ -25,10 +25,10 @@ struct QuickLiftRoutineView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(AppSettings.self) private var settings
     @Query(filter: #Predicate<CustomRoutine> { $0.deletedAt == nil },
            sort: \CustomRoutine.name) private var customRoutines: [CustomRoutine]
-
     @State private var activeSheet: QuickLiftSheet?
     @State private var pendingStart: QuickLiftStartRequest?
     @State private var suggestionTask: Task<Void, Never>?
@@ -122,7 +122,7 @@ struct QuickLiftRoutineView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .animation(.easeInOut(duration: 0.2), value: undoDelete?.id)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: undoDelete?.id)
     }
 
     private var customSection: some View {
@@ -360,12 +360,12 @@ struct QuickLiftRoutineView: View {
     private func delete(_ routine: CustomRoutine) {
         do {
             try CustomRoutineStore.softDelete(routine, in: context)
-            withAnimation { undoDelete = routine }
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.16)) { undoDelete = routine }
             let id = routine.id
             Task { @MainActor in
                 try? await Task.sleep(for: .seconds(6))
                 if undoDelete?.id == id {
-                    withAnimation { undoDelete = nil }
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.16)) { undoDelete = nil }
                 }
             }
         } catch {
@@ -376,7 +376,7 @@ struct QuickLiftRoutineView: View {
     private func restore(_ routine: CustomRoutine) {
         do {
             try CustomRoutineStore.restore(routine, in: context)
-            withAnimation { undoDelete = nil }
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.16)) { undoDelete = nil }
         } catch {
             deleteError = error.localizedDescription
         }

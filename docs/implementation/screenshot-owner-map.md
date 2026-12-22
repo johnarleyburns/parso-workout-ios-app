@@ -40,13 +40,19 @@ Catalog screens (121 from `MainActor-Audit.csv` C rows) map through
 
 ## Current repo coverage notes
 
-- The 121-entry `PhoneScreenshotCatalog` is the full-interface source catalog.
+- The 141-entry `PhoneScreenshotCatalog` is the full-interface source catalog. The
+  original 121 v3 entries are joined by the 20 redesigned iPhone/iPad surfaces
+  added in redesign Phase 6 (`StrengthStartView`, the strength set-flow sheets and
+  surfaces, `ThisWeekDetailView`, `WhyWorkoutView`, the Cardio start/HR connect
+  surfaces, `YogaStartView`, and `PlatesAndBarSettingsView`).
 - The 93 P states are the design walkthrough states; several share a single screen
   owner with injected data/state. P76–P93 are the primary v3 visual gates and are
   specified in the implementation ledger.
 - Runtime `simctl` full-inventory capture was regenerated on GitHub Actions
   macOS simulators on 2026-12-20 (App Screenshots runs 50568680706 for iPhone,
   50568682909 for iPad and 50566828437 for Watch);
-  all 121 iPhone, 121 iPad and 114 Watch screens are published under `docs/assets/`.
-  Side-by-side audit results and remaining exact-fixture/physical-device limits are in
+  the original 121 iPhone, 121 iPad and 114 Watch screens are published under
+  `docs/assets/`. The redesigned screens are captured by the same catalog walk on
+  the next App Screenshots run. Side-by-side audit results and remaining
+  exact-fixture/physical-device limits are in
   `docs/implementation/visual-fidelity-evidence.md`.

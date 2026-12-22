@@ -77,12 +77,12 @@ extension SessionView {
             if current != nil || next != nil {
                 HStack(spacing: 8) {
                     if let current {
-                        partnerTurnChip(label: "Lifting now", name: current.name,
+                        partnerTurnChip(label: String(localized: "Lifting now"), name: current.name,
                                         id: current.id, ids: ids,
                                         identifier: "session.partner.current")
                     }
                     if let next {
-                        partnerTurnChip(label: "Up next", name: next.name,
+                        partnerTurnChip(label: String(localized: "Up next"), name: next.name,
                                         id: next.id, ids: ids,
                                         identifier: "session.partner.next")
                     }
@@ -94,11 +94,11 @@ extension SessionView {
         .accessibilityIdentifier("session.partnerFocusBanner")
     }
 
-    private func partnerTurnChip(label: LocalizedStringKey, name: String,
+    private func partnerTurnChip(label: String, name: String,
                                  id: UUID?, ids: [UUID], identifier: String) -> some View {
         let tint = PartnerPalette.color(for: id, among: ids)
         return HStack(spacing: 5) {
-            Text(label)
+            Text(verbatim: label)
                 .cadenceFont(.caption)
                 .foregroundStyle(CadenceTheme.textSecondary)
             Text(verbatim: name)
@@ -111,7 +111,7 @@ extension SessionView {
         .background(tint.opacity(0.16), in: Capsule())
         .overlay(Capsule().strokeBorder(tint.opacity(0.6), lineWidth: 1))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text(label) + Text(": ") + Text(verbatim: name))
+        .accessibilityLabel(Text(verbatim: "\(label): \(name)"))
         .accessibilityIdentifier(identifier)
     }
 

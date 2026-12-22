@@ -206,6 +206,7 @@ extension SessionView {
                             Image(systemName: "checkmark.circle.fill")
                                 .foregroundStyle(CadenceTheme.strength)
                                 .opacity(row.status == .done ? 1 : 0)
+                                .accessibilityHidden(true)
                             if let exercise = strengthPlanExercisesByID()[row.id] {
                                 ExerciseThumbnail(
                                     imageName: exercise.imageName
@@ -238,6 +239,7 @@ extension SessionView {
                 } label: {
                     HStack(spacing: 10) {
                         Image(systemName: "plus").cadenceFont(.bodySemibold)
+                            .accessibilityHidden(true)
                         Text("Add exercise").cadenceFont(.bodyMedium)
                         Spacer(minLength: 0)
                     }

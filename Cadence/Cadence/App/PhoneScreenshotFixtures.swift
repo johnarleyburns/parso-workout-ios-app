@@ -75,6 +75,79 @@ final class PhoneScreenshotFixtures {
         warmupController.soundsEnabled = false
     }
 
+    /// Deterministic hero presentation for the redesigned Today / Why screens.
+    var coachPresentationFixture: HomeCoachPresentation {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "America/New_York") ?? .current
+        let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 20,
+                                                      hour: 9, minute: 41)) ?? Date()
+        let history = HomeWeeklyCoachHistory(
+            thisWeek: .init(strengthSessions: 2, trainingDays: 2),
+            lastWeek: .init(),
+            weekKey: "2026-12-14")
+        let input = HomeCoachPresentationInput(
+            now: now,
+            calendar: calendar,
+            isHydrating: false,
+            activeSession: nil,
+            scheduledItems: [],
+            indoorAlternative: nil,
+            justSavedWorkoutID: nil,
+            hasEligibleCompletedHistory: true,
+            hasEligiblePlan: true,
+            weeklyHistory: history,
+            recommendation: homeRecommendation,
+            weather: nil,
+            weatherCachedAt: nil,
+            weatherPreferenceEnabled: false,
+            weatherAuthorized: false,
+            unit: .kilograms,
+            historyRevision: "screenshot-catalog-redesign",
+            sessionStateKey: "none",
+            selectedPlanID: nil,
+            excludedKeys: [])
+        return HomeCoachPresentation.make(input: input)
+    }
+
+    /// Deterministic weekly dashboard for the redesigned This week screen.
+    var dashboardFixture: HomeDashboardState {
+        let rows = HomeDashboardPresenter.volumeRows(
+            setsByGroup: [.chest: 10, .shoulders: 8, .lats: 6, .triceps: 5],
+            tracked: [.chest, .shoulders, .lats, .triceps])
+        let cardioDetail = HomeDashboardState.CardioDetail(
+            loggedMinutes: 45,
+            easyMinutes: 45,
+            moderateMinutes: 0,
+            vigorousMinutes: 0,
+            moderateEquivalentMinutes: 45,
+            targetMinutes: 150,
+            citationID: CitationRegistry.piercy2018PhysicalActivityGuidelines.id)
+        return HomeDashboardState(
+            profileContext: .init(goal: "Hypertrophy", experience: "Intermediate", ageText: "35"),
+            strength: .init(completed: 12, target: 16,
+                            displayText: "12/16 sets", normalized: 0.75),
+            cardio: .init(completed: 45, target: 150,
+                          displayText: "45/150 min", normalized: 0.30),
+            volumeCoverage: .init(completed: 7, target: 12,
+                                  displayText: "7 sets", normalized: 0.58),
+            volume: rows,
+            cardioDetail: cardioDetail,
+            activityDose: nil,
+            suggestions: [],
+            yoga: .init(completed: 20, target: 150,
+                        displayText: "20/150 min", normalized: 0.13))
+    }
+
+    var weekDisplayFixture: RedesignWeekDisplay {
+        let dashboard = dashboardFixture
+        return RedesignWeekPresenter.make(
+            strength: dashboard.strength,
+            cardio: dashboard.cardio,
+            yoga: dashboard.yoga,
+            rows: dashboard.volume,
+            setsPerMuscleGoal: 12)
+    }
+
     nonisolated static func makeEditablePlan() -> EditablePlan {
         func sets(_ reps: Int, _ weight: Double) -> [EditableSet] {
             Array(repeating: EditableSet(targetReps: reps, targetWeight: weight), count: 3)
@@ -118,7 +191,7 @@ final class PhoneScreenshotFixtures {
         active.finishedSummary = nil
 
         populateDynamicFixtures(in: context)
-        if screen == .suggestExerciseView {
+        if screen == .suggestExerciseView || screen == .strengthAddExerciseSheet {
             suggestedExerciseRequest = try? SuggestedExerciseRequestFactory.make(
                 context: context,
                 settings: settings,
@@ -500,7 +573,8 @@ final class PhoneScreenshotFixtures {
 
     private func isYogaScreen(_ screen: PhoneScreenshotScreen) -> Bool {
         switch screen {
-        case .calendarYogaPickerView, .yogaHomeView, .yogaRoutineDetailView,
+        case .calendarYogaPickerView, .yogaStartView, .yogaHomeView,
+             .yogaRoutineDetailView,
              .customYogaRoutineDetailView, .yogaRoutinePlayerView,
              .yogaSessionSummaryView, .yogaRoutineBuilderView,
              .yogaRoutineBuilderStartChoiceView, .yogaPosePickerView,

@@ -8,12 +8,13 @@ import CadenceWorkoutFeatures
 struct ProgressSectionMenuButton: View {
     @Binding var selection: ProgressQuestionSelection
     var marksSelection = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Menu {
             ForEach(ProgressSectionMenu.items(for: marksSelection ? selection : nil)) { item in
                 Button {
-                    withAnimation(.easeInOut(duration: 0.15)) {
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.15)) {
                         selection.select(item.question)
                     }
                 } label: {

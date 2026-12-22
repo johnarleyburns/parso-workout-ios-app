@@ -12,6 +12,8 @@ extension PhoneScreenshotCatalogContent {
         switch screen {
         case .settingsView:
             NavigationStack { SettingsView() }
+        case .platesAndBarSettingsView:
+            NavigationStack { PlatesAndBarSettingsView() }
         case .settingsAdvancedView:
             NavigationStack { SettingsAdvancedView() }
         case .transparencyCenterView:

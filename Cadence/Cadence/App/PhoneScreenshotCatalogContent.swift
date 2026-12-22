@@ -39,7 +39,8 @@ struct PhoneScreenshotCatalogContent: View {
         case .rootTabView, .weekSurfaceView, .adaptiveProgressRoot,
              .adaptiveSessionRoot, .warmupPhaseCover, .guidedPhaseOverlay:
             return .root
-        case .homeView, .strengthView, .cardioWeekView, .homeMuscleDetailSheet,
+        case .homeView, .thisWeekDetailView, .whyWorkoutView,
+             .strengthView, .cardioWeekView, .homeMuscleDetailSheet,
              .homeRecommendationDetailSheet, .recommendationRationaleSheet,
              .readinessCheckInView, .recoveryOptionsView, .muscleGroupQuickStartView,
              .plannedWorkoutsListView, .plannedWorkoutDetailView,
@@ -54,7 +55,12 @@ struct PhoneScreenshotCatalogContent: View {
              .calendarYogaPickerView, .calendarCardioPickerView,
              .calendarEditScheduleView:
             return .calendar
-        case .sessionView, .workoutSummaryView, .sessionInlineEditorSheet,
+        case .strengthStartView, .strengthSetCardSurface, .strengthRestSurface,
+             .strengthOptionsSheet, .strengthPlanSheet, .strengthSetsSheet,
+             .strengthAddExerciseSheet, .strengthPlatesSheet, .strengthHowToSheet,
+             .strengthKeypadSheet, .strengthLastTimeSheet,
+             .strengthRemoveConfirmationSheet, .strengthFinishSheet,
+             .sessionView, .workoutSummaryView, .sessionInlineEditorSheet,
              .inlineSetEditorView, .exercisePickerView, .exerciseSwapView,
              .findExercisesView, .exerciseDetailView, .templatesView,
              .templateEditorView, .customExerciseEditView,
@@ -64,7 +70,8 @@ struct PhoneScreenshotCatalogContent: View {
              .logStrengthEntryView, .previousWorkoutPicker, .workoutOptionsSheet,
              .workoutRoutinePicker, .liveWorkoutVolumeSummary:
             return .train
-        case .cardioDetailView, .cardioGoalSheet, .logWorkoutPicker, .logCardioView,
+        case .cardioDetailView, .cardioAllActivitiesView, .cardioGoalPickerView,
+             .hrConnectView, .cardioGoalSheet, .logWorkoutPicker, .logCardioView,
              .otherCardioEntryView, .intervalPickerView, .intervalInfoView,
              .outdoorCardioView, .recordCardioView, .swimRecordView,
              .timerCardioSetupView, .intervalSetupView, .intervalView:
@@ -78,7 +85,7 @@ struct PhoneScreenshotCatalogContent: View {
              .exerciseProgressView, .muscleCoverageFullListView, .historyView,
              .testsView, .assessmentDetailView, .recordAssessmentView:
             return .coachProgress
-        case .settingsView, .settingsAdvancedView, .transparencyCenterView,
+        case .settingsView, .platesAndBarSettingsView, .settingsAdvancedView, .transparencyCenterView,
              .backupRestoreCenterView, .exportView, .importView, .aboutView,
              .contributionSupportView, .customExerciseListView,
              .excludedExercisesView, .exerciseSuggestionExclusionSheet,
@@ -86,7 +93,7 @@ struct PhoneScreenshotCatalogContent: View {
              .weeklyGoalsView, .cardioIntensitySettingsView,
              .cardioIntensityScienceView, .hRMSettingsView, .healthPrimingView:
             return .settings
-        case .yogaHomeView, .yogaRoutineDetailView, .customYogaRoutineDetailView,
+        case .yogaStartView, .yogaHomeView, .yogaRoutineDetailView, .customYogaRoutineDetailView,
              .yogaRoutinePlayerView, .yogaSessionSummaryView,
              .yogaRoutineBuilderView, .yogaRoutineBuilderStartChoiceView,
              .yogaPosePickerView, .yogaRoutineInfoView, .yogaPoseInfoView,

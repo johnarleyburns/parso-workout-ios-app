@@ -52,6 +52,7 @@ extension ProgressAnalyticsView {
                     Image(systemName: todayReadiness == nil ? "heart.text.square" : "checkmark.circle.fill")
                         .cadenceFont(.title)
                         .foregroundStyle(todayReadiness == nil ? CadenceTheme.warning : CadenceTheme.success)
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(todayReadiness == nil ? "How are you feeling?" : "Today's readiness")
                             .cadenceFont(.bodySemibold)
@@ -62,6 +63,7 @@ extension ProgressAnalyticsView {
                     }
                     Spacer()
                     Image(systemName: "chevron.right").foregroundStyle(CadenceTheme.textTertiary)
+                        .accessibilityHidden(true)
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }

@@ -12,6 +12,7 @@ import CadencePhoneFeatures
 struct WorkoutSummaryView: View {
     let data: WorkoutSummaryData
     @Environment(AppSettings.self) var settings
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
     /// Strength only: persist a summary `HKWorkout`. `nil` ⇒ no button.
     var onSaveHealth: (() async -> Void)? = nil
@@ -117,7 +118,7 @@ struct WorkoutSummaryView: View {
                     CadenceBottomBar {
                         if let onSaveHealth {
                             Button {
-                                Task { await onSaveHealth(); withAnimation { healthSaved = true } }
+                                Task { await onSaveHealth(); withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.16)) { healthSaved = true } }
                             } label: {
                                 Label(healthSaved ? "Saved to Apple Health" : "Save to Apple Health",
                                       systemImage: healthSaved ? "checkmark.circle.fill" : "heart.text.square")
@@ -144,7 +145,7 @@ struct WorkoutSummaryView: View {
             } else if let onSaveHealth {
                 CadenceBottomBar {
                     Button {
-                        Task { await onSaveHealth(); withAnimation { healthSaved = true } }
+                        Task { await onSaveHealth(); withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.16)) { healthSaved = true } }
                     } label: {
                         Label(healthSaved ? "Saved to Apple Health" : "Save to Apple Health",
                               systemImage: healthSaved ? "checkmark.circle.fill" : "heart.text.square")

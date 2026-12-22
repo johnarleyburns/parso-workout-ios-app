@@ -284,6 +284,7 @@ struct CardioGoalSheet: View {
                                     .foregroundStyle(CadenceTheme.textSecondary)
                                 Image(systemName: "chevron.up.chevron.down")
                                     .foregroundStyle(CadenceTheme.textSecondary)
+                                    .accessibilityHidden(true)
                             }
                             .cadenceFont(.bodySemibold)
                             .foregroundStyle(CadenceTheme.textPrimary)

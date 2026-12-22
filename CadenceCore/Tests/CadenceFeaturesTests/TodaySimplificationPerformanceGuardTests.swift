@@ -105,7 +105,7 @@ struct TodaySimplificationPerformanceGuardTests {
 
     @Test func workoutHistoryLivesOnProgressNotToday() throws {
         let progress = try source("Cadence/Cadence/Features/Progress/ProgressView.swift")
-        #expect(progress.contains("case history"))
+        #expect(progress.contains("weeklyVolume, muscles, tests, history"))
         #expect(progress.contains("path.append(ProgressDetailRoute.history)"))
         #expect(progress.contains("accessibilityIdentifier: \"progress.history\""))
         let phase5 = try source("Cadence/Cadence/Features/Progress/ProgressView+Phase5.swift")
@@ -253,7 +253,7 @@ struct TodaySimplificationPerformanceGuardTests {
 
         let layout = try source("Cadence/Cadence/Features/Train/SessionView+StrengthFocusLayout.swift")
         #expect(layout.components(separatedBy: "partnerFocusTurnBanner").count - 1 >= 2)
-        let phoneMain = try #require(layout.range(of: "strengthFocusMainContent(isLarge: false)"))
+        let phoneMain = try #require(layout.range(of: "strengthFocusMainContent(isLarge: false"))
         let beforePhoneMain = String(layout[..<phoneMain.lowerBound])
         let lastBanner = try #require(beforePhoneMain.range(of: "partnerFocusTurnBanner", options: .backwards))
         #expect(lastBanner.lowerBound > beforePhoneMain.range(of: "if hasPartners")!.lowerBound)

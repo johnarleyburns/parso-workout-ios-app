@@ -187,14 +187,11 @@ struct ExercisePickerView: View {
     }
 
     var trimmedQuery: String { outcome.query }
-
     var catalog: ExerciseCatalogSnapshot { search.catalog }
     var facetIndex: ExerciseFacetIndex<ExerciseCatalogEntry> { catalog.facets }
-
     var searchedPrimaryGroup: MuscleGroup? {
         ExerciseSearch.primaryMuscleGroup(matching: trimmedQuery)
     }
-
     var popular: [ExerciseCatalogEntry] { search.popular }
 
     var filterState: ExerciseBrowseFilterState {
@@ -313,11 +310,14 @@ struct ExercisePickerView: View {
         .accessibilityIdentifier(isFind ? "find.root" : "picker.search")
         .task(id: searchLoadKey) {
             let loaded = await ExercisePickerSearch.load(from: context.container)
-            search = ExercisePickerSearch(catalog: loaded.catalog.filtering(
+            let filtered = ExercisePickerSearch(catalog: loaded.catalog.filtering(
                 allowedEquipmentIDs: settings.allowedEquipmentIDs))
+            search = filtered; let pendingQuery = query
             if usesFindLayout { selectFindScope(findScope) }
-            if !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                outcome = search.outcome(for: query)
+            if !pendingQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                let computed = await Task.detached(priority: .userInitiated) { filtered.outcome(for: pendingQuery) }.value
+                guard !Task.isCancelled, query == pendingQuery else { return }
+                outcome = computed
             }
         }
         .onChange(of: outcome) { _, _ in refreshSearchResults() }

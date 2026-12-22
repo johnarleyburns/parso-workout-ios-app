@@ -81,6 +81,10 @@ def main(path):
                  % (key, entry.get("exerciseId")))
         if not source.get("name"):
             fail("exercise %r has no source name" % key)
+        expected_images = ["%s/0.jpg" % key, "%s/1.jpg" % key]
+        if source.get("images") != expected_images:
+            fail("exercise %r must carry both DB++ image paths %r, got %r"
+                 % (key, expected_images, source.get("images")))
         for role in ("direct", "indirect", "stabilizers"):
             unknown = set(annotation.get(role) or []) - ontology
             if unknown:

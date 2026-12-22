@@ -231,3 +231,38 @@ struct WatchHeartPage: View {
         .accessibilityIdentifier("watchStrength.heart")
     }
 }
+
+/// Set Entry page content inside the fixed active-strength pager.
+struct WatchStrengthSetEntryPage: View {
+    let model: WatchStrengthFlowModel
+
+    @ViewBuilder
+    var body: some View {
+        switch model.stage {
+        case .keypad:
+            WatchSetKeypadView(model: model)
+        case .rest:
+            WatchRestView(model: model)
+        case .partners:
+            WatchPartnersView(model: model)
+        default:
+            WatchStrengthWaitingCard()
+        }
+    }
+}
+
+/// Set Entry placeholder shown while the active pager waits for a set card.
+struct WatchStrengthWaitingCard: View {
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 6) {
+                WatchTitleSubtitleCard(title: "Set", subtitle: "Find Exercise")
+                    .accessibilityIdentifier("watchStrength.setEntry.waiting")
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(WatchTone.canvas.ignoresSafeArea())
+    }
+}

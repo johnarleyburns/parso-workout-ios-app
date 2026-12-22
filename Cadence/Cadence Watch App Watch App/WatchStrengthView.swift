@@ -18,7 +18,13 @@ struct WatchStrengthView: View {
     /// Find Exercise, Heart Rate. Find Exercise always occupies page 4 so it
     /// never replaces Set Entry when the flow enters add/coach mode.
     enum Page: Hashable { case summary, exercises, setEntry, findExercise, heart }
-    enum Moment: Equatable { case logged(String), personalRecord(String) }
+    enum Moment: Equatable {
+        case logged(String), personalRecord(String)
+        var isPersonalRecord: Bool {
+            if case .personalRecord = self { return true }
+            return false
+        }
+    }
 
     private let resumingSession: WorkoutSession?
     private let title: String
@@ -225,8 +231,13 @@ struct WatchStrengthView: View {
                 .tag(Page.exercises)
 
             ZStack {
-                setEntryPage(model)
-                if let moment { momentView(moment) }
+                WatchStrengthSetEntryPage(model: model)
+                if let moment {
+                    WatchStrengthMomentOverlay(
+                        model: flowModel,
+                        isPersonalRecord: moment.isPersonalRecord,
+                        onTap: { self.moment = nil })
+                }
             }
             .tag(Page.setEntry)
 
@@ -267,29 +278,6 @@ struct WatchStrengthView: View {
         }
     }
 
-    @ViewBuilder
-    private func setEntryPage(_ model: WatchStrengthFlowModel) -> some View {
-        switch model.stage {
-        case .keypad:
-            WatchSetKeypadView(model: model)
-        case .rest:
-            WatchRestView(model: model)
-        case .partners:
-            WatchPartnersView(model: model)
-        default:
-            ScrollView {
-                VStack(spacing: 6) {
-                    WatchTitleSubtitleCard(title: "Set", subtitle: "Find Exercise")
-                        .accessibilityIdentifier("watchStrength.setEntry.waiting")
-                }
-                .padding(.horizontal, 6)
-                .padding(.vertical, 6)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .background(WatchTone.canvas.ignoresSafeArea())
-        }
-    }
-
     // MARK: Moments (M1/M2)
 
     private func showMoment(_ model: WatchStrengthFlowModel) {
@@ -303,35 +291,6 @@ struct WatchStrengthView: View {
             try? await Task.sleep(for: .seconds(model.lastLoggedSetWasPR ? 2 : 1.1))
             withAnimation { moment = nil }
         }
-    }
-
-    private func momentView(_ moment: Moment) -> some View {
-        let context = flowModel?.lastLoggedSetContext
-        let exerciseName = context?.exerciseName.localizedExerciseName
-            ?? flowModel?.currentExerciseName?.localizedExerciseName ?? ""
-        let resultText: String = {
-            guard let context, let model = flowModel else { return "" }
-            return "\(Format.weight(context.weightKg, unit: model.unit)) × \(context.reps)"
-        }()
-        let isPR: Bool = {
-            if case .personalRecord = moment { return true }
-            return false
-        }()
-        let footer: (String, Color) = {
-            if isPR { return ("New record", WatchTone.accent) }
-            guard let flow = flowModel, flow.performerOptions.count > 1 else {
-                let seconds = max(60, flowModel?.restTimer.remaining ?? 60)
-                return (String(localized: "Rest · \(WatchStrengthPreviewDefaults.restText(seconds))"), WatchTone.accent)
-            }
-            return (String(localized: "\(flow.currentPerformerName) is next"), WatchTone.cardio)
-        }()
-        return WatchStrengthSavedMomentView(
-            isPR: isPR,
-            exerciseName: exerciseName,
-            resultText: resultText,
-            footer: footer.0,
-            footerColor: footer.1,
-            onTap: { self.moment = nil })
     }
 
     // MARK: Start

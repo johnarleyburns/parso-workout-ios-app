@@ -154,7 +154,7 @@ Cladiron is built on the open free-exercise-db-plusplus project. The exercise
 database, annotations, and related tooling remain freely available for use by
 other applications under their own license.
 
-The app pins `free-exercise-db-plusplus` 1.21.0 behind one import boundary. Its FIT/Health interop dependency is resolved transitively; the app's own portability layer keeps JSON as the lossless backup contract.
+The app pins `free-exercise-db-plusplus` 1.22.0 behind one import boundary. Its FIT/Health interop dependency is resolved transitively; the app's own portability layer keeps JSON as the lossless backup contract.
 Cladiron's interface, app-specific coaching composition, persistence, HealthKit
 integration, Watch experience, and other application code are covered by the
 GPLv3-or-later terms and App Store Exception above.
@@ -183,7 +183,7 @@ feed of every dashboard crash. Only the owner closes repair issues after device 
 
 ## Garmin FIT import/export
 
-Completed strength workouts export as a Garmin-valid `.fit` Activity (standard File Id/Session/Lap/Event messages) plus a DB++ developer-field sidecar carrying the exact workout, via `FreeExerciseDBPlusPlusFIT` v1.21.0. Everything runs on-device; no Garmin account, network, or telemetry.
+Completed strength workouts export as a Garmin-valid `.fit` Activity (standard File Id/Session/Lap/Event messages) plus a DB++ developer-field sidecar carrying the exact workout, via `FreeExerciseDBPlusPlusFIT` v1.22.0. Everything runs on-device; no Garmin account, network, or telemetry.
 
 Compatibility contract: re-importing a Cladiron-exported file restores the workout losslessly and atomically (duplicates can be cancelled, kept as a traceable copy, or replaced). A FIT file **without** the sidecar (e.g. a native Garmin recording) is never guessed into a strength workout — strict import reports that the sidecar is required and writes nothing. FIT timestamps are whole seconds, so sub-second precision is not preserved.
 

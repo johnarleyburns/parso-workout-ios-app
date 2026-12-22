@@ -55,22 +55,6 @@ private struct WatchPageTitle: View {
     }
 }
 
-struct WatchPagePosition: Equatable {
-    let current: Int
-    let count: Int
-}
-
-private struct WatchPagePositionKey: EnvironmentKey {
-    static let defaultValue: WatchPagePosition? = nil
-}
-
-extension EnvironmentValues {
-    var watchPagePosition: WatchPagePosition? {
-        get { self[WatchPagePositionKey.self] }
-        set { self[WatchPagePositionKey.self] = newValue }
-    }
-}
-
 /// Two-row header for the Set Card: the title sits alone at the very top
 /// left, and the leading/trailing controls share a second row underneath.
 /// Keeping controls out of the title row prevents them crowding or covering

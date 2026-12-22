@@ -51,11 +51,12 @@ struct ExercisePickerSearch: Sendable {
         libraryIndex = ExerciseSearchIndex(catalog.entries.filter { !$0.isCustom })
     }
 
-    /// Reads the catalog and builds every index on a background context.
+    /// Reads the catalog and builds every index on a background context in one
+    /// worker hop, so Find never blocks the main actor opening or filtering.
     static func load(from container: ModelContainer) async -> ExercisePickerSearch {
-        let catalog = await ExerciseCatalogSnapshot.load(from: container)
-        return await Task.detached(priority: .userInitiated) {
-            ExercisePickerSearch(catalog: catalog)
+        await Task.detached(priority: .userInitiated) {
+            let catalog = await ExerciseCatalogSnapshot.load(from: container)
+            return ExercisePickerSearch(catalog: catalog)
         }.value
     }
 

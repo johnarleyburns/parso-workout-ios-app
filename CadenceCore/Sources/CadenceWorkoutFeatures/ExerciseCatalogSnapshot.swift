@@ -191,9 +191,9 @@ extension ExerciseCatalogSnapshot {
         let recent = recentLimit > 0
             ? try WorkoutRepository.recentlyUsedExercises(context, limit: recentLimit).compactMap { byID[$0.id] }
             : []
-        let frequent = (try? WorkoutRepository.frequentlyUsedExercises(context, limit: 12)) ?? []
+        let frequentIDs = (try? WorkoutRepository.frequentlyUsedExerciseIDs(context, limit: 12)) ?? []
         return ExerciseCatalogSnapshot(entries: entries, recent: recent,
-                                       frequentlyUsed: frequent.compactMap { byID[$0.id] })
+                                       frequentlyUsed: frequentIDs.compactMap { byID[$0] })
     }
 
     /// Builds the snapshot on a background context and returns it. A failed
@@ -212,6 +212,22 @@ extension ExerciseCatalogSnapshot {
         var descriptor = FetchDescriptor<Exercise>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
         return try? context.fetch(descriptor).first
+    }
+
+    /// One-row exact-name lookup used on tap/thumbnail paths so resolving a
+    /// suggested movement never pulls the ~900-row catalog on the main actor.
+    public static func exercise(named name: String, in context: ModelContext) -> Exercise? {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        var descriptor = FetchDescriptor<Exercise>(predicate: #Predicate { $0.name == trimmed })
+        descriptor.fetchLimit = 1
+        if let found = try? context.fetch(descriptor).first { return found }
+        let canonical = ExerciseLibrary.template(matching: trimmed)?.name ?? trimmed
+        guard canonical != trimmed else { return nil }
+        var canonicalDescriptor = FetchDescriptor<Exercise>(
+            predicate: #Predicate { $0.name == canonical })
+        canonicalDescriptor.fetchLimit = 1
+        return try? context.fetch(canonicalDescriptor).first
     }
 
     /// The most recently edited exercise. A picker observes this one-row query

@@ -33,10 +33,16 @@ extension SessionView {
                     }
                     .frame(width: leadingWidth)
                     ScrollView {
-                        strengthFocusMainContent(isLarge: true,
-                                                 compactHeight: compactHeight)
-                            .padding(.top, 12)
-                            .padding(.bottom, CadenceTheme.pageBottomInset)
+                        VStack(alignment: .leading, spacing: 12) {
+                            if hasPartners {
+                                partnerFocusTurnBanner
+                                    .padding(.horizontal, layout.pagePadding)
+                            }
+                            strengthFocusMainContent(isLarge: true,
+                                                     compactHeight: compactHeight)
+                                .padding(.top, hasPartners ? 0 : 12)
+                                .padding(.bottom, CadenceTheme.pageBottomInset)
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .topLeading)
                 }
@@ -52,9 +58,14 @@ extension SessionView {
                     .frame(maxWidth: layout.insideWidth, alignment: .leading)
                     .frame(maxWidth: .infinity)
                 ScrollView {
-                    strengthFocusMainContent(isLarge: false,
-                                             compactHeight: compactHeight)
-                        .padding(.bottom, CadenceTheme.pageBottomInset)
+                    VStack(alignment: .leading, spacing: 12) {
+                        if hasPartners {
+                            partnerFocusTurnBanner
+                        }
+                        strengthFocusMainContent(isLarge: false,
+                                                 compactHeight: compactHeight)
+                            .padding(.bottom, CadenceTheme.pageBottomInset)
+                    }
                 }
                 .frame(maxWidth: layout.insideWidth, alignment: .leading)
                 .frame(maxWidth: .infinity)

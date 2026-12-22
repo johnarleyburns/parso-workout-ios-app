@@ -114,6 +114,8 @@ extension HomeView {
     }
 
     private func hasEligibleCompletedHistory(now: Date) -> Bool {
+        if homeHistorySnapshot.hasEligibleCompletedHistory { return true }
+        // Previews/tests without a store can still inject fixture arrays.
         if sessions.contains(where: {
             $0.deletedAt == nil && $0.countsAsStrengthHistory && $0.date <= now
         }) { return true }
@@ -173,11 +175,18 @@ extension HomeView {
         performHomeCoachRoute(route)
     }
 
+    private func singleSession(_ id: UUID) -> WorkoutSession? {
+        var descriptor = FetchDescriptor<WorkoutSession>(predicate: #Predicate { $0.id == id })
+        descriptor.fetchLimit = 1
+        return try? context.fetch(descriptor).first
+    }
+
     private func performHomeCoachRoute(_ route: HomeCoachRoute) {
         switch route {
         case .resumeStrength(let id):
-            if let session = sessions.first(where: { $0.id == id })
-                ?? active.strengthSession.flatMap({ $0.id == id ? $0 : nil }) {
+            if let session = active.strengthSession.flatMap({ $0.id == id ? $0 : nil })
+                ?? resumableSessions.first(where: { $0.id == id })
+                ?? singleSession(id) {
                 resumeWeekSession(session)
             } else {
                 markWorkoutHistoryChanged()

@@ -36,8 +36,10 @@ extension HomeView {
             }
             .task(id: HomeActivityTaskIdentity(
                 historyRefreshToken: historyRefreshToken,
-                sessionCount: sessions.count,
-                cardioCount: cardio.count,
+                sessionCount: homeHistorySnapshot.sessionCount,
+                cardioCount: homeHistorySnapshot.cardioCount,
+                sessionsStamp: homeHistorySnapshot.sessionsStamp,
+                cardioStamp: homeHistorySnapshot.cardioStamp,
                 passiveSamples: passiveSamples,
                 userAge: settings.userAge,
                 maximumHROverride: settings.cardioMaximumHROverride,

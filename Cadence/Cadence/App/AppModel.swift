@@ -111,6 +111,10 @@ final class AppModel: NSObject, @unchecked Sendable {
     private(set) var watchHRConnection = WatchHRConnection()
     @ObservationIgnored private var watchReconcileTimer: Timer?
     @ObservationIgnored private var lastWatchStartCommand: WatchHRCommand?
+    /// Stop commands captured before WCSession finished activating. They are
+    /// delivered in order as soon as activation completes, so an inactivity
+    /// end during launch/recovery cannot leave the Watch workout running.
+    @ObservationIgnored private var pendingWatchStopCommands: [WatchHRCommand] = []
     @ObservationIgnored private let watchHRLog = Logger(subsystem: "guru.parso.cladiron", category: "watch-hr")
     /// Monotonic stamp shared by immediate and guaranteed-background control
     /// messages. The Watch uses it to ignore a delayed stop from an older
@@ -1250,7 +1254,21 @@ final class AppModel: NSObject, @unchecked Sendable {
 
     /// Tells the Apple Watch to end the `HKWorkoutSession` and stop streaming.
     func stopWatchWorkout() {
-        stopWatchWorkout(targetRequestID: watchHRRelay.activeRequestID)
+        let target = watchHRRelay.activeRequestID
+            ?? currentPhoneWorkoutSessionID.flatMap { WatchHeartRateRouteStore().requestID(for: $0) }
+        stopWatchWorkout(targetRequestID: target)
+    }
+
+    /// Phone-owned Watch stop scoped to the exact strength session. The
+    /// durable route survives a phone relaunch, when the in-memory relay no
+    /// longer remembers the request ID that started the Watch workout.
+    func stopWatchWorkout(forPhoneSessionID sessionID: UUID) {
+        let target = watchHRConnection.identity.flatMap {
+            $0.phoneSessionID == sessionID ? $0.requestID : nil
+        }
+            ?? WatchHeartRateRouteStore().requestID(for: sessionID)
+            ?? watchHRRelay.activeRequestID
+        stopWatchWorkout(targetRequestID: target)
     }
 
     /// Sends both an immediate stop and an ordered, guaranteed-background copy.
@@ -1266,13 +1284,24 @@ final class AppModel: NSObject, @unchecked Sendable {
         watchStartInProgress = false
         watchError = nil
         hrm.clearExternalBPM()
-        guard let targetRequestID, let session = wcSession else { return }
+        guard let targetRequestID else { return }
         requestWatchHeartRateFinalization(requestID: targetRequestID)
         let command = WatchHRCommand(action: .stop, requestID: targetRequestID,
                                      issuedAt: nextWatchHRCommandIssuedAt())
-        // Apple guarantees queued user-info delivery even if either app is
-        // suspended or temporarily unreachable. The matching request ID and
-        // command timestamp make the immediate/background duplicate harmless.
+        guard let session = wcSession else {
+            // Activation can still be in flight during launch/recovery. Queue
+            // the durable command instead of dropping the Watch's only stop.
+            pendingWatchStopCommands.append(command)
+            if pendingWatchStopCommands.count > 8 { pendingWatchStopCommands.removeFirst() }
+            return
+        }
+        deliverWatchStop(command, on: session)
+    }
+
+    /// Apple guarantees queued user-info delivery even if either app is
+    /// suspended or temporarily unreachable. The matching request ID and
+    /// command timestamp make the immediate/background duplicate harmless.
+    private func deliverWatchStop(_ command: WatchHRCommand, on session: WCSession) {
         session.transferUserInfo(command.payload)
         if session.isReachable {
             session.sendMessage(command.payload, replyHandler: nil, errorHandler: nil)
@@ -1496,6 +1525,11 @@ extension AppModel {
         watchAppInstalled = installed
         refreshWatchSyncState()
         pushSettingsContext(reason: .activation)
+        if let session = wcSession, !pendingWatchStopCommands.isEmpty {
+            let stops = pendingWatchStopCommands
+            pendingWatchStopCommands.removeAll()
+            for command in stops { deliverWatchStop(command, on: session) }
+        }
         if installed, let rawType = pendingWatchStartType {
             pendingWatchStartType = nil
             performWatchStart(rawType: rawType, retryType: rawType, allowsRetry: true)

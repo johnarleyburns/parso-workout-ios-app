@@ -114,8 +114,8 @@ private struct ExerciseDecodedBitmap: Sendable {
 /// from an isolated SwiftData context by stable exercise ID and never cross
 /// the actor boundary as managed models. Results are cached by asset revision,
 /// frame position, target pixel size and display scale, duplicate requests are
-/// coalesced, abandoned requests are cancelled, and the bounded cache is
-/// purged on memory warnings.
+/// coalesced, abandoned requests never cancel a shared decode, and the bounded
+/// cache is purged on memory warnings.
 @MainActor
 final class ExerciseImagePipeline {
     static let shared = ExerciseImagePipeline()
@@ -155,46 +155,39 @@ final class ExerciseImagePipeline {
             return cached
         }
         if let existing = inFlight[key] {
-            let bitmap = await withTaskCancellationHandler(operation: {
-                await existing.value
-            }, onCancel: {
-                existing.cancel()
-            })
+            let bitmap = await existing.value
             guard !Task.isCancelled, let bitmap else { return nil }
-            let image = bitmap.makeCGImage()
-            if let image {
-                cache.setObject(CachedImage(image), forKey: key as NSString,
-                                cost: max(1, bitmap.bytes.count))
-            }
-            return image
+            return publish(bitmap, for: key)
         }
         let task = Task.detached(priority: .userInitiated) { () -> ExerciseDecodedBitmap? in
             await ExerciseImageDecoder.shared.decode(request: request, container: container)
         }
         inFlight[key] = task
-        let bitmap = await withTaskCancellationHandler(operation: {
-            await task.value
-        }, onCancel: {
-            task.cancel()
-        })
+        let bitmap = await task.value
         inFlight[key] = nil
         guard !Task.isCancelled, let bitmap else { return nil }
-        let image = bitmap.makeCGImage()
-        if let image {
-            cache.setObject(CachedImage(image), forKey: key as NSString,
-                            cost: max(1, bitmap.bytes.count))
-        }
+        return publish(bitmap, for: key)
+    }
+
+    private func publish(_ bitmap: ExerciseDecodedBitmap, for key: String) -> CGImage? {
+        if let cached = cache.object(forKey: key as NSString)?.image { return cached }
+        guard let image = bitmap.makeCGImage() else { return nil }
+        cache.setObject(CachedImage(image), forKey: key as NSString,
+                        cost: max(1, bitmap.bytes.count))
         return image
     }
 
     /// Preload only a small explicit set (the current and next lift) so
-    /// scrolling a long plan never decodes the whole catalog.
+    /// scrolling a long plan never decodes the whole catalog. Utility priority
+    /// keeps visible row requests ahead of speculative work.
     func preload(_ requests: [ExerciseImageSlotRequest], container: ModelContainer?) {
         var seen = Set<String>()
         for request in requests where seen.insert(request.cacheKey).inserted {
             if seen.count > 4 { break }
             if cachedImage(for: request) != nil { continue }
-            Task { _ = await image(for: request, container: container) }
+            Task(priority: .utility) { [weak self] in
+                _ = await self?.image(for: request, container: container)
+            }
         }
     }
 
@@ -211,15 +204,57 @@ final class ExerciseImagePipeline {
     }
 }
 
-/// Serial actor for ImageIO HEIC decoding. Concurrent HEIC thumbnail
-/// requests on the simulator could stall with photo slots left blank; one
-/// actor executes decode/downsample calls in a deterministic order off-main.
+/// Bounded concurrency for ImageIO decodes. The old single serial actor turned
+/// a screen with a dozen thumbnails into a multi-second queue; unbounded
+/// concurrent HEIC decodes stalled the simulator, so keep a small pool.
+private actor ExerciseImageDecodeLimiter {
+    private let limit: Int
+    private var active = 0
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+
+    init(limit: Int) { self.limit = max(1, limit) }
+
+    func acquire() async {
+        if active < limit {
+            active += 1
+            return
+        }
+        await withCheckedContinuation { continuation in
+            waiters.append(continuation)
+        }
+    }
+
+    func release() {
+        if waiters.isEmpty {
+            active = max(0, active - 1)
+        } else {
+            let next = waiters.removeFirst()
+            next.resume()
+        }
+    }
+}
+
+/// Decode/downsample coordinator. Every decode runs off the main actor with a
+/// bounded concurrency pool instead of one global serial queue.
 private actor ExerciseImageDecoder {
     static let shared = ExerciseImageDecoder()
+    private static let limiter = ExerciseImageDecodeLimiter(limit: 3)
 
-    func decode(request: ExerciseImageSlotRequest,
-                container: ModelContainer?) -> ExerciseDecodedBitmap? {
+    nonisolated func decode(request: ExerciseImageSlotRequest,
+                            container: ModelContainer?) async -> ExerciseDecodedBitmap? {
         guard !Task.isCancelled else { return nil }
+        await Self.limiter.acquire()
+        guard !Task.isCancelled else {
+            await Self.limiter.release()
+            return nil
+        }
+        let result = Self.decodeSync(request: request, container: container)
+        await Self.limiter.release()
+        return result
+    }
+
+    private nonisolated static func decodeSync(request: ExerciseImageSlotRequest,
+                                              container: ModelContainer?) -> ExerciseDecodedBitmap? {
         let source: CGImageSource?
         if request.customPhotoCount > request.position,
            let exerciseID = request.exerciseID,
@@ -242,7 +277,7 @@ private actor ExerciseImageDecoder {
         } else {
             source = nil
         }
-        guard let source, !Task.isCancelled else { return nil }
+        guard let source else { return nil }
         let maxPixel = Int(max(1, max(request.pointWidth, request.pointHeight)
             * max(1, request.scale)).rounded(.up))
         let options: [CFString: Any] = [
@@ -251,13 +286,12 @@ private actor ExerciseImageDecoder {
             kCGImageSourceThumbnailMaxPixelSize: maxPixel,
             kCGImageSourceShouldCacheImmediately: true
         ]
-        guard !Task.isCancelled else { return nil }
         guard let decoded = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
             ?? CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
         return downsample(decoded)
     }
 
-    private func downsample(_ image: CGImage) -> ExerciseDecodedBitmap? {
+    private nonisolated static func downsample(_ image: CGImage) -> ExerciseDecodedBitmap? {
         let width = image.width
         let height = image.height
         guard width > 0, height > 0 else { return nil }
@@ -284,9 +318,9 @@ private actor ExerciseImageDecoder {
                                      bytesPerRow: bytesPerRow, bytes: bytes)
     }
 
-    private func customPhotoData(exerciseID: UUID,
-                                 position: Int,
-                                 container: ModelContainer) -> Data? {
+    private nonisolated static func customPhotoData(exerciseID: UUID,
+                                                    position: Int,
+                                                    container: ModelContainer) -> Data? {
         let context = ModelContext(container)
         var descriptor = FetchDescriptor<Exercise>(
             predicate: #Predicate { $0.id == exerciseID })
@@ -295,4 +329,3 @@ private actor ExerciseImageDecoder {
         return position == 0 ? exercise.customPhotoData1 : exercise.customPhotoData2
     }
 }
-

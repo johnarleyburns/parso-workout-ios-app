@@ -22,19 +22,11 @@ extension HomeView {
                              containerWidth: Double) -> some View {
         // Weekly history is projected once by homeWeeklyCoachHistory in
         // HomeView+CoachPresentation and passed here as projection.history.
-        let metrics = HomeCoachLayout.metrics(
-            containerWidth: containerWidth,
-            typeScale: dynamicTypeSize.homeCoachScale,
-            isAccessibilitySize: dynamicTypeSize.isAccessibilitySize,
-            localeIdentifier: Locale.current.identifier)
         VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
             coachSaysPanel(presentation: presentation, containerWidth: containerWidth)
-            secondarySlot(presentation: presentation,
-                          history: history,
-                          metrics: metrics,
-                          weekStart: currentWeekStart)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityIdentifier("home.coachSays.secondary")
     }
 
     @ViewBuilder
@@ -45,6 +37,7 @@ extension HomeView {
                 presentation: presentation,
                 containerWidth: containerWidth,
                 coachSaysEnabled: settings.coachSaysEnabled,
+                dateText: weatherDateText,
                 onPrimary: { performHomeCoachPrimary(presentation) },
                 onAlternate: { performHomeCoachAlternate(presentation) },
                 onViewThisWeek: { rootTabSelection.wrappedValue = .progress },
@@ -61,34 +54,6 @@ extension HomeView {
                 },
                 onRetryWeather: { retryHomeWeather() })
         }
-    }
-
-    /// The second Today card is the weekly rings card (SPEC §4.2), or the
-    /// scheduled indoor alternative when one exists. The identifier stays so
-    /// the existing Today anchors remain stable.
-    @ViewBuilder
-    func secondarySlot(presentation: HomeCoachPresentation,
-                       history: HomeWeeklyCoachHistory,
-                       metrics: HomeCoachSlotMetrics,
-                       weekStart: Date) -> some View {
-        VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
-            if presentation.intent == .scheduled,
-               let alternate = scheduledIndoorAlternative(from: presentation) {
-                TodayIndoorAlternativeCard(alternative: alternate) {
-                    Haptics.selection()
-                    homeCoachIndoorPreview = alternate
-                }
-                .accessibilityIdentifier("home.coachSays.indoorPreview")
-            }
-            TodayWeekRingsCard(display: redesignedWeekDisplay.display,
-                               workoutCount: history.thisWeek.workoutCount) {
-                Haptics.selection()
-                path.append(HomeRoute.thisWeek)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("home.coachSays.secondary")
     }
 
     func scheduledIndoorAlternative(from presentation: HomeCoachPresentation) -> HomeRecommendation? {
@@ -172,6 +137,7 @@ extension HomeView {
         HomeWorkoutStartControls(
             recentCardioTypes: recentCardioTypes,
             onQuickLift: startQuickLift,
+            onQuickCardio: startQuickCardio,
             onRoutines: startStrengthRoutines,
             onYoga: { yogaHomePresented = true },
             onSuggested: { openTodaySuggestion() },
@@ -226,7 +192,7 @@ extension HomeView {
             detailSelection: $weeklyDetailSelection,
             muscleMapPanel: $weeklyMuscleMapPanel,
             plannedItems: ThisWeekWorkoutsPresenter.plannedThisWeek(cachedScheduledItems),
-            inProgressSessions: ThisWeekWorkoutsPresenter.inProgressThisWeek(sessions: sessions),
+            inProgressSessions: ThisWeekWorkoutsPresenter.inProgressThisWeek(sessions: resumableSessions),
             completedEntries: cachedWeekStrengthEntries,
             muscleHistory: cachedMuscleHistory,
             muscleHistoryByPerformer: cachedMuscleHistoryByPerformer,

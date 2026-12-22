@@ -43,12 +43,8 @@ extension HomeView {
     var activityCacheKey: HomeActivityCacheKey {
         let now = Date()
         return HomeActivityCacheKey(
-            sessionsStamp: HomeHistoryStamp.make(
-                count: sessions.count, latestChange: sessions.compactMap(\.updatedAt).max(),
-                ids: sessions.map(\.id)),
-            cardioStamp: HomeHistoryStamp.make(
-                count: cardio.count, latestChange: cardio.compactMap(\.updatedAt).max(),
-                ids: cardio.map(\.id)),
+            sessionsStamp: homeHistorySnapshot.sessionsStamp,
+            cardioStamp: homeHistorySnapshot.cardioStamp,
             scheduledWorkouts: scheduledWorkoutTaskSignatures,
             passiveSamples: passiveSamples,
             userAge: settings.userAge,

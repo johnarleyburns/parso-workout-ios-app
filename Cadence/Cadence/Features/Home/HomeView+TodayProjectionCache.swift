@@ -76,9 +76,9 @@ extension HomeView {
             dayKey: Self.dayString(now),
             timeBucket: WorkoutTimeOfDay(date: now).rawValue,
             historyToken: historyRefreshToken,
-            sessionCount: sessions.count,
-            cardioCount: cardio.count,
-            mindfulnessCount: mindfulnessSessions.count,
+            sessionCount: homeHistorySnapshot.sessionCount,
+            cardioCount: homeHistorySnapshot.cardioCount,
+            mindfulnessCount: homeHistorySnapshot.mindfulnessCount,
             scheduled: scheduledWorkoutTaskSignatures,
             scheduledVisibleCount: scheduledWorkouts.reduce(0) { $0 + ($1.isVisible ? 1 : 0) },
             plannedTodayCount: cachedWorkoutsTodayRows.reduce(0) { partial, row in
@@ -178,9 +178,9 @@ extension HomeView {
         let weatherAvailable = weatherDisplay != nil
         let historyKey = HomeCoachHistoryComputeKey(
             historyToken: historyRefreshToken,
-            sessionCount: sessions.count,
-            cardioCount: cardio.count,
-            mindfulnessCount: mindfulnessSessions.count,
+            sessionCount: homeHistorySnapshot.sessionCount,
+            cardioCount: homeHistorySnapshot.cardioCount,
+            mindfulnessCount: homeHistorySnapshot.mindfulnessCount,
             dayKey: Self.dayString(now),
             timeBucket: WorkoutTimeOfDay(date: now, calendar: calendar).rawValue,
             timeZoneIdentifier: calendar.timeZone.identifier,

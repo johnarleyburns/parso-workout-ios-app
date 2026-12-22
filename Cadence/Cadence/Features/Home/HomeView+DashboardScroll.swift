@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
@@ -43,34 +44,7 @@ extension HomeView {
         .navigationBarTitleDisplayMode(.large)
         .modifier(TodayNavigationBarModifier(hidden: surface == .today))
         .toolbar {
-            if surface == .today {
-                // The Supporter badge is a status mark at the leading edge. The
-                // two routine destinations sit together in one trailing glass
-                // control; Strength/Cardio week are reached from This Week.
-                ToolbarItem(placement: .topBarLeading) {
-                    if let badge = HomeHeaderPresentation(isSupporter: contributions.store.isSupporter, showSupporterBadge: settings.showSupporterBadge).supporterBadge {
-                        HStack(spacing: 4) {
-                            Image(systemName: badge.systemImage)
-                            Text(badge.text)
-                                .lineLimit(1)
-                                .fixedSize(horizontal: true, vertical: false)
-                        }
-                        .fixedSize(horizontal: true, vertical: false)
-                        .cadenceFont(.captionSemibold)
-                        .foregroundStyle(CadenceTheme.achievementText)
-                        .padding(.horizontal, badge.horizontalPadding)
-                        .padding(.vertical, badge.verticalPadding)
-                        .accessibilityElement(children: .combine)
-                        .accessibilityLabel(badge.accessibilityLabel)
-                        .accessibilityIdentifier(badge.accessibilityIdentifier)
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    HomeTopBarActions(
-                        onHistory: { path.append(HomeRoute.history) },
-                        onSettings: { path.append(HomeRoute.settings) })
-                }
-            } else {
+            if surface != .today {
                 ToolbarItem(placement: .confirmationAction) {
                     CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { dismiss() }
                         .accessibilityIdentifier("weekSurface.done")
@@ -79,42 +53,41 @@ extension HomeView {
         }
     }
 
-    /// P054 Today: one page scroll with a single hero, 2 × 2 launch tiles,
-    /// recent cardio, remaining schedule, saved/weekly destinations, Yoga,
-    /// observations and coverage. Tablet places hero + launch shortcuts leading
-    /// and everything else trailing through DashboardLayoutPolicy.
+    /// P054 Today, simplified: one scrolling column with the recommendation
+    /// and weather, then only the two primary activities (Strength and
+    /// Cardio). Every removed destination stays reachable from the header
+    /// overflow menu, Calendar, or Progress.
     private var todayDashboardContent: some View {
         CadenceAdaptivePage { layout in
             ScrollView {
                 VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
                     TodayScreenHeader(
-                        dateText: headerDateText,
                         supporterBadge: HomeHeaderPresentation(
                             isSupporter: contributions.store.isSupporter,
                             showSupporterBadge: settings.showSupporterBadge).supporterBadge,
-                        onHistory: { path.append(HomeRoute.history) },
-                        onSettings: { path.append(HomeRoute.settings) })
-                    Group {
-                        if layout.columns == 2, let leadingWidth = layout.leadingWidth {
-                            HStack(alignment: .top, spacing: layout.columnGap) {
-                                todayPrimaryColumn(containerWidth: leadingWidth)
-                                    .frame(width: leadingWidth, alignment: .topLeading)
-                                todaySupportingColumn(layout: layout)
-                                    .frame(maxWidth: .infinity, alignment: .topLeading)
-                            }
-                        } else {
-                            VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-                                todayPrimaryColumn(containerWidth: layout.insideWidth)
-                                todaySupportingColumn(layout: layout)
-                            }
-                        }
-                    }
+                        onSupporterTap: {
+                            UIAccessibility.post(
+                                notification: .announcement,
+                                argument: String(localized: "Thank you for supporting us"))
+                            supporterThanksPresented = true
+                        },
+                        onSettings: { path.append(HomeRoute.settings) },
+                        onRoutines: startStrengthRoutines,
+                        onYoga: { yogaHomePresented = true },
+                        onSavedWorkouts: { path.append(HomeRoute.savedWorkouts) },
+                        onThisWeek: { rootTabSelection.wrappedValue = .progress },
+                        onFillGaps: { fillGapsPresented = true },
+                        onEasyOptions: { recoveryOptionsPresented = true })
+                    todayPrimaryColumn(containerWidth: layout.insideWidth)
                 }
                 .id("week.top")
                 .padding(.top, CadenceTheme.pageTopInset)
                 .padding(.bottom, CadenceTabBarClearance.scrollContentBottom)
                 .frame(maxWidth: .infinity, alignment: .top)
             }
+        }
+        .alert("Thank you for supporting us", isPresented: $supporterThanksPresented) {
+            Button("OK", role: .cancel) {}
         }
         .task(id: homeRecommendationRefreshKey) {
             await refreshHomeRecommendation()
@@ -139,59 +112,6 @@ extension HomeView {
                 coachSaysAdditionalActions(presentation: presentation)
             } else if !homeSuppressStarts {
                 coachSaysAdditionalActions(presentation: presentation)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .topLeading)
-    }
-
-    @ViewBuilder
-    private func todaySupportingColumn(layout: DashboardLayoutPolicy.Layout) -> some View {
-        let presentation = displayedCoachProjection.presentation
-        VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-            homeRemainingScheduleSection
-            if let skipped = HomeTodaySchedulePresenter.featured(todaySkippedItems()) {
-                HomeTodaySkippedScheduleRow(item: skipped) {
-                    restoreTodayScheduledWorkout(skipped)
-                }
-            }
-            if presentation.intent == .scheduled,
-               recommendationState.recommendation != nil {
-                homeRecommendAnotherWorkoutCard
-            }
-            homeSavedRoutinesRow
-            homeWeeklySummaryRow
-            HomeWeeklyCompletionStrip(
-                weekStart: MondayFirstCalendar.make()
-                    .dateInterval(of: .weekOfYear, for: Date())?.start
-                    ?? WeeklyStats.weekStart(now: Date()),
-                strength: displayedCoachProjection.history.thisWeek.strengthSessions,
-                cardio: displayedCoachProjection.history.thisWeek.cardioSessions,
-                yoga: displayedCoachProjection.history.thisWeek.yogaSessions,
-                completedDayOffsets: cachedCompletedDayOffsets,
-                onProgress: { rootTabSelection.wrappedValue = .progress })
-            homeHistorySection
-            if !homeSuppressStarts {
-                YogaHomeEntryCard()
-            }
-            HomeObservationsBar(dismissedKeysRaw: dismissedObservationKeysRaw,
-                                passiveSamples: passiveSamples,
-                                onClearAll: clearAllHomeObservations)
-            homeFillGapsRow
-            homeEasyOptionsRow
-            if layout.columns == 1 {
-                TodayMuscleCoverageCard(rows: dashboard.volume,
-                                        coverage: dashboard.muscleCoverage(
-                                            setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal),
-                                        setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal) {
-                    path.append(HomeRoute.thisWeek)
-                }
-            } else {
-                HomeMuscleMapPairView(
-                    dashboard: dashboard,
-                    isLoading: !homeActivityReady,
-                    muscleHistory: cachedMuscleHistory,
-                    unit: settings.unit,
-                    setsPerMuscleGoal: settings.coachSchedulePreferences.weeklySetsPerMuscleGoal)
             }
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)

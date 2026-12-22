@@ -43,10 +43,14 @@ struct HomeView: View {
     @Environment(WarmupCoverController.self) var warmupCover
     @Environment(WeekSurfacePresenter.self) var weekSurface: WeekSurfacePresenter?
     @Environment(\.cadenceModelContainer) var cadenceModelContainer
+    /// Kept as lightweight placeholders for previews/tests; production reads
+    /// publish value snapshots off-main instead of filling full history arrays.
     @State var sessions: [WorkoutSession] = []
     @State var resumableSessions: [WorkoutSession] = []
     @State var cardio: [CardioWorkout] = []
     @State var mindfulnessSessions: [MindfulnessSession] = []
+    @State var homeHistorySnapshot = HomeHistorySnapshot.empty
+    @State var homeHistorySnapshotGeneration = UUID()
     @State var assessments: [Assessment] = []
     @State var readinessEntries: [ReadinessEntry] = []
     @State var scheduledWorkouts: [ScheduledWorkout] = []
@@ -54,6 +58,7 @@ struct HomeView: View {
     @AppStorage("home.dismissedObservationKeys.v1") var dismissedObservationKeysRaw = ""
     /// First-frame durable display restore phase; gates all history-derived Today work.
     @State var todayDisplayRestoreState: TodayDisplayRestoreState = .notStarted; @State var initialHealthLoadStarted = false
+    @State var supporterThanksPresented = false
     @State var logPickerPresented = false
     @State var workoutControlsPresented = false
     @State var recoveryOptionsPresented = false
@@ -269,17 +274,17 @@ struct HomeView: View {
     /// create/delete; settings catch preference edits. The signature type + rule
     /// now live in `HomeCoachModel` where they are unit-tested.
     var coachSignature: HomeCoachModel.Signature {
-        HomeCoachModel.signature(
+        HomeCoachModel.Signature(
             token: historyRefreshToken,
-            sessions: sessions,
-            cardio: cardio,
-            assessments: assessments,
-            readiness: readinessEntries,
+            sessionCount: homeHistorySnapshot.sessionCount,
+            cardioCount: homeHistorySnapshot.cardioCount,
+            assessmentCount: assessments.count,
             goal: settings.trainingGoal,
             experience: settings.experienceLevel,
             formula: settings.formula,
             schedule: settings.coachSchedulePreferences,
             profile: settings.coachPreferenceProfile,
+            painToday: HomeCoachModel.painToday(readiness: readinessEntries),
             userAge: settings.userAge,
             cardioMaximumHROverride: settings.cardioMaximumHROverride,
             overrideWeekKey: settings.coachPlanOverrideWeekKey)
@@ -384,12 +389,6 @@ struct HomeView: View {
         testCardDismissed = true
     }
     var addOnRecommendation: CoachAddOnRecommendation { coachSnapshot.addOn }
-    static let headerDateFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.setLocalizedDateFormatFromTemplate("EEEEMMMd")
-        return f
-    }()
-    var headerDateText: String { Self.headerDateFormatter.string(from: .now) }
     /// Resume card source: in-memory active session, or a persisted `isResumable`
     /// candidate that ActiveWorkoutModel hasn't yet adopted.
     var resumeSession: WorkoutSession? {

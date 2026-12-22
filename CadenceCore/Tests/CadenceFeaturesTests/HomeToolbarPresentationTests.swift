@@ -4,10 +4,15 @@ import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 struct HomeToolbarPresentationTests {
-    @Test func toolbarIsHistoryThenSettingsWithStableIdentifiers() {
-        #expect(HomeToolbarPresentation.menu == [.history, .settings])
+    @Test func overflowMenuCoversTheTodayDestinationsWithStableIdentifiers() {
+        #expect(HomeToolbarPresentation.menu == [
+            .routines, .yoga, .savedWorkouts, .thisWeek, .fillGaps, .easyOptions, .settings
+        ])
         #expect(HomeToolbarPresentation.menu.map(\.accessibilityIdentifier)
-                == ["home.history", "home.settings"])
+                == ["home.more.routines", "home.more.yoga", "home.more.savedWorkouts",
+                    "home.more.thisWeek", "home.more.fillGaps", "home.more.easyOptions",
+                    "home.settings"])
+        #expect(!HomeToolbarPresentation.menu.map(\.rawValue).contains("history"))
     }
 
     @Test func strengthAndCardioAreNoLongerTabBarItems() {

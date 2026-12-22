@@ -14,26 +14,35 @@ struct HomeAndProgressToolbarGuardTests {
         return try String(contentsOf: root.appendingPathComponent(relativePath), encoding: .utf8)
     }
 
-    @Test func homeToolbarHasALeadingBadgeAndGroupedTrailingActions() throws {
+    @Test func todayHeaderHasHeartOnlySupporterAndOverflowMenu() throws {
         let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
-        #expect(home.contains("HomeTopBarActions"))
-        #expect(!home.contains("home.menu"))
-        #expect(!home.contains("ellipsis.circle"))
-        #expect(!home.contains("HomeMenuDestination.strengthWeek"))
-        #expect(!home.contains("HomeMenuDestination.cardioWeek"))
-        let leading = try #require(home.range(of: ".topBarLeading"))
-        let badge = try #require(home.range(of: "supporterBadge"))
-        #expect(leading.lowerBound < badge.lowerBound)
-        let trailing = try #require(home.range(of: "HomeTopBarActions"))
-        #expect(badge.lowerBound < trailing.lowerBound)
+        #expect(!home.contains("HomeTopBarActions"))
+        #expect(!home.contains("home.history"))
+        #expect(!home.contains("HomeMenuDestination"))
+        #expect(home.contains("TodayScreenHeader("))
+        #expect(home.contains("TodayNavigationBarModifier(hidden: surface == .today)"))
 
-        let actions = try source("Cadence/Cadence/Features/Home/HomeTopBarActions.swift")
-        #expect(actions.contains("home.history"))
-        #expect(actions.contains("home.settings"))
-        #expect(actions.contains("cadenceToolbarGlassFallback"))
-        #expect(!actions.contains(".cadenceGlass(in: Capsule())"),
-                "the toolbar already has system glass on iOS 26")
-        #expect(actions.contains("HStack(spacing: 0)"))
+        let header = try source("Cadence/Cadence/Features/Home/TodayRedesignViews.swift")
+        #expect(header.contains("Image(systemName: badge.systemImage)"))
+        #expect(!header.contains("Text(badge.text)"), "the Supporter badge is heart-only")
+        #expect(header.contains(".accessibilityHint(\"Shows a thank-you message\")"))
+        #expect(header.contains("accessibilityIdentifier(\"home.more\")"))
+        #expect(header.contains(".cadenceStableMenu()"))
+        #expect(!header.contains("History"))
+        for label in ["Strength routines", "Yoga", "Saved workouts", "This Week",
+                      "Fill the Gaps", "Easy options"] {
+            #expect(header.contains("Label(\"\(label)\""), "missing overflow item \(label)")
+        }
+
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        #expect(!FileManager.default.fileExists(
+            atPath: root.appendingPathComponent(
+                "Cadence/Cadence/Features/Home/HomeTopBarActions.swift").path),
+                "the old History + Settings toolbar is replaced by the Today header")
     }
 
     @Test func thisWeekProgressMovedToTheDefaultProgressPage() throws {

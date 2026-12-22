@@ -8,18 +8,22 @@ extension SessionView {
     /// Opens Add Exercise. The live workout surfaces it as the "+" in the
     /// grouped trailing toolbar; manual logs still use it from the body.
     func suggestExercise() {
-        if let request = makeSuggestedExerciseRequest() {
+        Task { @MainActor in
+            guard let request = await makeSuggestedExerciseRequestAsync() else {
+                suggestExerciseFailed = true
+                return
+            }
+            guard !Task.isCancelled else { return }
             suggestExerciseRequest = request
-        } else {
-            suggestExerciseFailed = true
         }
     }
 
-    /// Shared request construction for the legacy Suggest sheet and the
-    /// redesign's Add exercise sheet (BEST FIT / Another / More ideas).
-    func makeSuggestedExerciseRequest() -> SuggestedExerciseRequest? {
-        try? SuggestedExerciseRequestFactory.make(
-            context: context,
+    /// Shared off-main request construction for the legacy Suggest sheet and
+    /// the redesign's Add exercise sheet (BEST FIT / Another / More ideas).
+    /// Never walks all history or the full exercise catalog on the main actor.
+    func makeSuggestedExerciseRequestAsync() async -> SuggestedExerciseRequest? {
+        await SuggestedExerciseRequestFactory.makeAsync(
+            container: context.container,
             settings: settings,
             style: .personalized,
             existingExerciseNames: sessionExerciseNames,
@@ -81,9 +85,16 @@ extension SessionView {
     }
 
     func exerciseForName(named name: String) -> Exercise? {
-        plannedExerciseIndex[name] ??
-            (try? WorkoutRepository.allExercises(context).first {
-                $0.name.caseInsensitiveCompare(name) == .orderedSame
-            })
+        if let indexed = plannedExerciseIndex[name] { return indexed }
+        if let exact = ExerciseCatalogSnapshot.exercise(named: name, in: context) {
+            return exact
+        }
+        // Bounded single-row fallback; never pull the whole catalog on main.
+        let canonical = ExerciseLibrary.template(matching: name)?.name ?? name
+        if canonical != name,
+           let canonicalMatch = ExerciseCatalogSnapshot.exercise(named: canonical, in: context) {
+            return canonicalMatch
+        }
+        return nil
     }
 }

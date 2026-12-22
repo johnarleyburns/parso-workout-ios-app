@@ -7,7 +7,7 @@ import CadencePhoneFeatures
 
 /// Immutable input for the single-exercise chooser. SwiftData objects stop at
 /// this boundary; the generator can therefore run away from the main actor.
-struct SuggestedExerciseRequest: Identifiable {
+struct SuggestedExerciseRequest: Identifiable, Sendable {
     let id = UUID()
     let input: SuggestedWorkoutInput
     let style: SuggestedWorkoutStyle
@@ -29,11 +29,67 @@ struct SuggestedExerciseRequest: Identifiable {
 }
 
 /// Builds the same catalog and history snapshot used by full suggested plans.
-/// This intentionally runs only after the user taps “Suggest Exercise…”.
+/// The core overload takes only Sendable values so live workout entry can run
+/// it on a background ModelContext instead of blocking the main actor.
 enum SuggestedExerciseRequestFactory {
     @MainActor
     static func make(context: ModelContext,
                      settings: AppSettings,
+                     style: SuggestedWorkoutStyle,
+                     existingExerciseNames: [String],
+                     alreadyAllocatedByMuscle: [String: Double],
+                     excludingSessionID: UUID? = nil,
+                     priorityMuscle: MuscleGroup? = nil) throws -> SuggestedExerciseRequest {
+        try make(context: context,
+                 trainingGoal: settings.trainingGoal,
+                 experienceLevel: settings.experienceLevel,
+                 schedule: settings.coachSchedulePreferences,
+                 preferredWorkoutStyle: settings.preferredWorkoutStyle,
+                 allowedEquipmentIDs: settings.allowedEquipmentIDs,
+                 style: style,
+                 existingExerciseNames: existingExerciseNames,
+                 alreadyAllocatedByMuscle: alreadyAllocatedByMuscle,
+                 excludingSessionID: excludingSessionID,
+                 priorityMuscle: priorityMuscle)
+    }
+
+    /// Off-main entry for live workout Add Exercise: captures settings values
+    /// on the main actor, then reads sessions/exercises on a background context.
+    @MainActor
+    static func makeAsync(container: ModelContainer,
+                          settings: AppSettings,
+                          style: SuggestedWorkoutStyle,
+                          existingExerciseNames: [String],
+                          alreadyAllocatedByMuscle: [String: Double],
+                          excludingSessionID: UUID? = nil,
+                          priorityMuscle: MuscleGroup? = nil) async -> SuggestedExerciseRequest? {
+        let trainingGoal = settings.trainingGoal
+        let experienceLevel = settings.experienceLevel
+        let schedule = settings.coachSchedulePreferences
+        let preferred = settings.preferredWorkoutStyle
+        let allowed = settings.allowedEquipmentIDs
+        return await Task.detached(priority: .userInitiated) {
+            let background = ModelContext(container)
+            return try? make(context: background,
+                             trainingGoal: trainingGoal,
+                             experienceLevel: experienceLevel,
+                             schedule: schedule,
+                             preferredWorkoutStyle: preferred,
+                             allowedEquipmentIDs: allowed,
+                             style: style,
+                             existingExerciseNames: existingExerciseNames,
+                             alreadyAllocatedByMuscle: alreadyAllocatedByMuscle,
+                             excludingSessionID: excludingSessionID,
+                             priorityMuscle: priorityMuscle)
+        }.value
+    }
+
+    static func make(context: ModelContext,
+                     trainingGoal: TrainingGoal,
+                     experienceLevel: ExperienceLevel,
+                     schedule: CoachSchedulePreferences,
+                     preferredWorkoutStyle: SuggestedWorkoutStyle,
+                     allowedEquipmentIDs: Set<String>,
                      style: SuggestedWorkoutStyle,
                      existingExerciseNames: [String],
                      alreadyAllocatedByMuscle: [String: Double],
@@ -49,7 +105,7 @@ enum SuggestedExerciseRequestFactory {
             sessions: history,
             storageURL: ExerciseHistoryIndexStore.defaultStorageURL())
         let exercises = try WorkoutRepository.allExercises(context)
-        let trackedIDs = Set(settings.coachSchedulePreferences.trackedMuscleGroups.map(\.rawValue))
+        let trackedIDs = Set(schedule.trackedMuscleGroups.map(\.rawValue))
         let persisted = exercises.map { exercise in
             SuggestedExerciseCandidate(
                 id: ExerciseSuggestionExclusionKey.forExercise(exercise),
@@ -97,8 +153,8 @@ enum SuggestedExerciseRequestFactory {
             normalizedExisting.contains($0.name.localizedLowercase)
         }.map(\.id))
         let facts = TrainingFacts.make(sessions: history,
-                                       goal: settings.trainingGoal,
-                                       experience: settings.experienceLevel)
+                                       goal: trainingGoal,
+                                       experience: experienceLevel)
         let historyData = historyWorkingSetCount > 0
             ? TrainingEngineBridge.historyData(from: history, subjectId: "cladiron-local")
             : nil
@@ -110,19 +166,19 @@ enum SuggestedExerciseRequestFactory {
             historyWorkingSetCount: historyWorkingSetCount,
             recentlyCompletedCandidateIDs: RecentSuggestionExclusion.candidateIDs(
                 sessions: history, excludingSessionID: excludingSessionID, candidates: candidates),
-            trackedGroups: settings.coachSchedulePreferences.trackedMuscleGroups,
-            preferredSetsPerExercise: settings.coachSchedulePreferences.desiredSetsPerExercise,
+            trackedGroups: schedule.trackedMuscleGroups,
+            preferredSetsPerExercise: schedule.desiredSetsPerExercise,
             mostRecentExerciseWorkingSets: RecentSuggestionExclusion.mostRecentExerciseSetCount(
                 sessions: history, excludingSessionID: excludingSessionID),
-            trainingGoal: settings.trainingGoal,
-            preferredStyle: settings.preferredWorkoutStyle,
+            trainingGoal: trainingGoal,
+            preferredStyle: preferredWorkoutStyle,
             engineContext: SuggestedWorkoutEngineContext(
-                experience: settings.experienceLevel,
-                schedule: settings.coachSchedulePreferences,
+                experience: experienceLevel,
+                schedule: schedule,
                 availableEquipment: Equipment.allCases,
                 environment: "commercial_gym",
                 asOf: Date()),
-            allowedEquipmentIDs: settings.allowedEquipmentIDs)
+            allowedEquipmentIDs: allowedEquipmentIDs)
         return SuggestedExerciseRequest(input: input,
                                         style: style,
                                         alreadyAllocatedByMuscle: alreadyAllocatedByMuscle,

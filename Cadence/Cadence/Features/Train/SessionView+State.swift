@@ -27,13 +27,14 @@ extension SessionView {
     func indexedPlannedExercises() -> [String: Exercise] {
         let names = SessionViewModel.plannedOnlyNames(session: session)
         guard !names.isEmpty else { return [:] }
-        let all = (try? WorkoutRepository.allExercises(context)) ?? []
+        let bounded = (try? WorkoutRepository.exercises(named: names, in: context)) ?? []
         var index: [String: Exercise] = [:]
         for name in names {
             let canonical = ExerciseLibrary.template(matching: name)?.name ?? name
-            if let ex = all.first(where: {
+            let ex = bounded.first(where: {
                 $0.name.compare(canonical, options: .caseInsensitive) == .orderedSame
-            }) {
+            }) ?? ExerciseCatalogSnapshot.exercise(named: name, in: context)
+            if let ex {
                 index[name] = ex
             } else if let ex = try? WorkoutRepository.findOrCreateExercise(named: name, in: context) {
                 index[name] = ex

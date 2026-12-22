@@ -27,11 +27,14 @@ struct HomeCompactLayoutGuardTests {
         #expect(card.contains("ThisWeekCompactPresentation.ringDiameter"))
     }
 
-    @Test func startWorkoutListIsLiftThreeRecentCardioAndMore() throws {
+    @Test func startWorkoutListIsStrengthAndCardioWithAllActivitiesSheet() throws {
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
         #expect(controls.contains("Start a workout"))
-        #expect(controls.contains("HomeStartList.rows(recentCardio:"))
-        #expect(controls.contains("HomeStartList.moreChoices()"))
+        #expect(controls.contains("case strength, cardio"))
+        #expect(!controls.contains("HomeStartList.rows(recentCardio:"))
+        #expect(!controls.contains("HomeStartList.moreChoices()"))
+        #expect(controls.contains("All activities"))
+        #expect(controls.contains("CardioTypePickerView("))
         #expect(controls.contains("home.start.more"))
     }
 
@@ -88,12 +91,21 @@ struct HomeCompactLayoutGuardTests {
         #expect(!controls.contains(".padding(.horizontal, 8)"))
     }
 
-    @Test func observationsSitUnderYogaOnHome() throws {
+    @Test func removedTodaySectionsLiveInTheHeaderOverflowInsteadOfTheBody() throws {
         let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
-        let yoga = try #require(home.range(of: "YogaHomeEntryCard()"))
-        let observations = try #require(home.range(of: "HomeObservationsBar("))
-        #expect(yoga.lowerBound < observations.lowerBound)
-        #expect(home.contains("onClearAll: clearAllHomeObservations"))
+        #expect(!home.contains("YogaHomeEntryCard()"))
+        #expect(!home.contains("HomeObservationsBar("))
+        #expect(!home.contains("homeRemainingScheduleSection"))
+        #expect(!home.contains("homeSavedRoutinesRow"))
+
+        let header = try source("Cadence/Cadence/Features/Home/TodayRedesignViews.swift")
+        #expect(header.contains("onYoga"))
+        #expect(header.contains("Label(\"Yoga\""))
+        #expect(header.contains("Label(\"Fill the Gaps\""))
+        #expect(header.contains("Label(\"Easy options\""))
+        #expect(header.contains("Label(\"Saved workouts\""))
+        #expect(header.contains("Label(\"This Week\""))
+        #expect(header.contains("Label(\"Strength routines\""))
 
         let progress = try source("Cadence/Cadence/Features/Progress/ProgressView.swift")
         #expect(!progress.contains("ProgressObservationsView"))

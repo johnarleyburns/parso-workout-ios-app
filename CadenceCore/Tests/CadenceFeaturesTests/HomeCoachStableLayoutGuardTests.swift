@@ -28,7 +28,9 @@ struct HomeCoachStableLayoutGuardTests {
         #expect(dashboard.contains("home.coachSays.secondary"))
         #expect(!dashboard.contains("if presentation.intent == .liveOrResume, resumeSession != nil"))
         #expect(!dashboard.contains("if presentation.intent == .scheduled,\n               let alternate = presentation.alternateRoute"))
-        #expect(dashboard.contains("secondarySlot") || dashboard.contains("secondarySlotView"))
+        #expect(dashboard.contains("coachSaysPanel"))
+        #expect(!dashboard.contains("TodayWeekRingsCard"))
+        #expect(!dashboard.contains("TodayIndoorAlternativeCard"))
         #expect(dashboard.contains("performHomeCoachAlternate"))
     }
 

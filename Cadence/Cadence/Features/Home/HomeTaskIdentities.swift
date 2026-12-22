@@ -8,6 +8,8 @@ struct HomeActivityTaskIdentity: Equatable {
     let historyRefreshToken: UUID
     let sessionCount: Int
     let cardioCount: Int
+    let sessionsStamp: String
+    let cardioStamp: String
     let passiveSamples: [PassiveReadinessSample]
     let userAge: Int?
     let maximumHROverride: Double?

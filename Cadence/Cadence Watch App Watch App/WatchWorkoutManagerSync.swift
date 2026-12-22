@@ -181,12 +181,12 @@ extension WatchWorkoutManager: WCSessionDelegate {
             if let command { lastAppliedWatchHRCommandAt = command.issuedAt }
             return reply(for: uuid, accepted: true)
         } else if action == .stop {
-            // A stop may only own a phone-started session. Legacy unscoped stop
-            // messages remain compatible, but can never kill a watch-only one.
-            guard let phoneRequestID else { return ["ack": true] }
-            if let expected = message["requestID"] as? String, expected != phoneRequestID {
-                return ["ack": false]
+            // A stop may only own a phone-started session; legacy unscoped stops stay compatible.
+            guard let phoneRequestID else {
+                if let command { lastAppliedWatchHRCommandAt = command.issuedAt } // block delayed start resurrection
+                return ["ack": true]
             }
+            if let expected = message["requestID"] as? String, expected != phoneRequestID { return ["ack": false] }
             if let command { lastAppliedWatchHRCommandAt = command.issuedAt }
             stopWorkout(save: false)
             return ["ack": true]

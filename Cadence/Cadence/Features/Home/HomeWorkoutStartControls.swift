@@ -12,13 +12,13 @@ private struct HomeStartWidthKey: PreferenceKey {
     }
 }
 
-/// Today's six two-column launch tiles. Each tile opens its existing reviewed
-/// setup flow; All activities lists every remaining supported sport once plus
-/// custom activity creation. Nothing here starts a recording directly except
-/// Strength, which keeps its established Strength start path.
+/// Today's default Start controls: only the two primary activities, Strength
+/// and Cardio, in the scrolling body. Every other activity (and custom cardio)
+/// stays reachable through the "All activities" overflow sheet.
 struct HomeWorkoutStartControls: View {
     let recentCardioTypes: [WorkoutType]
     let onQuickLift: () -> Void
+    let onQuickCardio: () -> Void
     let onRoutines: () -> Void
     let onYoga: () -> Void
     let onSuggested: () -> Void
@@ -31,48 +31,35 @@ struct HomeWorkoutStartControls: View {
     @State private var usableWidth: CGFloat = .infinity
 
     private enum LaunchTile: String, CaseIterable, Identifiable {
-        case strength, routines, run, walk, yoga, cycle
+        case strength, cardio
 
         var id: String { rawValue }
 
         var title: LocalizedStringKey {
             switch self {
             case .strength: return "Strength"
-            case .routines: return "Routines"
-            case .run: return "Run"
-            case .walk: return "Walk"
-            case .yoga: return "Yoga"
-            case .cycle: return "Cycle"
+            case .cardio: return "Cardio"
             }
         }
 
         var symbol: String {
             switch self {
             case .strength: return "dumbbell.fill"
-            case .routines: return "list.bullet"
-            case .run: return "figure.run"
-            case .walk: return "figure.walk"
-            case .yoga: return "figure.yoga"
-            case .cycle: return "figure.outdoor.cycle"
+            case .cardio: return "bolt.heart.fill"
             }
         }
 
         var tint: Color {
             switch self {
-            case .strength, .routines: return CadenceTheme.strength
-            case .run, .walk, .cycle: return CadenceTheme.cardio
-            case .yoga: return CadenceTheme.yoga
+            case .strength: return CadenceTheme.strength
+            case .cardio: return CadenceTheme.cardio
             }
         }
 
         var accessibilityIdentifier: String {
             switch self {
             case .strength: return "home.start.strength.quick"
-            case .routines: return "home.start.routines"
-            case .run: return "home.start.run"
-            case .walk: return "home.start.walk"
-            case .yoga: return "home.start.yoga"
-            case .cycle: return "home.start.cycle"
+            case .cardio: return "home.start.cardio"
             }
         }
     }
@@ -80,25 +67,6 @@ struct HomeWorkoutStartControls: View {
     /// Supplied by Home's background activity projection so this view no longer
     /// owns a duplicate all-cardio @Query on the launch path.
     private var recentCardio: [WorkoutType] { recentCardioTypes }
-    private var rows: [HomeStartRow] { HomeStartList.rows(recentCardio: recentCardio) }
-    private var recentChoices: [HomeWorkoutStartChoice] {
-        rows.compactMap { row in
-            guard case .choice(let choice) = row,
-                  choice != .strength(.quick), choice != .quickCardio else { return nil }
-            return choice
-        }
-    }
-
-    private var allActivities: [WorkoutType] {
-        let leading: [WorkoutType] = [.swim, .boxing, .rowing]
-        let remaining = HomeStartList.moreChoices()
-            .compactMap { choice -> WorkoutType? in
-                guard case .cardio(let type) = choice else { return nil }
-                return type
-            }
-            .filter { !leading.contains($0) && $0 != .other && $0 != .hiit }
-        return leading + remaining
-    }
 
     private var columnCount: Int {
         if dynamicTypeSize.isAccessibilitySize { return 1 }
@@ -181,11 +149,7 @@ struct HomeWorkoutStartControls: View {
             Haptics.selection()
             switch tile {
             case .strength: onQuickLift()
-            case .routines: onRoutines()
-            case .run: onCardio(.run)
-            case .walk: onCardio(.walk)
-            case .yoga: onYoga()
-            case .cycle: onCardio(.cycle)
+            case .cardio: onQuickCardio()
             }
         } label: {
             VStack(spacing: 6) {
@@ -212,23 +176,6 @@ struct HomeWorkoutStartControls: View {
         .buttonStyle(.plain)
         .accessibilityIdentifier(tile.accessibilityIdentifier)
         .accessibilityLabel(Text(tile.title))
-    }
-
-    private func start(_ option: HomeWorkoutStartChoice) {
-        switch option {
-        case .strength(.quick):
-            onQuickLift()
-        case .strength(.suggested):
-            onSuggested()
-        case .quickCardio:
-            break
-        case .cardio(.other):
-            showingCustomCardio = true
-        case .cardio(let type):
-            onCardio(type)
-        case .suggestedCardio:
-            onSuggestedCardio()
-        }
     }
 }
 

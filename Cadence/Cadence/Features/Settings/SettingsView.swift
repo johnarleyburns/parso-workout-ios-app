@@ -261,7 +261,7 @@ struct SupportDevelopmentCard: View {
                 )) {
                     VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                         Text("Show Supporter badge")
-                        Text("Display the heart and Supporter label on Today.")
+                        Text("Display the Supporter heart on Today.")
                             .cadenceFont(.caption)
                             .foregroundStyle(CadenceTheme.textSecondary)
                     }

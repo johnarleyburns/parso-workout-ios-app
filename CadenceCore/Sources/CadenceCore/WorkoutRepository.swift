@@ -441,6 +441,17 @@ extension WorkoutRepository {
         try context.fetch(FetchDescriptor<Exercise>(sortBy: [SortDescriptor(\.name)]))
     }
 
+    /// Bounded lookup for the handful of movements in a workout plan. Runs
+    /// one indexed predicate instead of materializing the whole catalog on the
+    /// main actor for every set-log refresh.
+    public static func exercises(named names: [String], in context: ModelContext) throws -> [Exercise] {
+        let canonical = Set(names.map { ExerciseLibrary.template(matching: $0)?.name ?? $0 })
+        guard !canonical.isEmpty else { return [] }
+        let requested = Array(canonical)
+        return try context.fetch(FetchDescriptor<Exercise>(
+            predicate: #Predicate { requested.contains($0.name) }))
+    }
+
     /// Ranked, keyword-aware exercise search (field-testing §03): matches name,
     /// equipment ("cable"), muscle synonyms ("lats"/"pecs"), and force ("push").
     public static func searchExercises(_ query: String, in context: ModelContext) throws -> [Exercise] {
@@ -473,25 +484,47 @@ extension WorkoutRepository {
                                                limit: Int = 8,
                                                since: Date = Date().addingTimeInterval(-90 * 24 * 60 * 60))
     throws -> [Exercise] {
+        let ids = try frequentlyUsedExerciseIDs(context, limit: limit, since: since)
+        guard !ids.isEmpty else { return [] }
+        let exercises = try context.fetch(FetchDescriptor<Exercise>(
+            predicate: #Predicate { ids.contains($0.id) }))
+        let byID = Dictionary(exercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return ids.compactMap { byID[$0] }
+    }
+
+    /// Ranked exercise ids only: count the bounded recent SetEntry window via
+    /// scalar cross-store identity fields so Find's catalog build never faults
+    /// each set's session and exercise relations on the way in.
+    public static func frequentlyUsedExerciseIDs(_ context: ModelContext,
+                                                 limit: Int = 12,
+                                                 since: Date = Date().addingTimeInterval(-90 * 24 * 60 * 60))
+    throws -> [UUID] {
+        guard limit > 0 else { return [] }
         var desc = FetchDescriptor<SetEntry>(
-            predicate: #Predicate { $0.completedAt >= since })
-        desc.fetchLimit = 5_000
+            predicate: #Predicate { $0.completedAt >= since },
+            sortBy: [SortDescriptor(\.completedAt, order: .reverse)])
+        desc.fetchLimit = 1_500
         let sets = try context.fetch(desc)
         var counts: [UUID: Int] = [:]
-        var byID: [UUID: Exercise] = [:]
-        for set in sets where set.session?.deletedAt == nil {
-            guard let exercise = set.exercise else { continue }
-            counts[exercise.id, default: 0] += 1
-            byID[exercise.id] = exercise
+        var names: [UUID: String] = [:]
+        for set in sets {
+            guard set.session?.deletedAt == nil else { continue }
+            guard let id = set.exerciseID ?? set.exercise?.id else { continue }
+            counts[id, default: 0] += 1
+            if names[id] == nil {
+                names[id] = set.exerciseNameSnapshot ?? set.exercise?.name
+            }
         }
         return counts.sorted { lhs, rhs in
             if lhs.value != rhs.value { return lhs.value > rhs.value }
-            let leftName = byID[lhs.key]?.name ?? ""
-            let rightName = byID[rhs.key]?.name ?? ""
-            return leftName.localizedCaseInsensitiveCompare(rightName) == .orderedAscending
+            let leftName = names[lhs.key] ?? ""
+            let rightName = names[rhs.key] ?? ""
+            let comparison = leftName.localizedCaseInsensitiveCompare(rightName)
+            if comparison != .orderedSame { return comparison == .orderedAscending }
+            return lhs.key.uuidString < rhs.key.uuidString
         }
-        .prefix(max(0, limit))
-        .compactMap { byID[$0.key] }
+        .prefix(limit)
+        .map(\.key)
     }
 
     /// Finds an existing exercise by case-insensitive name or creates a custom
@@ -508,8 +541,25 @@ extension WorkoutRepository {
                                             secondaryMuscles: [String] = [],
                                             in context: ModelContext) throws -> Exercise {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        var all = try allExercises(context)
         let template = ExerciseLibrary.template(matching: trimmed)
+        let lookupNames = [trimmed] + (template.map { [$0.name] } ?? [])
+        var all = try exercises(named: lookupNames, in: context)
+        let boundedMatch = all.contains { exercise in
+            exercise.name.compare(trimmed, options: .caseInsensitive) == .orderedSame
+                || template.map {
+                    exercise.name.compare($0.name, options: .caseInsensitive) == .orderedSame
+                } == true
+        }
+        if !boundedMatch {
+            // Preserve case-insensitive duplicate prevention for legacy/custom
+            // spellings not covered by the bounded canonical lookup.
+            let full = try allExercises(context)
+            if full.contains(where: {
+                $0.name.compare(trimmed, options: .caseInsensitive) == .orderedSame
+            }) {
+                all = full
+            }
+        }
         if let existing = all.first(where: { $0.name.compare(trimmed, options: .caseInsensitive) == .orderedSame }) {
             if existing.isCustom, existing.primaryMuscles.isEmpty, let template {
                 let builtIn = try ensureBuiltInExercise(from: template, in: context, allExercises: &all)

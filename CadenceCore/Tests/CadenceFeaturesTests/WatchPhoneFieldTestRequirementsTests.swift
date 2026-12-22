@@ -206,20 +206,25 @@ struct WatchPhoneFieldTestRequirementsTests {
 
     // MARK: - Phone launcher
 
-    @Test func phoneHomeTilesAreStrengthRunWalkYogaAndRouteThroughSetup() throws {
+    @Test func phoneHomeTilesAreStrengthAndCardioAndRouteThroughSetup() throws {
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
         let enumStart = try #require(controls.range(of: "private enum LaunchTile"))
         let enumEnd = try #require(controls.range(of: "private var recentCardio:",
                                                  range: enumStart.upperBound..<controls.endIndex))
         let tile = String(controls[enumStart.lowerBound..<enumEnd.lowerBound])
-        #expect(tile.contains("case strength, routines, run, walk, yoga, cycle"))
-        #expect(tile.contains("case .run: return \"Run\""))
-        #expect(tile.contains("case .walk: return \"Walk\""))
-        #expect(!tile.contains("case .cardio"))
+        #expect(tile.contains("case strength, cardio"))
+        #expect(tile.contains("case .strength: return \"Strength\""))
+        #expect(tile.contains("case .cardio: return \"Cardio\""))
+        #expect(!tile.contains("case .run"))
+        #expect(!tile.contains("case .walk"))
+        #expect(!tile.contains("case .yoga"))
         #expect(!tile.contains("case .intervals"))
-        #expect(controls.contains("case .run: onCardio(.run)"))
-        #expect(controls.contains("case .walk: onCardio(.walk)"))
+        #expect(controls.contains("case .cardio: onQuickCardio()"))
+        #expect(!controls.contains("case .run: onCardio(.run)"))
+        #expect(!controls.contains("case .walk: onCardio(.walk)"))
         #expect(!controls.contains("onIntervals"))
+        #expect(controls.contains("All activities"))
+        #expect(controls.contains("CardioTypePickerView("))
 
         // Run/Walk (and other GPS cardios) open CardioGoalSheet, which offers
         // Steady state vs Intervals.

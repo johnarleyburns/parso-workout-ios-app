@@ -190,8 +190,9 @@ struct CoachSaysPresentationTests {
         #expect(actions.contains("ToolbarItem(placement: .topBarTrailing)"))
         #expect(!actions.contains("ToolbarItemGroup(placement: .topBarTrailing)"))
         #expect(actions.contains(".transaction { $0.animation = nil }"))
-        let homeScroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
-        #expect(homeScroll.contains(".cadenceFont(.captionSemibold)"))
+        let todayHeader = try source("Cadence/Cadence/Features/Home/TodayRedesignViews.swift")
+        #expect(todayHeader.contains(".cadenceStableMenu()"))
+        #expect(todayHeader.contains(".cadenceFont(.bodySemibold)"))
     }
     @Test func v3CoachCardUsesImmutablePreviewWeatherStatesAndExactRoute() throws {
         let card = try source("Cadence/Cadence/Features/Home/HomeCoachSaysCard.swift")

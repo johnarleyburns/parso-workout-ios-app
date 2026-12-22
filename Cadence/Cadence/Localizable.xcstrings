@@ -1,6 +1,1863 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Preparing personal records" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Persönliche Rekorde werden vorbereitet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Preparing personal records"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Preparing personal records"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Preparando récords personales"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Préparation des records personnels"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Persoonlijke records voorbereiden"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Preparando recordes pessoais"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在准备个人纪录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在準備個人紀錄"
+          }
+        }
+      }
+    },
+    "%lld/%lld sets" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%lld/%lld sets"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%lld/%lld sets"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%lld/%lld sets"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%lld/%lld sets"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%lld/%lld sets"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%lld/%lld sets"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%lld/%lld sets"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%lld/%lld sets"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%lld/%lld sets"
+        }
+      }
+    }
+  },
+    "Current set" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Current set"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Current set"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Current set"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Current set"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Current set"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Current set"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Current set"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Current set"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Current set"
+        }
+      }
+    }
+  },
+    "Planned set" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Planned set"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Planned set"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Planned set"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Planned set"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Planned set"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Planned set"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Planned set"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Planned set"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Planned set"
+        }
+      }
+    }
+  },
+    "Start set %lld" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Start set %lld"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Start set %lld"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Start set %lld"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Start set %lld"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Start set %lld"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Start set %lld"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Start set %lld"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Start set %lld"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Start set %lld"
+        }
+      }
+    }
+  },
+    "Plan, %lld of %lld exercises done" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Plan, %lld of %lld exercises done"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Plan, %lld of %lld exercises done"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Plan, %lld of %lld exercises done"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Plan, %lld of %lld exercises done"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Plan, %lld of %lld exercises done"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Plan, %lld of %lld exercises done"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Plan, %lld of %lld exercises done"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Plan, %lld of %lld exercises done"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Plan, %lld of %lld exercises done"
+        }
+      }
+    }
+  },
+    "%@ · Set %lld" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ · Set %lld"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ · Set %lld"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ · Set %lld"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ · Set %lld"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ · Set %lld"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ · Set %lld"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ · Set %lld"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ · Set %lld"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ · Set %lld"
+        }
+      }
+    }
+  },
+    "Use %@" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Use %@"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Use %@"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Use %@"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Use %@"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Use %@"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Use %@"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Use %@"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Use %@"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Use %@"
+        }
+      }
+    }
+  },
+    "%@ bar" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ bar"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ bar"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ bar"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ bar"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ bar"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ bar"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ bar"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ bar"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ bar"
+        }
+      }
+    }
+  },
+    "%@ bar + %@ per side" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ bar + %@ per side"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ bar + %@ per side"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ bar + %@ per side"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ bar + %@ per side"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ bar + %@ per side"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ bar + %@ per side"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ bar + %@ per side"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ bar + %@ per side"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ bar + %@ per side"
+        }
+      }
+    }
+  },
+    "Swap %@" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Swap %@"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Swap %@"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Swap %@"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Swap %@"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Swap %@"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Swap %@"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Swap %@"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Swap %@"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Swap %@"
+        }
+      }
+    }
+  },
+    "Trains %@" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Trains %@"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Trains %@"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Trains %@"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Trains %@"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Trains %@"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Trains %@"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Trains %@"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Trains %@"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Trains %@"
+        }
+      }
+    }
+  },
+    "Helps %@" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Helps %@"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Helps %@"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Helps %@"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Helps %@"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Helps %@"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Helps %@"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Helps %@"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Helps %@"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Helps %@"
+        }
+      }
+    }
+  },
+    "Change interval, currently %@, %@" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Change interval, currently %@, %@"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Change interval, currently %@, %@"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Change interval, currently %@, %@"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Change interval, currently %@, %@"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Change interval, currently %@, %@"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Change interval, currently %@, %@"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Change interval, currently %@, %@"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Change interval, currently %@, %@"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Change interval, currently %@, %@"
+        }
+      }
+    }
+  },
+    "Loading exercise…" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Loading exercise…"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Loading exercise…"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Loading exercise…"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Loading exercise…"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Loading exercise…"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Loading exercise…"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Loading exercise…"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Loading exercise…"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Loading exercise…"
+        }
+      }
+    }
+  },
+    "TIME" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "TIME"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "TIME"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "TIME"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "TIME"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "TIME"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "TIME"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "TIME"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "TIME"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "TIME"
+        }
+      }
+    }
+  },
+    "LAPS" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "LAPS"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "LAPS"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "LAPS"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "LAPS"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "LAPS"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "LAPS"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "LAPS"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "LAPS"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "LAPS"
+        }
+      }
+    }
+  },
+    "DISTANCE" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "DISTANCE"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "DISTANCE"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "DISTANCE"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "DISTANCE"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "DISTANCE"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "DISTANCE"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "DISTANCE"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "DISTANCE"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "DISTANCE"
+        }
+      }
+    }
+  },
+    "POSES" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "POSES"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "POSES"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "POSES"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "POSES"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "POSES"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "POSES"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "POSES"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "POSES"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "POSES"
+        }
+      }
+    }
+  },
+    "AVG PACE" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "AVG PACE"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "AVG PACE"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "AVG PACE"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "AVG PACE"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "AVG PACE"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "AVG PACE"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "AVG PACE"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "AVG PACE"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "AVG PACE"
+        }
+      }
+    }
+  },
+    "%@ %@ pair" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ %@ pair"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ %@ pair"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ %@ pair"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ %@ pair"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ %@ pair"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ %@ pair"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ %@ pair"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ %@ pair"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ %@ pair"
+        }
+      }
+    }
+  },
+    "Used for the plate-aware weight stepper and plate math." : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Used for the plate-aware weight stepper and plate math."
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Used for the plate-aware weight stepper and plate math."
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Used for the plate-aware weight stepper and plate math."
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Used for the plate-aware weight stepper and plate math."
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Used for the plate-aware weight stepper and plate math."
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Used for the plate-aware weight stepper and plate math."
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Used for the plate-aware weight stepper and plate math."
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Used for the plate-aware weight stepper and plate math."
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Used for the plate-aware weight stepper and plate math."
+        }
+      }
+    }
+  },
+    "Example plates are shown until you confirm your inventory." : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Example plates are shown until you confirm your inventory."
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Example plates are shown until you confirm your inventory."
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Example plates are shown until you confirm your inventory."
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Example plates are shown until you confirm your inventory."
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Example plates are shown until you confirm your inventory."
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Example plates are shown until you confirm your inventory."
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Example plates are shown until you confirm your inventory."
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Example plates are shown until you confirm your inventory."
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Example plates are shown until you confirm your inventory."
+        }
+      }
+    }
+  },
+    "%@ is behind" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ is behind"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ is behind"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ is behind"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ is behind"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ is behind"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ is behind"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ is behind"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ is behind"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ is behind"
+        }
+      }
+    }
+  },
+    "Indoor preview" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Indoor preview"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Indoor preview"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Indoor preview"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Indoor preview"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Indoor preview"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Indoor preview"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Indoor preview"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Indoor preview"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Indoor preview"
+        }
+      }
+    }
+  },
+    "SIT (Wingate)" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "SIT (Wingate)"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "SIT (Wingate)"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "SIT (Wingate)"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "SIT (Wingate)"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "SIT (Wingate)"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "SIT (Wingate)"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "SIT (Wingate)"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "SIT (Wingate)"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "SIT (Wingate)"
+        }
+      }
+    }
+  },
+    "REHIT" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "REHIT"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "REHIT"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "REHIT"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "REHIT"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "REHIT"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "REHIT"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "REHIT"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "REHIT"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "REHIT"
+        }
+      }
+    }
+  },
+    "Gillen" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Gillen"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Gillen"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Gillen"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Gillen"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Gillen"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Gillen"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Gillen"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Gillen"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Gillen"
+        }
+      }
+    }
+  },
+    "10-20-30" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "10-20-30"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "10-20-30"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "10-20-30"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "10-20-30"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "10-20-30"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "10-20-30"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "10-20-30"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "10-20-30"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "10-20-30"
+        }
+      }
+    }
+  },
+    "HIIT" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "HIIT"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "HIIT"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "HIIT"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "HIIT"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "HIIT"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "HIIT"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "HIIT"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "HIIT"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "HIIT"
+        }
+      }
+    }
+  },
+    "Max %lld" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Max %lld"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Max %lld"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Max %lld"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Max %lld"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Max %lld"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Max %lld"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Max %lld"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Max %lld"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "Max %lld"
+        }
+      }
+    }
+  },
+    "%@ side" : {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ side"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ side"
+        }
+      },
+      "en-GB": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ side"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ side"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ side"
+        }
+      },
+      "nl": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ side"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ side"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ side"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "needs_review",
+          "value": "%@ side"
+        }
+      }
+    }
+  },
     "Set Entry" : {
       "localizations" : {
         "en" : {

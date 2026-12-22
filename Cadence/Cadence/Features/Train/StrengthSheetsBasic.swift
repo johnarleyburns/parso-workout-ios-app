@@ -211,10 +211,22 @@ struct StrengthLastTimeSheet: View {
     var body: some View {
         StrengthSheetChrome(title: String(localized: "Last time")) {
             if sets.isEmpty {
-                Text("No previous history")
-                    .cadenceFont(.body)
-                    .foregroundStyle(CadenceTheme.textSecondary)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                VStack(spacing: 12) {
+                    Text("No previous history")
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text("Done").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(CadencePrimaryButtonStyle(
+                        tint: CadenceTheme.strength,
+                        minHeight: CGFloat(CadenceTheme.primaryButtonHeight),
+                        labelFont: CadenceType.primaryAction))
+                    .accessibilityIdentifier("strength.lastTime.done")
+                }
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(sets.enumerated()), id: \.offset) { index, set in

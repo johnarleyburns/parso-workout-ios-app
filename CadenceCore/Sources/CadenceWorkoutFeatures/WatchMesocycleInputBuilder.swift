@@ -105,9 +105,12 @@ public enum WatchMesocycleInputBuilder {
             request: request,
             generatedAt: mirror.generatedAt)
         guard let option = CoachSuggestionService.generate(from: snapshot),
-              let launch = CoachSuggestionWatchBridge.launch(option: option, request: request) else {
+              var launch = CoachSuggestionWatchBridge.launch(option: option, request: request) else {
             return nil
         }
+        // Watch Coach's Pick is presented as the athlete's custom routine, never
+        // the internal "Lift" style name.
+        launch.title = String(localized: "Custom Routine", bundle: FeatureLocalization.bundle)
         return (launch, option.citationIDs)
     }
 

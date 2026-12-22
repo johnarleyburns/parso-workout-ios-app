@@ -93,7 +93,7 @@ struct CalendarScheduleFlowView: View {
                 }
             }
             .navigationTitle("Schedule")
-            .navigationBarTitleDisplayMode(.large)
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     CadenceCircleButton(systemImage: "chevron.down",

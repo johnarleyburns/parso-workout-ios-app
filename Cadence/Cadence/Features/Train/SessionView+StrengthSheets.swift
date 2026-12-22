@@ -106,7 +106,10 @@ extension SessionView {
                 strengthPlanPresented = false
                 refreshStrengthSheetsAfterTransition { strengthFinishPresented = true }
             },
-            onClose: { strengthPlanPresented = false },
+            onClose: {
+                strengthPlanEditing = false
+                strengthPlanPresented = false
+            },
             onVolumeSummary: {
                 strengthPlanPresented = false
                 refreshStrengthSheetsAfterTransition { volumeSummaryPresented = true }

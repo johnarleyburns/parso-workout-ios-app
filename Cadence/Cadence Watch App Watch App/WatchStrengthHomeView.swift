@@ -99,11 +99,9 @@ struct WatchStrengthHomeView: View {
                     existingNames: model.suggestionActiveExerciseNames,
                     onFind: {
                         model.goToAddExercise(mode: .find)
-                        onSelect()
                     },
                     onCoach: {
                         model.goToAddExercise(mode: .coach)
-                        onSelect()
                     },
                     onCreateCustom: { name, attribution in
                         model.createAndAddExercise(named: name, attribution: attribution)

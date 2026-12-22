@@ -18,7 +18,7 @@ struct WatchStrengthControlsPage: View {
     @State private var showingPartners = false
 
     private var pageTitle: String {
-        watchManager.isPaused ? "Paused" : "Controls"
+        watchManager.isPaused ? "Paused" : "Summary"
     }
 
     var body: some View {
@@ -42,26 +42,29 @@ struct WatchStrengthControlsPage: View {
     }
 
     private var controlsGrid: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
-            controlTile("Pause", systemImage: "pause.fill", tint: WatchTone.intervals,
-                        identifier: "watchStrength.pause") {
-                watchManager.recordStrengthMeaningfulActivity(.userPause)
-                watchManager.userToggleStrengthPause(origin: .userControl)
+        ScrollView {
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
+                controlTile("Pause", systemImage: "pause.fill", tint: WatchTone.intervals,
+                            identifier: "watchStrength.pause") {
+                    watchManager.recordStrengthMeaningfulActivity(.userPause)
+                    watchManager.userToggleStrengthPause(origin: .userControl)
+                }
+                controlTile("Finish", systemImage: WatchPhasePresentation.endSystemImage,
+                            tint: WatchTone.heart, identifier: "watchStrength.finish") {
+                    showingEndConfirmation = true
+                }
+                controlTile("Partners", systemImage: "arrow.left.arrow.right",
+                            tint: WatchTone.cardio, identifier: "watchStrength.partners") {
+                    showingPartners = true
+                }
+                controlTile("Sets", systemImage: "list.bullet", tint: WatchTone.accent,
+                            identifier: "watchStrength.sets") {
+                    onShowSets?()
+                }
             }
-            controlTile("Finish", systemImage: WatchPhasePresentation.endSystemImage,
-                        tint: WatchTone.heart, identifier: "watchStrength.finish") {
-                showingEndConfirmation = true
-            }
-            controlTile("Partners", systemImage: "arrow.left.arrow.right",
-                        tint: WatchTone.cardio, identifier: "watchStrength.partners") {
-                showingPartners = true
-            }
-            controlTile("Sets", systemImage: "list.bullet", tint: WatchTone.accent,
-                        identifier: "watchStrength.sets") {
-                onShowSets?()
-            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
         }
-        .padding(.horizontal, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
@@ -226,5 +229,40 @@ struct WatchHeartPage: View {
         .background(WatchTone.canvas.ignoresSafeArea())
         .watchScreenTitle("Heart rate", showsBack: false)
         .accessibilityIdentifier("watchStrength.heart")
+    }
+}
+
+/// Set Entry page content inside the fixed active-strength pager.
+struct WatchStrengthSetEntryPage: View {
+    let model: WatchStrengthFlowModel
+
+    @ViewBuilder
+    var body: some View {
+        switch model.stage {
+        case .keypad:
+            WatchSetKeypadView(model: model)
+        case .rest:
+            WatchRestView(model: model)
+        case .partners:
+            WatchPartnersView(model: model)
+        default:
+            WatchStrengthWaitingCard()
+        }
+    }
+}
+
+/// Set Entry placeholder shown while the active pager waits for a set card.
+struct WatchStrengthWaitingCard: View {
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 6) {
+                WatchTitleSubtitleCard(title: "Set", subtitle: "Find Exercise")
+                    .accessibilityIdentifier("watchStrength.setEntry.waiting")
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(WatchTone.canvas.ignoresSafeArea())
     }
 }

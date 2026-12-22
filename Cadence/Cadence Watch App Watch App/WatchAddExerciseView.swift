@@ -9,6 +9,8 @@ struct WatchAddExerciseView: View {
     let model: WatchStrengthFlowModel
     var mode: WatchAddExerciseMode = .find
     var initialQuery: String = ""
+    var onExit: (() -> Void)? = nil
+    var onAdded: (() -> Void)? = nil
 
     var body: some View {
         WatchAddExercisePicker(
@@ -26,8 +28,11 @@ struct WatchAddExerciseView: View {
             onCreateCustom: { name, attribution in
                 model.createAndAddExercise(named: name, attribution: attribution)
             },
-            onBack: { model.goBackToHome() },
-            onAdded: {})
+            onBack: {
+                model.goBackToHome()
+                onExit?()
+            },
+            onAdded: { onAdded?() })
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(WatchTone.canvas.ignoresSafeArea())
     }

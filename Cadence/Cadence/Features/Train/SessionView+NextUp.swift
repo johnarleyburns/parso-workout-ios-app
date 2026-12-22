@@ -361,7 +361,7 @@ extension SessionView {
             strengthExtraSetExerciseID = nil
             strengthSetFlow = StrengthSetFlowState()
         }
-        withAnimation { quickLogUndo = nil }
+        withAnimation(reduceMotion ? nil : .default) { quickLogUndo = nil }
         UIAccessibility.post(notification: .announcement,
                              argument: String(localized: "Set removed."))
     }

@@ -61,6 +61,13 @@ struct TrainingProgressView: View {
                 NavigationStack { SettingsView() }
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .cadenceShowProgressMuscles)) { _ in
+            // Deep link from This week › Muscle balance. Do not duplicate the
+            // detail if the user is already there.
+            if path.isEmpty {
+                path.append(ProgressDetailRoute.muscles)
+            }
+        }
         .onChange(of: questionSelection) { _, selection in
             selection.persist()
         }

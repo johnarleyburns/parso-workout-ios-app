@@ -17,39 +17,42 @@ struct WatchSetNotSavedView: View {
     let onBack: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            WatchTitleSubtitleCard(
-                title: draft.exerciseName.localizedExerciseName,
-                subtitle: "\(draft.loadText) × \(draft.reps)")
-                .accessibilityIdentifier("watchSet.writeFailed.summary")
-            Button {
-                WatchHaptics.tap()
-                onRetry()
-            } label: {
-                Group {
-                    if isRetrying {
-                        ProgressView()
-                    } else {
-                        Text("Retry")
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+                WatchTitleSubtitleCard(
+                    title: draft.exerciseName.localizedExerciseName,
+                    subtitle: "\(draft.loadText) × \(draft.reps)")
+                    .accessibilityIdentifier("watchSet.writeFailed.summary")
+                Button {
+                    WatchHaptics.tap()
+                    onRetry()
+                } label: {
+                    Group {
+                        if isRetrying {
+                            ProgressView()
+                        } else {
+                            Text("Retry")
+                        }
                     }
+                    .watchBodyBold()
+                    .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .watchBodyBold()
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .buttonStyle(WatchPillStyle(kind: .primary))
+                .disabled(isRetrying)
+                .accessibilityIdentifier("watchSet.writeFailed.retry")
+                Button {
+                    WatchHaptics.tap()
+                    onBack()
+                } label: {
+                    WatchTitleSubtitleCard(title: "Back to draft", showsChevron: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("watchSet.writeFailed.back")
             }
-            .buttonStyle(WatchPillStyle(kind: .primary))
-            .disabled(isRetrying)
-            .accessibilityIdentifier("watchSet.writeFailed.retry")
-            Button {
-                WatchHaptics.tap()
-                onBack()
-            } label: {
-                WatchTitleSubtitleCard(title: "Back to draft", showsChevron: true)
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("watchSet.writeFailed.back")
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, alignment: .top)
         }
-        .padding(.horizontal, 6)
-        .padding(.vertical, 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
         .watchScreenTitle("Not saved", showsBack: false)

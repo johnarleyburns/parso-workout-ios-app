@@ -13,6 +13,7 @@ struct HistoryView: View {
     @Environment(\.modelContext) private var context
     @Environment(ActiveWorkoutModel.self) private var active
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var sessionToDelete: WorkoutSession?
     @State private var cardioToDelete: CardioWorkout?
@@ -56,7 +57,7 @@ struct HistoryView: View {
                     if let control = paging?.deletedControl {
                         // Archive item keeps the existing wording: label: LocalizedStringKey(control.title)
                         Button {
-                            withAnimation { paging?.toggleDeleted() }
+                            withAnimation(reduceMotion ? nil : .default) { paging?.toggleDeleted() }
                         } label: {
                             Label {
                                 Text(LocalizedStringKey(control.title))

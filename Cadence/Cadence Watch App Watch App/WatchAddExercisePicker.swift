@@ -78,7 +78,7 @@ struct WatchAddExercisePicker: View {
                                           Button {
                                               showingFilters = true
                                           } label: {
-                                              Image(systemName: "line.3.horizontal.decrease.circle")
+                                              Label("Filters", systemImage: "line.3.horizontal.decrease.circle")
                                           }
                                           .accessibilityIdentifier("watchAddExercise.filters")
                                           .accessibilityLabel("Filters")
@@ -88,7 +88,7 @@ struct WatchAddExercisePicker: View {
                                               suggestionShell.suggestAnother(activeNames: existingNames,
                                                                              activeWorkingSets: activeWorkingSets)
                                           } label: {
-                                              Image(systemName: "arrow.clockwise")
+                                              Label("Suggest another", systemImage: "arrow.clockwise")
                                           }
                                           .accessibilityIdentifier("watchAddExercise.another")
                                           .accessibilityLabel("Suggest another")

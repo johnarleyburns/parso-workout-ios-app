@@ -4,7 +4,7 @@ import HealthKit
 import CoreLocation
 
 private final class HealthKitLocationAccumulator: @unchecked Sendable {
-    var locations: [CLLocation] = []
+    var fixes: [LocationFix] = []
 }
 
 /// Real HealthKit-backed provider (FR-3, FR-2.1, FR-4.1/4.3, FR-2.5). Reads
@@ -168,7 +168,6 @@ final class HealthKitProvider: HealthDataProviding {
         // existing Apple Health value never becomes a misleading “Unavailable”.
         let resolvedRHR = rhrByDay.isEmpty
             ? await dailyAverageFromSamples(.restingHeartRate,
-                                            unit: HKUnit.count().unitDivided(by: .minute()),
                                             start: windowStart, end: Date())
             : rhrByDay
 
@@ -223,52 +222,57 @@ final class HealthKitProvider: HealthDataProviding {
     }
 
     /// Raw-sample fallback for quantity types whose statistics collection is
-    /// unavailable despite readable samples. Values are averaged per calendar day.
-    private func dailyAverageFromSamples(_ id: HKQuantityTypeIdentifier, unit: HKUnit,
+    /// unavailable despite readable samples. Values are averaged per calendar day
+    /// inside the HealthKit callback so raw samples never cross to the main actor.
+    private func dailyAverageFromSamples(_ id: HKQuantityTypeIdentifier,
                                          start: Date, end: Date) async -> [Date: Double] {
         guard let type = HKQuantityType.quantityType(forIdentifier: id) else { return [:] }
-        let samples: [HKQuantitySample] = await withCheckedContinuation { cont in
+        let calendar = Calendar.current
+        return await withCheckedContinuation { cont in
             let query = HKSampleQuery(sampleType: type,
                                       predicate: HKQuery.predicateForSamples(withStart: start, end: end),
                                       limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, values, _ in
-                cont.resume(returning: (values as? [HKQuantitySample]) ?? [])
+                let unit = HKUnit.count().unitDivided(by: .minute())
+                let samples = (values as? [HKQuantitySample]) ?? []
+                var grouped: [Date: [Double]] = [:]
+                for sample in samples {
+                    let value = sample.quantity.doubleValue(for: unit)
+                    guard value.isFinite else { continue }
+                    grouped[calendar.startOfDay(for: sample.startDate), default: []].append(value)
+                }
+                cont.resume(returning: grouped.mapValues {
+                    $0.reduce(0, +) / Double($0.count)
+                })
             }
             store.execute(query)
         }
-        let calendar = Calendar.current
-        var values: [Date: [Double]] = [:]
-        for sample in samples {
-            let value = sample.quantity.doubleValue(for: unit)
-            guard value.isFinite else { continue }
-            values[calendar.startOfDay(for: sample.startDate), default: []].append(value)
-        }
-        return values.mapValues { $0.reduce(0, +) / Double($0.count) }
     }
 
     /// Per-day asleep hours, keyed by start-of-day of the sample's start.
+    /// Aggregation happens in the HealthKit callback, not on the main actor.
     private func dailySleepHours(start: Date, end: Date) async -> [Date: Double] {
         guard let type = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else { return [:] }
         let cal = Calendar.current
-        let samples: [HKCategorySample] = await withCheckedContinuation { cont in
+        return await withCheckedContinuation { cont in
             let predicate = HKQuery.predicateForSamples(withStart: start, end: end)
             let q = HKSampleQuery(sampleType: type, predicate: predicate, limit: HKObjectQueryNoLimit,
                                   sortDescriptors: nil) { _, samples, _ in
-                cont.resume(returning: (samples as? [HKCategorySample]) ?? [])
+                let asleepValues: Set<Int> = [
+                    HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue,
+                    HKCategoryValueSleepAnalysis.asleepCore.rawValue,
+                    HKCategoryValueSleepAnalysis.asleepDeep.rawValue,
+                    HKCategoryValueSleepAnalysis.asleepREM.rawValue,
+                ]
+                var out: [Date: Double] = [:]
+                for s in (samples as? [HKCategorySample]) ?? []
+                    where asleepValues.contains(s.value) {
+                    let hours = s.endDate.timeIntervalSince(s.startDate) / 3600
+                    out[cal.startOfDay(for: s.startDate), default: 0] += hours
+                }
+                cont.resume(returning: out)
             }
             store.execute(q)
         }
-        let asleepValues: Set<Int> = [
-            HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue,
-            HKCategoryValueSleepAnalysis.asleepCore.rawValue,
-            HKCategoryValueSleepAnalysis.asleepDeep.rawValue,
-            HKCategoryValueSleepAnalysis.asleepREM.rawValue,
-        ]
-        var out: [Date: Double] = [:]
-        for s in samples where asleepValues.contains(s.value) {
-            let hours = s.endDate.timeIntervalSince(s.startDate) / 3600
-            out[cal.startOfDay(for: s.startDate), default: 0] += hours
-        }
-        return out
     }
 
     // MARK: Workout ingest (FR-2.1)
@@ -597,8 +601,8 @@ final class HealthKitProvider: HealthDataProviding {
     private func heartRateSamples(for workout: HKWorkout) async -> [HRSamplePoint] {
         guard isHealthDataAvailable,
               let hrType = HKQuantityType.quantityType(forIdentifier: .heartRate) else { return [] }
-        let unit = HKUnit.count().unitDivided(by: .minute())
-        let samples: [HKQuantitySample] = await withCheckedContinuation { cont in
+        let startDate = workout.startDate
+        return await withCheckedContinuation { cont in
             let timePredicate = HKQuery.predicateForSamples(withStart: workout.startDate,
                                                             end: workout.endDate,
                                                             options: .strictStartDate)
@@ -608,15 +612,15 @@ final class HealthKitProvider: HealthDataProviding {
             let sort = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)
             let q = HKSampleQuery(sampleType: hrType, predicate: predicate, limit: HKObjectQueryNoLimit,
                                   sortDescriptors: [sort]) { _, samples, _ in
-                cont.resume(returning: (samples as? [HKQuantitySample]) ?? [])
+                let unit = HKUnit.count().unitDivided(by: .minute())
+                let points = ((samples as? [HKQuantitySample]) ?? []).map {
+                    HRSamplePoint(t: $0.startDate.timeIntervalSince(startDate),
+                                  bpm: $0.quantity.doubleValue(for: unit))
+                }
+                cont.resume(returning: HRSampling.downsample(points))
             }
             store.execute(q)
         }
-        let points = samples.map {
-            HRSamplePoint(t: $0.startDate.timeIntervalSince(workout.startDate),
-                          bpm: $0.quantity.doubleValue(for: unit))
-        }
-        return HRSampling.downsample(points)
     }
 
     /// Reads the GPS route attached to a HealthKit workout. Route data is
@@ -625,6 +629,7 @@ final class HealthKitProvider: HealthDataProviding {
     private func routeSamples(for workout: HKWorkout) async -> [LocationFix] {
         let routeType = HKSeriesType.workoutRoute()
         let predicate = HKQuery.predicateForObjects(from: workout)
+        let startDate = workout.startDate
         let routes: [HKWorkoutRoute] = await withCheckedContinuation { continuation in
             let query = HKSampleQuery(sampleType: routeType, predicate: predicate,
                                       limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, samples, _ in
@@ -633,24 +638,27 @@ final class HealthKitProvider: HealthDataProviding {
             store.execute(query)
         }
 
-        var locations: [CLLocation] = []
+        var fixes: [LocationFix] = []
         for route in routes {
-            let chunk: [CLLocation] = await withCheckedContinuation { continuation in
+            let chunk: [LocationFix] = await withCheckedContinuation { continuation in
                 let accumulator = HealthKitLocationAccumulator()
                 let query = HKWorkoutRouteQuery(route: route) { _, newLocations, done, _ in
-                    accumulator.locations.append(contentsOf: newLocations ?? [])
-                    if done { continuation.resume(returning: accumulator.locations) }
+                    accumulator.fixes.append(contentsOf: (newLocations ?? []).map {
+                        LocationFix(t: $0.timestamp.timeIntervalSince(startDate),
+                                    lat: $0.coordinate.latitude, lon: $0.coordinate.longitude,
+                                    elevation: $0.altitude,
+                                    horizontalAccuracy: $0.horizontalAccuracy)
+                    })
+                    if done { continuation.resume(returning: accumulator.fixes) }
                 }
                 store.execute(query)
             }
-            locations.append(contentsOf: chunk)
+            fixes.append(contentsOf: chunk)
         }
 
-        return locations.sorted { $0.timestamp < $1.timestamp }.map {
-            LocationFix(t: $0.timestamp.timeIntervalSince(workout.startDate),
-                        lat: $0.coordinate.latitude, lon: $0.coordinate.longitude,
-                        elevation: $0.altitude, horizontalAccuracy: $0.horizontalAccuracy)
-        }
+        return await Task.detached(priority: .utility) {
+            fixes.sorted { $0.t < $1.t }
+        }.value
     }
 
     // MARK: Write summary strength workout (FR-4.3)

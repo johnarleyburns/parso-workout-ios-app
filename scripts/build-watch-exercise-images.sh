@@ -6,7 +6,7 @@ set -euo pipefail
 # package currently ships a HEIC module whose dynamic-loader metadata is broken,
 # so sips is used only to decode/encode Apple's HEIC container at the edges.
 # The Watch target must not link CadenceExerciseImages, because that would
-# embed the 30 MB iPhone catalog through SwiftPM. These assets are copied into
+# embed the 36 MB iPhone catalog through SwiftPM. These assets are copied into
 # the Watch app's synchronized source tree instead. Xcode flattens that
 # synchronized resource group into the app bundle, so each filename includes
 # its exercise ID to avoid 0.heic/1.heic collisions.

@@ -91,7 +91,7 @@ struct WatchFieldTestLayoutGuardTests {
 
     @Test func summaryPageIsTitledAndShowsRingsInsteadOfActionTiles() throws {
         let pages = try watch("WatchStrengthPages.swift")
-        #expect(pages.contains("watchManager.isPaused ? \"Paused\" : \"Controls\""))
+        #expect(pages.contains("watchManager.isPaused ? \"Paused\" : \"Summary\""))
         #expect(pages.contains(".watchScreenTitle(pageTitle, showsBack: false)"))
         #expect(pages.contains("WatchStrengthControlsTimePresentation"))
         #expect(pages.contains("Time remaining"))
@@ -133,7 +133,7 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(!rest.contains("Text(nextExerciseTitle)"))
         #expect(!rest.contains("WatchPageHeader(title: \"Workout\")"))
         #expect(!rest.contains("ToolbarItem("))
-        #expect(!rest.contains("ScrollView"))
+        #expect(rest.contains("ScrollView"))
         #expect(!rest.contains("ViewThatFits"))
     }
 
@@ -295,7 +295,7 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(home.contains("if isVisible"))
         #expect(home.contains("Color.clear"))
         let strength = try watch("WatchStrengthView.swift")
-        #expect(strength.contains("isVisible: page == .plan"))
+        #expect(strength.contains("isVisible: page == .exercises"))
     }
 
     @Test func pausedAndEndedStatesUseTheRequestedColours() throws {
@@ -376,7 +376,7 @@ struct WatchFieldTestLayoutGuardTests {
 
     @Test func workoutTitleStaysCenteredOnTheStablePageHeader() throws {
         let pages = try watch("WatchStrengthPages.swift")
-        #expect(pages.contains("watchManager.isPaused ? \"Paused\" : \"Controls\""))
+        #expect(pages.contains("watchManager.isPaused ? \"Paused\" : \"Summary\""))
         #expect(pages.contains(".watchScreenTitle(pageTitle, showsBack: false)"))
         #expect(!pages.contains("watchManager.isPaused || showingEndConfirmation"))
     }

@@ -64,6 +64,13 @@ extension HomeView {
                 Haptics.selection()
                 path = NavigationPath()
                 rootTabSelection.wrappedValue = .progress
+                // Progress is mounted lazily when the tab changes; defer the
+                // deep-link notification until its navigation stack exists.
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(80))
+                    NotificationCenter.default.post(name: .cadenceShowProgressMuscles,
+                                                    object: nil)
+                }
             })
     }
 

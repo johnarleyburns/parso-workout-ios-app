@@ -50,7 +50,7 @@ struct WatchHomeSuggestedStrengthView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle("Strength")
+        .watchScreenTitle("Coach's Pick")
         .task {
             guard previewLaunch == nil else { return }
             await generateIfNeeded()
@@ -101,7 +101,8 @@ struct WatchHomeSuggestedStrengthView: View {
         guard !Task.isCancelled else { return }
         generatedRevision = envelope.revision
         if let result {
-            let filled = await prefilled(result.launch)
+            var filled = await prefilled(result.launch)
+            filled.title = String(localized: "Custom Routine")
             guard !Task.isCancelled else { return }
             launch = filled
             citationIDs = result.citationIDs
@@ -179,7 +180,6 @@ struct WatchSuggestedStrengthProposalView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle("Suggested")
         .navigationDestination(isPresented: $reviewLift) {
             WatchStrengthPreview(launch: launch, citationIDs: citationIDs)
         }

@@ -192,3 +192,79 @@ and the pre-workout HR gate:
 
 Regression guards live in `SecondPassMainActorPlagueTests`,
 `PlatformSnapshotTests` and the existing MainActor audit suites.
+
+## Fourth pass: redesign scroll-path audit and Watch chrome redesign (2026-12-21)
+
+Physical-device profiling remains BLOCKED on this Linux agent; no Instruments,
+frame-time, hitch, or simulator run is claimed for this pass. These are
+source-level fixes with structural guards only.
+
+### Phone / shared presentation path
+
+- **Synchronous image work**: Yoga photo views, custom pose/exercise editors,
+  and exercise previews no longer call `UIImage(data:)`,
+  `UIImage(contentsOfFile:)`, or file reads inside button rows or picker bodies.
+  `DecodedImageBitmap` + `ImageBitmapDecoder` perform ImageIO downsample/orient
+  work off-main and return Sendable bytes; `YogaImagePipeline` caches bounded
+  images and coalesces in-flight requests. `YogaPhotoView` publishes a
+  `CGImage` from a `.task(id:)` keyed by media signature/size.
+- **Per-body plan/search expansion**: `YogaLibraryPresentation` snapshots custom
+  routine values on the main actor and builds merged plans, pose search index,
+  localization, and custom-routine decoding in `Task.detached`. Yoga home,
+  start, calendar picker, routine builder, Find yoga pickers, and pose picker
+  read prepared values instead of rebuilding catalogs per body or scrolling row.
+- **PR timeline**: row presentation, exercise lookup, and share-card work moved
+  behind `PRTimelinePrepared` computed off-main. Share actions use a lazy
+  `PRSharePayload: Transferable` so `ShareCardRenderer` only rasterizes PNG
+  bytes when the user actually invokes Share.
+- **Progress / history reads**: exercise progress and exercise detail trend
+  series are loaded with background `ModelContext` reads and published once per
+  input key. HealthKit sample callbacks aggregate/downsample into Sendable
+  values before returning; `HRConnectView` no longer owns a 1 Hz parent state
+  loop and uses leaf `TimelineView`s.
+- **Date formatting in list rows**: per-row `DateFormatter()` allocations were
+  replaced with value `Date.FormatStyle` formatting in PR, consistency,
+  schedule, and progress presenters.
+- Guards: `RedesignMainActorAuditTests` and
+  `YogaLibraryPresentationTests` pin the off-main dataflow and pure
+  presentation behavior.
+
+### Watch redesign path
+
+- **Top toolbar buttons moved to bottom actions**: `WatchStatusRowScreen`
+  renders only the status-row title; its `leading`/`trailing` actions
+  (including automatic back) are rendered as full-width pill buttons in a
+  bottom safe-area action bar. Back chevrons are replaced with a large
+  `"Dismiss"` action (`WatchBackButton`). Custom trailing actions (Details,
+  Filters, Suggest another, Reorder, Done, etc.) follow the same bottom bar.
+  The inline preview back chevron in `WatchAddExercisePreview` moved to a
+  bottom Dismiss inside its scroll content, and `WatchSuggestedExerciseView`'s
+  Back chevron was replaced by bottom Dismiss.
+- **Scrollable faces**: strength summary/paused controls, rest, set entry,
+  numeric entry keypad, set-save failure, cardio controls/starting/live,
+  cardio setup chooser/steady/review, interval warm-up/cool-down and work/rest
+  faces, and phase timers now sit in vertical `ScrollView`s. A source guard
+  scans Watch faces with screen titles to require a scroll container.
+- **Floatable warm-up/cool-down toolbars**: `WatchPhaseTimerView` and
+  `WatchIntervalPhaseTimerFace` use a bottom floating translucent capsule
+  toolbar above the scroll content instead of pushing controls below the
+  viewport.
+- **Active strength pager order**: pages are fixed as Summary (`Page.summary`),
+  Exercise List (`Page.exercises`), Set Entry (`Page.setEntry`), Find Exercise
+  (`Page.findExercise`), Heart Rate (`Page.heart`). Entering add/coach mode
+  selects the dedicated Find Exercise page (never replaces Set Entry); leaving
+  it returns to the Exercise List. The summary page title now says `"Summary"`.
+  The Find Exercise page is lazily built only when selected to avoid eager
+  catalog work in the pager.
+- **Coach's Pick title and routine name**: `WatchHomeSuggestedStrengthView`
+  uses `"Coach's Pick"` in the shared title chrome and the nested
+  `"Suggested"` title was removed. Generated/`previewLaunch` proposals set the
+  routine title to localized `"Custom Routine"` (builder + watch view +
+  screenshot fixture), with the key added to Watch and CadenceFeatures string
+  catalogs. `WatchHomeSuggestedStrengthView` no longer shows the internal
+  `"Lift"` title.
+- Guards: `WatchRedesign20261221GuardTests` locks the chrome/action layout,
+  scrollability, floating toolbars, pager tags/order, Coach's Pick copy, and
+  `"Custom Routine"` catalogs. Existing structural guards that asserted the old
+  non-scrolling set-entry/rest/cardio faces, `"Controls"` summary title, and
+  old Coach's Pick `"Strength"` title were updated to the new requirements.

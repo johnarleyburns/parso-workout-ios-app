@@ -34,9 +34,12 @@ struct WatchCardioView: View {
             distanceUnit: metrics.distanceUnit,
             intensityProfile: watchSettings.resolvedCardioIntensityProfile)
         VStack(spacing: 3) {
-            faceContent(presentation)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .padding(.horizontal, 8)
+            ScrollView {
+                faceContent(presentation)
+                    .frame(maxWidth: .infinity, alignment: .top)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())

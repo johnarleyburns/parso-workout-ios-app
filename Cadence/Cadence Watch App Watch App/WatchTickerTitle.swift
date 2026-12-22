@@ -152,6 +152,7 @@ private struct WatchTickerScreenTitleModifier<Trailing: View>: ViewModifier {
     let showsBack: Bool
     let maxWidth: CGFloat
     let trailing: Trailing
+    let showsTrailing: Bool
     @Environment(\.dismiss) private var dismiss
 
     func body(content: Content) -> some View {
@@ -159,7 +160,8 @@ private struct WatchTickerScreenTitleModifier<Trailing: View>: ViewModifier {
                              title: .ticker(title, maxWidth: maxWidth),
                              leading: WatchBackLeading(showsBack: showsBack,
                                                        action: { dismiss() }),
-                             trailing: trailing)
+                             trailing: trailing,
+                             showsFooter: showsBack || showsTrailing)
     }
 }
 
@@ -182,8 +184,9 @@ extension View {
         modifier(WatchTickerScreenTitleModifier(
             title: title,
             showsBack: showsBack,
-            maxWidth: WatchTickerToolbarWidth.width(showsBack: showsBack, hasTrailing: false),
-            trailing: EmptyView()))
+            maxWidth: WatchTickerToolbarWidth.width(showsBack: false, hasTrailing: false),
+            trailing: EmptyView(),
+            showsTrailing: false))
     }
 
     func watchScreenTitle<Trailing: View>(ticker title: String, showsBack: Bool = true,
@@ -191,7 +194,8 @@ extension View {
         modifier(WatchTickerScreenTitleModifier(
             title: title,
             showsBack: showsBack,
-            maxWidth: WatchTickerToolbarWidth.width(showsBack: showsBack, hasTrailing: true),
-            trailing: trailing()))
+            maxWidth: WatchTickerToolbarWidth.width(showsBack: false, hasTrailing: false),
+            trailing: trailing(),
+            showsTrailing: !(Trailing.self == EmptyView.self)))
     }
 }

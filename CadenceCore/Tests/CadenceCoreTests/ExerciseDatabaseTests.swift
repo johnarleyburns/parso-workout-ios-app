@@ -139,12 +139,19 @@ struct TrainingEngineDatabaseTests {
         #expect(curl.indirect == ["forearms"])
     }
 
-    /// The imagery is pinned to the same upstream data DB++ carries under `source`,
-    /// so every record that claims images must resolve to a bundled directory.
+    /// DB++ v1.22.0 ships two demonstration paths for every exercise, including
+    /// the 65 catalog additions, so every record must resolve to both bundled
+    /// frames — zero image gaps.
     @Test func imageIdsMatchBundledDirectories() {
-        for record in TrainingEngineBridge.exerciseRecords where !record.images.isEmpty {
+        #expect(TrainingEngineBridge.exerciseRecords.allSatisfy { !$0.images.isEmpty })
+        for record in TrainingEngineBridge.exerciseRecords {
+            #expect(record.images == ["\(record.exerciseId)/0.jpg",
+                                      "\(record.exerciseId)/1.jpg"],
+                          "\(record.exerciseId) must carry both DB++ image paths")
             #expect(ExerciseImageCatalog.hasImages(forImageName: record.exerciseId),
                           "\(record.exerciseId) claims images with none bundled")
+            #expect(ExerciseImageCatalog.imageURLs(forImageName: record.exerciseId).count == 2,
+                          "\(record.exerciseId) is missing a bundled image frame")
         }
     }
 

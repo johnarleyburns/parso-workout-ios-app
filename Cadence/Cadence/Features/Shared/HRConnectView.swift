@@ -22,7 +22,6 @@ struct HRConnectView: View {
     @Query private var savedDevices: [HRMDevice]
     @State private var showsEstimatePicker = false
     @State private var estimate: EstimatedCardioIntensity = .moderate
-    @State private var now = Date()
 
     private var hrm: HeartRateMonitor { model.hrm }
     private var defaultDevice: HRMDevice? { savedDevices.first { $0.isDefault } }
@@ -30,11 +29,10 @@ struct HRConnectView: View {
         if case .connected = hrm.state, hrm.source == .bluetooth { return true }
         return false
     }
-    private var watchBPM: Int? {
+    private func watchBPM(at date: Date) -> Int? {
         guard model.watchAvailable else { return nil }
-        return model.watchHRRelay.freshBPM(at: now)
+        return model.watchHRRelay.freshBPM(at: date)
     }
-    private var hasLiveHR: Bool { watchBPM != nil || strapConnected }
 
     var body: some View {
         NavigationStack {
@@ -51,12 +49,16 @@ struct HRConnectView: View {
                             .foregroundStyle(CadenceTheme.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    sourcesCard
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        sourcesCard(at: context.date)
+                    }
                     if !discoveredDevices.isEmpty {
                         nearbySection
                     }
-                    if showsEstimateRow {
-                        estimateSection
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        if showsEstimateRow(at: context.date) {
+                            estimateSection
+                        }
                     }
                     Spacer(minLength: 12).frame(maxHeight: 40)
                     CadencePrimaryButton(title: "Done", tint: CadenceTheme.cardio) {
@@ -78,31 +80,26 @@ struct HRConnectView: View {
             if let id = defaultDevice?.id { hrm.connect(id) }
         }
         .onDisappear { hrm.stopScanning() }
-        .task {
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(1))
-                now = Date()
-            }
-        }
         .accessibilityIdentifier("hrConnect.screen")
     }
 
-    private var sourcesCard: some View {
-        RedesignGroupedCard {
+    private func sourcesCard(at date: Date) -> some View {
+        let currentBPM = watchBPM(at: date)
+        return RedesignGroupedCard {
             VStack(spacing: 0) {
                 Button {
                     requestWatchHR()
                 } label: {
                     HStack(spacing: 12) {
                         Circle()
-                            .fill(watchBPM != nil ? CadenceTheme.success : CadenceTheme.textTertiary)
+                            .fill(currentBPM != nil ? CadenceTheme.success : CadenceTheme.textTertiary)
                             .frame(width: 10, height: 10)
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Apple Watch")
                                 .cadenceFont(.bodyMedium)
                                 .foregroundStyle(CadenceTheme.textPrimary)
-                            if let bpm = watchBPM {
+                            if let bpm = currentBPM {
                                 Text(verbatim: "\(bpm) bpm")
                                     .cadenceFont(.caption)
                                     .foregroundStyle(CadenceTheme.textSecondary)
@@ -111,7 +108,7 @@ struct HRConnectView: View {
                         }
                         Spacer(minLength: 8)
                         Text(verbatim: RedesignHRConnectPresenter.appleWatchStatus(
-                            available: model.watchAvailable, bpm: watchBPM))
+                            available: model.watchAvailable, bpm: currentBPM))
                             .cadenceFont(.body)
                             .foregroundStyle(CadenceTheme.textSecondary)
                         Image(systemName: "chevron.right")
@@ -204,9 +201,9 @@ struct HRConnectView: View {
         }
     }
 
-    private var showsEstimateRow: Bool {
+    private func showsEstimateRow(at date: Date) -> Bool {
         RedesignHRConnectPresenter.showsEstimate(
-            watchBPM: watchBPM, strapConnected: strapConnected,
+            watchBPM: watchBPM(at: date), strapConnected: strapConnected,
             allowsEstimate: showsIntensityEstimate)
     }
 
@@ -268,15 +265,16 @@ struct HRConnectView: View {
                                      isDefault: true, lastConnectedAt: Date()))
         }
         try? context.save()
-        now = Date()
     }
 
     private func finish() {
-        if watchBPM == nil {
+        let currentBPM = watchBPM(at: Date())
+        if currentBPM == nil {
             model.stopWatchWorkout()
             model.cancelWatchPreflight()
         }
         hrm.stopScanning()
+        let hasLiveHR = currentBPM != nil || strapConnected
         let chosen = (!hasLiveHR && showsEstimatePicker) ? estimate : nil
         onDone(hasLiveHR, chosen)
     }

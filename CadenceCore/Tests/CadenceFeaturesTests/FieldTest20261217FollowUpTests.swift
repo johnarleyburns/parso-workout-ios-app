@@ -84,7 +84,7 @@ struct FieldTest20261217FollowUpTests {
 
     @Test func watchSuggestedPathUsesStrengthTerminology() throws {
         let suggested = try watch("WatchHomeSuggestedStrengthView.swift")
-        #expect(suggested.contains(".watchScreenTitle(\"Strength\")"))
+        #expect(suggested.contains(".watchScreenTitle(\"Coach's Pick\")"))
         #expect(suggested.contains("Preparing your Strength workout…"))
         #expect(suggested.contains("Couldn't create your Strength workout."))
         #expect(!suggested.contains("your Lift"))

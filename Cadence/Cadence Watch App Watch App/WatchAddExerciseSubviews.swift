@@ -209,6 +209,10 @@ struct WatchAddExercisePreview: View {
                 }
                 .buttonStyle(WatchPillStyle(kind: .primary))
                 .accessibilityIdentifier("watchAddExercise.previewAdd")
+                if showsInlineHeader {
+                    WatchBackButton(action: onBack)
+                        .accessibilityIdentifier("watchAddExercise.previewBack")
+                }
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
@@ -239,22 +243,6 @@ struct WatchAddExercisePreview: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: 4) {
-            Button {
-                WatchHaptics.tap()
-                showingDetail = false
-                onBack()
-            } label: {
-                Image(systemName: "chevron.left")
-                    .watchCaptionSemibold()
-                    .frame(minWidth: 44,
-                           minHeight: WatchAddExercisePresentation.minimumTouchHeight,
-                           alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(WatchTone.primary)
-            .accessibilityLabel(WatchAddExercisePresentation.backAccessibilityLabel)
-            .accessibilityIdentifier("watchAddExercise.previewChevron")
             Text(entry.name.localizedExerciseName)
                 .watchBodySemibold()
                 .lineLimit(2)

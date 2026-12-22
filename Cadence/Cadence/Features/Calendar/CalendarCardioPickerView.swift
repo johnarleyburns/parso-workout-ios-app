@@ -20,16 +20,11 @@ struct CalendarCardioPickerView: View {
             Section {
                 ForEach(WorkoutType.selectableCardio) { type in
                     Button {
-                        if let onSelectChoice, let cardioType = type.cardioType,
-                           let choice = RedesignSchedulePresenter.cardioChoice(
-                            type: cardioType,
-                            title: RedesignCardioStartPresenter.activityTitle(for: cardioType)) {
-                            Haptics.selection()
-                            onSelectChoice(choice)
-                            dismiss()
-                        } else {
-                            selectedType = type
-                        }
+                        // Keep the existing schedule-only cardio setup (distance
+                        // goal, indoors/outdoors, interval/boxing plan, warm-up
+                        // and cool-down) reachable from Calendar.
+                        Haptics.selection()
+                        selectedType = type
                     } label: {
                         HStack(spacing: CadenceTheme.rowGap) {
                             Image(systemName: type.symbol)

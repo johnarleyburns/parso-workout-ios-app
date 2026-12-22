@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 import Charts
 import CadenceCore
 import CadenceFeatures
@@ -12,15 +13,15 @@ struct ExerciseProgressView: View {
     let exercise: Exercise
 
     @Environment(AppSettings.self) private var settings
+    @Environment(\.cadenceModelContainer) private var cadenceModelContainer
+    @Environment(\.modelContext) private var modelContext
+    @State private var points: [WorkoutRepository.TrendPoint] = []
+    @State private var progressSummary = ExerciseProgressPresenter.Summary(
+        latest: nil, best: nil, sessionCount: 0)
+    @State private var loaded = false
 
-    private var points: [WorkoutRepository.TrendPoint] {
-        WorkoutRepository.trendSeries(for: exercise,
-                                      rule: settings.prRule,
-                                      formula: settings.formula)
-    }
-
-    private var progressSummary: ExerciseProgressPresenter.Summary {
-        ExerciseProgressPresenter.summary(points: points)
+    private var inputKey: String {
+        "\(exercise.id.uuidString)|\(settings.prRule.rawValue)|\(settings.formula.rawValue)"
     }
 
     var body: some View {
@@ -28,7 +29,11 @@ struct ExerciseProgressView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
                     summary
-                    if points.count >= 2 {
+                    if !loaded {
+                        ProgressView()
+                            .frame(maxWidth: .infinity, minHeight: 180)
+                            .accessibilityIdentifier("exercise.progress.loading")
+                    } else if points.count >= 2 {
                         Chart {
                             ForEach(points) { point in
                                 LineMark(
@@ -63,6 +68,28 @@ struct ExerciseProgressView: View {
         .navigationTitle("Exercise Progress")
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("exercise.progress")
+        .task(id: inputKey) {
+            let container = cadenceModelContainer ?? modelContext.container
+            let exerciseID = exercise.id
+            let rule = settings.prRule
+            let formula = settings.formula
+            let result = await Task.detached(priority: .userInitiated) {
+                () -> ([WorkoutRepository.TrendPoint], ExerciseProgressPresenter.Summary) in
+                let context = ModelContext(container)
+                var descriptor = FetchDescriptor<Exercise>(
+                    predicate: #Predicate { $0.id == exerciseID })
+                descriptor.fetchLimit = 1
+                let resolved = (try? context.fetch(descriptor))?.first
+                let series = resolved.map {
+                    WorkoutRepository.trendSeries(for: $0, rule: rule, formula: formula)
+                } ?? []
+                return (series, ExerciseProgressPresenter.summary(points: series))
+            }.value
+            guard !Task.isCancelled else { return }
+            points = result.0
+            progressSummary = result.1
+            loaded = true
+        }
     }
 
     private var summary: some View {

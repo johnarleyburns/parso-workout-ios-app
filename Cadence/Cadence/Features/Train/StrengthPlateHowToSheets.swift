@@ -167,6 +167,8 @@ struct StrengthHowToSheet: View {
 
     var body: some View {
         StrengthSheetChrome(title: exercise.name.localizedExerciseName) {
+            VStack(spacing: 12) {
+            ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 ExercisePhotoRow(imageName: exercise.imageName
                                      ?? ExerciseLibrary.template(matching: exercise.name)?.imageName,
@@ -236,15 +238,16 @@ struct StrengthHowToSheet: View {
                                                      style: .continuous))
                     .accessibilityIdentifier("strength.howto.steps")
                 }
-                Spacer(minLength: 0)
-                Button(action: onDone) {
-                    Text("Got it").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(CadencePrimaryButtonStyle(
-                    tint: CadenceTheme.strength,
-                    minHeight: CGFloat(CadenceTheme.primaryButtonHeight),
-                    labelFont: CadenceType.primaryAction))
-                .accessibilityIdentifier("strength.howto.done")
+            }
+            }
+            Button(action: onDone) {
+                Text("Got it").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(CadencePrimaryButtonStyle(
+                tint: CadenceTheme.strength,
+                minHeight: CGFloat(CadenceTheme.primaryButtonHeight),
+                labelFont: CadenceType.primaryAction))
+            .accessibilityIdentifier("strength.howto.done")
             }
             .frame(maxHeight: .infinity)
         }

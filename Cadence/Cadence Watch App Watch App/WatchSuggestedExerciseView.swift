@@ -185,12 +185,9 @@ struct WatchSuggestedExerciseView: View {
     }
 
     private var backButton: some View {
-        Button {
+        WatchBackButton {
             WatchHaptics.tap()
             onBack()
-        } label: {
-            Label("Back", systemImage: "chevron.left")
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         }
         .accessibilityIdentifier("watchSuggest.back")
     }

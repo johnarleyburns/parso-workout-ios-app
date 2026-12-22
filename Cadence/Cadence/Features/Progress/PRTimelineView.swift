@@ -1,10 +1,73 @@
 import SwiftUI
+import CoreTransferable
 import SwiftData
 import Charts
+import UniformTypeIdentifiers
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
+
+/// Prepared PR-timeline values built off-main once per events/unit change.
+private struct PRTimelinePrepared: Sendable {
+    var rows: [PRTimelinePresenter.Row] = []
+    var exerciseNames: [String] = []
+    var rowsByExercise: [String: [PRTimelinePresenter.Row]] = [:]
+    var eventsByExercise: [String: [PREvent]] = [:]
+
+    static let empty = PRTimelinePrepared()
+
+    static func make(events: [PREvent],
+                     unit: MeasurementUnitPreference) -> PRTimelinePrepared {
+        let rows = PRTimelinePresenter.rows(events: events, unit: unit)
+        var names = Set<String>()
+        var rowsByExercise: [String: [PRTimelinePresenter.Row]] = [:]
+        var eventsByExercise: [String: [PREvent]] = [:]
+        for event in events {
+            names.insert(event.exerciseName)
+            eventsByExercise[event.exerciseName, default: []].append(event)
+        }
+        for row in rows {
+            rowsByExercise[row.exerciseName, default: []].append(row)
+        }
+        return PRTimelinePrepared(
+            rows: rows,
+            exerciseNames: names.sorted {
+                $0.localizedStandardCompare($1) == .orderedAscending
+            },
+            rowsByExercise: rowsByExercise,
+            eventsByExercise: eventsByExercise)
+    }
+}
+
+private struct PRTimelineInputKey: Equatable {
+    let count: Int
+    let firstID: UUID?
+    let lastID: UUID?
+    let unit: MeasurementUnitPreference
+
+    init(events: [PREvent], unit: MeasurementUnitPreference) {
+        self.count = events.count
+        self.firstID = events.first?.id
+        self.lastID = events.last?.id
+        self.unit = unit
+    }
+}
+
+/// Lazy, on-demand PR share payload: PNG rasterization happens only when the
+/// owner completes a ShareLink action, never while a row renders or scrolls.
+private struct PRSharePayload: Transferable {
+    let event: PREvent
+    let unit: MeasurementUnitPreference
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .png) { payload in
+            await MainActor.run {
+                ShareCardRenderer.pngData(event: payload.event, unit: payload.unit) ?? Data()
+            }
+        }
+    }
+}
 
 /// The Progress tab's personal-record timeline (FR-5.2, revenue plan Phase 6).
 /// Renders the all-time PR progression per lift plus a "trophy shelf" of the most
@@ -13,31 +76,29 @@ struct PRTimelineView: View {
     @Environment(AppSettings.self) private var settings
     let events: [PREvent]
     @State private var selectedExerciseName: String?
-    /// Rendered share-card URLs, reused across renders. A reference type so filling it
-    /// during `body` doesn't mutate view state mid-update. PR events are immutable, so
-    /// entries are keyed by event id + unit (the card text depends on the unit).
-    @State private var shareCardCache = ShareCardURLCache()
-    private var rows: [PRTimelinePresenter.Row] {
-        PRTimelinePresenter.rows(events: events, unit: settings.unit)
+    @State private var prepared = PRTimelinePrepared.empty
+    @State private var hasPrepared = false
+
+    private var inputKey: PRTimelineInputKey {
+        PRTimelineInputKey(events: events, unit: settings.unit)
     }
-    private var exerciseNames: [String] {
-        Set(events.map(\.exerciseName)).sorted {
-            $0.localizedStandardCompare($1) == .orderedAscending
-        }
-    }
+
     private var selectedName: String? {
-        guard !exerciseNames.isEmpty else { return nil }
-        if let selectedExerciseName, exerciseNames.contains(selectedExerciseName) {
+        guard !prepared.exerciseNames.isEmpty else { return nil }
+        if let selectedExerciseName, prepared.exerciseNames.contains(selectedExerciseName) {
             return selectedExerciseName
         }
-        return exerciseNames.first
+        return prepared.exerciseNames.first
     }
+
     private var selectedEvents: [PREvent] {
         guard let selectedName else { return [] }
-        return events.filter { $0.exerciseName == selectedName }
+        return prepared.eventsByExercise[selectedName] ?? []
     }
+
     private var selectedRows: [PRTimelinePresenter.Row] {
-        rows.filter { $0.exerciseName == selectedName }
+        guard let selectedName else { return [] }
+        return prepared.rowsByExercise[selectedName] ?? []
     }
 
     var body: some View {
@@ -47,7 +108,11 @@ struct PRTimelineView: View {
             Text("all-time bests \u{00b7} \(settings.prRule.displayName.lowercased())")
                 .cadenceFont(.caption).foregroundStyle(.secondary).padding(.bottom, 10)
 
-            if rows.isEmpty {
+            if !hasPrepared && !events.isEmpty {
+                ProgressView()
+                    .frame(maxWidth: .infinity, minHeight: 80)
+                    .accessibilityLabel("Preparing personal records")
+            } else if prepared.rows.isEmpty {
                 Text("Log working sets and every time you beat an all-time best it lands here \u{2014} ready to share.")
                     .cadenceFont(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -69,13 +134,26 @@ struct PRTimelineView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .cadenceCard()
         .accessibilityIdentifier("progress.prTimeline")
+        .task(id: inputKey) {
+            let events = events
+            let unit = settings.unit
+            let next = await Task.detached(priority: .userInitiated) {
+                PRTimelinePrepared.make(events: events, unit: unit)
+            }.value
+            guard !Task.isCancelled else { return }
+            prepared = next
+            hasPrepared = true
+            if let selectedExerciseName, !next.exerciseNames.contains(selectedExerciseName) {
+                self.selectedExerciseName = nil
+            }
+        }
     }
 
     private var exercisePicker: some View {
         Picker("Exercise personal record", selection: Binding(
             get: { selectedName ?? "" },
             set: { selectedExerciseName = $0 })) {
-            ForEach(exerciseNames, id: \.self) { name in
+            ForEach(prepared.exerciseNames, id: \.self) { name in
                 Text(name).tag(name)
             }
         }
@@ -113,8 +191,9 @@ struct PRTimelineView: View {
                 Text(row.valueLabel).cadenceFont(.bodySemibold).monospacedDigit()
                 Text(row.dateLabel).cadenceFont(.caption).foregroundStyle(.tertiary)
             }
-            if let event, let url = shareURL(for: event) {
-                ShareLink(item: url, preview: SharePreview("\(row.exerciseName) PR")) {
+            if let event {
+                ShareLink(item: PRSharePayload(event: event, unit: settings.unit),
+                          preview: SharePreview("\(row.exerciseName) PR")) {
                     Image(systemName: "square.and.arrow.up").cadenceFont(.body)
                 }
                 .accessibilityLabel("Share \(row.exerciseName) personal record")
@@ -124,16 +203,4 @@ struct PRTimelineView: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(row.exerciseName), \(row.valueLabel), \(row.deltaLabel ?? "first-ever record")")
     }
-
-    @MainActor private func shareURL(for event: PREvent) -> URL? {
-        let key = "\(event.id.uuidString)-\(String(describing: settings.unit))"
-        if let cached = shareCardCache.urls[key] { return cached }
-        guard let url = ShareCardRenderer.render(event: event, unit: settings.unit) else { return nil }
-        shareCardCache.urls[key] = url
-        return url
-    }
-}
-
-@MainActor private final class ShareCardURLCache {
-    var urls: [String: URL] = [:]
 }

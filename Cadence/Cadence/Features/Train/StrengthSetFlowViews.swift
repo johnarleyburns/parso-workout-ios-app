@@ -159,7 +159,8 @@ struct StrengthSetCardSurface: View {
                     exerciseID: exercise?.id ?? draft.exerciseID,
                     customPhotoCount: exercise?.customPhotoData.count ?? 0,
                     slotPrefix: "strength.set.photo",
-                    fixedHeight: CGFloat(StrengthSetCardLayoutPolicy.bandHeight),
+                    fixedHeight: CGFloat(StrengthSetCardLayoutPolicy.resolvedBandHeight(
+                        isCompactHeight: isCompactHeight)),
                     allowsPhotoZoom: false)
             }
             .buttonStyle(.plain)
@@ -362,8 +363,8 @@ struct StrengthRestSurface: View {
                                 .frame(maxWidth: .infinity)
                                 .frame(minHeight: CadenceTheme.hitTarget)
                                 .background(isSelected ? CadenceTheme.strength : CadenceTheme.elevated,
-                                            in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                                .contentShape(Rectangle())
+                                            in: Capsule())
+                                .contentShape(Capsule())
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("strength.rest.effort.\(choice.rawValue)")

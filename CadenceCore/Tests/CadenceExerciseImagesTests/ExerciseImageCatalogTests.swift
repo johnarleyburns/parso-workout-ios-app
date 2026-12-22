@@ -8,11 +8,15 @@ import CadenceCore
 struct ExerciseImageCatalogTests {
 
     @Test func everyImportedExerciseWithImageNameHasBundledImages() {
-        let named = ImportedExerciseLibrary.templates.compactMap(\.imageName)
-        #expect(!named.isEmpty, "imported catalog should have imaged exercises")
+        let templates = ImportedExerciseLibrary.templates
+        #expect(templates.count == 938)
+        let named = templates.compactMap(\.imageName)
+        #expect(named.count == templates.count, "every DB++ exercise must carry an imageName")
         for name in named {
             #expect(ExerciseImageCatalog.hasImages(forImageName: name),
                           "missing bundled images for '\(name)'")
+            #expect(ExerciseImageCatalog.imageURLs(forImageName: name).count == 2,
+                          "missing both demonstration frames for '\(name)'")
         }
     }
 
@@ -38,7 +42,7 @@ struct ExerciseImageCatalogTests {
         let importedWithImages = ImportedExerciseLibrary.templates
             .compactMap(\.imageName)
             .filter { ExerciseImageCatalog.hasImages(forImageName: $0) }
-        #expect(importedWithImages.count == 873)
+        #expect(importedWithImages.count == 938)
     }
 
 

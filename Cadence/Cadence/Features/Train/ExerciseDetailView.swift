@@ -148,9 +148,23 @@ struct ExerciseDetailView: View {
             }
         }
         .task(id: exercise.id) {
-            let points = WorkoutRepository.trendSeries(
-                for: exercise, rule: settings.prRule, formula: settings.formula)
-            historyDate = points.map(\.date).max()
+            let container = context.container
+            let exerciseID = exercise.id
+            let rule = settings.prRule
+            let formula = settings.formula
+            let latest = await Task.detached(priority: .utility) { () -> Date? in
+                let background = ModelContext(container)
+                var descriptor = FetchDescriptor<Exercise>(
+                    predicate: #Predicate { $0.id == exerciseID })
+                descriptor.fetchLimit = 1
+                guard let resolved = (try? background.fetch(descriptor))?.first else {
+                    return nil
+                }
+                return WorkoutRepository.trendSeries(for: resolved, rule: rule,
+                                                     formula: formula).map(\.date).max()
+            }.value
+            guard !Task.isCancelled else { return }
+            historyDate = latest
         }
         .sheet(isPresented: $showEditSheet) {
             CustomExerciseEditView(exercise: exercise)

@@ -21,7 +21,7 @@ struct YogaHomeView: View {
            sort: \CustomYogaPose.name)
     private var customPoses: [CustomYogaPose]
 
-    @State private var catalog: YogaCatalog?
+    @State private var prepared: YogaLibraryPresentation?
     @State private var isLoading = true
     @State private var activeSheet: YogaHomeSheet?
     @State private var pendingDelete: CustomYogaRoutine?
@@ -33,7 +33,19 @@ struct YogaHomeView: View {
     }
 
     private var activeCatalog: YogaCatalog? {
-        catalog?.adding(customPoses: customPoses.map(\.yogaPose))
+        prepared?.catalog
+    }
+
+    /// Rebuilds the cached presentation only when the locale or a custom pose /
+    /// routine row actually changes. The view body reads prepared values.
+    private var libraryInputKey: String {
+        let poses = customPoses.map {
+            "\($0.id.uuidString):\($0.updatedAt.timeIntervalSince1970):\($0.imageData?.count ?? 0)"
+        }.joined(separator: ",")
+        let routines = customRoutines.map {
+            "\($0.id.uuidString):\($0.updatedAt.timeIntervalSince1970):\($0.payloadData.count):\($0.payloadVersion)"
+        }.joined(separator: ",")
+        return "\(locale.identifier)|\(poses)|\(routines)"
     }
 
     var body: some View {
@@ -53,7 +65,7 @@ struct YogaHomeView: View {
             .padding(.top, CadenceTheme.pageTopInset)
             .padding(.bottom, 8)
             List {
-                if isLoading {
+                if isLoading && prepared == nil {
                     Section {
                         HStack(spacing: CadenceTheme.rowGap) {
                             ProgressView()
@@ -87,7 +99,7 @@ struct YogaHomeView: View {
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
         .navigationTitle("Yoga routines")
-        .task { await load() }
+        .task(id: libraryInputKey) { await load() }
         .sheet(item: $activeSheet) { sheet in
             if let catalog = activeCatalog {
                 sheetContent(sheet, catalog: catalog)
@@ -122,7 +134,7 @@ struct YogaHomeView: View {
     private func customRoutinesSection(_ catalog: YogaCatalog) -> some View {
         Section {
             ForEach(customRoutines) { routine in
-                if let plan = try? CustomYogaRoutineStore.plan(for: routine, catalog: catalog) {
+                if let plan = prepared?.customPlan(for: routine.id) {
                     NavigationLink {
                         CustomYogaRoutineDetailView(
                             routineID: routine.id,
@@ -198,7 +210,7 @@ struct YogaHomeView: View {
 
     private func routinesSection(_ catalog: YogaCatalog) -> some View {
         Section {
-            ForEach(YogaRoutinePlanBuilder.plans(catalog: catalog, locale: locale.identifier)) { plan in
+            ForEach(prepared?.builtInPlans ?? []) { plan in
                 NavigationLink {
                     YogaRoutineDetailView(plan: plan, catalog: catalog, onFinish: onFinish)
                 } label: {
@@ -251,13 +263,52 @@ struct YogaHomeView: View {
     }
 
     private func load() async {
-        isLoading = true
-        do {
-            catalog = try await YogaCatalogCache.shared.catalog()
-        } catch {
-            catalog = nil
+        let firstLoad = prepared == nil
+        if firstLoad { isLoading = true }
+        let poseValues = customPoses.map(\.yogaPose)
+        let routineInputs = customRoutines.map { YogaCustomRoutineInput($0) }
+        let currentLocale = locale
+        let result = await Task.detached(priority: .userInitiated) { () -> YogaLibraryPresentation? in
+            guard let base = try? await YogaCatalogCache.shared.catalog() else { return nil }
+            return Self.prepareLibrary(catalog: base,
+                                       customPoses: poseValues,
+                                       customRoutines: routineInputs,
+                                       locale: currentLocale)
+        }.value
+        guard !Task.isCancelled else { return }
+        if let result {
+            prepared = result
+        } else if firstLoad {
+            prepared = nil
         }
         isLoading = false
+    }
+
+    /// Pure value preparation run off the main actor; catalog JSON and custom
+    /// routine payloads are decoded once per input revision, never per body.
+    nonisolated private static func prepareLibrary(catalog baseCatalog: YogaCatalog,
+                                                   customPoses: [YogaPose],
+                                                   customRoutines: [YogaCustomRoutineInput],
+                                                   locale: Locale) -> YogaLibraryPresentation {
+        let catalog = baseCatalog.adding(customPoses: customPoses)
+        let builtIn = YogaRoutinePlanBuilder.plans(catalog: catalog, locale: locale.identifier)
+        var custom: [YogaCustomPlanEntry] = []
+        custom.reserveCapacity(customRoutines.count)
+        for input in customRoutines {
+            guard let payload = try? CustomYogaRoutineCodec.decode(input.payloadData,
+                                                                  version: input.payloadVersion)
+            else { continue }
+            let plan = CustomYogaRoutineFactory.plan(id: input.id,
+                                                     payload: payload,
+                                                     catalog: catalog)
+            custom.append(YogaCustomPlanEntry(id: input.id,
+                                              name: payload.title.isEmpty ? input.name : payload.title,
+                                              plan: plan))
+        }
+        return YogaLibraryPresentation(catalog: catalog,
+                                       builtInPlans: builtIn,
+                                       customPlans: custom,
+                                       localeIdentifier: locale.identifier)
     }
 
     private func delete(_ routine: CustomYogaRoutine) {

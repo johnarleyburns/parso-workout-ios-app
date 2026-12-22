@@ -284,6 +284,13 @@ extension SessionView {
             return
         }
         let kind = strengthNextSetKind
+        // The final planned working set has no timed rest (TransitionRestResolver
+        // returns nil after the last exercise), but SPEC §4.6/§9.2 still routes
+        // it through Rest so effort and Finish workout (with Delete workout) are reachable.
+        let isFinalPlannedWorkingSet = StrengthSetFlowRouter.isFinalPlannedWorkingSet(
+            contexts: cache.state.contexts,
+            performerID: draft.performerID,
+            kind: kind)
         guard let saved = addSet(
             to: exercise, weightKg: normalized.weightKg, reps: draft.reps,
             rpe: nil, isWarmup: kind == .warmup,
@@ -295,11 +302,17 @@ extension SessionView {
                           weightKg: saved.effectiveLoadKg, reps: saved.reps)
         let nextNumber = draft.setNumber + 1
         let nextTotal = max(draft.setTotal, nextNumber)
+        if isFinalPlannedWorkingSet, settings.autoStartRest, !rest.isRunning {
+            // Rest is shown after the final planned set (SPEC §4.6); the timer
+            // uses the ordinary rest length while the primary action is Finish.
+            rest.start(seconds: settings.restSeconds)
+            syncRestEnd(to: rest.endsAt)
+        }
         let phase = strengthSetFlow.logSet(
             setID: saved.id, exerciseID: exercise.id, exerciseName: exercise.name,
             weightKg: saved.effectiveLoadKg, reps: saved.reps,
-            restRunning: rest.isRunning, nextSetNumber: nextNumber,
-            nextSetTotal: nextTotal)
+            restRunning: rest.isRunning || isFinalPlannedWorkingSet,
+            nextSetNumber: nextNumber, nextSetTotal: nextTotal)
         strengthFocusDraft = nil
         strengthFocusEditingSetID = nil
         strengthExtraSetExerciseID = nil
@@ -363,9 +376,16 @@ extension SessionView {
 
     func strengthRestNextSetText(_ logged: LoggedSetRestState) -> String {
         if let target = nextPlannedTarget,
+           target.ctx.exerciseID == logged.exerciseID,
            let exercise = exerciseForID(target.ctx.exerciseID) {
             let number = target.ctx.workingSetNumber(for: target.pending)
-            let load = loadText(target.pending, exercise: exercise)
+            let load: String
+            if let kg = target.pending.targetWeightKg, kg > 0.001 {
+                load = SessionViewModel.isNonWeighted(exercise)
+                    ? "—" : Format.weightValue(kg, unit: settings.unit)
+            } else {
+                load = isBodyweight(exercise) ? "BW" : "—"
+            }
             return "Set \(number) · \(load) × \(target.pending.targetReps)"
         }
         let load = logged.weightKg <= 0.001

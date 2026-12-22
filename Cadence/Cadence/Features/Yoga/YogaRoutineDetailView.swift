@@ -16,6 +16,7 @@ struct YogaRoutineDetailView: View {
     var onScheduled: (() -> Void)? = nil
 
     @Environment(\.locale) private var locale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var startRoutine = false
     @State private var showInfo = false
     @State private var expansion = YogaAsanaExpansion()
@@ -144,13 +145,13 @@ struct YogaRoutineDetailView: View {
     }
 
     private func toggle(_ step: YogaRoutinePlan.Step) {
-        withAnimation(.easeInOut(duration: 0.16)) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.16)) {
             expansion.toggle(step.id)
         }
     }
 
     private func toggleAll() {
-        withAnimation(.easeInOut(duration: 0.16)) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.16)) {
             if allExpanded {
                 expansion.collapseAll()
             } else {

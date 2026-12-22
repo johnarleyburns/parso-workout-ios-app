@@ -202,8 +202,12 @@ extension StrengthSummaryRedesign {
 
     private func topSetText(_ line: WorkoutSummaryData.ExerciseLine) -> String {
         if let owner = line.performers.first(where: \.isMe),
-           let first = owner.sets.first {
-            return WorkoutSummaryPresenter.setLine(first, unit: settings.unit)
+           let top = owner.sets.max(by: { lhs, rhs in
+               if lhs.weightKg != rhs.weightKg { return lhs.weightKg < rhs.weightKg }
+               return lhs.reps < rhs.reps
+           }) {
+            return WorkoutSummaryPresenter.setLine(top, unit: settings.unit)
+                .replacingOccurrences(of: " x ", with: " × ")
         }
         if let top = line.topSetWeightKg {
             return WorkoutSummaryPresenter.topLabel(topKg: top,

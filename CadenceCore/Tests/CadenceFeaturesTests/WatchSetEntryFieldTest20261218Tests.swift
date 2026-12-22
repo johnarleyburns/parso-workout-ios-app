@@ -23,9 +23,9 @@ struct WatchSetEntryFieldTest20261218Tests {
         try source("Cadence/Cadence Watch App Watch App/\(name)")
     }
 
-    @Test func setEntryFitsWithoutScrollingWithToolbarCounter() throws {
+    @Test func setEntryScrollsWithToolbarCounter() throws {
         let keypad = try watch("WatchSetKeypadView.swift")
-        #expect(!keypad.contains("ScrollView"))
+        #expect(keypad.contains("ScrollView"))
         #expect(!keypad.contains("ViewThatFits"))
         #expect(!keypad.contains("isCompact"))
         #expect(keypad.contains(".watchScreenTitle(WatchSetHeaderFormat.progressTitle(card), showsBack: false)"))
@@ -64,9 +64,9 @@ struct WatchSetEntryFieldTest20261218Tests {
         #expect(!headerParts.contains("Set \\(current)/\\(total) ›"))
     }
 
-    @Test func restFitsWithoutScrollingAndUsesToolbarTitle() throws {
+    @Test func restScrollsAndUsesToolbarTitle() throws {
         let rest = try watch("WatchRestView.swift")
-        #expect(!rest.contains("ScrollView"))
+        #expect(rest.contains("ScrollView"))
         #expect(!rest.contains("ViewThatFits"))
         #expect(rest.contains(".watchScreenTitle(nextExerciseTitle, showsBack: false)"))
         #expect(!rest.contains("Text(nextExerciseTitle)"))
@@ -170,7 +170,7 @@ struct WatchSetEntryFieldTest20261218Tests {
         #expect(options.contains("String(localized: \"RPE / RIR\")"))
     }
 
-    @Test func doubleTapOpensFullFaceNonScrollingNumericKeypad() throws {
+    @Test func doubleTapOpensFullFaceScrollableNumericKeypad() throws {
         let keypad = try watch("WatchSetKeypadView.swift")
         #expect(keypad.contains("@State private var directEntry: WatchSetDirectEntry?"))
         #expect(keypad.contains(".sheet(item: $directEntry)"))
@@ -190,7 +190,7 @@ struct WatchSetEntryFieldTest20261218Tests {
 
         let sheet = try watch("WatchSetDirectEntryViews.swift")
         #expect(sheet.contains("struct WatchSetNumericEntrySheet: View"))
-        #expect(!sheet.contains("ScrollView"))
+        #expect(sheet.contains("ScrollView"))
         #expect(sheet.contains("watchDirectEntry.keypad"))
         #expect(sheet.contains("watchDirectEntry.done"))
         #expect(sheet.contains("[\"1\", \"2\", \"3\"]"))

@@ -116,6 +116,12 @@ enum PhoneScreenshotScreen: String, CaseIterable, Hashable {
     // Progress & history
     case trainingProgressView = "TrainingProgressView"
     case progressAnalyticsView = "ProgressAnalyticsView"
+    case progStrengthDetailView = "ProgStrengthDetailView"
+    case progRecordsDetailView = "ProgRecordsDetailView"
+    case progConsistencyDetailView = "ProgConsistencyDetailView"
+    case progVolumeDetailView = "ProgVolumeDetailView"
+    case progMusclesDetailView = "ProgMusclesDetailView"
+    case progTestsDetailView = "ProgTestsDetailView"
     case exerciseProgressView = "ExerciseProgressView"
     case muscleCoverageFullListView = "MuscleCoverageFullListView"
     case historyView = "HistoryView"

@@ -19,4 +19,6 @@ extension Notification.Name {
     static let cadenceStartRoutinePlan = Notification.Name("cadence.startRoutinePlan")
     /// Progress › Muscles shortcut: opens Find exercises with this query.
     static let cadenceFindExerciseSearch = Notification.Name("cadence.findExerciseSearch")
+    /// This week › Muscle balance: opens Progress › Muscles.
+    static let cadenceShowProgressMuscles = Notification.Name("cadence.showProgressMuscles")
 }

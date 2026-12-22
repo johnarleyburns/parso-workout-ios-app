@@ -31,13 +31,7 @@ struct ExercisePhotoExpansionRow<Content: View>: View {
         self.content = content()
     }
 
-    private var hasPhoto: Bool {
-        if customPhotoCount > 0 { return true }
-        guard let imageName else { return false }
-        return ExerciseImageCatalog.hasImages(forImageName: imageName)
-    }
-
-    private var hasDetail: Bool { hasPhoto || muscleRoles != nil }
+    private var hasDetail: Bool { true }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -66,10 +60,8 @@ struct ExercisePhotoExpansionRow<Content: View>: View {
                 }
             }
             if isExpanded {
-                if hasPhoto {
-                    ExercisePhotoRow(imageName: imageName, exerciseID: exerciseID,
-                                     customPhotoCount: customPhotoCount)
-                }
+                ExercisePhotoRow(imageName: imageName, exerciseID: exerciseID,
+                                 customPhotoCount: customPhotoCount)
                 if let muscleRoles {
                     ExerciseMuscleCoverageMiniView(direct: muscleRoles.direct,
                                                    indirect: muscleRoles.indirect)

@@ -17,7 +17,9 @@ struct StrengthAddExerciseSheet: View {
     let onClose: () -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @Query(sort: \Exercise.name) private var allExercises: [Exercise]
+    @Environment(\.modelContext) private var context
+    @State private var catalogEntries: [ExerciseCatalogEntry] = []
+    @State private var catalogByName: [String: ExerciseCatalogEntry] = [:]
     @State private var query = ""
     @State private var best: SuggestedWorkoutExercise? = nil
     @State private var moreIdeas: [SuggestedWorkoutExercise] = []
@@ -58,9 +60,9 @@ struct StrengthAddExerciseSheet: View {
         }
     }
 
-    private var filteredCatalog: [Exercise] {
+    private var filteredCatalog: [ExerciseCatalogEntry] {
         guard !trimmedQuery.isEmpty else { return [] }
-        return Array(allExercises.filter {
+        return Array(catalogEntries.filter {
             $0.name.localizedCaseInsensitiveContains(trimmedQuery)
         }.prefix(30))
     }
@@ -100,6 +102,15 @@ struct StrengthAddExerciseSheet: View {
                 }
             }
             .frame(maxHeight: .infinity)
+        }
+        .task {
+            let container = context.container
+            let snapshot = await ExerciseCatalogSnapshot.load(from: container)
+            guard !Task.isCancelled else { return }
+            catalogEntries = snapshot.entries
+            catalogByName = Dictionary(snapshot.entries.map {
+                ($0.name.lowercased(), $0)
+            }, uniquingKeysWith: { first, _ in first })
         }
         .task { await loadInitialSuggestions() }
         .accessibilityIdentifier("strength.add.sheet")
@@ -156,12 +167,13 @@ struct StrengthAddExerciseSheet: View {
                     .frame(maxWidth: .infinity, minHeight: 100)
             } else {
                 card {
-                    ForEach(Array(filteredCatalog.enumerated()), id: \.offset) { index, exercise in
+                    ForEach(Array(filteredCatalog.enumerated()), id: \.offset) { index, entry in
                         Button {
+                            guard let exercise = ExerciseCatalogSnapshot.exercise(id: entry.id, in: context) else { return }
                             onAddExercise(exercise)
                             dismiss()
                         } label: {
-                            addRow(exercise)
+                            addRow(entry)
                         }
                         .buttonStyle(.plain)
                         if index < filteredCatalog.count - 1 { Divider() }
@@ -283,53 +295,16 @@ struct StrengthAddExerciseSheet: View {
         .accessibilityIdentifier("strength.add.recent.\(name)")
     }
 
-    private func addRow(_ exercise: Exercise) -> some View {
-        HStack(spacing: 12) {
-            ExerciseThumbnail(
-                imageName: exercise.imageName,
-                exerciseID: exercise.id,
-                customPhotoCount: exercise.customPhotoData.count,
-                compact: true,
-                slotID: "strength.add.search",
-                accessibilityIdentifierSuffix: exercise.id.uuidString)
-            Text(verbatim: exercise.name.localizedExerciseName)
-                .cadenceFont(.bodySemibold)
-                .foregroundStyle(CadenceTheme.textPrimary)
-            Spacer(minLength: 0)
-            Image(systemName: "plus")
-                .cadenceFont(.bodySemibold)
-                .foregroundStyle(CadenceTheme.strength).accessibilityHidden(true)
-        }
-        .padding(.horizontal, CadenceTheme.cardInset)
-        .frame(minHeight: CadenceTheme.rowMinHeight)
-        .contentShape(Rectangle())
-    }
-
     private func thumbnail(for name: String) -> some View {
-        let exercise = exerciseForName(name)
+        let entry = catalogByName[name.lowercased()]
         return ExerciseThumbnail(
-            imageName: exercise?.imageName
+            imageName: entry?.imageName
                 ?? ExerciseLibrary.template(matching: name)?.imageName,
-            exerciseID: exercise?.id,
-            customPhotoCount: exercise?.customPhotoData.count ?? 0,
+            exerciseID: entry?.id,
+            customPhotoCount: entry?.customPhotoCount ?? 0,
             compact: true,
             slotID: "strength.add.card",
             accessibilityIdentifierSuffix: name)
-    }
-
-    private func reasonLine(for exercise: SuggestedWorkoutExercise) -> String {
-        let top = exercise.contributions.max {
-            $0.plannedSetContribution < $1.plannedSetContribution
-        }
-        let muscle = top?.muscleID
-            .replacingOccurrences(of: "-", with: " ")
-            .split(separator: " ")
-            .map { $0.prefix(1).uppercased() + $0.dropFirst() }
-            .joined(separator: " ") ?? ""
-        if !muscle.isEmpty {
-            return String(localized: "\(muscle) is behind")
-        }
-        return String(localized: "\(exercise.plannedSets) sets · \(exercise.repRange.lowerBound)–\(exercise.repRange.upperBound) reps")
     }
 
     private func card<Content: View>(@ViewBuilder content: () -> Content) -> some View {

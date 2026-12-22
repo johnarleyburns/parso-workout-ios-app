@@ -21,16 +21,7 @@ extension HomeView {
     /// SwiftData objects, HR samples, routes, or the main-actor dashboard.
     func requestSuggestedCardio() {
         Haptics.selection()
-        let snapshots = cardio.compactMap { workout -> CardioSuggestionSnapshot? in
-            guard workout.deletedAt == nil, workout.end != nil, workout.duration > 0 else {
-                return nil
-            }
-            return CardioSuggestionSnapshot(type: workout.typeValue,
-                                             duration: workout.duration,
-                                             start: workout.start,
-                                             intensitySummaryData: workout.intensitySummaryData,
-                                             intervalDetailData: workout.intervalDetailData)
-        }
+        let container = context.container
         let weeklyMinutes = dashboard.cardioDetail.moderateEquivalentMinutes
         let targetMinutes = dashboard.cardioDetail.targetMinutes
         let experience = settings.experienceLevel
@@ -40,6 +31,9 @@ extension HomeView {
         cancelSuggestedCardioGeneration()
         suggestedCardioCalculating = true
         let task = Task {
+            let snapshots = await Task.detached(priority: .userInitiated) {
+                Self.cardioSnapshots(from: container)
+            }.value
             let input = await Task.detached(priority: .userInitiated) {
                 Self.cardioSuggestionInput(from: snapshots,
                                             weeklyMinutes: weeklyMinutes,
@@ -60,6 +54,25 @@ extension HomeView {
             }
         }
         suggestedCardioTask = task
+    }
+
+    /// Maps cardio rows from a background context into Sendable values so a
+    /// suggestion request never walks SwiftData on the main actor.
+    nonisolated static func cardioSnapshots(from container: ModelContainer?) -> [CardioSuggestionSnapshot] {
+        guard let container else { return [] }
+        let background = ModelContext(container)
+        let workouts = (try? background.fetch(FetchDescriptor<CardioWorkout>(
+            sortBy: [SortDescriptor(\.start, order: .reverse)]))) ?? []
+        return workouts.compactMap { workout -> CardioSuggestionSnapshot? in
+            guard workout.deletedAt == nil, workout.end != nil, workout.duration > 0 else {
+                return nil
+            }
+            return CardioSuggestionSnapshot(type: workout.typeValue,
+                                             duration: workout.duration,
+                                             start: workout.start,
+                                             intensitySummaryData: workout.intensitySummaryData,
+                                             intervalDetailData: workout.intervalDetailData)
+        }
     }
 
     nonisolated static func cardioSuggestionInput(

@@ -75,7 +75,6 @@ struct CalendarView: View {
             CadenceAdaptivePage { _ in
                 ScrollView {
                     VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-                        calendarTopHeader
                         monthHeader(title: monthTitle)
                         if dynamicTypeSize.isAccessibilitySize {
                             groupedAgenda(occurrencesByDay: occurrences)
@@ -105,7 +104,41 @@ struct CalendarView: View {
                     .frame(maxWidth: .infinity, alignment: .top)
                 }
             }
-            .toolbar(.hidden, for: .navigationBar)
+            .navigationTitle("Calendar")
+            .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Menu {
+                        scheduleMenuButton("Strength routine", kind: .strength,
+                                           systemImage: "dumbbell.fill",
+                                           identifier: "calendar.add.strength")
+                        scheduleMenuButton("Yoga routine", kind: .yoga,
+                                           systemImage: "figure.yoga",
+                                           identifier: "calendar.add.yoga")
+                        scheduleMenuButton("Cardio workout", kind: .cardio,
+                                           systemImage: "heart.fill",
+                                           identifier: "calendar.add.cardio")
+                    } label: {
+                        Image(systemName: "plus")
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.textPrimary)
+                            .frame(width: CadenceTheme.circleButtonDiameter,
+                                   height: CadenceTheme.circleButtonDiameter)
+                            .contentShape(Circle())
+                    } primaryAction: {
+                        openSchedule(.strength)
+                    }
+                    .cadenceStableMenu()
+                    .accessibilityLabel(Text("Add workout"))
+                    .accessibilityIdentifier("calendar.addWorkout")
+                    CadenceCircleButton(systemImage: "slider.horizontal.3",
+                                        label: "Settings",
+                                        accessibilityIdentifier: "calendar.settings") {
+                        Haptics.selection()
+                        settingsPresented = true
+                    }
+                }
+            }
             .sheet(item: $scheduleFlow) { flow in
                 CalendarScheduleFlowView(kind: flow.kind,
                                          initialDate: flow.initialDate,
@@ -163,49 +196,6 @@ struct CalendarView: View {
         .onReceive(NotificationCenter.default.publisher(for: .scheduledWorkoutCreated)) { _ in
             scheduleRefreshToken = UUID()
         }
-    }
-
-    @ViewBuilder
-    private var calendarTopHeader: some View {
-        HStack(alignment: .center, spacing: CadenceTheme.chipGap) {
-            Text("Calendar")
-                .cadenceFont(.screenTitle)
-                .foregroundStyle(CadenceTheme.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 0)
-            Menu {
-                scheduleMenuButton("Strength routine", kind: .strength,
-                                   systemImage: "dumbbell.fill",
-                                   identifier: "calendar.add.strength")
-                scheduleMenuButton("Yoga routine", kind: .yoga,
-                                   systemImage: "figure.yoga",
-                                   identifier: "calendar.add.yoga")
-                scheduleMenuButton("Cardio workout", kind: .cardio,
-                                   systemImage: "heart.fill",
-                                   identifier: "calendar.add.cardio")
-            } label: {
-                Image(systemName: "plus")
-                    .cadenceFont(.bodySemibold)
-                    .foregroundStyle(CadenceTheme.textPrimary)
-                    .frame(width: CadenceTheme.circleButtonDiameter,
-                           height: CadenceTheme.circleButtonDiameter)
-                    .background(CadenceTheme.card, in: Circle())
-                    .contentShape(Circle())
-            } primaryAction: {
-                openSchedule(.strength)
-            }
-            .cadenceStableMenu()
-            .accessibilityLabel(Text("Add workout"))
-            .accessibilityIdentifier("calendar.addWorkout")
-            CadenceCircleButton(systemImage: "slider.horizontal.3",
-                                label: "Settings",
-                                accessibilityIdentifier: "calendar.settings") {
-                Haptics.selection()
-                settingsPresented = true
-            }
-        }
-        .accessibilityIdentifier("calendar.header")
     }
 
     private func monthHeader(title: String) -> some View {

@@ -34,12 +34,10 @@ extension SessionView {
                                                                excluding: bgSession)
             // Planned-only movements need a full card (plan, last time, and the
             // workout's pending rep-scheme rows) before their first set exists.
-            let allExercises = (try? bg.fetch(FetchDescriptor<Exercise>())) ?? []
-            let plannedExercises = allExercises.filter { exercise in
-                bgSession.plannedExerciseNames.contains {
-                    $0.caseInsensitiveCompare(exercise.name) == .orderedSame
-                }
-            }
+            // Resolve just those names with one bounded predicate, never the
+            // entire ~900-row catalog on every structural refresh.
+            let plannedExercises = (try? WorkoutRepository.exercises(
+                named: bgSession.plannedExerciseNames, in: bg)) ?? []
             let state = buildRender
                 ? SessionRenderModel.build(session: bgSession, prRule: prRule,
                                            formula: formula, allPeople: people,
@@ -69,10 +67,14 @@ extension SessionView {
         if let state = background.0 {
             cache.apply(signature: signature, state: state)
         }
-        generalRepLadders = background.1
-        recentExerciseNames = background.2
-        plannedLastTimeTexts = background.3
-        plannedExerciseIndex = indexedPlannedExercises()
+        if generalRepLadders != background.1 { generalRepLadders = background.1 }
+        if recentExerciseNames != background.2 { recentExerciseNames = background.2 }
+        if plannedLastTimeTexts != background.3 { plannedLastTimeTexts = background.3 }
+        let nextPlannedIndex = indexedPlannedExercises()
+        if nextPlannedIndex.count != plannedExerciseIndex.count
+            || nextPlannedIndex.contains(where: { plannedExerciseIndex[$0.key]?.id != $0.value.id }) {
+            plannedExerciseIndex = nextPlannedIndex
+        }
         preloadCurrentAndNextExerciseMedia()
         refreshLiveVolume()
         updateLiveActivityNextSet()

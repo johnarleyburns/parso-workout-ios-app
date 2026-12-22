@@ -218,21 +218,20 @@ struct FieldTest20261217FollowUpTests {
         #expect(add.contains("listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))"))
     }
 
-    @Test func phoneHomeTilesAreStrengthRunWalkYogaAndOfferCardioMode() throws {
+    @Test func phoneHomeTilesAreStrengthAndCardioWithAllActivitiesSheet() throws {
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
-        #expect(controls.contains("case strength, routines, run, walk, yoga, cycle"))
+        #expect(controls.contains("case strength, cardio"))
         #expect(controls.contains("case .strength: return \"Strength\""))
-        #expect(controls.contains("case .run: return \"Run\""))
-        #expect(controls.contains("case .walk: return \"Walk\""))
-        #expect(controls.contains("case .yoga: return \"Yoga\""))
-        #expect(!controls.contains("return \"Cardio\""))
+        #expect(controls.contains("case .cardio: return \"Cardio\""))
+        #expect(!controls.contains("case strength, routines, run, walk, yoga, cycle"))
         #expect(!controls.contains("return \"Intervals\""))
-        #expect(!controls.contains("onQuickCardio"))
+        #expect(controls.contains("onQuickCardio"))
         #expect(!controls.contains("onIntervals"))
-        #expect(controls.contains("case .run: onCardio(.run)"))
-        #expect(controls.contains("case .walk: onCardio(.walk)"))
-        #expect(controls.contains("case .run: return \"figure.run\""))
-        #expect(controls.contains("case .walk: return \"figure.walk\""))
+        #expect(controls.contains("case .cardio: onQuickCardio()"))
+        #expect(controls.contains("All activities"))
+        #expect(controls.contains("CardioTypePickerView("))
+        #expect(!controls.contains("case .run: onCardio(.run)"))
+        #expect(!controls.contains("case .walk: onCardio(.walk)"))
 
         let dashboard = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
         #expect(dashboard.contains("onCardio: { start($0) }"))

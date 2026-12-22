@@ -343,7 +343,7 @@ struct RootTabView: View {
             guard reason == .inactivity else { return }
             let recorder = active.heartRateRecorder
             recorder?.flush()
-            model.stopWatchWorkout()
+            model.stopWatchWorkout(forPhoneSessionID: session.id)
             if let scheduledID = session.scheduledWorkoutID,
                !session.orderedSets.isEmpty,
                let scheduled = try? context.fetch(FetchDescriptor<ScheduledWorkout>(

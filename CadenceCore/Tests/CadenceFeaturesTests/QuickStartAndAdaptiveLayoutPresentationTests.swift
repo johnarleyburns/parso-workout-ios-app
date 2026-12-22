@@ -59,12 +59,14 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
 
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
         #expect(controls.contains("onQuickLift"))
+        #expect(controls.contains("onQuickCardio"))
         #expect(controls.contains("onCardio"))
-        #expect(controls.contains("case strength, routines, run, walk, yoga, cycle"))
-        #expect(controls.contains("case .run: return \"Run\""))
-        #expect(controls.contains("case .walk: return \"Walk\""))
-        #expect(!controls.contains("return \"Cardio\""))
-        #expect(!controls.contains("return \"Intervals\""))
+        #expect(controls.contains("case strength, cardio"))
+        #expect(!controls.contains("case strength, routines, run, walk, yoga, cycle"))
+        #expect(!controls.contains("HomeStartList.rows(recentCardio:"))
+        #expect(controls.contains("All activities"))
+        #expect(controls.contains("home.start.more"))
+        #expect(controls.contains("CardioTypePickerView("))
         #expect(controls.contains("LazyVGrid"))
     }
 
@@ -122,7 +124,8 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
         #expect(home.contains("homeWeeklyCoachHistory"))
 
         let scroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
-        #expect(scroll.contains("HomeMuscleMapPairView"))
+        #expect(!scroll.contains("HomeMuscleMapPairView"),
+                "Today is simplified to the recommendation/weather card plus Strength and Cardio")
 
         let compact = try source("Cadence/Cadence/Features/Home/TodayMuscleCoverageCard.swift")
         #expect(compact.contains("HomeMuscleMapView"))

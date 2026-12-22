@@ -1,13 +1,21 @@
 import Foundation
 
-/// One entry in the Home top bar. Strength/Cardio week are reached from the
-/// This Week panel's "More…" links, not from a hidden overflow menu.
+/// One entry in the Today header overflow menu. History moved to Progress;
+/// the date moved to the weather row, and removed Today destinations remain
+/// reachable here.
 public enum HomeMenuDestination: String, CaseIterable, Equatable, Sendable, Identifiable {
-    case history
+    case routines
+    case yoga
+    case savedWorkouts
+    case thisWeek
+    case fillGaps
+    case easyOptions
     case settings
 
     public var id: String { rawValue }
-    public var accessibilityIdentifier: String { "home.\(rawValue)" }
+    public var accessibilityIdentifier: String {
+        self == .settings ? "home.settings" : "home.more.\(rawValue)"
+    }
 }
 
 /// The tab bar after Strength and Cardio moved out of the tab bar.
@@ -20,14 +28,16 @@ public enum RootTabItem: String, CaseIterable, Equatable, Sendable, Identifiable
 }
 
 public enum HomeToolbarPresentation {
-    /// Grouped trailing glass actions, in shipping order.
-    public static let menu: [HomeMenuDestination] = [.history, .settings]
+    /// Today overflow destinations in shipping order.
+    public static let menu: [HomeMenuDestination] = [
+        .routines, .yoga, .savedWorkouts, .thisWeek, .fillGaps, .easyOptions, .settings
+    ]
     /// Visible tab-bar items, in shipping order.
     public static let tabs: [RootTabItem] = [.workout, .progress, .find]
 }
 
 public extension HomeHeaderPresentation {
-    /// The Supporter badge is the only leading item; it is never tappable.
+    /// The heart-only Supporter badge is the only leading item on Today.
     var leadingItems: [TodayHeaderLeadingItem] {
         supporterBadge == nil ? [] : [.supporterBadge]
     }

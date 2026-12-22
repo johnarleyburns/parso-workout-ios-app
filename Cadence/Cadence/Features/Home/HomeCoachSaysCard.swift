@@ -11,6 +11,9 @@ struct HomeCoachSaysCard: View {
     let presentation: HomeCoachPresentation
     var containerWidth: Double = HomeCoachLayout.referenceCardWidth
     var coachSaysEnabled: Bool = true
+    /// Abbreviated day shown at the trailing edge of the weather row,
+    /// replacing the old weather-service attribution.
+    var dateText: String = ""
     let onPrimary: () -> Void
     let onAlternate: () -> Void
     let onViewThisWeek: () -> Void
@@ -271,9 +274,16 @@ struct HomeCoachSaysCard: View {
                 .foregroundStyle(CadenceTheme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
-            Text("Apple Weather")
-                .cadenceFont(.caption)
-                .foregroundStyle(CadenceTheme.textSecondary)
+            if !dateText.isEmpty {
+                Text(verbatim: dateText)
+                    .textCase(.uppercase)
+                    .tracking(CadenceTheme.sectionLabelTracking)
+                    .cadenceFont(.sectionLabel)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .accessibilityHidden(true)
+            }
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(verbatim: weather.accessibilityLabel))

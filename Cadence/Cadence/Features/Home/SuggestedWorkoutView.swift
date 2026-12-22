@@ -6,7 +6,7 @@ import os
 
 /// Immutable request snapshot used while Home computes one direct Personalized
 /// plan. There is intentionally no chooser/suggestion view.
-struct SuggestedWorkoutRequest: Identifiable {
+struct SuggestedWorkoutRequest: Identifiable, Sendable {
     let id = UUID()
     let input: SuggestedWorkoutInput
     let unit: MeasurementUnitPreference

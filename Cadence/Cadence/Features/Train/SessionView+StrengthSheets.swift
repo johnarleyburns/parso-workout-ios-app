@@ -188,19 +188,25 @@ extension SessionView {
     }
 
     func presentStrengthAdd(fromPlan: Bool) {
-        guard let request = makeSuggestedExerciseRequest() else {
-            suggestExerciseFailed = true
-            return
-        }
-        strengthAddRequest = request
+        strengthAddRequestTask?.cancel()
+        strengthAddRequest = nil
         strengthAddFromPlan = fromPlan
-        let needsTransition = strengthPlanPresented || strengthOptionsPresented
-        strengthPlanPresented = false
-        strengthOptionsPresented = false
-        if needsTransition {
-            refreshStrengthSheetsAfterTransition { strengthAddPresented = true }
-        } else {
-            strengthAddPresented = true
+        strengthAddRequestTask = Task { @MainActor in
+            guard let request = await makeSuggestedExerciseRequestAsync() else {
+                guard !Task.isCancelled else { return }
+                suggestExerciseFailed = true
+                return
+            }
+            guard !Task.isCancelled else { return }
+            strengthAddRequest = request
+            let needsTransition = strengthPlanPresented || strengthOptionsPresented
+            strengthPlanPresented = false
+            strengthOptionsPresented = false
+            if needsTransition {
+                refreshStrengthSheetsAfterTransition { strengthAddPresented = true }
+            } else {
+                strengthAddPresented = true
+            }
         }
     }
 

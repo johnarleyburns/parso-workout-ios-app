@@ -20,7 +20,7 @@ struct ProgressPreparedSnapshot: Sendable {
 }
 
 enum ProgressDetailRoute: Hashable {
-    case strength, records, consistency, weeklyVolume, muscles, tests
+    case strength, records, consistency, weeklyVolume, muscles, tests, history
 }
 
 /// Shell: owns navigation and the question-selection persistence; the
@@ -44,6 +44,14 @@ struct TrainingProgressView: View {
             .navigationTitle("Progress")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    CadenceCircleButton(systemImage: "clock.arrow.circlepath",
+                                        label: "History",
+                                        accessibilityIdentifier: "progress.history") {
+                        Haptics.selection()
+                        path.append(ProgressDetailRoute.history)
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     CadenceCircleButton(systemImage: "slider.horizontal.3",
                                         label: "Settings",

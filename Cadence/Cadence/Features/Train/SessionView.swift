@@ -95,6 +95,7 @@ struct SessionView: View {
     @State var strengthAddPresented = false
     @State var strengthAddFromPlan = false
     @State var strengthAddRequest: SuggestedExerciseRequest?
+    @State var strengthAddRequestTask: Task<Void, Never>?
     @State var strengthOptionsPresented = false
     @State var strengthFinishPresented = false
     @State var strengthWorkoutDetailsPresented = false

@@ -86,9 +86,13 @@ struct TodayFollowUp20261219Tests {
 
     @Test func todayRenderPathReadsCachedProjectionAndSchedule() throws {
         let scroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
-        let primary = try chunk(in: scroll, from: "private func todayPrimaryColumn", to: "private func todaySupportingColumn")
+        let primary = try chunk(in: scroll, from: "private func todayPrimaryColumn", to: "private var weeklyDashboardScroll")
         #expect(primary.contains("displayedCoachProjection"))
         #expect(!primary.contains("homeCoachTodayProjection()"))
+        #expect(primary.contains("dashboardTopContent"))
+        #expect(primary.contains("workoutStartControls"))
+        #expect(!primary.contains("YogaHomeEntryCard"))
+        #expect(!primary.contains("HomeObservationsBar"))
         #expect(scroll.contains(".task(id: homeCoachProjectionRefreshKey)"))
         #expect(scroll.contains(".task(id: homeTodayScheduleRefreshKey)"))
 

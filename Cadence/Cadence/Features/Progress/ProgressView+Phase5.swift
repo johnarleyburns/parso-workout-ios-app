@@ -49,6 +49,8 @@ extension ProgressAnalyticsView {
                 assessments: allAssessments,
                 unit: settings.unit,
                 onSelectSection: openProgressSection)
+        case .history:
+            HistoryView(path: $path)
         }
     }
 

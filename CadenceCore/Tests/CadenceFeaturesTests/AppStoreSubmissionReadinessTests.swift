@@ -256,7 +256,7 @@ struct AppStoreSubmissionReadinessTests {
             "Retries Coach says",
             "Shows the full Coach says message",
             "Show Supporter badge",
-            "Display the heart and Supporter label on Today.",
+            "Display the Supporter heart on Today.",
         ] {
             let entry = try #require(strings[key] as? [String: Any], "\(key)")
             let localizations = try #require(entry["localizations"] as? [String: Any], "\(key)")

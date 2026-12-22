@@ -74,22 +74,12 @@ struct HomeTodayCardioCard: View {
 }
 
 extension HomeView {
-    func cardioSnapshots() -> [CardioSuggestionSnapshot] {
-        cardio.compactMap { workout -> CardioSuggestionSnapshot? in
-            guard workout.deletedAt == nil, workout.end != nil, workout.duration > 0 else { return nil }
-            return CardioSuggestionSnapshot(type: workout.typeValue, duration: workout.duration,
-                                            start: workout.start,
-                                            intensitySummaryData: workout.intensitySummaryData,
-                                            intervalDetailData: workout.intervalDetailData)
-        }
-    }
-
     /// Explicit "Suggest cardio" tap — always generates on tap; nothing runs
     /// automatically on launch or history change.
     func requestCardioSuggestion() {
         guard cardioRequestState != .requesting else { return }
         cardioRequestState = .requesting
-        let snapshots = cardioSnapshots()
+        let container = context.container
         let weeklyMinutes = dashboard.cardioDetail.moderateEquivalentMinutes
         let targetMinutes = dashboard.cardioDetail.targetMinutes
         let experience = settings.experienceLevel
@@ -97,6 +87,9 @@ extension HomeView {
         let excludedProtocolIDs = Set(settings.excludedHIITProtocolIDs)
         Task {
             await ensureCoachSnapshotForExplicitRequest()
+            let snapshots = await Task.detached(priority: .userInitiated) {
+                Self.cardioSnapshots(from: container)
+            }.value
             let (input, fresh) = await Task.detached(priority: .userInitiated) {
                 let input = Self.cardioSuggestionInput(from: snapshots, weeklyMinutes: weeklyMinutes,
                                                        targetMinutes: targetMinutes, experience: experience,

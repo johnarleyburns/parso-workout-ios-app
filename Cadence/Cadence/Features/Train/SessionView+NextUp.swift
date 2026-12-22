@@ -176,7 +176,7 @@ extension SessionView {
 
     /// In a partner workout even the owner's turn is named: "Log for Me" (never
     /// the ambiguous "Log set"). Solo keeps the shorter copy.
-    private func nextUpPerformerName(_ pending: SessionRenderModel.PendingSetDisplay) -> String? {
+    func nextUpPerformerName(_ pending: SessionRenderModel.PendingSetDisplay) -> String? {
         guard hasPartners else { return nil }
         return pending.performerID == nil ? "Me" : pending.performerName
     }

@@ -187,14 +187,11 @@ struct ExercisePickerView: View {
     }
 
     var trimmedQuery: String { outcome.query }
-
     var catalog: ExerciseCatalogSnapshot { search.catalog }
     var facetIndex: ExerciseFacetIndex<ExerciseCatalogEntry> { catalog.facets }
-
     var searchedPrimaryGroup: MuscleGroup? {
         ExerciseSearch.primaryMuscleGroup(matching: trimmedQuery)
     }
-
     var popular: [ExerciseCatalogEntry] { search.popular }
 
     var filterState: ExerciseBrowseFilterState {
@@ -313,11 +310,14 @@ struct ExercisePickerView: View {
         .accessibilityIdentifier(isFind ? "find.root" : "picker.search")
         .task(id: searchLoadKey) {
             let loaded = await ExercisePickerSearch.load(from: context.container)
-            search = ExercisePickerSearch(catalog: loaded.catalog.filtering(
+            let filtered = ExercisePickerSearch(catalog: loaded.catalog.filtering(
                 allowedEquipmentIDs: settings.allowedEquipmentIDs))
+            search = filtered; let pendingQuery = query
             if usesFindLayout { selectFindScope(findScope) }
-            if !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                outcome = search.outcome(for: query)
+            if !pendingQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                let computed = await Task.detached(priority: .userInitiated) { filtered.outcome(for: pendingQuery) }.value
+                guard !Task.isCancelled, query == pendingQuery else { return }
+                outcome = computed
             }
         }
         .onChange(of: outcome) { _, _ in refreshSearchResults() }
@@ -326,7 +326,8 @@ struct ExercisePickerView: View {
         .onChange(of: selectedTab, handleSelectedTabChange)
         .onChange(of: browseMode, handleBrowseModeChange)
         .task(id: query) {
-            if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            let requested = query
+            if requested.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 outcome = .empty
                 return
             }
@@ -334,7 +335,10 @@ struct ExercisePickerView: View {
             // Before the catalog loads there is nothing to rank; the load
             // computes the outcome for the current query when it finishes.
             guard !Task.isCancelled, catalog.isLoaded else { return }
-            outcome = search.outcome(for: query)
+            let currentSearch = search
+            let computed = await Task.detached(priority: .userInitiated) { currentSearch.outcome(for: requested) }.value
+            guard !Task.isCancelled, query == requested else { return }
+            outcome = computed
         }
         .sheet(item: $creator) { findCreatorSheet($0) }
         .sheet(item: $routineEditor) { presentation in

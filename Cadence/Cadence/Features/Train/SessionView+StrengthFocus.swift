@@ -375,6 +375,8 @@ extension SessionView {
     }
 
     func strengthRestNextSetText(_ logged: LoggedSetRestState) -> String {
+        let nextPerformer: String? = hasPartners ? partnerNextTurn?.name ?? partnerCurrentTurn?.name : nil
+        let base: String
         if let target = nextPlannedTarget,
            target.ctx.exerciseID == logged.exerciseID,
            let exercise = exerciseForID(target.ctx.exerciseID) {
@@ -386,13 +388,12 @@ extension SessionView {
             } else {
                 load = isBodyweight(exercise) ? "BW" : "—"
             }
-            return "Set \(number) · \(load) × \(target.pending.targetReps)"
+            base = "Set \(number) · \(load) × \(target.pending.targetReps)"
+        } else {
+            let load = logged.weightKg <= 0.001
+                ? "BW" : Format.weightValue(logged.weightKg, unit: settings.unit)
+            base = "Set \(max(1, logged.nextSetNumber - 1)) · \(load) × \(logged.reps)"
         }
-        let load = logged.weightKg <= 0.001
-            ? "BW" : Format.weightValue(logged.weightKg, unit: settings.unit)
-        let completedSet = max(1, logged.nextSetNumber - 1)
-        return "Set \(completedSet) · \(load) × \(logged.reps)"
+        return nextPerformer.map { "\($0) · \(base)" } ?? base
     }
-
-
 }

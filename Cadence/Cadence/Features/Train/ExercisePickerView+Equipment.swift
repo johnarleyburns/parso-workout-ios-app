@@ -343,13 +343,13 @@ extension ExercisePickerView {
     }
 
     func togglePhoto(_ id: UUID) {
-        withAnimation(.easeInOut(duration: 0.18)) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) {
             photoExpansion.toggle(id)
         }
     }
 
     func toggleAllPhotos() {
-        withAnimation(.easeInOut(duration: 0.18)) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) {
             if allPhotosExpanded {
                 photoExpansion.collapseAll()
             } else {
@@ -359,13 +359,13 @@ extension ExercisePickerView {
     }
 
     func toggleSheetPhoto(_ id: UUID) {
-        withAnimation(.easeInOut(duration: 0.18)) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) {
             allSheetPhotoExpansion.toggle(id)
         }
     }
 
     func toggleAllSheetPhotos() {
-        withAnimation(.easeInOut(duration: 0.18)) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) {
             if allSheetPhotosExpanded {
                 allSheetPhotoExpansion.collapseAll()
             } else {

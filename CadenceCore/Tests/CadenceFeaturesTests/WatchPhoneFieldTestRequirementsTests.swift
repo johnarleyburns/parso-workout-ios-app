@@ -101,7 +101,7 @@ struct WatchPhoneFieldTestRequirementsTests {
 
     @Test func watchSuggestionFlowUsesStrengthTerminology() throws {
         let suggested = try watch("WatchHomeSuggestedStrengthView.swift")
-        #expect(suggested.contains(".watchScreenTitle(\"Strength\")"))
+        #expect(suggested.contains(".watchScreenTitle(\"Coach's Pick\")"))
         #expect(suggested.contains("Preparing your Strength workout…"))
         #expect(suggested.contains("create your Strength workout"))
         #expect(!suggested.contains("navigationTitle(\"Lift\")"))
@@ -159,7 +159,7 @@ struct WatchPhoneFieldTestRequirementsTests {
         #expect(keypad.contains("toolbarActions(card)"))
         #expect(!keypad.contains("pinnedColumn"))
         #expect(!keypad.contains("private func actions("))
-        #expect(!keypad.contains("ScrollView"))
+        #expect(keypad.contains("ScrollView"))
         #expect(!keypad.contains("isCompact"))
         #expect(keypad.contains("bodyContent(card)"))
     }

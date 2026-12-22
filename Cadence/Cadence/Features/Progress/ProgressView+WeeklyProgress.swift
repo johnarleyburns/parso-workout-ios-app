@@ -32,13 +32,16 @@ extension ProgressAnalyticsView {
             setsByGroup: facts.weeklySetsByGroup,
             tracked: settings.coachSchedulePreferences.trackedMuscleGroups)
         let tracked = rows.filter(\.isTracked)
-        let atTarget = tracked.filter { $0.sets >= Double(max(1, goal)) }.count
-        let coverage = HomeDashboardState.MuscleCoverage(
-            atTarget: atTarget,
-            target: tracked.count,
-            displayText: String(localized: "\(atTarget)/\(tracked.count) muscles",
+        // FEATURE_PARITY: the Strength ring is weekly strength sets, matching
+        // Today's rings card, not muscle-coverage count.
+        let strengthSets = facts.weeklySetsByGroup.values.reduce(0.0, +)
+        let strengthTarget = max(1, Double(max(1, goal) * max(1, tracked.count)))
+        let strengthProgress = HomeDashboardState.Progress(
+            completed: strengthSets,
+            target: strengthTarget,
+            displayText: String(localized: "\(Int(strengthSets.rounded()))/\(Int(strengthTarget)) sets",
                                 bundle: FeatureLocalization.bundle),
-            normalized: tracked.isEmpty ? 0 : Double(atTarget) / Double(tracked.count))
+            normalized: min(1, max(0, strengthSets / strengthTarget)))
         let cardioTarget = max(1, settings.coachSchedulePreferences.weeklyCardioTargetMinutes)
         let cardioMinutes = summary.cardio.moderateEquivalentMinutes
         let cardioProgress = HomeDashboardState.Progress(
@@ -56,11 +59,8 @@ extension ProgressAnalyticsView {
                                 bundle: FeatureLocalization.bundle),
             normalized: min(1, max(0, yogaMinutes / yogaTarget)))
         return WeeklyIntentPresenter.make(
-            strength: HomeDashboardState.Progress(
-                completed: 0, target: 1, displayText: "", normalized: 0),
+            strength: strengthProgress,
             cardio: cardioProgress,
-            yoga: yogaProgress,
-            coverage: coverage,
-            setsPerMuscleGoal: goal)
+            yoga: yogaProgress)
     }
 }

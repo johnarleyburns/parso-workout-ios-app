@@ -3,9 +3,9 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// Shared warm-up / cool-down face. The phase name lives in the navigation title
-/// so the time and heart rate start higher; one bottom toolbar owns pause, the
-/// center phase action, and +1.
+/// Shared warm-up / cool-down face. The phase name stays in the status row;
+/// the face scrolls vertically and the pause / center action / +1 toolbar
+/// floats above the scroll content at the bottom.
 struct WatchPhaseTimerView: View {
     let title: String
     let tint: Color
@@ -27,47 +27,65 @@ struct WatchPhaseTimerView: View {
     var body: some View {
         ZStack {
             WatchTone.canvas.ignoresSafeArea()
-            VStack(spacing: 6) {
-                WatchMetricText(text: formatTime(remaining))
-                    .foregroundStyle(WatchTone.primary)
-                WatchLiveHeartRateBadge(bpm: bpm, zoneCode: zoneCode)
-                    .watchBodySemibold()
-                if let progress {
-                    WatchLinearProgressBar(progress: min(1, max(0, progress)), tint: progressTint)
-                        .padding(.horizontal, 8)
+            ScrollView {
+                VStack(spacing: 6) {
+                    WatchMetricText(text: formatTime(remaining))
+                        .foregroundStyle(WatchTone.primary)
+                    WatchLiveHeartRateBadge(bpm: bpm, zoneCode: zoneCode)
+                        .watchBodySemibold()
+                    if let progress {
+                        WatchLinearProgressBar(progress: min(1, max(0, progress)), tint: progressTint)
+                            .padding(.horizontal, 8)
+                    }
+                    if isPaused {
+                        Text("PAUSED")
+                            .watchBodyBold()
+                            .foregroundStyle(WatchTone.intervals)
+                            .accessibilityIdentifier("\(identifierPrefix).paused")
+                    }
+                    Spacer(minLength: 0)
                 }
-                if isPaused {
-                    Text("PAUSED")
-                        .watchBodyBold()
-                        .foregroundStyle(WatchTone.intervals)
-                        .accessibilityIdentifier("\(identifierPrefix).paused")
-                }
-                Spacer(minLength: 0)
-                HStack(spacing: 10) {
-                    circleButton(systemImage: WatchWarmUpControlPresentation.pauseSystemImage(isPaused: isPaused),
-                                 tint: progressTint,
-                                 accessibilityLabel: isPaused ? Text("Resume") : Text("Pause"),
-                                 identifier: "\(identifierPrefix).pause",
-                                 action: onPause)
-                    circleButton(systemImage: centerSystemImage,
-                                 tint: centerTint,
-                                 accessibilityLabel: centerAccessibilityLabel,
-                                 identifier: centerAccessibilityIdentifier,
-                                 action: onCenter)
-                    circleButton(text: WatchWarmUpControlPresentation.addOneMinuteLabel,
-                                 tint: progressTint,
-                                 accessibilityLabel: Text("Add one minute"),
-                                 identifier: "\(identifierPrefix).add",
-                                 action: onAddOneMinute)
-                }
-                .padding(.bottom, 4)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 8)
+                .padding(.top, 4)
+                .padding(.bottom, 64)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .padding(.horizontal, 8)
-            .padding(.top, 4)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            floatingToolbar
         }
         .watchScreenTitle(title, showsBack: false)
         .navigationBarTitleDisplayMode(.inline)
+        .accessibilityIdentifier("\(identifierPrefix).phase")
+    }
+
+    /// Sticky capsule toolbar that floats over the scrolling warm-up/cool-down
+    /// face without being pushed off-screen when the content scrolls.
+    private var floatingToolbar: some View {
+        HStack(spacing: 10) {
+            circleButton(systemImage: WatchWarmUpControlPresentation.pauseSystemImage(isPaused: isPaused),
+                         tint: progressTint,
+                         accessibilityLabel: isPaused ? Text("Resume") : Text("Pause"),
+                         identifier: "\(identifierPrefix).pause",
+                         action: onPause)
+            circleButton(systemImage: centerSystemImage,
+                         tint: centerTint,
+                         accessibilityLabel: centerAccessibilityLabel,
+                         identifier: centerAccessibilityIdentifier,
+                         action: onCenter)
+            circleButton(text: WatchWarmUpControlPresentation.addOneMinuteLabel,
+                         tint: progressTint,
+                         accessibilityLabel: Text("Add one minute"),
+                         identifier: "\(identifierPrefix).add",
+                         action: onAddOneMinute)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(.regularMaterial, in: Capsule())
+        .overlay(Capsule().stroke(WatchTone.surfaceRaised, lineWidth: 1))
+        .padding(.horizontal, 8)
+        .padding(.bottom, 4)
+        .accessibilityIdentifier("\(identifierPrefix).floatingToolbar")
     }
 
     private var progressTint: Color {

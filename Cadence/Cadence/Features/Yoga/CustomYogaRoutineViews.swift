@@ -37,6 +37,16 @@ struct YogaRoutineBuilderStartChoiceView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
+    @State private var prepared: YogaLibraryPresentation?
+    @State private var isLoading = true
+
+    private var inputKey: String {
+        let poses = catalog.poses.count
+        let routines = customRoutines.map {
+            "\($0.id.uuidString):\($0.updatedAt.timeIntervalSince1970):\($0.payloadData.count):\($0.payloadVersion)"
+        }.joined(separator: ",")
+        return "\(locale.identifier)|\(poses)|\(routines)"
+    }
 
     var body: some View {
         NavigationStack {
@@ -56,8 +66,15 @@ struct YogaRoutineBuilderStartChoiceView: View {
                 }
 
                 Section("Start from a copy") {
+                    if isLoading && prepared == nil {
+                        HStack(spacing: 8) {
+                            ProgressView()
+                            Text("Loading...")
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                        }
+                    }
                     ForEach(customRoutines) { routine in
-                        if let plan = try? CustomYogaRoutineStore.plan(for: routine, catalog: catalog) {
+                        if let plan = prepared?.customPlan(for: routine.id) {
                             Button {
                                 onChoose(.copy(plan))
                             } label: {
@@ -68,8 +85,7 @@ struct YogaRoutineBuilderStartChoiceView: View {
                         }
                     }
 
-                    ForEach(YogaRoutinePlanBuilder.plans(catalog: catalog,
-                                                         locale: locale.identifier)) { plan in
+                    ForEach(prepared?.builtInPlans ?? []) { plan in
                         Button {
                             onChoose(.copy(plan))
                         } label: {
@@ -92,6 +108,23 @@ struct YogaRoutineBuilderStartChoiceView: View {
             }
             .accessibilityIdentifier("yogaBuilder.choice")
         }
+        .task(id: inputKey) { await prepare() }
+    }
+
+    private func prepare() async {
+        let firstLoad = prepared == nil
+        if firstLoad { isLoading = true }
+        let catalog = catalog
+        let routineInputs = customRoutines.map { YogaCustomRoutineInput($0) }
+        let localeID = locale.identifier
+        let result = await Task.detached(priority: .userInitiated) {
+            YogaLibraryPresentation(catalog: catalog,
+                                    customRoutines: routineInputs,
+                                    localeIdentifier: localeID)
+        }.value
+        guard !Task.isCancelled else { return }
+        prepared = result
+        isLoading = false
     }
 }
 

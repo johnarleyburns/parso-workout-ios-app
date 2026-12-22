@@ -28,6 +28,8 @@ struct CustomExerciseEditView: View {
     @State var selectedMuscleIDs: Set<String> = []
     @State var selectedSecondaryIDs: Set<String> = []
     @State private var photoData: [Data] = []
+    @State private var photoImages: [CGImage?] = []
+    @State private var photoKey = UUID()
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var saveError: String?
 
@@ -159,6 +161,14 @@ struct CustomExerciseEditView: View {
                 }
         }
         .presentationDetents([.large])
+        .task(id: photoKey) {
+            let data = photoData
+            let bitmaps = await Task.detached(priority: .userInitiated) { () -> [DecodedImageBitmap?] in
+                data.map { ImageBitmapDecoder.decode(data: $0, maxPixelSize: 360) }
+            }.value
+            guard !Task.isCancelled else { return }
+            photoImages = bitmaps.map { $0?.makeCGImage() }
+        }
     }
 
     @ViewBuilder
@@ -168,26 +178,34 @@ struct CustomExerciseEditView: View {
         if hasPhotos {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
-                    ForEach(Array(photoData.enumerated()), id: \.offset) { index, data in
-                        if let image = UIImage(data: data) {
-                            Image(uiImage: image)
-                                .resizable()
-                                .scaledToFill()
-                                .frame(width: 108, height: 108)
-                                .clipShape(RoundedRectangle(cornerRadius: 10,
-                                                            style: .continuous))
-                                .overlay(alignment: .topTrailing) {
-                                    Button {
-                                        photoData.remove(at: index)
-                                    } label: {
-                                        Image(systemName: "xmark.circle.fill")
-                                            .cadenceFont(.bodySemibold)
-                                            .foregroundStyle(.white, .black.opacity(0.65))
-                                            .padding(6)
-                                    }
-                                    .buttonStyle(.plain)
-                                    .accessibilityLabel("Remove photo")
+                    ForEach(Array(photoData.enumerated()), id: \.offset) { index, _ in
+                        Group {
+                            if index < photoImages.count, let image = photoImages[index] {
+                                Image(decorative: image, scale: 1, orientation: .up)
+                                    .resizable()
+                                    .scaledToFill()
+                            } else {
+                                ZStack {
+                                    CadenceTheme.raisedSurface
+                                    ProgressView()
                                 }
+                            }
+                        }
+                        .frame(width: 108, height: 108)
+                        .clipShape(RoundedRectangle(cornerRadius: 10,
+                                                    style: .continuous))
+                        .overlay(alignment: .topTrailing) {
+                            Button {
+                                photoData.remove(at: index)
+                                photoKey = UUID()
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .cadenceFont(.bodySemibold)
+                                    .foregroundStyle(.white, .black.opacity(0.65))
+                                    .padding(6)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Remove photo")
                         }
                     }
                 }
@@ -225,6 +243,7 @@ struct CustomExerciseEditView: View {
             selectedSecondaryIDs = Set(
                 MuscleGroup.canonicalize(exercise.secondaryMuscles).map(\.rawValue))
             photoData = exercise.customPhotoData
+            photoKey = UUID()
         }
     }
 
@@ -233,11 +252,15 @@ struct CustomExerciseEditView: View {
         Task { @MainActor in
             var loaded: [Data] = []
             for item in items {
-                guard let raw = try? await item.loadTransferable(type: Data.self),
-                      let compressed = CustomPhotoCompressor.compress(raw) else { continue }
+                guard let raw = try? await item.loadTransferable(type: Data.self) else { continue }
+                let compressed = await Task.detached(priority: .userInitiated) {
+                    CustomPhotoCompressor.compress(raw)
+                }.value
+                guard let compressed else { continue }
                 loaded.append(compressed)
             }
             photoData = Array((photoData + loaded).prefix(2))
+            photoKey = UUID()
             pickerItems = []
         }
     }

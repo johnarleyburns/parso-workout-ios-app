@@ -47,6 +47,7 @@ struct YogaRoutineBuilderView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(\.locale) private var locale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var title: String
     @State private var summary: String
@@ -260,7 +261,7 @@ struct YogaRoutineBuilderView: View {
     }
 
     private func add(_ pose: YogaPose) {
-        withAnimation {
+        withAnimation(reduceMotion ? nil : .default) {
             steps.append(DraftStep(poseID: pose.id,
                                    holdSeconds: max(1, pose.defaultHoldSeconds),
                                    side: "none",

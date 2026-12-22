@@ -28,14 +28,14 @@ struct WatchCardioFieldTest20261218Tests {
         return String(text[start.lowerBound..<end.lowerBound])
     }
 
-    @Test func runSteadyStateAndIntervalsSetupFitWithoutScrolling() throws {
+    @Test func runSteadyStateAndIntervalsSetupAreVerticallyScrollable() throws {
         let setup = try watch("WatchCardioSetupView.swift")
         let chooser = try slice(setup, from: "private var chooserContent", to: "// MARK: Steady setup")
-        #expect(!chooser.contains("ScrollView"))
+        #expect(chooser.contains("ScrollView"))
         #expect(chooser.contains("WatchCardioModeChooser("))
 
         let steady = try slice(setup, from: "private var steadySetupContent", to: "private var optionsSheet")
-        #expect(!steady.contains("ScrollView"))
+        #expect(steady.contains("ScrollView"))
         #expect(steady.contains("WatchTitleSubtitleCard(title: modeTitle(mode)"))
         #expect(steady.contains("watch.cardio.gps"))
         #expect(steady.contains("startButton(title: buttonTitle)"))
@@ -43,7 +43,7 @@ struct WatchCardioFieldTest20261218Tests {
         #expect(!steady.contains("WatchWorkoutViewsView("))
 
         let review = try slice(setup, from: "private var intervalReviewContent", to: "private func startButton")
-        #expect(!review.contains("ScrollView"))
+        #expect(review.contains("ScrollView"))
         #expect(review.contains("watch.cardio.interval.change"))
         #expect(!review.contains("watch.cardio.interval.warmup"))
         #expect(startButtonRowIsBeforeIntervalReviewStart(review))

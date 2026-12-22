@@ -67,11 +67,11 @@ public enum RedesignCalendarPresenter {
     public static func dayHeader(for date: Date,
                                  calendar: Calendar = .current,
                                  locale: Locale = .current) -> String {
-        let formatter = DateFormatter()
-        formatter.calendar = calendar
-        formatter.locale = locale
-        formatter.setLocalizedDateFormatFromTemplate("EEEMMMd")
-        return formatter.string(from: date).uppercased(with: locale)
+        var style = Date.FormatStyle.dateTime.weekday(.abbreviated).month(.abbreviated).day()
+        style.calendar = calendar
+        style.locale = locale
+        style.timeZone = calendar.timeZone
+        return date.formatted(style).uppercased(with: locale)
     }
 }
 
@@ -129,11 +129,11 @@ public enum RedesignSchedulePresenter {
     public static func dateSummary(_ date: Date,
                                    calendar: Calendar = .current,
                                    locale: Locale = .current) -> String {
-        let formatter = DateFormatter()
-        formatter.calendar = calendar
-        formatter.locale = locale
-        formatter.setLocalizedDateFormatFromTemplate("EEEMMMd")
-        return formatter.string(from: date)
+        var style = Date.FormatStyle.dateTime.weekday(.abbreviated).month(.abbreviated).day()
+        style.calendar = calendar
+        style.locale = locale
+        style.timeZone = calendar.timeZone
+        return date.formatted(style)
     }
 
     /// Builds the frozen schedule payload and duration default for a strength
@@ -472,11 +472,11 @@ public enum RedesignExerciseDetailPresenter {
         guard let latestDate else {
             return String(localized: "Never", bundle: FeatureLocalization.bundle)
         }
-        let formatter = DateFormatter()
-        formatter.calendar = calendar
-        formatter.locale = locale
-        formatter.setLocalizedDateFormatFromTemplate("MMMd")
-        return formatter.string(from: latestDate)
+        var style = Date.FormatStyle.dateTime.month(.abbreviated).day()
+        style.calendar = calendar
+        style.locale = locale
+        style.timeZone = calendar.timeZone
+        return latestDate.formatted(style)
     }
 }
 

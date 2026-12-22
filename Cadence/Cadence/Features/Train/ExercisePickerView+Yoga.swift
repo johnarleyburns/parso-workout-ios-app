@@ -27,43 +27,55 @@ extension ExercisePickerView {
     }
 
     var activeYogaCatalog: YogaCatalog? {
-        yogaCatalog?.adding(customPoses: customYogaPoses.map(\.yogaPose))
+        yogaPrepared?.catalog ?? yogaCatalog
+    }
+
+    /// Everything the Find Yoga pills need from the catalog, custom poses, and
+    /// saved routines. Rebuilt off the main actor only when those inputs change.
+    var yogaLibraryInputKey: String {
+        let catalogStamp = yogaCatalog.map {
+            "\($0.schemaVersion):\($0.poses.count):\($0.routines.count)"
+        } ?? "loading"
+        let poses = customYogaPoses.map {
+            "\($0.id.uuidString):\($0.updatedAt.timeIntervalSince1970):\($0.imageData?.count ?? 0)"
+        }.joined(separator: ",")
+        let routines = customYogaRoutines.map {
+            "\($0.id.uuidString):\($0.updatedAt.timeIntervalSince1970):\($0.payloadData.count):\($0.payloadVersion)"
+        }.joined(separator: ",")
+        return "\(isFind)|\(locale.identifier)|\(catalogStamp)|\(poses)|\(routines)"
+    }
+
+    func prepareYogaLibrary() async {
+        guard isFind, let baseCatalog = yogaCatalog else { return }
+        let poseValues = customYogaPoses.map(\.yogaPose)
+        let routineInputs = customYogaRoutines.map { YogaCustomRoutineInput($0) }
+        let localeID = locale.identifier
+        let prepared = await Task.detached(priority: .userInitiated) {
+            YogaLibraryPresentation(catalog: baseCatalog,
+                                    customPoses: poseValues,
+                                    customRoutines: routineInputs,
+                                    localeIdentifier: localeID)
+        }.value
+        guard !Task.isCancelled else { return }
+        yogaPrepared = prepared
     }
 
     var findYogaPoses: [YogaPose] {
-        guard let yogaCatalog = activeYogaCatalog else { return [] }
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        let poses = yogaCatalog.poses.values.filter { pose in
-            guard !trimmed.isEmpty else { return true }
-            let text = pose.text(for: locale.identifier)
-            return text.name.localizedCaseInsensitiveContains(trimmed)
-                || pose.englishName.localizedCaseInsensitiveContains(trimmed)
-                || pose.sanskritName.localizedCaseInsensitiveContains(trimmed)
-                || pose.category.localizedCaseInsensitiveContains(trimmed)
-        }
-        return poses.sorted {
-            $0.text(for: locale.identifier).name
-                .localizedStandardCompare($1.text(for: locale.identifier).name) == .orderedAscending
-        }
+        guard let prepared = yogaPrepared else { return [] }
+        return prepared.poseIndex.poses(matching: query)
     }
 
     var findYogaRoutinePlans: [YogaRoutinePlan] {
-        guard let yogaCatalog = activeYogaCatalog else { return [] }
-        let plans = YogaRoutinePlanBuilder.plans(catalog: yogaCatalog, locale: locale.identifier)
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return plans }
-        return plans.filter {
-            $0.title.localizedCaseInsensitiveContains(trimmed)
-                || $0.summary.localizedCaseInsensitiveContains(trimmed)
-        }
+        guard let prepared = yogaPrepared else { return [] }
+        return prepared.filteredBuiltInPlans(matching: query)
     }
 
     var findCustomYogaPlans: [FindYogaPlanRow] {
-        guard let yogaCatalog = activeYogaCatalog else { return [] }
+        guard let prepared = yogaPrepared else { return [] }
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         return customYogaRoutines.compactMap { routine in
             guard trimmed.isEmpty || routine.name.localizedCaseInsensitiveContains(trimmed),
-                  let plan = try? CustomYogaRoutineStore.plan(for: routine, catalog: yogaCatalog)
+                  let plan = prepared.customPlan(for: routine.id)
             else { return nil }
             return FindYogaPlanRow(routine: routine, plan: plan)
         }
@@ -71,11 +83,11 @@ extension ExercisePickerView {
 
     @ViewBuilder
     var yogaPosesListContent: some View {
-        if activeYogaCatalog == nil {
-            yogaCatalogStatusSection
-        } else {
+        if let prepared = yogaPrepared {
+            let poses = prepared.poseIndex.poses(matching: query)
+            let photoPoses = poses.filter { $0.media != nil }
             if let countText = RedesignFindPresenter.poseCountText(
-                activeYogaCatalog?.poses.count) {
+                prepared.catalog.poses.count) {
                 Section {
                     Text(verbatim: countText)
                         .cadenceFont(.body)
@@ -91,12 +103,13 @@ extension ExercisePickerView {
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 }
                 .accessibilityIdentifier("find.yogaPose.new")
-                if !findYogaPhotoPoses.isEmpty {
+                if !photoPoses.isEmpty {
                     HStack {
                         Spacer(minLength: 0)
-                        ExpandAllControl(allExpanded: allYogaPosesExpanded,
-                                         identifier: "find.yogaPose.toggleAll",
-                                         onToggle: toggleAllYogaPoses)
+                        ExpandAllControl(
+                            allExpanded: yogaPoseExpansion.isAllExpanded(photoPoses.map(\.id)),
+                            identifier: "find.yogaPose.toggleAll",
+                            onToggle: toggleAllYogaPoses)
                     }
                     .listRowInsets(EdgeInsets(top: 1, leading: 16,
                                               bottom: 2, trailing: 16))
@@ -104,13 +117,13 @@ extension ExercisePickerView {
                 }
             }
 
-            if findYogaPoses.isEmpty {
+            if poses.isEmpty {
                 Section {
                     ContentUnavailableView.search(text: query)
                 }
             } else {
                 Section {
-                    ForEach(findYogaPoses) { pose in
+                    ForEach(poses) { pose in
                         YogaPoseBrowserRow(
                             pose: pose,
                             text: pose.text(for: locale.identifier),
@@ -118,7 +131,7 @@ extension ExercisePickerView {
                             identifierPrefix: "find.yogaPose",
                             onSelect: nil,
                             onToggle: {
-                                withAnimation(.easeInOut(duration: 0.18)) {
+                                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) {
                                     yogaPoseExpansion.toggle(pose.id)
                                 }
                             },
@@ -128,6 +141,8 @@ extension ExercisePickerView {
                     Text("Poses")
                 }
             }
+        } else {
+            yogaCatalogStatusSection
         }
     }
 
@@ -142,7 +157,7 @@ extension ExercisePickerView {
     }
 
     func toggleAllYogaPoses() {
-        withAnimation(.easeInOut(duration: 0.18)) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) {
             if allYogaPosesExpanded {
                 yogaPoseExpansion.collapseAll()
             } else {
@@ -153,7 +168,9 @@ extension ExercisePickerView {
 
     @ViewBuilder
     var yogaRoutinesListContent: some View {
-        if let catalog = activeYogaCatalog {
+        if let catalog = activeYogaCatalog, let prepared = yogaPrepared {
+            let customPlans = findCustomYogaPlans
+            let routinePlans = prepared.filteredBuiltInPlans(matching: query)
             Section {
                 Button {
                     yogaEditor = .new
@@ -164,14 +181,14 @@ extension ExercisePickerView {
                 .accessibilityIdentifier("find.yogaRoutine.new")
             }
 
-            if findCustomYogaPlans.isEmpty && findYogaRoutinePlans.isEmpty {
+            if customPlans.isEmpty && routinePlans.isEmpty {
                 Section {
                     ContentUnavailableView.search(text: query)
                 }
             } else {
-                if !findCustomYogaPlans.isEmpty {
+                if !customPlans.isEmpty {
                     Section("My yoga routines") {
-                        ForEach(findCustomYogaPlans) { row in
+                        ForEach(customPlans) { row in
                             NavigationLink {
                                 CustomYogaRoutineDetailView(
                                     routineID: row.routine.id,
@@ -189,9 +206,9 @@ extension ExercisePickerView {
                     }
                 }
 
-                if !findYogaRoutinePlans.isEmpty {
+                if !routinePlans.isEmpty {
                     Section("Yoga routines") {
-                        ForEach(findYogaRoutinePlans) { plan in
+                        ForEach(routinePlans) { plan in
                             NavigationLink {
                                 YogaRoutineDetailView(plan: plan, catalog: catalog)
                             } label: {

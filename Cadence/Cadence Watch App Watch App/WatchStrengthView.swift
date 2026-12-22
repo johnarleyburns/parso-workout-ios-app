@@ -11,10 +11,13 @@ import CadenceWorkoutFeatures
 struct WatchStrengthView: View {
     @State private var flowModel: WatchStrengthFlowModel?
     @State private var shouldStopWorkoutOnDisappear = false
-    @State private var page: Page = .main
+    @State private var page: Page = .setEntry
     @State private var moment: Moment?
 
-    enum Page: Hashable { case controls, main, plan, heart }
+    /// Fixed left-to-right order: Summary, Exercise List, Set Entry,
+    /// Find Exercise, Heart Rate. Find Exercise always occupies page 4 so it
+    /// never replaces Set Entry when the flow enters add/coach mode.
+    enum Page: Hashable { case summary, exercises, setEntry, findExercise, heart }
     enum Moment: Equatable { case logged(String), personalRecord(String) }
 
     private let resumingSession: WorkoutSession?
@@ -106,13 +109,20 @@ struct WatchStrengthView: View {
                     watchManager.stopWorkout(save: false)
                 }
             case .home where { if case .warmup = old { return true } else { return false } }():
-                // Warm-up finished or skipped → straight into the first planned set.
-                if let model = flowModel { startFirstPlannedSet(model) }
+                // Warm-up finished or skipped → straight into the first planned set,
+                // or the exercise list when this is an empty workout.
+                if let model = flowModel, !startFirstPlannedSet(model) {
+                    page = .exercises
+                }
             case .home:
-                // Last set of an exercise (or nothing planned yet) → the Plan page.
-                if old != .home { page = .plan }
-            case .keypad, .rest, .addExercise, .partners, .warmup:
-                page = .main
+                // Last set of an exercise (or nothing planned yet) → the Exercise List page.
+                if old != .home { page = .exercises }
+            case .keypad, .rest, .partners:
+                page = .setEntry
+            case .addExercise:
+                page = .findExercise
+            case .warmup:
+                page = .setEntry
             default:
                 break
             }
@@ -194,10 +204,11 @@ struct WatchStrengthView: View {
 
     private var pageIndex: Int {
         switch page {
-        case .controls: 0
-        case .main: 1
-        case .plan: 2
-        case .heart: 3
+        case .summary: 0
+        case .exercises: 1
+        case .setEntry: 2
+        case .findExercise: 3
+        case .heart: 4
         }
     }
 
@@ -205,25 +216,41 @@ struct WatchStrengthView: View {
         TabView(selection: $page) {
             WatchStrengthControlsPage(model: model, onFinish: { finishWorkout() },
                                       onEndNow: { endWorkoutNow() },
-                                      onShowSets: { page = .plan },
+                                      onShowSets: { page = .exercises },
                                       plannedDurationSeconds: plannedDurationSeconds)
-            .tag(Page.controls)
+            .tag(Page.summary)
+
+            WatchStrengthHomeView(model: model, onSelect: { page = .setEntry },
+                                  isVisible: page == .exercises)
+                .tag(Page.exercises)
 
             ZStack {
-                mainPage(model)
+                setEntryPage(model)
                 if let moment { momentView(moment) }
             }
-            .tag(Page.main)
+            .tag(Page.setEntry)
 
-            WatchStrengthHomeView(model: model, onSelect: { page = .main }, isVisible: page == .plan)
-                .tag(Page.plan)
+            Group {
+                if page == .findExercise {
+                    WatchAddExerciseView(
+                        model: model,
+                        mode: model.stage == .addExercise ? model.addExerciseMode : .find,
+                        onExit: {
+                            page = .exercises
+                        },
+                        onAdded: { page = .exercises })
+                } else {
+                    Color.clear
+                }
+            }
+            .tag(Page.findExercise)
 
             WatchHeartPage()
                 .tag(Page.heart)
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
-        .watchPageIndex(current: pageIndex, count: 4)
-        .environment(\.watchPagePosition, WatchPagePosition(current: pageIndex, count: 4))
+        .watchPageIndex(current: pageIndex, count: 5)
+        .environment(\.watchPagePosition, WatchPagePosition(current: pageIndex, count: 5))
         // Every page supplies its own leading toolbar title on the shared top row.
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .alert("Workout complete", isPresented: Binding(
@@ -241,18 +268,25 @@ struct WatchStrengthView: View {
     }
 
     @ViewBuilder
-    private func mainPage(_ model: WatchStrengthFlowModel) -> some View {
+    private func setEntryPage(_ model: WatchStrengthFlowModel) -> some View {
         switch model.stage {
         case .keypad:
             WatchSetKeypadView(model: model)
         case .rest:
             WatchRestView(model: model)
-        case .addExercise:
-            WatchAddExerciseView(model: model, mode: model.addExerciseMode)
         case .partners:
             WatchPartnersView(model: model)
         default:
-            WatchAddExerciseView(model: model, mode: model.addExerciseMode)
+            ScrollView {
+                VStack(spacing: 6) {
+                    WatchTitleSubtitleCard(title: "Set", subtitle: "Find Exercise")
+                        .accessibilityIdentifier("watchStrength.setEntry.waiting")
+                }
+                .padding(.horizontal, 6)
+                .padding(.vertical, 6)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .background(WatchTone.canvas.ignoresSafeArea())
         }
     }
 
@@ -316,11 +350,13 @@ struct WatchStrengthView: View {
         }.value
     }
 
-    private func startFirstPlannedSet(_ m: WatchStrengthFlowModel) {
-        if let first = m.exerciseList.first?.exercise, resumingSession == nil, !plannedExerciseNames.isEmpty {
-            m.startLogSet(for: first)
-            page = .main
-        }
+    @discardableResult
+    private func startFirstPlannedSet(_ m: WatchStrengthFlowModel) -> Bool {
+        guard let first = m.exerciseList.first?.exercise, resumingSession == nil,
+              !plannedExerciseNames.isEmpty else { return false }
+        m.startLogSet(for: first)
+        page = .setEntry
+        return true
     }
 
     private func startIfNeeded() async {
@@ -368,9 +404,9 @@ struct WatchStrengthView: View {
         if !WatchScreenshotSupport.isScreenshotLaunch, let id = m.session?.id {
             watchManager.beginStrengthInactivityTracking(sessionID: id, explicitResume: resumingSession != nil)
         }
-        page = m.exerciseList.isEmpty ? .plan : .main
+        page = m.exerciseList.isEmpty ? .exercises : .setEntry
         if resumingSession == nil, !skipsWarmup, m.beginWarmup() {
-            page = .main
+            page = .setEntry
         } else {
             startFirstPlannedSet(m)
         }

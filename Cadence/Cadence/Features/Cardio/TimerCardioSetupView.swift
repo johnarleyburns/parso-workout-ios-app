@@ -121,6 +121,7 @@ struct TimerCardioSetupView: View {
                         detail: hero.detail,
                         rationale: hero.rationale,
                         citationIDs: suggestion?.citationIDs ?? [],
+                        coachSaysEnabled: settings.coachSaysEnabled,
                         tint: CadenceTheme.cardio,
                         showsAction: !scheduleOnly,
                         actionIdentifier: "timerCardio.start",

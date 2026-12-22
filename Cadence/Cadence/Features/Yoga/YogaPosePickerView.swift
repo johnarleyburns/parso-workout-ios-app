@@ -11,30 +11,22 @@ struct YogaPosePickerView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var query = ""
     @State private var expansion = RowExpansion<String>()
     @State private var infoPose: YogaPose?
-
-    private var poses: [YogaPose] {
-        let all = catalog.poses.values.filter { pose in
-            let name = pose.text(for: locale.identifier).name
-            let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmed.isEmpty else { return true }
-            return name.localizedCaseInsensitiveContains(trimmed)
-                || pose.englishName.localizedCaseInsensitiveContains(trimmed)
-                || pose.sanskritName.localizedCaseInsensitiveContains(trimmed)
-                || pose.category.localizedCaseInsensitiveContains(trimmed)
-        }
-        return all.sorted {
-            $0.text(for: locale.identifier).name
-                .localizedStandardCompare($1.text(for: locale.identifier).name) == .orderedAscending
-        }
-    }
+    @State private var searchIndex = YogaPoseSearchIndex.empty
+    @State private var indexLoaded = false
 
     var body: some View {
         NavigationStack {
+            let poses = searchIndex.poses(matching: query)
             Group {
-                if poses.isEmpty {
+                if !indexLoaded {
+                    ProgressView()
+                        .frame(maxWidth: .infinity, minHeight: 120)
+                        .accessibilityIdentifier("yoga.posePicker.loading")
+                } else if poses.isEmpty {
                     ContentUnavailableView("No asanas yet", systemImage: "figure.yoga")
                 } else {
                     List(poses) { pose in
@@ -48,7 +40,7 @@ struct YogaPosePickerView: View {
                                 dismiss()
                             },
                             onToggle: {
-                                withAnimation(.easeInOut(duration: 0.16)) {
+                                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.16)) {
                                     expansion.toggle(pose.id)
                                 }
                             },
@@ -67,6 +59,16 @@ struct YogaPosePickerView: View {
                         .accessibilityIdentifier("yoga.posePicker.cancel")
                 }
             }
+        }
+        .task(id: locale.identifier) {
+            let catalog = catalog
+            let localeID = locale.identifier
+            let index = await Task.detached(priority: .userInitiated) {
+                YogaPoseSearchIndex(catalog: catalog, localeIdentifier: localeID)
+            }.value
+            guard !Task.isCancelled else { return }
+            searchIndex = index
+            indexLoaded = true
         }
         .sheet(item: $infoPose) { pose in
             YogaPoseInfoView(pose: pose, locale: locale)

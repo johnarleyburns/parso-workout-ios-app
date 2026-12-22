@@ -66,6 +66,12 @@ struct CardioModeSelectionContent: View {
             .background(CadenceTheme.card, in: Capsule())
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("cardio.mode")
+            .onChange(of: mode) { _, newMode in
+                // Tapping Intervals opens the protocol list directly (SPEC §4.8).
+                if newMode == .intervals, !showingPicker {
+                    showingPicker = true
+                }
+            }
 
             if mode == .intervals {
                 Button {

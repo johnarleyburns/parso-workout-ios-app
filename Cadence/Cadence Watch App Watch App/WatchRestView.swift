@@ -37,7 +37,9 @@ struct WatchRestView: View {
     }
 
     var body: some View {
-        restContent
+        ScrollView {
+            restContent
+        }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
         .watchScreenTitle(nextExerciseTitle, showsBack: false)
@@ -80,7 +82,6 @@ struct WatchRestView: View {
 
     private var restContent: some View {
         VStack(spacing: 3) {
-            Spacer(minLength: 0)
             HStack(alignment: .center, spacing: 6) {
                 savedBlock
                 Spacer(minLength: 4)
@@ -96,10 +97,11 @@ struct WatchRestView: View {
                     .foregroundStyle(WatchTone.accent)
                     .accessibilityIdentifier("watchRest.planned")
             }
-            Spacer(minLength: 0)
             if !isLuminanceReduced { controls }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .frame(maxWidth: .infinity, alignment: .top)
+        .padding(.top, 4)
+        .padding(.bottom, 6)
     }
 
     private var savedBlock: some View {

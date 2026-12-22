@@ -20,17 +20,27 @@ struct CalendarYogaPickerView: View {
            sort: \CustomYogaPose.name)
     private var customPoses: [CustomYogaPose]
 
-    @State private var catalog: YogaCatalog?
+    @State private var prepared: YogaLibraryPresentation?
     @State private var isLoading = true
     @State private var editorPresentation: YogaRoutineEditorPresentation?
 
     private var activeCatalog: YogaCatalog? {
-        catalog?.adding(customPoses: customPoses.map(\.yogaPose))
+        prepared?.catalog
+    }
+
+    private var libraryInputKey: String {
+        let poses = customPoses.map {
+            "\($0.id.uuidString):\($0.updatedAt.timeIntervalSince1970):\($0.imageData?.count ?? 0)"
+        }.joined(separator: ",")
+        let routines = customRoutines.map {
+            "\($0.id.uuidString):\($0.updatedAt.timeIntervalSince1970):\($0.payloadData.count):\($0.payloadVersion)"
+        }.joined(separator: ",")
+        return "\(locale.identifier)|\(poses)|\(routines)"
     }
 
     var body: some View {
         List {
-            if isLoading {
+            if isLoading && prepared == nil {
                 Section {
                     HStack(spacing: CadenceTheme.rowGap) {
                         ProgressView()
@@ -64,8 +74,7 @@ struct CalendarYogaPickerView: View {
                 if !customRoutines.isEmpty {
                     Section {
                         ForEach(customRoutines) { routine in
-                            if let plan = try? CustomYogaRoutineStore.plan(for: routine,
-                                                                           catalog: catalog) {
+                            if let plan = prepared?.customPlan(for: routine.id) {
                                 customRoutineRow(routine, plan: plan, catalog: catalog)
                             }
                         }
@@ -75,8 +84,7 @@ struct CalendarYogaPickerView: View {
                 }
 
                 Section {
-                    ForEach(YogaRoutinePlanBuilder.plans(catalog: catalog,
-                                                         locale: locale.identifier)) { plan in
+                    ForEach(prepared?.builtInPlans ?? []) { plan in
                         routineRow(plan, catalog: catalog)
                     }
                 } header: {
@@ -96,7 +104,7 @@ struct CalendarYogaPickerView: View {
         }
         .listStyle(.insetGrouped)
         .accessibilityIdentifier("calendar.yoga.picker")
-        .task { await load() }
+        .task(id: libraryInputKey) { await load() }
         .sheet(item: $editorPresentation) { presentation in
             if let catalog = activeCatalog {
                 YogaRoutineBuilderView(
@@ -179,8 +187,24 @@ struct CalendarYogaPickerView: View {
     }
 
     private func load() async {
-        isLoading = true
-        catalog = try? await YogaCatalogCache.shared.catalog()
+        let firstLoad = prepared == nil
+        if firstLoad { isLoading = true }
+        let poseValues = customPoses.map(\.yogaPose)
+        let routineInputs = customRoutines.map { YogaCustomRoutineInput($0) }
+        let localeID = locale.identifier
+        let result = await Task.detached(priority: .userInitiated) { () -> YogaLibraryPresentation? in
+            guard let base = try? await YogaCatalogCache.shared.catalog() else { return nil }
+            return YogaLibraryPresentation(catalog: base,
+                                           customPoses: poseValues,
+                                           customRoutines: routineInputs,
+                                           localeIdentifier: localeID)
+        }.value
+        guard !Task.isCancelled else { return }
+        if let result {
+            prepared = result
+        } else if firstLoad {
+            prepared = nil
+        }
         isLoading = false
     }
 }

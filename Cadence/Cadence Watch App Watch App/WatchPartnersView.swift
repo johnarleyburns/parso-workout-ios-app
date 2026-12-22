@@ -118,11 +118,10 @@ struct WatchPartnersView: View {
                     WatchHaptics.tap()
                     isReordering.toggle()
                 } label: {
-                    Image(systemName: isReordering ? "checkmark" : "arrow.up.arrow.down")
-                        .watchBodySemibold()
-                        .frame(minWidth: 32, minHeight: 32)
+                    Label(isReordering ? "Done reordering" : "Reorder",
+                          systemImage: isReordering ? "checkmark" : "arrow.up.arrow.down")
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(WatchPillStyle(kind: .secondary))
                 .accessibilityLabel(Text(isReordering ? "Done reordering" : "Reorder"))
                 .accessibilityIdentifier("watchPartners.reorder.toolbar")
             }

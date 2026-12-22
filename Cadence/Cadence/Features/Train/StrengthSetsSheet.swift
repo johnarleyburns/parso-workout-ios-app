@@ -178,10 +178,12 @@ struct StrengthSetsSheet: View {
                     Circle().fill(CadenceTheme.strength).padding(5)
                 }
                 .frame(minWidth: 28, minHeight: 28)
+                .accessibilityHidden(true)
             case .planned:
                 Circle()
                     .stroke(CadenceTheme.textSecondary, lineWidth: 1.5)
                     .frame(minWidth: 28, minHeight: 28)
+                    .accessibilityHidden(true)
             }
             Text(verbatim: text)
                 .cadenceFont(.bodySemiboldMonospaced)
@@ -195,6 +197,16 @@ struct StrengthSetsSheet: View {
         .padding(.horizontal, CadenceTheme.cardInset)
         .frame(minHeight: CadenceTheme.rowMinHeight)
         .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "\(statusLabel(icon)): \(text)"))
+    }
+
+    private func statusLabel(_ icon: SetIcon) -> String {
+        switch icon {
+        case .done: return String(localized: "Done")
+        case .current: return String(localized: "Current set")
+        case .planned: return String(localized: "Planned set")
+        }
     }
 
     private func setLine(_ set: SessionRenderModel.SetDisplay) -> String {

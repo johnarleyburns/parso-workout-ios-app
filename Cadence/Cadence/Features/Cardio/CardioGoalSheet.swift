@@ -106,6 +106,7 @@ struct CardioGoalSheet: View {
                         detail: hero.detail,
                         rationale: hero.rationale,
                         citationIDs: heroCitationIDs,
+                        coachSaysEnabled: settings.coachSaysEnabled,
                         tint: CadenceTheme.cardio,
                         showsAction: !scheduleOnly,
                         actionIdentifier: "cardioStart.start",

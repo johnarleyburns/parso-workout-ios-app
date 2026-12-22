@@ -61,11 +61,9 @@ struct WatchCardioSetupView: View {
                     WatchHaptics.tap()
                     showingOptions = true
                 } label: {
-                    Image(systemName: "slider.horizontal.3")
-                        .watchBodySemibold()
-                        .frame(minWidth: 32, minHeight: 32)
+                    Label("Details", systemImage: "slider.horizontal.3")
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(WatchPillStyle(kind: .secondary))
                 .accessibilityLabel(Text("Details"))
                 .accessibilityIdentifier("watch.cardio.setup.options")
             }
@@ -99,66 +97,72 @@ struct WatchCardioSetupView: View {
     // MARK: Mode chooser
 
     private var chooserContent: some View {
-        VStack(spacing: 8) {
-            WatchCardioModeChooser(
-                onSteady: {
-                    mode = .steady
-                    stage = .setup
-                },
-                onIntervals: {
-                    mode = .intervals
-                    stage = .protocols
-                })
-            if kind == .swim {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Pool length")
-                        .watchCaptionSemibold()
-                        .foregroundStyle(WatchTone.secondary)
-                    HStack(spacing: 4) {
-                        poolLengthButton(25)
-                        poolLengthButton(50)
+        ScrollView {
+            VStack(spacing: 8) {
+                WatchCardioModeChooser(
+                    onSteady: {
+                        mode = .steady
+                        stage = .setup
+                    },
+                    onIntervals: {
+                        mode = .intervals
+                        stage = .protocols
+                    })
+                if kind == .swim {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Pool length")
+                            .watchCaptionSemibold()
+                            .foregroundStyle(WatchTone.secondary)
+                        HStack(spacing: 4) {
+                            poolLengthButton(25)
+                            poolLengthButton(50)
+                        }
                     }
                 }
             }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, alignment: .top)
         }
-        .padding(.horizontal, 6)
-        .padding(.vertical, 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     // MARK: Steady setup
 
     private var steadySetupContent: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Button {
-                WatchHaptics.tap()
-                stage = .chooser
-            } label: {
-                WatchTitleSubtitleCard(title: modeTitle(mode), showsChevron: true)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("Training mode"))
-            .accessibilityValue(Text(modeTitle(mode)))
-            .accessibilityIdentifier("watch.cardio.mode")
-
-            if usesGPSOption {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
                 Button {
                     WatchHaptics.tap()
-                    setGpsOn(!gpsOn)
+                    stage = .chooser
                 } label: {
-                    WatchTitleSubtitleCard(title: "GPS", subtitle: gpsOn ? "On" : "Off")
+                    WatchTitleSubtitleCard(title: modeTitle(mode), showsChevron: true)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text("GPS"))
-                .accessibilityValue(Text(gpsOn ? "On" : "Off"))
-                .accessibilityIdentifier("watch.cardio.gps")
-            }
+                .accessibilityLabel(Text("Training mode"))
+                .accessibilityValue(Text(modeTitle(mode)))
+                .accessibilityIdentifier("watch.cardio.mode")
 
-            startButton(title: buttonTitle) { start(mode: .steady) }
-                .accessibilityIdentifier("watch.cardio.start")
+                if usesGPSOption {
+                    Button {
+                        WatchHaptics.tap()
+                        setGpsOn(!gpsOn)
+                    } label: {
+                        WatchTitleSubtitleCard(title: "GPS", subtitle: gpsOn ? "On" : "Off")
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("GPS"))
+                    .accessibilityValue(Text(gpsOn ? "On" : "Off"))
+                    .accessibilityIdentifier("watch.cardio.gps")
+                }
+
+                startButton(title: buttonTitle) { start(mode: .steady) }
+                    .accessibilityIdentifier("watch.cardio.start")
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, alignment: .top)
         }
-        .padding(.horizontal, 6)
-        .padding(.vertical, 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
@@ -250,24 +254,27 @@ struct WatchCardioSetupView: View {
     }
 
     private var intervalReviewContent: some View {
-        VStack(spacing: 8) {
-            Button {
-                WatchHaptics.tap()
-                stage = .protocols
-            } label: {
-                WatchTitleSubtitleCard(
-                    title: selectedOption.title,
-                    subtitle: "\(selectedOption.plan.workRounds) rounds",
-                    showsChevron: true)
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("watch.cardio.interval.change")
+        ScrollView {
+            VStack(spacing: 8) {
+                Button {
+                    WatchHaptics.tap()
+                    stage = .protocols
+                } label: {
+                    WatchTitleSubtitleCard(
+                        title: selectedOption.title,
+                        subtitle: "\(selectedOption.plan.workRounds) rounds",
+                        showsChevron: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("watch.cardio.interval.change")
 
-            startButton(title: "Start") { start(mode: .intervals) }
-                .accessibilityIdentifier("watch.cardio.start")
+                startButton(title: "Start") { start(mode: .intervals) }
+                    .accessibilityIdentifier("watch.cardio.start")
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, alignment: .top)
         }
-        .padding(.horizontal, 6)
-        .padding(.vertical, 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 

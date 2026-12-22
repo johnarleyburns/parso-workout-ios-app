@@ -74,6 +74,7 @@ struct ExercisePickerView: View {
     @Environment(\.dismiss) var dismiss
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
     @Environment(AppModel.self) var appModel
     @Environment(AppSettings.self) var settings
     @Environment(\.locale) var locale
@@ -121,6 +122,7 @@ struct ExercisePickerView: View {
     @State var findSettingsPresented = false
     @State var addToWorkoutPlan: EditablePlan?
     @State var yogaCatalog: YogaCatalog?
+    @State var yogaPrepared: YogaLibraryPresentation?
     @State var yogaCatalogFailed = false
     @State var yogaEditor: YogaRoutineEditorPresentation?
     @State var yogaPoseInfo: YogaPose?
@@ -378,6 +380,9 @@ struct ExercisePickerView: View {
         }
         .task(id: findShowsLanding) {
             await loadYogaCatalogIfNeeded()
+        }
+        .task(id: yogaLibraryInputKey) {
+            await prepareYogaLibrary()
         }
         .onAppear {
             if autoFocusSearch { isSearchFocused = true }

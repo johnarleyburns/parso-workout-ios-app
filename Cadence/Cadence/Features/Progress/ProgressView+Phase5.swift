@@ -73,8 +73,13 @@ extension ProgressAnalyticsView {
     func openFindBackExercise() {
         Haptics.selection()
         rootTabSelection.wrappedValue = .search
-        NotificationCenter.default.post(name: .cadenceFindExerciseSearch,
-                                        object: String(localized: "back"))
+        // The Find tab mounts lazily on the selection change; post after it
+        // exists so the search query is not dropped on a cold Progress → Find jump.
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(80))
+            NotificationCenter.default.post(name: .cadenceFindExerciseSearch,
+                                            object: String(localized: "back"))
+        }
     }
 }
 

@@ -339,6 +339,24 @@ public enum StrengthSetFlowRouter {
         guard let next = nextPlannedSet(contexts: contexts) else { return .finish }
         return .startSet(number: next.setNumber)
     }
+
+    /// True when the working set being logged is the last outstanding planned
+    /// set for this performer. That set still enters Rest (SPEC §4.6/§9.2), with
+    /// Finish workout as the primary action.
+    public static func isFinalPlannedWorkingSet(
+        contexts: [SessionRenderModel.ExerciseContext],
+        performerID: UUID?,
+        kind: SetKind) -> Bool {
+        guard kind != .warmup else { return false }
+        let remaining = contexts.reduce(0) { total, context in
+            let sets = context.pendingSets.filter {
+                $0.kind != .warmup && $0.performerID == performerID
+            }.count
+            let reps = performerID == nil ? context.pendingReps.count : 0
+            return total + sets + reps
+        }
+        return remaining == 1
+    }
 }
 
 /// Set-card geometry contract (SPEC §4.6 / §9.4): the two-frame band stays at

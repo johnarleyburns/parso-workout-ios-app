@@ -195,6 +195,24 @@ struct RedesignPhase6Tests {
         #expect(yoga.contains("YogaStartView(onFinish:"))
     }
 
+    @Test func phoneScreenshotCatalogCoversProgressDetails() throws {
+        let catalog = try source("Cadence/Cadence/App/PhoneScreenshotCatalog.swift")
+        let content = try source("Cadence/Cadence/App/PhoneScreenshotCatalogContent.swift")
+        let renderers = try source("Cadence/Cadence/App/PhoneScreenshotCatalogCoachProgress.swift")
+        for item in [
+            ("ProgStrengthDetailView", "progStrengthDetailView"),
+            ("ProgRecordsDetailView", "progRecordsDetailView"),
+            ("ProgConsistencyDetailView", "progConsistencyDetailView"),
+            ("ProgVolumeDetailView", "progVolumeDetailView"),
+            ("ProgMusclesDetailView", "progMusclesDetailView"),
+            ("ProgTestsDetailView", "progTestsDetailView")
+        ] {
+            #expect(catalog.contains("case \(item.1) = \"\(item.0)\""))
+            #expect(content.contains(".\(item.1)"))
+            #expect(renderers.contains("case .\(item.1):"))
+        }
+    }
+
     // MARK: Localisation (SPEC §6 phase 6)
 
     @Test func redesignCopyLivesInThePhoneCatalog() throws {
@@ -205,7 +223,9 @@ struct RedesignPhase6Tests {
             "Minimize workout", "Finish workout", "Set type",
             "Plates, each side", "Last time", "Got it",
             "This week", "Why this workout", "Muscle balance",
-            "Heart rate", "Rest timer"
+            "Heart rate", "Rest timer",
+            "Start set %lld", "TIME", "LAPS", "DISTANCE", "POSES",
+            "AVG PACE", "Loading exercise…", "Current set", "Planned set"
         ] {
             #expect(phone.contains("\"\(key)\""), "phone catalog missing \(key)")
         }

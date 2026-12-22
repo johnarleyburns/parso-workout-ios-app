@@ -138,21 +138,17 @@ struct WatchPillStyle: ButtonStyle {
     }
 }
 
-/// Shared explicit back affordance for pages presented as a stage inside the
-/// workout pager. Those screens sit under a hidden navigation back button, so
-/// they must provide their own way out instead of trapping the user.
+/// Shared bottom dismiss action replacing every top-toolbar back chevron.
+/// Pages present it at the bottom of the face as a large full-width button.
 struct WatchBackButton: View {
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: "chevron.left")
-                .watchBodySemibold()
-                .frame(minWidth: 24, minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
+            Label("Dismiss", systemImage: "xmark")
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("Back"))
+        .buttonStyle(WatchPillStyle(kind: .secondary))
+        .accessibilityLabel(Text("Dismiss"))
         .accessibilityIdentifier("watch.back")
     }
 }

@@ -73,9 +73,11 @@ struct ShareCardRenderer {
 
     /// Render a PR event to a shareable PNG URL. Returns nil if rasterisation or
     /// the temp-file write fails. Runs on the main actor (ImageRenderer requires it).
+    /// Rasterizes only the PNG bytes. Called lazily by the share transfer
+    /// representation, never from a SwiftUI body evaluation.
     @MainActor
-    static func render(event: PREvent, unit: MeasurementUnitPreference,
-                       calendar: Calendar = .current) -> URL? {
+    static func pngData(event: PREvent, unit: MeasurementUnitPreference,
+                        calendar: Calendar = .current) -> Data? {
         let row = PRTimelinePresenter.row(for: event, unit: unit, calendar: calendar, now: Date())
         let card = PRCard(exerciseName: row.exerciseName,
                           valueLabel: row.valueLabel,
@@ -83,9 +85,15 @@ struct ShareCardRenderer {
                           dateLabel: row.dateLabel)
         let renderer = ImageRenderer(content: card)
         renderer.scale = 3
-        guard let uiImage = renderer.uiImage,
-              let data = uiImage.pngData() else { return nil }
+        return renderer.uiImage?.pngData()
+    }
 
+    @MainActor
+    static func render(event: PREvent, unit: MeasurementUnitPreference,
+                       calendar: Calendar = .current) -> URL? {
+        guard let data = pngData(event: event, unit: unit, calendar: calendar) else {
+            return nil
+        }
         let safeName = event.exerciseName
             .components(separatedBy: CharacterSet.alphanumerics.inverted)
             .filter { !$0.isEmpty }

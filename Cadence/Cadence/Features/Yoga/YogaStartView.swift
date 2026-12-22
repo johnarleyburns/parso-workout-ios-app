@@ -17,27 +17,32 @@ struct YogaStartView: View {
            sort: \CustomYogaPose.name)
     private var customPoses: [CustomYogaPose]
 
+    @Environment(AppSettings.self) private var settings
     @AppStorage("yoga.spokenCues") private var spokenCuesEnabled = true
-    @State private var catalog: YogaCatalog?
+    @State private var prepared: YogaLibraryPresentation?
     @State private var isLoading = true
     @State private var showingStart = false
     @State private var showingHR = false
 
     private var activeCatalog: YogaCatalog? {
-        catalog?.adding(customPoses: customPoses.map(\.yogaPose))
-    }
-
-    private var plans: [YogaRoutinePlan] {
-        guard let catalog = activeCatalog else { return [] }
-        let custom = customRoutines.compactMap {
-            try? CustomYogaRoutineStore.plan(for: $0, catalog: catalog)
-        }
-        return custom + YogaRoutinePlanBuilder.plans(catalog: catalog,
-                                                      locale: locale.identifier)
+        prepared?.catalog
     }
 
     private var featuredPlan: YogaRoutinePlan? {
-        RedesignYogaPresenter.featuredPlan(plans: plans, scheduledTitle: nil)
+        guard let prepared else { return nil }
+        return RedesignYogaPresenter.featuredPlan(
+            plans: prepared.customPlans.map(\.plan) + prepared.builtInPlans,
+            scheduledTitle: nil)
+    }
+
+    private var libraryInputKey: String {
+        let poses = customPoses.map {
+            "\($0.id.uuidString):\($0.updatedAt.timeIntervalSince1970):\($0.imageData?.count ?? 0)"
+        }.joined(separator: ",")
+        let routines = customRoutines.map {
+            "\($0.id.uuidString):\($0.updatedAt.timeIntervalSince1970):\($0.payloadData.count):\($0.payloadVersion)"
+        }.joined(separator: ",")
+        return "\(locale.identifier)|\(poses)|\(routines)"
     }
 
     var body: some View {
@@ -49,7 +54,7 @@ struct YogaStartView: View {
                     .foregroundStyle(CadenceTheme.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("yogaStart.title")
-                if isLoading {
+                if isLoading && prepared == nil {
                     HStack(spacing: CadenceTheme.rowGap) {
                         ProgressView()
                         Text("Loading...")
@@ -78,7 +83,7 @@ struct YogaStartView: View {
         }
         .background(CadenceTheme.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
-        .task { await load() }
+        .task(id: libraryInputKey) { await load() }
         .navigationDestination(isPresented: $showingStart) {
             if let plan = featuredPlan, let catalog = activeCatalog {
                 YogaRoutinePlayerView(plan: plan, catalog: catalog, onFinish: onFinish)
@@ -107,6 +112,7 @@ struct YogaStartView: View {
             title: plan.title,
             detail: "\(plan.durationMinutes) min · \(plan.poseCount) poses",
             rationale: plan.summary.isEmpty ? nil : plan.summary,
+            coachSaysEnabled: settings.coachSaysEnabled,
             tint: CadenceTheme.yoga,
             actionIdentifier: "yoga.start.go") {
                 showingStart = true
@@ -163,11 +169,23 @@ struct YogaStartView: View {
     }
 
     private func load() async {
-        isLoading = true
-        do {
-            catalog = try await YogaCatalogCache.shared.catalog()
-        } catch {
-            catalog = nil
+        let firstLoad = prepared == nil
+        if firstLoad { isLoading = true }
+        let poseValues = customPoses.map(\.yogaPose)
+        let routineInputs = customRoutines.map { YogaCustomRoutineInput($0) }
+        let localeID = locale.identifier
+        let result = await Task.detached(priority: .userInitiated) { () -> YogaLibraryPresentation? in
+            guard let base = try? await YogaCatalogCache.shared.catalog() else { return nil }
+            return YogaLibraryPresentation(catalog: base,
+                                           customPoses: poseValues,
+                                           customRoutines: routineInputs,
+                                           localeIdentifier: localeID)
+        }.value
+        guard !Task.isCancelled else { return }
+        if let result {
+            prepared = result
+        } else if firstLoad {
+            prepared = nil
         }
         isLoading = false
     }

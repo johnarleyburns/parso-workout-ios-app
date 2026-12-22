@@ -67,7 +67,10 @@ extension SessionView {
         StrengthFocusTopBar(
             segments: strengthTopBarSegments(),
             planAccessibilityLabel: strengthPlanAccessibilityLabel,
-            onPlan: { strengthPlanPresented = true },
+            onPlan: {
+                strengthPlanEditing = false
+                strengthPlanPresented = true
+            },
             onOptions: { strengthOptionsPresented = true })
     }
 
@@ -151,7 +154,7 @@ extension SessionView {
                 case .finish:
                     CadencePrimaryButton(title: "Finish workout",
                                          tint: CadenceTheme.strength) {
-                        showFinishConfirm = true
+                        strengthFinishPresented = true
                     }
                     .accessibilityIdentifier("strength.rest.finish")
                 case .startSet(let number):

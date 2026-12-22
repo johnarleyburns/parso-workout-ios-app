@@ -71,7 +71,7 @@ extension HomeView {
                        history: HomeWeeklyCoachHistory,
                        metrics: HomeCoachSlotMetrics,
                        weekStart: Date) -> some View {
-        Group {
+        VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
             if presentation.intent == .scheduled,
                let alternate = scheduledIndoorAlternative(from: presentation) {
                 TodayIndoorAlternativeCard(alternative: alternate) {
@@ -79,12 +79,11 @@ extension HomeView {
                     homeCoachIndoorPreview = alternate
                 }
                 .accessibilityIdentifier("home.coachSays.indoorPreview")
-            } else {
-                TodayWeekRingsCard(display: redesignedWeekDisplay.display,
-                                   workoutCount: history.thisWeek.workoutCount) {
-                    Haptics.selection()
-                    path.append(HomeRoute.thisWeek)
-                }
+            }
+            TodayWeekRingsCard(display: redesignedWeekDisplay.display,
+                               workoutCount: history.thisWeek.workoutCount) {
+                Haptics.selection()
+                path.append(HomeRoute.thisWeek)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

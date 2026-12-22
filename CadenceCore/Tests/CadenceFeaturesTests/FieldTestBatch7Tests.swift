@@ -104,7 +104,7 @@ struct FieldTestBatch7Tests {
         let heartStart = try #require(pages.range(of: "struct WatchHeartPage"))
         let controls = String(pages[..<heartStart.lowerBound])
         #expect(controls.contains("private var pageTitle: String"))
-        #expect(controls.contains("watchManager.isPaused ? \"Paused\" : \"Controls\""))
+        #expect(controls.contains("watchManager.isPaused ? \"Paused\" : \"Summary\""))
         #expect(controls.contains(".watchScreenTitle(pageTitle, showsBack: false)"))
         #expect(controls.contains("WatchStrengthControlsTimePresentation"))
         #expect(!controls.contains("Text(Duration.seconds(watchManager.effectiveElapsed)"))

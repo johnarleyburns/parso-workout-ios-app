@@ -82,6 +82,9 @@ struct PhoneScreenshotCatalogContent: View {
              .coachMethodologyView, .coachAboutView, .coachSaysStatusView,
              .coachSaysDetailSheet, .settingsCoachInsightsView,
              .trainingProgressView, .progressAnalyticsView,
+             .progStrengthDetailView, .progRecordsDetailView,
+             .progConsistencyDetailView, .progVolumeDetailView,
+             .progMusclesDetailView, .progTestsDetailView,
              .exerciseProgressView, .muscleCoverageFullListView, .historyView,
              .testsView, .assessmentDetailView, .recordAssessmentView:
             return .coachProgress

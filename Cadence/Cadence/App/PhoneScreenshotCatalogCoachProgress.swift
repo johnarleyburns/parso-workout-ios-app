@@ -66,6 +66,47 @@ extension PhoneScreenshotCatalogContent {
                     path: .constant(NavigationPath()),
                     questionSelection: .constant(ProgressQuestionSelection()))
             }
+        case .progStrengthDetailView:
+            NavigationStack {
+                ProgStrengthDetailView(
+                    data: nil,
+                    selectedNames: .constant([]),
+                    unit: .kilograms,
+                    onAddLift: { _ in },
+                    onSelectSection: { _ in },
+                    extraCards: { EmptyView() })
+            }
+        case .progRecordsDetailView:
+            NavigationStack {
+                ProgRecordsDetailView(events: [], unit: .kilograms,
+                                      onSelectSection: { _ in })
+            }
+        case .progConsistencyDetailView:
+            NavigationStack {
+                ProgConsistencyDetailView(sessions: [], onSelectSection: { _ in })
+            }
+        case .progVolumeDetailView:
+            NavigationStack {
+                ProgVolumeDetailView(rows: fixtures.volumeRows,
+                                     experience: .intermediate,
+                                     onSelectSection: { _ in })
+            }
+        case .progMusclesDetailView:
+            NavigationStack {
+                ProgMusclesDetailView(
+                    rows: fixtures.volumeRows,
+                    setsPerMuscleGoal: 12,
+                    muscleHistory: fixtures.muscleHistory.map { [$0] } ?? [],
+                    unit: .kilograms,
+                    onFindBackExercise: {},
+                    onSelectSection: { _ in })
+            }
+        case .progTestsDetailView:
+            NavigationStack {
+                ProgTestsDetailView(facts: nil, assessments: [],
+                                    unit: .kilograms,
+                                    onSelectSection: { _ in })
+            }
         case .exerciseProgressView:
             if let exercise = fixtures.exercise(named: "Bench Press", in: context) {
                 NavigationStack { ExerciseProgressView(exercise: exercise) }

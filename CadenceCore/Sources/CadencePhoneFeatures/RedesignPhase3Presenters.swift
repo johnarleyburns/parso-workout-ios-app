@@ -54,7 +54,7 @@ public enum RedesignTodayHeroPresenter {
             return false
         }()
         let actionTitle: String
-        if startsRecommendation {
+        if startsRecommendation || presentation.intent == .scheduled {
             actionTitle = String(localized: "Start", bundle: FeatureLocalization.bundle)
         } else {
             actionTitle = presentation.actionTitle
@@ -331,10 +331,10 @@ public enum RedesignHistoryPresenter {
 
     public static func dateLabel(for date: Date,
                                  calendar: Calendar = .current) -> String {
-        let formatter = DateFormatter()
-        formatter.calendar = calendar
-        formatter.locale = Locale.current
-        formatter.setLocalizedDateFormatFromTemplate("MMMd")
-        return formatter.string(from: date)
+        var style = Date.FormatStyle.dateTime.month(.abbreviated).day()
+        style.calendar = calendar
+        style.locale = .current
+        style.timeZone = calendar.timeZone
+        return date.formatted(style)
     }
 }

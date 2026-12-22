@@ -41,35 +41,36 @@ struct WatchSetNumericEntrySheet: View {
     }
 
     var body: some View {
-        VStack(spacing: 3) {
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(text.isEmpty ? "—" : text)
-                    .watchTitle()
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .accessibilityIdentifier("watchDirectEntry.value")
-                Text(unitText)
-                    .watchCaptionSemibold()
-                    .foregroundStyle(WatchTone.secondary)
-                    .lineLimit(1)
+        ScrollView {
+            VStack(spacing: 3) {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(text.isEmpty ? "—" : text)
+                        .watchTitle()
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .accessibilityIdentifier("watchDirectEntry.value")
+                    Text(unitText)
+                        .watchCaptionSemibold()
+                        .foregroundStyle(WatchTone.secondary)
+                        .lineLimit(1)
+                }
+                .padding(.horizontal, 2)
+                keypad
             }
-            .padding(.horizontal, 2)
-            keypad
+            .padding(.horizontal, 6)
+            .padding(.bottom, 2)
+            .frame(maxWidth: .infinity, alignment: .top)
         }
-        .padding(.horizontal, 6)
-        .padding(.bottom, 2)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
         .watchScreenTitle(target.title, showsBack: false, trailing: {
             Button {
                 commit()
             } label: {
-                Image(systemName: "checkmark")
-                    .watchBodyBold()
-                    .frame(minWidth: 32, minHeight: 32)
+                Label("Done", systemImage: "checkmark")
             }
-            .buttonStyle(.plain)
+            .buttonStyle(WatchPillStyle(kind: .primary))
             .accessibilityLabel(Text("Done"))
             .accessibilityIdentifier("watchDirectEntry.done")
         })

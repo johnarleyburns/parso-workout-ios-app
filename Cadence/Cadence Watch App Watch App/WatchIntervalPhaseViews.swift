@@ -63,52 +63,73 @@ struct WatchIntervalPhaseTimerFace: View {
     }
 
     var body: some View {
-        VStack(spacing: 6) {
-            WatchMetricText(text: WatchIntervalTint.formatTime(runner.phaseRemaining))
-                .accessibilityIdentifier("intervalCountdown")
-            HStack(spacing: 4) {
-                Image(systemName: "heart.fill").foregroundStyle(WatchTone.heart)
-                Text(verbatim: heartText).monospacedDigit()
+        ZStack {
+            WatchTone.canvas.ignoresSafeArea()
+            ScrollView {
+                VStack(spacing: 6) {
+                    WatchMetricText(text: WatchIntervalTint.formatTime(runner.phaseRemaining))
+                        .accessibilityIdentifier("intervalCountdown")
+                    HStack(spacing: 4) {
+                        Image(systemName: "heart.fill").foregroundStyle(WatchTone.heart)
+                        Text(verbatim: heartText).monospacedDigit()
+                    }
+                    .watchBodySemibold()
+                    WatchLinearProgressBar(progress: WatchIntervalTint.phaseProgress(runner), tint: tint)
+                        .padding(.horizontal, 4)
+                        .padding(.top, 2)
+                    WatchCardioTimingRow(
+                        elapsedText: WatchIntervalTint.formatTime(runner.elapsed),
+                        remainingText: WatchIntervalTint.formatTime(runner.overallRemaining),
+                        elapsedIdentifier: "watchInterval.elapsed",
+                        remainingIdentifier: "watchInterval.remaining")
+                        .padding(.horizontal, 4)
+                    if !isLuminanceReduced && runner.isPaused {
+                        Text("PAUSED")
+                            .watchBodyBold()
+                            .foregroundStyle(WatchTone.intervals)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .frame(maxWidth: .infinity, alignment: .top)
+                .padding(.horizontal, 8)
+                .padding(.top, 4)
+                .padding(.bottom, 64)
             }
-            .watchBodySemibold()
-            WatchLinearProgressBar(progress: WatchIntervalTint.phaseProgress(runner), tint: tint)
-                .padding(.horizontal, 4)
-                .padding(.top, 2)
-            WatchCardioTimingRow(
-                elapsedText: WatchIntervalTint.formatTime(runner.elapsed),
-                remainingText: WatchIntervalTint.formatTime(runner.overallRemaining),
-                elapsedIdentifier: "watchInterval.elapsed",
-                remainingIdentifier: "watchInterval.remaining")
-                .padding(.horizontal, 4)
-            if !isLuminanceReduced && runner.isPaused {
-                Text("PAUSED")
-                    .watchBodyBold()
-                    .foregroundStyle(WatchTone.intervals)
-            }
-            Spacer(minLength: 0)
-            HStack(spacing: 10) {
-                phaseControlButton(systemImage: runner.isPaused ? "play.fill" : "pause.fill",
-                                   tint: tint,
-                                   accessibilityLabel: runner.isPaused ? Text("Resume") : Text("Pause"),
-                                   identifier: "watchInterval.phasePause",
-                                   action: onPause)
-                phaseControlButton(systemImage: "chevron.forward.2",
-                                   tint: tint,
-                                   accessibilityLabel: Text("Skip"),
-                                   identifier: "watchInterval.phaseSkip",
-                                   action: onSkip)
-                phaseControlButton(text: "+1",
-                                   tint: tint,
-                                   accessibilityLabel: Text("Add one minute"),
-                                   identifier: "watchInterval.phaseAdd",
-                                   action: onAddMinute)
-            }
-            .padding(.bottom, 4)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .padding(.top, 4)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            floatingToolbar
+        }
         .watchScreenTitle(ticker: pageTitle, showsBack: false)
         .accessibilityElement(children: .contain)
+    }
+
+    /// Floating translucent capsule keeps pause / skip / +1 above the scroll
+    /// content on the warm-up and cool-down interval faces.
+    private var floatingToolbar: some View {
+        HStack(spacing: 10) {
+            phaseControlButton(systemImage: runner.isPaused ? "play.fill" : "pause.fill",
+                               tint: tint,
+                               accessibilityLabel: runner.isPaused ? Text("Resume") : Text("Pause"),
+                               identifier: "watchInterval.phasePause",
+                               action: onPause)
+            phaseControlButton(systemImage: "chevron.forward.2",
+                               tint: tint,
+                               accessibilityLabel: Text("Skip"),
+                               identifier: "watchInterval.phaseSkip",
+                               action: onSkip)
+            phaseControlButton(text: "+1",
+                               tint: tint,
+                               accessibilityLabel: Text("Add one minute"),
+                               identifier: "watchInterval.phaseAdd",
+                               action: onAddMinute)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(.regularMaterial, in: Capsule())
+        .overlay(Capsule().stroke(WatchTone.surfaceRaised, lineWidth: 1))
+        .padding(.horizontal, 8)
+        .padding(.bottom, 4)
+        .accessibilityIdentifier("watchInterval.phaseFloatingToolbar")
     }
 
     private func phaseControlButton(systemImage: String? = nil, text: String? = nil,
@@ -209,48 +230,53 @@ struct WatchIntervalWorkRestFace: View {
     }
 
     var body: some View {
-        VStack(spacing: 4) {
-            Text(phaseHeadline)
-                .watchBodyBold()
-                .foregroundStyle(tint)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.horizontal, 4)
-            WatchMetricText(text: WatchIntervalTint.formatTime(runner.phaseRemaining),
-                            baseSize: 32)
-                .accessibilityIdentifier("intervalCountdown")
-            if !isLuminanceReduced {
-                HStack(spacing: 4) {
-                    Image(systemName: "heart.fill").foregroundStyle(WatchTone.heart)
-                    Text(verbatim: heartText).monospacedDigit()
-                }
-                .watchBodySemibold()
-                WatchLinearProgressBar(progress: WatchIntervalTint.phaseProgress(runner), tint: tint)
+        ScrollView {
+            VStack(spacing: 4) {
+                Text(phaseHeadline)
+                    .watchBodyBold()
+                    .foregroundStyle(tint)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.horizontal, 4)
-                    .padding(.top, 4)
-                WatchCardioTimingRow(
-                    elapsedText: WatchIntervalTint.formatTime(runner.elapsed),
-                    remainingText: WatchIntervalTint.formatTime(runner.overallRemaining),
-                    elapsedIdentifier: "watchInterval.elapsed",
-                    remainingIdentifier: "watchInterval.remaining")
-                    .padding(.horizontal, 4)
-                if let nextSummary {
-                    WatchConceptNextPhaseLine(label: nextSummary.label, duration: nextSummary.duration)
-                        .accessibilityElement(children: .combine)
-                        .accessibilityIdentifier("watchInterval.next")
+                WatchMetricText(text: WatchIntervalTint.formatTime(runner.phaseRemaining),
+                                baseSize: 32)
+                    .accessibilityIdentifier("intervalCountdown")
+                if !isLuminanceReduced {
+                    HStack(spacing: 4) {
+                        Image(systemName: "heart.fill").foregroundStyle(WatchTone.heart)
+                        Text(verbatim: heartText).monospacedDigit()
+                    }
+                    .watchBodySemibold()
+                    WatchLinearProgressBar(progress: WatchIntervalTint.phaseProgress(runner), tint: tint)
+                        .padding(.horizontal, 4)
+                        .padding(.top, 4)
+                    WatchCardioTimingRow(
+                        elapsedText: WatchIntervalTint.formatTime(runner.elapsed),
+                        remainingText: WatchIntervalTint.formatTime(runner.overallRemaining),
+                        elapsedIdentifier: "watchInterval.elapsed",
+                        remainingIdentifier: "watchInterval.remaining")
+                        .padding(.horizontal, 4)
+                    if let nextSummary {
+                        WatchConceptNextPhaseLine(label: nextSummary.label, duration: nextSummary.duration)
+                            .accessibilityElement(children: .combine)
+                            .accessibilityIdentifier("watchInterval.next")
+                    }
+                    if spec?.usesGPS == true {
+                        Label(Format.distance(watchManager.distanceMeters), systemImage: "location.fill")
+                            .watchCaptionSemibold()
+                            .accessibilityIdentifier("watchInterval.distance")
+                    }
                 }
-                if spec?.usesGPS == true {
-                    Label(Format.distance(watchManager.distanceMeters), systemImage: "location.fill")
-                        .watchCaptionSemibold()
-                        .accessibilityIdentifier("watchInterval.distance")
-                }
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .top)
+            .padding(.horizontal, 8)
+            .padding(.top, 2)
+            .padding(.bottom, 18)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .padding(.top, 2)
-        .padding(.bottom, 18)
+        .background(WatchTone.canvas.ignoresSafeArea())
         .watchScreenTitle(ticker: titleLine, showsBack: false)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabel)

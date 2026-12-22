@@ -114,6 +114,19 @@ struct RedesignPhase7Tests {
         #expect(hero.scheduledRecordID == nil)
     }
 
+    @Test func scheduledTodayHeroStillOffersStart() {
+        let item = HomeTodayScheduledItem(
+            recordID: UUID(), occurrenceID: "occ.phase7.cardio",
+            title: "Upper Strength",
+            scheduledDate: date(2026, 12, 20, 17),
+            durationMinutes: 35, isRepeating: false, modality: .strength)
+        let hero = RedesignTodayHeroPresenter.make(
+            presentation: presentation(nil, scheduled: [item]),
+            coachSaysEnabled: true)
+        #expect(hero.actionTitle == "Start")
+        #expect(hero.showsAction)
+    }
+
     @Test func strengthStartHidesTodayHeroWhenTodayIsNotAStrengthWorkout() {
         #expect(RedesignStrengthStartPresenter.todayWorkout(
             presentation: presentation(cardioRecommendation()),
@@ -206,6 +219,22 @@ struct RedesignPhase7Tests {
         #expect(StrengthSetFlowRouter.restPrimaryAction(contexts: contexts) == .finish)
     }
 
+    @Test func finalPlannedWorkingSetIsDetectedBeforeLogging() {
+        let bench = UUID()
+        #expect(StrengthSetFlowRouter.isFinalPlannedWorkingSet(
+            contexts: [context(id: bench, name: "Bench Press",
+                               pending: [pending(index: 2)], sets: 2)],
+            performerID: nil, kind: .working))
+        #expect(!StrengthSetFlowRouter.isFinalPlannedWorkingSet(
+            contexts: [context(id: bench, name: "Bench Press",
+                               pending: [pending(index: 1), pending(index: 2)], sets: 1)],
+            performerID: nil, kind: .working))
+        #expect(!StrengthSetFlowRouter.isFinalPlannedWorkingSet(
+            contexts: [context(id: bench, name: "Bench Press",
+                               pending: [pending(index: 2)], sets: 2)],
+            performerID: nil, kind: .warmup))
+    }
+
     @Test func restPrimaryActionStartsTheNextPlannedSetWhileWorkRemains() {
         let bench = UUID()
         let row = UUID()
@@ -253,7 +282,7 @@ struct RedesignPhase7Tests {
         let restStart = try #require(flow.range(of: "struct StrengthRestSurface"))
         let card = String(flow[cardStart.lowerBound..<restStart.lowerBound])
         #expect(card.contains("ExercisePhotoRow("))
-        #expect(card.contains("fixedHeight: CGFloat(StrengthSetCardLayoutPolicy.bandHeight)"))
+        #expect(card.contains("StrengthSetCardLayoutPolicy.resolvedBandHeight("))
         #expect(!card.contains("ExerciseThumbnail("))
         #expect(!card.contains("compact: true"))
         #expect(flow.contains("StrengthRestSurface"))
@@ -267,7 +296,19 @@ struct RedesignPhase7Tests {
     @Test func setCardBandNeverShrinksBelowOneHundredTenPoints() {
         #expect(StrengthSetCardLayoutPolicy.bandHeight >= 110)
         #expect(StrengthSetCardLayoutPolicy.bandHeight <= 130)
+        #expect(StrengthSetCardLayoutPolicy.resolvedBandHeight(isCompactHeight: true)
+            == StrengthSetCardLayoutPolicy.minimumBandHeight)
+        #expect(StrengthSetCardLayoutPolicy.minimumBandHeight >= 110)
         #expect(StrengthSetCardLayoutPolicy.restImageSize >= 64)
+    }
+
+    @Test func lastSetRestAndFinishSheetKeepTheWorkoutEndReachable() throws {
+        let focus = try source("Cadence/Cadence/Features/Train/SessionView+StrengthFocus.swift")
+        #expect(focus.contains("isFinalPlannedWorkingSet"))
+        #expect(focus.contains("restRunning: rest.isRunning || isFinalPlannedWorkingSet"))
+        let layout = try source("Cadence/Cadence/Features/Train/SessionView+StrengthFocusLayout.swift")
+        #expect(layout.contains("strengthFinishPresented = true"))
+        #expect(!layout.contains("showFinishConfirm = true"))
     }
 
     // MARK: Exercise detail always shows two frames (SPEC §4.13 / §9.5)

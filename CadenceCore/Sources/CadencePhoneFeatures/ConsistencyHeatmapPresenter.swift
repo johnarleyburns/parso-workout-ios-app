@@ -109,11 +109,11 @@ public enum ConsistencyHeatmapPresenter {
     }
 
     static func accessibilityLabel(for day: HeatmapDay, calendar: Calendar) -> String {
-        let f = DateFormatter()
-        f.calendar = calendar
-        f.locale = .current
-        f.setLocalizedDateFormatFromTemplate("MMMd")
-        let dateStr = f.string(from: day.date)
+        var style = Date.FormatStyle.dateTime.month(.abbreviated).day()
+        style.calendar = calendar
+        style.locale = .current
+        style.timeZone = calendar.timeZone
+        let dateStr = day.date.formatted(style)
         switch day.sessionCount {
         case 0: return "\(dateStr): rest day"
         case 1: return "\(dateStr): 1 session"

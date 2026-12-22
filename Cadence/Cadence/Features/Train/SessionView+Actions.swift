@@ -277,9 +277,9 @@ extension SessionView {
         if let hkID = report.savedObjectIDs[session.id] {
             session.healthKitWorkoutUUID = hkID
             try? context.save()
-            withAnimation { healthSaved = true }
+            withAnimation(reduceMotion ? nil : .default) { healthSaved = true }
         } else {
-            withAnimation { healthSaved = false }
+            withAnimation(reduceMotion ? nil : .default) { healthSaved = false }
         }
     }
     func finishManualLog() { cleanupEmptyLog(); Haptics.selection(); onDone?() }

@@ -97,10 +97,13 @@ struct WatchSetKeypadView: View {
         }
     }
 
-    /// The whole set card fits inside the watch face without scrolling. The
-    /// minus / log / plus actions stay pinned in the bottom toolbar.
+    /// The set card scrolls vertically as a face while the minus / log / plus
+    /// actions stay pinned in the bottom toolbar.
     private func page(_ card: WatchSetCardState) -> some View {
-        bodyContent(card)
+        ScrollView {
+            bodyContent(card)
+                .padding(.bottom, 8)
+        }
     }
 
     private func header(_ card: WatchSetCardState) -> some View {

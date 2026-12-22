@@ -18,6 +18,8 @@ struct CustomYogaPoseEditView: View {
     @State private var details = ""
     @State private var selectedItem: PhotosPickerItem?
     @State private var imageData: Data?
+    @State private var previewImage: CGImage?
+    @State private var imageKey = UUID()
     @State private var holdSeconds = 30
     @State private var saveError: String?
 
@@ -46,29 +48,38 @@ struct CustomYogaPoseEditView: View {
                 }
 
                 Section("Photo") {
-                    if let imageData, let image = UIImage(data: imageData) {
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxWidth: .infinity, maxHeight: 240)
-                            .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius,
-                                                        style: .continuous))
-                            .overlay(alignment: .topTrailing) {
-                                Button {
-                                    self.imageData = nil
-                                    selectedItem = nil
-                                } label: {
-                                    Image(systemName: "xmark.circle.fill")
-                                        .cadenceFont(.bodySemibold)
-                                        .foregroundStyle(CadenceTheme.textPrimary,
-                                                         CadenceTheme.raisedSurface)
-                                        .frame(minWidth: CadenceTheme.hitTarget,
-                                               minHeight: CadenceTheme.hitTarget)
-                                        .contentShape(Rectangle())
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityLabel("Remove photo")
+                    if imageData != nil {
+                        Group {
+                            if let previewImage {
+                                Image(decorative: previewImage, scale: 1, orientation: .up)
+                                    .resizable()
+                                    .scaledToFit()
+                            } else {
+                                ProgressView()
+                                    .frame(maxWidth: .infinity, minHeight: 120)
                             }
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: 240)
+                        .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius,
+                                                    style: .continuous))
+                        .overlay(alignment: .topTrailing) {
+                            Button {
+                                self.imageData = nil
+                                previewImage = nil
+                                imageKey = UUID()
+                                selectedItem = nil
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .cadenceFont(.bodySemibold)
+                                    .foregroundStyle(CadenceTheme.textPrimary,
+                                                     CadenceTheme.raisedSurface)
+                                    .frame(minWidth: CadenceTheme.hitTarget,
+                                           minHeight: CadenceTheme.hitTarget)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Remove photo")
+                        }
                     }
                     PhotosPicker(selection: $selectedItem, matching: .images) {
                         Label(hasPhoto ? "Replace photo" : "Add photo",
@@ -109,13 +120,29 @@ struct CustomYogaPoseEditView: View {
                 }
         }
         .presentationDetents([.large])
+        .task(id: imageKey) {
+            guard let data = imageData else {
+                previewImage = nil
+                return
+            }
+            let bitmap = await Task.detached(priority: .userInitiated) {
+                ImageBitmapDecoder.decode(data: data, maxPixelSize: 900)
+            }.value
+            guard !Task.isCancelled else { return }
+            previewImage = bitmap?.makeCGImage()
+        }
     }
 
     private func load(_ item: PhotosPickerItem?) {
         guard let item else { return }
         Task { @MainActor in
             guard let raw = try? await item.loadTransferable(type: Data.self) else { return }
-            imageData = CustomPhotoCompressor.compress(raw)
+            let compressed = await Task.detached(priority: .userInitiated) {
+                CustomPhotoCompressor.compress(raw)
+            }.value
+            guard !Task.isCancelled else { return }
+            imageData = compressed
+            imageKey = UUID()
         }
     }
 

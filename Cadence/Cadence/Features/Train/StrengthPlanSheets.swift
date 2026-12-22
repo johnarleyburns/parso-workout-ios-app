@@ -152,14 +152,16 @@ struct StrengthPlanSheet: View {
                         Spacer(minLength: 24)
                     }
                 }
-                Button(action: onClose) {
-                    Text("Continue").frame(maxWidth: .infinity)
+                if !isEditing {
+                    Button(action: onClose) {
+                        Text("Continue").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(CadencePrimaryButtonStyle(
+                        tint: CadenceTheme.strength,
+                        minHeight: CGFloat(CadenceTheme.primaryButtonHeight),
+                        labelFont: CadenceType.primaryAction))
+                    .accessibilityIdentifier("strength.plan.continue")
                 }
-                .buttonStyle(CadencePrimaryButtonStyle(
-                    tint: CadenceTheme.strength,
-                    minHeight: CGFloat(CadenceTheme.primaryButtonHeight),
-                    labelFont: CadenceType.primaryAction))
-                .accessibilityIdentifier("strength.plan.continue")
             }
             .frame(maxHeight: .infinity)
         }

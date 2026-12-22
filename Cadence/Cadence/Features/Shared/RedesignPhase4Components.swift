@@ -12,6 +12,7 @@ struct RedesignHeroCard: View {
     var detail: String? = nil
     var rationale: String? = nil
     var citationIDs: [String] = []
+    var coachSaysEnabled: Bool = true
     let tint: Color
     var actionTitle: LocalizedStringKey = "Start"
     var showsAction = true
@@ -33,7 +34,7 @@ struct RedesignHeroCard: View {
                     .foregroundStyle(CadenceTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if let rationale, !rationale.isEmpty {
+            if coachSaysEnabled, let rationale, !rationale.isEmpty {
                 Text(verbatim: rationale)
                     .cadenceFont(.bodyMedium)
                     .foregroundStyle(CadenceTheme.textPrimary)

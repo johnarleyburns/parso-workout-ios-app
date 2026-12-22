@@ -15,7 +15,7 @@ public enum PRTimelinePresenter {
         case improvement   // beat a previous record
     }
 
-    public struct Row: Equatable, Identifiable {
+    public struct Row: Equatable, Identifiable, Sendable {
         public let id: UUID
         public let exerciseName: String
         public let kind: PRKind
@@ -88,10 +88,10 @@ public enum PRTimelinePresenter {
     }
 
     static func dateLabel(_ date: Date, calendar: Calendar, now: Date) -> String {
-        let f = DateFormatter()
-        f.calendar = calendar
-        f.locale = .current
-        f.setLocalizedDateFormatFromTemplate("MMMd")
-        return f.string(from: date)
+        var style = Date.FormatStyle.dateTime.month(.abbreviated).day()
+        style.calendar = calendar
+        style.locale = .current
+        style.timeZone = calendar.timeZone
+        return date.formatted(style)
     }
 }

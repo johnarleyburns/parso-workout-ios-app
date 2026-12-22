@@ -56,7 +56,7 @@ enum WatchScreenshotData {
     }
 
     static var launch: WatchLiftLaunch {
-        WatchLiftLaunch(title: "Strength",
+        WatchLiftLaunch(title: "Custom Routine",
                         exerciseNames: strengthExercises,
                         repLadder: repLadder,
                         planPayload: planPayload,
@@ -83,9 +83,7 @@ enum WatchScreenshotData {
     }
 
     static var suggestedLaunch: WatchLiftLaunch {
-        var value = launch
-        value.title = "Upper Strength"
-        return value
+        launch
     }
 
     static var whyPresentation: WatchLiftWhyPresentation? {

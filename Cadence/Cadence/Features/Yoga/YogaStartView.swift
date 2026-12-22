@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 import CadenceCore
 import CadenceFeatures
+import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 /// Yoga start (SPEC §4.12 `YogaStart`): hero for the featured/shown routine

@@ -1,5 +1,6 @@
 import SwiftUI
 import CadenceCore
+import CadenceFeatures
 import CadenceWorkoutFeatures
 
 /// Cladiron Watch v4 screens 018 / 028 / 036 — saved confirmation shown

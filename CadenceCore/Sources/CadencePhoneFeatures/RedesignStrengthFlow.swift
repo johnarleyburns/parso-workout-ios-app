@@ -349,11 +349,13 @@ public enum StrengthSetFlowRouter {
         kind: SetKind) -> Bool {
         guard kind != .warmup else { return false }
         let remaining = contexts.reduce(0) { total, context in
-            let sets = context.pendingSets.filter {
-                $0.kind != .warmup && $0.performerID == performerID
-            }.count
-            let reps = performerID == nil ? context.pendingReps.count : 0
-            return total + sets + reps
+            if !context.pendingSets.isEmpty {
+                return total + context.pendingSets.filter {
+                    $0.kind != .warmup && $0.performerID == performerID
+                }.count
+            }
+            guard performerID == nil else { return total }
+            return total + context.pendingReps.count
         }
         return remaining == 1
     }

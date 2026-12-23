@@ -68,9 +68,20 @@ extension SessionView {
             if !prescriptions.contains(where: {
                 $0.exerciseName.caseInsensitiveCompare(exercise.name) == .orderedSame
             }) {
-                let sets = (0..<max(1, suggestion.plannedSets)).map { _ in
-                    PlannedSetPrescription(targetReps: suggestion.repRange.lowerBound,
-                                           targetWeightKg: nil)
+                // Follow the live workout's chosen Rep Scheme (e.g. 8-8-8 = 3
+                // sets); only fall back to the suggestion's set count when no
+                // scheme could be resolved.
+                let scheme = WorkoutRepScheme.used(by: session)
+                    ?? (session.plannedRepLadder.isEmpty ? nil : session.plannedRepLadder)
+                let sets: [PlannedSetPrescription]
+                if let scheme, WorkoutRepScheme.isValid(scheme) {
+                    sets = scheme.map { PlannedSetPrescription(targetReps: $0,
+                                                               targetWeightKg: nil) }
+                } else {
+                    sets = (0..<max(1, suggestion.plannedSets)).map { _ in
+                        PlannedSetPrescription(targetReps: suggestion.repRange.lowerBound,
+                                               targetWeightKg: nil)
+                    }
                 }
                 prescriptions.append(PlannedExercisePrescription(exerciseName: exercise.name,
                                                                  sets: sets))

@@ -35,6 +35,10 @@ struct WatchPreviewRepPicker: View {
                 .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
                 .accessibilityIdentifier("watchStrength.repPattern.\(pattern.id)")
             }
+            WatchBackButton { dismiss() }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+                .accessibilityIdentifier("watchStrength.repScheme.dismiss")
         }
         .listStyle(.plain)
         .environment(\.defaultMinListRowHeight, 0)
@@ -219,6 +223,10 @@ struct WatchPreviewRestPicker: View {
                 .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
                 .accessibilityIdentifier("watchStrength.rest.\(value)")
             }
+            WatchBackButton { dismiss() }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+                .accessibilityIdentifier("watchStrength.restPicker.dismiss")
         }
         .listStyle(.plain)
         .environment(\.defaultMinListRowHeight, 0)

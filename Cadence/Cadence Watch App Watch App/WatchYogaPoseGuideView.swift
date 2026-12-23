@@ -26,17 +26,8 @@ struct WatchYogaPoseGuideView: View {
     }
 
     var body: some View {
-        Group {
-            if let onBack {
-                guideContent
-                    .watchScreenTitle(navigationTitleText) {
-                        WatchBackButton(action: onBack)
-                    }
-            } else {
-                guideContent
-                    .watchScreenTitle(navigationTitleText)
-            }
-        }
+        guideContent
+            .watchScreenTitle(navigationTitleText, showsBack: false)
         .navigationBarTitleDisplayMode(.inline)
         .fullScreenCover(isPresented: $showingPhoto) {
             enlargedPhoto
@@ -50,6 +41,15 @@ struct WatchYogaPoseGuideView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     hero
                     WatchYogaPoseTextSections(pose: pose, onResume: resumeAction)
+                    WatchBackButton {
+                        if let onBack {
+                            WatchHaptics.tap()
+                            onBack()
+                        } else {
+                            dismiss()
+                        }
+                    }
+                    .accessibilityIdentifier("watch.yoga.guide.back")
                 }
                 .padding(.horizontal, 6)
                 .padding(.vertical, 6)

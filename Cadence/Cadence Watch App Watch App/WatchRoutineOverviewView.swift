@@ -9,6 +9,7 @@ import CadenceWorkoutFeatures
 struct WatchRoutineOverviewView: View {
     let routine: WatchStrengthRoutine
     @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
     @State private var primary: [MuscleGroup] = []
     @State private var supporting: [MuscleGroup] = []
     @State private var reviewRoutine = false
@@ -61,6 +62,8 @@ struct WatchRoutineOverviewView: View {
                 }
                 .buttonStyle(WatchPillStyle(kind: .primary))
                 .accessibilityIdentifier("watchRoutine.overview.review")
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchRoutine.overview.dismiss")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)

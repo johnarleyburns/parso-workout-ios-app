@@ -80,7 +80,7 @@ struct HomeAndProgressToolbarGuardTests {
         #expect(body.contains("cardioPickerPresented = true"))
         #expect(!body.contains("launch(.timer(.other)"))
         let dashboard = try source("Cadence/Cadence/Features/Home/HomeView+Dashboard.swift")
-        #expect(dashboard.contains("showsCoachSays: !quickCardioFlow"))
+        #expect(!dashboard.contains("showsCoachSays"))
         #expect(dashboard.contains("estimatedIntensity: pendingCardioEstimate"))
     }
 

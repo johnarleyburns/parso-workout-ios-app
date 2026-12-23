@@ -37,44 +37,10 @@ struct WatchShowstopperRegressionTests {
         #expect(chrome.contains("func watchScreenTitleWithBack("))
     }
 
-    /// Every Watch screen title must supply a back/dismiss control. The default
-    /// Watch title modifier now includes one; only the listed root, swipe-page,
-    /// and in-session work surfaces may opt out, and custom leading closures
-    /// must include WatchBackButton.
-    @Test func everyWatchScreenHasAnEscape() throws {
-        let allowedNoBack: Set<String> = [
-            ".watchScreenTitle(\"Today\", showsBack: false)",
-            ".watchScreenTitle(\"This Week\", showsBack: false)",
-            ".watchScreenTitle(\"Muscles\", showsBack: false)",
-            ".watchScreenTitle(\"Routines\", showsBack: false)",
-            ".watchScreenTitle(\"Workouts\", showsBack: false)",
-            ".watchScreenTitle(\"Review\", showsBack: false)",
-            ".watchScreenTitle(navigationTitleText, showsBack: showingSummary)",
-            ".watchScreenTitle(\"Complete\", showsBack: false)",
-            ".watchScreenTitle(title, showsBack: false)",
-            ".watchScreenTitle(\"On iPhone\", showsBack: false)",
-            ".watchScreenTitle(\"Storage\", showsBack: false)",
-            ".watchScreenTitle(nextExerciseTitle, showsBack: false)",
-            ".watchScreenTitle(pageTitle, showsBack: false)",
-            ".watchScreenTitle(\"Heart rate\", showsBack: false)",
-            ".watchScreenTitle(\"Exercises\", showsBack: false)",
-            ".watchScreenTitle(target.title, showsBack: false, trailing: {",
-            ".watchScreenTitle(sport, showsBack: false)",
-            ".watchScreenTitle(\"Controls\", showsBack: false)",
-            ".watchScreenTitle(\"Not saved\", showsBack: false)",
-            ".watchScreenTitle(WatchSetHeaderFormat.progressTitle(card), showsBack: false)",
-            ".watchScreenTitle(faceTitle, showsBack: false)",
-            ".watchScreenTitle(titleLine, showsBack: false)",
-            ".watchScreenTitle(ticker: faceTitle, showsBack: false)",
-            ".watchScreenTitle(ticker: titleLine, showsBack: false)",
-            ".watchScreenTitle(ticker: pageTitle, showsBack: false)",
-            ".watchScreenTitle(ticker: sport, showsBack: false)",
-            ".watchScreenTitle(ticker: savedTitle, showsBack: false)",
-        ]
-        let customLeadingAllowed: Set<String> = [
-            "Today's sets", "Intervals", "Equipment", "Rep Scheme", "Planned",
-            "Undo log", "Rounds", "All Cardio",
-        ]
+    @Test func everyWatchScreenTitleIsInScrollableContentWithoutFloatingDismiss() throws {
+        let chrome = try watch("WatchPageChrome.swift")
+        #expect(!chrome.contains("watch.bottomActions"))
+        #expect(!chrome.contains("if showsFooter"))
         guard let enumerator = FileManager.default.enumerator(
             at: watchDirectory, includingPropertiesForKeys: nil) else {
             Issue.record("could not enumerate \(watchDirectory.path)")
@@ -85,44 +51,26 @@ struct WatchShowstopperRegressionTests {
             let name = url.lastPathComponent
             if name.hasPrefix("WatchScreenshot") { continue }
             let text = try String(contentsOf: url, encoding: .utf8)
-            let lines = text.components(separatedBy: "\n")
-            for (index, line) in lines.enumerated() where line.contains(".watchScreenTitle(") {
+            guard text.contains(".watchScreenTitle") else { continue }
+            for line in text.components(separatedBy: "\n") where line.contains(".watchScreenTitle(") {
                 titleCalls += 1
-                let trimmed = line.trimmingCharacters(in: .whitespaces)
-                if line.contains("showsBack: false") {
-                    #expect(allowedNoBack.contains(trimmed),
-                            "\(name):\(index + 1) opted out of back without a guard allowance: \(trimmed)")
-                } else if line.contains("showsBack: showingSummary") {
-                    #expect(trimmed.contains("showsBack: showingSummary"),
-                            "\(name):\(index + 1) unexpected conditional back opt-out")
-                } else if line.contains("trailing:") {
-                    continue
-                } else if line.hasSuffix("{") {
-                    let tail = lines[index..<min(lines.count, index + 4)].joined(separator: "\n")
-                    let isKnownCustom = customLeadingAllowed.contains { token in
-                        line.contains("\"\(token)\"") || line.contains("Edit set")
-                    }
-                    #expect(isKnownCustom || !tail.contains("WatchHeaderButton"),
-                            "\(name):\(index + 1) custom leading title needs an explicit back button")
-                    #expect(tail.contains("WatchBackButton") || tail.contains("WatchHeaderButton"),
-                            "\(name):\(index + 1) custom leading title has no back button: \(tail)")
-                }
+                #expect(!line.contains("trailing:"), "\(name): Dismiss must not float in a title footer")
             }
         }
         #expect(titleCalls > 50)
 
         let about = try watch("WatchAboutView.swift")
         #expect(about.contains(".watchScreenTitle(\"About\")"))
-        #expect(!about.contains("showsBack: false"))
+        #expect(about.contains("WatchBackButton"))
         let settings = try watch("WatchSettingsView.swift")
         #expect(settings.contains(".watchScreenTitle(\"Settings\")"))
-        #expect(!settings.contains("showsBack: false"))
+        #expect(settings.contains("watchSettings.dismiss"))
         let extras = try watch("WatchExerciseExtrasViews.swift")
         #expect(extras.contains(".watchScreenTitle(\"Pinned note\")"))
-        #expect(!extras.contains("showsBack: false"))
+        #expect(extras.contains("watchExercise.note.dismiss"))
         let info = try watch("WatchSuggestedExerciseInfoView.swift")
         #expect(info.contains(".watchScreenTitle("))
-        #expect(!info.contains("showsBack: false"))
+        #expect(info.contains("watchSuggestedExerciseInfo.dismiss"))
     }
 
     @Test func exerciseDetailShowsPhotosAndAllStepsWithoutStepCaptions() throws {

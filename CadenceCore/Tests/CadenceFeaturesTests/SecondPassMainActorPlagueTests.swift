@@ -87,7 +87,7 @@ struct SecondPassMainActorPlagueTests {
                     "interval root must not read tick-derived `\(forbidden)`")
         }
         #expect(runnerView.contains("IntervalPhaseReadout"))
-        #expect(runnerView.contains("IntervalCoachSaysHost"))
+        #expect(!runnerView.contains("IntervalCoachSaysHost"))
         #expect(runnerView.contains("IntervalRouteReadout"))
         let leaves = try source("Cadence/Cadence/Features/Intervals/IntervalLiveLeaves.swift")
         #expect(leaves.contains("final class IntervalHRTracker"))
@@ -96,21 +96,7 @@ struct SecondPassMainActorPlagueTests {
         #expect(leaves.contains("struct IntervalPhaseBackground"))
     }
 
-    @Test func liveCoachSaysAndWallClockDoNotRedrawEverySecond() throws {
-        let wallClock = try source("Cadence/Cadence/Features/Shared/WallClockLabel.swift")
-        #expect(wallClock.contains("TimelineView(.periodic(from: .now, by: 60))"))
-        for path in [
-            "Cadence/Cadence/Features/Cardio/RecordCardioView.swift",
-            "Cadence/Cadence/Features/Cardio/OutdoorCardioView.swift",
-            "Cadence/Cadence/Features/Cardio/SwimRecordView.swift",
-        ] {
-            let text = try source(path)
-            #expect(text.contains("TimelineView(.periodic(from: .now, by: 60))"),
-                    "\(path) Coach says host must use a minute-bucket timeline")
-        }
-    }
-
-    @Test func preWorkoutHRGateLeavesOwnLiveObservations() throws {
+        @Test func preWorkoutHRGateLeavesOwnLiveObservations() throws {
         let view = try source("Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift")
         #expect(!view.contains("@Environment(AppModel"))
         #expect(!view.contains("@Query"))

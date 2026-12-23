@@ -10,10 +10,6 @@ extension SessionView {
     var scrollContent: some View {
         VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
             sessionStatusGroup
-            if isActiveSession && !isManualLog {
-                CoachSaysView(context: activeStrengthCoachSaysContext)
-                    .accessibilityIdentifier("session.coachSays")
-            }
             sessionHeaderBanners
             sessionEmptyActions
             sessionExerciseList
@@ -153,6 +149,21 @@ extension SessionView {
                     }
             }
         }
+        .sheet(item: $restNextExerciseDetail) { exercise in
+            NavigationStack {
+                ExerciseDetailView(
+                    exercise: exercise,
+                    actionTitle: "Swap",
+                    actionSystemImage: "arrow.triangle.2.circlepath",
+                    onAddToWorkout: {
+                        restNextExerciseDetail = nil
+                        let target: ExerciseSwap.SwapTarget = session.exercisesInOrder.contains {
+                            $0.id == exercise.id
+                        } ? .logged(exerciseID: exercise.id) : .planned(name: exercise.name)
+                        refreshStrengthSheetsAfterTransition { swapTarget = target }
+                    })
+            }
+        }
         .sheet(item: $swapTarget) { target in
             let pickAction: ExercisePickerView.PickAction = {
                 switch target {
@@ -283,7 +294,7 @@ extension SessionView {
             Text(model.watchHRStatusText)
         }
         .sheet(isPresented: $showHRConnect) {
-            HRConnectView(workoutType: nil, showsIntensityEstimate: false,
+            HRConnectView(workoutType: nil, showsIntensityEstimate: true,
                           startsStrengthWatch: true) { _, _ in
                 showHRConnect = false
             }

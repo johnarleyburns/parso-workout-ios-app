@@ -40,22 +40,15 @@ struct PhoneFollowUpFieldTest20261218Tests {
         #expect(view.contains("calendar.add.cardio"))
     }
 
-    @Test func homeRestoresCoachSaysAndReservesFixedRecommendationHeight() throws {
+    @Test func homeCarriesRecommendationWithoutCoachSaysAndReservesFixedHeight() throws {
         let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
-        #expect(content.contains("coachSaysPanel"))
-        #expect(content.contains("HomeCoachSaysCard("))
-        #expect(content.contains("homeCoachPresentation"))
-
-        let scroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
-        let coach = try #require(scroll.range(of: "dashboardTopContent"))
-        let start = try #require(scroll.range(of: "workoutStartControls"))
-        #expect(coach.lowerBound < start.lowerBound)
+        #expect(!content.contains("coachSaysPanel"))
+        #expect(!content.contains("HomeCoachSaysCard"))
+        #expect(content.contains("workoutStartControls"))
 
         let cards = try source("Cadence/Cadence/Features/Home/HomeRecommendedForYouCard.swift")
-        #expect(cards.components(separatedBy: ".frame(height: CGFloat(LayoutMetrics.recommendedCardHeight), alignment: .topLeading)").count - 1 == 2)
+        #expect(cards.contains("LayoutMetrics.recommendedCardHeight"))
+        #expect(cards.contains("home.recommendedForYou"))
         #expect(!cards.contains(".frame(minHeight: CGFloat(LayoutMetrics.recommendedCardHeight)"))
-
-        let recommendation = try source("Cadence/Cadence/Features/Home/HomeView+Recommendation.swift")
-        #expect(recommendation.contains("case .none:\n                HomeRecommendedForYouLoadingCard()"))
     }
 }

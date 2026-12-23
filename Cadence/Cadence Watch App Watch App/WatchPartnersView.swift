@@ -12,7 +12,6 @@ struct WatchPartnersView: View {
     @Environment(WatchWorkoutManager.self) private var manager
     @Query(filter: #Predicate<Person> { !$0.isMe && !$0.isArchived }, sort: \Person.name) private var people: [Person]
     @State private var newPartner = ""
-    @State private var isReordering = false
 
     var body: some View {
         let performers = orderedPerformers
@@ -23,21 +22,6 @@ struct WatchPartnersView: View {
                     .foregroundStyle(WatchTone.secondary)
                     .accessibilityIdentifier("watchPartners.empty")
             } else {
-                if performers.count > 1 {
-                    Button {
-                        WatchHaptics.tap()
-                        isReordering.toggle()
-                    } label: {
-                        WatchTitleSubtitleCard(
-                            title: isReordering ? "Done reordering" : "Reorder",
-                            icon: "arrow.up.arrow.down",
-                            iconColor: WatchTone.accent)
-                    }
-                    .buttonStyle(.plain)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
-                    .accessibilityIdentifier("watchPartners.reorder")
-                }
                 ForEach(Array(performers.enumerated()), id: \.element.id) { entry in
                     let offset = entry.offset
                     let option = entry.element
@@ -56,17 +40,17 @@ struct WatchPartnersView: View {
                             }
                         }
                 }
-                Button {
-                    WatchHaptics.tap()
-                    close()
-                } label: {
-                    WatchTitleSubtitleCard(title: "Done", showsChevron: true)
-                }
-                .buttonStyle(.plain)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
-                .accessibilityIdentifier("watchPartners.done")
             }
+            Button {
+                WatchHaptics.tap()
+                close()
+            } label: {
+                WatchTitleSubtitleCard(title: "Done", showsChevron: true)
+            }
+            .buttonStyle(.plain)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+            .accessibilityIdentifier("watchPartners.done")
             Section("From your iPhone") {
                 if phonePartnerNames.isEmpty {
                     Text("No partners on your iPhone yet.")
@@ -112,20 +96,7 @@ struct WatchPartnersView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle("Partners", showsBack: true, trailing: {
-            if performers.count > 1 {
-                Button {
-                    WatchHaptics.tap()
-                    isReordering.toggle()
-                } label: {
-                    Label(isReordering ? "Done reordering" : "Reorder",
-                          systemImage: isReordering ? "checkmark" : "arrow.up.arrow.down")
-                }
-                .buttonStyle(WatchPillStyle(kind: .secondary))
-                .accessibilityLabel(Text(isReordering ? "Done reordering" : "Reorder"))
-                .accessibilityIdentifier("watchPartners.reorder.toolbar")
-            }
-        })
+        .watchScreenTitle("Partners", showsBack: false)
     }
 
     @ViewBuilder
@@ -136,62 +107,33 @@ struct WatchPartnersView: View {
         let fill = isCurrent ? (isPartner ? WatchTone.cardioDeep : WatchTone.accentSoft) : WatchTone.surface
         let titleColor = isCurrent ? (isPartner ? WatchTone.cardio : WatchTone.accent) : WatchTone.primary
         let status: String? = isCurrent ? "Lifting" : (isNext ? "Next" : nil)
-        let content = HStack(spacing: 6) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(option.name)
-                    .watchBodySemibold()
-                    .foregroundStyle(titleColor)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let status {
-                    Text(status)
-                        .watchCaption()
-                        .foregroundStyle(isCurrent ? titleColor : WatchTone.secondary)
+        Button {
+            WatchHaptics.tap()
+            model.selectPerformer(at: option.index)
+            close()
+        } label: {
+            HStack(spacing: 6) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(option.name)
+                        .watchBodySemibold()
+                        .foregroundStyle(titleColor)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let status {
+                        Text(status)
+                            .watchCaption()
+                            .foregroundStyle(isCurrent ? titleColor : WatchTone.secondary)
+                    }
                 }
+                Spacer(minLength: 4)
             }
-            Spacer(minLength: 4)
-            if isReordering {
-                Button {
-                    WatchHaptics.tap()
-                    model.movePerformerAtRotationOffset(offset, by: -1)
-                } label: {
-                    Image(systemName: "chevron.up").frame(minWidth: 32, minHeight: 36)
-                }
-                .buttonStyle(.plain)
-                .disabled(offset == 0)
-                .opacity(offset == 0 ? 0.3 : 1)
-                .accessibilityLabel(Text("Move up"))
-                .accessibilityIdentifier("watchPerformer.\(option.name).up")
-                Button {
-                    WatchHaptics.tap()
-                    model.movePerformerAtRotationOffset(offset, by: 1)
-                } label: {
-                    Image(systemName: "chevron.down").frame(minWidth: 32, minHeight: 36)
-                }
-                .buttonStyle(.plain)
-                .disabled(offset == count - 1)
-                .opacity(offset == count - 1 ? 0.3 : 1)
-                .accessibilityLabel(Text("Move down"))
-                .accessibilityIdentifier("watchPerformer.\(option.name).down")
-            }
+            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(fill))
+            .contentShape(Rectangle())
         }
-        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 4)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(fill))
-        .contentShape(Rectangle())
-        if isReordering {
-            content
-        } else {
-            Button {
-                WatchHaptics.tap()
-                model.selectPerformer(at: option.index)
-                close()
-            } label: {
-                content
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(Text("Makes this person the current lifter"))
-        }
+        .buttonStyle(.plain)
+        .accessibilityHint(Text("Makes this person the current lifter"))
     }
 
     /// Performer roster in the user's rotation order (stable identity indexes).

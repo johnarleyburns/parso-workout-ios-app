@@ -28,11 +28,12 @@ struct TodayFollowUp20261219Tests {
 
     // MARK: Today alignment
 
-    @Test func todayStartHeaderAlignsWithCardContentAndAllActivitiesWithProgress() throws {
+    @Test func todayStartGridIsTwoByTwoTilesWithLargeTargets() throws {
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
-        let header = try chunk(in: controls, from: "Start a workout", to: "LazyVGrid")
-        #expect(header.contains(".padding(.horizontal, CadenceTheme.cardInset)"),
-                "Start a workout and All activities must share the card content inset with This Week / Progress")
+        #expect(controls.contains("case strength, cardio, yoga, easy"))
+        #expect(controls.contains("return 2"))
+        #expect(controls.contains("minHeight: 132"))
+        #expect(controls.contains("spacing: 12"))
     }
 
     @Test func observationsRowUsesSameIconColumnAsYoga() throws {
@@ -43,10 +44,11 @@ struct TodayFollowUp20261219Tests {
         #expect(yoga.contains(".frame(width: CadenceTheme.rowIconColumn)"))
     }
 
-    @Test func launchTilesUseTheSavedRowIconColumn() throws {
+    @Test func launchTilesUseLargeEqualTargets() throws {
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
-        let tile = try chunk(in: controls, from: "private func launchTile", to: "private func start(")
-        #expect(tile.contains(".frame(width: CadenceTheme.rowIconColumn, height: CadenceTheme.rowIconColumn)"))
+        let tile = try chunk(in: controls, from: "private func launchTile", to: "private var")
+        #expect(tile.contains("minHeight: 132"))
+        #expect(tile.contains("CadenceTheme.hitTarget"))
         #expect(!tile.contains(".frame(width: 32, height: 32)"))
         let supporting = try source("Cadence/Cadence/Features/Home/HomeTodaySupportingSections.swift")
         #expect(supporting.contains("private struct HomeTodayModuleRow"))
@@ -86,11 +88,10 @@ struct TodayFollowUp20261219Tests {
 
     @Test func todayRenderPathReadsCachedProjectionAndSchedule() throws {
         let scroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
-        let primary = try chunk(in: scroll, from: "private func todayPrimaryColumn", to: "private var weeklyDashboardScroll")
-        #expect(primary.contains("displayedCoachProjection"))
-        #expect(!primary.contains("homeCoachTodayProjection()"))
-        #expect(primary.contains("dashboardTopContent"))
+        let primary = try chunk(in: scroll, from: "private var todayPrimaryColumn", to: "private var weeklyDashboardScroll")
+        #expect(primary.contains("homeTodayScheduleOrRecommendationContent"))
         #expect(primary.contains("workoutStartControls"))
+        #expect(!primary.contains("homeCoachTodayProjection()"))
         #expect(!primary.contains("YogaHomeEntryCard"))
         #expect(!primary.contains("HomeObservationsBar"))
         #expect(scroll.contains(".task(id: homeCoachProjectionRefreshKey)"))

@@ -127,11 +127,10 @@ struct WatchFieldTestLayoutGuardTests {
         let rest = try watch("WatchRestView.swift")
         #expect(!rest.contains("Resting after"))
         #expect(rest.contains("model.currentPerformerName"))
-        #expect(rest.contains("watchRest.nextReps"))
-        #expect(rest.contains("WatchMetricField("))
-        #expect(rest.contains("WatchSetFieldsLayout"))
+        #expect(!rest.contains("WatchMetricField("))
+        #expect(!rest.contains("WatchSetFieldsLayout"))
         let nextExerciseTitle = try #require(rest.range(of: "private var nextExerciseTitle: String"))
-        let titleChunk = String(rest[nextExerciseTitle.lowerBound...].prefix(200))
+        let titleChunk = String(rest[nextExerciseTitle.lowerBound...].prefix(300))
         #expect(titleChunk.contains("restExercise?.name.localizedExerciseName"))
         #expect(rest.contains(".watchScreenTitle(nextExerciseTitle, showsBack: false)"))
         #expect(!rest.contains("Text(nextExerciseTitle)"))
@@ -149,10 +148,10 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(!preview.contains("WatchPreviewExerciseSuggestionView"))
     }
 
-    @Test func addExerciseUsesANavTitleBackBarAndSearchFirstList() throws {
+    @Test func addExerciseUsesAScrollBackAndSearchFirstList() throws {
         let add = try addExerciseSource()
         #expect(add.contains("mode.pageTitle"))
-        #expect(add.contains(".watchScreenTitleWithBack"))
+        #expect(add.contains(".watchScreenTitle(pageTitleText, showsBack: false)"))
         #expect(add.contains("previewEntry = nil"))
         #expect(add.contains("Create exercise"))
         #expect(add.contains("WatchAddExerciseSuggestionPresentation.rowIdentifierPrefix"))
@@ -299,7 +298,8 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(home.contains("if isVisible"))
         #expect(home.contains("Color.clear"))
         let strength = try watch("WatchStrengthView.swift")
-        #expect(strength.contains("isVisible: page == .exercises"))
+        #expect(!strength.contains("Page.exercises"))
+        #expect(strength.contains("Page.setEntry"))
     }
 
     @Test func pausedAndEndedStatesUseTheRequestedColours() throws {
@@ -453,9 +453,10 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(rest.contains("savedBlock"))
         #expect(rest.contains("restRing"))
         #expect(rest.contains("Text(\"Saved\")"))
-        #expect(rest.contains("Edit set ›"))
-        #expect(rest.contains("WatchSetFieldsLayout"))
-        #expect(rest.contains("Button(\"+30s\")"))
+        #expect(rest.contains("Text(\"Edit Last Set\")"))
+        #expect(!rest.contains("WatchSetFieldsLayout"))
+        #expect(!rest.contains("+30s"))
+        #expect(rest.contains("floatingAdvanceButton"))
         #expect(!rest.contains(".navigationTitle(\"Rest\")"))
         #expect(!rest.contains("WatchPageHeader(title: \"Workout\")"))
         #expect(!rest.contains("WatchToolbarClock"))

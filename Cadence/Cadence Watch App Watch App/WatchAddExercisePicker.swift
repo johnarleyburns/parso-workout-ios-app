@@ -65,35 +65,7 @@ struct WatchAddExercisePicker: View {
                 }
             }
         }
-        .watchScreenTitleWithBack(pageTitleText, enabled: true,
-                                  onBack: {
-                                      if previewEntry != nil {
-                                          previewEntry = nil
-                                      } else {
-                                          onBack()
-                                      }
-                                  },
-                                  trailing: {
-                                      if previewEntry == nil, mode == .find {
-                                          Button {
-                                              showingFilters = true
-                                          } label: {
-                                              Label("Filters", systemImage: "line.3.horizontal.decrease.circle")
-                                          }
-                                          .accessibilityIdentifier("watchAddExercise.filters")
-                                          .accessibilityLabel("Filters")
-                                      } else if previewEntry == nil, mode.showsSuggestAnother {
-                                          Button {
-                                              WatchHaptics.tap()
-                                              suggestionShell.suggestAnother(activeNames: existingNames,
-                                                                             activeWorkingSets: activeWorkingSets)
-                                          } label: {
-                                              Label("Suggest another", systemImage: "arrow.clockwise")
-                                          }
-                                          .accessibilityIdentifier("watchAddExercise.another")
-                                          .accessibilityLabel("Suggest another")
-                                      }
-                                  })
+        .watchScreenTitle(pageTitleText, showsBack: false)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .sheet(isPresented: $showingBrowse) {
@@ -111,14 +83,16 @@ struct WatchAddExercisePicker: View {
                     WatchExerciseFilterSection(filter: $filter, entries: catalog.entries)
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+                    Button("Done") { showingFilters = false }
+                        .buttonStyle(WatchPillStyle(kind: .primary))
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets(top: 6, leading: 4, bottom: 4, trailing: 4))
+                        .accessibilityIdentifier("watchAddExercise.filters.done")
                 }
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
                 .background(WatchTone.canvas.ignoresSafeArea())
-                .watchScreenTitle("Equipment", showsBack: true, trailing: {
-                    Button("Done") { showingFilters = false }
-                        .accessibilityIdentifier("watchAddExercise.filters.done")
-                })
+                .watchScreenTitle("Equipment", showsBack: false)
             }
         }
         .task {
@@ -187,6 +161,40 @@ struct WatchAddExercisePicker: View {
             } else {
                 coachSuggestionContent
             }
+            if mode == .find {
+                Button {
+                    WatchHaptics.tap()
+                    showingFilters = true
+                } label: {
+                    WatchTitleSubtitleCard(title: "Filters", showsChevron: true)
+                }
+                .buttonStyle(.plain)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+                .accessibilityIdentifier("watchAddExercise.filters")
+            } else if mode.showsSuggestAnother {
+                Button {
+                    WatchHaptics.tap()
+                    suggestionShell.suggestAnother(activeNames: existingNames,
+                                                   activeWorkingSets: activeWorkingSets)
+                } label: {
+                    WatchTitleSubtitleCard(title: "Suggest another", showsChevron: true)
+                }
+                .buttonStyle(.plain)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+                .accessibilityIdentifier("watchAddExercise.another")
+            }
+            WatchBackButton {
+                if previewEntry != nil {
+                    previewEntry = nil
+                } else {
+                    onBack()
+                }
+            }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+            .accessibilityIdentifier("watchAddExercise.dismiss")
         }
         .listStyle(.plain)
         .listSectionSpacing(.compact)

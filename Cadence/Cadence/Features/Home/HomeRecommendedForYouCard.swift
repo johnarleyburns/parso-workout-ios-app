@@ -31,7 +31,7 @@ struct HomeRecommendedForYouLoadingCard: View {
     }
 }
 
-/// The one-tap recommendation hero between Coach says and Start a Workout.
+/// The one-tap recommendation hero above Start a Workout.
 /// It never starts a workout automatically: Start opens the existing strength
 /// review or cardio setup flow, and Another reruns the novelty-aware engine.
 /// Longer detail lives behind the Info button.
@@ -65,31 +65,40 @@ struct HomeRecommendedForYouCard: View {
                 .accessibilityIdentifier("home.recommendedForYou.info")
             }
 
-            HStack(alignment: .top, spacing: CadenceTheme.cardSpacing) {
-                Image(systemName: recommendation.symbol)
-                    .cadenceFont(.title)
-                    .foregroundStyle(CadenceTheme.accentText)
-                    .frame(minWidth: CadenceTheme.hitTarget, minHeight: CadenceTheme.hitTarget)
-                    .background(CadenceTheme.accent.opacity(0.14), in: Circle())
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
-                    Text(recommendation.title)
+            Button {
+                Haptics.selection()
+                onStart()
+            } label: {
+                HStack(alignment: .top, spacing: CadenceTheme.cardSpacing) {
+                    Image(systemName: recommendation.symbol)
                         .cadenceFont(.title)
-                        .foregroundStyle(CadenceTheme.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("home.recommendedForYou.title")
-                    Label(timeText, systemImage: "clock")
-                        .cadenceFont(.caption)
                         .foregroundStyle(CadenceTheme.accentText)
-                        .accessibilityIdentifier("home.recommendedForYou.time")
-                    Text(recommendation.reason)
-                        .cadenceFont(.body)
-                        .foregroundStyle(CadenceTheme.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .layoutPriority(1)
-                        .accessibilityIdentifier("home.recommendedForYou.reason")
+                        .frame(minWidth: CadenceTheme.hitTarget, minHeight: CadenceTheme.hitTarget)
+                        .background(CadenceTheme.accent.opacity(0.14), in: Circle())
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                        Text(recommendation.title)
+                            .cadenceFont(.title)
+                            .foregroundStyle(CadenceTheme.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("home.recommendedForYou.title")
+                        Label(timeText, systemImage: "clock")
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.accentText)
+                            .accessibilityIdentifier("home.recommendedForYou.time")
+                        Text(recommendation.reason)
+                            .cadenceFont(.body)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .layoutPriority(1)
+                            .accessibilityIdentifier("home.recommendedForYou.reason")
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("home.recommendedForYou.open")
 
             HStack(spacing: 10) {
                 Button(action: onStart) {

@@ -14,7 +14,6 @@ struct RecordCardioView: View {
     var customTitle: String? = nil
     var captureHR = false
     var estimatedIntensity: EstimatedCardioIntensity? = nil
-    var showsCoachSays = true
     var warmupMinutes: Int = 0
     var cooldownMinutes: Int = 0
     var onSaved: (CardioWorkout) -> Void = { _ in }
@@ -60,7 +59,6 @@ struct RecordCardioView: View {
                             NavigationStack {
                                 RecordCardioLiveScreen(
                                     recorder: recorder,
-                                    showsCoachSays: showsCoachSays,
                                     onPauseToggle: { togglePause(recorder) },
                                     onEnd: { requestEnd(recorder) },
                                     onCancel: {
@@ -139,7 +137,6 @@ struct RecordCardioView: View {
 
 private struct RecordCardioLiveScreen: View {
     let recorder: CardioRecorder
-    let showsCoachSays: Bool
     let onPauseToggle: () -> Void
     let onEnd: () -> Void
     let onCancel: () -> Void
@@ -147,7 +144,6 @@ private struct RecordCardioLiveScreen: View {
     @Environment(AppModel.self) var model
     @Environment(AppSettings.self) var settings
     @State private var showingHR = false
-    @State private var showingCoach = false
     @State private var showingSounds = false
     @State private var confirmingCancel = false
 
@@ -159,10 +155,6 @@ private struct RecordCardioLiveScreen: View {
                 }, canDismiss: recorder.isPaused) {
                     Button("Heart rate") { showingHR = true }
                         .accessibilityIdentifier("record.menu.hr")
-                    if showsCoachSays {
-                        Button("Coach says") { showingCoach = true }
-                            .accessibilityIdentifier("record.menu.coach")
-                    }
                     Button("Workout sounds") { showingSounds = true }
                         .accessibilityIdentifier("record.menu.sounds")
                     Button("Cancel", role: .destructive) { confirmingCancel = true }
@@ -198,13 +190,6 @@ private struct RecordCardioLiveScreen: View {
                 }
             }
         }
-        .sheet(isPresented: $showingCoach) {
-            CardioInfoSheet(title: "Coach says") {
-                TimelineView(.periodic(from: .now, by: 60)) { _ in
-                    CoachSaysView(context: Self.liveCoachSays(recorder))
-                }
-            }
-        }
         .sheet(isPresented: $showingSounds) {
             CardioInfoSheet(title: "Sounds") {
                 Toggle("Workout sounds", isOn: Binding(
@@ -226,16 +211,6 @@ private struct RecordCardioLiveScreen: View {
                                           maximumHRSource: .userEntered)
         }
         return .ageEstimated(age: settings.userAge)
-    }
-
-    /// Buckets Coach says to elapsed-minute boundaries, not per-tick seconds.
-    static func liveCoachSays(_ recorder: CardioRecorder) -> CoachSaysContext {
-        CoachSaysContexts.cardio(
-            title: recorder.type.displayName,
-            elapsed: TimeInterval(recorder.elapsed),
-            distanceM: recorder.usesGPS ? recorder.distanceMeters : nil,
-            paceSecPerKm: recorder.usesGPS ? recorder.pace : nil,
-            refreshKey: "\(recorder.elapsed / 60)")
     }
 }
 

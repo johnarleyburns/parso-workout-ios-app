@@ -39,6 +39,7 @@ struct PreWorkoutHRView: View {
     let onCancel: () -> Void
 
     @State private var watchSelected = false
+    @State private var showsDetails = false
     @State private var estimate: EstimatedCardioIntensity = .moderate
 
     var body: some View {
@@ -56,6 +57,31 @@ struct PreWorkoutHRView: View {
                         .cadenceFont(.body)
                         .foregroundStyle(CadenceTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    Button {
+                        Haptics.selection()
+                        withAnimation(.snappy(duration: 0.18)) { showsDetails.toggle() }
+                    } label: {
+                        Text(showsDetails ? "Hide details" : "Show details...")
+                            .cadenceFont(.captionSemibold)
+                            .foregroundStyle(CadenceTheme.accentText)
+                            .frame(minHeight: CadenceTheme.hitTarget, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("prehr.details.toggle")
+                    if showsDetails {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Cladiron opens on your Apple Watch by itself. Wait here while it connects; it can take up to a minute.")
+                            Text("You can also start an exercise directly in Cladiron on your Apple Watch.")
+                            Text("No heart rate arrived from your Apple Watch. Check that it’s on your wrist and unlocked, then tap Check for Live HR.")
+                        }
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("prehr.details")
+                    }
                 }
 
                 VStack(spacing: CadenceTheme.cardSpacing) {

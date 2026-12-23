@@ -51,11 +51,6 @@ extension PhoneScreenshotCatalogContent {
             NavigationStack { CoachMethodologyView() }
         case .coachAboutView:
             NavigationStack { CoachAboutView() }
-        case .coachSaysStatusView:
-            NavigationStack { CoachSaysStatusView() }
-        case .coachSaysDetailSheet:
-            CoachSaysDetailSheet(
-                text: "You have trained consistently this week. Your next upper-body session covers the remaining chest and shoulder volume while keeping a full recovery day between hard sessions.")
         case .settingsCoachInsightsView:
             NavigationStack { SettingsCoachInsightsView() }
         case .trainingProgressView:

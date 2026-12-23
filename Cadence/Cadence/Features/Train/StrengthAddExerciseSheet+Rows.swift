@@ -7,24 +7,19 @@ import CadencePhoneFeatures
 extension StrengthAddExerciseSheet {
     func addRow(_ entry: ExerciseCatalogEntry) -> some View {
         HStack(spacing: 12) {
-            ExerciseThumbnail(
-                imageName: entry.imageName,
-                exerciseID: entry.id,
-                customPhotoCount: entry.customPhotoCount,
-                compact: true,
-                slotID: "strength.add.search",
-                accessibilityIdentifierSuffix: entry.id.uuidString)
             Text(verbatim: entry.name.localizedExerciseName)
                 .cadenceFont(.bodySemibold)
                 .foregroundStyle(CadenceTheme.textPrimary)
             Spacer(minLength: 0)
-            Image(systemName: "plus")
-                .cadenceFont(.bodySemibold)
-                .foregroundStyle(CadenceTheme.strength).accessibilityHidden(true)
+            Image(systemName: "chevron.right")
+                .cadenceFont(.captionSemibold)
+                .foregroundStyle(CadenceTheme.textSecondary)
+                .accessibilityHidden(true)
         }
         .padding(.horizontal, CadenceTheme.cardInset)
         .frame(minHeight: CadenceTheme.rowMinHeight)
         .contentShape(Rectangle())
+        .accessibilityIdentifier("strength.add.search.\(entry.id.uuidString)")
     }
 
     func reasonLine(for exercise: SuggestedWorkoutExercise) -> String {

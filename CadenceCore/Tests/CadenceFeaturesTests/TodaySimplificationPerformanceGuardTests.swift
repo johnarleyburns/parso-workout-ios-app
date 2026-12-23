@@ -17,12 +17,12 @@ struct TodaySimplificationPerformanceGuardTests {
 
     // MARK: Simplified Today
 
-    @Test func todayShowsOnlyCoachWeatherAndStrengthCardio() throws {
+    @Test func todayShowsRecommendationAndTwoByTwoStartGrid() throws {
         let scroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
         let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
 
-        #expect(scroll.contains("dashboardTopContent(presentation: presentation,"))
+        #expect(scroll.contains("homeTodayScheduleOrRecommendationContent"))
         #expect(scroll.contains("workoutStartControls"))
         #expect(!scroll.contains("YogaHomeEntryCard()"))
         #expect(!scroll.contains("HomeObservationsBar("))
@@ -30,19 +30,11 @@ struct TodaySimplificationPerformanceGuardTests {
         #expect(!scroll.contains("TodayIndoorAlternativeCard"))
         #expect(!scroll.contains("homeRemainingScheduleSection"))
         #expect(!scroll.contains("homeHistorySection"))
-
-        let topStart = try #require(content.range(of: "func dashboardTopContent"))
-        let coachStart = try #require(content.range(of: "func coachSaysPanel",
-                                                   range: topStart.lowerBound..<content.endIndex))
-        let topBody = String(content[topStart.lowerBound..<coachStart.lowerBound])
-        #expect(topBody.contains("coachSaysPanel("))
-        #expect(!topBody.contains("HomeRecommendedForYouCard"))
-        #expect(!topBody.contains("HomeTodayScheduleCard"))
-        #expect(!topBody.contains("TodayWeekRingsCard"))
-        #expect(!topBody.contains("HomeObservationsBar"))
+        #expect(!content.contains("coachSaysPanel"))
+        #expect(!content.contains("HomeCoachSaysCard"))
 
         #expect(controls.contains("private enum LaunchTile"))
-        #expect(controls.contains("case strength, cardio, yoga"))
+        #expect(controls.contains("case strength, cardio, yoga, easy"))
         #expect(!controls.contains("case .run"))
         #expect(!controls.contains("case .walk"))
         #expect(controls.contains("case .yoga: return \"Yoga\""))
@@ -51,26 +43,26 @@ struct TodaySimplificationPerformanceGuardTests {
         #expect(!controls.contains("All activities"))
         #expect(!controls.contains("showingAllActivities = true"))
         #expect(!controls.contains("CardioTypePickerView("))
-        #expect(controls.contains("Text(\"Easy options\")"))
+        #expect(!controls.contains("Text(\"Easy options\")"))
         #expect(controls.contains("onEasyOptions()"))
         #expect(controls.contains("case .strength: onQuickLift()"))
         #expect(controls.contains("case .cardio: onQuickCardio()"))
     }
 
-    @Test func todayHeaderOverflowIsRemovedAndEasyOptionsMovedToStart() throws {
+    @Test func todayHeaderHasGreetingNoOverflowAndEasyTile() throws {
         let header = try source("Cadence/Cadence/Features/Home/TodayRedesignViews.swift")
         #expect(!header.contains("Menu {"))
         #expect(!header.contains("home.more"))
         #expect(!header.contains("Label(\"Saved workouts\""))
         #expect(!header.contains("Label(\"Browse routines\""))
+        #expect(header.contains("TodayGreeting(date: context.date)"))
         let scroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
         #expect(!scroll.contains("onRoutines:"))
-        #expect(!scroll.contains("onYoga:"))
         #expect(!scroll.contains("onSavedWorkouts:"))
         #expect(scroll.contains("onSettings: { path.append(HomeRoute.settings) }"))
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
-        #expect(controls.contains("Text(\"Easy options\")"))
-        #expect(controls.contains("onEasyOptions()"))
+        #expect(!controls.contains("Text(\"Easy options\")"))
+        #expect(controls.contains("case .easy: onEasyOptions()"))
         let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
         #expect(content.contains("onEasyOptions: { recoveryOptionsPresented = true }"))
     }
@@ -90,22 +82,7 @@ struct TodaySimplificationPerformanceGuardTests {
         #expect(scroll.contains("supporterThanksPresented = true"))
     }
 
-    @Test func weatherRowShowsAbbreviatedDateInsteadOfOldHeaderOrAttribution() throws {
-        let card = try source("Cadence/Cadence/Features/Home/HomeCoachSaysCard.swift")
-        #expect(card.contains("var dateText: String"))
-        #expect(card.contains("Text(verbatim: dateText)"))
-        #expect(!card.contains("Text(\"Apple Weather\")"))
-        let date = try source("Cadence/Cadence/Features/Home/HomeView+WeatherDate.swift")
-        #expect(date.contains("f.setLocalizedDateFormatFromTemplate(\"EEEMMMd\")"))
-        #expect(date.contains("var weatherDateText: String"))
-        let home = try source("Cadence/Cadence/Features/Home/HomeView.swift")
-        #expect(!home.contains("headerDateText"))
-        #expect(!home.contains("headerDateFormatter"))
-        let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
-        #expect(content.contains("dateText: weatherDateText"))
-    }
-
-    @Test func workoutHistoryLivesOnProgressNotToday() throws {
+        @Test func workoutHistoryLivesOnProgressNotToday() throws {
         let progress = try source("Cadence/Cadence/Features/Progress/ProgressView.swift")
         #expect(progress.contains("weeklyVolume, muscles, tests, history"))
         #expect(progress.contains("path.append(ProgressDetailRoute.history)"))

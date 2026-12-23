@@ -132,6 +132,9 @@ public enum WatchSetEntryPresentation {
     /// Compact lifter chip on the set card; avoiding a full 44pt control row
     /// keeps the keypad inside the Watch viewport.
     public static let lifterChipMinHeight: Double = 26
+    /// Shared height for the weight/reps fields and the RPE/RIR buttons so
+    /// the effort controls line up exactly with the metric fields.
+    public static let metricFieldMinHeight: Double = 44
 }
 
 /// Elapsed / remaining copy for the Watch strength controls page. The old

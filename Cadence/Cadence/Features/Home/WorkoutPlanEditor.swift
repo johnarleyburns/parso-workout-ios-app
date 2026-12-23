@@ -144,7 +144,11 @@ struct WorkoutPlanEditor: View {
                                                  presentation: .planned,
                                                  accessibilityPrefix: "plan",
                                                  performers: planVolumePerformers,
-                                                 performerStates: planVolumePerformerStates)
+                                                 performerStates: planVolumePerformerStates,
+                                                 plannedExerciseCount: plan.exercises.count,
+                                                 plannedSetCount: plan.exercises.reduce(0) {
+                                                     $0 + $1.sets.filter { !$0.isWarmup }.count
+                                                 })
                     }
 
                     if suggestedStrength != nil {
@@ -153,7 +157,6 @@ struct WorkoutPlanEditor: View {
                         if allowsStart { sendToWatchButton }
                         if allowsStart { startButton }
                     }
-                    if allowsStart { planScheduleSection }
                 }
                 .padding(.top, CadenceTheme.pageTopInset)
                 .padding(.bottom, CadenceTheme.pageBottomInset)
@@ -203,12 +206,7 @@ struct WorkoutPlanEditor: View {
                 .accessibilityLabel("Close workout plan")
                 .accessibilityIdentifier("editor.close")
             }
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Button { suggestExercise() } label: {
-                    Image(systemName: "plus")
-                }
-                .accessibilityLabel("Add exercise")
-                .accessibilityIdentifier("editor.addExercise")
+            ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     planOverflowMenu
                 } label: {

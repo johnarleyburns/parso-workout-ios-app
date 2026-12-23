@@ -104,18 +104,19 @@ struct WatchCladironConceptGuardTests {
         let rest = try watch("WatchRestView.swift")
         #expect(rest.contains("savedBlock"))
         #expect(rest.contains("restRing"))
-        #expect(rest.contains("WatchSetFieldsLayout"))
-        #expect(rest.contains("Button(\"+30s\")") || rest.contains("Button(\"Skip\")"))
-        #expect(!rest.contains(".frame(width: 72, height: 72)"))
+        #expect(!rest.contains("WatchSetFieldsLayout"))
+        #expect(!rest.contains("Button(\"+30s\")"))
+        #expect(!rest.contains("Button(\"Skip\")"))
+        #expect(rest.contains("Text(\"Edit Last Set\")"))
+        #expect(rest.contains("floatingAdvanceButton"))
     }
 
-    @Test func partnersScreenOffersReorderAndFirstTurnControls() throws {
+    @Test func partnersScreenOffersFirstTurnSelectionAndOneDone() throws {
         let partners = try watch("WatchPartnersView.swift")
         #expect(partners.contains("model.performerOptionsInRotationOrder"))
-        #expect(partners.contains("model.movePerformerAtRotationOffset(offset, by: -1)"))
-        #expect(partners.contains("model.movePerformerAtRotationOffset(offset, by: 1)"))
-        #expect(partners.contains("isReordering.toggle()"))
-        #expect(partners.contains("watchPartners.reorder"))
+        #expect(!partners.contains("movePerformerAtRotationOffset"))
+        #expect(!partners.contains("isReordering"))
+        #expect(!partners.contains("watchPartners.reorder"))
         #expect(partners.contains("Text(status)"))
         #expect(partners.contains("WatchTitleSubtitleCard(title: \"Done\""))
         #expect(partners.contains("watchPartners.done"))
@@ -124,8 +125,6 @@ struct WatchCladironConceptGuardTests {
         let picker = try watch("WatchStrengthPreviewPickers.swift")
         #expect(picker.contains("Section(\"Starts first\")"))
         #expect(picker.contains("setup.startingLifterName = name"))
-        #expect(picker.contains("setup.reorderPartner(name, by: -1)"))
-        #expect(picker.contains("watchStrength.partner.first."))
     }
 
     @Test func liftReviewMatchesTheConceptAndPassesTheStarter() throws {
@@ -144,7 +143,7 @@ struct WatchCladironConceptGuardTests {
 
     @Test func cardioSetupLiveAndControlsMatchTheConcept() throws {
         let setup = try watch("WatchCardioSetupView.swift")
-        #expect(setup.contains(".watchScreenTitle(ticker: displayName, trailing: {"))
+        #expect(setup.contains(".watchScreenTitle(ticker: displayName, showsBack: false)"))
         #expect(setup.contains("WatchCardioModeChooser"))
         #expect(setup.contains("WatchTitleSubtitleCard(title: \"GPS\""))
         #expect(setup.contains("watch.cardio.start"))

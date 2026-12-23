@@ -12,7 +12,7 @@ extension HomeView {
             let modeControls = hrGateModeControls(for: kind)
             PreWorkoutHRView(
                 workoutType: kind.cardioType,
-                showsIntensityEstimate: kind.cardioType != nil,
+                showsIntensityEstimate: true,
                 cardioMode: modeControls?.mode,
                 intervalSelection: modeControls?.interval,
                 onContinue: { source, estimate in

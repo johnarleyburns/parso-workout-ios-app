@@ -7,17 +7,6 @@ import CadenceCore
 enum ScreenshotSupport {
     private static let seedMarker = "screenshot.seed.v1"
 
-    /// Progress captures skip the live coach strip: Foundation Models is
-    /// intentionally unavailable in the simulator, and an "unavailable"
-    /// placeholder must never ship in marketing screenshots.
-    static var hidesCoachSays: Bool {
-        #if DEBUG
-        ProcessInfo.processInfo.arguments.contains("-CadenceScreenshotNoCoachSays")
-        #else
-        false
-        #endif
-    }
-
     /// The first-set teaching card would cover the Recent rail in the live
     /// workout marketing shot; it is a debug-only capture, never a real session.
     static var hidesFirstSetCoachMark: Bool {

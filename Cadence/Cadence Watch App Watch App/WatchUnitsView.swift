@@ -51,6 +51,8 @@ struct WatchUnitsView: View {
                     .accessibilityAddTraits(selected ? .isSelected : [])
                     .accessibilityIdentifier("watchUnits.distance.\(du.rawValue)")
                 }
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchUnits.dismiss")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)

@@ -33,6 +33,7 @@ enum WatchExerciseNoteStore {
 struct WatchExerciseNoteView: View {
     let exerciseName: String
     var suggestedCue: String = ""
+    @Environment(\.dismiss) private var dismiss
 
     @State private var note: String
     @State private var cue: String
@@ -93,6 +94,8 @@ struct WatchExerciseNoteView: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("watchExercise.note.edit")
                 }
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchExercise.note.dismiss")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)
@@ -114,6 +117,7 @@ struct WatchExerciseTopWeightRow: Identifiable, Sendable, Equatable {
 struct WatchExerciseProgressView: View {
     let exerciseName: String
     @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
     @Environment(AppSettings.self) private var watchSettings
     @State private var rows: [WatchExerciseTopWeightRow] = []
     @State private var loaded = false
@@ -132,6 +136,8 @@ struct WatchExerciseProgressView: View {
                         title: row.date.formatted(.dateTime.month(.abbreviated).day()),
                         subtitle: Format.weight(row.weightKg, unit: watchSettings.unit))
                 }
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchExercise.progress.dismiss")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)

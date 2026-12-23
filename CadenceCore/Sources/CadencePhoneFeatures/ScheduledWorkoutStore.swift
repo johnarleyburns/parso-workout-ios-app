@@ -172,7 +172,7 @@ public struct ScheduledWorkoutPayload: Codable, Equatable, Sendable {
     public var isYoga: Bool { yogaRoutinePayload != nil }
 
     /// Modality of the saved snapshot, used by Home's schedule-aware
-    /// recommendation and Coach says context.
+    /// recommendation context.
     public var modality: HomeWorkoutModality {
         if isYoga { return .yoga }
         if cardioType() != nil { return .cardio }

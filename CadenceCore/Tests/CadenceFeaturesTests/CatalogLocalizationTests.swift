@@ -97,8 +97,6 @@ struct CatalogLocalizationTests {
         Entry(id: "P021", symbol: "CoachInsightsView", path: "Cadence/Cadence/Features/Coach/CoachInsightsView.swift"),
         Entry(id: "P022", symbol: "CoachMethodologyView", path: "Cadence/Cadence/Features/Coach/CoachMethodologyView.swift"),
         Entry(id: "P023", symbol: "CoachResearchUpdatesView", path: "Cadence/Cadence/Features/Coach/CoachResearchUpdatesView.swift"),
-        Entry(id: "P024", symbol: "CoachSaysDetailSheet", path: "Cadence/Cadence/Features/Shared/CoachSaysView.swift"),
-        Entry(id: "P025", symbol: "CoachSaysStatusView", path: "Cadence/Cadence/Features/Shared/CoachSaysStatusView.swift"),
         Entry(id: "P026", symbol: "CoachSchedulePreferencesView", path: "Cadence/Cadence/Features/Coach/CoachSchedulePreferencesView.swift"),
         Entry(id: "P027", symbol: "CoachSourcesView", path: "Cadence/Cadence/Features/Coach/CoachSourcesView.swift"),
         Entry(id: "P028", symbol: "ContributionSupportView", path: "Cadence/Cadence/Features/Settings/ContributionSupportView.swift"),
@@ -143,7 +141,6 @@ struct CatalogLocalizationTests {
         Entry(id: "P067", symbol: "MuscleGroupQuickStartView", path: "Cadence/Cadence/Features/Home/MuscleGroupQuickStartView.swift"),
         Entry(id: "P068", symbol: "OtherCardioEntryView", path: "Cadence/Cadence/Features/Cardio/CardioLogViews.swift"),
         Entry(id: "P069", symbol: "OutdoorCardioView", path: "Cadence/Cadence/Features/Cardio/OutdoorCardioView.swift"),
-        Entry(id: "P070", symbol: "PlannedWorkoutDetailView", path: "Cadence/Cadence/Features/Home/HomeRouting.swift"),
         Entry(id: "P071", symbol: "PlannedWorkoutsListView", path: "Cadence/Cadence/Features/Home/PlannedWorkoutsSection.swift"),
         Entry(id: "P072", symbol: "PreWorkoutCountdownView", path: "Cadence/Cadence/Features/Home/PreWorkoutCountdownView.swift"),
         Entry(id: "P073", symbol: "PreWorkoutHRView", path: "Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift"),
@@ -225,7 +222,7 @@ struct CatalogLocalizationTests {
 
     @Test func everyCatalogScreenHasItsRenderer() throws {
         let root = root()
-        #expect(Self.entries.count == 202)
+        #expect(Self.entries.count == 199)
         for entry in Self.entries {
             let url = root.appendingPathComponent(entry.path)
             let source = try String(contentsOf: url, encoding: .utf8)

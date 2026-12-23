@@ -8,6 +8,10 @@ extension SessionView {
     /// The next planned working set shown during rest. Uses the upcoming
     /// exercise, not the just-logged one; nil means there is no planned work
     /// left and the surface shows "No more exercises planned".
+    func starRestNextExerciseDetail(_ exercise: Exercise) {
+        restNextExerciseDetail = exercise
+    }
+
     func strengthRestNextUp() -> (exercise: Exercise, setText: String)? {
         guard let target = nextPlannedTarget,
               let exercise = exerciseForID(target.ctx.exerciseID) else { return nil }

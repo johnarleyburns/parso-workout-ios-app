@@ -9,6 +9,7 @@ import CadenceWorkoutFeatures
 struct WatchYogaHomeView: View {
     @Environment(\.locale) private var locale
     @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
     @State private var plans: [YogaRoutinePlan] = []
     @State private var customPlans: [YogaRoutinePlan] = []
     @State private var featuredPoses: [YogaPose] = []
@@ -62,6 +63,8 @@ struct WatchYogaHomeView: View {
                     Button("Try Again") { Task { await load() } }
                         .buttonStyle(WatchPillStyle(kind: .secondary))
                 }
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchYogaHome.dismiss")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)
@@ -190,6 +193,7 @@ struct WatchYogaPoseBrowserView: View {
     let poses: [YogaPose]
     @State private var showAll = false
     @Environment(\.locale) private var locale
+    @Environment(\.dismiss) private var dismiss
 
     private var visiblePoses: [YogaPose] {
         showAll ? poses : Array(poses.prefix(2))
@@ -235,6 +239,8 @@ struct WatchYogaPoseBrowserView: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("watch.yoga.poseBrowser.all")
                 }
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchYogaPoseBrowser.dismiss")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)

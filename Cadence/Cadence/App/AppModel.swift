@@ -111,6 +111,9 @@ final class AppModel: NSObject, @unchecked Sendable {
     private(set) var watchHRConnection = WatchHRConnection()
     @ObservationIgnored private var watchReconcileTimer: Timer?
     @ObservationIgnored private var lastWatchStartCommand: WatchHRCommand?
+    /// Raw workout type sent to the Watch for the current connection identity;
+    /// reconciliation compares the Watch report against this exact type.
+    @ObservationIgnored private var watchHRExpectedWorkoutType: String?
     /// Stop commands captured before WCSession finished activating. They are
     /// delivered in order as soon as activation completes, so an inactivity
     /// end during launch/recovery cannot leave the Watch workout running.
@@ -969,6 +972,7 @@ final class AppModel: NSObject, @unchecked Sendable {
         // and names the workout the launch started. The Watch treats the
         // immediate and queued copies as one command.
         lastWatchStartCommand = command
+        watchHRExpectedWorkoutType = rawType
         if let phoneSessionID {
             watchLastSampleEnd = nil
             watchHRConnection.start(.init(phoneSessionID: phoneSessionID, requestID: requestID), now: Date())
@@ -1233,7 +1237,9 @@ final class AppModel: NSObject, @unchecked Sendable {
 
     private func applyWatchStateReply(_ reply: [String: Any], identity: WatchHRConnectionIdentity) {
         guard identity == watchHRConnection.identity, let report = WatchHRStateReport(payload: reply) else { return }
-        let decision = WatchHRConnection.decide(report: report, expecting: identity)
+        let expectedType = watchHRExpectedWorkoutType ?? "strength"
+        let decision = WatchHRConnection.decide(report: report, expecting: identity,
+                                                expectedType: expectedType)
         watchHRLog.info("reconcile decision applied")
         watchHRConnection.apply(decision)
         switch decision {
@@ -1438,11 +1444,11 @@ final class AppModel: NSObject, @unchecked Sendable {
         if let active = _active, let session = active.strengthSession, session.id == sessionID,
            let recorder = active.heartRateRecorder, recorder.sessionID == sessionID {
             for o in observations { recorder.record(make(o.source, o)) }
-            // The recorder coalesces writes to one per `minimumFlushInterval` (or
-            // the hard sample cap). Do not force a commit per Watch batch: until
-            // the observations are committed, report not-yet-durable so the Watch
-            // keeps its outbox (and its retry/ack contract) instead of dropping
-            // data on a phone crash.
+            // Durable Watch batches must be committed before the receiver ACKs
+            // them; otherwise the outbox keeps retrying every 60 s and live HR
+            // state never advances. Live bpm packets still use the recorder's
+            // coalesced path, so only Watch-protocol batches force a flush.
+            _ = recorder.flush()
             return !recorder.persistencePending && !recorder.hasUnflushedSamples
         }
         guard let container = _modelContainer else { return false }
@@ -1594,7 +1600,18 @@ extension AppModel {
     fileprivate func handleWatchMessage(_ message: [String: Any],
                                          replyHandler: (([String: Any]) -> Void)? = nil) {
         if WatchHRMessage.isWatchHRPayload(message) {
-            replyHandler?(["ack": handleWatchHeartRateProtocol(message)])
+            let outcome = handleWatchHeartRateOutcome(message)
+            let ack: Bool
+            switch outcome {
+            case .accepted, .duplicate, .tombstoned, .finalizationUpdated:
+                ack = true
+            case .rejected, .persistenceFailed:
+                ack = false
+            }
+            if ack, case .success(let parsed) = WatchHRMessage.parse(message) {
+                promoteDurableWatchHR(parsed, now: Date())
+            }
+            replyHandler?(["ack": ack])
             return
         }
         if let requestIDString = message["requestID"] as? String,

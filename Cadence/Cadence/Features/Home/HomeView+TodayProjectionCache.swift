@@ -13,9 +13,9 @@ struct HomeTodayScheduleRefreshKey: Equatable {
     let scheduled: [ScheduledWorkoutTaskSignature]
 }
 
-/// Lightweight identity for the settled Coach Says projection. Every field is
-/// already in memory or a scalar; no persistence traversal or payload decode
-/// happens while SwiftUI decides whether to re-run the projection task.
+/// Lightweight identity for the settled Today recommendation projection. Every
+/// field is already in memory or a scalar; no persistence traversal or payload
+/// decode happens while SwiftUI decides whether to re-run the projection task.
 struct HomeCoachProjectionRefreshKey: Equatable {
     let dayKey: String
     let timeBucket: String

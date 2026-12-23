@@ -3,80 +3,6 @@ import Foundation
 import CadenceCore
 import CadenceWorkoutFeatures
 
-// MARK: - Today hero (SPEC §4.1)
-
-public struct TodayHeroDisplay: Equatable, Sendable {
-    public let eyebrow: String
-    public let title: String
-    public let detail: String?
-    public let rationale: String?
-    public let showsWhy: Bool
-    public let actionTitle: String
-    public let actionSymbol: String
-    public let showsAction: Bool
-
-    public init(eyebrow: String, title: String, detail: String?,
-                rationale: String?, showsWhy: Bool,
-                actionTitle: String, actionSymbol: String,
-                showsAction: Bool) {
-        self.eyebrow = eyebrow
-        self.title = title
-        self.detail = detail
-        self.rationale = rationale
-        self.showsWhy = showsWhy
-        self.actionTitle = actionTitle
-        self.actionSymbol = actionSymbol
-        self.showsAction = showsAction
-    }
-}
-
-/// Maps the existing settled `HomeCoachPresentation` to the redesigned Today
-/// hero. No new recommendation engine or data is introduced: the hero reads the
-/// same preview, rationale, route and action the card already owned.
-public enum RedesignTodayHeroPresenter {
-    public static func make(presentation: HomeCoachPresentation,
-                            coachSaysEnabled: Bool) -> TodayHeroDisplay {
-        let preview = presentation.preview
-        let isLoading = presentation.intent == .loading
-        let title = preview?.title ?? (isLoading ? "" : presentation.actionTitle)
-        let detail = preview?.summary
-        let rationale: String? = {
-            guard coachSaysEnabled, !isLoading else { return nil }
-            let text = (preview?.rationale ?? presentation.message)
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-            return text.isEmpty ? nil : text
-        }()
-        let showsWhy = coachSaysEnabled && !isLoading
-        let startsRecommendation: Bool = {
-            guard presentation.intent == .suggestion,
-                  let route = presentation.mainRoute else { return false }
-            if case .recommendation(_) = route { return true }
-            return false
-        }()
-        let actionTitle: String
-        if startsRecommendation || presentation.intent == .scheduled {
-            actionTitle = String(localized: "Start", bundle: FeatureLocalization.bundle)
-        } else {
-            actionTitle = presentation.actionTitle
-        }
-        let actionSymbol = preview?.actionSymbol ?? "play.fill"
-        // Browse routines lives in Today's overflow menu; the hero never
-        // carries it as a competing body action.
-        let showsAction = !isLoading && !actionTitle.isEmpty
-            && presentation.mainRoute != nil
-            && presentation.mainRoute != .browseRoutines
-        return TodayHeroDisplay(
-            eyebrow: String(localized: "Up next", bundle: FeatureLocalization.bundle),
-            title: title,
-            detail: detail,
-            rationale: rationale,
-            showsWhy: showsWhy,
-            actionTitle: actionTitle,
-            actionSymbol: actionSymbol,
-            showsAction: showsAction)
-    }
-}
-
 // MARK: - This week (SPEC §4.2)
 
 public struct RedesignWeekDisplay: Equatable, Sendable {
@@ -157,8 +83,7 @@ public enum RedesignWhyPresenter {
             title: title,
             lines: lines(presentation: presentation, rationale: rationale),
             citationIDs: citationIDs(presentation: presentation),
-            actionTitle: RedesignTodayHeroPresenter.make(presentation: presentation,
-                                                 coachSaysEnabled: true).actionTitle)
+            actionTitle: String(localized: "Start", bundle: FeatureLocalization.bundle))
     }
 
     public static func lines(presentation: HomeCoachPresentation,

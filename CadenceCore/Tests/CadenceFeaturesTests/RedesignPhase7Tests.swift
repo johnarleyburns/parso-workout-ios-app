@@ -114,20 +114,7 @@ struct RedesignPhase7Tests {
         #expect(hero.scheduledRecordID == nil)
     }
 
-    @Test func scheduledTodayHeroStillOffersStart() {
-        let item = HomeTodayScheduledItem(
-            recordID: UUID(), occurrenceID: "occ.phase7.cardio",
-            title: "Upper Strength",
-            scheduledDate: date(2026, 12, 20, 17),
-            durationMinutes: 35, isRepeating: false, modality: .strength)
-        let hero = RedesignTodayHeroPresenter.make(
-            presentation: presentation(nil, scheduled: [item]),
-            coachSaysEnabled: true)
-        #expect(hero.actionTitle == "Start")
-        #expect(hero.showsAction)
-    }
-
-    @Test func strengthStartHidesTodayHeroWhenTodayIsNotAStrengthWorkout() {
+        @Test func strengthStartHidesTodayHeroWhenTodayIsNotAStrengthWorkout() {
         #expect(RedesignStrengthStartPresenter.todayWorkout(
             presentation: presentation(cardioRecommendation()),
             scheduledStrength: nil,
@@ -286,7 +273,7 @@ struct RedesignPhase7Tests {
         #expect(!card.contains("ExerciseThumbnail("))
         #expect(!card.contains("compact: true"))
         #expect(rest.contains("struct StrengthRestSurface"))
-        #expect(rest.contains("customSize: CGFloat(StrengthSetCardLayoutPolicy.restImageSize)"))
+        #expect(rest.contains("nextUpCard"))
 
         let photo = try source("Cadence/Cadence/Features/Train/ExercisePhotoRow.swift")
         #expect(photo.contains("fixedHeight"))

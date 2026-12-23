@@ -82,7 +82,7 @@ extension ExercisePickerView {
                     }
                 }
 
-                if catalog.isLoaded, trimmedQuery.isEmpty, !photoEntries.isEmpty {
+                if catalog.isLoaded, trimmedQuery.isEmpty, !photoEntries.isEmpty, action != .swap {
                     Section {
                         HStack {
                             Spacer(minLength: 0)

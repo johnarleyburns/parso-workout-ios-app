@@ -12,6 +12,7 @@ enum WatchAppVersion {
 
 struct WatchAboutView: View {
     @Environment(WatchWorkoutManager.self) private var watchManager
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ScrollView {
@@ -42,6 +43,8 @@ struct WatchAboutView: View {
                     .watchCaption()
                     .foregroundStyle(WatchTone.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watch.about.dismiss")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)

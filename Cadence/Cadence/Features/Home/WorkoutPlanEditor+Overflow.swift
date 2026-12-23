@@ -10,6 +10,10 @@ import CadencePhoneFeatures
 extension WorkoutPlanEditor {
     @ViewBuilder
     var planOverflowMenu: some View {
+        Button { suggestExercise() } label: {
+            Label("Add Exercise", systemImage: "plus")
+        }
+        .accessibilityIdentifier("editor.addExercise")
         Button { equipmentRestrictionsPresented = true } label: {
             Label("Restrict Equipment", systemImage: "checklist")
         }
@@ -92,8 +96,23 @@ extension WorkoutPlanEditor {
 
     @ViewBuilder
     func planExerciseDetailSheet(_ exercise: Exercise) -> some View {
+        let rowID = plan.exercises.first {
+            $0.name.caseInsensitiveCompare(exercise.name) == .orderedSame
+        }?.id
         NavigationStack {
-            ExerciseDetailView(exercise: exercise)
+            ExerciseDetailView(
+                exercise: exercise,
+                actionTitle: "Swap",
+                actionSystemImage: "arrow.left.arrow.right",
+                onAddToWorkout: {
+                    detailExercise = nil
+                    guard let rowID else { return }
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(260))
+                        guard !Task.isCancelled else { return }
+                        exercisePickerIntent = .swap(rowID)
+                    }
+                })
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { detailExercise = nil }

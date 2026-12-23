@@ -21,11 +21,16 @@ public enum RecoveryOptionsPresenter {
     public static var cardio: [CoachSession] {
         [("walk", "Easy walk"), ("cycle", "Easy cycle")].map { type, title in
             CoachSession(id: "recovery.easy.\(type)", kind: .easyAerobic, title: title,
-                         subtitle: "10–15 minutes · relaxed pace, comfortable conversation",
+                         subtitle: String(localized: "10–15 minutes · relaxed pace, comfortable conversation", bundle: FeatureLocalization.bundle),
                          durationMinutes: 15, intensity: .easy,
                          trainingLoadTags: ["easy", "recovery"],
                          citationIds: ["ekelundActivityMortality2016"],
                          launchPayload: .cardio(type: type, durationMinutes: 15))
         }
     }
+
+    /// Easy yoga sits beside light resistance and easy cardio in Easy options.
+    public static let easyYogaID = "recovery.easy.yoga"
+    public static let easyYogaTitle = String(localized: "Easy yoga", bundle: FeatureLocalization.bundle)
+    public static let easyYogaSubtitle = String(localized: "10–15 minutes · gentle poses, breathing and rest", bundle: FeatureLocalization.bundle)
 }

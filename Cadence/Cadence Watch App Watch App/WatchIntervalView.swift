@@ -113,11 +113,7 @@ struct WatchIntervalView: View {
     private var intervalPage: some View {
         Group {
             if runner.phaseKind == .warmup || runner.phaseKind == .cooldown {
-                WatchIntervalPhaseTimerFace(
-                    runner: runner,
-                    onPause: togglePause,
-                    onSkip: { skipPhase(); page = .main },
-                    onAddMinute: { addOneMinute(); page = .main })
+                WatchIntervalPhaseTimerFace(runner: runner)
             } else {
                 WatchIntervalWorkRestFace(plan: plan, kind: kind, spec: spec, runner: runner)
             }

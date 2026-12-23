@@ -361,11 +361,8 @@ struct HomeRecommendationEngineTests {
         #expect(clearCoolMorning.isOutdoorFriendly)
         #expect(!clearCoolMorning.isOutdoorUnsafe)
         #expect(clearCoolMorning.temperatureFeel == "cool crisp")
-        #expect(clearCoolMorning.coachFact.localizedCaseInsensitiveContains("cool crisp"))
         #expect(rainyMorning.isOutdoorUnsafe)
-        #expect(rainyMorning.coachFact.localizedCaseInsensitiveContains("rain"))
         #expect(stormMorning.isOutdoorUnsafe)
-        #expect(stormMorning.coachFact.localizedCaseInsensitiveContains("storm"))
 
         let hot = WorkoutWeatherSnapshot(condition: .clear, temperatureCelsius: 38, feelsLikeCelsius: 41)
         #expect(hot.isOutdoorUnsafe)
@@ -388,63 +385,7 @@ struct HomeRecommendationEngineTests {
         #expect(ids == ["a", "b"])
     }
 
-    @Test func coachSaysMomentFactsUseTimeWeatherAndRecommendationAndStayGrounded() {
-        let recommendation = HomeRecommendation(
-            id: "cardio.run.outdoor.morning",
-            choice: .cardio(type: .run, indoor: false),
-            title: "Morning Run",
-            reason: "Cardio is 150 minutes short of this week's target.",
-            contextNote: "Cool crisp and clear — good for outdoors.",
-            symbol: "figure.run",
-            durationMinutes: 30,
-            sets: nil,
-            isOutdoor: true,
-            timeOfDay: .morning,
-            weather: clearCoolMorning,
-            createdAt: date(hour: 8))
-        let moment = HomeCoachMoment(
-            currentTimeOfDay: .morning,
-            typicalTimeOfDay: .morning,
-            typicalWorkoutCount: 5,
-            weather: clearCoolMorning,
-            recommendation: recommendation)
-        let history = HomeWeeklyCoachHistory(
-            thisWeek: .init(strengthSessions: 1, cardioSessions: 1, yogaSessions: 0,
-                           trainingDays: 2, cardioMinutes: 20, yogaMinutes: 0),
-            lastWeek: .init(),
-            weekKey: "2026-12-07",
-            moment: moment)
-        let facts = history.coachFacts.joined(separator: "\n")
-        #expect(facts.localizedCaseInsensitiveContains("morning"))
-        #expect(facts.localizedCaseInsensitiveContains("cool crisp"))
-        #expect(facts.localizedCaseInsensitiveContains("Morning Run"))
-        #expect(facts.localizedCaseInsensitiveContains("5"))
-        let fallback = moment.fallbackSentence
-        #expect(history.fallbackText.localizedCaseInsensitiveContains("cool crisp")
-                || history.fallbackText.localizedCaseInsensitiveContains("cool and crisp"))
-        #expect(history.refreshKey.localizedCaseInsensitiveContains("morning"))
-        #expect(fallback?.localizedCaseInsensitiveContains("cool") == true)
-        #expect(fallback?.localizedCaseInsensitiveContains("crisp") == true)
-        let morningOccurrences = fallback?.lowercased()
-            .components(separatedBy: "morning").count ?? 0
-        #expect(morningOccurrences - 1 == 1,
-                "Fallback should not repeat the time word: \(fallback ?? "")")
-
-        let context = CoachSaysContext(surface: .homeHistory, facts: history.coachFacts,
-                                       refreshKey: history.refreshKey)
-        let prompt = CoachSaysComposer.prompt(for: context)
-        #expect(prompt.contains("cool crisp"))
-        #expect(prompt.contains("time of day"))
-        #expect(CoachSaysComposer.isSpecific(
-            "A cool crisp morning jog fits well — your next workout is Morning Run.",
-            facts: history.coachFacts,
-            surface: .homeHistory))
-        #expect(!CoachSaysComposer.isSpecific(
-            "Morning is cool and crisp; a morning run fits your morning routine.",
-            facts: history.coachFacts,
-            surface: .homeHistory))
-    }
-    @Test func v3P88ClearWeatherChoosesEligibleTwentyMinuteWalk() {
+        @Test func v3P88ClearWeatherChoosesEligibleTwentyMinuteWalk() {
         let recommendation = HomeRecommendationEngine.recommend(
             input: IphoneV3Fixtures.cardioGapInput(weather: IphoneV3Fixtures.clearWeather))
         guard case .cardio(let type, let indoor) = recommendation.choice else {

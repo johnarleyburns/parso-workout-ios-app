@@ -215,19 +215,64 @@ extension ExercisePickerView {
     func exerciseRow(_ ex: ExerciseCatalogEntry,
                      expansion: RowExpansion<UUID>,
                      onToggle: @escaping (UUID) -> Void) -> some View {
-        ExercisePhotoExpansionRow(
-            imageName: ex.imageName,
-            exerciseID: ex.id,
-            customPhotoCount: ex.customPhotoCount,
-            muscleRoles: ex.directMuscleGroups.isEmpty && ex.indirectMuscleGroups.isEmpty
-                ? nil
-                : MovementMuscleRoles(direct: ex.directMuscleGroups,
-                                      indirect: ex.indirectMuscleGroups),
-            isExpanded: expansion.isExpanded(ex.id),
-            accessibilityIdentifier: "picker.photo.toggle.\(ex.id.uuidString)",
-            onToggle: { onToggle(ex.id) }
-        ) {
-            exerciseLink(ex)
+        if action == .swap {
+            VStack(alignment: .leading, spacing: 0) {
+                Button {
+                    onToggle(ex.id)
+                } label: {
+                    HStack(spacing: 8) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(ex.localizedDisplayName)
+                                .cadenceFont(.bodySemibold)
+                                .foregroundStyle(CadenceTheme.textPrimary)
+                            if let muscles = muscleSubtitle(ex) {
+                                Text(muscles)
+                                    .cadenceFont(.caption)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
+                                    .lineLimit(2)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        Image(systemName: expansion.isExpanded(ex.id) ? "chevron.up" : "chevron.down")
+                            .cadenceFont(.captionSemibold)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .accessibilityHidden(true)
+                    }
+                    .frame(minHeight: CadenceTheme.rowMinHeight)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("picker.row.\(ex.name)")
+                if expansion.isExpanded(ex.id) {
+                    Button {
+                        path.append(ExercisePickerView.ExerciseDetailRoute.exercise(ex.id))
+                    } label: {
+                        Text("Details")
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.accentText)
+                            .frame(maxWidth: .infinity, minHeight: CadenceTheme.hitTarget,
+                                   alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("picker.swapDetails.\(ex.name)")
+                }
+            }
+        } else {
+            ExercisePhotoExpansionRow(
+                imageName: ex.imageName,
+                exerciseID: ex.id,
+                customPhotoCount: ex.customPhotoCount,
+                muscleRoles: ex.directMuscleGroups.isEmpty && ex.indirectMuscleGroups.isEmpty
+                    ? nil
+                    : MovementMuscleRoles(direct: ex.directMuscleGroups,
+                                          indirect: ex.indirectMuscleGroups),
+                isExpanded: expansion.isExpanded(ex.id),
+                accessibilityIdentifier: "picker.photo.toggle.\(ex.id.uuidString)",
+                onToggle: { onToggle(ex.id) }
+            ) {
+                exerciseLink(ex)
+            }
         }
     }
 

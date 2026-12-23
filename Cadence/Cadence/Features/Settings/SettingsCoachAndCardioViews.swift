@@ -21,7 +21,7 @@ struct SettingsCoachInsightsView: View {
         @Bindable var settings = settings
         ScrollView {
             VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-                Text("Coach Says")
+                Text("Weather & coaching")
                     .cadenceFont(.title)
                     .foregroundStyle(CadenceTheme.textPrimary)
                 VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {

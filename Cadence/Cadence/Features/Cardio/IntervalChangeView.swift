@@ -4,14 +4,14 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 
 /// Interval selection opened from a cardio prep screen's "Change" row.
-/// Tapping a row opens full-screen details; the checkmark button chooses which
-/// interval the bottom "Change" action will apply. It never starts a workout.
+/// The list has no selection checkmarks or footer action: tapping the interval
+/// itself opens its full-screen details, where Change selects it. It never
+/// starts a workout.
 struct IntervalChangePickerView: View {
     let selectedID: String
     let onCommit: (String) -> Void
     let onCancel: () -> Void
 
-    @State private var checkedID: String
     @State private var detailOption: IntervalProtocolOption?
 
     init(selectedID: String,
@@ -20,7 +20,6 @@ struct IntervalChangePickerView: View {
         self.selectedID = selectedID
         self.onCommit = onCommit
         self.onCancel = onCancel
-        _checkedID = State(initialValue: IntervalProtocolCatalog.option(id: selectedID).id)
     }
 
     var body: some View {
@@ -50,15 +49,6 @@ struct IntervalChangePickerView: View {
                         .accessibilityIdentifier("interval.change.cancel")
                 }
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                CadenceBottomBar {
-                    CadencePrimaryButton(title: "Change", tint: CadenceTheme.cardio) {
-                        Haptics.selection()
-                        onCommit(checkedID)
-                    }
-                    .accessibilityIdentifier("interval.change.commit")
-                }
-            }
             .fullScreenCover(item: $detailOption) { option in
                 IntervalChangeDetailView(
                     option: option,
@@ -74,50 +64,32 @@ struct IntervalChangePickerView: View {
     }
 
     private func row(_ option: IntervalProtocolOption) -> some View {
-        let checked = option.id == checkedID
-        return HStack(spacing: 4) {
-            Button {
-                Haptics.selection()
-                checkedID = option.id
-            } label: {
-                Image(systemName: checked ? "checkmark.circle.fill" : "circle")
-                    .cadenceFont(.title)
-                    .foregroundStyle(checked ? CadenceTheme.cardio : CadenceTheme.textSecondary)
-                    .frame(width: CadenceTheme.hitTarget, height: CadenceTheme.hitTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(checked ? "Selected \(option.title)" : "Select \(option.title)")
-            .accessibilityAddTraits(checked ? .isSelected : [])
-            .accessibilityIdentifier("interval.change.check.\(option.id)")
-
-            Button {
-                Haptics.selection()
-                detailOption = option
-            } label: {
-                HStack(spacing: 8) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(option.title)
-                            .cadenceFont(.bodySemibold)
-                            .foregroundStyle(CadenceTheme.textPrimary)
-                        Text(option.subtitle)
-                            .cadenceFont(.caption)
-                            .foregroundStyle(CadenceTheme.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "chevron.right")
-                        .cadenceFont(.captionSemibold)
+        Button {
+            Haptics.selection()
+            detailOption = option
+        } label: {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(option.title)
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                    Text(option.subtitle)
+                        .cadenceFont(.caption)
                         .foregroundStyle(CadenceTheme.textSecondary)
-                        .accessibilityHidden(true)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .frame(minHeight: CadenceTheme.rowMinHeight)
-                .contentShape(Rectangle())
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .accessibilityHidden(true)
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("interval.change.row.\(option.id)")
+            .padding(.horizontal, CadenceTheme.cardInset)
+            .frame(minHeight: CadenceTheme.rowMinHeight)
+            .contentShape(Rectangle())
         }
-        .padding(.horizontal, 4)
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("interval.change.row.\(option.id)")
     }
 }
 

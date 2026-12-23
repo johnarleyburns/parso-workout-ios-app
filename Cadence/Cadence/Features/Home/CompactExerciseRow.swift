@@ -7,26 +7,17 @@ import CadencePhoneFeatures
 struct CompactExerciseRow: View {
     let exercise: EditableExercise
     let unit: MeasurementUnitPreference
-    let exerciseInfo: Exercise?
-    let onSwap: (() -> Void)?
-    let onExclude: (() -> Void)?
     let onInfo: (() -> Void)?
     let onRemove: (() -> Void)?
     let lastTimeText: String?
     @State private var expanded = false
-    @State private var compactThumbnail = false
 
     init(exercise: EditableExercise, unit: MeasurementUnitPreference,
-         exerciseInfo: Exercise? = nil, onSwap: (() -> Void)? = nil,
-         onExclude: (() -> Void)? = nil,
          onInfo: (() -> Void)? = nil,
          onRemove: (() -> Void)? = nil,
          lastTimeText: String? = nil) {
         self.exercise = exercise
         self.unit = unit
-        self.exerciseInfo = exerciseInfo
-        self.onSwap = onSwap
-        self.onExclude = onExclude
         self.onInfo = onInfo
         self.onRemove = onRemove
         self.lastTimeText = lastTimeText
@@ -35,63 +26,16 @@ struct CompactExerciseRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.cardHeadingSpacing)) {
             HStack(alignment: .center, spacing: 8) {
-                ExerciseThumbnail(
-                    imageName: exerciseInfo?.imageName,
-                    exerciseID: exerciseInfo?.id,
-                    customPhotoCount: exerciseInfo?.customPhotoData.count ?? 0,
-                    compact: compactThumbnail,
-                    slotID: "plan",
-                    onOpenDetails: onInfo,
-                    accessibilityIdentifierSuffix: exercise.id.uuidString)
-                    .padding(.trailing, 2)
                 Button(action: toggleExpanded) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(exercise.name.localizedExerciseName).cadenceFont(.bodySemibold)
+                        Text(exercise.name.localizedExerciseName)
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.textPrimary)
                         Spacer(minLength: 4)
                     }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-
-                if onSwap != nil || onInfo != nil || onRemove != nil
-                    || (onExclude != nil && exerciseInfo != nil) {
-                    Menu {
-                        if let onInfo {
-                            Button(action: onInfo) {
-                                Label("Exercise details", systemImage: "info.circle")
-                            }
-                            .accessibilityIdentifier("editor.exerciseInfo.\(exercise.name)")
-                        }
-                        if let onSwap {
-                            Button(action: onSwap) {
-                                Label("Swap Exercise", systemImage: "arrow.triangle.2.circlepath")
-                            }
-                            .accessibilityIdentifier("editor.swapExercise.\(exercise.name)")
-                        }
-                        if onExclude != nil, exerciseInfo != nil {
-                            Button {
-                                onExclude?()
-                            } label: {
-                                Label("Don't Suggest This Exercise", systemImage: "hand.raised")
-                            }
-                            .accessibilityIdentifier("editor.excludeExercise.\(exercise.name)")
-                        }
-                        if let onRemove {
-                            Button(role: .destructive, action: onRemove) {
-                                Label("Remove", systemImage: "trash")
-                            }
-                            .accessibilityIdentifier("editor.removeExercise.\(exercise.name)")
-                        }
-                    } label: {
-                        Image(systemName: "ellipsis.circle")
-                            .cadenceFont(.bodySemibold)
-                            .foregroundStyle(CadenceTheme.textSecondary)
-                            .frame(width: 36, height: 36)
-                    }
-                    .cadenceStableMenu()
-                    .accessibilityIdentifier("editor.exerciseMenu.\(exercise.name)")
-                    .accessibilityLabel("Exercise options")
-                }
 
                 Button(action: toggleExpanded) {
                     Image(systemName: expanded ? "chevron.up" : "chevron.down")
@@ -121,18 +65,30 @@ struct CompactExerciseRow: View {
                             .lineLimit(3)
                             .accessibilityIdentifier("editor.exerciseLastTime.\(exercise.name)")
                     }
+                    HStack(spacing: 10) {
+                        if let onInfo {
+                            Button(action: onInfo) {
+                                Text("Details")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(CadenceSecondaryButtonStyle())
+                            .accessibilityIdentifier("editor.exerciseDetails.\(exercise.name)")
+                        }
+                        if let onRemove {
+                            Button(role: .destructive, action: onRemove) {
+                                Text("Remove")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(CadenceSecondaryButtonStyle(tint: CadenceTheme.destructive))
+                            .accessibilityIdentifier("editor.removeExercise.\(exercise.name)")
+                        }
+                    }
                 }
                 .transition(.opacity)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .cadenceCard()
-        .onGeometryChange(for: CGFloat.self) { proxy in
-            proxy.size.width
-        } action: { width in
-            let compact = width > 0 && width < 300
-            if compact != compactThumbnail { compactThumbnail = compact }
-        }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("editor.compactExercise.\(exercise.name)")
         .accessibilityValue(accessibilityValue)

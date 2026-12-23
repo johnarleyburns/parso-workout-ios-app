@@ -42,6 +42,8 @@ struct WatchRPEPickerSheet: View {
                             }
                             .id(option)
                         }
+                        WatchBackButton { dismiss() }
+                            .accessibilityIdentifier("watchEffort.dismiss")
                     }
                     .padding(.horizontal, 6)
                     .padding(.vertical, 6)

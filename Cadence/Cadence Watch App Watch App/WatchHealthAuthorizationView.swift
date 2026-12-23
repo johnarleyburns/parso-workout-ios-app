@@ -109,6 +109,7 @@ struct WatchHealthAuthorizationView: View {
 /// Settings sub-page for the same heart access boundary.
 struct WatchHealthAccessView: View {
     @Environment(WatchWorkoutManager.self) private var watchManager
+    @Environment(\.dismiss) private var dismiss
     @State private var requesting = false
 
     private var authorized: Bool {
@@ -136,6 +137,8 @@ struct WatchHealthAccessView: View {
                 .buttonStyle(WatchPillStyle(kind: .primary))
                 .disabled(requesting || authorized)
                 .accessibilityIdentifier("watchHealthAccess.allow")
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchHealthAccess.dismiss")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)

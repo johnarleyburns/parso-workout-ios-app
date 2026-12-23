@@ -157,9 +157,22 @@ extension View {
 /// Shared geometry for the Watch top row: every screen title is drawn in the
 /// status-bar row on the same horizontal line as the system wall clock. The
 /// trailing reserve keeps titles and controls clear of the clock on the right.
+extension VerticalAlignment {
+    private enum WatchClockBaseline: AlignmentID {
+        static func defaultValue(in dimensions: ViewDimensions) -> CGFloat {
+            dimensions[.lastTextBaseline]
+        }
+    }
+
+    /// Shared baseline for the status-row title and the upper-right clock.
+    static let basealign = VerticalAlignment(WatchClockBaseline.self)
+}
+
 enum WatchTopRowLayout {
     static let clockReserve: CGFloat = 54
     static let fallbackHeight: CGFloat = 44
+    /// Bottom inset that seats the title baseline on the clock's baseline.
+    static let titleBaselineInset: CGFloat = 4
 
     static func topInset(_ reported: CGFloat) -> CGFloat {
         reported > 0 ? reported : fallbackHeight
@@ -170,6 +183,7 @@ enum WatchScreenTitleContent {
     case localized(LocalizedStringKey)
     case plain(String)
     case ticker(String, maxWidth: CGFloat)
+    case alwaysTicker(String, maxWidth: CGFloat)
 }
 
 struct WatchBackLeading: View {
@@ -192,11 +206,17 @@ struct WatchStatusRowHeader<Leading: View, Trailing: View>: View {
     let trailing: Trailing
 
     var body: some View {
-        titleView
-            .frame(maxWidth: .infinity, alignment: .leading)
+        HStack(alignment: .basealign, spacing: 0) {
+            titleView
+            Spacer(minLength: 0)
+        }
             .padding(.leading, 8)
             .padding(.trailing, WatchTopRowLayout.clockReserve)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.bottom, WatchTopRowLayout.titleBaselineInset)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            .alignmentGuide(.basealign) { dimensions in
+                dimensions[.lastTextBaseline]
+            }
     }
 
     @ViewBuilder
@@ -208,6 +228,8 @@ struct WatchStatusRowHeader<Leading: View, Trailing: View>: View {
             WatchAutoTickerTitle(source: .plain(text))
         case .ticker(let text, let maxWidth):
             WatchTickerTitle(text: text, maxWidth: maxWidth)
+        case .alwaysTicker(let text, let maxWidth):
+            WatchTickerTitle(text: text, maxWidth: maxWidth, alwaysScroll: true)
         }
     }
 }
@@ -222,7 +244,6 @@ struct WatchStatusRowScreen<Content: View, Leading: View, Trailing: View>: View 
     let title: WatchScreenTitleContent
     let leading: Leading
     let trailing: Trailing
-    let showsFooter: Bool
 
     var body: some View {
         GeometryReader { proxy in
@@ -237,21 +258,6 @@ struct WatchStatusRowScreen<Content: View, Leading: View, Trailing: View>: View 
             }
         }
         .ignoresSafeArea(edges: .top)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if showsFooter {
-                VStack(spacing: 6) {
-                    leading
-                    trailing
-                }
-                .buttonStyle(WatchPillStyle(kind: .secondary))
-                .padding(.horizontal, 8)
-                .padding(.top, 4)
-                .padding(.bottom, 4)
-                .frame(maxWidth: .infinity)
-                .background(WatchTone.canvas.ignoresSafeArea(edges: .bottom))
-                .accessibilityIdentifier("watch.bottomActions")
-            }
-        }
         .navigationTitle("")
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
@@ -291,8 +297,7 @@ private struct WatchScreenTitleTopModifier: ViewModifier {
         WatchStatusRowScreen(content: content, title: title,
                              leading: WatchBackLeading(showsBack: showsBack,
                                                        action: { dismiss() }),
-                             trailing: EmptyView(),
-                             showsFooter: showsBack)
+                             trailing: EmptyView())
     }
 }
 
@@ -306,8 +311,7 @@ private struct WatchScreenTitleWithTrailingModifier<Trailing: View>: ViewModifie
         WatchStatusRowScreen(content: content, title: title,
                              leading: WatchBackLeading(showsBack: showsBack,
                                                        action: { dismiss() }),
-                             trailing: trailing,
-                             showsFooter: showsBack || !(Trailing.self == EmptyView.self))
+                             trailing: trailing)
     }
 }
 
@@ -322,8 +326,7 @@ private struct WatchScreenTitleWithBackModifier<Trailing: View>: ViewModifier {
         WatchStatusRowScreen(content: content, title: title,
                              leading: WatchBackLeading(showsBack: enabled,
                                                        action: onBack),
-                             trailing: trailing,
-                             showsFooter: enabled || showsTrailing)
+                             trailing: trailing)
     }
 }
 
@@ -334,8 +337,7 @@ private struct WatchScreenTitleWithLeadingModifier<Leading: View>: ViewModifier 
     func body(content: Content) -> some View {
         WatchStatusRowScreen(content: content, title: title,
                              leading: leading,
-                             trailing: EmptyView(),
-                             showsFooter: !(Leading.self == EmptyView.self))
+                             trailing: EmptyView())
     }
 }
 

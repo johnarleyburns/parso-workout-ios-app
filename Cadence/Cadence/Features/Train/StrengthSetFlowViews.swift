@@ -175,7 +175,7 @@ struct StrengthSetCardSurface: View {
                     .cadenceFont(.title)
                     .foregroundStyle(CadenceTheme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 8) {
+                HStack(alignment: .center, spacing: 8) {
                     Text(verbatim: setProgressText)
                         .cadenceFont(.caption)
                         .foregroundStyle(CadenceTheme.textSecondary)
@@ -193,36 +193,35 @@ struct StrengthSetCardSurface: View {
                         .accessibilityLabel(Text("Muscle focus: \(mainMuscle)"))
                         .accessibilityHint("Shows how-to and muscles")
                     }
+                    Spacer(minLength: 4)
+                    if let exercise, !exercise.localizedInstructions.isEmpty {
+                        Button {
+                            withAnimation(.easeInOut(duration: 0.16)) {
+                                showsExerciseDetails.toggle()
+                            }
+                        } label: {
+                            Text(showsExerciseDetails ? "Hide details" : "Show details...")
+                                .cadenceFont(.captionSemibold)
+                                .foregroundStyle(CadenceTheme.accentText)
+                                .frame(minHeight: CadenceTheme.hitTarget)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("strength.set.showDetails")
+                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .contain)
 
-            if let exercise, !exercise.localizedInstructions.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.16)) {
-                            showsExerciseDetails.toggle()
-                        }
-                    } label: {
-                        Text(showsExerciseDetails ? "Hide details" : "Show details...")
-                            .cadenceFont(.bodySemibold)
-                            .foregroundStyle(CadenceTheme.accentText)
-                            .frame(minHeight: CadenceTheme.hitTarget, alignment: .leading)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("strength.set.showDetails")
-                    if showsExerciseDetails {
-                        Text(verbatim: exercise.localizedInstructions.joined(separator: "\n\n"))
-                            .cadenceFont(.body)
-                            .foregroundStyle(CadenceTheme.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .accessibilityIdentifier("strength.set.exerciseDetails")
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            if showsExerciseDetails,
+               let exercise, !exercise.localizedInstructions.isEmpty {
+                Text(verbatim: exercise.localizedInstructions.joined(separator: "\n\n"))
+                    .cadenceFont(.body)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("strength.set.exerciseDetails")
             }
 
             VStack(spacing: isCompactHeight ? 12 : 20) {

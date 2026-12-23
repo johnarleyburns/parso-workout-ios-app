@@ -77,9 +77,9 @@ struct RecommendationScheduleCalendarGuardTests {
 
     @Test func scheduledTodayCardReplacesRecommendedForYouWithRescheduleAndSecondaryPick() throws {
         let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
-        #expect(content.contains("coachSaysPanel"))
-        #expect(!content.contains("HomeTodayScheduleCard"),
-                "Today keeps only the recommendation/weather card; schedule rows moved out of the body")
+        let scroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
+        #expect(!content.contains("coachSaysPanel"))
+        #expect(scroll.contains("todayPrimaryColumn"))
         let recommendation = try source("Cadence/Cadence/Features/Home/HomeView+Recommendation.swift")
         #expect(recommendation.contains("HomeTodaySchedulePresenter.featured"))
         #expect(recommendation.contains("HomeTodayScheduleCard"))
@@ -99,47 +99,7 @@ struct RecommendationScheduleCalendarGuardTests {
 
     // MARK: Coach says
 
-    @Test func coachSaysUsesScheduledTodayFacts() throws {
-        let prompt = CoachSaysComposer.prompt(for: CoachSaysContext(
-            surface: .homeHistory,
-            facts: ["Scheduled today: Push Day at 6:00 PM (45 min)."]))
-        #expect(prompt.contains("scheduled-today"))
-        #expect(prompt.contains("scheduled workout by name and time"))
-        #expect(CoachSaysComposer.isSpecific(
-            "Your Push Day is scheduled for 6:00 PM today.",
-            facts: ["Scheduled today: Push Day at 6:00 PM (45 min)."],
-            surface: .homeHistory))
-    }
-
-    @Test func coachSaysRejectsContradictoryCurrentAndTypicalTime() {
-        let facts = [
-            "This week workout history: 2 strength sessions, 0 cardio sessions, 0 yoga sessions.",
-            "Current time of day: afternoon.",
-            "Typical workout time from history: evening (34 recent workouts at this time).",
-        ]
-        #expect(!CoachSaysComposer.isSpecific(
-            "This afternoon, 34 recent sessions occurred in the evening.",
-            facts: facts, surface: .homeHistory))
-        #expect(!CoachSaysComposer.isSpecific(
-            "This afternoon is when your 34 recent workouts took place in the evening.",
-            facts: facts, surface: .homeHistory))
-        #expect(CoachSaysComposer.isSpecific(
-            "This week includes two strength sessions. Your usual workout time is evening.",
-            facts: facts, surface: .homeHistory))
-        let disambiguatedFacts = [
-            "Current time of day: afternoon.",
-            "Typical workout time from history: evening (34 recent workouts happened during the evening, not the current afternoon).",
-        ]
-        #expect(!CoachSaysComposer.isSpecific(
-            "This afternoon, 34 recent sessions occurred in the evening.",
-            facts: disambiguatedFacts, surface: .homeHistory))
-        let prompt = CoachSaysComposer.prompt(for: CoachSaysContext(
-            surface: .homeHistory, facts: facts))
-        #expect(prompt.contains("current time of day"))
-        #expect(prompt.contains("typical workout time"))
-    }
-
-    // MARK: Tab placement and calendar surfaces
+            // MARK: Tab placement and calendar surfaces
 
     @Test func calendarTabSitsBetweenTodayAndProgress() throws {
         let rootView = try source("Cadence/Cadence/App/RootTabView.swift")

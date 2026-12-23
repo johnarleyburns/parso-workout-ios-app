@@ -72,7 +72,7 @@ extension HomeView {
                             supporterThanksPresented = true
                         },
                         onSettings: { path.append(HomeRoute.settings) })
-                    todayPrimaryColumn(containerWidth: layout.insideWidth)
+                    todayPrimaryColumn
                 }
                 .id("week.top")
                 .padding(.top, CadenceTheme.pageTopInset)
@@ -94,18 +94,11 @@ extension HomeView {
         }
     }
 
-    private func todayPrimaryColumn(containerWidth: Double) -> some View {
-        let projection = displayedCoachProjection
-        let presentation = projection.presentation
-        return VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-            dashboardTopContent(presentation: presentation,
-                                history: projection.history,
-                                containerWidth: containerWidth)
-            if !homeSuppressStarts && presentation.mainRoute != .openOnWatch {
+    private var todayPrimaryColumn: some View {
+        VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+            homeTodayScheduleOrRecommendationContent
+            if !homeSuppressStarts {
                 workoutStartControls
-                coachSaysAdditionalActions(presentation: presentation)
-            } else if !homeSuppressStarts {
-                coachSaysAdditionalActions(presentation: presentation)
             }
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)

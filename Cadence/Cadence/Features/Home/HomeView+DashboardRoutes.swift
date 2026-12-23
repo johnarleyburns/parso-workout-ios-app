@@ -19,11 +19,6 @@ extension HomeView {
                 case .thisWeek: thisWeekDestination()
                 case .whyWorkout: whyWorkoutDestination()
                 case .plannedWorkouts: PlannedWorkoutsListView()
-                case .plannedWorkoutDetail(let id):
-                    PlannedWorkoutDetailView(id: id, onStart: { record in
-                        path = NavigationPath()
-                        startScheduledWorkout(record)
-                    })
                 case .coach:
                     CoachInsightsView(
                         insights: coachInsights,

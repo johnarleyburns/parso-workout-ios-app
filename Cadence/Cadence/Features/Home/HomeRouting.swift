@@ -55,7 +55,6 @@ enum HomeRoute: Hashable {
     case coachInsightsSettings
     case history, plannedWorkouts
     case thisWeek, whyWorkout
-    case plannedWorkoutDetail(UUID)
     case workoutEditor(EditablePlan)
     case customExercises
     case equipmentRestrictions
@@ -176,71 +175,6 @@ enum HomeRouteFailure: Identifiable {
         switch self {
         case .scheduledWorkout:
             String(localized: "This saved workout draft could not be read. It is still saved; try opening it again from Saved drafts.")
-        }
-    }
-}
-
-/// Read-only preview of a scheduled workout. The route carries only the stable
-/// id; the record is resolved here so a deleted or undecodable payload shows
-/// the recoverable unavailable state instead of a blank destination.
-struct PlannedWorkoutDetailView: View {
-    let id: UUID
-    let onStart: (ScheduledWorkout) -> Void
-
-    @Query private var scheduled: [ScheduledWorkout]
-
-    var body: some View {
-        Group {
-            if let record = scheduled.first(where: { $0.id == id }),
-               let plan = try? ScheduledWorkoutStore.decode(record.payloadData, version: record.payloadVersion) {
-                List {
-                    Section {
-                        LabeledContent("Date") {
-                            Text(verbatim: record.scheduledDate.formatted(date: .abbreviated, time: .shortened))
-                        }
-                        LabeledContent("Status") {
-                            Text(record.status == .started ? "IN PROGRESS" : "Scheduled")
-                        }
-                        LabeledContent("Warm-up", value: "\(plan.warmupMinutes) min")
-                        LabeledContent("Cool-down", value: "\(plan.cooldownMinutes) min")
-                    }
-                    Section {
-                        ForEach(plan.exercises) { exercise in
-                            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
-                                Text(exercise.name.localizedExerciseName)
-                                    .cadenceFont(.bodySemibold)
-                                    .foregroundStyle(CadenceTheme.textPrimary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                Text("\(exercise.sets.count) sets")
-                                    .cadenceFont(.caption)
-                                    .foregroundStyle(CadenceTheme.textSecondary)
-                                if !exercise.notes.isEmpty {
-                                    Text(exercise.notes)
-                                        .cadenceFont(.caption)
-                                        .foregroundStyle(CadenceTheme.textSecondary)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                }
-                            }
-                            .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
-                            .accessibilityElement(children: .combine)
-                        }
-                    } header: {
-                        CadenceSectionHeader("Exercises")
-                    }
-                    Section {
-                        Button("Start workout") { onStart(record) }
-                            .buttonStyle(CadencePrimaryButtonStyle())
-                            .accessibilityIdentifier("home.plannedDetail.start")
-                    }
-                }
-                .listStyle(.insetGrouped)
-                .background(CadenceTheme.groupedSurface.ignoresSafeArea())
-                .navigationTitle(plan.title)
-                .navigationBarTitleDisplayMode(.inline)
-                .accessibilityIdentifier("home.plannedDetail")
-            } else {
-                MissingWorkoutRouteView()
-            }
         }
     }
 }

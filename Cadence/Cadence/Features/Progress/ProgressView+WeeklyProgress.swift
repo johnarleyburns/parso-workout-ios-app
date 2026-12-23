@@ -13,18 +13,7 @@ extension ProgressAnalyticsView {
         }
     }
 
-    /// Coach says remains on Progress (SPEC §4.11), using the same daily cache
-    /// and prepared section data as before.
-    @ViewBuilder
-    var progressCoachSaysCard: some View {
-        if !ScreenshotSupport.hidesCoachSays {
-            CoachSaysView(context: progressCoachSaysContext,
-                          cachePolicy: .daily,
-                          isReady: progressCoachSaysReady)
-                .padding(.top, 20)
-        }
-    }
-
+    /// Weekly display built from the prepared section data.
     private var progressWeeklyDisplay: WeeklyIntentDisplay? {
         guard let facts = preparedFacts, let summary = preparedWeeklySummary else { return nil }
         let goal = settings.coachSchedulePreferences.weeklySetsPerMuscleGoal

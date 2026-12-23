@@ -103,6 +103,12 @@ extension SessionView {
                 },
                 onSelectEffort: { choice in selectStrengthRestEffort(choice) },
                 onSelectEffortMode: { mode in setStrengthEffortMode(mode) },
+                onOpenNextExercise: {
+                    if let next = nextUp?.exercise {
+                        starRestNextExerciseDetail(next)
+                    }
+                },
+                onAddExercise: { presentStrengthAdd(fromPlan: false) },
                 onComplete: {
                     timers.beginWork(now: Date())
                     Haptics.restComplete()

@@ -8,6 +8,7 @@ import CadenceWorkoutFeatures
 struct WatchExerciseBrowseView: View {
     let catalog: ExerciseCatalogSnapshot
     let onSelect: (ExerciseCatalogEntry) -> Void
+    @Environment(\.dismiss) private var dismiss
 
     private var frequent: [ExerciseCatalogEntry] {
         let source = catalog.frequentlyUsed.isEmpty ? catalog.recent : catalog.frequentlyUsed
@@ -43,6 +44,8 @@ struct WatchExerciseBrowseView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("watchExerciseBrowse.coach")
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchExerciseBrowse.dismiss")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)
@@ -96,6 +99,8 @@ struct WatchExerciseBrowseView: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("watchExerciseBrowse.row.\(entry.id.uuidString)")
                 }
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchExerciseBrowse.list.dismiss")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)

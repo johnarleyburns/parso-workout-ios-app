@@ -23,7 +23,6 @@ struct StrengthPlanSheet: View {
     let onClose: () -> Void
     let onVolumeSummary: () -> Void
     let onWorkoutDetails: () -> Void
-    var coachSays: AnyView? = nil
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pendingRemoveID: UUID? = nil
@@ -145,9 +144,6 @@ struct StrengthPlanSheet: View {
                             }
                             .buttonStyle(.plain)
                             .accessibilityIdentifier("strength.plan.finish")
-                        }
-                        if let coachSays {
-                            coachSays
                         }
                         Spacer(minLength: 24)
                     }

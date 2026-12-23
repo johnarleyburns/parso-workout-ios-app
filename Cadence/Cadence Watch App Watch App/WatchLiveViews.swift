@@ -7,6 +7,7 @@ import CadenceWorkoutFeatures
 
 struct LiveHRView: View {
     @Environment(WatchWorkoutManager.self) private var watchManager
+    @Environment(\.dismiss) private var dismiss
     @Environment(AppSettings.self) private var watchSettings
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 
@@ -66,6 +67,8 @@ struct LiveHRView: View {
                         .buttonStyle(WatchPillStyle(kind: .primary))
                         .accessibilityIdentifier("watchLiveHR.start")
                 }
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchLiveHR.dismiss")
             }
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 8)
@@ -79,6 +82,7 @@ struct LiveHRView: View {
 /// Cladiron Watch v4 screen 086 — heart-rate source selection and health access.
 struct HRSettingsView: View {
     @Environment(WatchWorkoutManager.self) private var watchManager
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ScrollView {
@@ -114,6 +118,8 @@ struct HRSettingsView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("watchHRSettings.healthAccess")
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchHRSettings.dismiss")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)

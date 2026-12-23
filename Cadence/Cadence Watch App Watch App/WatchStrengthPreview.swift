@@ -13,6 +13,7 @@ struct WatchStrengthPreview: View {
     @Environment(AppSettings.self) var settings
     @Environment(WatchWorkoutManager.self) private var manager
     @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
     @AppStorage(WatchStrengthPreviewDefaults.repPatternKey) private var lastRepPattern = "8-8-8"
     @AppStorage(WatchStrengthPreviewDefaults.partnersKey) private var lastPartners = ""
     @AppStorage(WatchStrengthPreviewDefaults.restSecondsKey) private var lastRestSeconds = 60
@@ -153,6 +154,8 @@ struct WatchStrengthPreview: View {
                         .watchBody()
                 }
                 startButton(identifier: "watchStrength.preview.start")
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchStrength.preview.dismiss")
             }
             .padding(.horizontal, 4)
             .padding(.vertical, 4)

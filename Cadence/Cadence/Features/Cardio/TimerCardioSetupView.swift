@@ -121,17 +121,13 @@ struct TimerCardioSetupView: View {
                         detail: hero.detail,
                         rationale: hero.rationale,
                         citationIDs: suggestion?.citationIDs ?? [],
-                        coachSaysEnabled: settings.coachSaysEnabled,
                         tint: CadenceTheme.cardio,
-                        showsAction: !scheduleOnly,
-                        actionIdentifier: "timerCardio.start",
+                        showsAction: false,
+                        isPlain: true,
                         action: saveAndStart)
                     CardioModeCompactPicker(mode: $mode, interval: $interval)
-                    rowsCard
                     if scheduleOnly {
                         scheduleSection
-                    } else if !scheduleOnly {
-                        EmptyView()
                     }
                 }
                 .padding(.horizontal, CadenceTheme.pagePaddingCompact)
@@ -140,61 +136,19 @@ struct TimerCardioSetupView: View {
                 .frame(maxWidth: 680, alignment: .leading)
                 .frame(maxWidth: .infinity)
             }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !scheduleOnly {
+                    CadencePrimaryButton(title: "Start", tint: CadenceTheme.cardio) {
+                        Haptics.selection()
+                        saveAndStart()
+                    }
+                    .accessibilityIdentifier("timerCardio.start")
+                    .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+                    .padding(.bottom, CadenceTheme.pageBottomInset)
+                }
+            }
             .background(CadenceTheme.background.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
-            .sheet(isPresented: $showingActivities) {
-                NavigationStack {
-                    CardioAllActivitiesView(
-                        selectedType: selectedType,
-                        onSelect: { type in
-                            selectedType = type
-                            if !type.usesGPS { indoors = true }
-                            showingActivities = false
-                        },
-                        onCustom: {
-                            showingActivities = false
-                            Task { @MainActor in
-                                await Task.yield()
-                                showingCustomActivity = true
-                            }
-                        },
-                        onClose: { showingActivities = false })
-                }
-            }
-            .sheet(isPresented: $showingCustomActivity) {
-                NavigationStack {
-                    OtherCardioEntryView(onStart: { description, gps, mode, protocolID in
-                        let trimmed = description.trimmingCharacters(in: .whitespacesAndNewlines)
-                        customTitle = trimmed.isEmpty ? nil : trimmed
-                        selectedType = .other
-                        indoors = !gps
-                        self.mode = mode
-                        interval.select(protocolID)
-                        showingCustomActivity = false
-                    })
-                }
-            }
-            .sheet(isPresented: $showingHR) {
-                HRConnectView(workoutType: selectedType,
-                              showsIntensityEstimate: true) { hasHR, estimate in
-                    hrConnected = hasHR
-                    if hasHR { useHR = true }
-                    if let estimate { estimatedIntensity = estimate }
-                    showingHR = false
-                }
-            }
-            .sheet(isPresented: $showingWarmup) {
-                CardioPhaseDurationSheet(title: "Warm-up",
-                                         isEnabled: $warmupEnabled,
-                                         minutes: $warmupMinutes,
-                                         onClose: { showingWarmup = false })
-            }
-            .sheet(isPresented: $showingCooldown) {
-                CardioPhaseDurationSheet(title: "Cool-down",
-                                         isEnabled: $cooldownEnabled,
-                                         minutes: $cooldownMinutes,
-                                         onClose: { showingCooldown = false })
-            }
             .sheet(isPresented: $showingOptions) { optionsSheet }
             .onAppear { loadSettings() }
         }
@@ -262,6 +216,11 @@ struct TimerCardioSetupView: View {
         NavigationStack {
             Form {
                 Section {
+                    rowsCard
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                }
+                Section {
                     Stepper("Get-ready countdown: \(preWorkoutCountdown > 0 ? "\(preWorkoutCountdown)s" : "off")",
                             value: $preWorkoutCountdown, in: 0...60, step: 5)
                         .accessibilityIdentifier("timerCardio.countdown")
@@ -308,6 +267,60 @@ struct TimerCardioSetupView: View {
                         showingOptions = false
                     }
                 }
+            }
+
+            .sheet(isPresented: $showingActivities) {
+                NavigationStack {
+                    CardioAllActivitiesView(
+                        selectedType: selectedType,
+                        onSelect: { type in
+                            selectedType = type
+                            if !type.usesGPS { indoors = true }
+                            showingActivities = false
+                        },
+                        onCustom: {
+                            showingActivities = false
+                            Task { @MainActor in
+                                await Task.yield()
+                                showingCustomActivity = true
+                            }
+                        },
+                        onClose: { showingActivities = false })
+                }
+            }
+            .sheet(isPresented: $showingCustomActivity) {
+                NavigationStack {
+                    OtherCardioEntryView(onStart: { description, gps, mode, protocolID in
+                        let trimmed = description.trimmingCharacters(in: .whitespacesAndNewlines)
+                        customTitle = trimmed.isEmpty ? nil : trimmed
+                        selectedType = .other
+                        indoors = !gps
+                        self.mode = mode
+                        interval.select(protocolID)
+                        showingCustomActivity = false
+                    })
+                }
+            }
+            .sheet(isPresented: $showingHR) {
+                HRConnectView(workoutType: selectedType,
+                              showsIntensityEstimate: true) { hasHR, estimate in
+                    hrConnected = hasHR
+                    if hasHR { useHR = true }
+                    if let estimate { estimatedIntensity = estimate }
+                    showingHR = false
+                }
+            }
+            .sheet(isPresented: $showingWarmup) {
+                CardioPhaseDurationSheet(title: "Warm-up",
+                                         isEnabled: $warmupEnabled,
+                                         minutes: $warmupMinutes,
+                                         onClose: { showingWarmup = false })
+            }
+            .sheet(isPresented: $showingCooldown) {
+                CardioPhaseDurationSheet(title: "Cool-down",
+                                         isEnabled: $cooldownEnabled,
+                                         minutes: $cooldownMinutes,
+                                         onClose: { showingCooldown = false })
             }
         }
     }

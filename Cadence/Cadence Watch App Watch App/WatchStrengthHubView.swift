@@ -7,6 +7,8 @@ import CadenceWorkoutFeatures
 /// custom), Coach's Pick (today's personalized suggestion), Previous
 /// templates, or an Empty workout like the former Quick Lift.
 struct WatchStrengthHubView: View {
+    @Environment(\.dismiss) private var dismiss
+
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
@@ -60,6 +62,8 @@ struct WatchStrengthHubView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("watchStrength.hub.empty")
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchStrength.hub.dismiss")
             }
             .padding(.horizontal, 4)
             .padding(.vertical, 4)

@@ -9,6 +9,7 @@ struct WatchCompletedRouteView: View {
     let row: WatchMyWorkoutRow
     let summary: WatchWorkoutHistorySummary?
     @Environment(AppSettings.self) private var watchSettings
+    @Environment(\.dismiss) private var dismiss
     @State private var showDetails = false
 
     private var presentation: WatchWorkoutSummaryPresentation? {
@@ -36,6 +37,8 @@ struct WatchCompletedRouteView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("watchCompleted.details")
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchCompleted.dismiss")
             }
         }
         .watchScreenTitle("Completed")

@@ -37,7 +37,9 @@ extension WatchWorkoutManager {
     func completeStrengthWorkout(model: WatchStrengthFlowModel, capture: [HRSamplePoint]? = nil, endReason: StrengthEndReason? = nil) -> WatchStrengthCompletionAttribution? {
         let profile = watchAppSettings?.resolvedCardioIntensityProfile
             ?? CardioIntensityProfile.resolved(userEnteredMaximumHR: nil, age: nil)
-        let samples = capture ?? finalizeStrengthHRCapture().samples
+        let duration = model.durationSeconds
+        let raw = capture ?? finalizeStrengthHRCapture(duration: duration).samples
+        let samples = HRSampleNormalizer.normalize(raw, duration: duration)
         return WatchStrengthCompletionCoordinator.complete(
             model: model, samples: samples, profile: profile, outbox: strengthCompletionOutbox,
             weekKey: { Self.currentWeekKey(now: $0) },
@@ -78,4 +80,28 @@ extension WatchWorkoutManager {
         weekOverlayStore.acknowledge(id: id)
         refreshWeekLocalOverlays()
     }
+}
+
+/// Immutable end-of-strength HR snapshot taken before any teardown; `stopWorkout`
+/// leaves it alone so the summary can still send it.
+struct FinalizedStrengthHRCapture: Sendable {
+    let samples: [HRSamplePoint]
+    let source: HeartRateSource
+    let capturedAt: Date
+}
+
+extension WatchWorkoutManager {
+    /// Returns the same capture on every call until `resetFinalizedStrengthCapture()`.
+    @discardableResult
+    func finalizeStrengthHRCapture(duration: TimeInterval? = nil) -> FinalizedStrengthHRCapture {
+        if let finalizedStrengthCapture { return finalizedStrengthCapture }
+        let window = max(0, duration ?? effectiveElapsed)
+        let samples = hrRecorder.finalSamples(duration: window)
+        let capture = FinalizedStrengthHRCapture(
+            samples: samples, source: .watchHealthKit, capturedAt: Date())
+        finalizedStrengthCapture = capture
+        return capture
+    }
+
+    func resetFinalizedStrengthCapture() { finalizedStrengthCapture = nil }
 }

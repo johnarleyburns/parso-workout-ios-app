@@ -22,6 +22,7 @@ enum StrengthOptionsAction: Hashable {
     case pause
     case toggleShowEffort
     case routineDetails
+    case repScheme
 }
 
 /// The redesigned workout options sheet (SPEC §4.6 `More`): exercise,
@@ -37,6 +38,7 @@ struct StrengthOptionsSheet: View {
     let isPaused: Bool
     private let initialShowsEffort: Bool
     let heartRateValue: String
+    let repScheme: [Int]
     let onSelect: (StrengthOptionsAction) -> Void
     @State private var showsEffort: Bool
 
@@ -48,6 +50,7 @@ struct StrengthOptionsSheet: View {
          isPaused: Bool,
          showsEffort: Bool,
          heartRateValue: String,
+         repScheme: [Int] = [],
          onSelect: @escaping (StrengthOptionsAction) -> Void) {
         self.exerciseName = exerciseName
         self.currentKind = currentKind
@@ -57,6 +60,7 @@ struct StrengthOptionsSheet: View {
         self.isPaused = isPaused
         self.initialShowsEffort = showsEffort
         self.heartRateValue = heartRateValue
+        self.repScheme = repScheme
         self.onSelect = onSelect
         _showsEffort = State(initialValue: showsEffort)
     }
@@ -83,8 +87,13 @@ struct StrengthOptionsSheet: View {
                             onSelect(.addExercise)
                         }
                         divider
-                        optionRow("Routine details", identifier: "strength.options.routineDetails") {
+                        optionRow("Exercise List", identifier: "strength.options.exerciseList") {
                             onSelect(.routineDetails)
+                        }
+                        divider
+                        valueRow("Rep Scheme", value: repSchemeSummary,
+                                 identifier: "strength.options.repScheme") {
+                            onSelect(.repScheme)
                         }
                         divider
                         valueRow("Rest timer", value: Format.clock(restSeconds),
@@ -175,6 +184,11 @@ struct StrengthOptionsSheet: View {
         }
         .accessibilityIdentifier("strength.options.sheet")
         .onAppear { showsEffort = initialShowsEffort }
+    }
+
+    private var repSchemeSummary: String {
+        let scheme = repScheme.isEmpty ? WorkoutRepScheme.fallback : repScheme
+        return scheme.map(String.init).joined(separator: "-")
     }
 
     private var divider: some View {

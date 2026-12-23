@@ -153,19 +153,19 @@ extension WorkoutPlanEditor {
         CompactExerciseRow(
             exercise: exercise,
             unit: settings.unit,
-            exerciseInfo: exerciseIndex[exercise.name.lowercased()],
-            onSwap: { exercisePickerIntent = .swap(exercise.id) },
-            onExclude: {
-                exclusionRowID = exercise.id
-                exclusionExercise = exerciseIndex[exercise.name.lowercased()]
-            },
             onInfo: { detailExercise = exerciseIndex[exercise.name.lowercased()] },
-            onRemove: {
-                plan.exercises.removeAll { $0.id == exercise.id }
-                lastTimeTexts[exercise.id] = nil
-                resolvePartnerPlans()
-            },
+            onRemove: { removePlanExercise(exercise) },
             lastTimeText: lastTimeText(for: exercise))
+            .swipeToDelete(accessibilityLabel: String(localized: "Remove exercise")) {
+                removePlanExercise(exercise)
+            }
+    }
+
+    func removePlanExercise(_ exercise: EditableExercise) {
+        plan.exercises.removeAll { $0.id == exercise.id }
+        lastTimeTexts[exercise.id] = nil
+        resolvePartnerPlans()
+        refreshPlanVolume()
     }
 
     private func ownerSeedSets(for name: String) -> [EditableSet] {

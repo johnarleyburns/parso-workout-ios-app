@@ -9,6 +9,7 @@ import CadenceWorkoutFeatures
 /// Routines > Saved.
 struct WatchStrengthRoutinesView: View {
     var previewBuiltIn: [WatchStrengthRoutine]? = nil
+    @Environment(\.dismiss) private var dismiss
     @State private var builtIn: [WatchStrengthRoutine] = []
 
     var body: some View {
@@ -37,6 +38,10 @@ struct WatchStrengthRoutinesView: View {
                 .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
                 .accessibilityIdentifier("watchStrength.routine.\(routine.id)")
             }
+            WatchBackButton { dismiss() }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+                .accessibilityIdentifier("watchStrength.routines.dismiss")
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)

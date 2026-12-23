@@ -26,12 +26,11 @@ struct IphoneV3CompletionGuardTests {
         #expect(presentation.contains("func homeCoachTodayProjection("))
         #expect(presentation.contains("let history = homeWeeklyCoachHistory("))
         #expect(presentation.contains("selectedPlanID: homeCoachSelectedPlanID"))
-        #expect(content.contains("history: HomeWeeklyCoachHistory"))
-        #expect(!content.contains("let history = homeWeeklyCoachHistory()"))
-        #expect(scroll.contains("let projection = displayedCoachProjection"))
+        #expect(!content.contains("coachSaysPanel"))
+        #expect(scroll.contains("todayPrimaryColumn"))
         #expect(scroll.contains(".task(id: homeCoachProjectionRefreshKey)"))
-        #expect(scroll.contains("dashboardTopContent(presentation: presentation,"))
-        #expect(scroll.contains("history: projection.history"))
+        #expect(scroll.contains("homeTodayScheduleOrRecommendationContent"))
+        #expect(scroll.contains("workoutStartControls"))
     }
 
     @Test func mainActorAuditCsvCoversAllRowsWithoutClaimingDeviceMeasurements() throws {

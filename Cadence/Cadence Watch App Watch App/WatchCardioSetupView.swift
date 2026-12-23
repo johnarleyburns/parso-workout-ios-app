@@ -20,7 +20,7 @@ struct WatchCardioSetupView: View {
     @State private var stage: Stage = .chooser
     @State private var mode: CardioTrainingMode = .steady
     @State private var selectedProtocolID = IntervalProtocolCatalog.fallbackID
-    @State private var showingIntervalInfo = false
+    @State private var infoOption: IntervalProtocolOption?
     @State private var showingOptions = false
     @State private var goalDurationSeconds: Int?
     @State private var goalZone: Int?
@@ -55,19 +55,7 @@ struct WatchCardioSetupView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle(ticker: displayName, trailing: {
-            if stage == .setup {
-                Button {
-                    WatchHaptics.tap()
-                    showingOptions = true
-                } label: {
-                    Label("Details", systemImage: "slider.horizontal.3")
-                }
-                .buttonStyle(WatchPillStyle(kind: .secondary))
-                .accessibilityLabel(Text("Details"))
-                .accessibilityIdentifier("watch.cardio.setup.options")
-            }
-        })
+        .watchScreenTitle(ticker: displayName, showsBack: false)
         .sheet(isPresented: $showingOptions) {
             optionsSheet
         }
@@ -89,12 +77,19 @@ struct WatchCardioSetupView: View {
             normalizeLocationForKind()
         }
         .sheet(isPresented: $helpPresented) { WatchSwimHelpView() }
-        .sheet(isPresented: $showingIntervalInfo) {
-            NavigationStack { WatchIntervalInfoView(option: selectedOption) }
+        .sheet(item: $infoOption) { option in
+            NavigationStack {
+                WatchIntervalInfoView(
+                    option: option,
+                    actionTitle: option.id == selectedProtocolID
+                        ? String(localized: "Change") : String(localized: "Select"),
+                    onAction: {
+                        selectInterval(option)
+                        infoOption = nil
+                    })
+            }
         }
     }
-
-    // MARK: Mode chooser
 
     private var chooserContent: some View {
         ScrollView {
@@ -119,6 +114,8 @@ struct WatchCardioSetupView: View {
                         }
                     }
                 }
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watch.cardio.dismiss")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)
@@ -156,8 +153,23 @@ struct WatchCardioSetupView: View {
                     .accessibilityIdentifier("watch.cardio.gps")
                 }
 
+                Button {
+                    WatchHaptics.tap()
+                    showingOptions = true
+                } label: {
+                    Label("Details", systemImage: "slider.horizontal.3")
+                        .watchBodyBold()
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(WatchPillStyle(kind: .secondary))
+                .accessibilityLabel(Text("Details"))
+                .accessibilityIdentifier("watch.cardio.setup.options")
+
                 startButton(title: buttonTitle) { start(mode: .steady) }
                     .accessibilityIdentifier("watch.cardio.start")
+
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watch.cardio.dismiss")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)
@@ -194,6 +206,8 @@ struct WatchCardioSetupView: View {
                     WatchCardioGoalOptions(
                         goalDurationSeconds: $goalDurationSeconds,
                         goalZone: $goalZone)
+                    WatchBackButton { showingOptions = false }
+                        .accessibilityIdentifier("watch.cardio.details.dismiss")
                 }
                 .padding(.horizontal, 6)
                 .padding(.vertical, 6)
@@ -216,41 +230,33 @@ struct WatchCardioSetupView: View {
         ScrollView {
             VStack(spacing: 6) {
                 ForEach(IntervalProtocolCatalog.all) { option in
-                    HStack(spacing: 4) {
-                        Button {
-                            WatchHaptics.tap()
-                            selectedProtocolID = option.id
-                            watchSettings.lastIntervalProtocolID = option.id
-                            stage = .intervalReview
-                        } label: {
-                            WatchTitleSubtitleCard(
-                                title: option.title,
-                                subtitle: option.subtitle,
-                                fill: option.id == selectedProtocolID ? WatchTone.accentSoft : WatchTone.surface,
-                                showsChevron: option.id != selectedProtocolID,
-                                titleColor: option.id == selectedProtocolID ? WatchTone.accent : WatchTone.primary
-)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("watch.interval.preset.\(option.id)")
-                        Button {
-                            selectedProtocolID = option.id
-                            showingIntervalInfo = true
-                        } label: {
-                            Image(systemName: "info.circle")
-                                .watchBodySemibold()
-                                .foregroundStyle(WatchTone.secondary)
-                                .frame(width: 32, height: 48)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(Text("About \(option.title)"))
-                        .accessibilityIdentifier("watch.interval.info.\(option.id)")
+                    Button {
+                        WatchHaptics.tap()
+                        infoOption = option
+                    } label: {
+                        WatchTitleSubtitleCard(
+                            title: option.title,
+                            subtitle: option.subtitle,
+                            fill: option.id == selectedProtocolID ? WatchTone.accentSoft : WatchTone.surface,
+                            showsChevron: true,
+                            titleColor: option.id == selectedProtocolID ? WatchTone.accent : WatchTone.primary)
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("watch.interval.preset.\(option.id)")
                 }
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watch.cardio.dismiss")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)
         }
+    }
+
+    private func selectInterval(_ option: IntervalProtocolOption) {
+        WatchHaptics.tap()
+        selectedProtocolID = option.id
+        watchSettings.lastIntervalProtocolID = option.id
+        stage = .intervalReview
     }
 
     private var intervalReviewContent: some View {
@@ -270,6 +276,9 @@ struct WatchCardioSetupView: View {
 
                 startButton(title: "Start") { start(mode: .intervals) }
                     .accessibilityIdentifier("watch.cardio.start")
+
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watch.cardio.dismiss")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)

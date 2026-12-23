@@ -35,7 +35,7 @@ public struct HomeTodayScheduledItem: Identifiable, Equatable, Sendable {
     }
 }
 
-/// Grounded scheduled-workout copy for Home's Coach says context. The time is
+/// Grounded scheduled-workout copy for Home's suggestion context. The time is
 /// already formatted so the model only sees a user-visible time string.
 public struct HomeScheduledCoachItem: Equatable, Sendable {
     public let title: String

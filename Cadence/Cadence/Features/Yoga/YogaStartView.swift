@@ -113,7 +113,6 @@ struct YogaStartView: View {
             title: plan.title,
             detail: "\(plan.durationMinutes) min · \(plan.poseCount) poses",
             rationale: plan.summary.isEmpty ? nil : plan.summary,
-            coachSaysEnabled: settings.coachSaysEnabled,
             tint: CadenceTheme.yoga,
             actionIdentifier: "yoga.start.go") {
                 showingStart = true

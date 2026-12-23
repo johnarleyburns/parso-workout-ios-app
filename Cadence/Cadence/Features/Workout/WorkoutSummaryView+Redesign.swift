@@ -22,6 +22,7 @@ struct StrengthSummaryRedesign: View {
     let data: WorkoutSummaryData
     let repairSession: WorkoutSession?
     var historyDetail = false
+    var onEdit: (() -> Void)? = nil
 
     @Environment(AppSettings.self) var settings
     @State var activeSheet: StrengthSummarySheet? = nil

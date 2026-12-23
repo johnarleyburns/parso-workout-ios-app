@@ -61,12 +61,12 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
         #expect(controls.contains("onQuickLift"))
         #expect(controls.contains("onQuickCardio"))
         #expect(controls.contains("onCardio"))
-        #expect(controls.contains("case strength, cardio, yoga"))
+        #expect(controls.contains("case strength, cardio, yoga, easy"))
         #expect(!controls.contains("case strength, routines, run, walk, yoga, cycle"))
         #expect(!controls.contains("HomeStartList.rows(recentCardio:"))
         #expect(!controls.contains("All activities"))
-        #expect(controls.contains("Text(\"Easy options\")"))
-        #expect(controls.contains("home.start.easyOptions"))
+        #expect(!controls.contains("Easy options"))
+        #expect(controls.contains("home.start.easy"))
         #expect(controls.contains("LazyVGrid"))
     }
 
@@ -117,11 +117,9 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
 
         let home = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
         #expect(home.contains("isRegularWidth"))
-        #expect(home.contains("coachSaysPanel"))
-        #expect(home.contains("homeWeeklyCoachHistory"))
+        #expect(!home.contains("coachSaysPanel"))
         #expect(!home.contains("thisWeekPanel"),
                 "This Week progress belongs on Progress, not Home")
-        #expect(home.contains("homeWeeklyCoachHistory"))
 
         let scroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
         #expect(!scroll.contains("HomeMuscleMapPairView"),
@@ -155,14 +153,7 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
         #expect(panels.contains("minHeight: 56"))
     }
 
-    @Test func allCoachSaysPreviewsReserveFourLinesBeforeTextArrives() throws {
-        let view = try source("Cadence/Cadence/Features/Shared/CoachSaysView.swift")
-        #expect(view.contains("CoachSaysPreviewMetrics"))
-        #expect(view.contains("lineLimit(CoachSaysPreviewMetrics.lineLimit)"))
-        #expect(view.contains("coachSays.placeholder"))
-    }
-
-    @Test func watchHasFindExerciseAndCoachsExerciseModes() {
+        @Test func watchHasFindExerciseAndCoachsExerciseModes() {
         #expect(WatchAddExerciseMode.find.pageTitle == "Find")
         #expect(WatchAddExerciseMode.coach.pageTitle == "Coach's Pick")
         #expect(WatchAddExerciseMode.find.showsSearch)

@@ -106,7 +106,7 @@ enum PhoneV3ScreenshotFixtures {
         PhoneV3Fixture(id: "P88", screen: .homeView, scenario: "clear_weather_walk", clockISO8601: referenceClock),
         PhoneV3Fixture(id: "P89", screen: .homeView, scenario: "storms_indoor_cycle", clockISO8601: referenceClock),
         PhoneV3Fixture(id: "P90", screen: .homeView, scenario: "weather_disabled_history_choice", clockISO8601: referenceClock),
-        PhoneV3Fixture(id: "P91", screen: .coachSaysDetailSheet, scenario: "why_a_walk", clockISO8601: referenceClock),
+        PhoneV3Fixture(id: "P91", screen: .whyWorkoutView, scenario: "why_a_walk", clockISO8601: referenceClock),
         PhoneV3Fixture(id: "P92", screen: .homeView, scenario: "useful_lift_barbell_row", clockISO8601: referenceClock),
         PhoneV3Fixture(id: "P93", screen: .homeView, scenario: "goals_already_met", clockISO8601: referenceClock),
     ]

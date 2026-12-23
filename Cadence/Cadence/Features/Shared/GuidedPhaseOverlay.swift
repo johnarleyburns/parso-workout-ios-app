@@ -4,8 +4,8 @@ import CadenceCore
 
 /// A guided warm-up / cool-down timer shown over a workout (SPEC §4.8
 /// `CardioWarm`/`CardioCool`): phase pill, hero countdown, optional live HR and
-/// next label, +1 min / Pause chips, and one full-width Skip (warm-up) or End
-/// (cool-down). Timing stays wall-clock based via `PhaseCountdownClock`.
+/// next label, and one full-width Skip (warm-up) or End (cool-down). Timing
+/// stays wall-clock based via `PhaseCountdownClock`.
 struct GuidedPhaseOverlay: View {
     /// Warm-up is primarily a cardio task, so it promotes the live metric and
     /// demotes the countdown. Cool-down keeps the timer as the hero.
@@ -92,7 +92,7 @@ struct GuidedPhaseOverlay: View {
     }
 
     private var phaseAccent: Color {
-        tint == .orange ? CadenceTheme.cardio : tint
+        tint == .orange ? CadenceTheme.success : tint
     }
 
     private var finishFill: Color {
@@ -114,7 +114,7 @@ struct GuidedPhaseOverlay: View {
                     .background(phaseAccent.opacity(0.16), in: Capsule())
                     .accessibilityIdentifier("\(idPrefix).title")
                 CadenceMetricText(text: clock)
-                    .foregroundStyle(CadenceTheme.time)
+                    .foregroundStyle(CadenceTheme.textPrimary)
                     .contentTransition(.numericText())
                     .padding(.top, 12)
                     .accessibilityIdentifier("\(idPrefix).remaining")
@@ -148,52 +148,6 @@ struct GuidedPhaseOverlay: View {
                     }
                     .padding(.bottom, 24)
                 }
-                HStack(spacing: 12) {
-                    Button {
-                        addTime(60)
-                    } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: "plus")
-                                .cadenceFont(.captionSemibold)
-                            Text("+1 min")
-                                .cadenceFont(.bodySemibold)
-                        }
-                        .foregroundStyle(CadenceTheme.textPrimary)
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: CadenceTheme.hitTarget)
-                        .background(CadenceTheme.card, in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("\(idPrefix).addMinute")
-                    .accessibilityLabel("Add 1 minute")
-
-                    Button {
-                        let ref = Date()
-                        if countdown.isPaused { countdown.resume(now: ref) }
-                        else { countdown.pause(now: ref) }
-                        now = ref
-                    } label: {
-                        if pauseShowsTitle {
-                            Text(paused ? "Resume" : "Pause")
-                                .cadenceFont(.bodySemibold)
-                                .foregroundStyle(CadenceTheme.textPrimary)
-                                .padding(.horizontal, 18)
-                                .frame(minHeight: CadenceTheme.hitTarget)
-                                .background(CadenceTheme.card, in: Capsule())
-                        } else {
-                            Image(systemName: paused ? "play.fill" : "pause.fill")
-                                .cadenceFont(.captionSemibold)
-                                .foregroundStyle(CadenceTheme.textPrimary)
-                                .frame(minWidth: CadenceTheme.hitTarget,
-                                       minHeight: CadenceTheme.hitTarget)
-                                .background(CadenceTheme.card, in: Capsule())
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("\(idPrefix).pause")
-                    .accessibilityLabel(paused ? "Resume" : "Pause")
-                }
-                .padding(.bottom, 18)
                 Button {
                     guard !finished else { return }
                     finished = true
@@ -253,9 +207,4 @@ struct GuidedPhaseOverlay: View {
         }
     }
 
-    private func addTime(_ seconds: TimeInterval) {
-        let ref = Date()
-        countdown.addTime(seconds, now: ref)
-        now = ref
-    }
 }

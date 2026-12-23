@@ -46,7 +46,8 @@ struct WorkoutSummaryView: View {
             ScrollView {
                 if data.kind == .strength {
                     StrengthSummaryRedesign(data: data, repairSession: repairSession,
-                                            historyDetail: historyDetail)
+                                            historyDetail: historyDetail,
+                                            onEdit: onEdit)
                         .padding(.top, CadenceTheme.pageTopInset)
                         .padding(.bottom, CadenceTheme.pageBottomInset)
                 } else {
@@ -77,7 +78,7 @@ struct WorkoutSummaryView: View {
                         }
                 }
             }
-            if let onEdit {
+            if data.kind != .strength, let onEdit {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button("Edit workout", action: onEdit)
@@ -92,7 +93,7 @@ struct WorkoutSummaryView: View {
                     .accessibilityLabel("Edit")
                     .accessibilityIdentifier("summary.edit")
                 }
-            } else if onEditCardioMinutes != nil {
+            } else if data.kind != .strength, onEditCardioMinutes != nil {
                 ToolbarItem(placement: .topBarTrailing) {
                     CadenceToolbarIconButton(systemImage: "pencil", label: "Edit") { beginEditingCardioMinutes() }
                         .accessibilityIdentifier("summary.edit")

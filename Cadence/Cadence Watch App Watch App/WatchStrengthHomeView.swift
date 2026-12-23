@@ -12,6 +12,8 @@ import CadenceWorkoutFeatures
 struct WatchStrengthHomeView: View {
     let model: WatchStrengthFlowModel
     let onSelect: () -> Void
+    /// Present when the list is shown as its own face from the Summary link.
+    var onDismiss: (() -> Void)? = nil
     /// The strength pager keeps this page alive, but only the visible page
     /// should recompute every exercise row on each logged set.
     var isVisible: Bool = true
@@ -22,6 +24,7 @@ struct WatchStrengthHomeView: View {
     @State private var toastAddedName: String?
     @State private var showingRepScheme = false
     @State private var showingAddMenu = false
+    @State private var showingAddPicker = false
     @State private var showingMuscles = false
     /// Cached per-exercise progress. Computing planned/completed sets inside a
     /// scrolling row repeatedly made the Lift page sluggish on watch hardware.
@@ -98,15 +101,30 @@ struct WatchStrengthHomeView: View {
                 WatchAddExerciseMenuView(
                     existingNames: model.suggestionActiveExerciseNames,
                     onFind: {
-                        model.goToAddExercise(mode: .find)
+                        requestAddPicker(.find)
                     },
                     onCoach: {
-                        model.goToAddExercise(mode: .coach)
+                        requestAddPicker(.coach)
                     },
                     onCreateCustom: { name, attribution in
                         model.createAndAddExercise(named: name, attribution: attribution)
                     },
                     onBack: { showingAddMenu = false })
+            }
+        }
+        .fullScreenCover(isPresented: $showingAddPicker) {
+            NavigationStack {
+                WatchAddExerciseView(
+                    model: model,
+                    mode: model.addExerciseMode,
+                    onExit: {
+                        model.goBackToHome()
+                        showingAddPicker = false
+                    },
+                    onAdded: {
+                        model.goBackToHome()
+                        showingAddPicker = false
+                    })
             }
         }
         .alert("Remove \(exerciseToRemove?.name ?? "")?", isPresented: removeAlertBinding,
@@ -211,10 +229,12 @@ struct WatchStrengthHomeView: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("watchStrength.repScheme.\(preset.accessibilityID)")
                 }
-            }
-            .watchScreenTitle("Rep Scheme") {
                 WatchBackButton { showingRepScheme = false }
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+                    .accessibilityIdentifier("watchStrength.repScheme.dismiss")
             }
+            .watchScreenTitle("Rep Scheme", showsBack: false)
         }
     }
 
@@ -263,13 +283,26 @@ struct WatchStrengthHomeView: View {
         } label: {
             WatchTitleSubtitleCard(
                 title: "Add exercise",
-                icon: "plus",
-                iconColor: WatchTone.primary,
                 fill: WatchTone.surface,
                 showsChevron: true)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("watchStrength.addExercise")
+        if let onDismiss {
+            WatchBackButton(action: onDismiss)
+                .accessibilityIdentifier("watchStrength.exercises.dismiss")
+        }
+    }
+
+    /// Opens the shared picker after the small Add Exercise menu has
+    /// dismissed; presenting two sheets in the same turn drops the second.
+    private func requestAddPicker(_ mode: WatchAddExerciseMode) {
+        model.goToAddExercise(mode: mode)
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(320))
+            guard !Task.isCancelled, case .addExercise = model.stage else { return }
+            showingAddPicker = true
+        }
     }
 
     private var removeAlertBinding: Binding<Bool> {
@@ -286,7 +319,6 @@ struct WatchStrengthHomeView: View {
             : "\(presentation.completedSetCount)"
         let muscle = WatchExerciseMuscleText.primary(for: exercise)
         return HStack(spacing: 8) {
-            WatchExerciseThumbnail(imageName: exercise.imageName, size: 42)
             VStack(alignment: .leading, spacing: 1) {
                 Text(exercise.name.localizedExerciseName)
                     .watchBodySemibold()

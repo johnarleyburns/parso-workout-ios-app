@@ -36,11 +36,9 @@ struct HomeWeeklyCoachHistoryTests {
         #expect(history.thisWeek.cardioSessions == 1)
         #expect(history.thisWeek.yogaSessions == 1)
         #expect(history.thisWeek.trainingDays == 1)
-        #expect(history.fallbackText.contains("This week"))
-        #expect(history.coachFacts.contains { $0.contains("THIS WEEK") })
     }
 
-    @Test func emptyThisWeekFallsBackToLastWeekAndEncouragement() throws {
+    @Test func emptyThisWeekFallsBackToLastWeek() throws {
         let ctx = try context()
         let now = Date(timeIntervalSince1970: 1_797_000_000)
         let thisStart = WeeklyStats.weekStart(now: now)
@@ -54,23 +52,17 @@ struct HomeWeeklyCoachHistoryTests {
             sessions: [last], cardio: [], mindfulness: [], now: now)
         #expect(history.thisWeek.isEmpty)
         #expect(history.lastWeek.strengthSessions == 1)
-        #expect(history.fallbackText.contains("Last week"))
-        #expect(history.fallbackText.contains("No workouts yet this week"))
-        #expect(history.coachFacts.contains { $0.contains("LAST WEEK") })
-        #expect(history.coachFacts.contains { $0.contains("Encourage one") })
     }
 
-    @Test func noRecentHistoryUsesTheGenericInvitation() {
+    @Test func noRecentHistoryIsEmpty() {
         let now = Date(timeIntervalSince1970: 1_797_000_000)
         let history = HomeWeeklyCoachHistory.make(
             sessions: [], cardio: [], mindfulness: [], now: now)
         #expect(history.thisWeek.isEmpty)
         #expect(history.lastWeek.isEmpty)
-        #expect(history.fallbackText.contains("No workouts logged"))
-        #expect(history.coachFacts.contains { $0.contains("Invite the user") })
     }
 
-    @Test func makeCapturesTypicalTimeWeatherAndRecommendationForCoachSays() throws {
+    @Test func makeCapturesTypicalTimeWeatherAndRecommendation() throws {
         let ctx = try context()
         let calendar = Calendar.current
         let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 14, hour: 8))!
@@ -96,26 +88,16 @@ struct HomeWeeklyCoachHistoryTests {
         #expect(history.moment?.currentTimeOfDay == .morning)
         #expect(history.moment?.typicalTimeOfDay == .morning)
         #expect(history.moment?.typicalWorkoutCount == 3)
-        #expect(history.coachFacts.contains { $0.localizedCaseInsensitiveContains("cool crisp") })
-        #expect(history.coachFacts.contains { $0.contains("Morning Run") })
-        #expect(history.fallbackText.localizedCaseInsensitiveContains("cool crisp")
-                || history.fallbackText.localizedCaseInsensitiveContains("cool and crisp"))
-        let morningOccurrences = history.fallbackText.lowercased()
-            .components(separatedBy: "morning").count - 1
-        #expect(morningOccurrences == 1,
-                "Fallback should not repeat the time word: \(history.fallbackText)")
+        #expect(history.moment?.recommendation?.title == "Morning Run")
     }
 
-    @Test func scheduledTodayAppearsInCoachFactsFallbackAndRefreshKey() {
+    @Test func scheduledTodayAppearsInRefreshKeyAndMoment() {
         let now = Date(timeIntervalSince1970: 1_797_000_000)
         let scheduled = [HomeScheduledCoachItem(title: "Push Day", timeText: "6:00 PM",
                                                durationMinutes: 45)]
         let history = HomeWeeklyCoachHistory.make(
             sessions: [], cardio: [], mindfulness: [], now: now,
             scheduledToday: scheduled)
-        #expect(history.coachFacts.contains { $0.contains("Scheduled today: Push Day at 6:00 PM (45 min).") })
-        #expect(history.fallbackText.contains("Push Day"))
-        #expect(history.fallbackText.contains("6:00 PM"))
         #expect(history.refreshKey.contains("Push Day"))
         #expect(history.moment?.scheduledToday == scheduled)
     }

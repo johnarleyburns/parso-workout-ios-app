@@ -14,6 +14,13 @@ extension HomeView {
     /// Starts a saved scheduled snapshot through the existing reviewed plan or
     /// cardio setup flow. Yoga payloads resolve against the bundled catalog plus
     /// any local custom poses before presenting the shared player.
+    /// Opens the scheduled workout directly in its plan/start surface. There
+    /// is no intermediate read-only preview page.
+    func openPlannedWorkout(_ id: UUID) {
+        guard let record = scheduledWorkouts.first(where: { $0.id == id }) else { return }
+        startScheduledWorkout(record)
+    }
+
     func startScheduledWorkout(_ record: ScheduledWorkout,
                                occurrenceDayKey: String = "") {
         if ScheduledWorkoutStore.isYogaPayload(record.payloadData,

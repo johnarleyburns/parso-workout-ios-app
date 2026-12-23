@@ -162,7 +162,7 @@ struct IntervalNextPhaseReadout: View {
                 Text(verbatim: nextPhaseName(next?.phase.kind))
                     .cadenceFont(.title)
                     .foregroundStyle(CadenceTheme.time)
-                if let next {
+                if let next, next.phase.kind != .cooldown {
                     Text(verbatim: Format.duration(next.phaseRemaining - 0.001))
                         .cadenceFont(.title)
                         .monospacedDigit()
@@ -179,7 +179,7 @@ struct IntervalNextPhaseReadout: View {
         case .work: return String(localized: "Work")
         case .rest: return String(localized: "Rest")
         case .warmup: return String(localized: "Warm-up")
-        case .cooldown: return String(localized: "Cool-down")
+        case .cooldown: return String(localized: "Cool Down")
         case nil: return String(localized: "Done")
         }
     }

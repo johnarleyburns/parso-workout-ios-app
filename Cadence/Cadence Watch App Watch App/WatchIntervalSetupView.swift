@@ -37,6 +37,8 @@ struct WatchIntervalSetupView: View {
                 }
                 .buttonStyle(WatchPillStyle(kind: .primary))
                 .accessibilityIdentifier("intervalSetup.start")
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("intervalSetup.dismiss")
             }
             .padding(.horizontal, 4)
             .padding(.vertical, 6)

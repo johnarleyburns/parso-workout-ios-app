@@ -76,7 +76,7 @@ struct HomeView: View {
     }
     @State var cardioType: CardioType?
     /// Quick Cardio is a picker-first flow; it also suppresses the live cardio
-    /// Coach says card. Reset when the cardio presentation ends.
+    /// presentation. Reset when the cardio presentation ends.
     @State var quickCardioFlow = false
     /// Pre-workout estimate used when the user starts cardio without HR.
     @State var pendingCardioEstimate: EstimatedCardioIntensity?
@@ -207,7 +207,6 @@ struct HomeView: View {
     @State var homeCoachWeatherAuthorizationChecked = false
     @State var homeJustSavedWorkoutID: UUID?
     @State var homeJustSavedDayKey: String?
-    @State var homeCoachIndoorPreview: HomeRecommendation?
     @State var cachedTodayScheduledItems: [HomeTodayScheduledItem] = []; @State var cachedCoachProjection: HomeCoachTodayProjection?; @State var cachedCoachHistoryKey: HomeCoachHistoryComputeKey?; @State var cachedCoachHistoryBase: HomeWeeklyCoachHistory?; @State var cachedCoachHasEligibleHistory = false
 
     func savePlatformSnapshot(for dashboard: HomeDashboardState) {

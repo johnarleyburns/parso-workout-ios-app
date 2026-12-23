@@ -175,7 +175,7 @@ struct CardioGuidedPhaseOverlay: View {
         GuidedPhaseOverlay(
             title: title,
             minutes: minutes,
-            tint: CadenceTheme.cardio,
+            tint: phase == .warmup ? CadenceTheme.success : CadenceTheme.cardio,
             idPrefix: idPrefix,
             soundsEnabled: true,
             emphasis: .timer,

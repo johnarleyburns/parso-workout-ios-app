@@ -35,70 +35,74 @@ struct TodayScreenHeader: View {
     let onEasyOptions: () -> Void
 
     var body: some View {
-        HStack(alignment: .center, spacing: CadenceTheme.rowGap) {
-            if let badge = supporterBadge {
-                Button {
-                    Haptics.selection()
-                    onSupporterTap()
-                } label: {
-                    Image(systemName: badge.systemImage)
-                        .cadenceFont(.bodySemibold)
-                        .foregroundStyle(CadenceTheme.achievementText)
-                        .frame(width: CadenceTheme.circleButtonDiameter,
-                               height: CadenceTheme.circleButtonDiameter)
-                        .background(CadenceTheme.card, in: Circle())
-                        .contentShape(Circle())
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .center, spacing: CadenceTheme.rowGap) {
+                if let badge = supporterBadge {
+                    Button {
+                        Haptics.selection()
+                        onSupporterTap()
+                    } label: {
+                        Image(systemName: badge.systemImage)
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.achievementText)
+                            .frame(width: CadenceTheme.circleButtonDiameter,
+                                   height: CadenceTheme.circleButtonDiameter)
+                            .background(CadenceTheme.card, in: Circle())
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(badge.accessibilityLabel)
+                    .accessibilityHint("Shows a thank-you message")
+                    .accessibilityIdentifier(badge.accessibilityIdentifier)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(badge.accessibilityLabel)
-                .accessibilityHint("Shows a thank-you message")
-                .accessibilityIdentifier(badge.accessibilityIdentifier)
+                Spacer(minLength: 0)
+                HStack(spacing: CadenceTheme.chipGap) {
+                    Menu {
+                        Button(action: onRoutines) {
+                            Label("Browse routines", systemImage: "list.bullet")
+                        }
+                        Button(action: onYoga) {
+                            Label("Yoga", systemImage: "figure.yoga")
+                        }
+                        Button(action: onSavedWorkouts) {
+                            Label("Saved workouts", systemImage: "square.stack.3d.up")
+                        }
+                        Button(action: onThisWeek) {
+                            Label("This Week", systemImage: "chart.line.uptrend.xyaxis")
+                        }
+                        Divider()
+                        Button(action: onFillGaps) {
+                            Label("Fill the Gaps", systemImage: "plus.circle")
+                        }
+                        Button(action: onEasyOptions) {
+                            Label("Easy options", systemImage: "leaf")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.textPrimary)
+                            .frame(width: CadenceTheme.circleButtonDiameter,
+                                   height: CadenceTheme.circleButtonDiameter)
+                            .background(CadenceTheme.card, in: Circle())
+                            .contentShape(Circle())
+                    }
+                    .cadenceStableMenu()
+                    .accessibilityLabel("More")
+                    .accessibilityIdentifier("home.more")
+                    CadenceCircleButton(systemImage: "slider.horizontal.3",
+                                        label: "Settings",
+                                        accessibilityIdentifier: "home.settings",
+                                        action: onSettings)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // Title sits under the toolbar row, never on top of its controls.
             Text("Today")
                 .cadenceFont(.screenTitle)
                 .foregroundStyle(CadenceTheme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("home.title")
-            Spacer(minLength: 0)
-            HStack(spacing: CadenceTheme.chipGap) {
-                Menu {
-                    Button(action: onRoutines) {
-                        Label("Strength routines", systemImage: "list.bullet")
-                    }
-                    Button(action: onYoga) {
-                        Label("Yoga", systemImage: "figure.yoga")
-                    }
-                    Button(action: onSavedWorkouts) {
-                        Label("Saved workouts", systemImage: "square.stack.3d.up")
-                    }
-                    Button(action: onThisWeek) {
-                        Label("This Week", systemImage: "chart.line.uptrend.xyaxis")
-                    }
-                    Divider()
-                    Button(action: onFillGaps) {
-                        Label("Fill the Gaps", systemImage: "plus.circle")
-                    }
-                    Button(action: onEasyOptions) {
-                        Label("Easy options", systemImage: "leaf")
-                    }
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .cadenceFont(.bodySemibold)
-                        .foregroundStyle(CadenceTheme.textPrimary)
-                        .frame(width: CadenceTheme.circleButtonDiameter,
-                               height: CadenceTheme.circleButtonDiameter)
-                        .background(CadenceTheme.card, in: Circle())
-                        .contentShape(Circle())
-                }
-                .cadenceStableMenu()
-                .accessibilityLabel("More")
-                .accessibilityIdentifier("home.more")
-                CadenceCircleButton(systemImage: "slider.horizontal.3",
-                                    label: "Settings",
-                                    accessibilityIdentifier: "home.settings",
-                                    action: onSettings)
-            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityIdentifier("home.header")

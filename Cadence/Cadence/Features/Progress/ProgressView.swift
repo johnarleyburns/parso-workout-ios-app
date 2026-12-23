@@ -6,7 +6,7 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
-struct ProgressSessionSignature: Equatable {
+struct ProgressSessionSignature: Equatable, Sendable {
     let id: UUID; let date: Date
     let updatedAt: Date
     let deletedAt: Date?
@@ -135,11 +135,9 @@ struct ProgressAnalyticsView: View {
     @Environment(ActiveWorkoutModel.self) var active
     @Environment(AppSettings.self) var settings
     @Environment(\.rootTabSelection) var rootTabSelection
-    @State var sessions: [WorkoutSession] = []
-    @State var cardio: [CardioWorkout] = []
-    @State var mindfulnessSessions: [MindfulnessSession] = []
-    @State var allAssessments: [Assessment] = []
-    @State var readinessEntries: [ReadinessEntry] = []
+    @State var progressHistory = ProgressHistorySnapshot.empty
+    @State var todayReadiness: ReadinessEntry?
+    @State var progressHistoryGeneration = UUID()
     @State var progressSignature: [ProgressSessionSignature]?
     @Binding var path: NavigationPath
     @Binding var questionSelection: ProgressQuestionSelection
@@ -152,7 +150,6 @@ struct ProgressAnalyticsView: View {
     @State var selectedStrengthNames = ProgressStrengthSelection.persisted().selectedNames
     @State var addLiftPlan: EditablePlan?
     @State var readinessPresented = false
-    var activeSessions: [WorkoutSession] { sessions.filter { $0.deletedAt == nil } }
     var facts: TrainingFacts? { preparedFacts }
 
     var body: some View {

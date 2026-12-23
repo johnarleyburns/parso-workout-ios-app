@@ -42,10 +42,11 @@ struct TodaySimplificationPerformanceGuardTests {
         #expect(!topBody.contains("HomeObservationsBar"))
 
         #expect(controls.contains("private enum LaunchTile"))
-        #expect(controls.contains("case strength, cardio"))
+        #expect(controls.contains("case strength, cardio, yoga"))
         #expect(!controls.contains("case .run"))
         #expect(!controls.contains("case .walk"))
-        #expect(!controls.contains("case .yoga"))
+        #expect(controls.contains("case .yoga: return \"Yoga\""))
+        #expect(controls.contains("case .yoga: onYoga()"))
         #expect(!controls.contains("HomeStartList.rows(recentCardio:"))
         #expect(controls.contains("All activities"))
         #expect(controls.contains("showingAllActivities = true"))
@@ -60,7 +61,7 @@ struct TodaySimplificationPerformanceGuardTests {
         #expect(header.contains("accessibilityIdentifier(\"home.more\")"))
         #expect(header.contains(".cadenceStableMenu()"))
         #expect(!header.contains("History"))
-        for label in ["Strength routines", "Yoga", "Saved workouts", "This Week",
+        for label in ["Browse routines", "Yoga", "Saved workouts", "This Week",
                       "Fill the Gaps", "Easy options"] {
             #expect(header.contains("Label(\"\(label)\""), "overflow missing \(label)")
         }

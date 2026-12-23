@@ -75,7 +75,10 @@ struct FieldTestBatch7Tests {
         #expect(view.contains("coachSays.highlight"))
 
         let summary = try source("Cadence/Cadence/Features/Workout/WorkoutSummaryView.swift")
-        #expect(summary.contains("CoachSaysContexts.summary"))
+            + (try source("Cadence/Cadence/Features/Workout/WorkoutSummaryView+Redesign.swift"))
+            + (try source("Cadence/Cadence/Features/Workout/CardioSummaryRedesign.swift"))
+        #expect(!summary.contains("CoachSaysView"))
+        #expect(!summary.contains("CoachSaysContexts.summary"))
     }
 
     @Test func watchPlanPageHasExercisesTitleAndScrollsAsOnePage() throws {

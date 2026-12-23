@@ -28,7 +28,7 @@ extension ProgressAnalyticsView {
                 onSelectSection: openProgressSection)
         case .consistency:
             ProgConsistencyDetailView(
-                sessions: activeSessions,
+                sessionDates: progressHistory.consistencyDates,
                 onSelectSection: openProgressSection)
         case .weeklyVolume:
             ProgVolumeDetailView(
@@ -46,7 +46,7 @@ extension ProgressAnalyticsView {
         case .tests:
             ProgTestsDetailView(
                 facts: preparedFacts,
-                assessments: allAssessments,
+                assessmentSummaries: progressHistory.assessmentSummaries,
                 unit: settings.unit,
                 onSelectSection: openProgressSection)
         case .history:
@@ -309,7 +309,7 @@ struct ProgRecordsDetailView: View {
 // MARK: - Consistency
 
 struct ProgConsistencyDetailView: View {
-    let sessions: [WorkoutSession]
+    let sessionDates: [Date]
     let onSelectSection: (ProgressQuestion) -> Void
 
     var body: some View {
@@ -319,7 +319,7 @@ struct ProgConsistencyDetailView: View {
             current: .consistency,
             onSelectSection: onSelectSection
         ) {
-            ConsistencyHeatmapView(sessions: sessions, weeks: 5, showsHeader: false)
+            ConsistencyHeatmapView(sessionDates: sessionDates, weeks: 5, showsHeader: false)
         }
     }
 }

@@ -61,7 +61,7 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
         #expect(controls.contains("onQuickLift"))
         #expect(controls.contains("onQuickCardio"))
         #expect(controls.contains("onCardio"))
-        #expect(controls.contains("case strength, cardio"))
+        #expect(controls.contains("case strength, cardio, yoga"))
         #expect(!controls.contains("case strength, routines, run, walk, yoga, cycle"))
         #expect(!controls.contains("HomeStartList.rows(recentCardio:"))
         #expect(controls.contains("All activities"))

@@ -5,7 +5,7 @@ import CadenceWorkoutFeatures
 
 struct ProgressQuestionSummaryView<DetailContent: View>: View {
     @Binding var selection: ProgressQuestionSelection
-    let sessions: [WorkoutSession]
+    let sessionDates: [Date]
     @ViewBuilder let detailContent: (ProgressQuestion) -> DetailContent
 
     var body: some View {
@@ -18,7 +18,7 @@ struct ProgressQuestionSummaryView<DetailContent: View>: View {
     /// Picker only; the caller owns the content below so the bar keeps one
     /// stable identity (and scroll position) across every question.
     static func pickerOnly(selection: Binding<ProgressQuestionSelection>) -> some View {
-        ProgressQuestionSummaryView<EmptyView>(selection: selection, sessions: [],
+        ProgressQuestionSummaryView<EmptyView>(selection: selection, sessionDates: [],
                                                detailContent: { _ in EmptyView() },
                                                showsFocused: false)
     }
@@ -47,7 +47,7 @@ struct ProgressQuestionSummaryView<DetailContent: View>: View {
     private var focusedQuestion: some View {
         switch selection.selected {
         case .consistency:
-            ConsistencyHeatmapView(sessions: sessions)
+            ConsistencyHeatmapView(sessionDates: sessionDates)
         case .strengthOverTime, .tests, .personalRecords, .intensity, .effort, .readiness:
             detailContent(selection.selected)
         case .workoutHistory, .observations:
@@ -59,13 +59,13 @@ struct ProgressQuestionSummaryView<DetailContent: View>: View {
 /// Content for the selected question, rendered below the pinned picker.
 struct ProgressQuestionContentView<DetailContent: View>: View {
     let selection: ProgressQuestionSelection
-    let sessions: [WorkoutSession]
+    let sessionDates: [Date]
     @ViewBuilder let detailContent: (ProgressQuestion) -> DetailContent
 
     var body: some View {
         switch selection.selected {
         case .consistency:
-            ConsistencyHeatmapView(sessions: sessions)
+            ConsistencyHeatmapView(sessionDates: sessionDates)
         case .strengthOverTime, .tests, .personalRecords, .intensity, .effort, .readiness:
             detailContent(selection.selected)
         case .workoutHistory, .observations:

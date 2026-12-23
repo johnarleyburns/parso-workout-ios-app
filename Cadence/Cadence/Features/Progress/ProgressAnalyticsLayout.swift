@@ -11,7 +11,7 @@ extension ProgressAnalyticsView {
     var progressDetailColumn: some View {
         ProgressQuestionContentView(
             selection: questionSelection,
-            sessions: activeSessions,
+            sessionDates: progressHistory.consistencyDates,
             detailContent: { progressQuestionContent(for: $0) })
             .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -34,9 +34,6 @@ struct WorkoutSummaryView: View {
     @State private var summaryVolumeExpanded = false
     @State private var intensityExpanded = false
     @State private var didFinish = false
-    private var summaryCoachSaysContext: CoachSaysContext {
-        CoachSaysContexts.summary(data, unit: settings.unit)
-    }
     var body: some View {
         if onDone != nil {
             NavigationStack { content }

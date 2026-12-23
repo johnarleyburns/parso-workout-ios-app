@@ -417,7 +417,9 @@ public struct RedesignFindRow: Equatable, Sendable, Identifiable {
 }
 
 public enum RedesignFindPresenter {
-    public static func rows(exerciseCount: Int?, poseCount: Int?) -> [RedesignFindRow] {
+    public static func rows(exerciseCount: Int?, poseCount: Int?,
+                            strengthRoutineCount: Int? = nil,
+                            yogaRoutineCount: Int? = nil) -> [RedesignFindRow] {
         [
             RedesignFindRow(id: "exercises",
                             title: String(localized: "Exercises",
@@ -426,7 +428,7 @@ public enum RedesignFindPresenter {
             RedesignFindRow(id: "strengthRoutines",
                             title: String(localized: "Strength routines",
                                           bundle: FeatureLocalization.bundle),
-                            value: nil),
+                            value: strengthRoutineCount.map(String.init)),
             RedesignFindRow(id: "poses",
                             title: String(localized: "Poses",
                                           bundle: FeatureLocalization.bundle),
@@ -434,7 +436,7 @@ public enum RedesignFindPresenter {
             RedesignFindRow(id: "yogaRoutines",
                             title: String(localized: "Yoga routines",
                                           bundle: FeatureLocalization.bundle),
-                            value: nil)
+                            value: yogaRoutineCount.map(String.init))
         ]
     }
 

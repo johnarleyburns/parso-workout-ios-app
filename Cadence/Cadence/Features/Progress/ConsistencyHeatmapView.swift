@@ -9,15 +9,14 @@ import CadencePhoneFeatures
 /// pure (`ConsistencyHeatmap`); this view only maps the semantic shade to a
 /// color ramp. The redesign removes every streak surface (SPEC §4.11).
 struct ConsistencyHeatmapView: View {
-    let sessions: [WorkoutSession]
+    let sessionDates: [Date]
     var weeks: Int = 17
     var calendar: Calendar = .current
     var showsHeader = true
 
     private var display: ConsistencyHeatmapPresenter.Display {
-        let dates = sessions.filter { $0.deletedAt == nil }.map(\.date)
-        return ConsistencyHeatmapPresenter.display(
-            sessionDates: dates,
+        ConsistencyHeatmapPresenter.display(
+            sessionDates: sessionDates,
             weeks: weeks,
             calendar: calendar)
     }

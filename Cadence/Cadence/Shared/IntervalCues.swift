@@ -14,7 +14,7 @@ import CadencePhoneFeatures
 /// Boxing keeps its own round bell (`opening-closing-bell.mp3` + `warning-bell.mp3`).
 /// Non-boxing intervals use soft system beeps for a calmer experience.
 @MainActor
-final class IntervalCues {
+final class IntervalCues: NSObject, AVSpeechSynthesizerDelegate {
     var spokenEnabled = false
     /// When true, use the bundled MP3 bells (boxing). When false, use soft system beeps.
     var isBoxing = false
@@ -31,12 +31,19 @@ final class IntervalCues {
         s.usesApplicationAudioSession = true
         return s
     }()
-    private var sessionActive = false
+    /// Long-lived session hold for the interval workout (keeps background cues
+    /// schedulable); released on workout exit.
+    private var sessionHold: UUID?
 
     /// Opening/closing bell (round start & end) and the 30-second warning bell,
     /// from the bundled MP3s. Preloaded so playback is instant. Only used for boxing.
     private let bell = IntervalCues.player(named: "opening-closing-bell")
     private let warningBell = IntervalCues.player(named: "warning-bell")
+
+    override init() {
+        super.init()
+        synth.delegate = self
+    }
 
     private static func player(named name: String) -> AVAudioPlayer? {
         guard let url = Bundle.main.url(forResource: name, withExtension: "mp3") else { return nil }
@@ -47,22 +54,25 @@ final class IntervalCues {
 
     private func play(_ player: AVAudioPlayer?) {
         activateSession()
-        player?.currentTime = 0
-        player?.play()
+        guard let player else { return }
+        WorkoutAudioSession.playCue(duration: player.duration) {
+            player.currentTime = 0
+            player.play()
+        }
     }
 
     private func activateSession() {
-        guard !sessionActive else { return }
-        WorkoutAudioSession.configureForCues()
-        sessionActive = true
+        guard sessionHold == nil else { return }
+        sessionHold = WorkoutAudioSession.acquireHold()
     }
 
     /// Marks the cue session inactive. With the `.playback` category we hold the
     /// audio session while cues are running; deactivating hands it back to any
     /// concurrent audio app (music, podcast) that was mixing in.
     func deactivate() {
+        synth.stopSpeaking(at: .immediate)
+        sessionHold = nil
         WorkoutAudioSession.deactivateSession()
-        sessionActive = false
     }
 
     /// Fire on entering a new phase — boxing: opening/closing bell; non-boxing: soft tick.
@@ -125,9 +135,25 @@ final class IntervalCues {
 
     private func speak(_ text: String) {
         activateSession()
+        WorkoutAudioSession.beginSpeech()
         let u = AVSpeechUtterance(string: text)
         u.rate = AVSpeechUtteranceDefaultSpeechRate
         synth.speak(u)
+    }
+
+    private func speechEnded() {
+        guard sessionHold != nil else { return }
+        WorkoutAudioSession.endSpeechCue(keepActive: true)
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
+                                       didFinish utterance: AVSpeechUtterance) {
+        Task { @MainActor [weak self] in self?.speechEnded() }
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
+                                       didCancel utterance: AVSpeechUtterance) {
+        Task { @MainActor [weak self] in self?.speechEnded() }
     }
 
     private func spokenPhrase(for kind: IntervalPhaseKind, label: String) -> String {

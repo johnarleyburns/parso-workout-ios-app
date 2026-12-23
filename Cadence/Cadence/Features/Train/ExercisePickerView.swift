@@ -123,7 +123,7 @@ struct ExercisePickerView: View {
     @State var addToWorkoutPlan: EditablePlan?
     @State var yogaCatalog: YogaCatalog?
     @State var yogaPrepared: YogaLibraryPresentation?
-    @State var yogaCatalogFailed = false
+    @State var yogaCatalogFailed = false; @State var builtInStrengthRoutineCount: Int?
     @State var yogaEditor: YogaRoutineEditorPresentation?
     @State var yogaPoseInfo: YogaPose?
     @State var yogaPoseExpansion = RowExpansion<String>()
@@ -383,7 +383,7 @@ struct ExercisePickerView: View {
             await loadYogaCatalogIfNeeded()
         }
         .task(id: findShowsLanding) {
-            await loadYogaCatalogIfNeeded()
+            await loadYogaCatalogIfNeeded(); await loadFindRoutineCountIfNeeded()
         }
         .task(id: yogaLibraryInputKey) {
             await prepareYogaLibrary()

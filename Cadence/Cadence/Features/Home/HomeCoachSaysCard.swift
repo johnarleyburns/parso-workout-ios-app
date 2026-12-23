@@ -123,35 +123,57 @@ struct HomeCoachSaysCard: View {
                 }
                 .accessibilityHidden(true)
                 .allowsHitTesting(false)
-            } else {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    if let rationale = hero.rationale {
-                        Text(verbatim: rationale)
-                            .cadenceFont(.body)
-                            .foregroundStyle(CadenceTheme.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .layoutPriority(1)
-                            .accessibilityIdentifier("home.coachSays.text")
+            } else if let rationale = hero.rationale {
+                // Inline small-text "Why?" at the end of the rationale line
+                // (never a separate trailing column). The link is handled by
+                // OpenURLAction so it keeps the same why route and haptic.
+                Text(rationaleText(rationale, showsWhy: hero.showsWhy))
+                    .cadenceFont(.body)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .tint(CadenceTheme.strength)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("home.coachSays.text")
+                    .accessibilityAction(named: Text("Why?")) {
+                        guard hero.showsWhy else { return }
+                        Haptics.selection()
+                        onWhy?()
                     }
-                    if hero.showsWhy {
-                        Button {
-                            Haptics.selection()
-                            onWhy?()
-                        } label: {
-                            Text("Why?")
-                                .cadenceFont(.bodySemibold)
-                                .foregroundStyle(CadenceTheme.strength)
-                                .frame(minHeight: CadenceTheme.hitTarget)
-                                .contentShape(Rectangle())
+                    .environment(\.openURL, OpenURLAction { url in
+                        guard url.scheme == "cladiron", url.host == "why" else {
+                            return .systemAction
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("home.coachSays.why")
-                        .accessibilityHint("Shows the rationale and sources behind this workout")
-                    }
+                        Haptics.selection()
+                        onWhy?()
+                        return .handled
+                    })
+            } else if hero.showsWhy {
+                Button {
+                    Haptics.selection()
+                    onWhy?()
+                } label: {
+                    Text("Why?")
+                        .cadenceFont(.captionSemibold)
+                        .foregroundStyle(CadenceTheme.strength)
                 }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("home.coachSays.why")
+                .accessibilityHint("Shows the rationale and sources behind this workout")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func rationaleText(_ rationale: String, showsWhy: Bool) -> AttributedString {
+        var text = AttributedString(rationale)
+        text.foregroundColor = CadenceTheme.textPrimary
+        if showsWhy, let url = URL(string: "cladiron://why") {
+            var why = AttributedString(" Why?")
+            why.font = CadenceType.captionSemibold
+            why.foregroundColor = CadenceTheme.strength
+            why.link = url
+            text.append(why)
+        }
+        return text
     }
 
     private func conditionsSlot(_ metrics: HomeCoachSlotMetrics) -> some View {

@@ -83,7 +83,7 @@ extension PhoneScreenshotCatalogContent {
             }
         case .progConsistencyDetailView:
             NavigationStack {
-                ProgConsistencyDetailView(sessions: [], onSelectSection: { _ in })
+                ProgConsistencyDetailView(sessionDates: [], onSelectSection: { _ in })
             }
         case .progVolumeDetailView:
             NavigationStack {
@@ -103,7 +103,7 @@ extension PhoneScreenshotCatalogContent {
             }
         case .progTestsDetailView:
             NavigationStack {
-                ProgTestsDetailView(facts: nil, assessments: [],
+                ProgTestsDetailView(facts: nil, assessmentSummaries: [],
                                     unit: .kilograms,
                                     onSelectSection: { _ in })
             }

@@ -40,7 +40,8 @@ struct RedesignMainActorAuditTests {
         #expect(pipeline.contains("Task.detached(priority: .userInitiated)"))
         #expect(pipeline.contains("actor YogaImageDecoder"))
         #expect(pipeline.contains("ImageBitmapDecoder.decode"))
-        #expect(pipeline.contains("withTaskCancellationHandler"))
+        #expect(!pipeline.contains("withTaskCancellationHandler"))
+        #expect(pipeline.contains("inFlight"))
 
         let decoder = try source("Cadence/Cadence/Shared/DecodedImageBitmap.swift")
         #expect(decoder.contains("CGImageSourceCreateThumbnailAtIndex"))

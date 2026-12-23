@@ -29,7 +29,7 @@ struct HomeAndProgressToolbarGuardTests {
         #expect(header.contains("accessibilityIdentifier(\"home.more\")"))
         #expect(header.contains(".cadenceStableMenu()"))
         #expect(!header.contains("History"))
-        for label in ["Strength routines", "Yoga", "Saved workouts", "This Week",
+        for label in ["Browse routines", "Yoga", "Saved workouts", "This Week",
                       "Fill the Gaps", "Easy options"] {
             #expect(header.contains("Label(\"\(label)\""), "missing overflow item \(label)")
         }

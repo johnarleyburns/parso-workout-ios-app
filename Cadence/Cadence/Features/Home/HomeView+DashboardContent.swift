@@ -68,6 +68,7 @@ extension HomeView {
     func coachSaysAdditionalActions(presentation: HomeCoachPresentation) -> some View {
         if let title = presentation.alternateTitle,
            let route = presentation.alternateRoute,
+           route != .browseRoutines,
            presentation.intent != .loading,
            !(presentation.intent == .scheduled && scheduledIndoorAlternative(from: presentation) != nil) {
             Button {

@@ -46,7 +46,7 @@ enum WorkoutPlanPartnerHistory {
             let cacheKey = "\(performerID?.uuidString ?? "owner")|\(knownPerformer)|\(lookupKeys.sorted().joined(separator: "|"))"
             if let cached = historyCache[cacheKey] { return cached }
             let general = generalRepLadders(performerID: performerID)
-            if let performerID, !knownPerformer {
+            if performerID != nil, !knownPerformer {
                 // Unknown partner: never fall through to the owner's history.
                 let result = PartnerPlanResolver.ExerciseHistory(generalRepLadders: general)
                 historyCache[cacheKey] = result

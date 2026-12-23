@@ -157,6 +157,7 @@ struct FindRoutineTests {
     @Test func editorCreatesANewRoutineThroughTheFactoryAndStore() throws {
         let editor = try source("Cadence/Cadence/Features/Train/CustomRoutineEditorView.swift")
             + "\n" + source("Cadence/Cadence/Features/Train/CustomRoutineEditorView+Schedule.swift")
+            + "\n" + source("Cadence/Cadence/Features/Train/CustomRoutineEditorView+SuggestExercise.swift")
         #expect(editor.contains("CustomRoutineFactory.makePlan"))
         #expect(editor.contains("CustomRoutineStore.create"))
         #expect(editor.contains("routineEditor.addExercise"))

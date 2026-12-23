@@ -106,7 +106,8 @@ struct FieldTestPerformanceAuditTests {
 
     @Test func prMomentSharesLazyTransferableInsteadOfRenderingInBody() throws {
         let session = try source("Cadence/Cadence/Features/Train/SessionView+RedesignUI.swift")
-        #expect(session.contains("ShareLink(item: PRSharePayload(event: event, unit: settings.unit))"))
+        #expect(session.contains("ShareLink(item: PRSharePayload(event: event, unit: settings.unit),"))
+        #expect(session.contains("preview: SharePreview("))
         let moment = try chunk(session, from: "func prMomentCard", to: "func exerciseCardView")
         #expect(!moment.contains("ShareCardRenderer"))
         #expect(moment.contains("preview: SharePreview("))

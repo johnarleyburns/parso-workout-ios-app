@@ -431,7 +431,7 @@ struct SessionRenderModelTests {
                        "The partner's pending set took the owner's weight")
     }
 
-    @Test func pendingSetsFallBackToTheOwnerPrescriptionWhenAbsent() throws {
+    @Test func sharedPartnerPlanDoesNotDuplicateTheOwnersSinglePrescription() throws {
         let ctx = try makeContext()
         let partner = try WorkoutRepository.findOrCreatePerson(named: "Alice", in: ctx)
         let session = try WorkoutRepository.createSession(title: "Test",
@@ -445,9 +445,9 @@ struct SessionRenderModelTests {
         let state = SessionRenderModel.build(session: session, prRule: .topWeight, formula: .epley,
                                              allPeople: try WorkoutRepository.allPeople(ctx))
 
-        let partnerPending = state.contexts[0].pendingSets.filter { $0.performerID == partner.id }
-        #expect(partnerPending.map(\.targetReps) == [7],
-                       "A legacy session (no performer data) must behave exactly as before")
+        #expect(state.contexts[0].pendingSets.isEmpty,
+                "The owner already logged the single shared planned set")
+        #expect(state.contexts[0].pendingReps.isEmpty)
     }
 
     @Test func rampPendingRowKeepsItsOwnTargetButFlatCarriesTheChange() throws {
@@ -603,8 +603,10 @@ struct SessionRenderModelTests {
                                              recentSessions: try WorkoutRepository.allSessions(ctx))
 
         let partnerPending = state.contexts[0].pendingSets.filter { $0.performerID == partner.id }
-        #expect(partnerPending.map(\.targetReps) == [20, 20],
+        #expect(partnerPending.map(\.targetReps) == [20],
                        "The partner defaulted to the owner's ladder instead of their own usual reps")
+        #expect(state.contexts[0].pendingSets.count == 1,
+                       "Two shared planned sets minus the one owner set leaves one row")
     }
 
     /// Field test 2026-08-19 #1: partners take turns, so the outstanding rows
@@ -624,14 +626,15 @@ struct SessionRenderModelTests {
         let state = SessionRenderModel.build(session: session, prRule: .topWeight, formula: .epley,
                                              allPeople: try WorkoutRepository.allPeople(ctx))
 
-        // The owner has logged set 1, so they owe indices 1 and 2; the partner
-        // owes 0, 1 and 2. The card must read partner-0, me-1, partner-1, me-2,
-        // partner-2 — strict alternation, no same-name-twice.
+        // Partners share the planned set count: three planned sets minus the
+        // owner's logged set leaves two rows, alternating partner then owner.
         let order = state.contexts[0].pendingSets.map { ($0.performerID == nil, $0.setIndex) }
-        #expect(order.map(\.1) == [0, 1, 1, 2, 2],
-                       "Pending rows are not fairly spread across performers")
-        #expect(order.map(\.0) == [false, true, false, true, false],
-                       "Pending rows repeat a performer while the other still owes rows")
+        #expect(order.map(\.1) == [1, 2],
+                       "Shared planned rows are the remaining plan indices, not two copies")
+        #expect(order.map(\.0) == [false, true],
+                       "The next two shared rows alternate between partner and owner")
+        #expect(state.contexts[0].pendingSets.count == 2,
+                       "Three shared planned sets with one logged must leave two pending rows")
     }
 
     @Test func pendingRowsRespectAnExplicitPartnerFirstRoster() throws {
@@ -653,8 +656,8 @@ struct SessionRenderModelTests {
             allPeople: try WorkoutRepository.allPeople(ctx))
 
         #expect(state.contexts.first?.pendingSets.map(\.performerID) ==
-                       [nil, partner.id, nil],
-                       "After a partner starts, the owner must be next and rows must alternate")
+                       [nil],
+                       "After a partner logs one of two shared sets, only the owner's row remains")
     }
 
     /// Field test 2026-08-20 #1: the pending alternation is stable — rebuilding
@@ -727,14 +730,14 @@ struct SessionRenderModelTests {
         #expect(rows.first?.performerID == partner.id,
                        "The partner must be next — the card cannot demand the owner again")
 
-        // The user logs the partner's set; alternation continues.
+        // The user logs the partner's set: all three shared planned sets are
+        // now complete, so no duplicate rows remain for either performer.
         _ = try WorkoutRepository.addSet(to: session, exercise: bench, weightKg: 60, reps: 10,
                                          performedBy: partner, in: ctx)
         rows = pending(SessionRenderModel.build(session: session, prRule: .topWeight,
                                                 formula: .epley, allPeople: people))
-        #expect(isFair(rows), "Pending rows repeat a performer after the partner set")
-        #expect(rows.first?.performerID == partner.id,
-                       "The partner still leads after logging their first set")
+        #expect(rows.isEmpty,
+                       "Three shared planned sets are complete once both partners log")
     }
 
     // MARK: - Collapsed per-partner "last time" (field test 2026-08-20 issue 2, decision D5)

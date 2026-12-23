@@ -185,38 +185,22 @@ struct YogaRoutineSummaryRow: View {
     let plan: YogaRoutinePlan
     let isCustom: Bool
 
-    private var coverMedia: YogaMedia? {
-        plan.media ?? plan.steps.first?.pose.media
-    }
-
     var body: some View {
-        HStack(spacing: CadenceTheme.rowGap) {
-            YogaPhotoView(media: coverMedia,
-                          height: CGFloat(LayoutMetrics.artworkThumbnailSize))
-                .frame(width: CGFloat(LayoutMetrics.artworkThumbnailSize),
-                       height: CGFloat(LayoutMetrics.artworkThumbnailSize))
-                .clipped()
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(verbatim: plan.title)
-                        .cadenceFont(.bodyMedium)
-                        .foregroundStyle(CadenceTheme.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if isCustom {
-                        Text("Custom")
-                            .cadenceFont(.caption)
-                            .foregroundStyle(CadenceTheme.textSecondary)
-                    }
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
+                Text(verbatim: plan.title)
+                    .cadenceFont(.bodyMedium)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if isCustom {
+                    Text("Custom")
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                 }
-                Text(verbatim: "\(plan.durationMinutes) min · \(plan.poseCount) poses")
-                    .cadenceFont(.caption)
-                    .foregroundStyle(CadenceTheme.textSecondary)
             }
-            Spacer(minLength: 8)
-            Image(systemName: "chevron.right")
-                .cadenceFont(.captionSemibold)
+            Text(verbatim: "\(plan.durationMinutes) min · \(plan.poseCount) poses")
+                .cadenceFont(.caption)
                 .foregroundStyle(CadenceTheme.textSecondary)
-                .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity, minHeight: CGFloat(LayoutMetrics.listRowMinHeight),
                alignment: .leading)

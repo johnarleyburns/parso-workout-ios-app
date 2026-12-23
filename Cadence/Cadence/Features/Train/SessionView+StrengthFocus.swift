@@ -147,14 +147,6 @@ extension SessionView {
             effortMode: lastEffortMode,
             unit: config.unit)
         strengthFocusDraft = draft
-        if !strengthRestVisible,
-           !strengthHowToPresented,
-           strengthFocusEditingSetID == nil,
-           strengthExtraSetExerciseID == nil,
-           ExerciseHowToSeenStore().shouldAutoOpen(exerciseID: exercise.id, name: exercise.name) {
-            strengthHowToExerciseID = exercise.id
-            strengthHowToPresented = true
-        }
     }
 
     var strengthFocusCurrentKind: SetKind {
@@ -213,7 +205,8 @@ extension SessionView {
 
     func applyStrengthWeight(_ value: Double) {
         guard var draft = strengthFocusDraft else { return }
-        draft.setWeight(value)
+        let raw = draft.isBarbell ? max(0, value - draft.barDisplayWeight) : value
+        draft.setWeight(raw)
         strengthFocusDraft = draft
     }
 
@@ -259,11 +252,14 @@ extension SessionView {
     func logStrengthFocusSet() {
         guard let draft = strengthFocusDraft,
               let exercise = strengthFocusExercise() else { return }
-        let enteredText = draft.nonWeighted ? "0" : draft.weightDisplayText
+        let enteredText = draft.nonWeighted ? "0" : draft.totalWeightDisplayText
         let enteredKg = SessionViewModel.canonicalKg(
             input: enteredText, unit: draft.unit, plateRounding: settings.plateRounding)
+        let storedKg = draft.isBarbell
+            ? max(0, enteredKg - (draft.barWeightKg ?? exercise.effectiveDefaultBarWeightKg))
+            : enteredKg
         let normalized = SessionViewModel.normalizedSetEntry(
-            exercise: exercise, requestedWeightKg: enteredKg,
+            exercise: exercise, requestedWeightKg: storedKg,
             requestedUsesBodyweight: draft.bodyweight)
         if let editingID = draft.editingSetID,
            let editing = session.orderedSets.first(where: { $0.id == editingID }) {
@@ -371,29 +367,7 @@ extension SessionView {
 
     func setStrengthEffortMode(_ mode: WatchEffortMode) {
         lastEffortMode = mode
+        settings.lastStrengthEffortMode = mode
         Haptics.selection()
-    }
-
-    func strengthRestNextSetText(_ logged: LoggedSetRestState) -> String {
-        let nextPerformer: String? = hasPartners ? partnerNextTurn?.name ?? partnerCurrentTurn?.name : nil
-        let base: String
-        if let target = nextPlannedTarget,
-           target.ctx.exerciseID == logged.exerciseID,
-           let exercise = exerciseForID(target.ctx.exerciseID) {
-            let number = target.ctx.workingSetNumber(for: target.pending)
-            let load: String
-            if let kg = target.pending.targetWeightKg, kg > 0.001 {
-                load = SessionViewModel.isNonWeighted(exercise)
-                    ? "—" : Format.weightValue(kg, unit: settings.unit)
-            } else {
-                load = isBodyweight(exercise) ? "BW" : "—"
-            }
-            base = "Set \(number) · \(load) × \(target.pending.targetReps)"
-        } else {
-            let load = logged.weightKg <= 0.001
-                ? "BW" : Format.weightValue(logged.weightKg, unit: settings.unit)
-            base = "Set \(max(1, logged.nextSetNumber - 1)) · \(load) × \(logged.reps)"
-        }
-        return nextPerformer.map { "\($0) · \(base)" } ?? base
     }
 }

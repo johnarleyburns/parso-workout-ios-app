@@ -26,9 +26,10 @@ struct FieldTestBatch7Tests {
         #expect(nextUp.contains("addExerciseAfterCompletionPrompt()"))
 
         let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
-        #expect(rendering.contains("confirmationDialog(\"Workout complete\""))
-        #expect(rendering.contains("Button(\"Add exercise\")"))
-        #expect(rendering.contains("Button(\"Finish workout\")"))
+        #expect(rendering.contains(".sheet(isPresented: $showWorkoutCompletePrompt"))
+        let completion = try source("Cadence/Cadence/Features/Train/WorkoutCompleteSheet.swift")
+        #expect(completion.contains("workout.complete.done"))
+        #expect(completion.contains("Keep going"))
         #expect(!rendering.contains("confirmationDialog(\"End workout?\""))
     }
 

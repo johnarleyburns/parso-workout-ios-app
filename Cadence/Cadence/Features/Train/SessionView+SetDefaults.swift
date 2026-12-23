@@ -99,9 +99,25 @@ extension SessionView {
                 ?? exactRepositoryWeight ?? resolved.weightKg
             let weightBasis: PerformerSetPlanner.WeightBasis = exactRepositoryWeight != nil
                 ? .exactHistory : resolved.weightBasis
-            let weightKg = defaultWeight.map {
+            let roundedWeightKg = defaultWeight.map {
                 SessionViewModel.roundedInferredWeightKg($0, unit: settings.unit,
                                                          basis: weightBasis)
+            }
+            // Plans and history samples store the effective total (bar +
+            // plates); the current-session/prior-history fallbacks are already
+            // the entered plate load. The live set card accepts plate load plus
+            // bar separately.
+            let usesEffectiveHistory: Bool
+            switch weightBasis {
+            case .explicitPlan, .ownerPlan, .lastWorkingSet, .exactHistory, .estimatedHistory:
+                usesEffectiveHistory = true
+            case .currentSession, .priorHistory, .none:
+                usesEffectiveHistory = false
+            }
+            let weightKg = roundedWeightKg.map { value in
+                guard exercise.resolvedLoadAccountingMode == .barbell,
+                      usesEffectiveHistory else { return value }
+                return max(0, value - exercise.effectiveDefaultBarWeightKg)
             }
             let lastTime = pc.flatMap {
                 SessionRenderModel.lastTimeSegment(

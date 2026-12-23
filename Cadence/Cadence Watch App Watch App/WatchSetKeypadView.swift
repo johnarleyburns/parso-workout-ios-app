@@ -65,9 +65,9 @@ struct WatchSetKeypadView: View {
                         WatchSetOptionsView(
                             effortText: card.effortText,
                             setTypeTitle: setTypeTitle(card),
+                            showsEffort: model.showsEffort,
                             onEffort: { activeSheet = .effort },
-                            onSetType: { activeSheet = .setType },
-                            onExerciseInfo: { activeSheet = .info })
+                            onSetType: { activeSheet = .setType })
                     }
                 case .setType:
                     NavigationStack {
@@ -88,7 +88,9 @@ struct WatchSetKeypadView: View {
                 }
             }
             .accessibilityAction(named: Text("Log set")) { log() }
-            .accessibilityAction(named: Text("RPE")) { activeSheet = .effort }
+            .accessibilityAction(named: Text("RPE")) {
+                if model.showsEffort { activeSheet = .effort }
+            }
             .toolbar {
                 ToolbarItem(placement: .bottomBar) {
                     toolbarActions(card)
@@ -109,38 +111,15 @@ struct WatchSetKeypadView: View {
     private func header(_ card: WatchSetCardState) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             titleRow(card)
-                .frame(maxWidth: .infinity)
-            HStack(alignment: .center, spacing: 4) {
-                if let last = WatchSetHeaderFormat.shortLastTime(card) {
-                    Text(last)
-                        .watchCaption()
-                        .foregroundStyle(WatchTone.secondary)
-                        .lineLimit(1)
-                        .accessibilityIdentifier("watchSet.lastTime")
-                }
-                Spacer(minLength: 2)
-                Button {
-                    WatchHaptics.tap()
-                    activeSheet = .effort
-                } label: {
-                    HStack(spacing: 2) {
-                        Text(card.effortText ?? String(localized: "RPE"))
-                        Image(systemName: "chevron.right")
-                            .watchCaptionSemibold()
-                    }
-                    .watchCaptionSemibold()
-                    .foregroundStyle(WatchTone.accent)
-                    .fixedSize(horizontal: true, vertical: false)
-                    .frame(minHeight: 28)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text(card.effortText ?? String(localized: "RPE")))
-                .accessibilityIdentifier("watchSet.rpe")
+            if let last = WatchSetHeaderFormat.shortLastTime(card) {
+                Text(last)
+                    .watchCaption()
+                    .foregroundStyle(WatchTone.secondary)
+                    .lineLimit(1)
+                    .accessibilityIdentifier("watchSet.lastTime")
             }
-            .frame(maxWidth: .infinity)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 8)
     }
 
@@ -159,27 +138,11 @@ struct WatchSetKeypadView: View {
                 if let lifter = card.lifterText, lifter.count <= 10 {
                     lifterChip(lifter)
                 }
-                moreButton
             }
             if let lifter = card.lifterText, lifter.count > 10 {
                 lifterChip(lifter)
             }
         }
-    }
-
-    private var moreButton: some View {
-        Button {
-            WatchHaptics.tap()
-            activeSheet = .options
-        } label: {
-            Image(systemName: "ellipsis")
-                .watchBodyBold()
-                .frame(minWidth: 32, minHeight: 32, alignment: .trailing)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("Set options"))
-        .accessibilityIdentifier("watchSet.more")
     }
 
     private var currentSetType: WatchSetTypeChoice {
@@ -219,7 +182,35 @@ struct WatchSetKeypadView: View {
 
     private func bodyContent(_ card: WatchSetCardState) -> some View {
         VStack(alignment: .leading, spacing: CGFloat(WatchSetEntryPresentation.headerSpacing)) {
-            header(card); fields(card)
+            header(card)
+            fields(card)
+            if model.showsEffort {
+                WatchSetEffortModeRow(selectedMode: model.effortMode,
+                                      effortText: card.effortText) { mode in
+                    var nextMode = bindableModel.effortMode
+                    var nextValue = bindableModel.effortValue
+                    WatchRPESelection.switchMode(mode, mode: &nextMode, value: &nextValue)
+                    bindableModel.effortMode = nextMode
+                    bindableModel.effortValue = nextValue
+                    activeSheet = .effort
+                }
+                .padding(.horizontal, 8)
+                .padding(.top, 4)
+            }
+            WatchSetFullWidthRowButton(title: "Details",
+                                       systemImage: "info.circle",
+                                       identifier: "watchSet.details") {
+                WatchHaptics.tap()
+                activeSheet = .info
+            }
+            .padding(.horizontal, 8)
+            WatchSetFullWidthRowButton(title: "More",
+                                       systemImage: "ellipsis",
+                                       identifier: "watchSet.more") {
+                WatchHaptics.tap()
+                activeSheet = .options
+            }
+            .padding(.horizontal, 8)
         }.padding(.top, 2)
     }
 

@@ -30,6 +30,7 @@ public final class AppSettings {
                         SettingsKey.lastHealthSync, "settings.autoRest",
                         "settings.idleTimeout", "settings.gpsHighAccuracy", "settings.autoPause",
                         "settings.intervalColorBlind", "settings.spokenCues", "settings.plateRounding",
+                        "settings.showStrengthEffort", "settings.lastStrengthEffortMode",
                         "settings.preWorkoutCountdown", "settings.autoSaveHealth",
                         "settings.autoEndOnIdle", "settings.workoutSounds",
                         "settings.trainingGoal", "settings.experienceLevel",
@@ -72,6 +73,9 @@ public final class AppSettings {
         self.intervalColorBlind = defaults.object(forKey: "settings.intervalColorBlind") as? Bool ?? false
         self.spokenCues = defaults.object(forKey: "settings.spokenCues") as? Bool ?? false
         self.plateRounding = defaults.object(forKey: "settings.plateRounding") as? Bool ?? false
+        self.showStrengthEffort = defaults.object(forKey: "settings.showStrengthEffort") as? Bool ?? false
+        self.lastStrengthEffortMode = defaults.string(forKey: "settings.lastStrengthEffortMode")
+            .flatMap(WatchEffortMode.init(rawValue:)) ?? .rir
         // Finished workouts write a summary to Apple Health automatically (P1 #8);
         // can be turned off in Settings.
         self.autoSaveHealth = defaults.object(forKey: "settings.autoSaveHealth") as? Bool ?? true
@@ -170,6 +174,13 @@ public final class AppSettings {
     public var intervalColorBlind: Bool { didSet { defaults.set(intervalColorBlind, forKey: "settings.intervalColorBlind") } }
     public var spokenCues: Bool { didSet { defaults.set(spokenCues, forKey: "settings.spokenCues") } }
     public var plateRounding: Bool { didSet { defaults.set(plateRounding, forKey: "settings.plateRounding") } }
+    /// Whether the live phone/Watch strength surfaces expose the optional
+    /// RPE/RIR entry controls. Off by default; toggled from workout options.
+    public var showStrengthEffort: Bool { didSet { defaults.set(showStrengthEffort, forKey: "settings.showStrengthEffort") } }
+    /// Last RPE/RIR scale selected by the athlete; remembered across sets and launches.
+    public var lastStrengthEffortMode: WatchEffortMode {
+        didSet { defaults.set(lastStrengthEffortMode.rawValue, forKey: "settings.lastStrengthEffortMode") }
+    }
     /// Write a workout summary to Apple Health automatically when a workout ends.
     public var autoSaveHealth: Bool { didSet { defaults.set(autoSaveHealth, forKey: "settings.autoSaveHealth") } }
     /// Auto-end a strength workout after the idle timeout (batch 7 item 8; opt-out).

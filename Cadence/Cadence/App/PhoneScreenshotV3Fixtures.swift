@@ -62,7 +62,7 @@ enum PhoneV3ScreenshotFixtures {
         PhoneV3Fixture(id: "P44", screen: .settingsCoachInsightsView, scenario: "weather_preference", clockISO8601: referenceClock),
         PhoneV3Fixture(id: "P45", screen: .workoutSummaryView, scenario: "after_workout", clockISO8601: referenceClock),
         PhoneV3Fixture(id: "P46", screen: .homeView, scenario: "all_activities_sheet", clockISO8601: referenceClock),
-        PhoneV3Fixture(id: "P47", screen: .templatesView, scenario: "routines", clockISO8601: referenceClock),
+        PhoneV3Fixture(id: "P47", screen: .quickLiftRoutineView, scenario: "routines", clockISO8601: referenceClock),
         PhoneV3Fixture(id: "P48", screen: .intervalPickerView, scenario: "run_protocols", clockISO8601: referenceClock),
         PhoneV3Fixture(id: "P49", screen: .exercisePickerView, scenario: "picker_flow_49", clockISO8601: referenceClock),
         PhoneV3Fixture(id: "P50", screen: .exercisePickerView, scenario: "picker_flow_50", clockISO8601: referenceClock),

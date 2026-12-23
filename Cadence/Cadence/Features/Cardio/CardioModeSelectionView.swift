@@ -16,12 +16,18 @@ struct CardioModeSelectionView: View {
     var body: some View {
         CardioModeSelectionContent(mode: $mode, interval: $interval,
                                    showingPicker: $showingPicker)
+            .onAppear {
+                interval = settings.cardioIntervalSelection
+            }
             .sheet(isPresented: $showingPicker) {
-                IntervalSetupView(type: .hiit) { plan in
-                    interval.select(plan: plan)
-                    settings.lastIntervalProtocolID = interval.protocolID
-                    showingPicker = false
-                }
+                IntervalChangePickerView(
+                    selectedID: interval.protocolID,
+                    onCommit: { id in
+                        interval.select(id)
+                        settings.lastIntervalProtocolID = interval.protocolID
+                        showingPicker = false
+                    },
+                    onCancel: { showingPicker = false })
             }
     }
 }
@@ -66,12 +72,6 @@ struct CardioModeSelectionContent: View {
             .background(CadenceTheme.card, in: Capsule())
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("cardio.mode")
-            .onChange(of: mode) { _, newMode in
-                // Tapping Intervals opens the protocol list directly (SPEC §4.8).
-                if newMode == .intervals, !showingPicker {
-                    showingPicker = true
-                }
-            }
 
             if mode == .intervals {
                 Button {
@@ -127,12 +127,18 @@ struct CardioModeCompactPicker: View {
     var body: some View {
         CardioModeSelectionContent(mode: $mode, interval: $interval,
                                    showingPicker: $showingPicker)
+            .onAppear {
+                interval = settings.cardioIntervalSelection
+            }
             .sheet(isPresented: $showingPicker) {
-                IntervalSetupView(type: .hiit) { plan in
-                    interval.select(plan: plan)
-                    settings.lastIntervalProtocolID = interval.protocolID
-                    showingPicker = false
-                }
+                IntervalChangePickerView(
+                    selectedID: interval.protocolID,
+                    onCommit: { id in
+                        interval.select(id)
+                        settings.lastIntervalProtocolID = interval.protocolID
+                        showingPicker = false
+                    },
+                    onCancel: { showingPicker = false })
             }
     }
 }

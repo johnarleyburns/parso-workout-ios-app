@@ -1,0 +1,61 @@
+import SwiftUI
+import CadenceCore
+import CadenceWorkoutFeatures
+
+/// Two half-width effort buttons directly below the weight/reps fields:
+/// RPE on the left, RIR on the right. Tapping either opens the effort picker
+/// already switched to that scale.
+struct WatchSetEffortModeRow: View {
+    let selectedMode: WatchEffortMode
+    let effortText: String?
+    let onSelect: (WatchEffortMode) -> Void
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(WatchEffortMode.allCases) { mode in
+                let isSelected = selectedMode == mode
+                Button {
+                    WatchHaptics.tap()
+                    onSelect(mode)
+                } label: {
+                    Text(verbatim: mode.displayName)
+                        .watchBodyBold()
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(WatchMenuCardButtonStyle(
+                    fill: isSelected ? WatchTone.accentSoft : WatchTone.surface,
+                    foreground: isSelected ? WatchTone.accent : WatchTone.primary))
+                .accessibilityLabel(Text(verbatim: mode.displayName))
+                .accessibilityValue(Text(verbatim: isSelected ? (effortText ?? "") : ""))
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                .accessibilityIdentifier(mode == .rpe ? "watchSet.rpe" : "watchSet.rir")
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("watchSet.effortRow")
+    }
+}
+
+/// Full-width secondary row used for Details and More below the effort row.
+struct WatchSetFullWidthRowButton: View {
+    let title: LocalizedStringKey
+    let systemImage: String?
+    let identifier: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                if let systemImage {
+                    Image(systemName: systemImage)
+                        .watchCaptionSemibold()
+                }
+                Text(title)
+                    .watchBodySemibold()
+                Spacer(minLength: 0)
+            }
+        }
+        .buttonStyle(WatchMenuCardButtonStyle())
+        .accessibilityIdentifier(identifier)
+    }
+}

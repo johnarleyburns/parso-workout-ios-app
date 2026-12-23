@@ -100,8 +100,10 @@ struct WatchRedesign20261221GuardTests {
         #expect(phase.contains("ScrollView"))
         #expect(phase.contains("floatingToolbar"))
         #expect(phase.contains(".safeAreaInset(edge: .bottom, spacing: 0)"))
-        #expect(phase.contains(".regularMaterial"))
+        #expect(phase.contains("WatchSetActionButtonStyle"))
         #expect(phase.contains("floatingToolbar\""))
+        #expect(!phase.contains("pause"))
+        #expect(!phase.contains("addOneMinute"))
 
         let interval = try watch("WatchIntervalPhaseViews.swift")
         #expect(interval.contains("watchInterval.phaseFloatingToolbar"))

@@ -61,7 +61,12 @@ struct YogaOverviewLayoutGuardTests {
         let info = try source("Cadence/Cadence/Features/Yoga/YogaInfoSheets.swift")
         #expect(info.contains("plan.media ?? plan.steps.first?.pose.media"))
         let row = try source("Cadence/Cadence/Features/Yoga/CustomYogaRoutineViews.swift")
-        #expect(row.contains("plan.media ?? plan.steps.first?.pose.media"))
+        #expect(!row.contains("plan.media ?? plan.steps.first?.pose.media"),
+                "routine list rows are text-only; no cover photo decode")
+        #expect(!row.contains("YogaPhotoView"))
+        let summaryStart = try #require(row.range(of: "struct YogaRoutineSummaryRow"))
+        let summary = String(row[summaryStart.lowerBound...])
+        #expect(!summary.contains("chevron.right"), "NavigationLink already draws one chevron")
     }
 
     @Test func posePickerExpandsTheAsanaPhotoLikeExerciseFind() throws {

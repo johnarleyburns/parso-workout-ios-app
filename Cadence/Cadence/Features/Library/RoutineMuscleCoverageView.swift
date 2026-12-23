@@ -8,10 +8,12 @@ import CadencePhoneFeatures
 /// would train if every listed set were performed.
 struct RoutineMuscleCoverageView: View {
     let coverage: RoutineMuscleCoverage
+    var showsHeader: Bool = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
-            ViewThatFits(in: .horizontal) {
+            if showsHeader {
+                ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: CadenceTheme.rowGap) {
                     CadenceSectionHeader("Muscle coverage")
                     Spacer(minLength: 0)
@@ -19,11 +21,12 @@ struct RoutineMuscleCoverageView: View {
                         .cadenceFont(.caption)
                         .foregroundStyle(CadenceTheme.textSecondary)
                 }
-                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
-                    CadenceSectionHeader("Muscle coverage")
-                    Text("If you complete every set")
-                        .cadenceFont(.caption)
-                        .foregroundStyle(CadenceTheme.textSecondary)
+                    VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                        CadenceSectionHeader("Muscle coverage")
+                        Text("If you complete every set")
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                    }
                 }
             }
 

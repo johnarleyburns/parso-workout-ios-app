@@ -170,12 +170,11 @@ extension WatchScreenshotCatalogContent {
         case .watchPhaseTimerView:
             NavigationStack {
                 WatchPhaseTimerView(title: "Warm-up", tint: .orange, remaining: 245,
-                                    isPaused: false, bpm: 124,
-                                    centerSystemImage: "chevron.forward.2",
+                                    bpm: 124,
                                     centerAccessibilityLabel: Text("Skip"),
                                     identifierPrefix: "watchWarmup",
                                     centerAccessibilityIdentifier: "watchWarmup.skip",
-                                    onPause: { }, onCenter: { }, onAddOneMinute: { })
+                                    onCenter: { })
             }
         default:
             EmptyView()

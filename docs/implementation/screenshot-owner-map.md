@@ -24,7 +24,7 @@ Catalog screens (121 from `MainActor-Audit.csv` C rows) map through
 | P44 | Weather preference | `SettingsCoachInsightsView` | `SettingsCoachInsightsView` |
 | P45 | After a workout | `HomeView` just-saved presentation, `WorkoutSummaryView` | `RootTabView` / `HomeView` |
 | P46 | All activities | `HomeWorkoutStartControls` (sheet) | `HomeView` (sheet) |
-| P47 | Routines | `TemplatesView` | `TemplatesView` |
+| P47 | Routines | `QuickLiftRoutineView` | `QuickLiftRoutineView` |
 | P48 | Run protocols | `IntervalPickerView` / `IntervalSetupView` | `IntervalPickerView`, `IntervalSetupView` |
 | P49–P60 | Picker, find curl, add, suggested, actions, swap/replace, plate math, return-to-draft | `ExercisePickerView*`, `SuggestExerciseView`, `ExerciseSwapView`, `PlateMathSheet`, `PlateInventorySheet`, `SessionView` | Matching catalog entries |
 | P61–P66 | Plate math / inventory / exact miss / kg | `PlateMathSheet`, `PlateInventorySheet`, `SessionView` | `PlateMathSheet` state in `SessionView` |

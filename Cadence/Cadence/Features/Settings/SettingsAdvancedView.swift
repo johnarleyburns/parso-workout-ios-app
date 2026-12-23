@@ -108,13 +108,6 @@ struct SettingsAdvancedView: View {
             settingsSection(String(localized: "Exercises & Exclusions"),
                             identifier: "settings.section.exercises") {
                 NavigationLink {
-                    TemplatesView(onStart: { _ in })
-                } label: {
-                    Label("Saved Workouts", systemImage: "square.stack.3d.up")
-                }
-                .accessibilityIdentifier("settings.savedWorkouts")
-
-                NavigationLink {
                     CustomExerciseListView()
                 } label: {
                     Label("Custom Exercises", systemImage: "figure.strengthtraining.traditional")

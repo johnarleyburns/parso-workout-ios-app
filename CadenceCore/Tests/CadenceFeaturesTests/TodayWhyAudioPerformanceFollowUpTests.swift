@@ -48,11 +48,11 @@ struct TodayWhyAudioPerformanceFollowUpTests {
         #expect(controls.contains("if usableWidth < 280 { return 2 }"))
         #expect(controls.contains("return 3"))
 
-        let scroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
-        #expect(scroll.contains("onYoga: { yogaHomePresented = true }"))
+        let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
+        #expect(content.contains("onYoga: { yogaHomePresented = true }"))
     }
 
-    @Test func browseRoutinesMovedFromTodayBodyIntoOverflowMenu() throws {
+    @Test func browseRoutinesIsNotInTodayBodyOrHeaderOverflow() throws {
         let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
         #expect(content.contains("route != .browseRoutines"),
                 "Browse routines is no longer an alternate body action")
@@ -61,19 +61,17 @@ struct TodayWhyAudioPerformanceFollowUpTests {
                 "Browse routines is no longer the Today hero action")
 
         let header = try source("Cadence/Cadence/Features/Home/TodayRedesignViews.swift")
-        let menuStart = try #require(header.range(of: "Menu {"))
-        let menuEnd = try #require(header.range(of: ".cadenceStableMenu()",
-                                                range: menuStart.lowerBound..<header.endIndex))
-        let menu = String(header[menuStart.lowerBound..<menuEnd.lowerBound])
-        #expect(menu.contains("Label(\"Browse routines\""))
-        #expect(!header.contains("Label(\"Strength routines\""))
+        #expect(!header.contains("Menu {"))
+        #expect(!header.contains("Browse routines"))
+        let coach = try source("Cadence/Cadence/Features/Home/HomeView+CoachPresentation.swift")
+        #expect(coach.contains("case .browseRoutines:\n            startStrengthRoutines()"))
     }
 
     @Test func todayTitleSitsUnderTheToolbarRow() throws {
         let header = try source("Cadence/Cadence/Features/Home/TodayRedesignViews.swift")
-        let more = try #require(header.range(of: ".accessibilityIdentifier(\"home.more\")"))
+        let settings = try #require(header.range(of: ".accessibilityIdentifier(\"home.settings\")"))
         let title = try #require(header.range(of: "Text(\"Today\")"))
-        #expect(title.lowerBound > more.lowerBound,
+        #expect(title.lowerBound > settings.lowerBound,
                 "Today is rendered below the toolbar row, not on it")
         #expect(header.contains("VStack(alignment: .leading, spacing: 10)"))
     }

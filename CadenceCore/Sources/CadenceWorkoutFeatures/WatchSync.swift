@@ -55,6 +55,7 @@ public enum WatchSync {
         public static let cooldownMinutes = "settings.cooldownMinutes"
         public static let workoutSounds = "settings.workoutSounds"
         public static let spokenCues = "settings.spokenCues"
+        public static let showStrengthEffort = "settings.showStrengthEffort"
         /// Last interval protocol chosen under any cardio type (phone → Watch).
         public static let intervalProtocolID = "settings.lastIntervalProtocolID"
         public static let recentPartners = "partners.recent"
@@ -514,6 +515,7 @@ public enum WatchSync {
         public var cooldownMinutes: Int
         public var workoutSounds: Bool
         public var spokenCues: Bool
+        public var showStrengthEffort: Bool
         public var recentPartnerNames: [String]
         public var cardioIntensityProfile: CardioIntensityProfile?
         public var intervalProtocolID: String?
@@ -526,6 +528,7 @@ public enum WatchSync {
                     cooldownMinutes: Int = 5,
                     workoutSounds: Bool = true,
                     spokenCues: Bool = false,
+                    showStrengthEffort: Bool = false,
                     recentPartnerNames: [String] = [],
                     cardioIntensityProfile: CardioIntensityProfile? = nil,
                     intervalProtocolID: String? = nil) {
@@ -539,6 +542,7 @@ public enum WatchSync {
             self.cooldownMinutes = cooldownMinutes
             self.workoutSounds = workoutSounds
             self.spokenCues = spokenCues
+            self.showStrengthEffort = showStrengthEffort
             self.recentPartnerNames = recentPartnerNames
         }
 
@@ -552,6 +556,7 @@ public enum WatchSync {
                 Key.cooldownMinutes: prefs.cooldownMinutes,
                 Key.workoutSounds: prefs.workoutSounds,
                 Key.spokenCues: prefs.spokenCues,
+                Key.showStrengthEffort: prefs.showStrengthEffort,
             ]
             if !prefs.recentPartnerNames.isEmpty {
                 dict[Key.recentPartners] = prefs.recentPartnerNames
@@ -599,6 +604,9 @@ public enum WatchSync {
             }
             if let spoken = context[Key.spokenCues] as? Bool {
                 copy.spokenCues = spoken
+            }
+            if let showEffort = context[Key.showStrengthEffort] as? Bool {
+                copy.showStrengthEffort = showEffort
             }
             if let id = context[Key.intervalProtocolID] as? String {
                 // Ignore an unknown/retired protocol rather than carrying an id

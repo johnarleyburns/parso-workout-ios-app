@@ -37,27 +37,26 @@ struct WatchSetEntryFieldTest20261218Tests {
         let header = String(keypad[headerStart.lowerBound..<headerEnd.lowerBound])
         #expect(header.contains("titleRow(card)"))
         #expect(header.contains("watchSet.lastTime"))
-        #expect(header.contains("watchSet.rpe"))
-        #expect(header.contains("Spacer(minLength: 2)"))
+        #expect(!header.contains("watchSet.rpe"))
         #expect(!header.contains("WatchSetProgressLabel"))
 
         let titleStart = try #require(keypad.range(of: "private func titleRow"))
-        let titleEnd = try #require(keypad.range(of: "private var moreButton",
+        let titleEnd = try #require(keypad.range(of: "private var currentSetType",
                                                   range: titleStart.upperBound..<keypad.endIndex))
         let titleRow = String(keypad[titleStart.lowerBound..<titleEnd.lowerBound])
         #expect(titleRow.contains("Text(card.exerciseName.localizedExerciseName)"))
         #expect(titleRow.contains(".watchBodyBold()"))
         #expect(!titleRow.contains(".watchTitle()"))
-        #expect(titleRow.contains("moreButton"))
+        #expect(!titleRow.contains("moreButton"))
         #expect(titleRow.contains("lifter.count <= 10"))
 
-        let moreStart = try #require(keypad.range(of: "private var moreButton"))
-        let moreEnd = try #require(keypad.range(of: "private var currentSetType",
-                                                 range: moreStart.upperBound..<keypad.endIndex))
-        let more = String(keypad[moreStart.lowerBound..<moreEnd.lowerBound])
-        #expect(more.contains("Image(systemName: \"ellipsis\")"))
-        #expect(more.contains(".frame(minWidth: 32, minHeight: 32, alignment: .trailing)"))
-        #expect(more.contains("watchSet.more"))
+        #expect(!keypad.contains("private var moreButton"))
+        #expect(keypad.contains("WatchSetEffortModeRow("))
+        #expect(keypad.contains("if model.showsEffort"))
+        #expect(keypad.contains("WatchSetFullWidthRowButton(title: \"Details\""))
+        #expect(keypad.contains("identifier: \"watchSet.details\""))
+        #expect(keypad.contains("WatchSetFullWidthRowButton(title: \"More\""))
+        #expect(keypad.contains("identifier: \"watchSet.more\""))
 
         let headerParts = try watch("WatchSetHeaderParts.swift")
         #expect(headerParts.contains("return \"Set \\(current)/\\(total)\""))
@@ -168,6 +167,7 @@ struct WatchSetEntryFieldTest20261218Tests {
         #expect(picker.contains("WatchRPESelection.rowSubtitle(option, mode: mode)"))
         let options = try watch("WatchSetOptionsViews.swift")
         #expect(options.contains("String(localized: \"RPE / RIR\")"))
+        #expect(!options.contains("watchSet.exerciseInfo"))
     }
 
     @Test func doubleTapOpensFullFaceScrollableNumericKeypad() throws {

@@ -513,52 +513,68 @@ public enum SessionRenderModel {
             // plan for this movement, so it must not outrank the performer's history.
             let explicitOwnerPlan = session.explicitPlannedSets(forPerformerID: nil,
                                                                 exerciseName: exercise.name)
-            var pendingByPerformer: [(performerID: UUID?, rows: [PendingSetDisplay])] = []
-            for performer in performerContexts {
-                // A per-performer plan entered in the editor is that performer's
-                // own target and OUTRANKS their history (field test 2026-08-19
-                // #1). Absent an entry this resolves to the owner's prescription,
-                // exactly as it did before the field existed.
-                let explicitPlan = session.explicitPlannedSets(forPerformerID: performer.performerID,
-                                                               exerciseName: exercise.name)
-                let plan = explicitPlan ?? ownerPlan
-                let performerSets = exerciseSets
-                    .filter { setPerformedBy($0, performerID: performer.performerID) && !$0.isWarmup }
-                    .sorted { $0.order < $1.order }
-                let loggedWarmups = exerciseSets
-                    .filter { setPerformedBy($0, performerID: performer.performerID) && $0.isWarmup }
-                    .count
-                let history = PerformerSetPlanner.History(
-                    repsLoggedThisSession: performerSets.map(\.reps),
-                    repLadders: performer.repLadders,
-                    generalRepLadders: performer.generalRepLadders,
-                    firstWorkingWeightKg: performer.firstWorkingWeightKg,
-                    lastWeightThisSessionKg: performerSets.last?.weight,
-                    lastPriorWorkingSet: performer.lastPriorWorkingSet)
-                var rows: [PendingSetDisplay] = []
-                // Skip already-logged rows per KIND, not by the combined plan
-                // index. A plan with a warm-up + working sets used to re-render
-                // the first working row after the warm-up was logged because
-                // warm-ups are excluded from `performerSets`.
-                var warmupSeen = 0
+            let configuredOrder = SessionRoster.roster(
+                activePartnerIDs: session.activePartnerIDs, allPeople: allPeople)
+                .map { $0.isMe ? nil : $0.id }
+            let fallbackOrder = performerContexts.map(\.performerID)
+            let order = configuredOrder + fallbackOrder.filter { !configuredOrder.contains($0) }
+            let partnerHasOwnPlan = performerContexts.contains { performer in
+                !performer.isMe && session.explicitPlannedSets(
+                    forPerformerID: performer.performerID,
+                    exerciseName: exercise.name) != nil
+            }
+
+            let pendingSets: [PendingSetDisplay]
+            if hasPartners, !partnerHasOwnPlan, !ownerPlan.isEmpty, !order.isEmpty {
+                // A routine's planned set count is the shared total for the
+                // round, not one copy per lifter. Partners alternate the same
+                // remaining planned rows so five planned sets read as five,
+                // never ten (field report 2026-12-23).
                 var workingSeen = 0
-                var pendingIndices: [Int] = []
-                for (index, prescription) in plan.enumerated() {
-                    let isWarmPlan = prescription.isWarmup || prescription.kind == .warmup
-                    let completedOfKind = isWarmPlan ? loggedWarmups : performerSets.count
-                    let seen = isWarmPlan ? warmupSeen : workingSeen
-                    if seen >= completedOfKind { pendingIndices.append(index) }
-                    if isWarmPlan { warmupSeen += 1 } else { workingSeen += 1 }
+                var warmupSeen = 0
+                var remainingIndices: [Int] = []
+                for (index, prescription) in ownerPlan.enumerated() {
+                    let isWarm = prescription.isWarmup || prescription.kind == .warmup
+                    let seen = isWarm ? warmupSeen : workingSeen
+                    let completed = isWarm
+                        ? exerciseSets.filter(\.isWarmup).count
+                        : exerciseSets.filter { !$0.isWarmup }.count
+                    if seen >= completed { remainingIndices.append(index) }
+                    if isWarm { warmupSeen += 1 } else { workingSeen += 1 }
                 }
-                for index in pendingIndices {
-                    // The workout-wide Rep Scheme is a plan: it must outrank
-                    // old history for every unstarted movement so the rows the
-                    // athlete checks are exactly the scheme they chose.
-                    // The owner's workout-wide Rep Scheme outranks history. A
-                    // partner without their own plan keeps their own habitual
-                    // reps, matching the existing partner-parity behavior.
-                    let workoutPlan = explicitPlan
-                        ?? (performer.isMe ? ownerPlan : [])
+                let lastWorking = exerciseSets
+                    .filter { !$0.isWarmup }
+                    .sorted { $0.order < $1.order }
+                    .last
+                let lastPerformer: UUID? = lastWorking.flatMap { set -> UUID? in
+                    set.isOwnerSet ? nil : set.performedBy?.id
+                }
+                var cursor: Int
+                if let lastPerformer, let lastIndex = order.firstIndex(of: lastPerformer) {
+                    cursor = (lastIndex + 1) % order.count
+                } else {
+                    cursor = 0
+                }
+                var rows: [PendingSetDisplay] = []
+                for index in remainingIndices {
+                    let performerID = order[cursor % order.count]
+                    cursor += 1
+                    let performer = performerContexts.first { $0.performerID == performerID }
+                        ?? performerContexts[0]
+                    let performerSets = exerciseSets
+                        .filter { setPerformedBy($0, performerID: performer.performerID) && !$0.isWarmup }
+                        .sorted { $0.order < $1.order }
+                    let history = PerformerSetPlanner.History(
+                        repsLoggedThisSession: performerSets.map(\.reps),
+                        repLadders: performer.repLadders,
+                        generalRepLadders: performer.generalRepLadders,
+                        firstWorkingWeightKg: performer.firstWorkingWeightKg,
+                        lastWeightThisSessionKg: performerSets.last?.weight,
+                        lastPriorWorkingSet: performer.lastPriorWorkingSet)
+                    let explicitPlan = session.explicitPlannedSets(
+                        forPerformerID: performer.performerID,
+                        exerciseName: exercise.name)
+                    let workoutPlan = explicitPlan ?? (performer.isMe ? ownerPlan : [])
                     let resolved = PerformerSetPlanner.resolve(
                         setIndex: index,
                         performerPlan: workoutPlan,
@@ -571,9 +587,6 @@ public enum SessionRenderModel {
                     let isWarm = resolved.kind == .warmup
                     let targetWeight: Double?
                     if isWarm {
-                        // A warm-up only uses a load explicitly entered for
-                        // this performer. Never let history hand it the
-                        // previous working set's load (strength-flow v2 F6).
                         if let explicitPlan {
                             targetWeight = explicitPlan.indices.contains(index)
                                 ? explicitPlan[index].targetWeightKg : nil
@@ -584,17 +597,13 @@ public enum SessionRenderModel {
                             targetWeight = nil
                         }
                     } else {
-                        // The displayed row and the one-tap check share the
-                        // same precedence: a ramp row keeps its own target,
-                        // while a flat plan carries a deliberate change.
-                        // Partners only inherit their OWN plan here; absent
-                        // one, their history stays authoritative.
                         let workingPlan = (explicitPlan ?? (performer.isMe ? ownerPlan : []))
                             .filter { !$0.isWarmup && $0.kind != .warmup }
+                        let completedOfKind = workingPlan.isEmpty ? 0 : performerSets.count
                         targetWeight = QuickLogPolicy.preferredWeight(for: .init(
                             plannedTargetsKg: workingPlan.isEmpty
                                 ? [] : workingPlan.map(\.targetWeightKg),
-                            completedOfKind: workingPlan.isEmpty ? 0 : performerSets.count,
+                            completedOfKind: completedOfKind,
                             targetReps: resolved.reps,
                             lastWorkingWeightKg: performerSets.last?.weight,
                             resolvedDefaultKg: resolved.weightKg,
@@ -602,27 +611,119 @@ public enum SessionRenderModel {
                     }
                     rows.append(PendingSetDisplay(
                         performerID: performer.performerID, performerName: performer.label,
-                        setIndex: index, targetReps: resolved.kind == .warmup ? resolved.reps
+                        setIndex: index,
+                        targetReps: resolved.kind == .warmup ? resolved.reps
                             : (WorkoutEntryPreference.reps(in: session, performerID: performer.performerID) ?? resolved.reps),
                         targetWeightKg: targetWeight, kind: resolved.kind))
                 }
-                pendingByPerformer.append((performer.performerID, rows))
+                pendingSets = rows
+            } else {
+                var pendingByPerformer: [(performerID: UUID?, rows: [PendingSetDisplay])] = []
+                for performer in performerContexts {
+                    // A per-performer plan entered in the editor is that performer's
+                    // own target and OUTRANKS their history (field test 2026-08-19
+                    // #1). Absent an entry this resolves to the owner's prescription,
+                    // exactly as it did before the field existed.
+                    let explicitPlan = session.explicitPlannedSets(forPerformerID: performer.performerID,
+                                                                   exerciseName: exercise.name)
+                    let plan = explicitPlan ?? ownerPlan
+                    let performerSets = exerciseSets
+                        .filter { setPerformedBy($0, performerID: performer.performerID) && !$0.isWarmup }
+                        .sorted { $0.order < $1.order }
+                    let loggedWarmups = exerciseSets
+                        .filter { setPerformedBy($0, performerID: performer.performerID) && $0.isWarmup }
+                        .count
+                    let history = PerformerSetPlanner.History(
+                        repsLoggedThisSession: performerSets.map(\.reps),
+                        repLadders: performer.repLadders,
+                        generalRepLadders: performer.generalRepLadders,
+                        firstWorkingWeightKg: performer.firstWorkingWeightKg,
+                        lastWeightThisSessionKg: performerSets.last?.weight,
+                        lastPriorWorkingSet: performer.lastPriorWorkingSet)
+                    var rows: [PendingSetDisplay] = []
+                    // Skip already-logged rows per KIND, not by the combined plan
+                    // index. A plan with a warm-up + working sets used to re-render
+                    // the first working row after the warm-up was logged because
+                    // warm-ups are excluded from `performerSets`.
+                    var warmupSeen = 0
+                    var workingSeen = 0
+                    var pendingIndices: [Int] = []
+                    for (index, prescription) in plan.enumerated() {
+                        let isWarmPlan = prescription.isWarmup || prescription.kind == .warmup
+                        let completedOfKind = isWarmPlan ? loggedWarmups : performerSets.count
+                        let seen = isWarmPlan ? warmupSeen : workingSeen
+                        if seen >= completedOfKind { pendingIndices.append(index) }
+                        if isWarmPlan { warmupSeen += 1 } else { workingSeen += 1 }
+                    }
+                    for index in pendingIndices {
+                        // The workout-wide Rep Scheme is a plan: it must outrank
+                        // old history for every unstarted movement so the rows the
+                        // athlete checks are exactly the scheme they chose.
+                        // The owner's workout-wide Rep Scheme outranks history. A
+                        // partner without their own plan keeps their own habitual
+                        // reps, matching the existing partner-parity behavior.
+                        let workoutPlan = explicitPlan
+                            ?? (performer.isMe ? ownerPlan : [])
+                        let resolved = PerformerSetPlanner.resolve(
+                            setIndex: index,
+                            performerPlan: workoutPlan,
+                            ownerPlan: explicitOwnerPlan ?? [],
+                            ownerLadder: performer.isMe && !session.plannedRepLadder.isEmpty
+                                ? session.plannedRepLadder : nil,
+                            isOwner: performer.isMe,
+                            history: history,
+                            formula: formula)
+                        let isWarm = resolved.kind == .warmup
+                        let targetWeight: Double?
+                        if isWarm {
+                            // A warm-up only uses a load explicitly entered for
+                            // this performer. Never let history hand it the
+                            // previous working set's load (strength-flow v2 F6).
+                            if let explicitPlan {
+                                targetWeight = explicitPlan.indices.contains(index)
+                                    ? explicitPlan[index].targetWeightKg : nil
+                            } else if performer.isMe {
+                                targetWeight = ownerPlan.indices.contains(index)
+                                    ? ownerPlan[index].targetWeightKg : nil
+                            } else {
+                                targetWeight = nil
+                            }
+                        } else {
+                            // The displayed row and the one-tap check share the
+                            // same precedence: a ramp row keeps its own target,
+                            // while a flat plan carries a deliberate change.
+                            // Partners only inherit their OWN plan here; absent
+                            // one, their history stays authoritative.
+                            let workingPlan = (explicitPlan ?? (performer.isMe ? ownerPlan : []))
+                                .filter { !$0.isWarmup && $0.kind != .warmup }
+                            targetWeight = QuickLogPolicy.preferredWeight(for: .init(
+                                plannedTargetsKg: workingPlan.isEmpty
+                                    ? [] : workingPlan.map(\.targetWeightKg),
+                                completedOfKind: workingPlan.isEmpty ? 0 : performerSets.count,
+                                targetReps: resolved.reps,
+                                lastWorkingWeightKg: performerSets.last?.weight,
+                                resolvedDefaultKg: resolved.weightKg,
+                                isWarmup: false))
+                        }
+                        rows.append(PendingSetDisplay(
+                            performerID: performer.performerID, performerName: performer.label,
+                            setIndex: index, targetReps: resolved.kind == .warmup ? resolved.reps
+                                : (WorkoutEntryPreference.reps(in: session, performerID: performer.performerID) ?? resolved.reps),
+                            targetWeightKg: targetWeight, kind: resolved.kind))
+                    }
+                    pendingByPerformer.append((performer.performerID, rows))
+                }
+                // Partners train the same movement together, so the remaining work
+                // ALTERNATES: my set 1, their set 1, my set 2, … — never two
+                // consecutive rows from one performer while the other still owes
+                // rows (field test 2026-08-19 #1; decision D2).
+                let orderedGroups = pendingByPerformer.sorted { lhs, rhs in
+                    let left = order.firstIndex(of: lhs.performerID) ?? order.count
+                    let right = order.firstIndex(of: rhs.performerID) ?? order.count
+                    return left < right
+                }.map(\.rows)
+                pendingSets = SetAlternation.spread(orderedGroups)
             }
-            // Partners train the same movement together, so the remaining work
-            // ALTERNATES: my set 1, their set 1, my set 2, … — never two
-            // consecutive rows from one performer while the other still owes
-            // rows (field test 2026-08-19 #1; decision D2).
-            let configuredOrder = SessionRoster.roster(
-                activePartnerIDs: session.activePartnerIDs, allPeople: allPeople)
-                .map { $0.isMe ? nil : $0.id }
-            let fallbackOrder = performerContexts.map(\.performerID)
-            let order = configuredOrder + fallbackOrder.filter { !configuredOrder.contains($0) }
-            let orderedGroups = pendingByPerformer.sorted { lhs, rhs in
-                let left = order.firstIndex(of: lhs.performerID) ?? order.count
-                let right = order.firstIndex(of: rhs.performerID) ?? order.count
-                return left < right
-            }.map(\.rows)
-            let pendingSets = SetAlternation.spread(orderedGroups)
             let ownerPending = pendingSets.filter { $0.performerID == nil }
             let pendingReps = ownerPending.map(\.targetReps)
 

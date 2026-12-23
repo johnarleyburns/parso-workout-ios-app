@@ -20,19 +20,12 @@ struct TodayNavigationBarModifier: ViewModifier {
 }
 
 /// Today's redesigned top row (SPEC §4.1): a heart-only Supporter mark,
-/// large Today title, Settings, and an overflow menu for the destinations
-/// removed from the scrolling Today body. Past workouts live on Progress; the
-/// date moved to the weather row on the recommendation card.
+/// large Today title, and Settings. The header overflow is gone; Easy options
+/// lives on the Start header and past workouts live on Progress.
 struct TodayScreenHeader: View {
     let supporterBadge: HomeHeaderPresentation.SupporterBadge?
     let onSupporterTap: () -> Void
     let onSettings: () -> Void
-    let onRoutines: () -> Void
-    let onYoga: () -> Void
-    let onSavedWorkouts: () -> Void
-    let onThisWeek: () -> Void
-    let onFillGaps: () -> Void
-    let onEasyOptions: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -56,44 +49,10 @@ struct TodayScreenHeader: View {
                     .accessibilityIdentifier(badge.accessibilityIdentifier)
                 }
                 Spacer(minLength: 0)
-                HStack(spacing: CadenceTheme.chipGap) {
-                    Menu {
-                        Button(action: onRoutines) {
-                            Label("Browse routines", systemImage: "list.bullet")
-                        }
-                        Button(action: onYoga) {
-                            Label("Yoga", systemImage: "figure.yoga")
-                        }
-                        Button(action: onSavedWorkouts) {
-                            Label("Saved workouts", systemImage: "square.stack.3d.up")
-                        }
-                        Button(action: onThisWeek) {
-                            Label("This Week", systemImage: "chart.line.uptrend.xyaxis")
-                        }
-                        Divider()
-                        Button(action: onFillGaps) {
-                            Label("Fill the Gaps", systemImage: "plus.circle")
-                        }
-                        Button(action: onEasyOptions) {
-                            Label("Easy options", systemImage: "leaf")
-                        }
-                    } label: {
-                        Image(systemName: "ellipsis")
-                            .cadenceFont(.bodySemibold)
-                            .foregroundStyle(CadenceTheme.textPrimary)
-                            .frame(width: CadenceTheme.circleButtonDiameter,
-                                   height: CadenceTheme.circleButtonDiameter)
-                            .background(CadenceTheme.card, in: Circle())
-                            .contentShape(Circle())
-                    }
-                    .cadenceStableMenu()
-                    .accessibilityLabel("More")
-                    .accessibilityIdentifier("home.more")
-                    CadenceCircleButton(systemImage: "slider.horizontal.3",
-                                        label: "Settings",
-                                        accessibilityIdentifier: "home.settings",
-                                        action: onSettings)
-                }
+                CadenceCircleButton(systemImage: "slider.horizontal.3",
+                                    label: "Settings",
+                                    action: onSettings)
+                    .accessibilityIdentifier("home.settings")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             // Title sits under the toolbar row, never on top of its controls.

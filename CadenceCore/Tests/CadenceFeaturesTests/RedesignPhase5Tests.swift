@@ -290,10 +290,11 @@ struct RedesignPhase5Tests {
         ] {
             #expect(root.contains(token), "missing \(token)")
         }
+        #expect(!advanced.contains("TemplatesView"), "Saved Workouts is removed from Settings")
         for token in [
             "TransparencyCenterView()", "GarminFITImportSection",
             "ImportView()", "ExportView(", "AboutView()",
-            "TemplatesView(onStart:", "CustomExerciseListView()",
+            "CustomExerciseListView()",
             "ExcludedExercisesView()", "CoachSaysStatusView()"
         ] {
             #expect(advanced.contains(token), "missing \(token)")

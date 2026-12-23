@@ -261,19 +261,18 @@ public enum StrengthPlanChecklistPresenter {
     public static func rows(contexts: [SessionRenderModel.ExerciseContext],
                             activeExerciseID: UUID?) -> [StrengthPlanRow] {
         contexts.map { ctx in
-            let completed = ctx.sets.filter { !$0.isWarmup && $0.isOwnerSet }.count
-            let ownerPending = ctx.pendingSets.filter {
-                $0.performerID == nil && $0.kind != .warmup
-            }
-            let pendingCount = ownerPending.isEmpty ? ctx.pendingReps.count : ownerPending.count
-            let total = max(completed + pendingCount, ctx.pendingSets.count)
+            let completed = ctx.sets.filter { !$0.isWarmup }.count
+            let workingPending = ctx.pendingSets.filter { $0.kind != .warmup }
+            // Partners train a planned exercise together: every completed row
+            // (owner or partner) counts once, and every outstanding row is the
+            // shared remaining total (five planned sets never read as ten).
+            let pendingCount = workingPending.isEmpty ? ctx.pendingReps.count : workingPending.count
+            let total = max(completed + pendingCount, workingPending.count)
             let status: StrengthPlanRow.Status
             if pendingCount == 0, completed > 0 {
                 status = .done
-            } else if ctx.exerciseID == activeExerciseID,
-                      let first = ownerPending.first ?? ctx.pendingSets.first {
-                status = .current(set: ctx.workingSetNumber(for: first),
-                                  total: max(total, ctx.workingSetNumber(for: first)))
+            } else if ctx.exerciseID == activeExerciseID, !workingPending.isEmpty {
+                status = .current(set: completed + 1, total: max(total, completed + 1))
             } else {
                 status = .planned(total: max(total, 1))
             }

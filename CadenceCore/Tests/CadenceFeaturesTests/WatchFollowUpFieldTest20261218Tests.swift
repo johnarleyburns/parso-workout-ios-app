@@ -64,7 +64,7 @@ struct WatchFollowUpFieldTest20261218Tests {
 
         let keypad = try watch("WatchSetKeypadView.swift")
         let titleStart = try #require(keypad.range(of: "private func titleRow"))
-        let titleEnd = try #require(keypad.range(of: "private var moreButton",
+        let titleEnd = try #require(keypad.range(of: "private var currentSetType",
                                                   range: titleStart.upperBound..<keypad.endIndex))
         let titleRow = String(keypad[titleStart.lowerBound..<titleEnd.lowerBound])
         #expect(titleRow.contains(".lineLimit(2)"))

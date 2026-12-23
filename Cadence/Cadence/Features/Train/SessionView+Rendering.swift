@@ -267,16 +267,9 @@ extension SessionView {
             isPresented: $showFinishConfirm,
             onFinish: endWorkout,
             onCoolDown: startCooldownAfterDialog))
-        .confirmationDialog("Workout complete", isPresented: $showWorkoutCompletePrompt,
-                            titleVisibility: .visible) {
-            Button("Add exercise") { addExerciseAfterCompletionPrompt() }
-                .accessibilityIdentifier("workout.complete.addExercise")
-            Button("Finish workout") { endWorkout() }
-                .accessibilityIdentifier("workout.complete.finish")
-            Button("Keep going", role: .cancel) {}
-                .accessibilityIdentifier("workout.complete.cancel")
-        } message: {
-            Text("Add another exercise or finish and save your workout.")
+        .sheet(isPresented: $showWorkoutCompletePrompt,
+               onDismiss: handleWorkoutCompleteSheetDismissed) {
+            workoutCompleteSheetView
         }
         .modifier(SessionDeleteConfirmationModifier(isPresented: $showDeleteConfirm,
                                                      onDelete: deleteSessionFromConfirmation))

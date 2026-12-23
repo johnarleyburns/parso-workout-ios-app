@@ -26,6 +26,7 @@ extension SessionView {
             .sheet(isPresented: $strengthOptionsPresented) { strengthOptionsSheetView }
             .sheet(isPresented: $strengthFinishPresented) { strengthFinishSheetView }
             .sheet(isPresented: $strengthWorkoutDetailsPresented) { strengthWorkoutDetailsSheetView }
+            .sheet(isPresented: $liveRoutineDetailsPresented) { liveRoutineDetailsSheetView }
     }
 
     var strengthSetsSheetBinding: Binding<Bool> {
@@ -44,7 +45,7 @@ extension SessionView {
                 setNumber: draft.setNumber,
                 unit: draft.unit,
                 initialMode: strengthKeypadMode,
-                initialWeightText: draft.weightDisplayText,
+                initialWeightText: draft.totalWeightDisplayText,
                 initialReps: draft.reps,
                 onApplyWeight: { applyStrengthWeight($0) },
                 onApplyReps: { applyStrengthReps($0) })
@@ -220,7 +221,7 @@ extension SessionView {
             healthSaved: healthSaved,
             hasSets: session.hasSets,
             isPaused: active.isPaused,
-            effortModeLabel: lastEffortMode.displayName,
+            showsEffort: settings.showStrengthEffort,
             heartRateValue: strengthHeartRateValue,
             onSelect: { performStrengthOption($0) })
     }
@@ -284,8 +285,12 @@ extension SessionView {
         case .pause:
             strengthOptionsPresented = false
             togglePause()
-        case .toggleEffortMode:
-            setStrengthEffortMode(lastEffortMode == .rir ? .rpe : .rir)
+        case .toggleShowEffort:
+            settings.showStrengthEffort.toggle()
+            Haptics.selection()
+        case .routineDetails:
+            strengthOptionsPresented = false
+            refreshStrengthSheetsAfterTransition { liveRoutineDetailsPresented = true }
         }
     }
 

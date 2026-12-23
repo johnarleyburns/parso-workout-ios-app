@@ -52,6 +52,7 @@ struct RoutineDetailView: View {
     @Query(filter: #Predicate<Exercise> { $0.isCustom == true },
            sort: \Exercise.name) var customExercises: [Exercise]
     @State private var expansion = RowExpansion<Int>()
+    @State var muscleCoverageExpanded = false
     @State var descriptionExpanded = false
     @State private var exerciseInfoMovement: ExerciseInfoTarget?
 
@@ -130,7 +131,6 @@ struct RoutineDetailView: View {
                         .buttonStyle(CadenceSecondaryButtonStyle())
                         .accessibilityIdentifier("routine.copy")
                     }
-                    scheduleSection
                 }
                 .frame(maxWidth: 680, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .center)
@@ -171,104 +171,63 @@ struct RoutineDetailView: View {
         .accessibilityElement(children: .contain)
     }
 
-    private var editableSchedulePlan: EditablePlan {
-        EditablePlan.from(plan: plan, ladder: plan.repLadder, unit: settings.unit,
-                          warmupMinutes: settings.warmupMinutes,
-                          cooldownMinutes: settings.cooldownMinutes)
-    }
-
-    private var scheduleEstimate: Int? {
-        WorkoutDurationEstimator.estimate(
-            plan: editableSchedulePlan, workSecondsSamples: [])?.minutes
-    }
-
-    private var scheduleDefaultMinutes: Int {
-        ScheduledWorkoutDefaults.minutes(estimate: scheduleEstimate)
-    }
-
-    private var scheduleRoutineID: UUID? {
-        guard plan.id.hasPrefix(CustomRoutineFactory.planIDPrefix) else { return nil }
-        let raw = String(plan.id.dropFirst(CustomRoutineFactory.planIDPrefix.count))
-        return UUID(uuidString: raw)
-    }
-
-    @ViewBuilder
-    private var scheduleSection: some View {
-        if let data = try? ScheduledWorkoutStore.encode(
-            editableSchedulePlan, customRoutineID: scheduleRoutineID) {
-            ScheduleWorkoutSection(
-                title: plan.name,
-                payloadData: data,
-                payloadVersion: ScheduledWorkoutStore.currentPayloadVersion,
-                defaultDurationMinutes: scheduleDefaultMinutes,
-                hasDurationEstimate: scheduleEstimate != nil,
-                initialDate: scheduleOnly ? initialScheduleDate : nil,
-                forcedOn: scheduleOnly,
-                onSaved: scheduleOnly ? { onScheduled?() } : nil)
-        }
-    }
-
     private var exercisesSection: some View {
         VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
-            HStack(alignment: .center, spacing: 8) {
-                CadenceSectionHeader("Exercises")
-                Spacer(minLength: 0)
-                if !photoItemIDs.isEmpty {
-                    ExpandAllControl(allExpanded: allExpanded,
-                                     identifier: "routine.toggleAllPhotos",
-                                     onToggle: toggleAll)
-                }
-            }
+            CadenceSectionHeader("Exercises")
             VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
                 ForEach(plan.items) { item in
-                    ExercisePhotoExpansionRow(
-                        imageName: imageName(for: item),
-                        exerciseID: customExercise(for: item.movement)?.id,
-                        customPhotoCount: customExercise(for: item.movement)?.customPhotoData.count ?? 0,
-                        muscleRoles: muscleRoles(for: item.movement),
-                        isExpanded: expansion.isExpanded(item.id),
-                        accessibilityIdentifier: "routine.photo.toggle.\(item.id)",
-                        onToggle: { toggle(item) }
-                    ) {
-                        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
-                            HStack(alignment: .top, spacing: 4) {
-                                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
-                                    Text(item.movement)
-                                        .cadenceFont(.bodySemibold)
-                                        .foregroundStyle(CadenceTheme.textPrimary)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                    let line = prescriptionLine(for: item)
-                                    if !line.isEmpty {
-                                        Text(line)
-                                            .cadenceFont(.body)
-                                            .foregroundStyle(CadenceTheme.textSecondary)
-                                            .fixedSize(horizontal: false, vertical: true)
-                                    }
-                                }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-
-                                Button { openExerciseInfo(item.movement) } label: {
-                                    Image(systemName: "info.circle")
-                                        .foregroundStyle(CadenceTheme.accentText)
-                                        .frame(width: CadenceTheme.hitTarget,
-                                               height: CadenceTheme.hitTarget)
-                                        .contentShape(Rectangle())
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityIdentifier("routine.exercise.info.\(item.id)")
-                                .accessibilityLabel("Exercise details")
-                            }
-                            if let note = item.note?.trimmingCharacters(in: .whitespacesAndNewlines),
-                               !note.isEmpty {
-                                Text(note)
-                                    .cadenceFont(.caption)
-                                    .foregroundStyle(CadenceTheme.textSecondary)
+                    VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                        HStack(alignment: .top, spacing: 4) {
+                            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                                Text(item.movement)
+                                    .cadenceFont(.bodySemibold)
+                                    .foregroundStyle(CadenceTheme.textPrimary)
                                     .fixedSize(horizontal: false, vertical: true)
-                                    .accessibilityIdentifier("routine.exercise.note.\(item.id)")
+                                let line = prescriptionLine(for: item)
+                                if !line.isEmpty {
+                                    Text(line)
+                                        .cadenceFont(.body)
+                                        .foregroundStyle(CadenceTheme.textSecondary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
                             }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            Button { toggle(item) } label: {
+                                Image(systemName: expansion.isExpanded(item.id)
+                                      ? "chevron.up" : "chevron.down")
+                                    .cadenceFont(.captionSemibold)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
+                                    .frame(minWidth: 44, minHeight: 44)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("routine.exercise.toggle.\(item.id)")
+                            .accessibilityLabel(Text("Exercise details"))
+                            .accessibilityValue(expansion.isExpanded(item.id)
+                                                ? Text("Expanded") : Text("Collapsed"))
                         }
-                        .padding(.vertical, 4)
+                        if let note = item.note?.trimmingCharacters(in: .whitespacesAndNewlines),
+                           !note.isEmpty {
+                            Text(note)
+                                .cadenceFont(.caption)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("routine.exercise.note.\(item.id)")
+                        }
+                        if expansion.isExpanded(item.id) {
+                            Button { openExerciseInfo(item.movement) } label: {
+                                Text("Show details...")
+                                    .cadenceFont(.bodySemibold)
+                                    .foregroundStyle(CadenceTheme.accentText)
+                                    .frame(minHeight: CadenceTheme.hitTarget, alignment: .leading)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("routine.exercise.showDetails.\(item.id)")
+                        }
                     }
+                    .padding(.vertical, 4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .cadenceCard(inset: 12)
                 }
             }
@@ -300,22 +259,6 @@ struct RoutineDetailView: View {
         }
     }
 
-    private var photoItemIDs: [Int] {
-        plan.items.compactMap { item in
-            guard let name = imageName(for: item),
-                  ExerciseImageCatalog.hasImages(forImageName: name) else { return nil }
-            return item.id
-        }
-    }
-
-    private var allExpanded: Bool {
-        expansion.isAllExpanded(photoItemIDs)
-    }
-
-    private func imageName(for item: PlanItem) -> String? {
-        ExerciseLibrary.byName[item.movement.lowercased()]?.imageName
-    }
-
     /// Find uses its own navigation route for exercise info; every other
     /// routine surface presents the same read-only detail in a sheet.
     private func openExerciseInfo(_ movement: String) {
@@ -343,15 +286,6 @@ struct RoutineDetailView: View {
         }
     }
 
-    private func toggleAll() {
-        withAnimation(.easeInOut(duration: 0.16)) {
-            if allExpanded {
-                expansion.collapseAll()
-            } else {
-                expansion.expandAll(photoItemIDs)
-            }
-        }
-    }
 
 
 }

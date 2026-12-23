@@ -72,7 +72,7 @@ extension WatchScreenshotCatalogContent {
         case .watchSetOptionsView:
             NavigationStack {
                 WatchSetOptionsView(effortText: "RPE 8", setTypeTitle: "Working",
-                                    onEffort: {}, onSetType: {}, onExerciseInfo: {})
+                                    onEffort: {}, onSetType: {})
             }
         case .watchSetTypeView:
             NavigationStack {

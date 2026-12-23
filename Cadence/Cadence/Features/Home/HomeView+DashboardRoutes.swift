@@ -24,11 +24,6 @@ extension HomeView {
                         path = NavigationPath()
                         startScheduledWorkout(record)
                     })
-                case .savedWorkouts:
-                    TemplatesView(onStart: { plan in
-                        path = NavigationPath()
-                        handleEditorStart(plan)
-                    })
                 case .coach:
                     CoachInsightsView(
                         insights: coachInsights,

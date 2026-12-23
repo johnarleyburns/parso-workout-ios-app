@@ -212,17 +212,6 @@ struct QuickLiftRoutineView: View {
             .disabled(suggestionLoading)
             .accessibilityIdentifier("quickLift.suggestRoutine")
 
-            if let onStartEditable {
-                NavigationLink {
-                    TemplatesView(onStart: onStartEditable)
-                } label: {
-                    routineRow(title: "Saved workouts",
-                               subtitle: nil,
-                               systemImage: "square.stack.3d.up",
-                               identifier: "quickLift.savedWorkouts")
-                }
-                .accessibilityIdentifier("quickLift.savedWorkouts")
-            }
         } header: {
             // Custom Routines
             Text("My Routines")

@@ -126,9 +126,11 @@ struct StrengthSetCardSurface: View {
     let onTapLastTime: () -> Void
     let onTapPlates: () -> Void
 
+    @State private var showsExerciseDetails = false
+
     private var displayWeight: String {
         if draft.nonWeighted { return "—" }
-        return draft.weightDisplayText.isEmpty ? "—" : draft.weightDisplayText
+        return draft.totalWeightDisplayText.isEmpty ? "—" : draft.totalWeightDisplayText
     }
 
     private var mainMuscle: String? {
@@ -195,6 +197,33 @@ struct StrengthSetCardSurface: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .contain)
+
+            if let exercise, !exercise.localizedInstructions.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.16)) {
+                            showsExerciseDetails.toggle()
+                        }
+                    } label: {
+                        Text(showsExerciseDetails ? "Hide details" : "Show details...")
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.accentText)
+                            .frame(minHeight: CadenceTheme.hitTarget, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("strength.set.showDetails")
+                    if showsExerciseDetails {
+                        Text(verbatim: exercise.localizedInstructions.joined(separator: "\n\n"))
+                            .cadenceFont(.body)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityIdentifier("strength.set.exerciseDetails")
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
 
             VStack(spacing: isCompactHeight ? 12 : 20) {
                 StrengthStepperBlock(
@@ -265,133 +294,5 @@ struct StrengthSetCardSurface: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier)
-    }
-}
-
-/// Rest surface: countdown ring, +30 s, the just-logged set's exercise, and the
-/// optional effort chips (SPEC §4.6 `Rest`). The timer tick publishes only real
-/// end-time changes.
-struct StrengthRestSurface: View {
-    @Bindable var rest: RestTimerModel
-    let restState: LoggedSetRestState
-    let exercise: Exercise?
-    let nextSetText: String
-    let effortMode: WatchEffortMode
-    let selectedRPE: Double?
-    let onAdd30: () -> Void
-    let onSelectEffort: (RestEffortChoice) -> Void
-    let onComplete: () -> Void
-    let onChange: (Date?) -> Void
-
-    private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
-
-    private var ringProgress: Double {
-        guard rest.total > 0 else { return 0 }
-        return min(1, max(0, 1 - Double(rest.remaining) / Double(rest.total)))
-    }
-
-    var body: some View {
-        VStack(spacing: 18) {
-            ZStack {
-                Circle()
-                    .stroke(CadenceTheme.card, lineWidth: 8)
-                Circle()
-                    .trim(from: 0, to: max(0.001, ringProgress))
-                    .stroke(CadenceTheme.strength,
-                            style: StrokeStyle(lineWidth: 8, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                CadenceMetricText(text: Format.clock(rest.remaining), weight: .heavy)
-                    .foregroundStyle(CadenceTheme.textPrimary)
-                    .accessibilityLabel("Rest timer, \(rest.remaining) seconds remaining")
-                    .accessibilityIdentifier("rest.remaining")
-            }
-            .frame(width: 220, height: 220)
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("rest.ring")
-
-            Button(action: onAdd30) {
-                Text("+30 s")
-                    .cadenceFont(.bodySemibold)
-                    .foregroundStyle(CadenceTheme.textPrimary)
-                    .padding(.horizontal, 18)
-                    .frame(minHeight: CadenceTheme.hitTarget)
-                    .background(CadenceTheme.card, in: Capsule())
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("rest.add30")
-            .accessibilityLabel("Add 30 seconds")
-
-            HStack(spacing: 12) {
-                ExerciseThumbnail(
-                    imageName: exercise?.imageName
-                        ?? ExerciseLibrary.template(matching: exercise?.name ?? "")?.imageName,
-                    exerciseID: exercise?.id ?? restState.exerciseID,
-                    customPhotoCount: exercise?.customPhotoData.count ?? 0,
-                    compact: true,
-                    customSize: CGFloat(StrengthSetCardLayoutPolicy.restImageSize),
-                    slotID: "strength.rest.card",
-                    accessibilityIdentifierSuffix: restState.exerciseID.uuidString)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: restState.exerciseName.localizedExerciseName)
-                        .cadenceFont(.bodySemibold)
-                        .foregroundStyle(CadenceTheme.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(verbatim: nextSetText)
-                        .cadenceFont(.caption)
-                        .foregroundStyle(CadenceTheme.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, CadenceTheme.pagePaddingCompact)
-            .accessibilityElement(children: .contain)
-
-            VStack(alignment: .leading, spacing: 12) {
-                Text(effortMode == .rir ? LocalizedStringKey("Reps left?") : LocalizedStringKey("RPE"))
-                    .cadenceFont(.bodySemibold)
-                    .foregroundStyle(CadenceTheme.textPrimary)
-                HStack(spacing: CadenceTheme.chipGap) {
-                    ForEach(RestEffortChoice.choices(for: effortMode)) { choice in
-                        let isSelected = selectedRPE.flatMap { RestEffortChoice.choice(forRPE: $0) } == choice
-                        Button {
-                            onSelectEffort(choice)
-                        } label: {
-                            Text(verbatim: choice.label(mode: effortMode))
-                                .cadenceFont(.bodySemibold)
-                                .foregroundStyle(isSelected ? CadenceTheme.onAccent : CadenceTheme.textPrimary)
-                                .frame(maxWidth: .infinity)
-                                .frame(minHeight: CadenceTheme.hitTarget)
-                                .background(isSelected ? CadenceTheme.strength : CadenceTheme.elevated,
-                                            in: Capsule())
-                                .contentShape(Capsule())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("strength.rest.effort.\(choice.rawValue)")
-                        .accessibilityLabel(Text(verbatim: choice.label(mode: effortMode)))
-                        .accessibilityAddTraits(isSelected ? .isSelected : [])
-                    }
-                }
-            }
-            .padding(CadenceTheme.cardInset)
-            .background(CadenceTheme.card,
-                        in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
-                                             style: .continuous))
-            .padding(.horizontal, CadenceTheme.pagePaddingCompact)
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("strength.rest.effort")
-        }
-        .padding(.top, 12)
-        .padding(.bottom, 8)
-        .frame(maxWidth: .infinity, alignment: .top)
-        .onReceive(timer) { _ in
-            let wasRunning = rest.isRunning
-            let previousEnd = rest.endsAt
-            rest.tick()
-            if rest.endsAt != previousEnd { onChange(rest.endsAt) }
-            if wasRunning && !rest.isRunning { onComplete() }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("strength.rest.surface")
     }
 }

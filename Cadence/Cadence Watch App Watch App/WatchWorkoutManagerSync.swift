@@ -273,6 +273,7 @@ extension WatchWorkoutManager: WCSessionDelegate {
             cooldownMinutes: s.cooldownMinutes,
             workoutSounds: s.workoutSounds,
             spokenCues: s.spokenCues,
+            showStrengthEffort: s.showStrengthEffort,
             cardioIntensityProfile: s.syncedCardioIntensityProfile,
             intervalProtocolID: s.lastIntervalProtocolID
         )
@@ -337,6 +338,7 @@ extension WatchWorkoutManager: WCSessionDelegate {
         s.cooldownMinutes = preferences.cooldownMinutes
         s.workoutSounds = preferences.workoutSounds
         s.spokenCues = preferences.spokenCues
+        s.showStrengthEffort = preferences.showStrengthEffort
         if let profile = preferences.cardioIntensityProfile { s.syncedCardioIntensityProfile = profile }
         if let protocolID = preferences.intervalProtocolID { s.lastIntervalProtocolID = protocolID }
         recentPartnerNames = preferences.recentPartnerNames

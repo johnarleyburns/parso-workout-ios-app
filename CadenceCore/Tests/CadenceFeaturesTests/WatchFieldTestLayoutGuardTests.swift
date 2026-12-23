@@ -51,9 +51,12 @@ struct WatchFieldTestLayoutGuardTests {
 
     @Test func warmUpAndCoolDownShareOneBottomToolbarWithZoneText() throws {
         let phase = try watch("WatchPhaseTimerView.swift")
-        #expect(phase.contains("circleButton"))
+        #expect(phase.contains("WatchSetActionButtonStyle"))
+        #expect(phase.contains("WatchSetEntryPresentation.logButtonSystemImage"))
         #expect(phase.contains("WatchHeartRateZoneText.code"))
         #expect(phase.contains(".watchScreenTitle"))
+        #expect(!phase.contains("circleButton"))
+        #expect(!phase.contains("pause"))
         #expect(!phase.contains("WARM-UP"))
         #expect(!phase.contains("COOL-DOWN"))
 
@@ -67,9 +70,10 @@ struct WatchFieldTestLayoutGuardTests {
         let coolDown = try watch("WatchCoolDownView.swift")
         #expect(coolDown.contains("WatchPhaseTimerView"))
         #expect(coolDown.contains("WatchPhasePresentation.coolDownTitle"))
-        #expect(coolDown.contains("WatchPhasePresentation.endSystemImage"))
+        #expect(coolDown.contains("watchCooldown.end"))
         #expect(!coolDown.contains("+5 min"))
         #expect(!coolDown.contains("watchCooldown.addFiveMinutes"))
+        #expect(!coolDown.contains("pause"))
     }
 
     @Test func setEntryIsTightAndLogsWithAnUnboxedCheckbox() throws {
@@ -308,7 +312,7 @@ struct WatchFieldTestLayoutGuardTests {
 
         let coolDown = try watch("WatchCoolDownView.swift")
         #expect(coolDown.contains("tint: WatchTone.coolDown"))
-        #expect(coolDown.contains("centerTint: WatchTone.coolDown"))
+        #expect(!coolDown.contains("centerTint"))
         #expect(coolDown.contains("watchSettings.workoutSounds"))
     }
 
@@ -363,7 +367,7 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(!header.contains("WatchSetProgressLabel(card: card)"))
         #expect(header.contains("titleRow(card)"))
         #expect(header.contains("watchSet.lastTime"))
-        #expect(header.contains("watchSet.rpe"))
+        #expect(!header.contains("watchSet.rpe"))
         #expect(set.contains(".watchScreenTitle(WatchSetHeaderFormat.progressTitle(card), showsBack: false)"))
         #expect(!set.contains("WatchStackedPageHeader(title: \"Workout\")"))
         #expect(set.contains("ToolbarItem(placement: .bottomBar)"))
@@ -385,7 +389,8 @@ struct WatchFieldTestLayoutGuardTests {
         let set = try watch("WatchSetKeypadView.swift")
         #expect(set.contains("private func titleRow"))
         #expect(set.contains("watchSet.more"))
-        #expect(set.contains("watchSet.rpe"))
+        #expect(!set.contains("watchSet.rpe"))
+        #expect(set.contains("watchSet.details"))
         #expect(set.contains("WatchSetHeaderFormat.progressTitle(card)"))
         #expect(!set.contains("WatchPageHeader(title: \"Workout\")"))
 

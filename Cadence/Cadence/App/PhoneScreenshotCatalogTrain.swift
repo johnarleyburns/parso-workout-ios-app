@@ -33,7 +33,7 @@ extension PhoneScreenshotCatalogContent {
                 healthSaved: false,
                 hasSets: true,
                 isPaused: false,
-                effortModeLabel: "RIR",
+                showsEffort: true,
                 heartRateValue: "Connect",
                 onSelect: { _ in })
         case .strengthPlanSheet:
@@ -191,10 +191,6 @@ extension PhoneScreenshotCatalogContent {
             } else {
                 EmptyView()
             }
-        case .templatesView:
-            NavigationStack { TemplatesView() }
-        case .templateEditorView:
-            TemplateEditorView()
         case .customExerciseEditView:
             CustomExerciseEditView(initialName: "Cladiron Landmine Press", onSave: { _ in })
         case .customRoutineEditorView:
@@ -311,12 +307,14 @@ extension PhoneScreenshotCatalogContent {
             StrengthRestSurface(
                 rest: rest,
                 restState: state,
-                exercise: exercise,
+                nextExercise: exercise,
                 nextSetText: "Set 2 · 80 × 8",
+                showsEffort: true,
                 effortMode: .rir,
                 selectedRPE: nil,
                 onAdd30: {},
                 onSelectEffort: { _ in },
+                onSelectEffortMode: { _ in },
                 onComplete: {},
                 onChange: { _ in })
             Spacer(minLength: 0)

@@ -12,9 +12,8 @@ private struct HomeStartWidthKey: PreferenceKey {
     }
 }
 
-/// Today's default Start controls: only the two primary activities, Strength
-/// and Cardio, in the scrolling body. Every other activity (and custom cardio)
-/// stays reachable through the "All activities" overflow sheet.
+/// Today's default Start controls: Strength, Cardio, and Yoga side by side in
+/// the scrolling body, with Easy options at the trailing end of the header.
 struct HomeWorkoutStartControls: View {
     let recentCardioTypes: [WorkoutType]
     let onQuickLift: () -> Void
@@ -25,9 +24,8 @@ struct HomeWorkoutStartControls: View {
     let onCardio: (WorkoutType) -> Void
     let onCustomCardio: (String, Bool, CardioTrainingMode, String) -> Void
     let onSuggestedCardio: () -> Void
+    let onEasyOptions: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @State private var showingAllActivities = false
-    @State private var showingCustomCardio = false
     @State private var usableWidth: CGFloat = .infinity
 
     private enum LaunchTile: String, CaseIterable, Identifiable {
@@ -68,10 +66,6 @@ struct HomeWorkoutStartControls: View {
         }
     }
 
-    /// Supplied by Home's background activity projection so this view no longer
-    /// owns a duplicate all-cardio @Query on the launch path.
-    private var recentCardio: [WorkoutType] { recentCardioTypes }
-
     private var columnCount: Int {
         if dynamicTypeSize.isAccessibilitySize { return 1 }
         if usableWidth < 280 { return 2 }
@@ -80,17 +74,22 @@ struct HomeWorkoutStartControls: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
-            HStack(alignment: .center) {
-                CadenceSectionLabel("Start")
+            HStack(alignment: .firstTextBaseline) {
+                Text("Start")
+                    .textCase(.uppercase)
+                    .tracking(CadenceTheme.sectionLabelTracking)
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                     .accessibilityLabel(Text("Start a workout"))
+                    .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("home.start.anchor")
                 Spacer(minLength: 8)
                 Button {
                     Haptics.selection()
-                    showingAllActivities = true
+                    onEasyOptions()
                 } label: {
                     HStack(spacing: 2) {
-                        Text("All activities")
+                        Text("Easy options")
                         Image(systemName: "chevron.right")
                             .cadenceFont(.caption)
                             .accessibilityHidden(true)
@@ -101,8 +100,8 @@ struct HomeWorkoutStartControls: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityIdentifier("home.start.more")
-                .accessibilityHint("Shows every activity and custom activity creation")
+                .accessibilityIdentifier("home.start.easyOptions")
+                .accessibilityHint("Shows light resistance and easy cardio options")
             }
             .padding(.horizontal, CadenceTheme.cardInset)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12),
@@ -122,28 +121,6 @@ struct HomeWorkoutStartControls: View {
         }
         .onPreferenceChange(HomeStartWidthKey.self) { width in
             if width > 0, width != usableWidth { usableWidth = width }
-        }
-        .sheet(isPresented: $showingAllActivities) {
-            NavigationStack {
-                CardioTypePickerView(
-                    onSelect: { type in
-                        showingAllActivities = false
-                        onCardio(type)
-                    },
-                    onOther: { description, gps, mode, protocolID in
-                        showingAllActivities = false
-                        onCustomCardio(description, gps, mode, protocolID)
-                    })
-            }
-            .accessibilityIdentifier("home.start.moreList")
-        }
-        .sheet(isPresented: $showingCustomCardio) {
-            NavigationStack {
-                OtherCardioEntryView(onStart: { description, gps, mode, protocolID in
-                    showingCustomCardio = false
-                    onCustomCardio(description, gps, mode, protocolID)
-                })
-            }
         }
         .accessibilityIdentifier("home.start.workoutList")
     }

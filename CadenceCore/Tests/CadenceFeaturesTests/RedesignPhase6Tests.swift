@@ -59,7 +59,7 @@ struct RedesignPhase6Tests {
     @Test func iconOnlyRedesignControlsCarryAccessibilityLabels() throws {
         let checks: [(String, [String])] = [
             ("Cadence/Cadence/Features/Home/TodayRedesignViews.swift",
-             ["label: \"Settings\"", "accessibilityLabel(\"More\")",
+             ["label: \"Settings\"",
               "accessibilityHint(\"Shows a thank-you message\")"]),
             ("Cadence/Cadence/Features/Home/ThisWeekDetailView.swift",
              ["label: \"Back\""]),

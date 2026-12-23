@@ -546,8 +546,8 @@ public enum SessionRenderModel {
                     .filter { !$0.isWarmup }
                     .sorted { $0.order < $1.order }
                     .last
-                let lastPerformer: UUID? = lastWorking.map {
-                    $0.isOwnerSet ? nil : $0.performedBy?.id
+                let lastPerformer: UUID? = lastWorking.flatMap { set -> UUID? in
+                    set.isOwnerSet ? nil : set.performedBy?.id
                 }
                 var cursor: Int
                 if let lastPerformer, let lastIndex = order.firstIndex(of: lastPerformer) {

@@ -80,13 +80,17 @@ struct FieldFollowUps20261223Tests {
         #expect(loaded.perSidePlateList == [45])
         #expect(loaded.totalDisplay == 135)
 
-        #expect(loaded.adjust(weight: 45, by: -1))
+        let removed = loaded.adjust(weight: 45, by: -1)
+        #expect(removed)
         #expect(loaded.rawPlateLoadDisplay == 0)
         #expect(loaded.totalDisplay == 45)
-        #expect(loaded.adjust(weight: 45, by: 1))
-        #expect(loaded.adjust(weight: 10, by: 1))
+        let restored = loaded.adjust(weight: 45, by: 1)
+        #expect(restored)
+        let added = loaded.adjust(weight: 10, by: 1)
+        #expect(added)
         #expect(loaded.totalDisplay == 155)
-        #expect(!loaded.adjust(weight: 45, by: 0))
+        let noChange = loaded.adjust(weight: 45, by: 0)
+        #expect(!noChange)
     }
 
     @Test func strengthFocusDraftDisplaysBarPlusPlateLoad() {
@@ -332,7 +336,6 @@ struct FieldFollowUps20261223Tests {
         let partner = try WorkoutRepository.findOrCreatePerson(named: "Alice", in: context)
         let session = try WorkoutRepository.createSession(
             title: "Shared plan", partnerIDs: [partner.id.uuidString], in: context)
-        let bench = try WorkoutRepository.findOrCreateExercise(named: "Bench Press", in: context)
         session.plannedPrescriptions = [PlannedExercisePrescription(
             exerciseName: "Bench Press",
             sets: (0..<5).map { _ in

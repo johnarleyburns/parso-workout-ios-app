@@ -35,9 +35,9 @@ extension ProgressAnalyticsView {
             let snapshot = await Task.detached(priority: .utility) { () -> ProgressHistorySnapshot in
                 let background = ModelContext(container)
                 let sessions = (try? background.fetch(FetchDescriptor<WorkoutSession>(
-                    sortBy: [SortDescriptor(WorkoutSession.date, order: .reverse)]))) ?? []
+                    sortBy: [SortDescriptor(\WorkoutSession.date, order: .reverse)]))) ?? []
                 let assessments = (try? background.fetch(FetchDescriptor<Assessment>(
-                    sortBy: [SortDescriptor(Assessment.date, order: .forward)]))) ?? []
+                    sortBy: [SortDescriptor(\Assessment.date, order: .forward)]))) ?? []
                 let now = Date()
                 let recentCutoff = Calendar.current.date(byAdding: .day, value: -28, to: now) ?? now
                 let active = sessions.filter { $0.deletedAt == nil }
@@ -73,7 +73,7 @@ extension ProgressAnalyticsView {
         let end = calendar.date(byAdding: .day, value: 1, to: start) ?? start
         var descriptor = FetchDescriptor<ReadinessEntry>(
             predicate: #Predicate { $0.date >= start && $0.date < end },
-            sortBy: [SortDescriptor(ReadinessEntry.date, order: .reverse)])
+            sortBy: [SortDescriptor(\ReadinessEntry.date, order: .reverse)])
         descriptor.fetchLimit = 1
         todayReadiness = (try? modelContext.fetch(descriptor))?.first
     }

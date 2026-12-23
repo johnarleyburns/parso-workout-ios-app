@@ -199,6 +199,6 @@ struct SecondPassMainActorPlagueTests {
         let detachedStart = try #require(preparation.range(of: "Task.detached"))
         let weeklyRange = try #require(preparation.range(of: "HomeWeeklyIntentProjection.make"))
         #expect(detachedStart.lowerBound < weeklyRange.lowerBound)
-        #expect(preparation.contains("progressConsistencySummary(sessions: sessions, now: now)"))
+        #expect(preparation.contains("progressConsistencySummary(sessionDates: consistencyDates,"))
     }
 }

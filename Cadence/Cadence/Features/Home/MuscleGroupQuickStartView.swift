@@ -20,9 +20,6 @@ struct MuscleGroupQuickStartView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(AppSettings.self) private var settings
-    @Query(sort: \WorkoutSession.date, order: .reverse) private var sessions: [WorkoutSession]
-
-    @Query(filter: #Predicate<ExerciseSuggestionExclusion> { $0.isActive }) private var exclusions: [ExerciseSuggestionExclusion]
 
     /// Already exclusion-filtered; computed off the main actor in `.task`.
     @State private var allowedSuggestions: [ExerciseTemplate] = []
@@ -73,23 +70,28 @@ struct MuscleGroupQuickStartView: View {
             .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle("Strength Workout")
             .navigationBarTitleDisplayMode(.inline)
-            .task(id: sessions.count) { await refresh() }
-            .task(id: exclusions.count) { await refresh() }
+            .task { await refresh() }
         }
     }
 
-    /// Snapshots the few main-actor inputs, then runs the catalog cover off the
-    /// main actor so opening the sheet never blocks the UI.
+    /// Reads recent exclusions/history and runs the catalog cover on a
+    /// background ModelContext so opening the sheet never blocks the UI.
     private func refresh() async {
         let missing = self.missing
-        let lastWorkoutIDs = RecentSuggestionExclusion.candidateIDs(
-            sessions: sessions, candidates: ExerciseLibrary.starter.map { SuggestedExerciseCandidate(template: $0) })
-        let keys = Set(exclusions.map(\.exerciseKey)).union(lastWorkoutIDs)
+        let container = context.container
         let picks = await Task.detached(priority: .userInitiated) {
-            ExerciseLibrary.suggestions(forMissing: missing, limit: max(6, missing.count)) {
+            let background = ModelContext(container)
+            let sessions = (try? WorkoutRepository.allSessions(background)) ?? []
+            let lastWorkoutIDs = RecentSuggestionExclusion.candidateIDs(
+                sessions: sessions,
+                candidates: ExerciseLibrary.starter.map { SuggestedExerciseCandidate(template: $0) })
+            let exclusionKeys = (try? ExerciseSuggestionExclusionStore.activeKeys(in: background)) ?? []
+            let keys = exclusionKeys.union(lastWorkoutIDs)
+            return ExerciseLibrary.suggestions(forMissing: missing, limit: max(6, missing.count)) {
                 SuggestedExerciseFilter.allows($0, keys: keys)
             }
         }.value
+        guard !Task.isCancelled else { return }
         allowedSuggestions = picks
     }
 

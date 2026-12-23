@@ -14,35 +14,52 @@ enum WorkoutPlanPartnerHistory {
     /// implementation refetched all exercises and all sessions once per
     /// exercise/partner pair, which made an otherwise local plan screen stall
     /// for seconds on larger histories.
-    struct Index {
+    final class Index {
         private let exercisesByName: [String: [Exercise]]
         private let exercisesByKey: [String: [Exercise]]
-        private let sessions: [WorkoutSession]
+        /// Only the recent session window needed for general rep ladders,
+        /// sorted once instead of re-sorting all history on every lookup.
+        private let recentSessionsOldestFirst: [WorkoutSession]
+        private var matchingCache: [String: [Exercise]] = [:]
+        private var generalCache: [String: [[Int]]] = [:]
+        private var historyCache: [String: PartnerPlanResolver.ExerciseHistory] = [:]
+        let exerciseCount: Int
 
         init(context: ModelContext) {
             let exercises = (try? WorkoutRepository.allExercises(context)) ?? []
+            exerciseCount = exercises.count
             exercisesByName = Dictionary(grouping: exercises) {
                 $0.name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             }
             exercisesByKey = Dictionary(grouping: exercises) { ExerciseLibrary.dedupKey($0.name) }
-            sessions = (try? WorkoutRepository.allSessions(context)) ?? []
+            let sessions = (try? WorkoutRepository.allSessions(context)) ?? []
+            recentSessionsOldestFirst = Array(sessions.sorted { $0.date < $1.date }.suffix(20))
         }
 
         func history(forExerciseNamed name: String,
                      performerID: UUID?,
                      people: [Person]) -> PartnerPlanResolver.ExerciseHistory {
+            let knownPerformer = performerID.map { id in
+                people.contains(where: { $0.id == id })
+            } ?? true
+            let lookupKeys = PartnerPlanResolver.historyLookupKeys(forExerciseNamed: name)
+            let cacheKey = "\(performerID?.uuidString ?? "owner")|\(knownPerformer)|\(lookupKeys.sorted().joined(separator: "|"))"
+            if let cached = historyCache[cacheKey] { return cached }
             let general = generalRepLadders(performerID: performerID)
-            if let performerID,
-               !people.contains(where: { $0.id == performerID }) {
+            if let performerID, !knownPerformer {
                 // Unknown partner: never fall through to the owner's history.
-                return PartnerPlanResolver.ExerciseHistory(generalRepLadders: general)
+                let result = PartnerPlanResolver.ExerciseHistory(generalRepLadders: general)
+                historyCache[cacheKey] = result
+                return result
             }
-            let rows = matchingExercises(named: name)
+            let rows = matchingExercises(named: name, keys: lookupKeys)
             guard !rows.isEmpty else {
                 // No history for this movement: leave loads blank. The old
                 // cross-exercise "most recent weight" guess made every new
                 // exercise inherit the same number.
-                return PartnerPlanResolver.ExerciseHistory(generalRepLadders: general)
+                let result = PartnerPlanResolver.ExerciseHistory(generalRepLadders: general)
+                historyCache[cacheKey] = result
+                return result
             }
             // Duplicate/custom rows can split one movement's history. Merge all
             // matching rows so a plan never misses the row that actually has sets.
@@ -53,7 +70,7 @@ enum WorkoutPlanPartnerHistory {
             let bySession = Dictionary(grouping: working) { $0.session?.id ?? UUID() }
             let sessionsOldestFirst = bySession.values.sorted { sessionDate($0) < sessionDate($1) }
             let last = (sessionsOldestFirst.last ?? []).sorted { $0.order < $1.order }
-            return PartnerPlanResolver.ExerciseHistory(
+            let result = PartnerPlanResolver.ExerciseHistory(
                 lastSets: last.map { .init(weightKg: $0.weight, reps: $0.reps) },
                 repLadders: sessionsOldestFirst.map {
                     $0.sorted { $0.order < $1.order }.map(\.reps)
@@ -63,11 +80,14 @@ enum WorkoutPlanPartnerHistory {
                 weightSamples: working.filter { $0.weight > 0 }.map {
                     SetSample(weight: $0.weight, reps: $0.reps, date: $0.completedAt)
                 })
+            historyCache[cacheKey] = result
+            return result
         }
 
-        private func matchingExercises(named name: String) -> [Exercise] {
-            let keys = PartnerPlanResolver.historyLookupKeys(forExerciseNamed: name)
+        private func matchingExercises(named name: String, keys: Set<String>) -> [Exercise] {
             guard !keys.isEmpty else { return [] }
+            let cacheKey = keys.sorted().joined(separator: "|")
+            if let cached = matchingCache[cacheKey] { return cached }
             var found: [Exercise] = []
             var seen = Set<UUID>()
             for key in keys {
@@ -78,6 +98,7 @@ enum WorkoutPlanPartnerHistory {
                     found.append(exercise)
                 }
             }
+            matchingCache[cacheKey] = found
             return found
         }
 
@@ -86,16 +107,17 @@ enum WorkoutPlanPartnerHistory {
         }
 
         private func generalRepLadders(performerID: UUID?) -> [[Int]] {
-            sessions
-                .sorted { $0.date < $1.date }
-                .suffix(20)
-                .compactMap { session -> [Int]? in
-                    let reps = session.orderedSets
-                        .filter { !$0.isWarmup && matches($0, performerID: performerID) }
-                        .map(\.reps)
-                        .filter { $0 > 0 }
-                    return reps.isEmpty ? nil : reps
-                }
+            let cacheKey = performerID?.uuidString ?? "owner"
+            if let cached = generalCache[cacheKey] { return cached }
+            let ladders = recentSessionsOldestFirst.compactMap { session -> [Int]? in
+                let reps = session.orderedSets
+                    .filter { !$0.isWarmup && matches($0, performerID: performerID) }
+                    .map(\.reps)
+                    .filter { $0 > 0 }
+                return reps.isEmpty ? nil : reps
+            }
+            generalCache[cacheKey] = ladders
+            return ladders
         }
     }
 

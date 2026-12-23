@@ -145,10 +145,13 @@ extension HomeView {
     func refreshTodayScheduleCache() async {
         await Task.yield()
         guard !Task.isCancelled else { return }
-        let items = todayScheduledItems(now: Date())
+        let projection = todayScheduleProjection(now: Date())
         guard !Task.isCancelled else { return }
-        if cachedTodayScheduledItems != items {
-            cachedTodayScheduledItems = items
+        if cachedTodayScheduledItems != projection.items {
+            cachedTodayScheduledItems = projection.items
+        }
+        if cachedTodaySkippedItems != projection.skipped {
+            cachedTodaySkippedItems = projection.skipped
         }
     }
 

@@ -47,13 +47,28 @@ enum WatchYogaImageCache {
             ?? Bundle.main.url(forResource: name, withExtension: "jpg")
     }
 
+    private static func cacheKey(for media: YogaMedia) -> NSString {
+        guard let data = media.data else {
+            return "file|\(media.mediaID)|\(media.file)" as NSString
+        }
+        let head = Data(data.prefix(16)).base64EncodedString()
+        let tail = Data(data.suffix(16)).base64EncodedString()
+        return "data|\(media.mediaID)|\(data.count)|\(head)|\(tail)" as NSString
+    }
+
     static func image(for media: YogaMedia?) -> UIImage? {
         guard let media else { return nil }
-        if let data = media.data, let image = UIImage(data: data) { return image }
-        let key = media.file as NSString
+        let key = cacheKey(for: media)
         if let cached = cache.object(forKey: key) { return cached }
-        guard let url = bundledURL(forMediaFile: media.file),
-              let image = UIImage(contentsOfFile: url.path) else { return nil }
+        let image: UIImage?
+        if let data = media.data {
+            image = UIImage(data: data)
+        } else if let url = bundledURL(forMediaFile: media.file) {
+            image = UIImage(contentsOfFile: url.path)
+        } else {
+            image = nil
+        }
+        guard let image else { return nil }
         cache.setObject(image, forKey: key)
         return image
     }

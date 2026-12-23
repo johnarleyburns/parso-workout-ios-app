@@ -109,7 +109,8 @@ extension SessionView {
             }
             HStack(spacing: 10) {
                 if let event = prEvent {
-                    ShareLink(item: PRSharePayload(event: event, unit: settings.unit)) {
+                    ShareLink(item: PRSharePayload(event: event, unit: settings.unit),
+                              preview: SharePreview("\(event.exerciseName) PR")) {
                         Label("Share", systemImage: "square.and.arrow.up")
                             .frame(maxWidth: .infinity)
                     }

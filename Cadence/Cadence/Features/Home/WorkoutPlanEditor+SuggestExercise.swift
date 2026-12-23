@@ -5,16 +5,26 @@ import CadenceWorkoutFeatures
 
 extension WorkoutPlanEditor {
     /// One Add Exercise entry point, now the "+" in the trailing toolbar.
+    /// History/catalog reads run on a background ModelContext; only settings
+    /// values and the small volume map are prepared on the main actor.
     func suggestExercise() {
-        do {
-            suggestExerciseRequest = try SuggestedExerciseRequestFactory.make(
-                context: modelContext,
-                settings: settings,
+        let container = modelContext.container
+        let appSettings = settings
+        let existingNames = plan.exercises.map(\.name)
+        let allocated = planAllocatedVolume()
+        Task { @MainActor in
+            let request = await SuggestedExerciseRequestFactory.makeAsync(
+                container: container,
+                settings: appSettings,
                 style: .personalized,
-                existingExerciseNames: plan.exercises.map(\.name),
-                alreadyAllocatedByMuscle: planAllocatedVolume())
-        } catch {
-            suggestExerciseFailed = true
+                existingExerciseNames: existingNames,
+                alreadyAllocatedByMuscle: allocated)
+            guard !Task.isCancelled else { return }
+            if let request {
+                suggestExerciseRequest = request
+            } else {
+                suggestExerciseFailed = true
+            }
         }
     }
 
@@ -57,15 +67,13 @@ extension WorkoutPlanEditor {
         guard plan.exercises.contains(where: { $0.id == rowID }) else { return }
         isRegeneratingAfterExclusion = true
         defer { isRegeneratingAfterExclusion = false }
-        let request: SuggestedExerciseRequest
-        do {
-            request = try SuggestedExerciseRequestFactory.make(
-                context: modelContext,
-                settings: settings,
-                style: .personalized,
-                existingExerciseNames: plan.exercises.map(\.name),
-                alreadyAllocatedByMuscle: planAllocatedVolume())
-        } catch {
+        guard let request = await SuggestedExerciseRequestFactory.makeAsync(
+            container: modelContext.container,
+            settings: settings,
+            style: .personalized,
+            existingExerciseNames: plan.exercises.map(\.name),
+            alreadyAllocatedByMuscle: planAllocatedVolume()
+        ) else {
             regenerationFailed = true
             return
         }

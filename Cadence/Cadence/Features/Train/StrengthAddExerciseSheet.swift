@@ -345,7 +345,7 @@ struct StrengthAddExerciseSheet: View {
         let style = request.style
         let allocated = request.alreadyAllocatedByMuscle
         let priority = request.priorityMuscle
-        let excluded = shownIDs
+        let excluded = shownIDs.union(request.excludingCandidateIDs)
         let result: [SuggestedWorkoutExercise] = await Task.detached(priority: .userInitiated) {
             let cycler = BestFitSuggestionCycler(excludedCandidateIDs: excluded)
             return cycler.suggestions(input: input, style: style,
@@ -377,7 +377,7 @@ struct StrengthAddExerciseSheet: View {
         let style = request.style
         let allocated = request.alreadyAllocatedByMuscle
         let priority = request.priorityMuscle
-        let excluded = shownIDs
+        let excluded = shownIDs.union(request.excludingCandidateIDs)
         Task { @MainActor in
             let next: SuggestedWorkoutExercise? = await Task.detached(priority: .userInitiated) {
                 BestFitSuggestionCycler(excludedCandidateIDs: excluded)

@@ -28,9 +28,16 @@ public enum Format {
         return String(format: "%.1f", value)
     }
 
+    private static let integerFormatterLock = NSLock()
+    private static let integerFormatter: NumberFormatter = {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        return formatter
+    }()
+
     public static func integer(_ value: Int) -> String {
-        let f = NumberFormatter()
-        f.numberStyle = .decimal
-        return f.string(from: NSNumber(value: value)) ?? "\(value)"
+        integerFormatterLock.lock()
+        defer { integerFormatterLock.unlock() }
+        return integerFormatter.string(from: NSNumber(value: value)) ?? "\(value)"
     }
 }

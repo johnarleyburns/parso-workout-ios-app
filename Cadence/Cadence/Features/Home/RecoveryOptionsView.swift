@@ -130,6 +130,7 @@ extension HomeView {
                 recoveryOptionsPresented = false
                 Task { @MainActor in
                     await Task.yield()
+                    yogaPreferredPlanID = RecoveryOptionsPresenter.easyYogaPlanID
                     yogaHomePresented = true
                 }
             })

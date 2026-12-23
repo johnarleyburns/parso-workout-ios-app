@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import CadencePhoneFeatures
 
 /// Source-level locks for the 2026-12-23 readiness/performance audit. They keep
 /// SwiftUI render paths free of schedule/payload expansion and keep history
@@ -100,5 +101,103 @@ struct FieldTestPerformanceAuditTests {
         #expect(cacheLookup.lowerBound < dataDecode.lowerBound)
         #expect(dataDecode.lowerBound < cacheStore.lowerBound)
         #expect(cache.contains("return \"data|"))
+    }
+
+    @Test func prMomentSharesLazyTransferableInsteadOfRenderingInBody() throws {
+        let session = try source("Cadence/Cadence/Features/Train/SessionView+RedesignUI.swift")
+        #expect(session.contains("ShareLink(item: PRSharePayload(event: event, unit: settings.unit))"))
+        let moment = try chunk(session, from: "func prMomentCard", to: "func exerciseCardView")
+        #expect(!moment.contains("ShareCardRenderer"))
+        let timeline = try source("Cadence/Cadence/Features/Progress/PRTimelineView.swift")
+        #expect(timeline.contains("struct PRSharePayload: Transferable"))
+        #expect(!timeline.contains("private struct PRSharePayload"))
+    }
+
+    @Test func numberFormattersAreCachedAndNotReallocatedPerRow() throws {
+        let workout = try source("CadenceCore/Sources/CadenceWorkoutFeatures/Format.swift")
+        #expect(workout.contains("private static var decimalFormatters"))
+        #expect(workout.contains("private static func formatDecimal("))
+        #expect(workout.components(separatedBy: "formatDecimal(value").count - 1 >= 3)
+        let shared = try source("CadenceCore/Sources/CadenceFeatures/Format.swift")
+        #expect(shared.contains("private static let integerFormatter: NumberFormatter"))
+        #expect(shared.contains("integerFormatterLock.lock()"))
+    }
+
+    @Test func tabletPlanColumnResolvesExerciseMapOnce() throws {
+        let layout = try source("Cadence/Cadence/Features/Train/SessionView+StrengthFocusLayout.swift")
+        let column = try chunk(layout, from: "var strengthTabletPlanColumn", to: "var strengthPlanElapsedSubtitle")
+        #expect(column.contains("let exercisesByID = strengthPlanExercisesByID()"))
+        #expect(column.contains("exercisesByID[row.id]"))
+        #expect(!column.contains("strengthPlanExercisesByID()[row.id]"))
+    }
+
+    @Test func watchTodaySetsBuildsRowsAndGroupsOncePerBody() throws {
+        let view = try source("Cadence/Cadence Watch App Watch App/WatchTodaySetsViews.swift")
+        #expect(view.contains("private static func groupedRows"))
+        let body = try chunk(view, from: "var body: some View", to: "private var emptyState")
+        #expect(body.components(separatedBy: "model.sessionSetRows()").count - 1 == 1)
+        #expect(body.contains("let groups = Self.groupedRows(rows)"))
+        #expect(view.components(separatedBy: "model.sessionSetRows()").count - 1 == 1)
+    }
+
+    @Test func routineEditorAndMuscleDetailAvoidMainHistoryAndCatalogScans() throws {
+        let editor = try source("Cadence/Cadence/Features/Train/CustomRoutineEditorView.swift")
+        #expect(!editor.contains("@Query"))
+        let load = try chunk(editor, from: "private func suggestExercise()", to: "private func exercise(named")
+        #expect(load.contains("Task.detached(priority: .userInitiated)"))
+        #expect(load.contains("WorkoutRepository.allExercises(background)"))
+        #expect(load.contains("SuggestedExerciseRequestFactory.make("))
+        let routine = try chunk(editor, from: ".task {", to: "private var repSchemeSummary")
+        #expect(routine.contains("Task.detached(priority: .utility)"))
+        #expect(routine.contains("WorkoutRepScheme.lastUsed(in: sessions)"))
+        #expect(editor.contains("ExerciseCatalogSnapshot.exercise(named: name, in: context)"))
+
+        let muscle = try source("Cadence/Cadence/Features/Home/HomeMuscleHistory.swift")
+        let detail = try chunk(muscle, from: "struct HomeMuscleDetailSheet", to: "private func repsLabel")
+        #expect(!detail.contains("@Query"))
+        #expect(detail.contains("SuggestedExerciseRequestFactory.makeAsync("))
+        #expect(detail.contains("ExerciseCatalogSnapshot.exercise(named: name, in: modelContext)"))
+        #expect(!detail.contains("allExercises.first"))
+
+        let planSuggest = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor+SuggestExercise.swift")
+        #expect(planSuggest.contains("SuggestedExerciseRequestFactory.makeAsync("))
+        #expect(planSuggest.components(separatedBy: "SuggestedExerciseRequestFactory.make(").count - 1 == 0)
+    }
+
+    @Test func addExerciseCombinesRequestAndShownExclusions() throws {
+        let sheet = try source("Cadence/Cadence/Features/Train/StrengthAddExerciseSheet.swift")
+        #expect(sheet.components(separatedBy: "shownIDs.union(request.excludingCandidateIDs)").count - 1 == 2)
+        #expect(!sheet.contains("let excluded = shownIDs\n"))
+    }
+
+    @Test func swapNearMatchOpensDetailInsteadOfSwappingImmediately() throws {
+        let picker = try source("Cadence/Cadence/Features/Train/ExercisePickerView+Equipment.swift")
+        let match = try chunk(picker, from: "Found a good match", to: "usesFindLayout && trimmedQuery.isEmpty")
+        #expect(match.contains("action == .swap"))
+        #expect(match.contains("String(localized: \"Details\")"))
+        #expect(match.contains("if isFind || action == .swap {"))
+        #expect(match.contains("path.append(.exercise(match.id))"))
+        #expect(match.contains("} else {\n                                    pick(match)"))
+        #expect(!match.contains("if action == .swap {\n                                    pick(match)"))
+    }
+
+    @Test func setEntryDetailsResetBetweenExercises() throws {
+        let card = try source("Cadence/Cadence/Features/Train/StrengthSetFlowViews.swift")
+        #expect(card.contains(".onChange(of: draft.exerciseID)"))
+        #expect(card.contains("showsExerciseDetails = false"))
+    }
+
+    @Test func easyYogaOpensTheBeginnerChairRoutine() throws {
+        #expect(RecoveryOptionsPresenter.easyYogaPlanID == "chair-yoga")
+        let start = try source("Cadence/Cadence/Features/Yoga/YogaStartView.swift")
+        #expect(start.contains("var preferredPlanID: String? = nil"))
+        #expect(start.contains("plans.first(where: { $0.id == preferredPlanID })"))
+        let home = try source("Cadence/Cadence/Features/Home/HomeView.swift")
+        #expect(home.contains("yogaPreferredPlanID: String?"))
+        let sheet = try source("Cadence/Cadence/Features/Home/RecoveryOptionsView.swift")
+        #expect(sheet.contains("yogaPreferredPlanID = RecoveryOptionsPresenter.easyYogaPlanID"))
+        let dashboard = try source("Cadence/Cadence/Features/Home/HomeView+Dashboard.swift")
+        #expect(dashboard.contains("preferredPlanID: yogaPreferredPlanID"))
+        #expect(dashboard.contains("onDismiss: { yogaPreferredPlanID = nil }"))
     }
 }

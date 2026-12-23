@@ -9,6 +9,9 @@ import CadencePhoneFeatures
 /// with Start, then rows for Yoga routines, Voice cues, and Heart rate.
 struct YogaStartView: View {
     let onFinish: () -> Void
+    /// When set (for example from Easy options), the hero opens this gentle
+    /// routine instead of the default featured catalog plan.
+    var preferredPlanID: String? = nil
 
     @Environment(\.locale) private var locale
     @Query(filter: #Predicate<CustomYogaRoutine> { $0.deletedAt == nil },
@@ -31,9 +34,12 @@ struct YogaStartView: View {
 
     private var featuredPlan: YogaRoutinePlan? {
         guard let prepared else { return nil }
-        return RedesignYogaPresenter.featuredPlan(
-            plans: prepared.customPlans.map(\.plan) + prepared.builtInPlans,
-            scheduledTitle: nil)
+        let plans = prepared.customPlans.map(\.plan) + prepared.builtInPlans
+        if let preferredPlanID,
+           let preferred = plans.first(where: { $0.id == preferredPlanID }) {
+            return preferred
+        }
+        return RedesignYogaPresenter.featuredPlan(plans: plans, scheduledTitle: nil)
     }
 
     private var libraryInputKey: String {

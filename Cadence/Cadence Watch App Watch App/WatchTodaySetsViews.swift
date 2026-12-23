@@ -14,18 +14,9 @@ struct WatchTodaySetsView: View {
     @State private var selectedPerformer: String? = nil
     @State private var showingFilter = false
 
-    private var allRows: [WatchSessionSetRow] { model.sessionSetRows() }
-
-    private var rows: [WatchSessionSetRow] {
-        guard let selectedPerformer else { return allRows }
-        return allRows.filter { $0.performerName == selectedPerformer }
-    }
-
     private var performers: [String] {
         model.performerOptions.map(\.name)
     }
-
-    private var isShared: Bool { performers.count > 1 }
 
     private struct SetGroup: Identifiable {
         let name: String
@@ -33,7 +24,7 @@ struct WatchTodaySetsView: View {
         var id: String { name }
     }
 
-    private var groups: [SetGroup] {
+    private static func groupedRows(_ rows: [WatchSessionSetRow]) -> [SetGroup] {
         var order: [String] = []
         var byName: [String: [WatchSessionSetRow]] = [:]
         for row in rows {
@@ -44,7 +35,13 @@ struct WatchTodaySetsView: View {
     }
 
     var body: some View {
-        List {
+        let allRows = model.sessionSetRows()
+        let rows = selectedPerformer.map { performer in
+            allRows.filter { $0.performerName == performer }
+        } ?? allRows
+        let groups = Self.groupedRows(rows)
+        let isShared = performers.count > 1
+        return List {
             if rows.isEmpty {
                 emptyState
             }

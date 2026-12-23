@@ -56,7 +56,7 @@ private struct PRTimelineInputKey: Equatable {
 
 /// Lazy, on-demand PR share payload: PNG rasterization happens only when the
 /// owner completes a ShareLink action, never while a row renders or scrolls.
-private struct PRSharePayload: Transferable {
+struct PRSharePayload: Transferable {
     let event: PREvent
     let unit: MeasurementUnitPreference
 

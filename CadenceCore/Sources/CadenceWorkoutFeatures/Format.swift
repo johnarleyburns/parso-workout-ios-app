@@ -12,32 +12,39 @@ extension Format {
 
     public static func weight(_ kg: Double, unit: MeasurementUnitPreference, decimals: Int = 1) -> String {
         let value = WorkoutMath.display(kg, in: unit)
-        let n = NSNumber(value: value)
-        let f = NumberFormatter()
-        f.numberStyle = .decimal
-        f.minimumFractionDigits = 0
-        f.maximumFractionDigits = decimals
-        return (f.string(from: n) ?? "\(value)") + " " + unit.abbreviation
+        return formatDecimal(value, maximumFractionDigits: decimals) + " " + unit.abbreviation
     }
 
     public static func weightValue(_ kg: Double, unit: MeasurementUnitPreference, decimals: Int = 1) -> String {
         let value = WorkoutMath.display(kg, in: unit)
-        let f = NumberFormatter()
-        f.numberStyle = .decimal
-        f.minimumFractionDigits = 0
-        f.maximumFractionDigits = decimals
-        return f.string(from: NSNumber(value: value)) ?? "\(value)"
+        return formatDecimal(value, maximumFractionDigits: decimals)
     }
 
     /// Strength-table display precision: preserve quarter-unit loads without
     /// changing the exact canonical value stored for the set.
     public static func weightValueQuarter(_ kg: Double, unit: MeasurementUnitPreference) -> String {
         let value = (WorkoutMath.display(kg, in: unit) * 4).rounded() / 4
-        let f = NumberFormatter()
-        f.numberStyle = .decimal
-        f.minimumFractionDigits = 0
-        f.maximumFractionDigits = 2
-        return f.string(from: NSNumber(value: value)) ?? "\(value)"
+        return formatDecimal(value, maximumFractionDigits: 2)
+    }
+
+    private static let formatterLock = NSLock()
+    private static var decimalFormatters: [Int: NumberFormatter] = [:]
+
+    private static func formatDecimal(_ value: Double, maximumFractionDigits: Int) -> String {
+        formatterLock.lock()
+        defer { formatterLock.unlock() }
+        let formatter: NumberFormatter
+        if let cached = decimalFormatters[maximumFractionDigits] {
+            formatter = cached
+        } else {
+            let created = NumberFormatter()
+            created.numberStyle = .decimal
+            created.minimumFractionDigits = 0
+            created.maximumFractionDigits = maximumFractionDigits
+            decimalFormatters[maximumFractionDigits] = created
+            formatter = created
+        }
+        return formatter.string(from: NSNumber(value: value)) ?? "\(value)"
     }
 
     /// Compact previous-set reference, e.g. "60×8".

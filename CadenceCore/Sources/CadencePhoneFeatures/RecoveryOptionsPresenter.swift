@@ -31,6 +31,8 @@ public enum RecoveryOptionsPresenter {
 
     /// Easy yoga sits beside light resistance and easy cardio in Easy options.
     public static let easyYogaID = "recovery.easy.yoga"
+    /// Beginner catalog routine opened by Easy options' Easy yoga row.
+    public static let easyYogaPlanID = "chair-yoga"
     public static let easyYogaTitle = String(localized: "Easy yoga", bundle: FeatureLocalization.bundle)
     public static let easyYogaSubtitle = String(localized: "10–15 minutes · gentle poses, breathing and rest", bundle: FeatureLocalization.bundle)
 }

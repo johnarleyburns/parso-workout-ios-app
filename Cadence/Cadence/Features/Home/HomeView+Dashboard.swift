@@ -362,9 +362,11 @@ extension HomeView {
                 SwimRecordView(estimatedIntensity: pendingCardioEstimate,
                                  onSaved: { _ in workoutSaved(); releaseCardioWorkout() })
             }
-            .fullScreenCover(isPresented: $yogaHomePresented) {
+            .fullScreenCover(isPresented: $yogaHomePresented,
+                             onDismiss: { yogaPreferredPlanID = nil }) {
                 NavigationStack {
-                    YogaStartView(onFinish: { yogaHomePresented = false })
+                    YogaStartView(onFinish: { yogaHomePresented = false },
+                                  preferredPlanID: yogaPreferredPlanID)
                 }
             }
             .confirmationDialog(

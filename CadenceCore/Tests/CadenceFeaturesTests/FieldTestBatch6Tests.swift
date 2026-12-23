@@ -39,8 +39,12 @@ struct FieldTestBatch6Tests {
         #expect(!planHeader.contains("CoachSays"))
         let live = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
         #expect(!live.contains("LiveCoachLine"))
-        let contexts = try source("Cadence/Cadence/Features/Shared/CoachSaysContexts.swift")
-        #expect(!contexts.contains("static func plan("))
+        #expect(!live.contains("CoachSays"))
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        #expect(!FileManager.default.fileExists(atPath: root.appendingPathComponent(
+            "Cadence/Cadence/Features/Shared/CoachSaysContexts.swift").path))
     }
 
     @Test func editPlanIsGoneFromTheWorkoutOverflow() throws {

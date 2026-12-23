@@ -15,6 +15,7 @@ struct WatchWorkoutMusclesView: View {
     var showsSupportingNames = false
 
     @State private var showingAllGroups = false
+    @Environment(\.dismiss) private var dismiss
 
     init(title: String, primary: [MuscleGroup], supporting: [MuscleGroup],
          showsSupportingNames: Bool = false) {
@@ -81,6 +82,8 @@ struct WatchWorkoutMusclesView: View {
             VStack(alignment: .leading, spacing: 8) {
                 maps
                 summary
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchWorkoutMuscles.dismiss")
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 6)
@@ -210,15 +213,15 @@ struct WatchMuscleGroupsBreakdownView: View {
                           names: supporting.map(\.displayName),
                           fill: WatchTone.cardioDeep,
                           titleColor: WatchTone.cardio)
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchMuscles.allGroups.dismiss")
             }
             .padding(.horizontal, 4)
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
         .navigationBarBackButtonHidden(true)
-        .watchScreenTitle("Planned") {
-            WatchBackButton { dismiss() }
-        }
+        .watchScreenTitle("Planned", showsBack: false)
         .accessibilityIdentifier("watchMuscles.allGroups")
     }
 

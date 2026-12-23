@@ -56,7 +56,7 @@ extension SessionView {
     @ViewBuilder
     var liveRoutineDetailsSheetView: some View {
         StrengthLiveRoutineDetailsSheet(
-            title: String(localized: "Routine details"),
+            title: String(localized: "Exercise List"),
             rows: LiveRoutineDetailsPresenter.rows(contexts: cache.state.contexts,
                                                    unit: settings.unit),
             onClose: { liveRoutineDetailsPresented = false })

@@ -34,12 +34,17 @@ struct WatchIntervalSummaryView: View {
                         resultRow(String(localized: "Avg HR"),
                                   "\(Int(avg.rounded())) bpm")
                     }
+                    if let max = maximumHeartRate(summary), max > 0 {
+                        resultRow(String(localized: "Max HR"),
+                                  "\(Int(max.rounded())) bpm")
+                    }
                     if summary.distanceMeters > 0 {
                         resultRow(String(localized: "Distance"), distanceText(summary.distanceMeters))
                     }
                     if type == .boxing {
                         resultRow(String(localized: "Rounds"), "\(plan.workRounds)")
                     }
+                    intensityDetail(summary)
                 }
                 Button("Done") {
                     if let summary = watchManager.savedSummary {
@@ -55,6 +60,44 @@ struct WatchIntervalSummaryView: View {
             .padding(.vertical, 4)
         }
         .watchScreenTitle(ticker: savedTitle, showsBack: false)
+    }
+
+    private func maximumHeartRate(_ summary: WatchWorkoutManager.SavedWorkoutSummary) -> Double? {
+        if let stored = summary.maxHR, stored > 0 { return stored }
+        return summary.hrSamples.map(\.bpm).max()
+    }
+
+    @ViewBuilder
+    private func intensityDetail(_ summary: WatchWorkoutManager.SavedWorkoutSummary) -> some View {
+        if let stored = WatchStrengthHRCoverage.summary(
+            samples: WatchWorkoutHistorySummary.normalized(summary.hrSamples),
+            duration: summary.duration,
+            profile: watchAppSettings.resolvedCardioIntensityProfile),
+           let minutes = WatchCardioMinutesSummary.make(summary: stored) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Intensity")
+                    .watchCaptionSemibold()
+                    .foregroundStyle(WatchTone.secondary)
+                detailRow(String(localized: "Light"), CardioMinutesDisplay.zone(minutes.belowModerateMinutes))
+                detailRow(String(localized: "Moderate"), CardioMinutesDisplay.zone(minutes.moderateMinutes))
+                detailRow(String(localized: "Vigorous"), CardioMinutesDisplay.zone(minutes.vigorousMinutes))
+                detailRow(String(localized: "Cardio attr"), CardioMinutesDisplay.zone(minutes.attributedMinutes))
+            }
+            .accessibilityIdentifier("watchInterval.summary.intensity")
+        }
+    }
+
+    private func detailRow(_ label: String, _ value: String) -> some View {
+        HStack(spacing: 4) {
+            Text(label)
+                .watchCaption()
+                .foregroundStyle(WatchTone.secondary)
+            Spacer(minLength: 4)
+            Text(value)
+                .watchCaptionSemibold()
+                .monospacedDigit()
+                .foregroundStyle(WatchTone.secondary)
+        }
     }
 
     private var savedTitle: String {

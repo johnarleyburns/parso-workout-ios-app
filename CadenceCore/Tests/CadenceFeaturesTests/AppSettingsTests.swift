@@ -110,20 +110,16 @@ struct AppSettingsTests {
         #expect(dst.coachSchedulePreferences.desiredSetsPerExercise == 4)
     }
 
-    @Test func coachSaysAndSupporterBadgeDefaultOnAndPersist() {
+    @Test func supporterBadgeDefaultsOnAndPersists() {
         let defaults = freshStore()
         let a = AppSettings(storage: defaults)
-        #expect(a.coachSaysEnabled)
         #expect(a.showSupporterBadge)
-        a.coachSaysEnabled = false
         a.showSupporterBadge = false
         let b = AppSettings(storage: defaults)
-        #expect(!b.coachSaysEnabled)
         #expect(!b.showSupporterBadge)
         let snapshot = a.exportPreferences()
         let c = AppSettings(storage: freshStore())
         c.applyImportedPreferences(snapshot)
-        #expect(!c.coachSaysEnabled)
         #expect(!c.showSupporterBadge)
     }
 

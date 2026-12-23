@@ -58,9 +58,9 @@ public struct HomeCoachSupportingRow: Equatable, Sendable, Identifiable {
     }
 }
 
-/// The deterministic key for the Home Coach Says daily cache. It intentionally
-/// contains no live seconds; timestamps enter only through rounded displayed
-/// values and eligibility booleans.
+/// The deterministic key for Home recommendation refresh context. It
+/// intentionally contains no live seconds; timestamps enter only through
+/// rounded displayed values and eligibility booleans.
 public struct HomeCoachRefreshContext: Equatable, Sendable {
     public var localDayKey: String
     public var timeBucket: WorkoutTimeOfDay

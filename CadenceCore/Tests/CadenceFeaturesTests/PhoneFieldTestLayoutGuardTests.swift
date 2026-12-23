@@ -222,9 +222,8 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(overlay.contains("enum Emphasis"))
         #expect(overlay.contains("case liveMetric"))
         #expect(overlay.contains("pauseShowsTitle"))
-        #expect(overlay.contains("Image(systemName: \"plus\")"))
-        #expect(!overlay.contains("Label(\"1 min\""))
-        #expect(!overlay.contains("Label(\"+1 min\""))
+        #expect(!overlay.contains("\"+1 min\""))
+        #expect(!overlay.contains("onAddOneMinute"))
 
         let home = try source("Cadence/Cadence/Features/Home/WarmupCover.swift")
         #expect(home.contains("emphasis: .liveMetric"))

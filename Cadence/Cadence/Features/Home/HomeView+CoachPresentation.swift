@@ -168,11 +168,6 @@ extension HomeView {
 
     func performHomeCoachAlternate(_ presentation: HomeCoachPresentation) {
         guard let route = presentation.alternateRoute else { return }
-        if case .recommendation(let alternative) = route,
-           presentation.intent == .scheduled {
-            homeCoachIndoorPreview = alternative
-            return
-        }
         performHomeCoachRoute(route)
     }
 
@@ -199,7 +194,9 @@ extension HomeView {
                 markWorkoutHistoryChanged()
                 return
             }
-            path.append(HomeRoute.plannedWorkoutDetail(item.recordID))
+            if let record = scheduledWorkouts.first(where: { $0.id == item.recordID }) {
+                startScheduledWorkout(record, occurrenceDayKey: item.occurrenceDayKey)
+            }
         case .workoutSummary(let id):
             // The "just saved" prompt is one-shot: once the athlete opens the
             // summary it must not stick on Today as "View summary" all day.

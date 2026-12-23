@@ -53,7 +53,8 @@ struct MainActorPlagueRegressionTests {
         #expect(refresh.contains("homeWeatherRetryToken = UUID()"))
 
         let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
-        #expect(content.contains("onRetryWeather: { retryHomeWeather() }"))
+        #expect(!content.contains("coachSaysPanel"))
+        #expect(refresh.contains("retryHomeWeather()"))
     }
 
     // MARK: Today projection/render pipeline
@@ -154,7 +155,7 @@ struct MainActorPlagueRegressionTests {
         #expect(swim.contains("PhoneCardioTickTicker"))
         #expect(swim.contains("SwimElapsedView"))
         #expect(swim.contains("SwimLapsView"))
-        #expect(swim.contains("SwimCoachSaysHost"))
+        #expect(!swim.contains("SwimCoachSaysHost"))
 
         for path in [
             "Cadence/Cadence/Features/Cardio/RecordCardioView.swift",
@@ -162,9 +163,7 @@ struct MainActorPlagueRegressionTests {
             "Cadence/Cadence/Features/Cardio/SwimRecordView.swift",
         ] {
             let text = try source(path)
-            #expect(text.contains("/ 60"), "\(path) must keep minute-bucketed Coach says refresh")
-            #expect(!text.contains("/ 30"), "\(path) must not refresh Coach says every 30s")
-            #expect(text.contains("CoachSaysView"), "\(path) must keep the Coach says card")
+            #expect(!text.contains("CoachSays"), "\(path) must not host Coach says")
         }
     }
 
@@ -207,9 +206,9 @@ struct MainActorPlagueRegressionTests {
         #expect(dayLabel.contains("Self.weekdayFormatter.string(from: date)"))
         #expect(!dayLabel.contains("DateFormatter()"))
 
-        let card = try source("Cadence/Cadence/Features/Home/HomeCoachSaysCard.swift")
-        #expect(card.contains("private func contentWidth(_ metrics: HomeCoachSlotMetrics)"))
-        #expect(!card.contains("private var contentWidth: Double"))
+        let home = try source("Cadence/Cadence/Features/Home/TodayRedesignViews.swift")
+        #expect(home.contains("TodayGreeting(date: context.date)"))
+        #expect(!home.contains("coachSaysPanel"))
     }
 
     @Test func rootWatchToastObservationIsLeafIsolated() throws {

@@ -50,7 +50,8 @@ struct WatchSetOptionsView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("watchSet.options.setType")
-
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchSet.options.dismiss")
             }
             .padding(.horizontal, 4)
             .padding(.vertical, 4)
@@ -87,6 +88,8 @@ struct WatchSetTypeView: View {
                     .accessibilityAddTraits(choice == selected ? .isSelected : [])
                     .accessibilityIdentifier("watchSet.type.\(choice.rawValue)")
                 }
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchSet.type.dismiss")
             }
             .padding(.horizontal, 4)
             .padding(.vertical, 4)

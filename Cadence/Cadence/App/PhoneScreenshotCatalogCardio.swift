@@ -57,15 +57,13 @@ extension PhoneScreenshotCatalogContent {
                 type: .run,
                 customTitle: "Morning Run",
                 goalMeters: 5_000,
-                captureHR: false,
-                showsCoachSays: false)
+                captureHR: false)
         case .recordCardioView:
             RecordCardioView(
                 initialType: .run,
-                tracksGPS: true,
-                showsCoachSays: false)
+                tracksGPS: true)
         case .swimRecordView:
-            SwimRecordView(showsCoachSays: false)
+            SwimRecordView()
         case .timerCardioSetupView:
             TimerCardioSetupView(type: .run, suggestedMinutes: 30)
         case .intervalSetupView:
@@ -74,8 +72,7 @@ extension PhoneScreenshotCatalogContent {
             if let option = IntervalProtocolCatalog.all.first {
                 IntervalView(
                     plan: option.plan,
-                    saveType: .run,
-                    showsCoachSays: false)
+                    saveType: .run)
             } else {
                 EmptyView()
             }

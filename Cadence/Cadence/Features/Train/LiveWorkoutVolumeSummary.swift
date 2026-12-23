@@ -4,33 +4,27 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
-
 struct LiveWorkoutVolumeState: Equatable, Sendable {
     var current: [MuscleGroup: Double] = [:]
     var weekly: [MuscleGroup: Double] = [:]
     var planned: [MuscleGroup: Double] = [:]
-
     var groups: [MuscleGroup] {
         MuscleGroup.canonicalOrder.filter {
             (current[$0] ?? 0) > 0 || (weekly[$0] ?? 0) > 0 || (planned[$0] ?? 0) > 0
         }
     }
 }
-
 /// Stable identity used by every volume surface when a workout has more than
 /// one person. The owner is deliberately represented as a real choice so the
 /// same picker can be used for owner and partner volume.
 struct VolumeSummaryPerformer: Identifiable, Hashable, Sendable {
     static let ownerKey = "owner"
-
     let id: String
     let name: String
     let personID: UUID?
     let isOwner: Bool
-
     static let owner = VolumeSummaryPerformer(id: ownerKey, name: "Me",
                                               personID: nil, isOwner: true)
-
     init(id: String, name: String, personID: UUID? = nil, isOwner: Bool = false) {
         self.id = id
         self.name = name
@@ -38,7 +32,6 @@ struct VolumeSummaryPerformer: Identifiable, Hashable, Sendable {
         self.isOwner = isOwner
     }
 }
-
 struct LiveWorkoutVolumeSet: Sendable {
     let date: Date
     let isWarmup: Bool
@@ -46,19 +39,16 @@ struct LiveWorkoutVolumeSet: Sendable {
     let performerKey: String
     let credits: [MuscleGroup: Double]
 }
-
 enum LiveWorkoutVolumeCalculator {
     static func sets(from workout: WorkoutSession) -> [LiveWorkoutVolumeSet] {
         var credits = CreditCache()
         return sets(from: workout, credits: &credits)
     }
-
     /// Credits depend only on the exercise, so one refresh resolves each
     /// exercise once instead of once per logged set.
     struct CreditCache {
         private var byExerciseID: [UUID: [MuscleGroup: Double]] = [:]
         private var byTemplateName: [String: [MuscleGroup: Double]] = [:]
-
         mutating func credits(for exercise: Exercise?) -> [MuscleGroup: Double] {
             if let exercise {
                 if let cached = byExerciseID[exercise.id] { return cached }
@@ -72,7 +62,6 @@ enum LiveWorkoutVolumeCalculator {
             return value
         }
     }
-
     static func sets(from workout: WorkoutSession, credits: inout CreditCache) -> [LiveWorkoutVolumeSet] {
         workout.orderedSets.map { set in
             LiveWorkoutVolumeSet(date: set.completedAt,
@@ -84,7 +73,6 @@ enum LiveWorkoutVolumeCalculator {
                                  credits: credits.credits(for: set.exercise))
         }
     }
-
     static func totals(_ sets: [LiveWorkoutVolumeSet], since start: Date? = nil,
                        performerKey: String = VolumeSummaryPerformer.ownerKey)
     -> [MuscleGroup: Double] {
@@ -96,7 +84,6 @@ enum LiveWorkoutVolumeCalculator {
             }
         }
     }
-
     static func plannedTotals(_ prescriptions: [PlannedExercisePrescription],
                               creditsByName: [String: [MuscleGroup: Double]]) -> [MuscleGroup: Double] {
         prescriptions.reduce(into: [:]) { result, prescription in
@@ -108,7 +95,6 @@ enum LiveWorkoutVolumeCalculator {
             }
         }
     }
-
     static func weekStart(now: Date = Date()) -> Date {
         WeeklyStats.weekStart(now: now)
     }
@@ -126,6 +112,8 @@ struct LiveWorkoutVolumeSummary: View {
     var accessibilityPrefix: String = "session"
     var performers: [VolumeSummaryPerformer] = []
     var performerStates: [String: LiveWorkoutVolumeState] = [:]
+    var plannedExerciseCount: Int = 0
+    var plannedSetCount: Int = 0
     @State private var selectedPerformerKey: String?
     @State var coverageMode: StrengthCoverageMode = .trained
 
@@ -140,13 +128,15 @@ struct LiveWorkoutVolumeSummary: View {
             HStack {
                 CadenceSectionHeader("Volume Summary")
                 Spacer(minLength: 4)
-                Picker("Muscle coverage mode", selection: $coverageMode) {
-                    Text("Trained").tag(StrengthCoverageMode.trained)
-                    Text("Planned").tag(StrengthCoverageMode.planned)
+                if presentation != .planned {
+                    Picker("Muscle coverage mode", selection: $coverageMode) {
+                        Text("Trained").tag(StrengthCoverageMode.trained)
+                        Text("Planned").tag(StrengthCoverageMode.planned)
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(maxWidth: 160)
+                    .accessibilityIdentifier("\(accessibilityPrefix).volume.mode")
                 }
-                .pickerStyle(.segmented)
-                .frame(maxWidth: 160)
-                .accessibilityIdentifier("\(accessibilityPrefix).volume.mode")
                 Button {
                     withAnimation(.easeInOut(duration: 0.16)) { expanded.toggle() }
                 } label: {
@@ -162,7 +152,13 @@ struct LiveWorkoutVolumeSummary: View {
                                          : "\(accessibilityPrefix).volume.showMore")
                 .accessibilityLabel(expanded ? "Hide volume details" : "Show volume details")
             }
-            if !displayedState.groups.isEmpty {
+            if presentation == .planned {
+                Text("Planned \(plannedExerciseCount) exercises totalling \(plannedSetCount) sets")
+                    .cadenceFont(.body)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("\(accessibilityPrefix).volume.plannedSummary")
+            } else if !displayedState.groups.isEmpty {
                 totalsComparison
             }
             if expanded {
@@ -280,7 +276,9 @@ struct LiveWorkoutVolumeSummary: View {
             HStack(spacing: CadenceTheme.cardContentGap) {
                 Text(group.displayName).cadenceFont(.captionMedium)
                 Spacer()
-                Text("\(format(current)) / \(format(planned)) \(String(localized: "sets"))")
+                Text(presentation == .planned
+                     ? "\(format(planned)) \(String(localized: "sets"))"
+                     : "\(format(current)) / \(format(planned)) \(String(localized: "sets"))")
                     .cadenceFont(.captionSemiboldMonospaced)
                     .foregroundStyle(CadenceTheme.textSecondary)
                     .accessibilityIdentifier("\(accessibilityPrefix).volume.\(group.rawValue).comparison")

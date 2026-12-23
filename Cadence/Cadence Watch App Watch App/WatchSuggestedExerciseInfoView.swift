@@ -8,6 +8,7 @@ import CadenceCore
 struct WatchSuggestedExerciseInfoView: View {
     let name: String
     @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
     @State private var exercise: Exercise?
     @State private var loaded = false
 
@@ -23,6 +24,8 @@ struct WatchSuggestedExerciseInfoView: View {
                     ProgressView("Loading details…")
                         .frame(maxWidth: .infinity)
                 }
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchSuggestedExerciseInfo.dismiss")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 8)

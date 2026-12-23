@@ -22,22 +22,17 @@ struct WatchRedesign20261221GuardTests {
         try source("Cadence/Cadence Watch App Watch App/\(name)")
     }
 
-    @Test func topToolbarButtonsBecomeBottomActionsAndEveryFaceScrolls() throws {
+    @Test func topRowTitlesNeverFloatDismissAndEveryFaceScrolls() throws {
         let chrome = try watch("WatchPageChrome.swift")
-        #expect(chrome.contains(".safeAreaInset(edge: .bottom, spacing: 0)"))
-        #expect(chrome.contains("watch.bottomActions"))
+        #expect(!chrome.contains("watch.bottomActions"))
+        #expect(!chrome.contains("showsFooter"))
         #expect(chrome.contains("WatchStatusRowHeader(title: title, leading: leading, trailing: trailing)"))
-        // The shared status-row header renders only its title; the action
-        // closures are attached to the bottom safe-area footer instead.
         let headerStart = try #require(chrome.range(of: "struct WatchStatusRowHeader"))
         let headerEnd = try #require(chrome.range(of: "/// Draws a screen's leading title",
                                                  range: headerStart.upperBound..<chrome.endIndex))
         let header = String(chrome[headerStart.lowerBound..<headerEnd.lowerBound])
         #expect(header.contains("titleView"))
-        let bodyStart = try #require(header.range(of: "var body: some View"))
-        let headerBody = String(header[bodyStart.lowerBound...])
-        #expect(!headerBody.contains("            leading\n"))
-        #expect(!headerBody.contains("            trailing\n"))
+        #expect(header.contains("basealign"))
 
         let components = try watch("WatchKitComponents.swift")
         let backStart = try #require(components.range(of: "struct WatchBackButton"))
@@ -64,9 +59,6 @@ struct WatchRedesign20261221GuardTests {
             #expect(text.contains("ScrollView"), "\(name) must be vertically scrollable")
         }
 
-        // Every Watch face with a screen title ships inside a scrollable
-        // container (List or ScrollView); only the shared chrome/title files
-        // and screenshot-only wrappers are exempt.
         let watchRoot = root().appendingPathComponent("Cadence/Cadence Watch App Watch App")
         let files = try FileManager.default.contentsOfDirectory(at: watchRoot, includingPropertiesForKeys: nil)
         for file in files where file.pathExtension == "swift" {
@@ -90,7 +82,7 @@ struct WatchRedesign20261221GuardTests {
         #expect(suggested.contains("WatchBackButton {"))
     }
 
-    @Test func warmUpAndCoolDownToolbarsFloatAboveTheirScrollContent() throws {
+    @Test func warmUpCoolDownKeepToolbarWhileIntervalWarmUpHasNoControls() throws {
         let warmUp = try watch("WatchWarmUpView.swift")
         let coolDown = try watch("WatchCoolDownView.swift")
         #expect(warmUp.contains("WatchPhaseTimerView("))
@@ -106,31 +98,34 @@ struct WatchRedesign20261221GuardTests {
         #expect(!phase.contains("addOneMinute"))
 
         let interval = try watch("WatchIntervalPhaseViews.swift")
-        #expect(interval.contains("watchInterval.phaseFloatingToolbar"))
-        #expect(interval.contains(".regularMaterial"))
-        #expect(interval.contains(".safeAreaInset(edge: .bottom, spacing: 0)"))
+        #expect(!interval.contains("watchInterval.phaseFloatingToolbar"))
+        #expect(!interval.contains("watchInterval.phasePause"))
+        #expect(!interval.contains("watchInterval.phaseSkip"))
+        #expect(!interval.contains("watchInterval.phaseAdd"))
+        #expect(!interval.contains(".safeAreaInset(edge: .bottom, spacing: 0)"))
     }
 
-    @Test func activeStrengthPagerKeepsFindExerciseAtAFixedPage() throws {
+    @Test func activeStrengthPagerKeepsThreeFacesAndExerciseListIsModal() throws {
         let strength = try watch("WatchStrengthView.swift")
-        #expect(strength.contains("enum Page: Hashable { case summary, exercises, setEntry, findExercise, heart }"))
-        let tags = [".tag(Page.summary)", ".tag(Page.exercises)", ".tag(Page.setEntry)",
-                    ".tag(Page.findExercise)", ".tag(Page.heart)"]
+        #expect(strength.contains("enum Page: Hashable { case summary, setEntry, heart }"))
+        let tags = [".tag(Page.summary)", ".tag(Page.setEntry)", ".tag(Page.heart)"]
         let positions = try tags.map { tag -> Int in
             let range = try #require(strength.range(of: tag))
             return strength.distance(from: strength.startIndex, to: range.lowerBound)
         }
         #expect(positions == positions.sorted())
-        #expect(strength.contains(".watchPageIndex(current: pageIndex, count: 5)"))
-        #expect(strength.contains("WatchPagePosition(current: pageIndex, count: 5)"))
-        #expect(strength.contains("case .addExercise:\n                page = .findExercise"))
-        #expect(strength.contains("if page == .findExercise {"))
+        #expect(strength.contains(".watchPageIndex(current: pageIndex, count: 3)"))
+        #expect(strength.contains("WatchPagePosition(current: pageIndex, count: 3)"))
+        #expect(!strength.contains("findExercise"))
+        #expect(!strength.contains("Page.exercises"))
+        #expect(strength.contains("fullScreenCover(isPresented: $showingExercises)"))
+        #expect(strength.contains("fullScreenCover(isPresented: $showingAddExercise)"))
 
         let pages = try watch("WatchStrengthPages.swift")
         #expect(pages.contains("watchManager.isPaused ? \"Paused\" : \"Summary\""))
         let home = try watch("WatchStrengthHomeView.swift")
         #expect(home.contains(".watchScreenTitle(\"Exercises\", showsBack: false)"))
-        #expect(home.components(separatedBy: "onSelect()").count - 1 == 1)
+        #expect(home.contains("WatchAddExerciseMenuView("))
     }
 
     @Test func coachsPickShowsItsOwnTitleAndCustomRoutineName() throws {

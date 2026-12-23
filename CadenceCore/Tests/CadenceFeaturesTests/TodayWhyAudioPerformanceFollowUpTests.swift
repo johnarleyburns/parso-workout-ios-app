@@ -26,81 +26,20 @@ struct TodayWhyAudioPerformanceFollowUpTests {
 
     // MARK: Today: inline small Why?, Yoga start tile, overflow + header order
 
-    @Test func whyIsInlineSmallTextBesideRationaleNotATrailingColumn() throws {
-        let card = try source("Cadence/Cadence/Features/Home/HomeCoachSaysCard.swift")
-        #expect(card.contains("Text(rationaleText(rationale, showsWhy: hero.showsWhy))"))
-        #expect(card.contains("AttributedString(\" Why?\")"))
-        #expect(card.contains("why.font = CadenceType.captionSemibold"))
-        #expect(card.contains("why.link = url"))
-        #expect(card.contains("cladiron://why"))
-        #expect(card.contains("OpenURLAction"))
-        #expect(card.contains("accessibilityAction(named: Text(\"Why?\"))"))
-        #expect(!card.contains("HStack(alignment: .firstTextBaseline, spacing: 6)"))
-    }
-
-    @Test func yogaSitsNextToCardioOnTheStartRow() throws {
+        @Test func yogaSitsNextToCardioOnTheStartRow() throws {
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
-        #expect(controls.contains("case strength, cardio, yoga"))
+        #expect(controls.contains("case strength, cardio, yoga, easy"))
         #expect(controls.contains("case .yoga: return \"Yoga\""))
         #expect(controls.contains("case .yoga: return \"figure.yoga\""))
         #expect(controls.contains("case .yoga: onYoga()"))
         #expect(controls.contains("case .yoga: return \"home.start.yoga\""))
-        #expect(controls.contains("if usableWidth < 280 { return 2 }"))
-        #expect(controls.contains("return 3"))
+        #expect(controls.contains("return 2"))
 
         let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
         #expect(content.contains("onYoga: { yogaHomePresented = true }"))
     }
 
-    @Test func browseRoutinesIsNotInTodayBodyOrHeaderOverflow() throws {
-        let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
-        #expect(content.contains("route != .browseRoutines"),
-                "Browse routines is no longer an alternate body action")
-        let presenter = try source("CadenceCore/Sources/CadencePhoneFeatures/RedesignPhase3Presenters.swift")
-        #expect(presenter.contains("&& presentation.mainRoute != .browseRoutines"),
-                "Browse routines is no longer the Today hero action")
-
-        let header = try source("Cadence/Cadence/Features/Home/TodayRedesignViews.swift")
-        #expect(!header.contains("Menu {"))
-        #expect(!header.contains("Browse routines"))
-        let coach = try source("Cadence/Cadence/Features/Home/HomeView+CoachPresentation.swift")
-        #expect(coach.contains("case .browseRoutines:\n            startStrengthRoutines()"))
-    }
-
-    @Test func todayTitleSitsUnderTheToolbarRow() throws {
-        let header = try source("Cadence/Cadence/Features/Home/TodayRedesignViews.swift")
-        let settings = try #require(header.range(of: ".accessibilityIdentifier(\"home.settings\")"))
-        let title = try #require(header.range(of: "Text(\"Today\")"))
-        #expect(title.lowerBound > settings.lowerBound,
-                "Today is rendered below the toolbar row, not on it")
-        #expect(header.contains("VStack(alignment: .leading, spacing: 10)"))
-    }
-
-    @Test func heroBrowseRoutinesActionIsSuppressed() {
-        let now = Date(timeIntervalSince1970: 1_795_000_000)
-        let history = HomeWeeklyCoachHistory(
-            thisWeek: .init(strengthSessions: 0, cardioSessions: 0, yogaSessions: 0,
-                            trainingDays: 0),
-            lastWeek: .init(),
-            weekKey: "2026-12-21")
-        let input = HomeCoachPresentationInput(
-            now: now, calendar: .current, isHydrating: false,
-            activeSession: nil, scheduledItems: [], indoorAlternative: nil,
-            justSavedWorkoutID: nil, hasEligibleCompletedHistory: false,
-            hasEligiblePlan: false, weeklyHistory: history,
-            recommendation: nil, weather: nil, weatherCachedAt: nil,
-            weatherPreferenceEnabled: false, weatherAuthorized: false,
-            unit: .kilograms, historyRevision: "why-audio-test",
-            sessionStateKey: "none", selectedPlanID: nil, excludedKeys: [])
-        let presentation = HomeCoachPresentation.make(input: input)
-        #expect(presentation.intent == .firstUse)
-        #expect(presentation.mainRoute == .browseRoutines)
-        let hero = RedesignTodayHeroPresenter.make(presentation: presentation,
-                                                   coachSaysEnabled: true)
-        #expect(!hero.showsAction)
-    }
-
-    // MARK: Workout summary + Find counts
+                // MARK: Workout summary + Find counts
 
     @Test func workoutSummaryOmitsCoachSays() throws {
         let strength = try source("Cadence/Cadence/Features/Workout/WorkoutSummaryView+Redesign.swift")

@@ -4,12 +4,28 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
-
-/// Add exercise sheet (SPEC §4.6 `Add`): search field, BEST FIT card with Add
-/// and Another cycling the existing suggestion engine, MORE IDEAS, RECENT, and
-/// full-catalog search results when the user types.
+private enum StrengthAddPreviewTarget: Identifiable {
+    case suggested(SuggestedWorkoutExercise, Exercise)
+    case exercise(Exercise)
+    var id: String {
+        switch self {
+        case .suggested(let suggestion, _): "suggested:\(suggestion.candidateID)"
+        case .exercise(let exercise): "exercise:\(exercise.id.uuidString)"
+        }
+    }
+    var exercise: Exercise {
+        switch self {
+        case .suggested(_, let exercise): exercise
+        case .exercise(let exercise): exercise
+        }
+    }
+}
+/// Add exercise sheet (SPEC §4.6 `Add`): search field, BEST FIT card with
+/// Details and Another cycling the existing suggestion engine, MORE IDEAS,
+/// RECENT, and full-catalog search results when the user types. Selecting a
+/// row opens exercise details; its bottom action adds the movement.
 struct StrengthAddExerciseSheet: View {
-    let request: SuggestedExerciseRequest
+    let request: SuggestedExerciseRequest?
     let recentNames: [String]
     let exerciseForName: (String) -> Exercise?
     let onAddSuggested: (SuggestedWorkoutExercise) -> Void
@@ -23,11 +39,12 @@ struct StrengthAddExerciseSheet: View {
     @State private var query = ""
     @State private var best: SuggestedWorkoutExercise? = nil
     @State private var moreIdeas: [SuggestedWorkoutExercise] = []
-    @State private var calculating = false
+    @State private var calculating = true
     @State private var loadFailed = false
     @State private var shownIDs: Set<String>
+    @State private var preview: StrengthAddPreviewTarget?
 
-    init(request: SuggestedExerciseRequest,
+    init(request: SuggestedExerciseRequest?,
          recentNames: [String],
          exerciseForName: @escaping (String) -> Exercise?,
          onAddSuggested: @escaping (SuggestedWorkoutExercise) -> Void,
@@ -39,7 +56,7 @@ struct StrengthAddExerciseSheet: View {
         self.onAddSuggested = onAddSuggested
         self.onAddExercise = onAddExercise
         self.onClose = onClose
-        _shownIDs = State(initialValue: request.excludingCandidateIDs)
+        _shownIDs = State(initialValue: request?.excludingCandidateIDs ?? [])
     }
 
     private var trimmedQuery: String {
@@ -112,10 +129,25 @@ struct StrengthAddExerciseSheet: View {
                 ($0.name.lowercased(), $0)
             }, uniquingKeysWith: { first, _ in first })
         }
-        .task { await loadInitialSuggestions() }
+        .task(id: request?.id) { await loadInitialSuggestions() }
+        .sheet(item: $preview) { target in
+            NavigationStack {
+                ExerciseDetailView(
+                    exercise: target.exercise,
+                    actionTitle: "Add Exercise",
+                    actionSystemImage: "plus",
+                    onAddToWorkout: {
+                        preview = nil
+                        switch target {
+                        case .suggested(let suggestion, _): onAddSuggested(suggestion)
+                        case .exercise(let exercise): onAddExercise(exercise)
+                        }
+                        dismiss()
+                    })
+            }
+        }
         .accessibilityIdentifier("strength.add.sheet")
     }
-
     @ViewBuilder
     private var suggestedContent: some View {
         if calculating {
@@ -157,7 +189,6 @@ struct StrengthAddExerciseSheet: View {
             }
         }
     }
-
     private var searchContent: some View {
         Group {
             if filteredCatalog.isEmpty {
@@ -170,8 +201,7 @@ struct StrengthAddExerciseSheet: View {
                     ForEach(Array(filteredCatalog.enumerated()), id: \.offset) { index, entry in
                         Button {
                             guard let exercise = ExerciseCatalogSnapshot.exercise(id: entry.id, in: context) else { return }
-                            onAddExercise(exercise)
-                            dismiss()
+                            preview = .exercise(exercise)
                         } label: {
                             addRow(entry)
                         }
@@ -188,31 +218,27 @@ struct StrengthAddExerciseSheet: View {
             Text("BEST FIT")
                 .cadenceFont(.sectionLabel)
                 .foregroundStyle(CadenceTheme.strength)
-            HStack(spacing: 12) {
-                thumbnail(for: suggestion.name)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: suggestion.name.localizedExerciseName)
-                        .cadenceFont(.title)
-                        .foregroundStyle(CadenceTheme.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(verbatim: reasonLine(for: suggestion))
-                        .cadenceFont(.caption)
-                        .foregroundStyle(CadenceTheme.textSecondary)
-                }
-                Spacer(minLength: 0)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: suggestion.name.localizedExerciseName)
+                    .cadenceFont(.title)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: reasonLine(for: suggestion))
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 12) {
                 Button {
-                    onAddSuggested(suggestion)
-                    dismiss()
+                    openPreview(for: suggestion)
                 } label: {
-                    Text("Add").frame(maxWidth: .infinity)
+                    Text("Details").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(CadencePrimaryButtonStyle(
                     tint: CadenceTheme.strength,
                     minHeight: CGFloat(CadenceTheme.primaryButtonHeight),
                     labelFont: CadenceType.primaryAction))
-                .accessibilityIdentifier("strength.add.best.add")
+                .accessibilityIdentifier("strength.add.best.details")
                 Button {
                     cycleAnother()
                 } label: {
@@ -242,11 +268,9 @@ struct StrengthAddExerciseSheet: View {
 
     private func ideaRow(_ idea: SuggestedWorkoutExercise) -> some View {
         Button {
-            onAddSuggested(idea)
-            dismiss()
+            openPreview(for: idea)
         } label: {
             HStack(spacing: 12) {
-                thumbnail(for: idea.name)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: idea.name.localizedExerciseName)
                         .cadenceFont(.bodySemibold)
@@ -256,9 +280,10 @@ struct StrengthAddExerciseSheet: View {
                         .foregroundStyle(CadenceTheme.textSecondary)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "plus")
-                    .cadenceFont(.bodySemibold)
-                    .foregroundStyle(CadenceTheme.strength).accessibilityHidden(true)
+                Image(systemName: "chevron.right")
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .accessibilityHidden(true)
             }
             .padding(.horizontal, CadenceTheme.cardInset)
             .frame(minHeight: CadenceTheme.rowMinHeight)
@@ -270,22 +295,22 @@ struct StrengthAddExerciseSheet: View {
 
     private func recentRow(_ name: String) -> some View {
         Button {
-            if let exercise = exerciseForName(name) {
-                onAddExercise(exercise)
+            if let exercise = resolvedExercise(named: name) {
+                preview = .exercise(exercise)
             } else {
                 onClose()
+                dismiss()
             }
-            dismiss()
         } label: {
             HStack(spacing: 12) {
-                thumbnail(for: name)
                 Text(verbatim: name.localizedExerciseName)
                     .cadenceFont(.bodySemibold)
                     .foregroundStyle(CadenceTheme.textPrimary)
                 Spacer(minLength: 0)
-                Image(systemName: "plus")
-                    .cadenceFont(.bodySemibold)
-                    .foregroundStyle(CadenceTheme.strength).accessibilityHidden(true)
+                Image(systemName: "chevron.right")
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .accessibilityHidden(true)
             }
             .padding(.horizontal, CadenceTheme.cardInset)
             .frame(minHeight: CadenceTheme.rowMinHeight)
@@ -295,16 +320,14 @@ struct StrengthAddExerciseSheet: View {
         .accessibilityIdentifier("strength.add.recent.\(name)")
     }
 
-    private func thumbnail(for name: String) -> some View {
-        let entry = catalogByName[name.lowercased()]
-        return ExerciseThumbnail(
-            imageName: entry?.imageName
-                ?? ExerciseLibrary.template(matching: name)?.imageName,
-            exerciseID: entry?.id,
-            customPhotoCount: entry?.customPhotoCount ?? 0,
-            compact: true,
-            slotID: "strength.add.card",
-            accessibilityIdentifierSuffix: name)
+    private func openPreview(for suggestion: SuggestedWorkoutExercise) {
+        guard let exercise = resolvedExercise(named: suggestion.name) else { return }
+        preview = .suggested(suggestion, exercise)
+    }
+
+    private func resolvedExercise(named name: String) -> Exercise? {
+        if let known = exerciseForName(name) { return known }
+        return try? WorkoutRepository.findOrCreateExercise(named: name, in: context)
     }
 
     private func card<Content: View>(@ViewBuilder content: () -> Content) -> some View {
@@ -315,6 +338,7 @@ struct StrengthAddExerciseSheet: View {
     }
 
     private func loadInitialSuggestions() async {
+        guard let request else { return }
         calculating = true
         loadFailed = false
         let input = request.input
@@ -346,7 +370,7 @@ struct StrengthAddExerciseSheet: View {
             best = moreIdeas.removeFirst()
             return
         }
-        guard let current = best else { return }
+        guard let request, let current = best else { return }
         shownIDs.insert(current.candidateID)
         calculating = true
         let input = request.input

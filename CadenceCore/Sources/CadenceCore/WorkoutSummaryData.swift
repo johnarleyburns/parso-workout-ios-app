@@ -76,7 +76,7 @@ public struct WorkoutSummaryData: Equatable, Sendable {
         }
     }
 
-    /// A new record set in this workout. The summary and Coach says must surface
+    /// A new record set in this workout. The summary must surface
     /// the exercise name, not just a bare weight and rep count.
     public struct PersonalRecordLine: Equatable, Sendable, Identifiable {
         public let exerciseName: String

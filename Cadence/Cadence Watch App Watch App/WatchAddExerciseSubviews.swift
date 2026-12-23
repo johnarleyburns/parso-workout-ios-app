@@ -33,14 +33,18 @@ struct WatchCustomExerciseForm: View {
                     VStack(alignment: .leading, spacing: 8) {
                         muscleSection(title: "Primary Muscles", role: .primary, idPrefix: "primaryMuscleGroup")
                         muscleSection(title: "Secondary Muscles", role: .secondary, idPrefix: "secondaryMuscleGroup")
+                        Button("Done") {
+                            WatchHaptics.tap()
+                            showingMusclePicker = false
+                        }
+                        .buttonStyle(WatchPillStyle(kind: .primary))
+                        .accessibilityIdentifier("watchCustom.muscleGroups.done")
                     }
                     .padding(.horizontal, 8)
                     .padding(.vertical, 6)
                 }
                 .background(WatchTone.canvas.ignoresSafeArea())
-                .watchScreenTitle("Muscle groups", showsBack: true, trailing: {
-                    Button("Done") { showingMusclePicker = false }
-                })
+                .watchScreenTitle("Muscle groups", showsBack: false)
             }
         }
     }
@@ -209,10 +213,8 @@ struct WatchAddExercisePreview: View {
                 }
                 .buttonStyle(WatchPillStyle(kind: .primary))
                 .accessibilityIdentifier("watchAddExercise.previewAdd")
-                if showsInlineHeader {
-                    WatchBackButton(action: onBack)
-                        .accessibilityIdentifier("watchAddExercise.previewBack")
-                }
+                WatchBackButton(action: onBack)
+                    .accessibilityIdentifier("watchAddExercise.previewBack")
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 4)

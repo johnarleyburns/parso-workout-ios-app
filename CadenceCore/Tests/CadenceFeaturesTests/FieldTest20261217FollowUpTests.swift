@@ -215,14 +215,14 @@ struct FieldTest20261217FollowUpTests {
         #expect(!add.contains("Text(\"Matches\")"))
         #expect(add.contains("isSearchFocused = true"))
         #expect(add.contains("Task.yield()"))
-        #expect(add.contains(".watchScreenTitleWithBack(pageTitleText, enabled: true,"))
+        #expect(add.contains(".watchScreenTitle(pageTitleText, showsBack: false)"))
         #expect(!add.contains("private var pageHeader"))
         #expect(add.contains("listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))"))
     }
 
     @Test func phoneHomeTilesAreStrengthAndCardioWithAllActivitiesSheet() throws {
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
-        #expect(controls.contains("case strength, cardio, yoga"))
+        #expect(controls.contains("case strength, cardio, yoga, easy"))
         #expect(controls.contains("case .strength: return \"Strength\""))
         #expect(controls.contains("case .cardio: return \"Cardio\""))
         #expect(!controls.contains("case strength, routines, run, walk, yoga, cycle"))
@@ -232,8 +232,9 @@ struct FieldTest20261217FollowUpTests {
         #expect(controls.contains("case .cardio: onQuickCardio()"))
         #expect(!controls.contains("All activities"))
         #expect(!controls.contains("CardioTypePickerView("))
-        #expect(controls.contains("Text(\"Easy options\")"))
-        #expect(controls.contains("home.start.easyOptions"))
+        #expect(!controls.contains("Text(\"Easy options\")"))
+        #expect(controls.contains("case strength, cardio, yoga, easy"))
+        #expect(controls.contains("home.start.easy"))
         #expect(!controls.contains("case .run: onCardio(.run)"))
         #expect(!controls.contains("case .walk: onCardio(.walk)"))
 

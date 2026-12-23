@@ -23,7 +23,6 @@ struct IntervalView: View {
     var goalMeters: Double?
     var customTitle: String?
     var estimatedIntensity: EstimatedCardioIntensity? = nil
-    var showsCoachSays = true
     /// Notifies the presenter (Home) the instant a workout is persisted, so its
     /// history-derived surfaces refresh without waiting for app re-entry.
     var onSaved: (CardioWorkout) -> Void = { _ in }
@@ -41,9 +40,7 @@ struct IntervalView: View {
     @State var finished = false
     @State var finishedSummary: WorkoutSummaryData?
     @State var hrTracker = IntervalHRTracker()
-    @State private var showSkipConfirmation = false
     @State private var showEndConfirmation = false
-    @State private var showingCoach = false
     @State private var showingRoute = false
     /// GPS/HR recorder for the chosen cardio modality. Started with the interval
     /// clock so a run/walk/cycle/row interval also saves its route and distance.
@@ -57,7 +54,6 @@ struct IntervalView: View {
          usesGPS: Bool = false, goalMeters: Double? = nil, customTitle: String? = nil,
          recorder: CardioRecorder? = nil,
          estimatedIntensity: EstimatedCardioIntensity? = nil,
-         showsCoachSays: Bool = true,
          onSaved: @escaping (CardioWorkout) -> Void = { _ in }) {
         self.plan = plan
         self.saveType = saveType
@@ -66,7 +62,6 @@ struct IntervalView: View {
         self.goalMeters = goalMeters
         self.customTitle = customTitle
         self.estimatedIntensity = estimatedIntensity
-        self.showsCoachSays = showsCoachSays
         self.onSaved = onSaved
         _runner = State(initialValue: IntervalRunner(plan: plan))
         _recorder = State(initialValue: recorder)
@@ -165,12 +160,8 @@ struct IntervalView: View {
                         if runner.isPaused { dismiss() }
                     }, canDismiss: runner.isPaused) {
                         IntervalAddMinuteButton(runner: runner)
-                        Button("Skip phase") { showSkipConfirmation = true }
+                        Button("Skip phase") { skipPhase() }
                             .accessibilityIdentifier("interval.skip")
-                        if showsCoachSays {
-                            Button("Coach says") { showingCoach = true }
-                                .accessibilityIdentifier("interval.menu.coach")
-                        }
                         if usesGPS {
                             Button("Route") { showingRoute = true }
                                 .accessibilityIdentifier("interval.menu.route")
@@ -210,23 +201,12 @@ struct IntervalView: View {
         .accessibilityLabel(plan.name)
         .statusBarHidden()
         .interactiveDismissDisabled(!runner.isPaused)
-        .confirmationDialog("Skip this phase?", isPresented: $showSkipConfirmation, titleVisibility: .visible) {
-            Button("Skip", role: .destructive, action: skipPhase)
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("This will advance to the next phase.")
-        }
         .confirmationDialog("End workout?", isPresented: $showEndConfirmation,
                             titleVisibility: .visible) {
             Button("End workout", role: .destructive) { Task { await finish() } }
                 .accessibilityIdentifier("workout.endConfirm")
             Button("Keep going", role: .cancel) {}
                 .accessibilityIdentifier("workout.endCancel")
-        }
-        .sheet(isPresented: $showingCoach) {
-            CardioInfoSheet(title: "Coach says") {
-                IntervalCoachSaysHost(plan: plan, runner: runner)
-            }
         }
         .sheet(isPresented: $showingRoute) {
             CardioInfoSheet(title: "Route") {
@@ -293,40 +273,6 @@ struct IntervalView: View {
         runner.skipPhase()
         cueScheduler?.resetForNewPhase()
         if runner.isComplete && !finished { Task { await finish(elapsedOverride: preSkipElapsed) } }
-    }
-}
-
-/// Live interval Coach says. Keeps the dynamic runner observation inside a leaf
-/// so the root interval view and ScrollView shell are not invalidated each tick.
-private struct IntervalCoachSaysHost: View {
-    let plan: IntervalPlan
-    let runner: IntervalRunner
-
-    var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { _ in
-            CoachSaysView(context: Self.context(plan: plan, runner: runner),
-                          tint: Self.ink(runner))
-        }
-    }
-
-    private static func context(plan: IntervalPlan, runner: IntervalRunner) -> CoachSaysContext {
-        let round = plan.currentWorkRound(atElapsed: runner.elapsed)
-        return CoachSaysContexts.cardio(
-            title: plan.name,
-            elapsed: runner.elapsed,
-            round: round,
-            totalRounds: plan.workRounds,
-            phase: runner.phaseLabel,
-            phaseRemaining: runner.phaseRemaining,
-            overallRemaining: runner.overallRemaining,
-            refreshKey: "\(round)-\(runner.phaseKind.map(String.init(describing:)) ?? "")")
-    }
-
-    private static func ink(_ runner: IntervalRunner) -> Color {
-        switch runner.colorState {
-        case .work, .warning, .imminent: return .black
-        case .rest, .neutral: return .white
-        }
     }
 }
 

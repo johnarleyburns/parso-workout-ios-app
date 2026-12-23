@@ -249,12 +249,6 @@ struct AppStoreSubmissionReadinessTests {
             "Exercises in the catalog using %@",
             "No exercises use this equipment",
             "How to do %@",
-            "Coach says",
-            "Enable Coach says",
-            "Coach says uses only Apple’s on-device Foundation Models. Your information is never sent to an external provider.",
-            "Coach currently unavailable. Try again later.",
-            "Retries Coach says",
-            "Shows the full Coach says message",
             "Show Supporter badge",
             "Display the Supporter heart on Today.",
         ] {
@@ -264,7 +258,7 @@ struct AppStoreSubmissionReadinessTests {
         }
     }
 
-    @Test func equipmentInfoBadgeAndCoachSaysControlsAreGuarded() throws {
+    @Test func equipmentInfoBadgeAndCoachSaysRemovalAreGuarded() throws {
         let equipment = try source("Cadence/Cadence/Features/Settings/EquipmentRestrictionsView.swift")
         #expect(equipment.contains("EquipmentRestrictionInfoSheet"))
         #expect(equipment.contains("chevron.backward"))
@@ -273,23 +267,24 @@ struct AppStoreSubmissionReadinessTests {
 
         let settings = try source("Cadence/Cadence/Features/Settings/SettingsView.swift")
         #expect(settings.contains("settings.showSupporterBadge"))
-        #expect(settings.contains("settings.coachSaysEnabled"))
-        #expect(settings.contains("on-device Foundation Models"))
+        #expect(!settings.contains("coachSaysEnabled"))
+        #expect(!settings.contains("Foundation Models"))
 
-        let coach = try source("Cadence/Cadence/Features/Shared/CoachSaysView.swift")
-        #expect(coach.contains("if settings.coachSaysEnabled"))
-        #expect(coach.contains("@autoclosure"))
-        #expect(coach.contains("CoachSaysGenerator.text"))
-        #expect(coach.contains("CoachSaysDetailSheet"))
-        #expect(!coach.contains("context.fallback"))
-        #expect(!coach.contains("quote.bubble"))
-        let generator = try source("Cadence/Cadence/Features/Shared/CoachSaysGenerator.swift")
-        #expect(generator.contains("FoundationModels"))
-        #expect(!generator.contains("URLSession"))
-        let typewriter = try source("Cadence/Cadence/Features/Shared/TypewriterText.swift")
-        #expect(typewriter.contains("struct TypewriterText: View"))
-        #expect(typewriter.contains("accessibilityReduceMotion"))
-        #expect(typewriter.contains("accessibilityVoiceOverEnabled"))
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        for removed in [
+            "Cadence/Cadence/Features/Shared/CoachSaysView.swift",
+            "Cadence/Cadence/Features/Shared/CoachSaysGenerator.swift",
+            "Cadence/Cadence/Features/Shared/CoachSaysContexts.swift",
+            "Cadence/Cadence/Features/Shared/TypewriterText.swift",
+            "Cadence/Cadence/Features/Home/HomeCoachSaysCard.swift",
+            "Cadence/Cadence/Features/Shared/LiveCoachLine.swift",
+            "CadenceCore/Sources/CadenceCore/CoachSays.swift",
+            "CadenceCore/Sources/CadenceCore/LiveInsight.swift"
+        ] {
+            #expect(!FileManager.default.fileExists(atPath: root.appendingPathComponent(removed).path))
+        }
     }
 
     @Test func storeCopyAndPrivacyPolicyDescribeEquipmentRestrictions() throws {

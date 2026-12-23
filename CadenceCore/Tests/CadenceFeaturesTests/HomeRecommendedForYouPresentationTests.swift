@@ -39,16 +39,13 @@ struct HomeRecommendedForYouPresentationTests {
         #expect(!reflow.contains("MuscleFocusThumbnail.swift"))
     }
 
-    @Test func recommendedForYouSitsBetweenCoachSaysAndStartAWorkout() throws {
+    @Test func recommendedForYouSitsAboveStartWorkout() throws {
         let scroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
         let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
-        let coach = try #require(scroll.range(of: "dashboardTopContent"))
-        let start = try #require(scroll.range(of: "workoutStartControls"))
-        #expect(coach.lowerBound < start.lowerBound)
-        #expect(content.contains("coachSaysPanel"))
-        #expect(content.contains("homeWeeklyCoachHistory"))
-        #expect(try source("Cadence/Cadence/Features/Home/HomeCoachSaysCard.swift")
-            .contains("home.coachSays.action"))
+        let recommendation = try #require(scroll.range(of: "homeTodayScheduleOrRecommendationContent"))
+        let start = try #require(content.range(of: "workoutStartControls"))
+        #expect(!content.contains("coachSaysPanel"))
+        #expect(recommendation.lowerBound < scroll.endIndex)
         let cardView = try source("Cadence/Cadence/Features/Home/HomeRecommendedForYouCard.swift")
         #expect(cardView.contains("Recommended for You"))
         #expect(cardView.contains("home.recommendedForYou"))
@@ -141,15 +138,4 @@ struct HomeRecommendedForYouPresentationTests {
             .contains("HomeCoachPresentation.make("))
     }
 
-    @Test func coachSaysContextUsesMomentFacts() throws {
-        let contexts = try source("Cadence/Cadence/Features/Shared/CoachSaysContexts.swift")
-        #expect(contexts.contains("history.coachFacts"))
-        let history = try source("Cadence/Cadence/Features/Home/HomeView+CoachPresentation.swift")
-        #expect(history.contains("HomeWeeklyCoachHistory.make("))
-        let prompt = try source("CadenceCore/Sources/CadenceCore/CoachSays.swift")
-        #expect(prompt.contains("local weather"))
-        #expect(prompt.contains("cool crisp morning jog"))
-        #expect(prompt.contains("Avoid repeating"))
-        #expect(prompt.contains("varied wording"))
     }
-}

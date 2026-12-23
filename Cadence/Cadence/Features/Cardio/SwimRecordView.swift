@@ -12,7 +12,6 @@ import CadencePhoneFeatures
 /// target laps, nothing complex."
 struct SwimRecordView: View {
     var estimatedIntensity: EstimatedCardioIntensity? = nil
-    var showsCoachSays = true
     /// Notifies the presenter (Home) the instant a workout is persisted, so its
     /// history-derived surfaces refresh without waiting for app re-entry.
     var onSaved: (CardioWorkout) -> Void = { _ in }
@@ -44,7 +43,6 @@ struct SwimRecordView: View {
                 IntervalView(plan: intervalPlan, saveType: .swim,
                              captureHR: settings.useHRMonitoring,
                              estimatedIntensity: estimatedIntensity,
-                             showsCoachSays: showsCoachSays,
                              onSaved: onSaved)
             } else if let finishedSummary {
                 // The swim is already saved; show its summary (laps + duration).
@@ -62,7 +60,6 @@ struct SwimRecordView: View {
                                 pausedTotal: pausedTotal,
                                 laps: $laps,
                                 targetLaps: targetLaps,
-                                showsCoachSays: showsCoachSays,
                                 onPauseToggle: togglePause,
                                 onEnd: endSwim,
                                 onCancel: {
@@ -254,7 +251,6 @@ private struct SwimLiveScreen: View {
     let pausedTotal: TimeInterval
     @Binding var laps: Int
     let targetLaps: Int
-    let showsCoachSays: Bool
     let onPauseToggle: () -> Void
     let onEnd: () -> Void
     let onCancel: () -> Void
@@ -284,10 +280,6 @@ private struct SwimLiveScreen: View {
                 }
                 SwimElapsedView(startDate: startDate, pausedAt: pausedAt, pausedTotal: pausedTotal)
                 SwimLapsView(laps: laps, targetLaps: targetLaps)
-                if showsCoachSays {
-                    SwimCoachSaysHost(startDate: startDate, pausedAt: pausedAt,
-                                      pausedTotal: pausedTotal, laps: laps, targetLaps: targetLaps)
-                }
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, CadenceTheme.pagePaddingCompact)
@@ -363,26 +355,5 @@ private struct SwimLapsView: View {
                 .accessibilityLabel(Text("Target \(targetLaps) laps"))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-private struct SwimCoachSaysHost: View {
-    let startDate: Date
-    let pausedAt: Date?
-    let pausedTotal: TimeInterval
-    let laps: Int
-    let targetLaps: Int
-
-    var body: some View {
-        TimelineView(.periodic(from: .now, by: 60)) { context in
-            let elapsed = SwimElapsedMath.elapsed(startDate: startDate, pausedAt: pausedAt,
-                                                  pausedTotal: pausedTotal, now: context.date)
-            CoachSaysView(context: CoachSaysContexts.cardio(
-                title: String(localized: "Swim"),
-                elapsed: elapsed,
-                laps: laps,
-                targetLaps: targetLaps,
-                refreshKey: "\(Int(elapsed / 60))-\(laps)"))
-        }
     }
 }

@@ -100,7 +100,7 @@ extension PhoneScreenshotCatalogContent {
         case .readinessCheckInView:
             ReadinessCheckInView()
         case .recoveryOptionsView:
-            RecoveryOptionsView(onResistance: { _ in }, onCardio: { _ in }, onChooseWorkout: {})
+            RecoveryOptionsView(onResistance: { _ in }, onCardio: { _ in }, onYoga: {})
         case .muscleGroupQuickStartView:
             MuscleGroupQuickStartView(
                 tiers: HomeDashboardPresenter.gapTiers(from: fixtures.volumeRows),
@@ -108,12 +108,6 @@ extension PhoneScreenshotCatalogContent {
                 onPlan: { _ in })
         case .plannedWorkoutsListView:
             NavigationStack { PlannedWorkoutsListView() }
-        case .plannedWorkoutDetailView:
-            if let id = fixtures.plannedWorkoutID {
-                NavigationStack { PlannedWorkoutDetailView(id: id, onStart: { _ in }) }
-            } else {
-                EmptyView()
-            }
         case .homeHistoryDestinationView:
             if let session = fixtures.sampleSession(in: context) {
                 NavigationStack {

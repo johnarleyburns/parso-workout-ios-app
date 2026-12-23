@@ -63,7 +63,7 @@ struct WatchSetEntryFieldTest20261218Tests {
         #expect(!headerParts.contains("Set \\(current)/\\(total) ›"))
     }
 
-    @Test func restScrollsAndUsesToolbarTitle() throws {
+    @Test func restScrollsAndUsesSingleCheckmarkAndEditLastSet() throws {
         let rest = try watch("WatchRestView.swift")
         #expect(rest.contains("ScrollView"))
         #expect(!rest.contains("ViewThatFits"))
@@ -71,7 +71,11 @@ struct WatchSetEntryFieldTest20261218Tests {
         #expect(!rest.contains("Text(nextExerciseTitle)"))
         #expect(rest.contains("Text(\"Saved\")"))
         #expect(rest.contains("restRing"))
-        #expect(rest.contains("WatchSetFieldsLayout"))
+        #expect(!rest.contains("WatchSetFieldsLayout"))
+        #expect(!rest.contains("+30s"))
+        #expect(!rest.contains("watchRest.skip"))
+        #expect(rest.contains("Text(\"Edit Last Set\")"))
+        #expect(rest.contains("watchRest.nextSet"))
     }
 
     @Test func activeWorkoutTitlesLiveInTheTopLeftToolbar() throws {
@@ -96,14 +100,14 @@ struct WatchSetEntryFieldTest20261218Tests {
         #expect(!home.contains("Text(\"Exercises\")"))
 
         let partners = try watch("WatchPartnersView.swift")
-        #expect(partners.contains(".watchScreenTitle(\"Partners\", showsBack: true, trailing: {"))
+        #expect(partners.contains(".watchScreenTitle(\"Partners\", showsBack: false)"))
 
         let add = try watch("WatchAddExercisePicker.swift")
         #expect(!add.contains("private var pageHeader"))
         #expect(!add.contains("WatchPageHeader"))
-        #expect(add.contains(".watchScreenTitleWithBack(pageTitleText, enabled: true,"))
+        #expect(add.contains(".watchScreenTitle(pageTitleText, showsBack: false)"))
         #expect(add.contains("watchAddExercise.filters"))
-        #expect(add.contains("trailing: {"))
+        #expect(!add.contains("trailing: {"))
         #expect(!add.contains("ToolbarItem(placement: .topBarTrailing)"))
         let addResults = try watch("WatchAddExercisePicker+Results.swift")
         #expect(addResults.contains("showsInlineHeader: false"))
@@ -195,21 +199,22 @@ struct WatchSetEntryFieldTest20261218Tests {
         #expect(sheet.contains("watchDirectEntry.done"))
         #expect(sheet.contains("[\"1\", \"2\", \"3\"]"))
         #expect(sheet.contains("WatchKeypadKeyStyle"))
-        #expect(sheet.contains(".watchScreenTitle(target.title, showsBack: false, trailing: {"))
+        #expect(sheet.contains(".watchScreenTitle(target.title, showsBack: false)"))
+        #expect(sheet.contains("watchDirectEntry.done"))
         #expect(sheet.contains(".frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)"))
     }
 
-    @Test func partnersExposeReorderControlsBeforeTheRosterInActiveWorkout() throws {
+    @Test func partnersHaveOnlyOneDoneAndNoPersistentReorderControls() throws {
         let partners = try watch("WatchPartnersView.swift")
-        let reorder = try #require(partners.range(of: "watchPartners.reorder\""))
-        let roster = try #require(partners.range(of: "ForEach(Array(performers.enumerated())"))
-        #expect(reorder.lowerBound < roster.lowerBound)
-        #expect(partners.contains("watchPartners.reorder.toolbar"))
-        #expect(partners.contains("isReordering.toggle()"))
-        #expect(partners.contains("model.movePerformerAtRotationOffset(offset, by: -1)"))
-        #expect(partners.contains("model.movePerformerAtRotationOffset(offset, by: 1)"))
+        #expect(!partners.contains("isReordering"))
+        #expect(!partners.contains("watchPartners.reorder"))
+        #expect(!partners.contains("Done reordering"))
+        #expect(!partners.contains("movePerformerAtRotationOffset"))
+        #expect(partners.contains("model.selectPerformer(at: option.index)"))
         #expect(partners.contains("isCurrent ? \"Lifting\""))
-        #expect(!partners.contains("ToolbarItem(placement: .topBarTrailing)"))
-        #expect(partners.contains(".watchScreenTitle(\"Partners\", showsBack: true, trailing: {"))
+        #expect(partners.contains("WatchTitleSubtitleCard(title: \"Done\", showsChevron: true)"))
+        #expect(partners.components(separatedBy: "\"Done\"").count - 1 == 1)
+        #expect(partners.contains(".watchScreenTitle(\"Partners\", showsBack: false)"))
+        #expect(!partners.contains("WatchBackButton"))
     }
 }

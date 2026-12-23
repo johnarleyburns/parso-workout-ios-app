@@ -508,10 +508,7 @@ public enum RedesignSettingsPresenter {
         .init(id: "trainingPartners",
               title: String(localized: "Training partners",
                             bundle: FeatureLocalization.bundle),
-              accessibilityIdentifier: "settings.trainingPartners"),
-        .init(id: "coachSays",
-              title: String(localized: "Coach says", bundle: FeatureLocalization.bundle),
-              accessibilityIdentifier: "settings.coachSaysEnabled")
+              accessibilityIdentifier: "settings.trainingPartners")
     ]
 
     public static let advancedRows: [RedesignSettingsRow] = [
@@ -542,12 +539,6 @@ public enum RedesignSettingsPresenter {
 
     public static let advancedSectionTitle =
         String(localized: "Advanced", bundle: FeatureLocalization.bundle)
-
-    public static func coachSaysValue(enabled: Bool) -> String {
-        enabled
-            ? String(localized: "On", bundle: FeatureLocalization.bundle)
-            : String(localized: "Off", bundle: FeatureLocalization.bundle)
-    }
 
     public static func unitsSummary(unit: MeasurementUnitPreference,
                                     distanceUnit: DistanceUnitPreference) -> String {

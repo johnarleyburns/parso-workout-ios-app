@@ -11,6 +11,7 @@ struct WatchPlannedWorkoutDetailView: View {
     @Environment(WatchWorkoutManager.self) private var watchManager
     @Environment(AppSettings.self) private var watchSettings
     @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
     @State private var muscleLines: [String: String] = [:]
 
     private var session: WatchSync.TodayPlan.Session? {
@@ -41,6 +42,8 @@ struct WatchPlannedWorkoutDetailView: View {
                         .foregroundStyle(WatchTone.attention)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watch.plannedDetail.dismiss")
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -101,6 +104,7 @@ struct WatchPlannedWorkoutDetailView: View {
 struct WatchBasicWorkoutFallbackView: View {
     let row: WatchMyWorkoutRow
     @Environment(AppSettings.self) private var watchSettings
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         WatchSummaryScrollView {
@@ -115,6 +119,8 @@ struct WatchBasicWorkoutFallbackView: View {
                     .foregroundStyle(WatchTone.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 2)
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watch.basicSummary.dismiss")
             }
         }
         .watchScreenTitle("Imported")

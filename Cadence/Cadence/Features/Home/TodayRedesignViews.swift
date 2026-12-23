@@ -20,8 +20,8 @@ struct TodayNavigationBarModifier: ViewModifier {
 }
 
 /// Today's redesigned top row (SPEC §4.1): a heart-only Supporter mark,
-/// large Today title, and Settings. The header overflow is gone; Easy options
-/// lives on the Start header and past workouts live on Progress.
+/// local-time greeting title, and Settings. The header overflow is gone and
+/// the Easy tile lives in the Start grid; past workouts stay on Progress.
 struct TodayScreenHeader: View {
     let supporterBadge: HomeHeaderPresentation.SupporterBadge?
     let onSupporterTap: () -> Void
@@ -56,12 +56,14 @@ struct TodayScreenHeader: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             // Title sits under the toolbar row, never on top of its controls.
-            Text("Today")
-                .cadenceFont(.screenTitle)
-                .foregroundStyle(CadenceTheme.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("home.title")
+            TimelineView(.periodic(from: .now, by: 60)) { context in
+                Text(verbatim: TodayGreeting(date: context.date).title)
+                    .cadenceFont(.screenTitle)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("home.title")
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityIdentifier("home.header")

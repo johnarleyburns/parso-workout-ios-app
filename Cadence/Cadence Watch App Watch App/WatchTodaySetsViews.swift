@@ -86,14 +86,16 @@ struct WatchTodaySetsView: View {
                     }
                 }
             }
+            WatchBackButton { dismiss() }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+                .accessibilityIdentifier("watchTodaySets.dismiss")
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
         .navigationBarBackButtonHidden(true)
-        .watchScreenTitle("Today's sets") {
-            WatchBackButton { dismiss() }
-        }
+        .watchScreenTitle("Today's sets", showsBack: false)
         .navigationDestination(item: $editing) { row in
             WatchEditSavedSetView(model: model, row: row)
         }
@@ -248,6 +250,8 @@ struct WatchEditSavedSetView: View {
                 }
                 .buttonStyle(WatchPillStyle(kind: .destructive))
                 .accessibilityIdentifier("watchEditSet.undo")
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchEditSet.dismiss")
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 6)
@@ -263,9 +267,7 @@ struct WatchEditSavedSetView: View {
                               sensitivity: .medium, isContinuous: false, isHapticFeedbackEnabled: true)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
-        .watchScreenTitle("Edit set \(row.isWarmup ? "W" : "\(row.number)")") {
-            WatchBackButton { dismiss() }
-        }
+        .watchScreenTitle("Edit set \(row.isWarmup ? "W" : "\(row.number)")", showsBack: false)
         .sheet(isPresented: $showingUndo) {
             NavigationStack {
                 WatchUndoSetView(model: model, row: row) {
@@ -329,14 +331,14 @@ struct WatchUndoSetView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("watchUndoSet.confirm")
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchUndoSet.dismiss")
             }
             .padding(.horizontal, 4)
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
-        .watchScreenTitle("Undo log") {
-            WatchBackButton { dismiss() }
-        }
+        .watchScreenTitle("Undo log", showsBack: false)
     }
 }

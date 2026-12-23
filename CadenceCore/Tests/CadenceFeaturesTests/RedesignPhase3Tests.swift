@@ -69,31 +69,7 @@ struct RedesignPhase3Tests {
 
     // MARK: Today hero
 
-    @Test func todayHeroUsesUpNextPreviewAndStartForARecognizedRecommendation() {
-        let hero = RedesignTodayHeroPresenter.make(
-            presentation: presentation(recommendation()),
-            coachSaysEnabled: true)
-        #expect(!hero.eyebrow.isEmpty)
-        #expect(hero.title == "Easy run")
-        #expect(hero.detail == "30 min")
-        #expect(hero.rationale == "Back and chest are due.")
-        #expect(hero.showsWhy)
-        #expect(hero.actionTitle == "Start")
-        #expect(hero.showsAction)
-    }
-
-    @Test func todayHeroHidesTheCoachLineAndWhyWhenCoachSaysIsOff() {
-        let hero = RedesignTodayHeroPresenter.make(
-            presentation: presentation(recommendation()),
-            coachSaysEnabled: false)
-        #expect(hero.title == "Easy run")
-        #expect(hero.rationale == nil)
-        #expect(!hero.showsWhy)
-        #expect(hero.actionTitle == "Start")
-        #expect(hero.showsAction)
-    }
-
-    // MARK: This week rings + muscle balance
+            // MARK: This week rings + muscle balance
 
     @Test func thisWeekRingsUseStrengthSetsCardioMinutesAndYogaMinutes() {
         let rows = HomeDashboardPresenter.volumeRows(

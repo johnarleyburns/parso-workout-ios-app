@@ -200,7 +200,7 @@ struct WatchPhoneFieldTestRequirementsTests {
         #expect(add.contains("isSearchFocused = true"))
         #expect(add.contains("Task.yield()"))
         // Find title sits upper left in the shared toolbar with the back button.
-        #expect(add.contains(".watchScreenTitleWithBack(pageTitleText, enabled: true,"))
+        #expect(add.contains(".watchScreenTitle(pageTitleText, showsBack: false)"))
         #expect(!add.contains("private var pageHeader"))
         // The search field and results render directly in the list.
         let picker = try #require(add.range(of: "private var picker: some View"))
@@ -216,10 +216,11 @@ struct WatchPhoneFieldTestRequirementsTests {
         let enumEnd = try #require(controls.range(of: "private var columnCount:",
                                                  range: enumStart.upperBound..<controls.endIndex))
         let tile = String(controls[enumStart.lowerBound..<enumEnd.lowerBound])
-        #expect(tile.contains("case strength, cardio, yoga"))
+        #expect(tile.contains("case strength, cardio, yoga, easy"))
         #expect(tile.contains("case .strength: return \"Strength\""))
         #expect(tile.contains("case .cardio: return \"Cardio\""))
         #expect(tile.contains("case .yoga: return \"Yoga\""))
+        #expect(tile.contains("case .easy: return \"Easy\""))
         #expect(!tile.contains("case .run"))
         #expect(!tile.contains("case .walk"))
         #expect(!tile.contains("case .intervals"))
@@ -229,7 +230,8 @@ struct WatchPhoneFieldTestRequirementsTests {
         #expect(!controls.contains("onIntervals"))
         #expect(!controls.contains("All activities"))
         #expect(!controls.contains("CardioTypePickerView("))
-        #expect(controls.contains("Text(\"Easy options\")"))
+        #expect(!controls.contains("Easy options"))
+        #expect(controls.contains("home.start.easy"))
 
         // Run/Walk (and other GPS cardios) open CardioGoalSheet, which offers
         // Steady state vs Intervals.

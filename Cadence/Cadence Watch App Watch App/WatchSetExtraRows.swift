@@ -20,11 +20,13 @@ struct WatchSetEffortModeRow: View {
                 } label: {
                     Text(verbatim: mode.displayName)
                         .watchBodyBold()
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .foregroundStyle(isSelected ? WatchTone.accent : WatchTone.primary)
+                        .frame(maxWidth: .infinity, minHeight: CGFloat(WatchSetEntryPresentation.metricFieldMinHeight))
+                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(isSelected ? WatchTone.accentSoft : WatchTone.buttonBackground))
+                        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
-                .buttonStyle(WatchMenuCardButtonStyle(
-                    fill: isSelected ? WatchTone.accentSoft : WatchTone.surface,
-                    foreground: isSelected ? WatchTone.accent : WatchTone.primary))
+                .buttonStyle(.plain)
                 .accessibilityLabel(Text(verbatim: mode.displayName))
                 .accessibilityValue(Text(verbatim: isSelected ? (effortText ?? "") : ""))
                 .accessibilityAddTraits(isSelected ? .isSelected : [])

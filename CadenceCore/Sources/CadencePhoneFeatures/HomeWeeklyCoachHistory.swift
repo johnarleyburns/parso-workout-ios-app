@@ -2,7 +2,7 @@ import CadenceCore
 import CadenceFeatures
 import Foundation
 
-/// The only history Home's Coach says may summarize. The fallback copy is
+/// The compact history Home suggestions summarize. The fallback copy is
 /// deterministic so the card still gives the owner the right week's summary on
 /// devices where Apple's on-device model is unavailable.
 public struct HomeWeeklyCoachHistory: Equatable, Sendable {
@@ -35,7 +35,7 @@ public struct HomeWeeklyCoachHistory: Equatable, Sendable {
     public let thisWeek: Week
     public let lastWeek: Week
     public let weekKey: String
-    /// Optional time/weather/recommendation context for Home's Coach says.
+    /// Optional time/weather/recommendation context for Home suggestions.
     /// Older callers and cached fixtures may omit it.
     public let moment: HomeCoachMoment?
     /// Optional extended cache key context from the settled dashboard snapshot.
@@ -151,43 +151,6 @@ public struct HomeWeeklyCoachHistory: Equatable, Sendable {
                     yogaMinutes: yogaMinutes)
     }
 
-    public var fallbackText: String {
-        let base: String
-        if !thisWeek.isEmpty {
-            base = String(
-                localized: "This week: \(thisWeek.strengthSessions) strength, \(thisWeek.cardioSessions) cardio, and \(thisWeek.yogaSessions) yoga across \(thisWeek.trainingDays) training days.",
-                bundle: FeatureLocalization.bundle)
-        } else if !lastWeek.isEmpty {
-            base = String(
-                localized: "Last week: \(lastWeek.strengthSessions) strength, \(lastWeek.cardioSessions) cardio, and \(lastWeek.yogaSessions) yoga across \(lastWeek.trainingDays) training days. No workouts yet this week — start with one session to build on last week.",
-                bundle: FeatureLocalization.bundle)
-        } else {
-            base = String(
-                localized: "No workouts logged this week or last week. Start a strength, cardio, or yoga session to get moving.",
-                bundle: FeatureLocalization.bundle)
-        }
-        guard let sentence = moment?.fallbackSentence, !sentence.isEmpty else { return base }
-        return "\(base) \(sentence)"
-    }
-
-    public var coachFacts: [String] {
-        let historyFacts: [String]
-        if !thisWeek.isEmpty {
-            historyFacts = facts(for: thisWeek, label: "THIS WEEK")
-        } else if !lastWeek.isEmpty {
-            historyFacts = facts(for: lastWeek, label: "LAST WEEK") + [
-                "This week has no workouts yet. Encourage one strength, cardio, or yoga session this week."
-            ]
-        } else {
-            historyFacts = [
-                "No workouts were logged this week or last week.",
-                "Invite the user to start a strength, cardio, or yoga session."
-            ]
-        }
-        guard let moment else { return historyFacts }
-        return historyFacts + moment.facts
-    }
-
     public var refreshKey: String {
         var parts = [weekKey,
          "\(thisWeek.workoutCount)", "\(thisWeek.trainingDays)",
@@ -208,15 +171,6 @@ public struct HomeWeeklyCoachHistory: Equatable, Sendable {
             parts.append("ctx:" + refreshContext.cacheKey)
         }
         return parts.joined(separator: "|")
-    }
-
-    private func facts(for week: Week, label: String) -> [String] {
-        [
-            "\(label) workout history: \(week.strengthSessions) strength sessions, \(week.cardioSessions) cardio sessions, \(week.yogaSessions) yoga sessions.",
-            "\(label) training days: \(week.trainingDays).",
-            "\(label) cardio minutes: \(week.cardioMinutes).",
-            "\(label) yoga minutes: \(week.yogaMinutes)."
-        ]
     }
 }
 

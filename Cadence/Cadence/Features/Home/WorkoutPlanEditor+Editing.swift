@@ -6,6 +6,16 @@ import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 extension WorkoutPlanEditor {
+    /// Simplified Workout Plan Volume Summary counts. Kept out of the plan
+    /// builder body so the expression checker does not have to infer them
+    /// inline alongside the exercise rows.
+    var plannedExerciseCount: Int { plan.exercises.count }
+    var plannedSetCount: Int {
+        plan.exercises.reduce(0) { count, exercise in
+            count + exercise.sets.count
+        }
+    }
+
     /// Strength start's Search exercises row opens a blank plan editor and
     /// immediately offers the catalog picker; nothing starts until Start.
     func presentInitialExercisePickerIfNeeded() async {
@@ -153,19 +163,19 @@ extension WorkoutPlanEditor {
         CompactExerciseRow(
             exercise: exercise,
             unit: settings.unit,
-            exerciseInfo: exerciseIndex[exercise.name.lowercased()],
-            onSwap: { exercisePickerIntent = .swap(exercise.id) },
-            onExclude: {
-                exclusionRowID = exercise.id
-                exclusionExercise = exerciseIndex[exercise.name.lowercased()]
-            },
             onInfo: { detailExercise = exerciseIndex[exercise.name.lowercased()] },
-            onRemove: {
-                plan.exercises.removeAll { $0.id == exercise.id }
-                lastTimeTexts[exercise.id] = nil
-                resolvePartnerPlans()
-            },
+            onRemove: { removePlanExercise(exercise) },
             lastTimeText: lastTimeText(for: exercise))
+            .swipeToDelete(accessibilityLabel: String(localized: "Remove exercise")) {
+                removePlanExercise(exercise)
+            }
+    }
+
+    func removePlanExercise(_ exercise: EditableExercise) {
+        plan.exercises.removeAll { $0.id == exercise.id }
+        lastTimeTexts[exercise.id] = nil
+        resolvePartnerPlans()
+        refreshPlanVolume()
     }
 
     private func ownerSeedSets(for name: String) -> [EditableSet] {

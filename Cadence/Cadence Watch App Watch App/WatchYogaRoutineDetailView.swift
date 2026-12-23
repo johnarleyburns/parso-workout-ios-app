@@ -9,6 +9,7 @@ struct WatchYogaRoutineDetailView: View {
     let plan: YogaRoutinePlan
 
     @Environment(\.locale) private var locale
+    @Environment(\.dismiss) private var dismiss
     @State private var startRoutine = false
 
     var body: some View {
@@ -33,6 +34,8 @@ struct WatchYogaRoutineDetailView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 2)
                 }
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchYogaRoutineDetail.dismiss")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)

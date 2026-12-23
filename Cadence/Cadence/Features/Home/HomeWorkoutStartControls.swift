@@ -12,8 +12,8 @@ private struct HomeStartWidthKey: PreferenceKey {
     }
 }
 
-/// Today's default Start controls: Strength, Cardio, and Yoga side by side in
-/// the scrolling body, with Easy options at the trailing end of the header.
+/// Today's default Start controls: a large 2 x 2 grid of Strength, Cardio,
+/// Yoga and Easy tiles in the scrolling body.
 struct HomeWorkoutStartControls: View {
     let recentCardioTypes: [WorkoutType]
     let onQuickLift: () -> Void
@@ -29,7 +29,7 @@ struct HomeWorkoutStartControls: View {
     @State private var usableWidth: CGFloat = .infinity
 
     private enum LaunchTile: String, CaseIterable, Identifiable {
-        case strength, cardio, yoga
+        case strength, cardio, yoga, easy
 
         var id: String { rawValue }
 
@@ -38,6 +38,7 @@ struct HomeWorkoutStartControls: View {
             case .strength: return "Strength"
             case .cardio: return "Cardio"
             case .yoga: return "Yoga"
+            case .easy: return "Easy"
             }
         }
 
@@ -46,6 +47,7 @@ struct HomeWorkoutStartControls: View {
             case .strength: return "dumbbell.fill"
             case .cardio: return "bolt.heart.fill"
             case .yoga: return "figure.yoga"
+            case .easy: return "leaf.fill"
             }
         }
 
@@ -54,6 +56,7 @@ struct HomeWorkoutStartControls: View {
             case .strength: return CadenceTheme.strength
             case .cardio: return CadenceTheme.cardio
             case .yoga: return CadenceTheme.yoga
+            case .easy: return CadenceTheme.success
             }
         }
 
@@ -62,48 +65,26 @@ struct HomeWorkoutStartControls: View {
             case .strength: return "home.start.strength.quick"
             case .cardio: return "home.start.cardio"
             case .yoga: return "home.start.yoga"
+            case .easy: return "home.start.easy"
             }
         }
     }
 
     private var columnCount: Int {
         if dynamicTypeSize.isAccessibilitySize { return 1 }
-        if usableWidth < 280 { return 2 }
-        return 3
+        return 2
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Start")
-                    .textCase(.uppercase)
-                    .tracking(CadenceTheme.sectionLabelTracking)
-                    .cadenceFont(.bodySemibold)
-                    .foregroundStyle(CadenceTheme.textSecondary)
-                    .accessibilityLabel(Text("Start a workout"))
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier("home.start.anchor")
-                Spacer(minLength: 8)
-                Button {
-                    Haptics.selection()
-                    onEasyOptions()
-                } label: {
-                    HStack(spacing: 2) {
-                        Text("Easy options")
-                        Image(systemName: "chevron.right")
-                            .cadenceFont(.caption)
-                            .accessibilityHidden(true)
-                    }
-                    .cadenceFont(.bodySemibold)
-                    .foregroundStyle(CadenceTheme.accentText)
-                    .frame(minHeight: CadenceTheme.hitTarget)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("home.start.easyOptions")
-                .accessibilityHint("Shows light resistance and easy cardio options")
-            }
-            .padding(.horizontal, CadenceTheme.cardInset)
+            Text("Start")
+                .textCase(.uppercase)
+                .tracking(CadenceTheme.sectionLabelTracking)
+                .cadenceFont(.bodySemibold)
+                .foregroundStyle(CadenceTheme.textSecondary)
+                .accessibilityLabel(Text("Start a workout"))
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("home.start.anchor")
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12),
                                      count: columnCount),
                       alignment: .leading,
@@ -132,13 +113,14 @@ struct HomeWorkoutStartControls: View {
             case .strength: onQuickLift()
             case .cardio: onQuickCardio()
             case .yoga: onYoga()
+            case .easy: onEasyOptions()
             }
         } label: {
-            VStack(spacing: 6) {
+            VStack(spacing: 10) {
                 Image(systemName: tile.symbol)
-                    .cadenceFont(.bodySemibold)
+                    .cadenceFont(.title)
                     .foregroundStyle(tile.tint)
-                    .frame(width: CadenceTheme.rowIconColumn, height: CadenceTheme.rowIconColumn)
+                    .frame(width: CadenceTheme.hitTarget, height: CadenceTheme.hitTarget)
                     .accessibilityHidden(true)
                 Text(tile.title)
                     .cadenceFont(.bodySemibold)
@@ -146,9 +128,9 @@ struct HomeWorkoutStartControls: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .multilineTextAlignment(.center)
             }
-            .frame(maxWidth: .infinity, minHeight: 72, alignment: .center)
+            .frame(maxWidth: .infinity, minHeight: 132, alignment: .center)
             .padding(.horizontal, CadenceTheme.chipGap)
-            .padding(.vertical, 10)
+            .padding(.vertical, 16)
             .background(CadenceTheme.card,
                         in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
                                              style: .continuous))

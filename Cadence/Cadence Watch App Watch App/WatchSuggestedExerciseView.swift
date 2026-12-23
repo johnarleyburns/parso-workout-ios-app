@@ -118,6 +118,7 @@ struct WatchSuggestedExerciseView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("watchSuggest.cancel")
+                    backButton
                 }
                 .padding(.horizontal, 4)
                 .padding(.vertical, 4)

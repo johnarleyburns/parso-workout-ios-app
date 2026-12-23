@@ -6,6 +6,7 @@ import CadenceWorkoutFeatures
 /// Cladiron Watch v4 screen 097 — personalized cardio plan review before setup.
 struct WatchCardioSuggestReviewView: View {
     @Environment(WatchWorkoutManager.self) private var watchManager
+    @Environment(\.dismiss) private var dismiss
     @State private var suggestion: CardioSuggestion?
     @State private var finished = false
     @State private var needsSync = false
@@ -65,6 +66,8 @@ struct WatchCardioSuggestReviewView: View {
                     ProgressView("Preparing personalized cardio…")
                         .frame(maxWidth: .infinity)
                 }
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchCardioSuggest.dismiss")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)

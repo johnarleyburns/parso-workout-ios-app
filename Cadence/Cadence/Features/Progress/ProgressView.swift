@@ -128,7 +128,7 @@ struct TrainingProgressView: View {
 
 /// Analytics data owner: holds the all-history projections; executes the
 /// settled work off-main. Body renders the redesigned Progress root (SPEC
-/// §4.11): this-week rings, one row per section, then Coach says.
+/// §4.11): this-week rings and one row per section.
 struct ProgressAnalyticsView: View {
     @Environment(\.modelContext) var modelContext
     @Environment(\.cadenceModelContainer) var cadenceModelContainer
@@ -158,7 +158,6 @@ struct ProgressAnalyticsView: View {
                 VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
                     progressWeeklyHeader
                     progressSectionRowsCard
-                    progressCoachSaysCard
                 }
                 .padding(.bottom, CadenceTabBarClearance.scrollContentBottom)
                 .frame(maxWidth: .infinity, alignment: .topLeading)

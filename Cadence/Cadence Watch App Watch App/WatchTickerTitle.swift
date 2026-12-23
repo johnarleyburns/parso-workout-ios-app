@@ -14,13 +14,14 @@ private struct WatchTickerWidthKey: PreferenceKey {
 struct WatchTickerTitle: View {
     let text: String
     let maxWidth: CGFloat
+    var alwaysScroll = false
 
     @State private var textWidth: CGFloat = 0
     @State private var start = Date()
 
     private var needsScroll: Bool {
-        WatchTickerPresentation.needsScroll(textWidth: Double(textWidth),
-                                            available: Double(maxWidth))
+        alwaysScroll || WatchTickerPresentation.needsScroll(textWidth: Double(textWidth),
+                                                            available: Double(maxWidth))
     }
 
     var body: some View {
@@ -77,6 +78,7 @@ enum WatchAutoTickerSource {
 /// overflows, so every Watch screen title behaves like a tickertape when long.
 struct WatchAutoTickerTitle: View {
     let source: WatchAutoTickerSource
+    var alwaysScroll = false
 
     @State private var textWidth: CGFloat = 0
     @State private var start = Date()
@@ -85,8 +87,8 @@ struct WatchAutoTickerTitle: View {
         GeometryReader { proxy in
             let available = max(1, proxy.size.width)
             Group {
-                if WatchTickerPresentation.needsScroll(textWidth: Double(textWidth),
-                                                       available: Double(available)) {
+                if alwaysScroll || WatchTickerPresentation.needsScroll(textWidth: Double(textWidth),
+                                                                       available: Double(available)) {
                     TimelineView(.periodic(from: .now, by: 0.1)) { context in
                         label
                             .offset(x: CGFloat(WatchTickerPresentation.offset(
@@ -160,8 +162,19 @@ private struct WatchTickerScreenTitleModifier<Trailing: View>: ViewModifier {
                              title: .ticker(title, maxWidth: maxWidth),
                              leading: WatchBackLeading(showsBack: showsBack,
                                                        action: { dismiss() }),
-                             trailing: trailing,
-                             showsFooter: showsBack || showsTrailing)
+                             trailing: trailing)
+    }
+}
+
+private struct WatchAlwaysTickerScreenTitleModifier: ViewModifier {
+    let title: String
+    let maxWidth: CGFloat
+
+    func body(content: Content) -> some View {
+        WatchStatusRowScreen(content: content,
+                             title: .alwaysTicker(title, maxWidth: maxWidth),
+                             leading: EmptyView(),
+                             trailing: EmptyView())
     }
 }
 
@@ -197,5 +210,13 @@ extension View {
             maxWidth: WatchTickerToolbarWidth.width(showsBack: false, hasTrailing: false),
             trailing: trailing(),
             showsTrailing: !(Trailing.self == EmptyView.self)))
+    }
+
+    /// Leading status-row title that always scrolls as a tickertape, even when
+    /// the text fits (used by the active Yoga pose name).
+    func watchScreenTitle(alwaysTicker title: String) -> some View {
+        modifier(WatchAlwaysTickerScreenTitleModifier(
+            title: title,
+            maxWidth: WatchTickerToolbarWidth.width(showsBack: false, hasTrailing: false)))
     }
 }

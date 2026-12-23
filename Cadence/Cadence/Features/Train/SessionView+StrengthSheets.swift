@@ -24,6 +24,11 @@ extension SessionView {
             }
             .sheet(isPresented: $strengthAddPresented) { strengthAddSheetView }
             .sheet(isPresented: $strengthOptionsPresented) { strengthOptionsSheetView }
+            .sheet(isPresented: $strengthRepSchemePresented) {
+                RepSchemeSheet(current: currentRepScheme) { reps in
+                    setRepScheme(reps)
+                }
+            }
             .sheet(isPresented: $strengthFinishPresented) { strengthFinishSheetView }
             .sheet(isPresented: $strengthWorkoutDetailsPresented) { strengthWorkoutDetailsSheetView }
             .sheet(isPresented: $liveRoutineDetailsPresented) { liveRoutineDetailsSheetView }
@@ -118,8 +123,7 @@ extension SessionView {
             onWorkoutDetails: {
                 strengthPlanPresented = false
                 refreshStrengthSheetsAfterTransition { strengthWorkoutDetailsPresented = true }
-            },
-            coachSays: AnyView(CoachSaysView(context: activeStrengthCoachSaysContext)))
+            })
     }
 
     @ViewBuilder
@@ -153,25 +157,23 @@ extension SessionView {
 
     @ViewBuilder
     var strengthAddSheetView: some View {
-        if let request = strengthAddRequest {
-            StrengthAddExerciseSheet(
-                request: request,
-                recentNames: recentExerciseNames,
-                exerciseForName: { name in
-                    exerciseForName(named: name) ?? plannedExerciseIndex[name]
-                },
-                onAddSuggested: { suggestion in
-                    addSuggestedExercise(suggestion)
-                    strengthAddPresented = false
-                    handleStrengthAdded(name: suggestion.name)
-                },
-                onAddExercise: { exercise in
-                    handleExercisePickerSelection(exercise)
-                    strengthAddPresented = false
-                    handleStrengthAdded(name: exercise.name)
-                },
-                onClose: { strengthAddPresented = false })
-        }
+        StrengthAddExerciseSheet(
+            request: strengthAddRequest,
+            recentNames: recentExerciseNames,
+            exerciseForName: { name in
+                exerciseForName(named: name) ?? plannedExerciseIndex[name]
+            },
+            onAddSuggested: { suggestion in
+                addSuggestedExercise(suggestion)
+                strengthAddPresented = false
+                handleStrengthAdded(name: suggestion.name)
+            },
+            onAddExercise: { exercise in
+                handleExercisePickerSelection(exercise)
+                strengthAddPresented = false
+                handleStrengthAdded(name: exercise.name)
+            },
+            onClose: { strengthAddPresented = false })
     }
 
     func handleStrengthAdded(name: String) {
@@ -192,22 +194,25 @@ extension SessionView {
         strengthAddRequestTask?.cancel()
         strengthAddRequest = nil
         strengthAddFromPlan = fromPlan
+        let needsTransition = strengthPlanPresented || strengthOptionsPresented
+        strengthPlanPresented = false
+        strengthOptionsPresented = false
+        // Present immediately; Best Fit updates when the background request
+        // finishes. Search and Recent are usable from the first frame.
+        if needsTransition {
+            refreshStrengthSheetsAfterTransition { strengthAddPresented = true }
+        } else {
+            strengthAddPresented = true
+        }
         strengthAddRequestTask = Task { @MainActor in
             guard let request = await makeSuggestedExerciseRequestAsync() else {
                 guard !Task.isCancelled else { return }
+                strengthAddPresented = false
                 suggestExerciseFailed = true
                 return
             }
             guard !Task.isCancelled else { return }
             strengthAddRequest = request
-            let needsTransition = strengthPlanPresented || strengthOptionsPresented
-            strengthPlanPresented = false
-            strengthOptionsPresented = false
-            if needsTransition {
-                refreshStrengthSheetsAfterTransition { strengthAddPresented = true }
-            } else {
-                strengthAddPresented = true
-            }
         }
     }
 
@@ -223,6 +228,7 @@ extension SessionView {
             isPaused: active.isPaused,
             showsEffort: settings.showStrengthEffort,
             heartRateValue: strengthHeartRateValue,
+            repScheme: currentRepScheme,
             onSelect: { performStrengthOption($0) })
     }
 
@@ -291,6 +297,9 @@ extension SessionView {
         case .routineDetails:
             strengthOptionsPresented = false
             refreshStrengthSheetsAfterTransition { liveRoutineDetailsPresented = true }
+        case .repScheme:
+            strengthOptionsPresented = false
+            refreshStrengthSheetsAfterTransition { strengthRepSchemePresented = true }
         }
     }
 

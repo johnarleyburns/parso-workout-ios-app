@@ -72,6 +72,7 @@ enum WatchWorkoutViewPreferences {
 
 struct WatchWorkoutViewsView: View {
     let kind: WorkoutConfigurationSpec.CardioKind
+    @Environment(\.dismiss) private var dismiss
     @State private var revision = 0
 
     private let editableFaces: [WatchCardioFace] = [.performance, .heart, .laps, .overview, .time]
@@ -103,6 +104,10 @@ struct WatchWorkoutViewsView: View {
                         }
                     }
             }
+            WatchBackButton { dismiss() }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+                .accessibilityIdentifier("watchWorkoutViews.dismiss")
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)

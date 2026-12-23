@@ -6,18 +6,17 @@ import WatchKit
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
-/// Watch redesign §5 P1–P4 — the workout pager: Controls ◂ Set Card ▸ Plan ▸ Heart.
-/// It always returns to the Set Card. Finish starts cool-down, then the summary.
+/// Strength workout pager: Summary, Set Entry, Heart. Finish goes to cool-down,
+/// then the saved summary.
 struct WatchStrengthView: View {
     @State private var flowModel: WatchStrengthFlowModel?
     @State private var shouldStopWorkoutOnDisappear = false
     @State private var page: Page = .setEntry
     @State private var moment: Moment?
+    @State private var showingExercises = false
+    @State private var showingAddExercise = false
 
-    /// Fixed left-to-right order: Summary, Exercise List, Set Entry,
-    /// Find Exercise, Heart Rate. Find Exercise always occupies page 4 so it
-    /// never replaces Set Entry when the flow enters add/coach mode.
-    enum Page: Hashable { case summary, exercises, setEntry, findExercise, heart }
+    enum Page: Hashable { case summary, setEntry, heart }
     enum Moment: Equatable {
         case logged(String), personalRecord(String)
         var isPersonalRecord: Bool {
@@ -71,8 +70,6 @@ struct WatchStrengthView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(WatchWorkoutManager.self) private var watchManager
     @Environment(AppSettings.self) private var watchSettings
-    /// Every completion/discard/auto-end path lands on Home, at any push
-    /// depth; see WatchHomeResetSignal.swift.
     @Environment(\.watchReturnToHome) private var returnToHome
 
     var body: some View {
@@ -116,17 +113,28 @@ struct WatchStrengthView: View {
                 }
             case .home where { if case .warmup = old { return true } else { return false } }():
                 // Warm-up finished or skipped → straight into the first planned set,
-                // or the exercise list when this is an empty workout.
+                // or the empty workout's Exercise List opened from Summary.
                 if let model = flowModel, !startFirstPlannedSet(model) {
-                    page = .exercises
+                    page = .summary
+                    showingExercises = true
                 }
             case .home:
-                // Last set of an exercise (or nothing planned yet) → the Exercise List page.
-                if old != .home { page = .exercises }
+                // Last set of an exercise (or nothing planned yet) → Summary;
+                // the active workout link there opens the Exercise List.
+                if old != .home {
+                    page = .summary
+                    showingAddExercise = false
+                }
             case .keypad, .rest, .partners:
                 page = .setEntry
             case .addExercise:
-                page = .findExercise
+                if !showingExercises {
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(280))
+                        guard !Task.isCancelled, case .addExercise = flowModel?.stage else { return }
+                        showingAddExercise = true
+                    }
+                }
             case .warmup:
                 page = .setEntry
             default:
@@ -157,15 +165,12 @@ struct WatchStrengthView: View {
         .ownsWatchWorkoutSession()
     }
 
-    /// Finish goes straight to the cool-down; the completion cue plays once at
-    /// the actual end (zero-cooldown summary, End Workout, or cool-down finish).
     private func finishWorkout() {
         watchManager.recordStrengthMeaningfulActivity(.userPause) // explicit finish
         flowModel?.finish()
         if case .summary = flowModel?.stage { playCompletionCue() }
     }
 
-    /// "End Workout" skips the cool-down and goes straight to the Saved summary.
     private func endWorkoutNow() {
         watchManager.recordStrengthMeaningfulActivity(.userPause)
         guard let model = flowModel else { return }
@@ -178,9 +183,6 @@ struct WatchStrengthView: View {
         if case .summary = model.stage { playCompletionCue() }
     }
 
-    /// Speech and bells are mutually exclusive: when spoken cues are enabled
-    /// the voice is the cue; otherwise the wrist gets three taps and one
-    /// three-bell sound.
     private func playCompletionCue() {
         WatchTripleCue.play(soundsEnabled: watchSettings.workoutSounds,
                             spokenCuesEnabled: watchSettings.spokenCues)
@@ -211,10 +213,8 @@ struct WatchStrengthView: View {
     private var pageIndex: Int {
         switch page {
         case .summary: 0
-        case .exercises: 1
-        case .setEntry: 2
-        case .findExercise: 3
-        case .heart: 4
+        case .setEntry: 1
+        case .heart: 2
         }
     }
 
@@ -222,13 +222,9 @@ struct WatchStrengthView: View {
         TabView(selection: $page) {
             WatchStrengthControlsPage(model: model, onFinish: { finishWorkout() },
                                       onEndNow: { endWorkoutNow() },
-                                      onShowSets: { page = .exercises },
+                                      onShowSets: { showingExercises = true },
                                       plannedDurationSeconds: plannedDurationSeconds)
             .tag(Page.summary)
-
-            WatchStrengthHomeView(model: model, onSelect: { page = .setEntry },
-                                  isVisible: page == .exercises)
-                .tag(Page.exercises)
 
             ZStack {
                 WatchStrengthSetEntryPage(model: model)
@@ -241,29 +237,39 @@ struct WatchStrengthView: View {
             }
             .tag(Page.setEntry)
 
-            Group {
-                if page == .findExercise {
-                    WatchAddExerciseView(
-                        model: model,
-                        mode: model.stage == .addExercise ? model.addExerciseMode : .find,
-                        onExit: {
-                            page = .exercises
-                        },
-                        onAdded: { page = .exercises })
-                } else {
-                    Color.clear
-                }
-            }
-            .tag(Page.findExercise)
-
             WatchHeartPage()
                 .tag(Page.heart)
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
-        .watchPageIndex(current: pageIndex, count: 5)
-        .environment(\.watchPagePosition, WatchPagePosition(current: pageIndex, count: 5))
+        .watchPageIndex(current: pageIndex, count: 3)
+        .environment(\.watchPagePosition, WatchPagePosition(current: pageIndex, count: 3))
         // Every page supplies its own leading toolbar title on the shared top row.
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .fullScreenCover(isPresented: $showingExercises) {
+            NavigationStack {
+                WatchStrengthHomeView(model: model,
+                                      onSelect: {
+                                          showingExercises = false
+                                          page = .setEntry
+                                      },
+                                      onDismiss: { showingExercises = false })
+            }
+        }
+        .fullScreenCover(isPresented: $showingAddExercise) {
+            NavigationStack {
+                WatchAddExerciseView(
+                    model: model,
+                    mode: model.addExerciseMode,
+                    onExit: {
+                        model.goBackToHome()
+                        showingAddExercise = false
+                    },
+                    onAdded: {
+                        model.goBackToHome()
+                        showingAddExercise = false
+                    })
+            }
+        }
         .alert("Workout complete", isPresented: Binding(
             get: { model.allExercisesCompletePrompt },
             set: { model.allExercisesCompletePrompt = $0 }
@@ -364,7 +370,7 @@ struct WatchStrengthView: View {
         if !WatchScreenshotSupport.isScreenshotLaunch, let id = m.session?.id {
             watchManager.beginStrengthInactivityTracking(sessionID: id, explicitResume: resumingSession != nil)
         }
-        page = m.exerciseList.isEmpty ? .exercises : .setEntry
+        page = m.exerciseList.isEmpty ? .summary : .setEntry
         if resumingSession == nil, !skipsWarmup, m.beginWarmup() {
             page = .setEntry
         } else {

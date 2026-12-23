@@ -5,19 +5,17 @@ import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 /// Why this workout (SPEC §4.3): the existing rationale as up to three plain
-/// lines, the existing Coach says setting, the existing Sources list, and one
-/// primary Start action. Pushed from Today's hero Why? link.
+/// lines, the existing Sources list, and one primary Start action. Pushed from
+/// Today's recommendation.
 struct WhyWorkoutView: View {
     let presentation: HomeCoachPresentation
     let rationale: SuggestedWorkoutRationale?
     let workoutTitle: String?
     let onStart: () -> Void
 
-    @Environment(AppSettings.self) private var settingsObject
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        @Bindable var settings = settingsObject
         let why = RedesignWhyPresenter.make(
             presentation: presentation,
             rationale: rationale,
@@ -52,14 +50,6 @@ struct WhyWorkoutView: View {
                     .accessibilityIdentifier("why.lines")
                 }
                 VStack(alignment: .leading, spacing: 0) {
-                    Toggle("Coach says", isOn: $settings.coachSaysEnabled)
-                        .cadenceFont(.bodyMedium)
-                        .foregroundStyle(CadenceTheme.textPrimary)
-                        .tint(CadenceTheme.strength)
-                        .frame(minHeight: CadenceTheme.rowMinHeight)
-                        .padding(.horizontal, CadenceTheme.cardInset)
-                        .accessibilityIdentifier("why.coachSays")
-                    Divider()
                     NavigationLink {
                         CoachSourcesView(citations: citations)
                     } label: {

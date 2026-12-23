@@ -19,6 +19,8 @@ struct StrengthRestSurface: View {
     let onAdd30: () -> Void
     let onSelectEffort: (RestEffortChoice) -> Void
     let onSelectEffortMode: (WatchEffortMode) -> Void
+    let onOpenNextExercise: () -> Void
+    let onAddExercise: () -> Void
     let onComplete: () -> Void
     let onChange: (Date?) -> Void
 
@@ -86,16 +88,7 @@ struct StrengthRestSurface: View {
                 .foregroundStyle(CadenceTheme.textSecondary)
                 .accessibilityIdentifier("rest.nextUp.label")
             if let nextExercise {
-                HStack(spacing: 12) {
-                    ExerciseThumbnail(
-                        imageName: nextExercise.imageName
-                            ?? ExerciseLibrary.template(matching: nextExercise.name)?.imageName,
-                        exerciseID: nextExercise.id,
-                        customPhotoCount: nextExercise.customPhotoData.count,
-                        compact: true,
-                        customSize: CGFloat(StrengthSetCardLayoutPolicy.restImageSize),
-                        slotID: "strength.rest.card",
-                        accessibilityIdentifierSuffix: nextExercise.id.uuidString)
+                HStack(alignment: .center, spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: nextExercise.name.localizedExerciseName)
                             .cadenceFont(.bodySemibold)
@@ -110,13 +103,32 @@ struct StrengthRestSurface: View {
                         }
                     }
                     Spacer(minLength: 0)
+                    Button(action: onOpenNextExercise) {
+                        Image(systemName: "chevron.right")
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .frame(width: CadenceTheme.hitTarget, height: CadenceTheme.hitTarget)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Exercise details for \(nextExercise.name.localizedExerciseName)")
+                    .accessibilityIdentifier("rest.nextUp.open")
                 }
             } else {
-                Text("No more exercises planned")
-                    .cadenceFont(.body)
-                    .foregroundStyle(CadenceTheme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("rest.nextUp.none")
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("No more exercises planned")
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("rest.nextUp.none")
+                    CadenceActionButton(title: String(localized: "Add Exercise"),
+                                        systemImage: "plus",
+                                        tint: CadenceTheme.strength) {
+                        onAddExercise()
+                    }
+                    .frame(maxWidth: .infinity)
+                    .accessibilityIdentifier("rest.nextUp.addExercise")
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

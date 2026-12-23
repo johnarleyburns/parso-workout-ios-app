@@ -47,42 +47,7 @@ struct FieldTestBatch7Tests {
         #expect(!view.contains("Button(\"Cool down, then finish\")"))
     }
 
-    @Test func homeObservationsNeverInventRemainingSessions() {
-        let facts = ["Observation — Weekly volume: Bench Press is 4 sets behind target."]
-
-        #expect(CoachSaysComposer.isSpecific(
-            "Bench Press is 4 sets behind target.",
-            facts: facts, surface: .observations))
-        #expect(CoachSaysComposer.isSpecific(
-            "Bench Press is 4 sets behind target, with 7 sessions left this week.",
-            facts: facts, surface: .observations) == false)
-        #expect(CoachSaysComposer.isSpecific(
-            "You have 2 training days left this week.",
-            facts: facts, surface: .observations) == false)
-    }
-
-    @Test func coachSaysSurfacesPRsAndNamesTheExercise() throws {
-        let contexts = try source("Cadence/Cadence/Features/Shared/CoachSaysContexts.swift")
-        #expect(contexts.contains("TOP HIGHLIGHT"))
-        #expect(contexts.contains("personalRecords"))
-        #expect(contexts.contains("highlight:"))
-        #expect(contexts.contains("Heaviest set"))
-        let composer = try source("CadenceCore/Sources/CadenceCore/CoachSays.swift")
-        #expect(composer.contains("first sentence must"))
-        #expect(composer.contains("name the exercise"))
-
-        let view = try source("Cadence/Cadence/Features/Shared/CoachSaysView.swift")
-        #expect(view.contains("context.highlight"))
-        #expect(view.contains("coachSays.highlight"))
-
-        let summary = try source("Cadence/Cadence/Features/Workout/WorkoutSummaryView.swift")
-            + (try source("Cadence/Cadence/Features/Workout/WorkoutSummaryView+Redesign.swift"))
-            + (try source("Cadence/Cadence/Features/Workout/CardioSummaryRedesign.swift"))
-        #expect(!summary.contains("CoachSaysView"))
-        #expect(!summary.contains("CoachSaysContexts.summary"))
-    }
-
-    @Test func watchPlanPageHasExercisesTitleAndScrollsAsOnePage() throws {
+            @Test func watchPlanPageHasExercisesTitleAndScrollsAsOnePage() throws {
         let home = try watch("WatchStrengthHomeView.swift")
         #expect(home.contains(".watchScreenTitle(\"Exercises\", showsBack: false)"))
         #expect(home.components(separatedBy: "ScrollView {").count - 1 == 1)
@@ -96,7 +61,7 @@ struct FieldTestBatch7Tests {
         let add = try watch("WatchAddExercisePicker.swift")
             + (try watch("WatchAddExercisePicker+Entry.swift"))
         #expect(add.contains("embeddedInPager"))
-        #expect(add.contains(".watchScreenTitleWithBack(pageTitleText, enabled: true,"))
+        #expect(add.contains(".watchScreenTitle(pageTitleText, showsBack: false)"))
         #expect(!add.contains("private var pageHeader"))
         #expect(!add.contains("Task.sleep(for: .milliseconds(400))"))
         #expect(add.contains("Task.yield()"))
@@ -131,7 +96,7 @@ struct FieldTestBatch7Tests {
             .contains("ToolbarItem(placement: .bottomBar)"))
         let add = try watch("WatchAddExercisePicker.swift")
         #expect(!add.contains("WatchPageHeader"))
-        #expect(add.contains(".watchScreenTitleWithBack(pageTitleText, enabled: true,"))
+        #expect(add.contains(".watchScreenTitle(pageTitleText, showsBack: false)"))
     }
 
     @Test func watchTimerDrivenViewsDoNotInvalidateTheWholePager() throws {

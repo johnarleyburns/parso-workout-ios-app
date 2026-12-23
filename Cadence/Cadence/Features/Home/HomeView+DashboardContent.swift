@@ -13,82 +13,6 @@ extension HomeView {
         horizontalSizeClass == .regular && !dynamicTypeSize.isAccessibilitySize
     }
 
-    /// `homeCoachPresentation` and `homeWeeklyCoachHistory` are projected once
-    /// by HomeView+DashboardScroll and passed here as `presentation`/history,
-    /// so the card, weekly strip and Why share one immutable value.
-    @ViewBuilder
-    func dashboardTopContent(presentation: HomeCoachPresentation,
-                             history: HomeWeeklyCoachHistory,
-                             containerWidth: Double) -> some View {
-        // Weekly history is projected once by homeWeeklyCoachHistory in
-        // HomeView+CoachPresentation and passed here as projection.history.
-        VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
-            coachSaysPanel(presentation: presentation, containerWidth: containerWidth)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityIdentifier("home.coachSays.secondary")
-    }
-
-    @ViewBuilder
-    func coachSaysPanel(presentation: HomeCoachPresentation,
-                        containerWidth: Double) -> some View {
-        if !ScreenshotSupport.hidesCoachSays {
-            HomeCoachSaysCard(
-                presentation: presentation,
-                containerWidth: containerWidth,
-                coachSaysEnabled: settings.coachSaysEnabled,
-                dateText: weatherDateText,
-                onPrimary: { performHomeCoachPrimary(presentation) },
-                onAlternate: { performHomeCoachAlternate(presentation) },
-                onViewThisWeek: { rootTabSelection.wrappedValue = .progress },
-                onOpenSourceWorkout: openHomeCoachWorkoutSummary,
-                onWhy: {
-                    Haptics.selection()
-                    path.append(HomeRoute.whyWorkout)
-                },
-                onEnableWeather: { path.append(HomeRoute.coachInsightsSettings) },
-                onOpenWeatherSettings: {
-                    if let url = URL(string: UIApplication.openSettingsURLString) {
-                        openURL(url)
-                    }
-                },
-                onRetryWeather: { retryHomeWeather() })
-        }
-    }
-
-    func scheduledIndoorAlternative(from presentation: HomeCoachPresentation) -> HomeRecommendation? {
-        guard let alternate = presentation.alternateRoute,
-              case .recommendation(let recommendation) = alternate else { return nil }
-        return recommendation
-    }
-
-    /// Additional Coach Says actions live below the fixed launch section so
-    /// the reserved card never grows a second action row.
-    @ViewBuilder
-    func coachSaysAdditionalActions(presentation: HomeCoachPresentation) -> some View {
-        if let title = presentation.alternateTitle,
-           let route = presentation.alternateRoute,
-           route != .browseRoutines,
-           presentation.intent != .loading,
-           !(presentation.intent == .scheduled && scheduledIndoorAlternative(from: presentation) != nil) {
-            Button {
-                Haptics.selection()
-                if route == .viewThisWeek {
-                    rootTabSelection.wrappedValue = .progress
-                } else {
-                    performHomeCoachAlternate(presentation)
-                }
-            } label: {
-                Text(title)
-                    .frame(maxWidth: .infinity, minHeight: CadenceTheme.hitTarget)
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(CadenceTheme.accentText)
-            .cadenceFont(.bodySemibold)
-            .accessibilityIdentifier("home.coachSays.alternate")
-        }
-    }
-
     private var currentWeekStart: Date {
         MondayFirstCalendar.make()
             .dateInterval(of: .weekOfYear, for: Date())?.start
@@ -208,7 +132,7 @@ extension HomeView {
             isVolumeLoading: false,
             unit: settings.unit,
             onOpenWorkout: openWeekWorkout,
-            onOpenPlanned: { path.append(HomeRoute.plannedWorkoutDetail($0)) },
+            onOpenPlanned: { openPlannedWorkout($0) },
             onResumeWorkout: resumeWeekSession,
             onStartWorkout: { session in
                 _ = active.startStrength(session)

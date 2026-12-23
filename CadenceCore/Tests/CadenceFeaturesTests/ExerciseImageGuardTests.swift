@@ -39,8 +39,8 @@ struct ExerciseImageGuardTests {
 
     @Test func everyRequiredSurfaceUsesTheSharedLeadingThumbnail() throws {
         let compact = try source("Cadence/Cadence/Features/Home/CompactExerciseRow.swift")
-        #expect(compact.contains("ExerciseThumbnail("))
-        #expect(compact.contains("exerciseInfo"))
+        #expect(!compact.contains("ExerciseThumbnail("))
+        #expect(!compact.contains("exerciseInfo"))
         let plan = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Editing.swift")
         #expect(plan.contains("CompactExerciseRow("))
         let header = try source("Cadence/Cadence/Features/Train/ExerciseCardView+Header.swift")
@@ -55,7 +55,7 @@ struct ExerciseImageGuardTests {
         let expansion = try source("Cadence/Cadence/Features/Shared/ExercisePhotoExpansionRow.swift")
         #expect(expansion.contains("ExerciseThumbnail("))
         let swap = try source("Cadence/Cadence/Features/Train/ExerciseSwapView.swift")
-        #expect(swap.contains("ExerciseThumbnail("))
+        #expect(!swap.contains("ExerciseThumbnail("))
     }
 
     @Test func expandedCardPutsPhotosAndMusclesBeforePriorResultAndSets() throws {

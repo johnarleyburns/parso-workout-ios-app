@@ -37,9 +37,6 @@ enum WatchIntervalTint {
 /// shared timer, pulse, progress bar and circular pause/skip/+1 controls.
 struct WatchIntervalPhaseTimerFace: View {
     let runner: IntervalRunner
-    let onPause: () -> Void
-    let onSkip: () -> Void
-    let onAddMinute: () -> Void
     @Environment(WatchWorkoutManager.self) private var watchManager
     @Environment(AppSettings.self) private var watchSettings
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
@@ -93,67 +90,11 @@ struct WatchIntervalPhaseTimerFace: View {
                 .frame(maxWidth: .infinity, alignment: .top)
                 .padding(.horizontal, 8)
                 .padding(.top, 4)
-                .padding(.bottom, 64)
+                .padding(.bottom, 12)
             }
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            floatingToolbar
         }
         .watchScreenTitle(ticker: pageTitle, showsBack: false)
         .accessibilityElement(children: .contain)
-    }
-
-    /// Floating translucent capsule keeps pause / skip / +1 above the scroll
-    /// content on the warm-up and cool-down interval faces.
-    private var floatingToolbar: some View {
-        HStack(spacing: 10) {
-            phaseControlButton(systemImage: runner.isPaused ? "play.fill" : "pause.fill",
-                               tint: tint,
-                               accessibilityLabel: runner.isPaused ? Text("Resume") : Text("Pause"),
-                               identifier: "watchInterval.phasePause",
-                               action: onPause)
-            phaseControlButton(systemImage: "chevron.forward.2",
-                               tint: tint,
-                               accessibilityLabel: Text("Skip"),
-                               identifier: "watchInterval.phaseSkip",
-                               action: onSkip)
-            phaseControlButton(text: "+1",
-                               tint: tint,
-                               accessibilityLabel: Text("Add one minute"),
-                               identifier: "watchInterval.phaseAdd",
-                               action: onAddMinute)
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(.regularMaterial, in: Capsule())
-        .overlay(Capsule().stroke(WatchTone.surfaceRaised, lineWidth: 1))
-        .padding(.horizontal, 8)
-        .padding(.bottom, 4)
-        .accessibilityIdentifier("watchInterval.phaseFloatingToolbar")
-    }
-
-    private func phaseControlButton(systemImage: String? = nil, text: String? = nil,
-                                    tint: Color, accessibilityLabel: Text,
-                                    identifier: String, action: @escaping () -> Void) -> some View {
-        Button {
-            WatchHaptics.tap()
-            action()
-        } label: {
-            Group {
-                if let systemImage {
-                    Image(systemName: systemImage).watchTitle()
-                } else if let text {
-                    Text(verbatim: text).watchBodyBold()
-                }
-            }
-            .foregroundStyle(tint)
-            .frame(width: 48, height: 48)
-            .background(Circle().fill(WatchTone.surface))
-            .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(accessibilityLabel)
-        .accessibilityIdentifier(identifier)
     }
 }
 

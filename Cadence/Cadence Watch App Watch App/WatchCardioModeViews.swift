@@ -161,6 +161,9 @@ struct WatchBoxingSetupScreen: View {
                 }
                 .buttonStyle(WatchPillStyle(kind: .primary))
                 .accessibilityIdentifier("intervalSetup.start")
+
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("boxingSetup.dismiss")
             }
             .padding(.horizontal, 2)
             .padding(.vertical, 6)
@@ -191,11 +194,13 @@ struct WatchBoxingSetupScreen: View {
                     }
                     .padding(.horizontal, 6)
                     .padding(.vertical, 4)
+                    WatchBackButton { showingRounds = false }
+                        .padding(.horizontal, 6)
+                        .padding(.bottom, 4)
+                        .accessibilityIdentifier("boxingRounds.dismiss")
                 }
                 .background(WatchTone.canvas.ignoresSafeArea())
-                .watchScreenTitle("Rounds") {
-                    WatchBackButton { showingRounds = false }
-                }
+                .watchScreenTitle("Rounds", showsBack: false)
             }
         }
     }

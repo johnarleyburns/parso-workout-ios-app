@@ -120,7 +120,8 @@ struct WatchFieldTestRound3Tests {
 
     @Test func activeYogaUsesTickerSmallerTimerTopPhotoAndScrollableDetails() throws {
         let player = try watch("WatchYogaRoutinePlayerView.swift")
-        #expect(player.contains(".watchScreenTitleWithBack(navigationTitleText, enabled: showingSummary,"))
+        #expect(player.contains(".watchScreenTitle(alwaysTicker: navigationTitleText)"))
+        #expect(player.contains(".watchScreenTitle(\"Complete\", showsBack: false)"))
         #expect(player.contains("WatchMetricText(text: timeText(runner.remainingSeconds),\n                                    baseSize: 24, minBaseSize: 20)"))
         #expect(!player.contains("baseSize: 28"))
         let active = try slice(player, from: "private var activePosePage",

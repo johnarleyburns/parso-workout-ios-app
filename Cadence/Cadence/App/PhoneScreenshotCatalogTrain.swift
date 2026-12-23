@@ -315,6 +315,8 @@ extension PhoneScreenshotCatalogContent {
                 onAdd30: {},
                 onSelectEffort: { _ in },
                 onSelectEffortMode: { _ in },
+                onOpenNextExercise: {},
+                onAddExercise: {},
                 onComplete: {},
                 onChange: { _ in })
             Spacer(minLength: 0)

@@ -114,14 +114,6 @@ struct PreWorkoutHRWatchCard: View {
                     .accessibilityIdentifier("prehr.watch.check")
                 }
                 if watchSelected {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Cladiron opens on your Apple Watch by itself. Wait here while it connects; it can take up to a minute.")
-                        Text("You can also start an exercise directly in Cladiron on your Apple Watch.")
-                    }
-                    .cadenceFont(.caption)
-                    .foregroundStyle(CadenceTheme.textSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityIdentifier("prehr.watch.instructions")
                     if PreWorkoutHRPresenter.shouldShowAlwaysOnTip(watchRequested: watchSelected,
                                                                   hasSeenTip: settings.hasSeenAlwaysOnTip) {
                         VStack(alignment: .leading, spacing: 6) {
@@ -163,9 +155,6 @@ struct PreWorkoutHRWatchCard: View {
                     if let watchBPM {
                         HRValueLabel(bpm: watchBPM, note: "LIVE · from Apple Watch", noteColor: .green)
                             .accessibilityIdentifier("prehr.watchBPM")
-                    } else if !model.watchConnectionInProgress {
-                        Text(watchStatus).cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
-                            .accessibilityIdentifier("prehr.watch.status")
                     }
                 }
             } else {

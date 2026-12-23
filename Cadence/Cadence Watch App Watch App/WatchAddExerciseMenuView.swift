@@ -58,6 +58,8 @@ struct WatchAddExerciseMenuView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("watchAddExercise.menu.custom")
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchAddExercise.menu.dismiss")
             }
             .padding(.horizontal, 4)
             .padding(.vertical, 4)

@@ -5,8 +5,8 @@ import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 /// Settings root (SPEC §4.14): Weekly goals, Restrict equipment, Training
-/// partners, Coach says, then the ADVANCED group. Every existing setting stays
-/// reachable in its grouped destination.
+/// partners, then the ADVANCED group. Every existing setting stays reachable in
+/// its grouped destination.
 struct SettingsView: View {
     @Environment(ContributionCoordinator.self) private var contributions
     @Environment(AppSettings.self) private var settingsObject
@@ -17,8 +17,7 @@ struct SettingsView: View {
         CadenceAdaptivePage { _ in
             ScrollView {
                 VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-                    primaryGroup(coachSaysEnabled: $settings.coachSaysEnabled)
-                    coachSaysPrivacyNote
+                    primaryGroup
                     advancedGroup
                     SupportDevelopmentCard(store: contributions.store)
                         .cadenceCard()
@@ -47,7 +46,7 @@ struct SettingsView: View {
         .accessibilityIdentifier("settings.root")
     }
 
-    private func primaryGroup(coachSaysEnabled: Binding<Bool>) -> some View {
+    private var primaryGroup: some View {
         VStack(spacing: 0) {
             NavigationLink {
                 WeeklyGoalsView()
@@ -73,36 +72,10 @@ struct SettingsView: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("settings.trainingPartners")
-            Divider().padding(.leading, CadenceTheme.cardInset)
-            HStack(spacing: 8) {
-                Text("Coach says")
-                    .cadenceFont(.bodyMedium)
-                    .foregroundStyle(CadenceTheme.textPrimary)
-                Spacer(minLength: 8)
-                Text(verbatim: RedesignSettingsPresenter.coachSaysValue(
-                    enabled: coachSaysEnabled.wrappedValue))
-                    .cadenceFont(.body)
-                    .foregroundStyle(CadenceTheme.textSecondary)
-                Toggle("", isOn: coachSaysEnabled)
-                    .labelsHidden()
-                    .tint(CadenceTheme.strength)
-                    .accessibilityLabel("Enable Coach says")
-                    .accessibilityIdentifier("settings.coachSaysEnabled")
-            }
-            .padding(.horizontal, CadenceTheme.cardInset)
-            .frame(minHeight: CadenceTheme.rowMinHeight)
         }
         .background(CadenceTheme.card,
                     in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
                                          style: .continuous))
-    }
-
-    private var coachSaysPrivacyNote: some View {
-        Text("Coach says uses only Apple’s on-device Foundation Models. Your information is never sent to an external provider.")
-            .cadenceFont(.caption)
-            .foregroundStyle(CadenceTheme.textSecondary)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityIdentifier("settings.coachSaysPrivacy")
     }
 
     private var advancedGroup: some View {

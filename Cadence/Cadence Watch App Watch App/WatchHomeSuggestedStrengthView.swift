@@ -10,6 +10,7 @@ struct WatchHomeSuggestedStrengthView: View {
     var previewLaunch: WatchLiftLaunch? = nil
     @Environment(WatchWorkoutManager.self) private var manager
     @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
     @State private var launch: WatchLiftLaunch?
     @State private var citationIDs: [String] = []
     @State private var finished = false
@@ -29,6 +30,7 @@ struct WatchHomeSuggestedStrengthView: View {
                             .watchCaption()
                             .foregroundStyle(WatchTone.secondary)
                             .fixedSize(horizontal: false, vertical: true)
+                        WatchBackButton { dismiss() }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 8)
@@ -37,11 +39,14 @@ struct WatchHomeSuggestedStrengthView: View {
                 .accessibilityIdentifier("watchStrength.personalized.needsSync")
             } else if finished {
                 ScrollView {
-                    Text("Couldn't create your Strength workout. Try again after syncing with iPhone.")
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 6)
-                        .accessibilityIdentifier("watchStrength.personalized.failed")
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Couldn't create your Strength workout. Try again after syncing with iPhone.")
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("watchStrength.personalized.failed")
+                        WatchBackButton { dismiss() }
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 6)
                 }
             } else {
                 ProgressView("Preparing your Strength workout…")
@@ -139,6 +144,7 @@ struct WatchHomeSuggestedStrengthView: View {
 struct WatchSuggestedStrengthProposalView: View {
     let launch: WatchLiftLaunch
     var citationIDs: [String] = []
+    @Environment(\.dismiss) private var dismiss
     @State private var reviewLift = false
 
     private var totalSets: Int {
@@ -174,6 +180,8 @@ struct WatchSuggestedStrengthProposalView: View {
                 }
                 .buttonStyle(WatchPillStyle(kind: .primary))
                 .accessibilityIdentifier("watchSuggest.proposal.review")
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchSuggest.proposal.dismiss")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)

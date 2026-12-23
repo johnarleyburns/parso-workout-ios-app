@@ -5,8 +5,8 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 
 /// Cladiron Watch v4 Rest (screens 019 / 020 / 030 / 131): saved result on the
-/// left, ring countdown with pulse on the right, next-set fields underneath,
-/// and +30s / Skip or Start set below.
+/// left, ring countdown with pulse on the right, a single Edit Last Set button,
+/// and one floating green checkmark that advances to the next set.
 struct WatchRestView: View {
     @Bindable var bindableModel: WatchStrengthFlowModel
     var model: WatchStrengthFlowModel { bindableModel }
@@ -14,11 +14,9 @@ struct WatchRestView: View {
     @Environment(AppSettings.self) private var watchSettings
     @Environment(WatchWorkoutManager.self) private var watchManager
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var timer: Timer?
     @State private var cues = WatchIntervalCuePlayer()
     @State private var total: Int = 1
-    @State private var focus: WatchSetCardField = .weight
     @State private var lastWidgetState: CadenceWatchWidgetState?
     @State private var showingSets = false
 
@@ -26,9 +24,7 @@ struct WatchRestView: View {
 
     private var remaining: Int { model.restTimer.remaining }
     private var isOver: Bool { !model.restTimer.isRunning && remaining == 0 }
-    private var increment: WeightIncrement { WeightIncrement(unit: model.unit) }
     private var restExercise: Exercise? { model.restExercise }
-    private var isNonWeighted: Bool { restExercise.map(SessionViewModel.isNonWeighted) ?? false }
     private var nextExerciseTitle: String {
         restExercise?.name.localizedExerciseName ?? String(localized: "Workout")
     }
@@ -43,13 +39,11 @@ struct WatchRestView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
         .watchScreenTitle(nextExerciseTitle, showsBack: false)
-        .focusable()
-        .digitalCrownRotation(crownBinding, from: crownRange.lowerBound, through: crownRange.upperBound,
-                              by: crownStep, sensitivity: .medium, isContinuous: false,
-                              isHapticFeedbackEnabled: true)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            floatingAdvanceButton
+        }
         .onAppear {
             total = max(1, remaining)
-            focus = WatchSetEntryPolicy.initialFocus(isLoadAvailable: !isNonWeighted)
             publishWidgetState()
             reloadWidget()
             timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
@@ -81,7 +75,7 @@ struct WatchRestView: View {
     }
 
     private var restContent: some View {
-        VStack(spacing: 3) {
+        VStack(spacing: 6) {
             HStack(alignment: .center, spacing: 6) {
                 savedBlock
                 Spacer(minLength: 4)
@@ -89,30 +83,34 @@ struct WatchRestView: View {
             }
             .padding(.horizontal, 8)
             .accessibilityIdentifier("watchRest.currentLifter")
-            nextSetFields
-                .padding(.horizontal, 8)
             if model.plannedRestApplied && !isOver {
                 Text("Planned rest")
                     .watchCaption()
                     .foregroundStyle(WatchTone.accent)
                     .accessibilityIdentifier("watchRest.planned")
             }
-            if !isLuminanceReduced { controls }
+            Button {
+                WatchHaptics.tap()
+                showingSets = true
+            } label: {
+                Text("Edit Last Set")
+                    .watchBodyBold()
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(WatchPillStyle(kind: .secondary))
+            .accessibilityIdentifier("watchRest.editSet")
+            .padding(.horizontal, 8)
         }
         .frame(maxWidth: .infinity, alignment: .top)
         .padding(.top, 4)
-        .padding(.bottom, 6)
+        .padding(.bottom, 64)
     }
 
     private var savedBlock: some View {
-        let context = model.lastLoggedSetContext
-        let result = context.map {
-            "\(Format.weightValue($0.weightKg, unit: model.unit, decimals: 1)) × \($0.reps)"
-        } ?? "—"
         let hasPartners = model.performerOptions.count > 1
-        return VStack(alignment: .leading, spacing: 1) {
+        return VStack(alignment: .leading, spacing: 4) {
             if hasPartners {
-                Text("\(model.lastPerformedByName ?? String(localized: "Me")) \(result)")
+                Text("\(model.lastPerformedByName ?? String(localized: "Me")) saved")
                     .watchCaptionSemibold()
                     .foregroundStyle(WatchTone.secondary)
                     .lineLimit(1)
@@ -124,18 +122,10 @@ struct WatchRestView: View {
                 Text("Saved")
                     .watchCaptionSemibold()
                     .foregroundStyle(WatchTone.secondary)
-                Text(result)
+                Text("Rest")
                     .watchTitle()
                     .lineLimit(1)
             }
-            Button("Edit set ›") {
-                WatchHaptics.tap()
-                showingSets = true
-            }
-            .watchCaptionSemibold()
-            .foregroundStyle(WatchTone.cardio)
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("watchRest.editSet")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -188,104 +178,25 @@ struct WatchRestView: View {
         return remaining <= 10 ? WatchTone.attention : WatchTone.accent
     }
 
-    @ViewBuilder
-    private var nextSetFields: some View {
-        if let exercise = restExercise {
-            Group {
-                if isNonWeighted {
-                    if dynamicTypeSize >= .accessibility1 {
-                        VStack(spacing: 4) { nonWeightedLabel; repsField }
-                    } else {
-                        HStack(spacing: 4) { nonWeightedLabel; repsField }
-                    }
-                } else {
-                    WatchSetFieldsLayout(
-                        spacing: 4,
-                        stacked: WatchSetCardMetricLayout.fields(
-                            isAccessibilitySize: dynamicTypeSize >= .accessibility1) == .stacked) {
-                        weightField(exercise)
-                        repsField
-                    }
-                }
+    /// Single floating confirmation action, matching the set-entry log checkmark.
+    private var floatingAdvanceButton: some View {
+        HStack {
+            Spacer(minLength: 0)
+            Button {
+                startNext()
+            } label: {
+                Image(systemName: WatchSetEntryPresentation.logButtonSystemImage)
             }
-            .accessibilityElement(children: .contain)
+            .buttonStyle(WatchSetActionButtonStyle(fill: WatchTone.confirmation, foreground: .black))
+            .frame(width: 72)
+            .handGestureShortcut(.primaryAction)
+            .accessibilityLabel(Text("Next set"))
             .accessibilityIdentifier("watchRest.nextSet")
+            Spacer(minLength: 0)
         }
-    }
-
-    private var nonWeightedLabel: some View {
-        Text("BW")
-            .watchCaptionBold()
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .accessibilityLabel(Text("Bodyweight, no external load"))
-    }
-
-    private func weightField(_ exercise: Exercise) -> some View {
-        WatchMetricField(
-            value: model.currentWeightText,
-            unit: model.unit.abbreviation,
-            isFocused: focus == .weight,
-            accessibilityName: Text("Next weight, \(exercise.name.localizedExerciseName)"),
-            hint: Text("Select weight, then use the Digital Crown"),
-            onFocus: { focus = .weight })
-            .accessibilityIdentifier("watchRest.nextWeight")
-    }
-
-    private var repsField: some View {
-        WatchMetricField(
-            value: "\(Int(model.currentReps))",
-            unit: String(localized: "reps"),
-            isFocused: focus == .reps || isNonWeighted,
-            accessibilityName: Text("Next reps"),
-            hint: Text("Select reps, then use the Digital Crown"),
-            onFocus: { focus = .reps })
-            .accessibilityIdentifier("watchRest.nextReps")
-    }
-
-    private var crownBinding: Binding<Double> {
-        focus == .weight && !isNonWeighted
-            ? $bindableModel.currentWeightDisplay
-            : $bindableModel.currentReps
-    }
-
-    private var crownRange: ClosedRange<Double> {
-        focus == .weight && !isNonWeighted ? increment.range : 1...100
-    }
-
-    private var crownStep: Double {
-        WatchSetCardMetricLayout.crownStep(weightFocused: focus == .weight,
-                                           nonWeighted: isNonWeighted)
-    }
-
-    @ViewBuilder
-    private var controls: some View {
-        if isOver {
-            Button("Start set") { startNext() }
-                .buttonStyle(WatchPillStyle(kind: .primary))
-                .handGestureShortcut(.primaryAction)
-                .accessibilityIdentifier("watchRest.nextSet")
-                .padding(.horizontal, 10)
-                .padding(.bottom, 6)
-        } else {
-            HStack(spacing: 4) {
-                Button("+30s") {
-                    WatchHaptics.tap()
-                    model.addRestTime(30)
-                    total += 30
-                    publishWidgetState()
-                    reloadWidget()
-                }
-                .buttonStyle(WatchPillStyle(kind: .secondary))
-                .accessibilityLabel(Text("Add 30 seconds"))
-                Button("Skip") { startNext() }
-                    .buttonStyle(WatchPillStyle(kind: .secondary))
-                    .handGestureShortcut(.primaryAction)
-                    .accessibilityLabel(Text("Next set"))
-                    .accessibilityIdentifier("watchRest.nextSet")
-            }
-            .padding(.horizontal, 10)
-            .padding(.bottom, 6)
-        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+        .accessibilityIdentifier("watchRest.floatingAdvance")
     }
 
     private var nextSetText: String? {

@@ -52,7 +52,7 @@ extension HomeView {
     /// A Quick Cardio setup screen can be cancelled after the HR gate. Clear its
     /// flow flags only when nothing else is presenting; a successful start sets
     /// cardioType/outdoorType/intervalLaunch before the sheet dismisses, so the
-    /// recorder never gets its Coach says card or estimate cleared underneath it.
+    /// recorder state stays intact while a quick cardio presentation ends.
     func resetAbandonedQuickCardio() {
         guard hrGateKind == nil, cardioGoalFor == nil, intervalType == nil,
               !swimPresented, cardioType == nil, outdoorType == nil,

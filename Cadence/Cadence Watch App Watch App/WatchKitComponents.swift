@@ -79,7 +79,7 @@ struct WatchMetricField: View {
             .padding(.horizontal, 6)
             .padding(.top, 1)
             .padding(.bottom, 0)
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .frame(maxWidth: .infinity, minHeight: CGFloat(WatchSetEntryPresentation.metricFieldMinHeight))
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(isFocused ? WatchTone.accentSoft : WatchTone.buttonBackground))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -186,6 +186,7 @@ struct WatchCoachLineView: View {
 struct WatchCitationCard: View {
     let claim: String
     let citations: [Citation]
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ScrollView {
@@ -219,6 +220,8 @@ struct WatchCitationCard: View {
                     .watchCaption()
                     .foregroundStyle(WatchTone.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchCitation.dismiss")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)

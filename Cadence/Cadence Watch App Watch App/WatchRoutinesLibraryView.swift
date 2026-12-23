@@ -83,6 +83,7 @@ struct WatchSavedRoutinesView: View {
            sort: \CustomRoutine.name) private var customRoutines: [CustomRoutine]
     @Environment(\.modelContext) private var context
     @Environment(\.locale) private var locale
+    @Environment(\.dismiss) private var dismiss
     @State private var customStrength: [WatchStrengthRoutine] = []
     @State private var customYoga: [YogaRoutinePlan] = []
 
@@ -128,6 +129,10 @@ struct WatchSavedRoutinesView: View {
                     .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
                     .accessibilityIdentifier("watchRoutines.saved.yoga.\(plan.id)")
                 }
+                WatchBackButton { dismiss() }
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+                    .accessibilityIdentifier("watchRoutines.saved.dismiss")
             }
         }
         .listStyle(.plain)

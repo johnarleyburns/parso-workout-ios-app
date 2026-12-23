@@ -124,52 +124,7 @@ struct FieldIssuesV3RegressionTests {
 
     // MARK: Coach says deterministic fallback and live wiring
 
-    @Test func coachSaysFallsBackToGroundedFactsAndNeverClaimsUnavailableWithFacts() throws {
-        let context = CoachSaysContext(
-            surface: .cardio,
-            facts: ["Activity: Run.", "Elapsed: 00:30.", "Distance: 0.1 km."],
-            refreshKey: "0",
-            cacheKeyUsesFacts: false)
-        let fallback = CoachSaysComposer.deterministicText(for: context)
-        #expect(!fallback.isEmpty)
-        #expect(fallback.contains("Run"))
-        #expect(fallback.contains("00:30"))
-        #expect(fallback.contains("0.1 km"))
-        #expect(CoachSaysComposer.isSpecific(fallback, facts: context.facts, surface: context.surface))
-
-        let metaOnly = CoachSaysContext(
-            surface: .summary,
-            facts: ["Status: the workout is finished. Do not give next-set instructions."])
-        #expect(CoachSaysComposer.deterministicText(for: metaOnly).isEmpty)
-
-        let view = try source("Cadence/Cadence/Features/Shared/CoachSaysView.swift")
-        #expect(view.contains("CoachSaysComposer.deterministicText(for: context)"))
-        #expect(view.contains("else if !fallback.isEmpty"))
-        #expect(view.contains("CoachSaysGenerator.text(for: context)"))
-        #expect(view.contains("unavailable = fallback.isEmpty"))
-        #expect(!view.contains("unavailable = true\n            return"))
-    }
-
-    @Test func liveStrengthAndCardioCoachSaysUseBoundedRefreshKeys() throws {
-        let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
-        #expect(rendering.contains("CoachSaysView(context: activeStrengthCoachSaysContext)"))
-        let strength = try source("Cadence/Cadence/Features/Train/SessionView+StrengthCoachSays.swift")
-        #expect(strength.contains("CoachSaysContexts.strength"))
-        #expect(strength.contains("refreshKey:"))
-        #expect(strength.contains("Int(elapsed / 60)"))
-        let contexts = try source("Cadence/Cadence/Features/Shared/CoachSaysContexts.swift")
-        #expect(contexts.contains("static func strength("))
-        #expect(contexts.contains("Working sets logged:"))
-        for path in ["Cadence/Cadence/Features/Cardio/RecordCardioView.swift",
-                     "Cadence/Cadence/Features/Cardio/OutdoorCardioView.swift",
-                     "Cadence/Cadence/Features/Cardio/SwimRecordView.swift"] {
-            let cardio = try source(path)
-            #expect(!cardio.contains("/ 30"), "\(path) still refreshes every 30s")
-            #expect(cardio.contains("/ 60"), "\(path) must bucket Coach says refreshes to a minute")
-        }
-    }
-
-    // MARK: MainActor / render-path reductions
+            // MARK: MainActor / render-path reductions
 
     @Test func restTimerPublishesOnlyRealEndTimeChanges() throws {
         let rest = try source("Cadence/Cadence/Features/Train/RestTimer.swift")

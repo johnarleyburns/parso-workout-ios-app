@@ -73,12 +73,11 @@ extension HomeView {
                 RecordCardioView(initialType: $0, tracksGPS: cardioTracksGPS,
                                  customTitle: otherCardioTitle, captureHR: captureHR,
                                  estimatedIntensity: pendingCardioEstimate,
-                                 showsCoachSays: !quickCardioFlow,
                                  warmupMinutes: pendingCardioWarmupMinutes,
                                  cooldownMinutes: pendingCardioCooldownMinutes,
                                  onSaved: { _ in workoutSaved(); releaseCardioWorkout() })
             }
-            .fullScreenCover(item: $outdoorType, onDismiss: releaseCardioWorkout) { OutdoorCardioView(type: $0, customTitle: otherCardioTitle, goalMeters: outdoorGoalMeters, captureHR: captureHR, estimatedIntensity: pendingCardioEstimate, showsCoachSays: !quickCardioFlow, warmupMinutes: pendingCardioWarmupMinutes, cooldownMinutes: pendingCardioCooldownMinutes, onSaved: { _ in workoutSaved(); releaseCardioWorkout() }) }
+            .fullScreenCover(item: $outdoorType, onDismiss: releaseCardioWorkout) { OutdoorCardioView(type: $0, customTitle: otherCardioTitle, goalMeters: outdoorGoalMeters, captureHR: captureHR, estimatedIntensity: pendingCardioEstimate, warmupMinutes: pendingCardioWarmupMinutes, cooldownMinutes: pendingCardioCooldownMinutes, onSaved: { _ in workoutSaved(); releaseCardioWorkout() }) }
             .sheet(item: $timerCardioSetup, onDismiss: releaseCardioWorkout) { setup in
                 TimerCardioSetupView(type: setup.type, suggestedMinutes: setup.suggestedMinutes,
                                      suggestion: setup.suggestion,
@@ -109,11 +108,6 @@ extension HomeView {
                 NavigationStack {
                     WeeklyGoalsView()
                 }
-            }
-            .sheet(item: $homeCoachIndoorPreview) { alternative in
-                HomeRecommendationDetailSheet(
-                    recommendation: alternative,
-                    timeText: String(localized: "Indoor preview"))
             }
             .alert("Workout already in progress", isPresented: $showWorkoutConflict) {
                 if active.strengthSession != nil {
@@ -362,13 +356,11 @@ extension HomeView {
                              customTitle: launch.customTitle,
                              recorder: launch.recorder,
                              estimatedIntensity: pendingCardioEstimate,
-                             showsCoachSays: !quickCardioFlow,
                              onSaved: { _ in workoutSaved(); releaseCardioWorkout() })
             }
             .fullScreenCover(isPresented: $swimPresented, onDismiss: releaseCardioWorkout) {
                 SwimRecordView(estimatedIntensity: pendingCardioEstimate,
-                               showsCoachSays: !quickCardioFlow,
-                               onSaved: { _ in workoutSaved(); releaseCardioWorkout() })
+                                 onSaved: { _ in workoutSaved(); releaseCardioWorkout() })
             }
             .fullScreenCover(isPresented: $yogaHomePresented) {
                 NavigationStack {

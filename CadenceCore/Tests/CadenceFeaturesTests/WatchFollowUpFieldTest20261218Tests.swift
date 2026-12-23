@@ -52,7 +52,7 @@ struct WatchFollowUpFieldTest20261218Tests {
         let info = try watch("WatchSuggestedExerciseInfoView.swift")
         #expect(info.contains(".watchScreenTitle(ticker: exercise?.name.localizedExerciseName ?? name)"))
         let keypadInfo = try watch("WatchSetKeypadView+Info.swift")
-        #expect(keypadInfo.contains(".watchScreenTitle(ticker: card.exerciseName.localizedExerciseName)"))
+        #expect(keypadInfo.contains(".watchScreenTitle(ticker: card.exerciseName.localizedExerciseName, showsBack: false)"))
 
         let preview = try watch("WatchStrengthPreview.swift")
         let rowStart = try #require(preview.range(of: "private func exerciseRow("))
@@ -87,7 +87,9 @@ struct WatchFollowUpFieldTest20261218Tests {
         let player = try watch("WatchYogaRoutinePlayerView.swift")
         #expect(!player.contains("poseNames"))
         #expect(!player.contains("Text(step.pose.sanskritName)"))
-        #expect(!player.contains("Text(step.pose.text(for: locale.identifier).name)"))
+        let active = try #require(player.range(of: "private var activePosePage"))
+        let activeEnd = try #require(player.range(of: "private func statusLine", range: active.upperBound..<player.endIndex))
+        #expect(!String(player[active.lowerBound..<activeEnd.lowerBound]).contains("Text(step.pose.text(for: locale.identifier).name)"))
         #expect(!player.contains(".sheet(item: $infoPose)"))
         #expect(!player.contains("infoPose"))
         #expect(!player.contains("WatchYogaFloatingButton("))
@@ -98,7 +100,7 @@ struct WatchFollowUpFieldTest20261218Tests {
         let guide = try watch("WatchYogaPoseGuideView.swift")
         #expect(guide.contains("var onBack: (() -> Void)? = nil"))
         #expect(guide.contains("if let onBack"))
-        #expect(guide.contains("WatchBackButton(action: onBack)"))
+        #expect(guide.contains("WatchBackButton"))
         #expect(guide.contains("WatchYogaPoseTextSections(pose: pose"))
     }
 
@@ -108,13 +110,13 @@ struct WatchFollowUpFieldTest20261218Tests {
         #expect(player.contains("while !Task.isCancelled && !showingSummary && !didSave"))
         #expect(player.contains("guard !showingSummary, !didSave, !runner.isPaused, !runner.isFinished"))
         #expect(player.contains("if !runner.isFinished { runner.pause() }"))
-        #expect(player.contains(".watchScreenTitleWithBack(navigationTitleText, enabled: showingSummary,"))
-        #expect(player.contains("onBack: returnFromSummary"))
+        #expect(player.contains(".watchScreenTitle(alwaysTicker: navigationTitleText)"))
+        #expect(player.contains(".watchScreenTitle(\"Complete\", showsBack: false)"))
 
         let detail = try watch("WatchYogaRoutineDetailView.swift")
         #expect(detail.contains("WatchYogaRoutinePlayerView(plan: plan)"))
         #expect(!detail.contains("onDone: {"))
-        #expect(!detail.contains("dismiss()"))
+        #expect(detail.contains("WatchBackButton { dismiss() }"))
     }
 
     // MARK: - BX1–BX3, CW1, C6: Boxing and interval/cardio controls
@@ -133,7 +135,7 @@ struct WatchFollowUpFieldTest20261218Tests {
         #expect(row.contains(".accessibilityIdentifier(\"boxing.rounds.set\")"))
         #expect(row.contains(".accessibilityIdentifier(\"boxing.rounds\")"))
         #expect(row.components(separatedBy: "Button {").count - 1 == 1)
-        #expect(modes.contains(".watchScreenTitle(\"Rounds\")"))
+        #expect(modes.contains(".watchScreenTitle(\"Rounds\", showsBack: false)"))
         #expect(modes.contains("WatchBackButton { showingRounds = false }"))
     }
 

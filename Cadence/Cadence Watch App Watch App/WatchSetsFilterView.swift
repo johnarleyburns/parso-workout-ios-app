@@ -25,6 +25,8 @@ struct WatchSetsFilterView: View {
                         dismiss()
                     }
                 }
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchSetsFilter.dismiss")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)

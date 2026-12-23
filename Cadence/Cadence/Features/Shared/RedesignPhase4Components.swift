@@ -12,11 +12,14 @@ struct RedesignHeroCard: View {
     var detail: String? = nil
     var rationale: String? = nil
     var citationIDs: [String] = []
-    var coachSaysEnabled: Bool = true
     let tint: Color
     var actionTitle: LocalizedStringKey = "Start"
     var showsAction = true
     var actionIdentifier: String? = nil
+    /// Cardio's decluttered setup surface aligns the Up next block directly
+    /// with the screen title and bottom Start button instead of insetting it in
+    /// a tinted hero card.
+    var isPlain = false
     let action: () -> Void
 
     var body: some View {
@@ -34,7 +37,7 @@ struct RedesignHeroCard: View {
                     .foregroundStyle(CadenceTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if coachSaysEnabled, let rationale, !rationale.isEmpty {
+            if let rationale, !rationale.isEmpty {
                 Text(verbatim: rationale)
                     .cadenceFont(.bodyMedium)
                     .foregroundStyle(CadenceTheme.textPrimary)
@@ -52,11 +55,15 @@ struct RedesignHeroCard: View {
                 .accessibilityIdentifier(actionIdentifier ?? "redesign.hero.action")
             }
         }
-        .padding(CadenceTheme.cardInset)
+        .padding(.horizontal, isPlain ? 0 : CadenceTheme.cardInset)
+        .padding(.vertical, isPlain ? 0 : CadenceTheme.cardInset)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(tint.opacity(0.14),
-                    in: RoundedRectangle(cornerRadius: CadenceTheme.heroRadius,
-                                         style: .continuous))
+        .background {
+            if !isPlain {
+                RoundedRectangle(cornerRadius: CadenceTheme.heroRadius, style: .continuous)
+                    .fill(tint.opacity(0.14))
+            }
+        }
         .accessibilityElement(children: .contain)
     }
 }

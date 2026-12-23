@@ -174,6 +174,13 @@ public struct YogaRoutineRunner: Sendable {
         completedSteps = max(0, completedSteps - 1)
     }
 
+    /// Jumps directly to a pose in the routine (List poses selection).
+    public mutating func jump(to index: Int) {
+        guard plan.steps.indices.contains(index) else { return }
+        stepIndex = index
+        remainingSeconds = plan.steps[index].holdSeconds
+    }
+
     public mutating func togglePause() {
         isPaused.toggle()
     }

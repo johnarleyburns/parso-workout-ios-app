@@ -238,21 +238,25 @@ struct WatchAllCardioPicker: View {
 
     var body: some View {
         NavigationStack {
-            List(HomeStartList.moreChoices(), id: \.id) { option in
-                Button {
-                    onStart(option)
-                    dismiss()
-                } label: {
-                    Label(LocalizedStringKey(option.title), systemImage: option.symbol)
-                        .watchBody()
-                        .frame(minHeight: 44, alignment: .leading)
+            List {
+                ForEach(HomeStartList.moreChoices(), id: \.id) { option in
+                    Button {
+                        onStart(option)
+                        dismiss()
+                    } label: {
+                        Label(LocalizedStringKey(option.title), systemImage: option.symbol)
+                            .watchBody()
+                            .frame(minHeight: 44, alignment: .leading)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("watch.allCardio.\(option.id)")
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("watch.allCardio.\(option.id)")
-            }
-            .watchScreenTitle("All Cardio") {
                 WatchBackButton { dismiss() }
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+                    .accessibilityIdentifier("watch.allCardio.dismiss")
             }
+            .watchScreenTitle("All Cardio", showsBack: false)
         }
         .accessibilityIdentifier("watch.allCardio")
     }

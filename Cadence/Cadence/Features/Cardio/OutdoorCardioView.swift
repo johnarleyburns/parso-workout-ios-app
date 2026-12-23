@@ -15,7 +15,6 @@ struct OutdoorCardioView: View {
     var goalMeters: Double? = nil
     var captureHR = false
     var estimatedIntensity: EstimatedCardioIntensity? = nil
-    var showsCoachSays = true
     var warmupMinutes: Int = 0
     var cooldownMinutes: Int = 0
     var onSaved: (CardioWorkout) -> Void = { _ in }
@@ -57,7 +56,6 @@ struct OutdoorCardioView: View {
                     OutdoorCardioLiveScreen(
                         type: type,
                         goalMeters: goalMeters,
-                        showsCoachSays: showsCoachSays,
                         clock: clock,
                         recorder: recorder,
                         onPauseToggle: togglePause,
@@ -121,7 +119,6 @@ struct OutdoorCardioView: View {
 private struct OutdoorCardioLiveScreen: View {
     let type: CardioType
     let goalMeters: Double?
-    let showsCoachSays: Bool
     let clock: WorkoutClock
     let recorder: CardioRecorder?
     let onPauseToggle: () -> Void
@@ -134,7 +131,6 @@ private struct OutdoorCardioLiveScreen: View {
 
     @State private var showingRoute = false
     @State private var showingHR = false
-    @State private var showingCoach = false
     @State private var showingSounds = false
     @State private var confirmingCancel = false
 
@@ -148,10 +144,6 @@ private struct OutdoorCardioLiveScreen: View {
                             .accessibilityIdentifier("outdoor.menu.route")
                         Button("Heart rate") { showingHR = true }
                             .accessibilityIdentifier("outdoor.menu.hr")
-                        if showsCoachSays {
-                            Button("Coach says") { showingCoach = true }
-                                .accessibilityIdentifier("outdoor.menu.coach")
-                        }
                         Button("Workout sounds") { showingSounds = true }
                             .accessibilityIdentifier("outdoor.menu.sounds")
                         Button("Cancel", role: .destructive) { confirmingCancel = true }
@@ -195,11 +187,6 @@ private struct OutdoorCardioLiveScreen: View {
                 CardioInfoSheet(title: "Heart rate") {
                     OutdoorLiveHRView(recorder: recorder,
                                       intensityProfile: liveIntensityProfile)
-                }
-            }
-            .sheet(isPresented: $showingCoach) {
-                CardioInfoSheet(title: "Coach says") {
-                    OutdoorCoachSaysHost(type: type, clock: clock, recorder: recorder)
                 }
             }
             .sheet(isPresented: $showingSounds) {
@@ -287,32 +274,6 @@ private struct OutdoorGoalView: View {
             .padding(.horizontal, 4)
             .accessibilityIdentifier("outdoor.goal")
         }
-    }
-}
-
-private struct OutdoorCoachSaysHost: View {
-    let type: CardioType
-    let clock: WorkoutClock
-    let recorder: CardioRecorder?
-
-    var body: some View {
-        TimelineView(.periodic(from: .now, by: 60)) { _ in
-            CoachSaysView(context: Self.liveCoachSays(type: type, clock: clock, recorder: recorder))
-        }
-    }
-
-    /// Buckets Coach says refreshes to elapsed minutes, keeping `/ 60`.
-    static func liveCoachSays(type: CardioType, clock: WorkoutClock,
-                              recorder: CardioRecorder?) -> CoachSaysContext {
-        let elapsed = clock.elapsed(now: Date())
-        return CoachSaysContexts.cardio(
-            title: type.displayName,
-            elapsed: elapsed,
-            distanceM: recorder?.distanceMeters,
-            paceSecPerKm: recorder.flatMap {
-                CardioMath.paceSecPerKm(distanceMeters: $0.distanceMeters, seconds: elapsed)
-            },
-            refreshKey: "\(Int(elapsed / 60))")
     }
 }
 

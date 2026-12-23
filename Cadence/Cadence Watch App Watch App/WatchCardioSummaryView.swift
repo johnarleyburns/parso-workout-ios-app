@@ -71,6 +71,10 @@ struct WatchCardioSummaryView: View {
                     metricRow(String(localized: "Avg HR"),
                               "\(Int(avg.rounded())) \(String(localized: "bpm"))")
                 }
+                if let max = maximumHeartRate, max > 0 {
+                    metricRow(String(localized: "Max HR"),
+                              "\(Int(max.rounded())) \(String(localized: "bpm"))")
+                }
                 if let pace = paceLine {
                     metricRow(pace.label, pace.value)
                 }
@@ -133,6 +137,11 @@ struct WatchCardioSummaryView: View {
 
     private var profile: CardioIntensityProfile {
         watchSettings.resolvedCardioIntensityProfile
+    }
+
+    private var maximumHeartRate: Double? {
+        if let stored = summary.maxHR, stored > 0 { return stored }
+        return summary.hrSamples.map(\.bpm).max()
     }
 
     private var intensitySummary: CardioMinuteSummary? {

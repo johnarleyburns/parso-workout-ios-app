@@ -20,7 +20,7 @@ struct RecoveryOptionsView: View {
 
     let onResistance: (EditablePlan) -> Void
     let onCardio: (CoachSession) -> Void
-    let onChooseWorkout: () -> Void
+    let onYoga: () -> Void
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -66,10 +66,24 @@ struct RecoveryOptionsView: View {
                         }
                     }
                 }
+                Section("Easy yoga") {
+                    Button(action: onYoga) {
+                        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                            Text(RecoveryOptionsPresenter.easyYogaTitle)
+                                .cadenceFont(.bodySemibold)
+                                .foregroundStyle(CadenceTheme.textPrimary)
+                            Text(RecoveryOptionsPresenter.easyYogaSubtitle)
+                                .cadenceFont(.body)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
+                    }
+                    .accessibilityIdentifier("home.recovery.yoga")
+                }
                 Section {
                     CoachSourcesLink(citationIds: RecoveryOptionsPresenter.citationIDs,
                                      contexts: [:], identifier: "home.recovery.science")
-                    Button("Choose any workout", action: onChooseWorkout)
                 }
             }
             .listStyle(.insetGrouped)
@@ -97,11 +111,11 @@ extension HomeView {
                     launchDecision(session)
                 }
             },
-            onChooseWorkout: {
+            onYoga: {
                 recoveryOptionsPresented = false
                 Task { @MainActor in
                     await Task.yield()
-                    workoutControlsPresented = false
+                    yogaHomePresented = true
                 }
             })
     }

@@ -13,6 +13,7 @@ struct WatchSetKeypadView: View {
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var focus: WatchSetCardField = .weight
+    @FocusState private var crownFocused: Bool
     @State private var activeSheet: ActiveSheet?
     @State private var isLogging = false
     @State private var notSaved: WatchSetNotSavedDraft?
@@ -37,12 +38,20 @@ struct WatchSetKeypadView: View {
             .watchScreenTitle(WatchSetHeaderFormat.progressTitle(card), showsBack: false)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .focusable()
+            .focused($crownFocused)
             .digitalCrownRotation(crownBinding, from: crownRange.lowerBound, through: crownRange.upperBound,
                                   by: WatchSetCardMetricLayout.crownStep(weightFocused: focus == .weight,
                                                                        nonWeighted: card.isNonWeighted),
                                   sensitivity: .medium, isContinuous: false, isHapticFeedbackEnabled: true)
             .onAppear {
                 focus = WatchSetEntryPolicy.initialFocus(isLoadAvailable: !isCurrentExerciseNonWeighted)
+                crownFocused = true
+            }
+            .onChange(of: focus) { _, _ in
+                crownFocused = true
+            }
+            .onChange(of: activeSheet) { _, sheet in
+                if sheet == nil { crownFocused = true }
             }
             .sheet(item: $directEntry) { target in
                 NavigationStack {
@@ -198,14 +207,14 @@ struct WatchSetKeypadView: View {
                 .padding(.top, 4)
             }
             WatchSetFullWidthRowButton(title: "Details",
-                                       systemImage: "info.circle",
+                                       systemImage: nil,
                                        identifier: "watchSet.details") {
                 WatchHaptics.tap()
                 activeSheet = .info
             }
             .padding(.horizontal, 8)
             WatchSetFullWidthRowButton(title: "More",
-                                       systemImage: "ellipsis",
+                                       systemImage: nil,
                                        identifier: "watchSet.more") {
                 WatchHaptics.tap()
                 activeSheet = .options

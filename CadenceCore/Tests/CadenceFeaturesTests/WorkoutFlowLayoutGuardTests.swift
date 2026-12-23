@@ -35,13 +35,15 @@ struct WorkoutFlowLayoutGuardTests {
         return source.distance(from: source.startIndex, to: range.lowerBound)
     }
 
-    @Test func planAddExerciseLivesInTheTrailingToolbar() throws {
+    @Test func planAddExerciseLivesInTheOverflowMenuNotTheToolbar() throws {
         let editor = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor.swift")
-        // The list screen no longer carries an Add Exercise button; the
-        // toolbar's "+" owns it, and Start stays at the bottom of the list.
+        let overflow = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Overflow.swift")
+        // The "+" toolbar icon is gone; Add Exercise is an overflow menu item.
         #expect(!editor.contains("suggestExerciseButton"))
-        #expect(editor.contains("editor.addExercise"))
-        #expect(editor.contains("suggestExercise()"))
+        #expect(!editor.contains("ToolbarItem(placement: .topBarTrailing) {\n                        Button { suggestExercise() }"))
+        #expect(overflow.contains("editor.addExercise"))
+        #expect(overflow.contains("Label(\"Add Exercise\""))
+        #expect(overflow.contains("suggestExercise()"))
         #expect(editor.contains("startButton"))
         #expect(editor.contains("LiveWorkoutVolumeSummary"))
     }

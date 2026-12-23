@@ -27,16 +27,17 @@ struct HomeCompactLayoutGuardTests {
         #expect(card.contains("ThisWeekCompactPresentation.ringDiameter"))
     }
 
-    @Test func startWorkoutListHasEasyOptionsInsteadOfAllActivities() throws {
+    @Test func startWorkoutListHasTwoByTwoTilesIncludingEasy() throws {
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
         #expect(controls.contains("Start a workout"))
-        #expect(controls.contains("case strength, cardio, yoga"))
+        #expect(controls.contains("case strength, cardio, yoga, easy"))
+        #expect(controls.contains("case .easy: return \"Easy\""))
         #expect(!controls.contains("HomeStartList.rows(recentCardio:"))
         #expect(!controls.contains("HomeStartList.moreChoices()"))
         #expect(!controls.contains("All activities"))
         #expect(!controls.contains("CardioTypePickerView("))
-        #expect(controls.contains("Text(\"Easy options\")"))
-        #expect(controls.contains("home.start.easyOptions"))
+        #expect(!controls.contains("Easy options"))
+        #expect(controls.contains("home.start.easy"))
     }
 
     @Test func sectionCardPaddingIsDoubleThePreviousInset() {
@@ -81,12 +82,10 @@ struct HomeCompactLayoutGuardTests {
     /// Home now carries only the history-based Coach says panel; This Week
     /// moved to Progress. Start a Workout stays frameless and shares the page
     /// gutter without reintroducing the old phone section padding.
-    @Test func homeCarriesHistoryCoachSaysAndStartWorkoutStaysFrameless() throws {
+    @Test func homeCarriesRecommendationWithoutCoachSaysAndStartWorkoutStaysFrameless() throws {
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
         let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
-        #expect(content.contains("coachSaysPanel"))
-        #expect(content.contains("homeWeeklyCoachHistory"))
-        #expect(!content.contains("thisWeekPanel"))
+        #expect(!content.contains("coachSaysPanel"))
         #expect(!content.contains("sectionCardPadding"))
         #expect(!controls.contains(".padding(CGFloat(LayoutMetrics.cardPadding))"))
         #expect(!controls.contains(".padding(.horizontal, 8)"))

@@ -50,9 +50,10 @@ struct WatchCardioFieldTest20261218Tests {
         #expect(review.contains("startButton(title: \"Start\")"))
         #expect(review.contains(".frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)"))
 
-        #expect(setup.contains(".watchScreenTitle(ticker: displayName, trailing: {"))
+        #expect(setup.contains(".watchScreenTitle(ticker: displayName, showsBack: false)"))
         #expect(setup.contains("watch.cardio.setup.options"))
         #expect(setup.contains("WatchCardioGoalOptions("))
+        #expect(setup.contains("WatchBackButton { dismiss() }"))
     }
 
     @Test func boxingWorkLabelAndButtonsUseTighterMargins() throws {
@@ -96,7 +97,7 @@ struct WatchCardioFieldTest20261218Tests {
         #expect(cardio.contains(".watchScreenTitle(ticker: titleLine, showsBack: false)"))
         #expect(cardio.contains(".watchScreenTitle(ticker: pageTitle, showsBack: false)"))
         #expect(cardio.contains(".watchScreenTitle(ticker: sport, showsBack: false)"))
-        #expect(cardio.contains(".watchScreenTitle(ticker: displayName, trailing: {"))
+        #expect(cardio.contains(".watchScreenTitle(ticker: displayName, showsBack: false)"))
     }
 
     private func startButtonRowIsBeforeIntervalReviewStart(_ review: String) -> Bool {
@@ -114,8 +115,10 @@ struct WatchCardioFieldTest20261218Tests {
         #expect(!interval.contains("Image(systemName: \"chevron.forward.2\")"))
         #expect(interval.contains("skipPhase()"))
         let phases = try watch("WatchIntervalPhaseViews.swift")
-        #expect(phases.contains("accessibilityLabel: Text(\"Skip\")"))
-        #expect(phases.contains("watchInterval.phaseSkip"))
+        #expect(!phases.contains("watchInterval.phaseSkip"))
+        #expect(!phases.contains("watchInterval.phasePause"))
+        #expect(!phases.contains("watchInterval.phaseAdd"))
+        #expect(!phases.contains("phaseFloatingToolbar"))
     }
 
     @Test func activeCardioTimingRowShowsElapsedLeftAndRemainingRight() throws {

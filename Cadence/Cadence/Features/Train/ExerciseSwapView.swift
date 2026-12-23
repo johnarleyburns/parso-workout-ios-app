@@ -18,6 +18,7 @@ struct ExerciseSwapView: View {
     /// training type several times per render, on the main thread.
     @State private var presenter: ExerciseSwapPresenter?
     @State private var results: [ExerciseSimilarity.Result] = []
+    @State private var pendingPick: Exercise?
 
     init(source: Exercise, onPick: @escaping (Exercise) -> Void) {
         self.source = source; self.onPick = onPick
@@ -50,7 +51,7 @@ struct ExerciseSwapView: View {
                             } else {
                                 VStack(spacing: 0) {
                                     ForEach(Array(topAlternatives.enumerated()), id: \.offset) { index, result in
-                                        Button { pick(result) } label: { row(result) }
+                                        Button { preview(result) } label: { row(result) }
                                             .buttonStyle(.plain)
                                             .accessibilityIdentifier("swap.similar.\(result.candidate.name)")
                                         if index < topAlternatives.count - 1 { Divider() }
@@ -113,6 +114,18 @@ struct ExerciseSwapView: View {
                 }
             }
             .task(id: selectedType) { await refreshResults() }
+            .sheet(item: $pendingPick) { exercise in
+                NavigationStack {
+                    ExerciseDetailView(
+                        exercise: exercise,
+                        actionTitle: "Swap",
+                        actionSystemImage: "arrow.left.arrow.right",
+                        onAddToWorkout: {
+                            pendingPick = nil
+                            commit(exercise)
+                        })
+                }
+            }
         }
     }
 
@@ -172,22 +185,21 @@ struct ExerciseSwapView: View {
         }
     }
 
-    /// The stored exercise is read only when picked.
-    private func pick(_ result: ExerciseSimilarity.Result) {
+    /// Resolve and show details first; swapping only happens from the detail
+    /// screen's single bottom Swap button.
+    private func preview(_ result: ExerciseSimilarity.Result) {
         guard let id = UUID(uuidString: result.candidate.id),
               let exercise = ExerciseCatalogSnapshot.exercise(id: id, in: context) else { return }
+        pendingPick = exercise
+    }
+
+    private func commit(_ exercise: Exercise) {
         onPick(exercise)
         dismiss()
     }
 
     private func row(_ result: ExerciseSimilarity.Result) -> some View {
         HStack(alignment: .center, spacing: 12) {
-            ExerciseThumbnail(
-                imageName: ExerciseLibrary.template(matching: result.candidate.name)?.imageName,
-                exerciseID: UUID(uuidString: result.candidate.id),
-                compact: true,
-                slotID: "swap.\(result.candidate.id)",
-                accessibilityIdentifierSuffix: result.candidate.id)
             VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                 Text(result.candidate.name.localizedExerciseName)
                     .cadenceFont(.bodySemibold)

@@ -7,6 +7,7 @@ import CadenceWorkoutFeatures
 struct WatchLiftWhyView: View {
     let presentation: WatchLiftWhyPresentation
     var citationIDs: [String] = []
+    @Environment(\.dismiss) private var dismiss
 
     private var citations: [Citation] {
         citationIDs.compactMap { CitationRegistry.citation(forId: $0) }
@@ -34,6 +35,8 @@ struct WatchLiftWhyView: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("watchLift.why.sources")
                 }
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchLift.why.dismiss")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)

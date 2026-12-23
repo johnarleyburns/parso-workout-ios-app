@@ -51,7 +51,6 @@ public final class AppSettings {
                         "settings.testRecommendationSnoozes",
                         "settings.excludedEquipmentIDs",
                         "settings.showSupporterBadge",
-                        "settings.coachSaysEnabled",
                         "settings.useWeatherForCoach"] {
                 defaults.removeObject(forKey: key)
             }
@@ -129,7 +128,6 @@ public final class AppSettings {
         self.excludedHIITProtocolIDs = defaults.stringArray(forKey: "settings.excludedHIITProtocols") ?? []
         self.excludedEquipmentIDs = Set(defaults.stringArray(forKey: "settings.excludedEquipmentIDs") ?? [])
         self.showSupporterBadge = defaults.object(forKey: "settings.showSupporterBadge") as? Bool ?? true
-        self.coachSaysEnabled = defaults.object(forKey: "settings.coachSaysEnabled") as? Bool ?? true
         self.useWeatherForCoach = defaults.object(forKey: "settings.useWeatherForCoach") as? Bool ?? false
         self.lastIntervalSettings = Self.readWorkoutSettings(defaults, "settings.lastIntervalSettings", fallback: .cardioDefault)
         self.lastIntervalProtocolID = defaults.string(forKey: "settings.lastIntervalProtocolID")
@@ -339,12 +337,8 @@ public final class AppSettings {
     public var showSupporterBadge: Bool {
         didSet { defaults.set(showSupporterBadge, forKey: "settings.showSupporterBadge") }
     }
-    /// Whether the on-device Coach says messages are calculated and shown.
-    public var coachSaysEnabled: Bool {
-        didSet { defaults.set(coachSaysEnabled, forKey: "settings.coachSaysEnabled") }
-    }
-    /// Explicit opt-in for local weather in Coach Says. Defaults off; location
-    /// authorization alone never enables a weather claim.
+    /// Explicit opt-in for local weather in recommendations. Defaults off;
+    /// location authorization alone never enables a weather claim.
     public var useWeatherForCoach: Bool {
         didSet { defaults.set(useWeatherForCoach, forKey: "settings.useWeatherForCoach") }
     }
@@ -436,8 +430,7 @@ public extension AppSettings {
             testRecommendationSnoozes: testRecommendationSnoozes.isEmpty ? nil : testRecommendationSnoozes,
             userAge: userAge, cardioMaximumHROverride: cardioMaximumHROverride,
             excludedEquipmentIDs: excludedEquipmentIDs.sorted(),
-            showSupporterBadge: showSupporterBadge,
-            coachSaysEnabled: coachSaysEnabled)
+            showSupporterBadge: showSupporterBadge)
     }
 
     /// Restores preferences from an imported export. Only non-nil fields are applied
@@ -477,6 +470,5 @@ public extension AppSettings {
         if let v = p.cardioMaximumHROverride { cardioMaximumHROverride = v }
         if let v = p.excludedEquipmentIDs { excludedEquipmentIDs = Set(v) }
         if let v = p.showSupporterBadge { showSupporterBadge = v }
-        if let v = p.coachSaysEnabled { coachSaysEnabled = v }
     }
 }

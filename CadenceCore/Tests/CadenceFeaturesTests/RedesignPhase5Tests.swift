@@ -257,7 +257,7 @@ struct RedesignPhase5Tests {
 
     @Test func settingsGroupsListEveryRowInTheMockupOrder() {
         #expect(RedesignSettingsPresenter.primaryRows.map(\.title) == [
-            "Weekly goals", "Restrict equipment", "Training partners", "Coach says"
+            "Weekly goals", "Restrict equipment", "Training partners"
         ])
         #expect(RedesignSettingsPresenter.advancedRows.map(\.title) == [
             "Units and effort", "Plates and bar", "Heart rate sensors",
@@ -267,8 +267,6 @@ struct RedesignPhase5Tests {
     }
 
     @Test func settingsSummariesReflectExistingPreferences() {
-        #expect(RedesignSettingsPresenter.coachSaysValue(enabled: true) == "On")
-        #expect(RedesignSettingsPresenter.coachSaysValue(enabled: false) == "Off")
         #expect(RedesignSettingsPresenter.unitsSummary(unit: .kilograms,
                                                        distanceUnit: .kilometers) == "kg · km")
         #expect(RedesignSettingsPresenter.unitsSummary(unit: .pounds,
@@ -283,22 +281,24 @@ struct RedesignPhase5Tests {
         let advanced = try source("Cadence/Cadence/Features/Settings/SettingsAdvancedView.swift")
         for token in [
             "WeeklyGoalsView()", "EquipmentRestrictionsView()",
-            "TrainingPartnersSettingsSection()", "coachSaysEnabled",
+            "TrainingPartnersSettingsSection()",
             "UnitsAndEffortSettingsView()", "PlatesAndBarSettingsView()",
             "HRMSettingsView()", "AppleWatchAndHealthSettingsView()",
             "BackupRestoreCenterView()", "SettingsAdvancedView()"
         ] {
             #expect(root.contains(token), "missing \(token)")
         }
+        #expect(!root.contains("coachSaysEnabled"))
         #expect(!advanced.contains("TemplatesView"), "Saved Workouts is removed from Settings")
         for token in [
             "TransparencyCenterView()", "GarminFITImportSection",
             "ImportView()", "ExportView(", "AboutView()",
             "CustomExerciseListView()",
-            "ExcludedExercisesView()", "CoachSaysStatusView()"
+            "ExcludedExercisesView()"
         ] {
             #expect(advanced.contains(token), "missing \(token)")
         }
+        #expect(!advanced.contains("CoachSaysStatusView()"))
     }
 
     @Test func settingsHasNoNewGlobalEffortPreferenceOrSetting() throws {

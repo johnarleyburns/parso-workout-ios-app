@@ -91,6 +91,7 @@ struct WatchSummaryHeartRateBlock: View {
 struct WatchHistoricalWorkoutSummaryView: View {
     let summary: WatchWorkoutHistorySummary
     @Environment(AppSettings.self) private var watchSettings
+    @Environment(\.dismiss) private var dismiss
 
     private var presentation: WatchWorkoutSummaryPresentation {
         WatchWorkoutSummaryPresentation.make(summary: summary, unit: watchSettings.unit, isHistorical: true)
@@ -169,6 +170,8 @@ struct WatchHistoricalWorkoutSummaryView: View {
                         .foregroundStyle(WatchTone.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchHistory.dismiss")
             }
         }
         .watchScreenTitle("History")

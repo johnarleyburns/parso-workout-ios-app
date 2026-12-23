@@ -8,6 +8,7 @@ import CadenceWorkoutFeatures
 /// order, each an immutable template.
 struct WatchPreviousListView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
     @State private var workouts: [WatchPreviousWorkout] = []
     @State private var loaded = false
 
@@ -32,6 +33,8 @@ struct WatchPreviousListView: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("watchStrength.previous.\(workout.id.uuidString)")
                 }
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchStrength.previous.dismiss")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)
@@ -53,6 +56,7 @@ struct WatchPreviousListView: View {
 /// Cladiron Watch v4 screen 083 — previous lift prescription with Use workout.
 struct WatchPreviousDetailView: View {
     let workout: WatchPreviousWorkout
+    @Environment(\.dismiss) private var dismiss
     @State private var reuseWorkout = false
 
     var body: some View {
@@ -67,6 +71,8 @@ struct WatchPreviousDetailView: View {
                         title: parts.first ?? line,
                         subtitle: parts.count > 1 ? parts.dropFirst().joined(separator: " · ") : "")
                 }
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchStrength.previousDetail.dismiss")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)

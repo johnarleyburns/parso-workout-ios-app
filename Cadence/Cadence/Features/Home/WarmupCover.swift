@@ -43,7 +43,7 @@ struct WarmupPhaseCover: View {
         GuidedPhaseOverlay(
             title: String(localized: "Warm Up"),
             minutes: controller.minutes,
-            tint: .orange,
+            tint: CadenceTheme.success,
             idPrefix: "warmup",
             soundsEnabled: controller.soundsEnabled,
             emphasis: .liveMetric,

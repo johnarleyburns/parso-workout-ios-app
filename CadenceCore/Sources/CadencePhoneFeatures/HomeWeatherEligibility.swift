@@ -2,7 +2,7 @@ import CadenceCore
 import CadenceFeatures
 import Foundation
 
-/// The value shown in the Coach Says weather row. A missing temperature is
+/// The value shown in the Home weather row. A missing temperature is
 /// represented by `nil` and omitted from copy; it is never rendered as 0°.
 public struct HomeCoachWeatherDisplay: Equatable, Sendable {
     public let conditionText: String

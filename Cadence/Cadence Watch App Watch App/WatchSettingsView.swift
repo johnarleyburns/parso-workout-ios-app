@@ -8,6 +8,7 @@ import CadenceWorkoutFeatures
 struct WatchSettingsView: View {
     @Environment(WatchWorkoutManager.self) private var watchManager
     @Environment(AppSettings.self) private var watchAppSettings
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ScrollView {
@@ -71,6 +72,8 @@ struct WatchSettingsView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("watch.about")
+                WatchBackButton { dismiss() }
+                    .accessibilityIdentifier("watchSettings.dismiss")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)
@@ -89,6 +92,7 @@ struct WatchCardioPickerView: View {
     let destination: (CardioType) -> AnyView
     var onSuggest: ((CardioSuggestion) -> Void)? = nil
     private static let countsKey = "watch.cardio.startCounts"
+    @Environment(\.dismiss) private var dismiss
     @State private var selected: CardioType?
 
     var body: some View {
@@ -124,6 +128,10 @@ struct WatchCardioPickerView: View {
                     }
                 }
             }
+            WatchBackButton { dismiss() }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
+                .accessibilityIdentifier("watchCardioPicker.dismiss")
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)

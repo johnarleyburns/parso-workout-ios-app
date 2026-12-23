@@ -57,6 +57,16 @@ struct WatchSetNumericEntrySheet: View {
                 }
                 .padding(.horizontal, 2)
                 keypad
+                Button {
+                    commit()
+                } label: {
+                    Label("Done", systemImage: "checkmark")
+                        .watchBodyBold()
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(WatchPillStyle(kind: .primary))
+                .accessibilityLabel(Text("Done"))
+                .accessibilityIdentifier("watchDirectEntry.done")
             }
             .padding(.horizontal, 6)
             .padding(.bottom, 2)
@@ -64,16 +74,7 @@ struct WatchSetNumericEntrySheet: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle(target.title, showsBack: false, trailing: {
-            Button {
-                commit()
-            } label: {
-                Label("Done", systemImage: "checkmark")
-            }
-            .buttonStyle(WatchPillStyle(kind: .primary))
-            .accessibilityLabel(Text("Done"))
-            .accessibilityIdentifier("watchDirectEntry.done")
-        })
+        .watchScreenTitle(target.title, showsBack: false)
     }
 
     private var rows: [[String]] {

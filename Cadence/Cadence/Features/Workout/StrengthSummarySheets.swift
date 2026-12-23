@@ -159,45 +159,64 @@ extension StrengthSummaryRedesign {
                                                  style: .continuous))
                 .padding(.bottom, 12)
             }
+            if let onEdit {
+                Button {
+                    activeSheet = nil
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(260))
+                        guard !Task.isCancelled else { return }
+                        onEdit()
+                    }
+                } label: {
+                    Text("Edit").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(CadenceSecondaryButtonStyle(tint: CadenceTheme.strength))
+                .accessibilityIdentifier("summary.exercises.edit")
+            }
             sheetDoneButton()
         }
         .accessibilityIdentifier("summary.exercises.sheet")
     }
 
     private func exercisesRow(_ line: WorkoutSummaryData.ExerciseLine) -> some View {
-        HStack(alignment: .center, spacing: 12) {
-            if let id = line.sourceExerciseID {
-                ExerciseThumbnail(
-                    imageName: ExerciseLibrary.byName[line.name.lowercased()]?.imageName,
-                    exerciseID: id,
-                    compact: true,
-                    slotID: "strength.summary.row",
-                    accessibilityIdentifierSuffix: id.uuidString)
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: line.name.localizedExerciseName)
-                    .cadenceFont(.bodySemibold)
-                    .foregroundStyle(CadenceTheme.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: line.name.localizedExerciseName)
+                .cadenceFont(.bodySemibold)
+                .foregroundStyle(CadenceTheme.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(verbatim: "\(line.setCount) sets")
                     .cadenceFont(.caption)
                     .foregroundStyle(CadenceTheme.textSecondary)
-                if line.performers.count > 1 {
-                    ForEach(line.performers) { performer in
-                        Text(verbatim: "\(performer.name): \(WorkoutSummaryPresenter.performerSetsText(performer, unit: settings.unit))")
-                            .cadenceFont(.caption)
-                            .foregroundStyle(CadenceTheme.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
+                    .fixedSize(horizontal: true, vertical: false)
+                Text(verbatim: fullSetDetail(line))
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 0)
-            Text(verbatim: topSetText(line))
-                .cadenceFont(.bodySemiboldMonospaced)
-                .foregroundStyle(CadenceTheme.textPrimary)
         }
-        .frame(minHeight: CadenceTheme.rowMinHeight)
+        .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
+        .accessibilityElement(children: .combine)
         .accessibilityIdentifier("summary.exercise.\(line.sourceExerciseID?.uuidString ?? line.name)")
+    }
+
+    private func fullSetDetail(_ line: WorkoutSummaryData.ExerciseLine) -> String {
+        let performers = line.performers.filter { !$0.sets.isEmpty }
+        if performers.isEmpty {
+            return line.reps.map { "\($0) reps" }.joined(separator: " · ")
+        }
+        let owner = performers.first(where: \.isMe)
+        if performers.count == 1, let owner {
+            return owner.sets.map {
+                WorkoutSummaryPresenter.setLine($0, unit: settings.unit)
+                    .replacingOccurrences(of: " x ", with: " × ")
+            }.joined(separator: ", ")
+        }
+        return performers.map { performer in
+            let sets = WorkoutSummaryPresenter.performerSetsText(performer, unit: settings.unit)
+                .replacingOccurrences(of: " x ", with: " × ")
+            return "\(performer.name): \(sets)"
+        }.joined(separator: "; ")
     }
 
     private func topSetText(_ line: WorkoutSummaryData.ExerciseLine) -> String {

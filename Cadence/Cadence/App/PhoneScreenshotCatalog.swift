@@ -25,7 +25,6 @@ enum PhoneScreenshotScreen: String, CaseIterable, Hashable {
     case recoveryOptionsView = "RecoveryOptionsView"
     case muscleGroupQuickStartView = "MuscleGroupQuickStartView"
     case plannedWorkoutsListView = "PlannedWorkoutsListView"
-    case plannedWorkoutDetailView = "PlannedWorkoutDetailView"
     case homeHistoryDestinationView = "HomeHistoryDestinationView"
     case missingWorkoutRouteView = "MissingWorkoutRouteView"
     case exerciseDetailScreenshotDestination = "ExerciseDetailScreenshotDestination"
@@ -108,8 +107,6 @@ enum PhoneScreenshotScreen: String, CaseIterable, Hashable {
     case coachResearchUpdatesView = "CoachResearchUpdatesView"
     case coachMethodologyView = "CoachMethodologyView"
     case coachAboutView = "CoachAboutView"
-    case coachSaysStatusView = "CoachSaysStatusView"
-    case coachSaysDetailSheet = "CoachSaysDetailSheet"
     case settingsCoachInsightsView = "SettingsCoachInsightsView"
     // Progress & history
     case trainingProgressView = "TrainingProgressView"

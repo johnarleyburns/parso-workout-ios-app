@@ -12,7 +12,7 @@ extension WorkoutPlanEditor {
     var plannedExerciseCount: Int { plan.exercises.count }
     var plannedSetCount: Int {
         plan.exercises.reduce(0) { count, exercise in
-            count + exercise.sets.filter { !$0.isWarmup }.count
+            count + exercise.sets.count
         }
     }
 

@@ -1,5 +1,6 @@
 import Foundation
 import CadenceCore
+import CadenceFeatures
 import CadenceWorkoutFeatures
 
 /// One exercise row in the live Routine details sheet. All counts sum the

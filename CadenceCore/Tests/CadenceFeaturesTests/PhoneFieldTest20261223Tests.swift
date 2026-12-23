@@ -251,8 +251,11 @@ struct PhoneFieldTest20261223Tests {
         #expect(volume.contains("var plannedSetCount: Int = 0"))
         #expect(!volume.contains("current) / \\(planned) \\(String(localized: \"sets\"))"))
         let editor = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor.swift")
-        #expect(editor.contains("plannedExerciseCount: plan.exercises.count"))
-        #expect(editor.contains("plannedSetCount: plan.exercises.reduce(0)"))
+        #expect(editor.contains("plannedExerciseCount: plannedExerciseCount"))
+        #expect(editor.contains("plannedSetCount: plannedSetCount"))
+        let editing = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Editing.swift")
+        #expect(editing.contains("var plannedExerciseCount: Int { plan.exercises.count }"))
+        #expect(editing.contains("var plannedSetCount: Int"))
     }
 
     @Test func wp7ExerciseRowsSwipeDeleteAndAddExerciseLivesInOverflow() throws {

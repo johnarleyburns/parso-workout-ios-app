@@ -146,7 +146,6 @@ public final class WatchHRRelay {
             // WatchConnectivity/Apple Fitness interruption.
             guard requestID == self.requestID else { return false }
             state = .live(requestID: requestID, bpm: bpm, receivedAt: now); return true
-        default: return false
         }
     }
     /// Whether a rejected `start_workout` should be followed by an automatic

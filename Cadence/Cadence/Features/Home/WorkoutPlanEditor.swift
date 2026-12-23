@@ -145,10 +145,8 @@ struct WorkoutPlanEditor: View {
                                                  accessibilityPrefix: "plan",
                                                  performers: planVolumePerformers,
                                                  performerStates: planVolumePerformerStates,
-                                                 plannedExerciseCount: plan.exercises.count,
-                                                 plannedSetCount: plan.exercises.reduce(0) {
-                                                     $0 + $1.sets.filter { !$0.isWarmup }.count
-                                                 })
+                                                 plannedExerciseCount: plannedExerciseCount,
+                                                 plannedSetCount: plannedSetCount)
                     }
 
                     if suggestedStrength != nil {

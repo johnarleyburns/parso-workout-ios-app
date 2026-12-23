@@ -67,13 +67,14 @@ struct FieldFollowUps20261223Tests {
     // MARK: - Plates and total weight
 
     @Test func plateStackEditorFixesTheEmptyBarAndAdjustsStandardPlates() {
-        let empty = PlateStackEditor(unit: .pounds, barWeightKg: 45, targetTotalDisplay: 45)
+        let barKg = WorkoutMath.lbToKg(45)
+        let empty = PlateStackEditor(unit: .pounds, barWeightKg: barKg, targetTotalDisplay: 45)
         #expect(empty.barDisplay == 45)
         #expect(empty.rawPlateLoadDisplay == 0)
         #expect(empty.totalDisplay == 45)
         #expect(empty.counts.allSatisfy { $0.count == 0 })
 
-        var loaded = PlateStackEditor(unit: .pounds, barWeightKg: 45, targetTotalDisplay: 135)
+        var loaded = PlateStackEditor(unit: .pounds, barWeightKg: barKg, targetTotalDisplay: 135)
         #expect(loaded.counts.map(\.weight) == [Decimal(45), Decimal(35), Decimal(25),
                                                       Decimal(10), Decimal(5),
                                                       Decimal(string: "2.5")!])
@@ -336,6 +337,8 @@ struct FieldFollowUps20261223Tests {
         let partner = try WorkoutRepository.findOrCreatePerson(named: "Alice", in: context)
         let session = try WorkoutRepository.createSession(
             title: "Shared plan", partnerIDs: [partner.id.uuidString], in: context)
+        let bench = try WorkoutRepository.findOrCreateExercise(named: "Bench Press", in: context)
+        session.plannedExerciseNames = ["Bench Press"]
         session.plannedPrescriptions = [PlannedExercisePrescription(
             exerciseName: "Bench Press",
             sets: (0..<5).map { _ in
@@ -345,7 +348,8 @@ struct FieldFollowUps20261223Tests {
 
         let state = SessionRenderModel.build(
             session: session, prRule: .topWeight, formula: .epley,
-            allPeople: try WorkoutRepository.allPeople(context))
+            allPeople: try WorkoutRepository.allPeople(context),
+            plannedExercises: [bench])
         let card = try #require(state.contexts.first)
         #expect(card.pendingSets.count == 5,
                 "Five planned sets shared with a partner must not double to ten")

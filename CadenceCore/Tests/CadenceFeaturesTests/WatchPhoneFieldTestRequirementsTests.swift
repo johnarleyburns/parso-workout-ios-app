@@ -213,7 +213,7 @@ struct WatchPhoneFieldTestRequirementsTests {
     @Test func phoneHomeTilesAreStrengthAndCardioAndRouteThroughSetup() throws {
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
         let enumStart = try #require(controls.range(of: "private enum LaunchTile"))
-        let enumEnd = try #require(controls.range(of: "private var recentCardio:",
+        let enumEnd = try #require(controls.range(of: "private var columnCount:",
                                                  range: enumStart.upperBound..<controls.endIndex))
         let tile = String(controls[enumStart.lowerBound..<enumEnd.lowerBound])
         #expect(tile.contains("case strength, cardio, yoga"))

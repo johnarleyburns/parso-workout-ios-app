@@ -51,8 +51,8 @@ struct TodayScreenHeader: View {
                 Spacer(minLength: 0)
                 CadenceCircleButton(systemImage: "slider.horizontal.3",
                                     label: "Settings",
-                                    accessibilityIdentifier: "home.settings",
                                     action: onSettings)
+                    .accessibilityIdentifier("home.settings")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             // Title sits under the toolbar row, never on top of its controls.

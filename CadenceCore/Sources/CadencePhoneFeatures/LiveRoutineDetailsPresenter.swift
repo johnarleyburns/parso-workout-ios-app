@@ -43,7 +43,7 @@ public enum LiveRoutineDetailsPresenter {
             let doneText = doneSets.isEmpty
                 ? String(localized: "Nothing logged yet", bundle: FeatureLocalization.bundle)
                 : doneSets.map {
-                    "\(Format.weightValue($0.weight, unit: unit)) × \($0.reps)"
+                    "\(Format.weightValue($0.weight, unit: unit)) \(unit.abbreviation) × \($0.reps)"
                 }.joined(separator: ", ")
             let remainingText = remaining == 0
                 ? String(localized: "No sets left", bundle: FeatureLocalization.bundle)

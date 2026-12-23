@@ -31,7 +31,8 @@ struct WatchTickerTitle: View {
                     let offset = WatchTickerPresentation.offset(
                         elapsed: context.date.timeIntervalSince(start),
                         textWidth: Double(textWidth),
-                        available: Double(maxWidth))
+                        available: Double(maxWidth),
+                        alwaysScroll: alwaysScroll)
                     tickerText
                         .offset(x: CGFloat(offset))
                 }
@@ -94,7 +95,8 @@ struct WatchAutoTickerTitle: View {
                             .offset(x: CGFloat(WatchTickerPresentation.offset(
                                 elapsed: context.date.timeIntervalSince(start),
                                 textWidth: Double(textWidth),
-                                available: Double(available))))
+                                available: Double(available),
+                                alwaysScroll: alwaysScroll)))
                     }
                 } else {
                     label

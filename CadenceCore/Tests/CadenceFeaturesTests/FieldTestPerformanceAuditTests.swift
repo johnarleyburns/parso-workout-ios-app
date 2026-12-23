@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import CadencePhoneFeatures
+import CadenceWorkoutFeatures
 
 /// Source-level locks for the 2026-12-23 readiness/performance audit. They keep
 /// SwiftUI render paths free of schedule/payload expansion and keep history
@@ -199,5 +200,17 @@ struct FieldTestPerformanceAuditTests {
         let dashboard = try source("Cadence/Cadence/Features/Home/HomeView+Dashboard.swift")
         #expect(dashboard.contains("preferredPlanID: yogaPreferredPlanID"))
         #expect(dashboard.contains("onDismiss: { yogaPreferredPlanID = nil }"))
+    }
+
+    @Test func alwaysScrollTickerMovesEvenWhenLabelFits() throws {
+        #expect(WatchTickerPresentation.offset(elapsed: 1, textWidth: 40,
+                                              available: 104) == 0)
+        #expect(WatchTickerPresentation.offset(elapsed: 1, textWidth: 40,
+                                              available: 104, alwaysScroll: true) == -28)
+        let ticker = try source("Cadence/Cadence Watch App Watch App/WatchTickerTitle.swift")
+        #expect(ticker.components(separatedBy: "alwaysScroll: alwaysScroll").count - 1 == 2)
+        let pages = try source("Cadence/Cadence Watch App Watch App/WatchStrengthPages.swift")
+        #expect(!pages.contains("subtitle: \"Find Exercise\""))
+        #expect(pages.contains("subtitle: String(localized: \"Next set\")"))
     }
 }

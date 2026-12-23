@@ -116,12 +116,14 @@ struct FieldTestPerformanceAuditTests {
 
     @Test func numberFormattersAreCachedAndNotReallocatedPerRow() throws {
         let workout = try source("CadenceCore/Sources/CadenceWorkoutFeatures/Format.swift")
-        #expect(workout.contains("private static var decimalFormatters"))
+        #expect(workout.contains("private final class DecimalFormatterCache: @unchecked Sendable"))
+        #expect(workout.contains("private static let decimalFormatterCache"))
         #expect(workout.contains("private static func formatDecimal("))
         #expect(workout.components(separatedBy: "formatDecimal(value").count - 1 >= 3)
         let shared = try source("CadenceCore/Sources/CadenceFeatures/Format.swift")
-        #expect(shared.contains("private static let integerFormatter: NumberFormatter"))
-        #expect(shared.contains("integerFormatterLock.lock()"))
+        #expect(shared.contains("private final class IntegerFormatterCache: @unchecked Sendable"))
+        #expect(shared.contains("private static let integerFormatterCache"))
+        #expect(shared.contains("integerFormatterCache.string(value)"))
     }
 
     @Test func tabletPlanColumnResolvesExerciseMapOnce() throws {

@@ -27,24 +27,32 @@ extension Format {
         return formatDecimal(value, maximumFractionDigits: 2)
     }
 
-    private static let formatterLock = NSLock()
-    private static var decimalFormatters: [Int: NumberFormatter] = [:]
+    private final class DecimalFormatterCache: @unchecked Sendable {
+        private let lock = NSLock()
+        private var formatters: [Int: NumberFormatter] = [:]
+
+        func string(_ value: Double, maximumFractionDigits: Int) -> String {
+            lock.lock()
+            defer { lock.unlock() }
+            let formatter: NumberFormatter
+            if let cached = formatters[maximumFractionDigits] {
+                formatter = cached
+            } else {
+                let created = NumberFormatter()
+                created.numberStyle = .decimal
+                created.minimumFractionDigits = 0
+                created.maximumFractionDigits = maximumFractionDigits
+                formatters[maximumFractionDigits] = created
+                formatter = created
+            }
+            return formatter.string(from: NSNumber(value: value)) ?? "\(value)"
+        }
+    }
+
+    private static let decimalFormatterCache = DecimalFormatterCache()
 
     private static func formatDecimal(_ value: Double, maximumFractionDigits: Int) -> String {
-        formatterLock.lock()
-        defer { formatterLock.unlock() }
-        let formatter: NumberFormatter
-        if let cached = decimalFormatters[maximumFractionDigits] {
-            formatter = cached
-        } else {
-            let created = NumberFormatter()
-            created.numberStyle = .decimal
-            created.minimumFractionDigits = 0
-            created.maximumFractionDigits = maximumFractionDigits
-            decimalFormatters[maximumFractionDigits] = created
-            formatter = created
-        }
-        return formatter.string(from: NSNumber(value: value)) ?? "\(value)"
+        decimalFormatterCache.string(value, maximumFractionDigits: maximumFractionDigits)
     }
 
     /// Compact previous-set reference, e.g. "60×8".

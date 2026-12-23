@@ -9,8 +9,7 @@ extension CoachSaysContexts {
     /// the same numbers the cards below it show, so the message can name the
     /// lift, test, PR, intensity, effort, or readiness result.
     static func progress(question: ProgressQuestion,
-                         sessions: [WorkoutSession],
-                         assessments: [Assessment],
+                         history: ProgressHistorySnapshot,
                          strengthData: StrengthProgressChartData?,
                          selectedLifts: Set<String>,
                          prEvents: [PREvent],
@@ -46,17 +45,14 @@ extension CoachSaysContexts {
                                     to: calendar.startOfDay(for: now)) ?? now
             let start = calendar.date(byAdding: .day, value: -7 * 17, to: end) ?? end
             let display = ConsistencyHeatmapPresenter.display(
-                sessionDates: sessions.filter { $0.deletedAt == nil }.map(\.date),
+                sessionDates: history.consistencyDates,
                 range: DateInterval(start: start, end: end),
                 calendar: calendar)
             lines.append("Trained \(display.trainedDays) days in the heatmap window.")
-            let recent = sessions.filter {
-                $0.deletedAt == nil && $0.date >= (calendar.date(byAdding: .day, value: -28, to: now) ?? now)
-            }.count
-            lines.append("Sessions in the last 4 weeks: \(recent).")
+            lines.append("Sessions in the last 4 weeks: \(history.recentSessionCount).")
 
         case .tests:
-            let summaries = facts?.assessments ?? AssessmentMath.summaries(from: assessments)
+            let summaries = facts?.assessments ?? history.assessmentSummaries
             if summaries.isEmpty {
                 lines.append("No tests have been logged yet.")
             } else {
@@ -112,10 +108,9 @@ extension CoachSaysContexts {
             }
 
         case .workoutHistory, .observations:
-            let active = sessions.filter { $0.deletedAt == nil }
-            lines.append("Workouts in history: \(active.count).")
-            if let last = active.max(by: { $0.date < $1.date }) {
-                lines.append("Most recent workout: \(last.title.isEmpty ? "Workout" : last.title) on \(shortDate(last.date)).")
+            lines.append("Workouts in history: \(history.sessionCount).")
+            if let title = history.latestSessionTitle, let date = history.latestSessionDate {
+                lines.append("Most recent workout: \(title.isEmpty ? "Workout" : title) on \(shortDate(date)).")
             }
         }
         return CoachSaysContext(surface: .progress, facts: lines, refreshKey: question.rawValue)

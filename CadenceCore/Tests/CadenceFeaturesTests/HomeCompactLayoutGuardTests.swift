@@ -30,7 +30,7 @@ struct HomeCompactLayoutGuardTests {
     @Test func startWorkoutListIsStrengthAndCardioWithAllActivitiesSheet() throws {
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
         #expect(controls.contains("Start a workout"))
-        #expect(controls.contains("case strength, cardio"))
+        #expect(controls.contains("case strength, cardio, yoga"))
         #expect(!controls.contains("HomeStartList.rows(recentCardio:"))
         #expect(!controls.contains("HomeStartList.moreChoices()"))
         #expect(controls.contains("All activities"))
@@ -105,7 +105,7 @@ struct HomeCompactLayoutGuardTests {
         #expect(header.contains("Label(\"Easy options\""))
         #expect(header.contains("Label(\"Saved workouts\""))
         #expect(header.contains("Label(\"This Week\""))
-        #expect(header.contains("Label(\"Strength routines\""))
+        #expect(header.contains("Label(\"Browse routines\""))
 
         let progress = try source("Cadence/Cadence/Features/Progress/ProgressView.swift")
         #expect(!progress.contains("ProgressObservationsView"))

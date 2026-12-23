@@ -60,7 +60,11 @@ public enum RedesignTodayHeroPresenter {
             actionTitle = presentation.actionTitle
         }
         let actionSymbol = preview?.actionSymbol ?? "play.fill"
-        let showsAction = !isLoading && !actionTitle.isEmpty && presentation.mainRoute != nil
+        // Browse routines lives in Today's overflow menu; the hero never
+        // carries it as a competing body action.
+        let showsAction = !isLoading && !actionTitle.isEmpty
+            && presentation.mainRoute != nil
+            && presentation.mainRoute != .browseRoutines
         return TodayHeroDisplay(
             eyebrow: String(localized: "Up next", bundle: FeatureLocalization.bundle),
             title: title,

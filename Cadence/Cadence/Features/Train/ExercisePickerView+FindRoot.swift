@@ -90,7 +90,9 @@ extension ExercisePickerView {
     private var landingRowsCard: some View {
         let rows = RedesignFindPresenter.rows(
             exerciseCount: catalog.isLoaded ? catalog.entries.count : nil,
-            poseCount: activeYogaCatalog?.poses.count)
+            poseCount: activeYogaCatalog?.poses.count,
+            strengthRoutineCount: builtInStrengthRoutineCount.map { $0 + customRoutines.count },
+            yogaRoutineCount: activeYogaCatalog.map { $0.routines.count + customYogaRoutines.count })
         return VStack(spacing: 0) {
             ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                 Button {
@@ -149,6 +151,15 @@ extension ExercisePickerView {
         if kind == .poses || kind == .yogaRoutines {
             Task { await loadYogaCatalogIfNeeded() }
         }
+    }
+
+    func loadFindRoutineCountIfNeeded() async {
+        guard isFind, builtInStrengthRoutineCount == nil else { return }
+        let count = await Task.detached(priority: .utility) {
+            WorkoutRoutineCatalog.all.reduce(0) { $0 + $1.plans.count }
+        }.value
+        guard !Task.isCancelled else { return }
+        builtInStrengthRoutineCount = count
     }
 
     private func openSearchFromLanding(_ text: String) {

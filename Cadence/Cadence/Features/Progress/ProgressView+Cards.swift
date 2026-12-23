@@ -7,11 +7,6 @@ import CadencePhoneFeatures
 /// Legacy detail cards kept reachable from the redesigned Progress details:
 /// Load intensity, Effort, Readiness, and the shared card helper.
 extension ProgressAnalyticsView {
-    var todayReadiness: ReadinessEntry? {
-        let calendar = Calendar.current
-        return readinessEntries.first { calendar.isDateInToday($0.date) }
-    }
-
     @ViewBuilder
     func progressQuestionContent(for question: ProgressQuestion) -> some View {
         switch question {

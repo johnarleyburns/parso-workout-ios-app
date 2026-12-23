@@ -49,7 +49,6 @@ struct CardioSummaryRedesign: View {
             }
             metricsGrid(display.metrics)
             rowsCard(display.rows)
-            CoachSaysView(context: CoachSaysContexts.summary(data, unit: settings.unit))
         }
         .frame(maxWidth: 680, alignment: .leading)
         .sheet(item: $activeSheet) { sheet in

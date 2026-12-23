@@ -42,7 +42,7 @@ private func progressPRSamples(from inputs: [StrengthProgressSessionInput]) -> [
 }
 
 
-private func progressConsistencySummary(sessions: [WorkoutSession], now: Date,
+private func progressConsistencySummary(sessionDates: [Date], now: Date,
                                         calendar: Calendar = .current) -> String {
     let end = calendar.date(byAdding: .day, value: 1,
                             to: calendar.startOfDay(for: now)) ?? now
@@ -50,7 +50,7 @@ private func progressConsistencySummary(sessions: [WorkoutSession], now: Date,
     let start = calendar.dateInterval(of: .weekOfYear, for: rawStart)?.start
         ?? calendar.startOfDay(for: rawStart)
     let display = ConsistencyHeatmapPresenter.display(
-        sessionDates: sessions.filter { $0.deletedAt == nil }.map(\.date),
+        sessionDates: sessionDates,
         range: DateInterval(start: start, end: end),
         calendar: calendar)
     return String(localized: "\(display.trainedDays) days trained",
@@ -83,6 +83,7 @@ extension ProgressAnalyticsView {
                 let weeklySummary = HomeWeeklyIntentProjection.make(
                     sessions: sessions, cardio: weekCardio, mindfulness: weekMindfulness,
                     weekStart: weekStart, now: now, cardioProfile: nil)
+                let consistencyDates = sessions.filter { $0.deletedAt == nil }.map(\.date)
                 return ProgressPreparationResult(
                     prepared: ProgressPreparedSnapshot(
                         strength: StrengthProgress.chartData(from: inputs, formula: formula,
@@ -90,7 +91,8 @@ extension ProgressAnalyticsView {
                         prEvents: PRTimeline.events(sets: prSamples, rule: rule,
                                                     formula: formula),
                         weeklySummary: weeklySummary,
-                        consistencySummary: progressConsistencySummary(sessions: sessions, now: now)),
+                        consistencySummary: progressConsistencySummary(sessionDates: consistencyDates,
+                                                                       now: now)),
                     facts: TrainingFacts.make(sessions: sessions, assessments: assessments,
                                               now: now, goal: goal, experience: experience,
                                               formula: formula),
@@ -98,27 +100,23 @@ extension ProgressAnalyticsView {
                         sessions: sessions, since: weekStart, now: now))
             }.value
         } else {
-            let sessions = activeSessions
-            let inputs = progressSessionInputs(sessions)
-            let prSamples = progressPRSamples(from: inputs)
+            // Previews/tests with no store: publish lightweight empty values
+            // instead of walking live SwiftData models on the main actor.
             let now = Date()
             let weekStart = WeeklyStats.weekStart(now: now)
-            let weeklySummary = HomeWeeklyIntentProjection.make(
-                sessions: sessions, cardio: cardio, mindfulness: mindfulnessSessions,
-                weekStart: weekStart, now: now, cardioProfile: nil)
+            let consistencyDates = progressHistory.consistencyDates
             result = ProgressPreparationResult(
                 prepared: ProgressPreparedSnapshot(
-                    strength: StrengthProgress.chartData(from: inputs, formula: formula,
+                    strength: StrengthProgress.chartData(from: [], formula: formula,
                                                          prRule: rule),
-                    prEvents: PRTimeline.events(sets: prSamples, rule: rule,
-                                                formula: formula),
-                    weeklySummary: weeklySummary,
-                    consistencySummary: progressConsistencySummary(sessions: sessions, now: now)),
-                facts: TrainingFacts.make(sessions: sessions, assessments: allAssessments,
-                                          now: now, goal: goal, experience: experience,
-                                          formula: formula),
-                muscleHistory: HomeMuscleHistoryPresenter.make(
-                    sessions: sessions, since: weekStart, now: now))
+                    prEvents: [],
+                    weeklySummary: HomeWeeklyIntentProjection.make(
+                        sessions: [], cardio: [], mindfulness: [],
+                        weekStart: weekStart, now: now, cardioProfile: nil),
+                    consistencySummary: progressConsistencySummary(sessionDates: consistencyDates,
+                                                                   now: now)),
+                facts: nil,
+                muscleHistory: [])
         }
         guard !Task.isCancelled else { return }
         preparedStrengthData = result.prepared.strength

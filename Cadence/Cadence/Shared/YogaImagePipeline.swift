@@ -60,35 +60,25 @@ final class YogaImagePipeline {
             return cached
         }
         if let existing = inFlight[key] {
-            let bitmap = await withTaskCancellationHandler(operation: {
-                await existing.value
-            }, onCancel: {
-                existing.cancel()
-            })
+            let bitmap = await existing.value
             guard !Task.isCancelled, let bitmap else { return nil }
-            let image = bitmap.makeCGImage()
-            if let image {
-                cache.setObject(CachedImage(image), forKey: key as NSString,
-                                cost: max(1, bitmap.bytes.count))
-            }
-            return image
+            return publish(bitmap, for: key)
         }
         let task = Task.detached(priority: .userInitiated) {
             await YogaImageDecoder.shared.decode(request: request)
         }
         inFlight[key] = task
-        let bitmap = await withTaskCancellationHandler(operation: {
-            await task.value
-        }, onCancel: {
-            task.cancel()
-        })
+        let bitmap = await task.value
         inFlight[key] = nil
         guard !Task.isCancelled, let bitmap else { return nil }
-        let image = bitmap.makeCGImage()
-        if let image {
-            cache.setObject(CachedImage(image), forKey: key as NSString,
-                            cost: max(1, bitmap.bytes.count))
-        }
+        return publish(bitmap, for: key)
+    }
+
+    private func publish(_ bitmap: DecodedImageBitmap, for key: String) -> CGImage? {
+        if let cached = cache.object(forKey: key as NSString)?.image { return cached }
+        guard let image = bitmap.makeCGImage() else { return nil }
+        cache.setObject(CachedImage(image), forKey: key as NSString,
+                        cost: max(1, bitmap.bytes.count))
         return image
     }
 

@@ -35,8 +35,12 @@ struct CoachSaysPresentationTests {
         let liveCoach = try source("Cadence/Cadence/Features/Train/SessionView+StrengthCoachSays.swift")
         #expect(liveCoach.contains("CoachSaysContexts.strength"))
         #expect(liveCoach.contains("refreshKey"))
-        #expect(try source("Cadence/Cadence/Features/Workout/WorkoutSummaryView.swift")
-            .contains("CoachSaysContexts.summary(data, unit: settings.unit)"))
+        let legacySummary = try source("Cadence/Cadence/Features/Workout/WorkoutSummaryView.swift")
+        let strengthSummary = try source("Cadence/Cadence/Features/Workout/WorkoutSummaryView+Redesign.swift")
+        let cardioSummary = try source("Cadence/Cadence/Features/Workout/CardioSummaryRedesign.swift")
+        #expect(!legacySummary.contains("CoachSaysContexts.summary(data, unit: settings.unit)"))
+        #expect(!strengthSummary.contains("CoachSaysView"))
+        #expect(!cardioSummary.contains("CoachSaysView"))
         for path in [
             "Cadence/Cadence/Features/Cardio/RecordCardioView.swift",
             "Cadence/Cadence/Features/Cardio/OutdoorCardioView.swift",

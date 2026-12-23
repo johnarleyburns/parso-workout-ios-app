@@ -31,7 +31,7 @@ struct HomeWorkoutStartControls: View {
     @State private var usableWidth: CGFloat = .infinity
 
     private enum LaunchTile: String, CaseIterable, Identifiable {
-        case strength, cardio
+        case strength, cardio, yoga
 
         var id: String { rawValue }
 
@@ -39,6 +39,7 @@ struct HomeWorkoutStartControls: View {
             switch self {
             case .strength: return "Strength"
             case .cardio: return "Cardio"
+            case .yoga: return "Yoga"
             }
         }
 
@@ -46,6 +47,7 @@ struct HomeWorkoutStartControls: View {
             switch self {
             case .strength: return "dumbbell.fill"
             case .cardio: return "bolt.heart.fill"
+            case .yoga: return "figure.yoga"
             }
         }
 
@@ -53,6 +55,7 @@ struct HomeWorkoutStartControls: View {
             switch self {
             case .strength: return CadenceTheme.strength
             case .cardio: return CadenceTheme.cardio
+            case .yoga: return CadenceTheme.yoga
             }
         }
 
@@ -60,6 +63,7 @@ struct HomeWorkoutStartControls: View {
             switch self {
             case .strength: return "home.start.strength.quick"
             case .cardio: return "home.start.cardio"
+            case .yoga: return "home.start.yoga"
             }
         }
     }
@@ -150,6 +154,7 @@ struct HomeWorkoutStartControls: View {
             switch tile {
             case .strength: onQuickLift()
             case .cardio: onQuickCardio()
+            case .yoga: onYoga()
             }
         } label: {
             VStack(spacing: 6) {

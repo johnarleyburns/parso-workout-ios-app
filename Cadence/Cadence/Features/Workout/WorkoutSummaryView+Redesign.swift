@@ -78,7 +78,6 @@ struct StrengthSummaryRedesign: View {
             if !data.personalRecords.isEmpty { newBestCard }
             primaryRows
             extraRows
-            CoachSaysView(context: CoachSaysContexts.summary(data, unit: settings.unit))
             if let repairSession {
                 GarminFITExportButton(session: repairSession)
             }

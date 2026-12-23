@@ -220,7 +220,7 @@ struct FieldTest20261217FollowUpTests {
 
     @Test func phoneHomeTilesAreStrengthAndCardioWithAllActivitiesSheet() throws {
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
-        #expect(controls.contains("case strength, cardio"))
+        #expect(controls.contains("case strength, cardio, yoga"))
         #expect(controls.contains("case .strength: return \"Strength\""))
         #expect(controls.contains("case .cardio: return \"Cardio\""))
         #expect(!controls.contains("case strength, routines, run, walk, yoga, cycle"))

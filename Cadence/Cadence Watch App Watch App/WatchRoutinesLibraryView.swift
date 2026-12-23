@@ -83,14 +83,13 @@ struct WatchSavedRoutinesView: View {
            sort: \CustomRoutine.name) private var customRoutines: [CustomRoutine]
     @Environment(\.modelContext) private var context
     @Environment(\.locale) private var locale
+    @State private var customStrength: [WatchStrengthRoutine] = []
     @State private var customYoga: [YogaRoutinePlan] = []
 
-    private var customStrength: [WatchStrengthRoutine] {
-        if let previewStrength { return previewStrength }
-        return customRoutines.compactMap { routine in
-            guard let plan = try? routine.decodedPlan() else { return nil }
-            return WatchStrengthRoutines.custom(plan: plan, id: routine.id)
-        }
+    private var routineKey: String {
+        customRoutines.map {
+            "\($0.id.uuidString):\($0.updatedAt.timeIntervalSince1970):\($0.payloadData.count)"
+        }.joined(separator: ",")
     }
 
     private var visibleYoga: [YogaRoutinePlan] { previewYoga ?? customYoga }
@@ -135,16 +134,53 @@ struct WatchSavedRoutinesView: View {
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
         .watchScreenTitle("Saved")
-        .task(id: locale.identifier) { await loadYoga() }
+        .task(id: "\(locale.identifier)|\(routineKey)") { await loadSaved() }
     }
 
-    private func loadYoga() async {
-        if previewYoga != nil { return }
-        let catalog: YogaCatalog? = await Task.detached(priority: .userInitiated) {
-            try? await YogaCatalogCache.shared.catalog()
+    /// Decodes saved strength routines off the main actor so scrolling the
+    /// Watch list never walks SwiftData rows and routine JSON in `body`.
+    private func loadSaved() async {
+        let container = context.container
+        let previewStrengthRows = previewStrength
+        let previewYogaRows = previewYoga
+        let loaded = await Task.detached(priority: .utility) { () -> ([WatchStrengthRoutine], [YogaRoutinePlan]) in
+            let strength: [WatchStrengthRoutine]
+            if let previewStrengthRows {
+                strength = previewStrengthRows
+            } else {
+                let background = ModelContext(container)
+                let routines = (try? background.fetch(FetchDescriptor<CustomRoutine>(
+                    predicate: #Predicate { $0.deletedAt == nil },
+                    sortBy: [SortDescriptor(\CustomRoutine.name)]))) ?? []
+                strength = routines.compactMap { routine in
+                    guard let plan = try? routine.decodedPlan() else { return nil }
+                    return WatchStrengthRoutines.custom(plan: plan, id: routine.id)
+                }
+            }
+            let yoga: [YogaRoutinePlan]
+            if let previewYogaRows {
+                yoga = previewYogaRows
+            } else {
+                let catalog = try? await YogaCatalogCache.shared.catalog()
+                if let catalog {
+                    let background = ModelContext(container)
+                    let routines = (try? background.fetch(FetchDescriptor<CustomYogaRoutine>(
+                        predicate: #Predicate { $0.deletedAt == nil },
+                        sortBy: [SortDescriptor(\CustomYogaRoutine.name)]))) ?? []
+                    yoga = routines.compactMap { routine in
+                        guard let payload = try? routine.decodedPayload() else { return nil }
+                        return CustomYogaRoutineFactory.plan(id: routine.id,
+                                                             payload: payload,
+                                                             catalog: catalog)
+                    }
+                } else {
+                    yoga = []
+                }
+            }
+            return (strength, yoga)
         }.value
-        guard let catalog else { return }
-        let rows = (try? CustomYogaRoutineStore.all(in: context)) ?? []
-        customYoga = rows.compactMap { try? CustomYogaRoutineStore.plan(for: $0, catalog: catalog) }
+        guard !Task.isCancelled else { return }
+        customStrength = loaded.0
+        customYoga = loaded.1
     }
 }

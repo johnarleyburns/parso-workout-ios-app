@@ -207,13 +207,13 @@ struct ProgMusclesDetailView: View {
 
 struct ProgTestsDetailView: View {
     let facts: TrainingFacts?
-    let assessments: [Assessment]
+    let assessmentSummaries: [AssessmentSummary]
     let unit: MeasurementUnitPreference
     let onSelectSection: (ProgressQuestion) -> Void
     @State private var showAdvanced = false
 
     private var summaries: [AssessmentSummary] {
-        facts?.assessments ?? AssessmentMath.summaries(from: assessments)
+        facts?.assessments ?? assessmentSummaries
     }
 
     private func summary(for kind: AssessmentKind) -> AssessmentSummary? {

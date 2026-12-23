@@ -223,13 +223,17 @@ struct RedesignPhase5Tests {
     // MARK: Find (SPEC §4.13)
 
     @Test func findRootRowsUseDynamicCountsAndExactTitles() {
-        let rows = RedesignFindPresenter.rows(exerciseCount: 938, poseCount: 340)
+        let rows = RedesignFindPresenter.rows(
+            exerciseCount: 938, poseCount: 340,
+            strengthRoutineCount: 18, yogaRoutineCount: 12)
         #expect(rows.map(\.title) == [
             "Exercises", "Strength routines", "Poses", "Yoga routines"
         ])
-        #expect(rows.map(\.value) == ["938", nil, "340", nil])
+        #expect(rows.map(\.value) == ["938", "18", "340", "12"])
         #expect(RedesignFindPresenter.poseCountText(340) == "340 poses")
-        let pending = RedesignFindPresenter.rows(exerciseCount: nil, poseCount: nil)
+        let pending = RedesignFindPresenter.rows(
+            exerciseCount: nil, poseCount: nil,
+            strengthRoutineCount: nil, yogaRoutineCount: nil)
         #expect(pending.map(\.value) == [nil, nil, nil, nil])
         #expect(RedesignFindPresenter.poseCountText(nil) == nil)
     }

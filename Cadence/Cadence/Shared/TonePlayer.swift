@@ -23,16 +23,18 @@ enum TonePlayer {
 
     /// Soft low tick — used for phase transitions and countdown sequences.
     static func playTick() {
-        WorkoutAudioSession.configureForCues()
-        tick?.currentTime = 0
-        tick?.play()
+        WorkoutAudioSession.playCue(duration: 0.04) {
+            tick?.currentTime = 0
+            tick?.play()
+        }
     }
 
     /// Short higher-pitched alert — used for 30 s warning and start/end.
     static func playAlert() {
-        WorkoutAudioSession.configureForCues()
-        alert?.currentTime = 0
-        alert?.play()
+        WorkoutAudioSession.playCue(duration: 0.12) {
+            alert?.currentTime = 0
+            alert?.play()
+        }
     }
 
     /// 3 countdown ticks (1 s apart) followed by a start alert.

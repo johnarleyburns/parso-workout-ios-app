@@ -30,9 +30,10 @@ enum WorkoutCues {
     /// Boxing only — non-boxing uses `startBeepSequence` / `endBeepSequence`.
     static func transition(enabled: Bool) {
         guard enabled else { return }
-        WorkoutAudioSession.configureForCues()
-        bell?.currentTime = 0
-        bell?.play()
+        WorkoutAudioSession.playCue(duration: bell?.duration ?? 1.0) {
+            bell?.currentTime = 0
+            bell?.play()
+        }
         Haptics.restComplete()
     }
 
@@ -40,14 +41,12 @@ enum WorkoutCues {
     /// Gated by `enabled`. No-op when false.
     static func startBeepSequence(enabled: Bool) {
         guard enabled else { return }
-        WorkoutAudioSession.configureForCues()
         TonePlayer.countdownStart()
     }
 
     /// Single start alert for immediate launches, such as skipping warm-up.
     static func singleStart(enabled: Bool) {
         guard enabled else { return }
-        WorkoutAudioSession.configureForCues()
         TonePlayer.singleStart()
     }
 
@@ -59,7 +58,6 @@ enum WorkoutCues {
     /// Gated by `enabled`. No-op when false.
     static func endBeepSequence(enabled: Bool) {
         guard enabled else { return }
-        WorkoutAudioSession.configureForCues()
         TonePlayer.rapidEnd()
     }
 }

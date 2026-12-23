@@ -127,28 +127,56 @@ struct WatchYogaHomeView: View {
     private func load() async {
         isLoading = true
         let localeID = locale.identifier
-        let result: (catalog: YogaCatalog, builtIn: [YogaRoutinePlan])? = await Task.detached(priority: .userInitiated) {
+        let container = context.container
+        let previewPlansValue = previewPlans
+        let previewCustomPlansValue = previewCustomPlans
+        if let previewPlansValue, let previewCustomPlansValue {
+            plans = previewPlansValue
+            customPlans = previewCustomPlansValue
+            loaded = true
+            isLoading = false
+            return
+        }
+        // Decode the catalog, saved routines, and pose ordering off-main;
+        // only Sendable value arrays return to the scrolling view.
+        let result: (builtIn: [YogaRoutinePlan], custom: [YogaRoutinePlan],
+                     featured: [YogaPose], all: [YogaPose])? = await Task.detached(priority: .userInitiated) {
             guard let catalog = try? await YogaCatalogCache.shared.catalog() else { return nil }
-            let builtIn = YogaRoutinePlanBuilder.plans(catalog: catalog, locale: localeID)
-            return (catalog, builtIn)
-        }.value
-        guard !Task.isCancelled else { return }
-        if let result {
-            let custom = ((try? CustomYogaRoutineStore.all(in: context)) ?? []).compactMap { routine in
-                try? CustomYogaRoutineStore.plan(for: routine, catalog: result.catalog)
+            let builtIn = previewPlansValue
+                ?? YogaRoutinePlanBuilder.plans(catalog: catalog, locale: localeID)
+            let custom: [YogaRoutinePlan]
+            if let previewCustomPlansValue {
+                custom = previewCustomPlansValue
+            } else {
+                let background = ModelContext(container)
+                let routines = (try? background.fetch(FetchDescriptor<CustomYogaRoutine>(
+                    predicate: #Predicate { $0.deletedAt == nil },
+                    sortBy: [SortDescriptor(\CustomYogaRoutine.name)]))) ?? []
+                custom = routines.compactMap { routine in
+                    guard let payload = try? routine.decodedPayload() else { return nil }
+                    return CustomYogaRoutineFactory.plan(id: routine.id,
+                                                         payload: payload,
+                                                         catalog: catalog)
+                }
             }
-            plans = previewPlans ?? result.builtIn
-            customPlans = previewCustomPlans ?? custom
             let featuredIDs = ["mountain", "downward-facing-dog"]
-            var picks = featuredIDs.compactMap { result.catalog.poses[$0] }
-            let remaining = result.catalog.poses.values
+            var picks = featuredIDs.compactMap { catalog.poses[$0] }
+            let remaining = catalog.poses.values
                 .filter { pose in !picks.contains(where: { $0.id == pose.id }) }
                 .sorted { $0.englishName < $1.englishName }
             if picks.count < 2 {
                 picks.append(contentsOf: remaining.prefix(2 - picks.count))
             }
-            featuredPoses = picks
-            allPoses = picks + remaining.filter { pose in !picks.contains(where: { $0.id == pose.id }) }
+            let featured = picks
+            let all = picks + remaining.filter { pose in !picks.contains(where: { $0.id == pose.id }) }
+            return (builtIn: builtIn, custom: custom, featured: featured, all: all)
+        }.value
+        guard !Task.isCancelled else { return }
+        if let result {
+            plans = result.builtIn
+            customPlans = result.custom
+            featuredPoses = result.featured
+            allPoses = result.all
             loaded = true
         } else {
             loaded = false

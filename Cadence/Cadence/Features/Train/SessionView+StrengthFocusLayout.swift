@@ -209,6 +209,7 @@ extension SessionView {
     @ViewBuilder
     var strengthTabletPlanColumn: some View {
         let rows = strengthPlanRows()
+        let exercisesByID = strengthPlanExercisesByID()
         let title = session.title.isEmpty ? String(localized: "Workout") : session.title
         VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
             VStack(alignment: .leading, spacing: 2) {
@@ -230,7 +231,7 @@ extension SessionView {
                                 .foregroundStyle(CadenceTheme.strength)
                                 .opacity(row.status == .done ? 1 : 0)
                                 .accessibilityHidden(true)
-                            if let exercise = strengthPlanExercisesByID()[row.id] {
+                            if let exercise = exercisesByID[row.id] {
                                 ExerciseThumbnail(
                                     imageName: exercise.imageName
                                         ?? ExerciseLibrary.template(matching: exercise.name)?.imageName,

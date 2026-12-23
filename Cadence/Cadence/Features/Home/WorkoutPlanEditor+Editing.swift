@@ -77,13 +77,25 @@ extension WorkoutPlanEditor {
         refreshPlanVolume()
     }
 
+    /// Builds the bounded partner-history snapshot once per editor, then
+    /// reuses its cached per-exercise lookups across weight seeding, partner
+    /// resolution and last-time rows.
+    @discardableResult
+    func ensureHistoryIndex() -> WorkoutPlanPartnerHistory.Index {
+        if let historyIndex { return historyIndex }
+        let index = WorkoutPlanPartnerHistory.Index(context: modelContext)
+        historyIndex = index
+        return index
+    }
+
     /// Every planned working set gets a load before the workout starts, using
     /// the same exact-rep / inverse-e1RM / last-weight cascade as set entry.
     /// Explicit loads and percentage/bodyweight modes are never overwritten.
     func seedPlanWeights() {
-        guard let historyIndex, !plan.exercises.isEmpty else { return }
+        guard !plan.exercises.isEmpty else { return }
+        let index = ensureHistoryIndex()
         plan = PlanWeightSeeder.fill(plan: plan, formula: settings.formula) { name, performerID in
-            historyIndex.history(forExerciseNamed: name, performerID: performerID, people: allPeople)
+            index.history(forExerciseNamed: name, performerID: performerID, people: allPeople)
         }
     }
 
@@ -92,13 +104,7 @@ extension WorkoutPlanEditor {
     func resolvePartnerPlans() {
         let roster = rosterMembers()
         guard !plan.exercises.isEmpty else { return }
-        let index: WorkoutPlanPartnerHistory.Index
-        if let historyIndex {
-            index = historyIndex
-        } else {
-            index = WorkoutPlanPartnerHistory.Index(context: modelContext)
-            historyIndex = index
-        }
+        let index = ensureHistoryIndex()
         plan = PartnerPlanResolver.fill(plan: plan, roster: roster) { name, performerID in
             index.history(forExerciseNamed: name, performerID: performerID, people: allPeople)
         }
@@ -179,11 +185,11 @@ extension WorkoutPlanEditor {
     }
 
     private func ownerSeedSets(for name: String) -> [EditableSet] {
-        PartnerPlanResolver.ownerSeedSets(
-            history: WorkoutPlanPartnerHistory.history(forExerciseNamed: name,
-                                                       performerID: nil,
-                                                       people: allPeople,
-                                                       context: modelContext),
+        let index = ensureHistoryIndex()
+        return PartnerPlanResolver.ownerSeedSets(
+            history: index.history(forExerciseNamed: name,
+                                   performerID: nil,
+                                   people: allPeople),
             defaultReps: 10)
     }
 }

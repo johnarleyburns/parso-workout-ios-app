@@ -6,21 +6,15 @@ import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 struct RecoveryOptionsView: View {
-    @Query(filter: #Predicate<ExerciseSuggestionExclusion> { $0.isActive }) private var exclusions: [ExerciseSuggestionExclusion]
-
-    @Query(sort: \WorkoutSession.date, order: .reverse) private var history: [WorkoutSession]
-
-    private var resistancePlan: EditablePlan {
-        let candidates = RecoveryOptionsPresenter.resistancePlan().exercises.compactMap { exercise in
-            ExerciseLibrary.template(matching: exercise.name).map { SuggestedExerciseCandidate(template: $0) }
-        }
-        let lastWorkoutIDs = RecentSuggestionExclusion.candidateIDs(sessions: history, candidates: candidates)
-        return RecoveryOptionsPresenter.resistancePlan(excludedKeys: Set(exclusions.map(\.exerciseKey)).union(lastWorkoutIDs))
-    }
+    /// Preselected instantly; exclusions and the latest workout are resolved on
+    /// a background ModelContext so opening Easy options never walks full
+    /// SwiftData history on the main actor.
+    @State private var resistancePlan = RecoveryOptionsPresenter.resistancePlan()
 
     let onResistance: (EditablePlan) -> Void
     let onCardio: (CoachSession) -> Void
     let onYoga: () -> Void
+    @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -90,6 +84,27 @@ struct RecoveryOptionsView: View {
             .background(CadenceTheme.groupedSurface.ignoresSafeArea())
             .navigationTitle("Easy options")
             .toolbar { ToolbarItem(placement: .cancellationAction) { CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { dismiss() } } }
+            .task { await refreshResistancePlan() }
+        }
+    }
+
+    private func refreshResistancePlan() async {
+        let container = context.container
+        let candidates = RecoveryOptionsPresenter.resistancePlan().exercises.compactMap { exercise in
+            ExerciseLibrary.template(matching: exercise.name).map { SuggestedExerciseCandidate(template: $0) }
+        }
+        let resolved = await Task.detached(priority: .userInitiated) {
+            let background = ModelContext(container)
+            let sessions = (try? WorkoutRepository.allSessions(background)) ?? []
+            let lastWorkoutIDs = RecentSuggestionExclusion.candidateIDs(
+                sessions: sessions, candidates: candidates)
+            let exclusionKeys = (try? ExerciseSuggestionExclusionStore.activeKeys(in: background)) ?? []
+            return RecoveryOptionsPresenter.resistancePlan(
+                excludedKeys: exclusionKeys.union(lastWorkoutIDs))
+        }.value
+        guard !Task.isCancelled else { return }
+        if resistancePlan != resolved {
+            resistancePlan = resolved
         }
     }
 }
@@ -115,6 +130,7 @@ extension HomeView {
                 recoveryOptionsPresented = false
                 Task { @MainActor in
                     await Task.yield()
+                    yogaPreferredPlanID = RecoveryOptionsPresenter.easyYogaPlanID
                     yogaHomePresented = true
                 }
             })

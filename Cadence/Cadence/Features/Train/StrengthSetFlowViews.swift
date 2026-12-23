@@ -278,6 +278,9 @@ struct StrengthSetCardSurface: View {
         .padding(.bottom, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .accessibilityIdentifier(isEditing ? "strength.set.editing" : "strength.set.card")
+        .onChange(of: draft.exerciseID) { _, _ in
+            showsExerciseDetails = false
+        }
     }
 
     private func chip(title: LocalizedStringKey, identifier: String,

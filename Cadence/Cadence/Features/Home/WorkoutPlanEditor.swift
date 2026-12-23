@@ -190,7 +190,12 @@ struct WorkoutPlanEditor: View {
         .task {
             try? await Task.sleep(for: .milliseconds(400))
             guard !Task.isCancelled else { return }
-            refreshPlanHistory()
+            // Retry only when the first snapshot could not see the catalog yet;
+            // rebuilding a populated all-history index caused a second stall.
+            if historyIndex == nil
+                || (historyIndex?.exerciseCount == 0 && !allExercises.isEmpty) {
+                refreshPlanHistory()
+            }
         }
         .task { await presentInitialExercisePickerIfNeeded() }
         .navigationTitle("Workout Plan")

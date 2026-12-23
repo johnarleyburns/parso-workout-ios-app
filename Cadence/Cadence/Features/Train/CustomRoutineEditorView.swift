@@ -21,7 +21,6 @@ struct CustomRoutineEditorView: View {
     @Environment(\.dismiss) var dismiss
     @Environment(\.modelContext) var context
     @Environment(AppSettings.self) var settings
-    @Query(sort: \WorkoutSession.date, order: .reverse) private var sessions: [WorkoutSession]
     @State private var name: String
     @State private var summary: String
     @State var items: [CustomRoutineDraftItem]
@@ -29,8 +28,8 @@ struct CustomRoutineEditorView: View {
     @State var repLadder: [Int]?
     @State private var repLadderWasSeeded = false
     @State private var repSchemePresented = false
-    @State private var suggestExerciseRequest: SuggestedExerciseRequest?
-    @State private var suggestExerciseFailed = false
+    @State var suggestExerciseRequest: SuggestedExerciseRequest?
+    @State var suggestExerciseFailed = false
     @State var saveError: String?
     @State var pendingSchedulePropagation: RoutineSchedulePropagationPrompt?
     /// Stable UUID shared by the CustomRoutine row and every schedule payload
@@ -264,11 +263,17 @@ struct CustomRoutineEditorView: View {
                 Text(saveError ?? "")
             }
             .routineSchedulePropagationPrompt($pendingSchedulePropagation)
-            .onAppear {
+            .task {
                 guard !repLadderWasSeeded, sourcePlan == nil else { return }
                 repLadderWasSeeded = true
-                repLadder = WorkoutRepScheme.lastUsed(in: sessions)
-                    ?? WorkoutRepScheme.fallback
+                let container = context.container
+                let loaded = await Task.detached(priority: .utility) {
+                    let background = ModelContext(container)
+                    let sessions = (try? WorkoutRepository.allSessions(background)) ?? []
+                    return WorkoutRepScheme.lastUsed(in: sessions)
+                }.value
+                guard !Task.isCancelled else { return }
+                repLadder = loaded ?? WorkoutRepScheme.fallback
             }
         }
         .accessibilityIdentifier("routineEditor.root")
@@ -311,37 +316,8 @@ struct CustomRoutineEditorView: View {
                                             reps: suggestion.repRange.lowerBound))
     }
 
-    private func suggestExercise() {
-        do {
-            let all = try WorkoutRepository.allExercises(context)
-            let credits = Dictionary(
-                all.map { ($0.name.lowercased(), $0.volumeCredits) },
-                uniquingKeysWith: { first, _ in first })
-            let prescriptions = items.map { item in
-                PlannedExercisePrescription(
-                    exerciseName: item.movement,
-                    sets: (0..<max(1, item.sets)).map { _ in
-                        PlannedSetPrescription(targetReps: item.reps)
-                    })
-            }
-            let allocated = LiveWorkoutVolumeCalculator.plannedTotals(
-                prescriptions, creditsByName: credits)
-                .reduce(into: [String: Double]()) { $0[$1.key.rawValue] = $1.value }
-            suggestExerciseRequest = try SuggestedExerciseRequestFactory.make(
-                context: context,
-                settings: settings,
-                style: .personalized,
-                existingExerciseNames: items.map(\.movement),
-                alreadyAllocatedByMuscle: allocated)
-        } catch {
-            suggestExerciseFailed = true
-        }
-    }
-
     private func exercise(named name: String) -> Exercise? {
-        (try? WorkoutRepository.allExercises(context).first {
-            $0.name.caseInsensitiveCompare(name) == .orderedSame
-        })
+        ExerciseCatalogSnapshot.exercise(named: name, in: context)
     }
 
     private func save() {

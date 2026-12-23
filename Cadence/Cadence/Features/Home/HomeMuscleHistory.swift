@@ -117,7 +117,6 @@ struct HomeMuscleDetailSheet: View {
     @Environment(AppSettings.self) private var settings
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-    @Query(sort: \Exercise.name) private var allExercises: [Exercise]
     @State private var suggestionRequest: SuggestedExerciseRequest?
     @State private var suggestExerciseFailed = false
 
@@ -176,16 +175,24 @@ struct HomeMuscleDetailSheet: View {
                                 .accessibilityAddTraits(.isHeader)
                             Spacer(minLength: 0)
                             Button {
-                                do {
-                                    suggestionRequest = try SuggestedExerciseRequestFactory.make(
-                                        context: modelContext,
-                                        settings: settings,
+                                let container = modelContext.container
+                                let appSettings = settings
+                                let existingNames = history.exercises.map(\.name)
+                                let priority = history.group
+                                Task { @MainActor in
+                                    let request = await SuggestedExerciseRequestFactory.makeAsync(
+                                        container: container,
+                                        settings: appSettings,
                                         style: .fitness,
-                                        existingExerciseNames: history.exercises.map(\.name),
+                                        existingExerciseNames: existingNames,
                                         alreadyAllocatedByMuscle: [:],
-                                        priorityMuscle: history.group)
-                                } catch {
-                                    suggestExerciseFailed = true
+                                        priorityMuscle: priority)
+                                    guard !Task.isCancelled else { return }
+                                    if let request {
+                                        suggestionRequest = request
+                                    } else {
+                                        suggestExerciseFailed = true
+                                    }
                                 }
                             } label: {
                                 Label("Suggest exercise", systemImage: "wand.and.stars")
@@ -246,9 +253,7 @@ struct HomeMuscleDetailSheet: View {
             SuggestExerciseView(
                 request: request,
                 exerciseForName: { name in
-                    allExercises.first {
-                        $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame
-                    }
+                    ExerciseCatalogSnapshot.exercise(named: name, in: modelContext)
                 },
                 onAdd: nil)
         }

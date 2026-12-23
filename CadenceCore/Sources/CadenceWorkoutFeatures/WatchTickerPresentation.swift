@@ -15,10 +15,16 @@ public enum WatchTickerPresentation {
     }
 
     /// Horizontal offset for a ticker at `elapsed` seconds. Starts at 0, moves
-    /// left at `speed`, and loops after the text plus `gap`.
-    public static func offset(elapsed: Double, textWidth: Double, available: Double) -> Double {
-        guard needsScroll(textWidth: textWidth, available: available) else { return 0 }
-        let travel = max(1, textWidth + gap)
+    /// left at `speed`, and loops after the text plus `gap`. With
+    /// `alwaysScroll`, short labels use the visible width as their travel so
+    /// they still scroll instead of returning a zero offset.
+    public static func offset(elapsed: Double, textWidth: Double,
+                              available: Double, alwaysScroll: Bool = false) -> Double {
+        guard alwaysScroll || needsScroll(textWidth: textWidth, available: available) else { return 0 }
+        let span = alwaysScroll && !needsScroll(textWidth: textWidth, available: available)
+            ? max(textWidth, available)
+            : textWidth
+        let travel = max(1, span + gap)
         let distance = (max(0, elapsed) * speed).truncatingRemainder(dividingBy: travel)
         return -distance
     }

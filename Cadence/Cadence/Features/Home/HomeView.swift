@@ -115,7 +115,7 @@ struct HomeView: View {
     @State var showAlternatives = false
     @State var showSupport = false
     @State var goalsPresented = false
-@State var rescheduleTarget: OccurrenceRescheduleTarget?; @State var scheduledYogaLaunch: ScheduledYogaLaunch?; @State var yogaHomePresented = false
+@State var rescheduleTarget: OccurrenceRescheduleTarget?; @State var scheduledYogaLaunch: ScheduledYogaLaunch?; @State var yogaHomePresented = false; @State var yogaPreferredPlanID: String?
     @State var pendingAddGapsDeficits: [MuscleGroup: Double]?
     // Kept while Home's legacy readiness helpers remain available to routes
     // outside the Today dashboard; the check-in surface lives in Progress.
@@ -207,7 +207,7 @@ struct HomeView: View {
     @State var homeCoachWeatherAuthorizationChecked = false
     @State var homeJustSavedWorkoutID: UUID?
     @State var homeJustSavedDayKey: String?
-    @State var cachedTodayScheduledItems: [HomeTodayScheduledItem] = []; @State var cachedCoachProjection: HomeCoachTodayProjection?; @State var cachedCoachHistoryKey: HomeCoachHistoryComputeKey?; @State var cachedCoachHistoryBase: HomeWeeklyCoachHistory?; @State var cachedCoachHasEligibleHistory = false
+    @State var cachedTodayScheduledItems: [HomeTodayScheduledItem] = []; @State var cachedTodaySkippedItems: [HomeTodayScheduledItem] = []; @State var cachedCoachProjection: HomeCoachTodayProjection?; @State var cachedCoachHistoryKey: HomeCoachHistoryComputeKey?; @State var cachedCoachHistoryBase: HomeWeeklyCoachHistory?; @State var cachedCoachHasEligibleHistory = false
 
     func savePlatformSnapshot(for dashboard: HomeDashboardState) {
         let todayScheduled = scheduledWorkouts.first {

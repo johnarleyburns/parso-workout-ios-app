@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import CoreTransferable
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
@@ -107,9 +108,9 @@ extension SessionView {
                 Text(moment.context).cadenceFont(.body).foregroundStyle(CadenceTheme.textSecondary)
             }
             HStack(spacing: 10) {
-                if let event = prEvent,
-                   let url = ShareCardRenderer.render(event: event, unit: settings.unit) {
-                    ShareLink(item: url) {
+                if let event = prEvent {
+                    ShareLink(item: PRSharePayload(event: event, unit: settings.unit),
+                              preview: SharePreview("\(event.exerciseName) PR")) {
                         Label("Share", systemImage: "square.and.arrow.up")
                             .frame(maxWidth: .infinity)
                     }

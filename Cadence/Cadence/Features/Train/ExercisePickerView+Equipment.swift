@@ -118,8 +118,9 @@ extension ExercisePickerView {
                             }
                             Spacer()
                             Button(isFind ? String(localized: "View")
-                                   : ExerciseSelectionPolicy.nearMatchTitle(isBrowse: false)) {
-                                if isFind {
+                                   : (action == .swap ? String(localized: "Details")
+                                                      : ExerciseSelectionPolicy.nearMatchTitle(isBrowse: false))) {
+                                if isFind || action == .swap {
                                     path.append(.exercise(match.id))
                                 } else {
                                     pick(match)

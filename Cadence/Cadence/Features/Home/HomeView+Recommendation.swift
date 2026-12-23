@@ -73,8 +73,8 @@ extension HomeView {
     /// recommendation → existing rest-day state → no hero (launch choices only).
     @ViewBuilder
     var homeTodayScheduleOrRecommendationContent: some View {
-        let scheduled = todayScheduledItems()
-        let skipped = HomeTodaySchedulePresenter.featured(todaySkippedItems())
+        let scheduled = cachedTodayScheduledItems
+        let skipped = HomeTodaySchedulePresenter.featured(cachedTodaySkippedItems)
         let selection = todayHeroSelection(scheduled: scheduled)
         VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
             switch selection {
@@ -168,24 +168,36 @@ extension HomeView {
         scheduledPayloads().mapValues(\.modality)
     }
 
+    /// Expands today's visible and skipped occurrences from one snapshot and
+    /// one payload decode. Callers on the render path read the cached values
+    /// from `refreshTodayScheduleCache()` instead.
+    func todayScheduleProjection(now: Date = Date(),
+                                 calendar: Calendar = .current)
+        -> (items: [HomeTodayScheduledItem], skipped: [HomeTodayScheduledItem]) {
+        let snapshots = scheduledWorkouts.map(ScheduledWorkoutSnapshot.init(record:))
+        let modalities = scheduledModalities()
+        return (
+            items: HomeTodaySchedulePresenter.items(records: snapshots,
+                                                    modalities: modalities,
+                                                    now: now,
+                                                    calendar: calendar),
+            skipped: HomeTodaySchedulePresenter.skippedItems(records: snapshots,
+                                                             modalities: modalities,
+                                                             now: now,
+                                                             calendar: calendar)
+        )
+    }
+
     /// Live today's occurrences built from the Home @Query, including
     /// repeating schedules and their snapshot modality.
     func todayScheduledItems(now: Date = Date(),
                              calendar: Calendar = .current) -> [HomeTodayScheduledItem] {
-        let snapshots = scheduledWorkouts.map(ScheduledWorkoutSnapshot.init(record:))
-        return HomeTodaySchedulePresenter.items(records: snapshots,
-                                                modalities: scheduledModalities(),
-                                                now: now,
-                                                calendar: calendar)
+        todayScheduleProjection(now: now, calendar: calendar).items
     }
 
     func todaySkippedItems(now: Date = Date(),
                            calendar: Calendar = .current) -> [HomeTodayScheduledItem] {
-        let snapshots = scheduledWorkouts.map(ScheduledWorkoutSnapshot.init(record:))
-        return HomeTodaySchedulePresenter.skippedItems(records: snapshots,
-                                                       modalities: scheduledModalities(),
-                                                       now: now,
-                                                       calendar: calendar)
+        todayScheduleProjection(now: now, calendar: calendar).skipped
     }
 
     func startTodayScheduledWorkout(_ item: HomeTodayScheduledItem) {

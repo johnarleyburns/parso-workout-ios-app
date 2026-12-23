@@ -4,7 +4,8 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 
 /// Optional warm-up countdown shown before the first set of a strength workout.
-/// Skip (or the timer reaching zero) moves on to the first set.
+/// The single green checkmark (or the timer reaching zero) skips warm-up and
+/// moves on to the first set.
 struct WatchWarmUpView: View {
     let model: WatchStrengthFlowModel
     @Environment(WatchWorkoutManager.self) private var watchManager
@@ -14,29 +15,14 @@ struct WatchWarmUpView: View {
         WatchPhaseTimerView(
             title: WatchPhasePresentation.warmUpTitle,
             tint: WatchTone.warmUp,
-            centerTint: WatchTone.warmUp,
             remaining: model.warmupTimerModel.remaining,
-            isPaused: model.warmupTimerModel.isPaused,
             bpm: watchManager.currentBPM,
-            centerSystemImage: WatchWarmUpControlPresentation.skipSystemImage,
             centerAccessibilityLabel: Text("Skip"),
             identifierPrefix: "watchWarmup",
             centerAccessibilityIdentifier: "watchWarmup.skip",
-            onPause: {
-                WatchHaptics.tap()
-                if model.warmupTimerModel.isPaused {
-                    model.warmupTimerModel.resume()
-                } else {
-                    model.warmupTimerModel.pause()
-                }
-            },
             onCenter: {
                 WatchHaptics.success()
                 model.endWarmup()
-            },
-            onAddOneMinute: {
-                WatchHaptics.tap()
-                model.warmupTimerModel.add(60)
             },
             progress: model.warmupTimerModel.progress)
         .onAppear {

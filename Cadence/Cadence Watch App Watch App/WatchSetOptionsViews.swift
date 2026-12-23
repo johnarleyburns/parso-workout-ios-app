@@ -19,24 +19,26 @@ enum WatchSetTypeChoice: String, CaseIterable, Identifiable {
 struct WatchSetOptionsView: View {
     let effortText: String?
     let setTypeTitle: String
+    var showsEffort: Bool = true
     let onEffort: () -> Void
     let onSetType: () -> Void
-    let onExerciseInfo: () -> Void
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
-                Button {
-                    WatchHaptics.tap()
-                    onEffort()
-                } label: {
-                    WatchTitleSubtitleCard(
-                        title: "Effort",
-                        subtitle: effortText ?? String(localized: "RPE / RIR"))
+                if showsEffort {
+                    Button {
+                        WatchHaptics.tap()
+                        onEffort()
+                    } label: {
+                        WatchTitleSubtitleCard(
+                            title: "Effort",
+                            subtitle: effortText ?? String(localized: "RPE / RIR"))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("watchSet.options.effort")
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("watchSet.options.effort")
 
                 Button {
                     WatchHaptics.tap()
@@ -49,16 +51,6 @@ struct WatchSetOptionsView: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("watchSet.options.setType")
 
-                Button {
-                    WatchHaptics.tap()
-                    onExerciseInfo()
-                } label: {
-                    WatchTitleSubtitleCard(
-                        title: "Exercise info",
-                        showsChevron: true)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("watchSet.exerciseInfo")
             }
             .padding(.horizontal, 4)
             .padding(.vertical, 4)

@@ -339,7 +339,8 @@ struct WatchStrengthView: View {
             restDefault: restSecondsOverride ?? storedRest ?? watchSettings.restSeconds,
             warmupDefault: watchSettings.warmupMinutes,
             setDefaultHistory: PersistedWatchSetDefaultHistory(),
-            defaultRepScheme: defaultScheme
+            defaultRepScheme: defaultScheme,
+            showsEffort: watchSettings.showStrengthEffort
         )
         m.prRule = watchSettings.prRule
         m.prFormula = watchSettings.formula

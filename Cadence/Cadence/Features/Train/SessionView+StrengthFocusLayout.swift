@@ -88,11 +88,13 @@ extension SessionView {
     @ViewBuilder
     func strengthFocusMainContent(isLarge: Bool, compactHeight: Bool) -> some View {
         if strengthRestVisible, let logged = strengthSetFlow.loggedSet {
+            let nextUp = strengthRestNextUp()
             StrengthRestSurface(
                 rest: rest,
                 restState: logged,
-                exercise: exerciseForID(logged.exerciseID),
-                nextSetText: strengthRestNextSetText(logged),
+                nextExercise: nextUp?.exercise,
+                nextSetText: nextUp?.setText,
+                showsEffort: settings.showStrengthEffort,
                 effortMode: lastEffortMode,
                 selectedRPE: logged.effortRPE,
                 onAdd30: {
@@ -100,6 +102,7 @@ extension SessionView {
                     syncRestEnd(to: rest.endsAt)
                 },
                 onSelectEffort: { choice in selectStrengthRestEffort(choice) },
+                onSelectEffortMode: { mode in setStrengthEffortMode(mode) },
                 onComplete: {
                     timers.beginWork(now: Date())
                     Haptics.restComplete()
@@ -165,7 +168,7 @@ extension SessionView {
                 case .finish:
                     CadencePrimaryButton(title: "Finish workout",
                                          tint: CadenceTheme.strength) {
-                        strengthFinishPresented = true
+                        showWorkoutCompletePrompt = true
                     }
                     .accessibilityIdentifier("strength.rest.finish")
                 case .startSet(let number):

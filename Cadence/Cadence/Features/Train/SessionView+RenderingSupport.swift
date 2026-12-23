@@ -53,6 +53,7 @@ extension SessionView {
         if isManualLog { cleanupEmptyLog() }
     }
     func handleSessionAppear() {
+        lastEffortMode = settings.lastStrengthEffortMode
         reloadSessionPeople()
         // Backstop only (not activity): the app-level coordinator owns expiry.
         if active.reconcileStrengthInactivity(enabled: settings.autoEndOnIdle,
@@ -160,7 +161,7 @@ extension SessionView {
             ? nil
             : { deleteInlineSet(editingSetID: presentation.editingSetID) }
         let effortAction: (WatchEffortMode) -> Void = { mode in
-            lastEffortMode = mode
+            setStrengthEffortMode(mode)
         }
         return SessionInlineEditorSheet(
             config: presentation.config,

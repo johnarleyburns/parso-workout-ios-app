@@ -5,7 +5,30 @@ import CadencePhoneFeatures
 
 extension RoutineDetailView {
     var routineCoverageSection: some View {
-        RoutineMuscleCoverageView(coverage: routineCoverage)
+        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+            Button {
+                withAnimation(.easeInOut(duration: 0.16)) {
+                    muscleCoverageExpanded.toggle()
+                }
+            } label: {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    CadenceSectionHeader("Muscle coverage")
+                    Spacer(minLength: 8)
+                    Image(systemName: muscleCoverageExpanded ? "chevron.up" : "chevron.down")
+                        .cadenceFont(.captionSemibold)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .accessibilityHidden(true)
+                }
+                .frame(minHeight: CadenceTheme.hitTarget)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("routine.muscleCoverage.toggle")
+            .accessibilityValue(muscleCoverageExpanded ? Text("Expanded") : Text("Collapsed"))
+            if muscleCoverageExpanded {
+                RoutineMuscleCoverageView(coverage: routineCoverage, showsHeader: false)
+            }
+        }
     }
 
     private var routineCoverage: RoutineMuscleCoverage {

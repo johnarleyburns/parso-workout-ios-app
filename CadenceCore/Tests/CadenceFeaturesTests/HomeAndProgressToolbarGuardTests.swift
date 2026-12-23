@@ -26,13 +26,11 @@ struct HomeAndProgressToolbarGuardTests {
         #expect(header.contains("Image(systemName: badge.systemImage)"))
         #expect(!header.contains("Text(badge.text)"), "the Supporter badge is heart-only")
         #expect(header.contains(".accessibilityHint(\"Shows a thank-you message\")"))
-        #expect(header.contains("accessibilityIdentifier(\"home.more\")"))
-        #expect(header.contains(".cadenceStableMenu()"))
+        #expect(!header.contains("accessibilityIdentifier(\"home.more\")"))
+        #expect(!header.contains(".cadenceStableMenu()"))
         #expect(!header.contains("History"))
-        for label in ["Browse routines", "Yoga", "Saved workouts", "This Week",
-                      "Fill the Gaps", "Easy options"] {
-            #expect(header.contains("Label(\"\(label)\""), "missing overflow item \(label)")
-        }
+        #expect(header.contains("accessibilityIdentifier(\"home.settings\")"))
+        #expect(!header.contains("Label(\"Saved workouts\""))
 
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()

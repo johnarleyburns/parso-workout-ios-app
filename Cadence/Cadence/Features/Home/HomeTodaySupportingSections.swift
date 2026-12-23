@@ -79,15 +79,6 @@ extension HomeView {
         }
     }
 
-    var homeSavedRoutinesRow: some View {
-        HomeTodayModuleRow(title: "Saved workouts",
-                           systemImage: "square.stack.3d.up",
-                           identifier: "home.savedWorkouts") {
-            Haptics.selection()
-            path.append(HomeRoute.savedWorkouts)
-        }
-    }
-
     var homeWeeklySummaryRow: some View {
         HomeTodayModuleRow(title: "This Week",
                            systemImage: "chart.line.uptrend.xyaxis",

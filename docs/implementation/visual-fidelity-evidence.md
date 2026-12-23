@@ -101,7 +101,7 @@ test and `WatchSettingsView` capture rather than a scrolled Home frame.
 | P44 | 44-Weather-preference.png | `SettingsCoachInsightsView` | PASS | SettingsCoachInsightsView capture matches the reference Coach preferences layout: Use local weather toggle, How suggestions work 1–3 and Insights links. |
 | P45 | 45-After-a-workout.png | `WorkoutSummaryView` | STATE_DIFF | Reference after-workout Today state is not seeded; nearest HomeView capture shows the generic suggestion card. |
 | P46 | 46-All-activities.png | `HomeView` | STATE_DIFF | Reference All activities sheet is not shown in the HomeView catalog capture; launch tile grid is present. |
-| P47 | 47-Routines.png | `TemplatesView` | STATE_DIFF | TemplatesView catalog capture shows Saved Workouts list; reference Routines Saved/Browse programs layout differs. |
+| P47 | 47-Routines.png | `QuickLiftRoutineView` | STATE_DIFF | QuickLiftRoutineView catalog capture shows the text-only Strength routines page; Saved Workouts was removed. |
 | P48 | 48-Run-protocols.png | `IntervalPickerView` | STATE_DIFF | IntervalPickerView capture shows protocol list and interval chart; reference Run intervals protocols screen structure is close but fixture/actions differ. |
 | P49 | 49-Open-the-picker.png | `ExercisePickerView` | STATE_DIFF | Reference active-session picker sheet is not recreated by the ExercisePickerView catalog form. |
 | P50 | 50-Find-Barbell-Curl.png | `FindExercisesView` | STATE_DIFF | FindExercisesView capture shows the generic Find screen; Barbell Curl query/results fixture is not seeded. |

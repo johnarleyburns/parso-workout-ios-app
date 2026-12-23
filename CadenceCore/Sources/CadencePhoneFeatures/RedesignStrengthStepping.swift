@@ -126,6 +126,23 @@ public struct StrengthFocusDraft: Equatable, Sendable {
             weight, hasExplicitEntry: hasExplicitWeight, bodyweight: bodyweight)
     }
 
+    /// Bar weight in the display unit (0 for non-barbell movements).
+    public var barDisplayWeight: Double {
+        isBarbell ? WorkoutMath.display(barWeightKg ?? 0, in: unit) : 0
+    }
+
+    /// The athlete-facing load: for barbell movements the stored draft weight
+    /// is the combined plate load, so the displayed number adds the bar.
+    public var totalWeight: Double {
+        weight + barDisplayWeight
+    }
+
+    public var totalWeightDisplayText: String {
+        if isBarbell, weight <= 0, !hasExplicitWeight, !bodyweight { return "" }
+        return ExpandedSetDraftModel.displayWeightText(
+            totalWeight, hasExplicitEntry: hasExplicitWeight, bodyweight: bodyweight)
+    }
+
     public var canonicalWeightKg: Double {
         WorkoutMath.canonical(weight, from: unit)
     }

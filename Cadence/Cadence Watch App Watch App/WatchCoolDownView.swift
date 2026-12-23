@@ -14,28 +14,13 @@ struct WatchCoolDownView: View {
         WatchPhaseTimerView(
             title: WatchPhasePresentation.coolDownTitle,
             tint: WatchTone.coolDown,
-            centerTint: WatchTone.coolDown,
             remaining: model.cooldownTimerModel.remaining,
-            isPaused: model.cooldownTimerModel.isPaused,
             bpm: watchManager.currentBPM,
-            centerSystemImage: WatchPhasePresentation.endSystemImage,
             centerAccessibilityLabel: Text("End"),
             identifierPrefix: "watchCooldown",
             centerAccessibilityIdentifier: "watchCooldown.end",
-            onPause: {
-                WatchHaptics.tap()
-                if model.cooldownTimerModel.isPaused {
-                    model.cooldownTimerModel.resume()
-                } else {
-                    model.cooldownTimerModel.pause()
-                }
-            },
             onCenter: {
                 endCooldown()
-            },
-            onAddOneMinute: {
-                WatchHaptics.tap()
-                model.cooldownTimerModel.add(60)
             },
             progress: model.cooldownTimerModel.progress)
         .onAppear {

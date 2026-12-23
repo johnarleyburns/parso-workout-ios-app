@@ -311,6 +311,9 @@ public final class WatchStrengthFlowModel {
     public var lastPerformedByName: String?
 
     public let unit: MeasurementUnitPreference
+    /// Whether the set-entry card exposes the optional RPE/RIR row. Captured
+    /// from the athlete's setting when the workout starts; hidden by default.
+    public let showsEffort: Bool
     let cooldownDefault: Int
     let warmupDefault: Int
     let restDefault: Int
@@ -347,10 +350,12 @@ public final class WatchStrengthFlowModel {
     public init(context: WatchStrengthPersistence, unit: MeasurementUnitPreference = .kilograms,
                 cooldownDefault: Int = 5, restDefault: Int = 90, warmupDefault: Int = 0,
                 setDefaultHistory: WatchSetDefaultHistoryProviding? = nil,
-                defaultRepScheme: [Int]? = nil) {
+                defaultRepScheme: [Int]? = nil,
+                showsEffort: Bool = false) {
         self.context = context
         self.setDefaultHistory = setDefaultHistory
         self.unit = unit
+        self.showsEffort = showsEffort
         self.cooldownDefault = cooldownDefault
         self.warmupDefault = warmupDefault
         self.restDefault = restDefault

@@ -71,13 +71,7 @@ extension HomeView {
                                 argument: String(localized: "Thank you for supporting us"))
                             supporterThanksPresented = true
                         },
-                        onSettings: { path.append(HomeRoute.settings) },
-                        onRoutines: startStrengthRoutines,
-                        onYoga: { yogaHomePresented = true },
-                        onSavedWorkouts: { path.append(HomeRoute.savedWorkouts) },
-                        onThisWeek: { rootTabSelection.wrappedValue = .progress },
-                        onFillGaps: { fillGapsPresented = true },
-                        onEasyOptions: { recoveryOptionsPresented = true })
+                        onSettings: { path.append(HomeRoute.settings) })
                     todayPrimaryColumn(containerWidth: layout.insideWidth)
                 }
                 .id("week.top")

@@ -7,37 +7,36 @@ import CadencePhoneFeatures
 struct StrengthPlatesSheet: View {
     let exerciseName: String
     let unit: MeasurementUnitPreference
+    /// Current draft plate load (bar excluded), in display units.
     let targetDisplayWeight: Double
     let barWeightKg: Double
     let profileID: String
     let onApplyPlateMath: (Double, Double) -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @State private var showPlateMath = false
+    @State private var editor: PlateStackEditor
+    @State private var didChange = false
 
-    private var barDisplay: Decimal {
-        let value = WorkoutMath.display(barWeightKg, in: unit)
-        return Decimal(string: String(format: "%.4f", value)) ?? Decimal(0)
+    init(exerciseName: String,
+         unit: MeasurementUnitPreference,
+         targetDisplayWeight: Double,
+         barWeightKg: Double,
+         profileID: String,
+         onApplyPlateMath: @escaping (Double, Double) -> Void) {
+        self.exerciseName = exerciseName
+        self.unit = unit
+        self.targetDisplayWeight = targetDisplayWeight
+        self.barWeightKg = barWeightKg
+        self.profileID = profileID
+        self.onApplyPlateMath = onApplyPlateMath
+        let barDisplay = WorkoutMath.display(barWeightKg, in: unit)
+        _editor = State(initialValue: PlateStackEditor(
+            unit: unit,
+            barWeightKg: barWeightKg,
+            targetTotalDisplay: targetDisplayWeight + barDisplay))
     }
 
-    private var targetText: String {
-        let value = targetDisplayWeight + WorkoutMath.display(barWeightKg, in: unit)
-        return String(format: "%.2f", value)
-            .replacingOccurrences(of: "0+$", with: "", options: .regularExpression)
-            .replacingOccurrences(of: "\\.$", with: "", options: .regularExpression)
-    }
-
-    private var perSidePlates: [Decimal] {
-        let target = Decimal(string: String(format: "%.4f", targetDisplayWeight + WorkoutMath.display(barWeightKg, in: unit))) ?? Decimal(0)
-        let loaded = PlateInventoryStore().load(profileID: profileID, unit: unit)
-            ?? PlateInventory.example(profileID: profileID, unit: unit)
-        if case .exact(let option) = PlateLoadSolver.solve(targetTotal: target,
-                                                            barWeight: barDisplay,
-                                                            pairs: loaded.pairs) {
-            return option.perSidePlates
-        }
-        return []
-    }
+    private var perSidePlates: [Decimal] { editor.perSidePlateList }
 
     private var barText: String {
         Format.weight(barWeightKg, unit: unit, decimals: 0)
@@ -45,36 +44,30 @@ struct StrengthPlatesSheet: View {
 
     var body: some View {
         StrengthSheetChrome(title: String(localized: "Plates, each side")) {
-            VStack(spacing: 16) {
+            VStack(spacing: 12) {
                 plateVisual
-                Button {
-                    showPlateMath = true
-                } label: {
-                    HStack {
-                        Text("Bar")
-                            .cadenceFont(.body)
-                            .foregroundStyle(CadenceTheme.textPrimary)
-                        Spacer(minLength: 8)
-                        Text(verbatim: barText)
-                            .cadenceFont(.body)
-                            .foregroundStyle(CadenceTheme.textSecondary)
-                        Image(systemName: "chevron.right")
-                            .cadenceFont(.captionSemibold)
-                            .foregroundStyle(CadenceTheme.textSecondary)
-                            .accessibilityHidden(true)
-                    }
-                    .padding(.horizontal, CadenceTheme.cardInset)
-                    .frame(minHeight: CadenceTheme.rowMinHeight)
-                    .background(CadenceTheme.card,
-                                in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
-                                                     style: .continuous))
-                    .contentShape(Rectangle())
+                Text(verbatim: "\(format(editor.totalDisplay)) \(unit.abbreviation)")
+                    .cadenceFont(.title)
+                    .monospacedDigit()
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .accessibilityLabel("Total weight \(format(editor.totalDisplay)) \(unit.abbreviation)")
+                    .accessibilityIdentifier("strength.plates.total")
+                HStack {
+                    Text("Bar")
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                    Spacer(minLength: 8)
+                    Text(verbatim: "\(barText) bar")
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                 }
-                .buttonStyle(.plain)
+                .padding(.horizontal, CadenceTheme.cardInset)
+                .frame(minHeight: 36)
+                .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("strength.plates.bar")
-                Spacer(minLength: 0)
+                plateControls
                 Button {
-                    dismiss()
+                    applyAndDismiss()
                 } label: {
                     Text("Done").frame(maxWidth: .infinity)
                 }
@@ -85,14 +78,78 @@ struct StrengthPlatesSheet: View {
                 .accessibilityIdentifier("strength.plates.done")
             }
         }
-        .sheet(isPresented: $showPlateMath) {
-            PlateMathSheet(profileID: profileID, unit: unit,
-                           initialTargetText: targetText,
-                           initialBarWeight: barWeightKg) { plates, barKg in
-                onApplyPlateMath(plates, barKg)
+        .accessibilityIdentifier("strength.plates.sheet")
+        .onDisappear {
+            if didChange {
+                didChange = false
+                onApplyPlateMath(NSDecimalNumber(decimal: editor.rawPlateLoadDisplay).doubleValue,
+                                 barWeightKg)
             }
         }
-        .accessibilityIdentifier("strength.plates.sheet")
+    }
+
+    private var plateControls: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(editor.counts.enumerated()), id: \.element.id) { index, row in
+                HStack(spacing: 8) {
+                    Button {
+                        adjust(row.weight, by: -1)
+                    } label: {
+                        Image(systemName: "minus")
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(row.count == 0)
+                    .accessibilityLabel("Remove \(format(row.weight)) plate from each side")
+                    .accessibilityIdentifier("strength.plates.minus.\(format(row.weight))")
+
+                    Text(verbatim: "\(format(row.weight))")
+                        .cadenceFont(.bodySemibold)
+                        .monospacedDigit()
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .frame(maxWidth: .infinity)
+                    Text(verbatim: "×\(row.count)")
+                        .cadenceFont(.caption)
+                        .monospacedDigit()
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .frame(minWidth: 28, alignment: .trailing)
+                    Button {
+                        adjust(row.weight, by: 1)
+                    } label: {
+                        Image(systemName: "plus")
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Add \(format(row.weight)) plate to each side")
+                    .accessibilityIdentifier("strength.plates.plus.\(format(row.weight))")
+                }
+                .padding(.horizontal, 4)
+                .frame(minHeight: 44)
+                if index < editor.counts.count - 1 {
+                    Divider().overlay(CadenceTheme.separator)
+                }
+            }
+        }
+        .background(CadenceTheme.card,
+                    in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
+                                         style: .continuous))
+        .accessibilityIdentifier("strength.plates.controls")
+    }
+
+    private func adjust(_ weight: Decimal, by delta: Int) {
+        if editor.adjust(weight: weight, by: delta) {
+            didChange = true
+            Haptics.selection()
+        }
+    }
+
+    private func applyAndDismiss() {
+        didChange = false
+        onApplyPlateMath(NSDecimalNumber(decimal: editor.rawPlateLoadDisplay).doubleValue,
+                         barWeightKg)
+        dismiss()
     }
 
     private var plateVisual: some View {
@@ -137,8 +194,18 @@ struct StrengthPlatesSheet: View {
         return CadenceTheme.warning
     }
 
+    private func format(_ value: Decimal) -> String {
+        let double = NSDecimalNumber(decimal: value).doubleValue
+        let rounded = (double * 100).rounded() / 100
+        if rounded == rounded.rounded() { return String(format: "%.0f", rounded) }
+        var text = String(format: "%.2f", rounded)
+        while text.hasSuffix("0") { text.removeLast() }
+        if text.hasSuffix(".") { text.removeLast() }
+        return text
+    }
+
     private func formatDecimal(_ value: Decimal) -> String {
-        NSDecimalNumber(decimal: value).stringValue
+        format(value)
     }
 }
 

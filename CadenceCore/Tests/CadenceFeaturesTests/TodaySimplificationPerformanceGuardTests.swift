@@ -48,30 +48,31 @@ struct TodaySimplificationPerformanceGuardTests {
         #expect(controls.contains("case .yoga: return \"Yoga\""))
         #expect(controls.contains("case .yoga: onYoga()"))
         #expect(!controls.contains("HomeStartList.rows(recentCardio:"))
-        #expect(controls.contains("All activities"))
-        #expect(controls.contains("showingAllActivities = true"))
-        #expect(controls.contains("CardioTypePickerView("))
+        #expect(!controls.contains("All activities"))
+        #expect(!controls.contains("showingAllActivities = true"))
+        #expect(!controls.contains("CardioTypePickerView("))
+        #expect(controls.contains("Text(\"Easy options\")"))
+        #expect(controls.contains("onEasyOptions()"))
         #expect(controls.contains("case .strength: onQuickLift()"))
         #expect(controls.contains("case .cardio: onQuickCardio()"))
     }
 
-    @Test func removedTodayItemsRemainReachableFromHeaderOverflow() throws {
+    @Test func todayHeaderOverflowIsRemovedAndEasyOptionsMovedToStart() throws {
         let header = try source("Cadence/Cadence/Features/Home/TodayRedesignViews.swift")
-        #expect(header.contains("Menu {"))
-        #expect(header.contains("accessibilityIdentifier(\"home.more\")"))
-        #expect(header.contains(".cadenceStableMenu()"))
-        #expect(!header.contains("History"))
-        for label in ["Browse routines", "Yoga", "Saved workouts", "This Week",
-                      "Fill the Gaps", "Easy options"] {
-            #expect(header.contains("Label(\"\(label)\""), "overflow missing \(label)")
-        }
+        #expect(!header.contains("Menu {"))
+        #expect(!header.contains("home.more"))
+        #expect(!header.contains("Label(\"Saved workouts\""))
+        #expect(!header.contains("Label(\"Browse routines\""))
         let scroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
-        #expect(scroll.contains("onRoutines: startStrengthRoutines"))
-        #expect(scroll.contains("onYoga: { yogaHomePresented = true }"))
-        #expect(scroll.contains("onSavedWorkouts: { path.append(HomeRoute.savedWorkouts) }"))
-        #expect(scroll.contains("onThisWeek: { rootTabSelection.wrappedValue = .progress }"))
-        #expect(scroll.contains("onFillGaps: { fillGapsPresented = true }"))
-        #expect(scroll.contains("onEasyOptions: { recoveryOptionsPresented = true }"))
+        #expect(!scroll.contains("onRoutines:"))
+        #expect(!scroll.contains("onYoga:"))
+        #expect(!scroll.contains("onSavedWorkouts:"))
+        #expect(scroll.contains("onSettings: { path.append(HomeRoute.settings) }"))
+        let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
+        #expect(controls.contains("Text(\"Easy options\")"))
+        #expect(controls.contains("onEasyOptions()"))
+        let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
+        #expect(content.contains("onEasyOptions: { recoveryOptionsPresented = true }"))
     }
 
     @Test func supporterBadgeIsHeartOnlyAndTapsShowThanks() throws {
@@ -258,9 +259,9 @@ struct TodaySimplificationPerformanceGuardTests {
         let beforePhoneMain = String(layout[..<phoneMain.lowerBound])
         let lastBanner = try #require(beforePhoneMain.range(of: "partnerFocusTurnBanner", options: .backwards))
         #expect(lastBanner.lowerBound > beforePhoneMain.range(of: "if hasPartners")!.lowerBound)
-        let focus = try source("Cadence/Cadence/Features/Train/SessionView+StrengthFocus.swift")
-        #expect(focus.contains("let nextPerformer: String? = hasPartners ? partnerNextTurn?.name ?? partnerCurrentTurn?.name : nil"))
-        #expect(focus.contains("return nextPerformer.map { \"\\($0) · \\(base)\" } ?? base"))
+        let nextUp = try source("Cadence/Cadence/Features/Train/SessionView+StrengthRestNextUp.swift")
+        #expect(nextUp.contains("nextUpPerformerName(target.pending)"))
+        #expect(nextUp.contains("performer.map { \"\\($0) · \\(base)\" } ?? base"))
     }
 
     // MARK: Watch ends with phone inactivity

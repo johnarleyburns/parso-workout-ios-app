@@ -145,11 +145,11 @@ struct WatchPhoneFieldTestRequirementsTests {
         #expect(!headerText.contains("WatchSetProgressLabel(card: card)"))
         #expect(headerText.contains("titleRow(card)"))
         #expect(headerText.contains("watchSet.lastTime"))
-        #expect(headerText.contains("watchSet.rpe"))
+        #expect(!headerText.contains("watchSet.rpe"))
         let rowStart = titleRow.lowerBound
         let rowEnd = try #require(keypad.range(of: "private var currentSetType", range: rowStart..<keypad.endIndex))
         let rowText = String(keypad[rowStart..<rowEnd.lowerBound])
-        #expect(rowText.contains("watchSet.more"))
+        #expect(!rowText.contains("watchSet.more"))
         #expect(rowText.contains("card.exerciseName.localizedExerciseName"))
         #expect(rowText.contains("lifter.count <= 10"))
         #expect(rowText.contains(".watchBodyBold()"))
@@ -162,6 +162,10 @@ struct WatchPhoneFieldTestRequirementsTests {
         #expect(keypad.contains("ScrollView"))
         #expect(!keypad.contains("isCompact"))
         #expect(keypad.contains("bodyContent(card)"))
+        #expect(keypad.contains("if model.showsEffort"))
+        #expect(keypad.contains("WatchSetEffortModeRow("))
+        #expect(keypad.contains("watchSet.details"))
+        #expect(keypad.contains("watchSet.more"))
     }
 
     @Test func weightAndRepsShareEqualHalvesOnOneRow() throws {
@@ -223,8 +227,9 @@ struct WatchPhoneFieldTestRequirementsTests {
         #expect(!controls.contains("case .run: onCardio(.run)"))
         #expect(!controls.contains("case .walk: onCardio(.walk)"))
         #expect(!controls.contains("onIntervals"))
-        #expect(controls.contains("All activities"))
-        #expect(controls.contains("CardioTypePickerView("))
+        #expect(!controls.contains("All activities"))
+        #expect(!controls.contains("CardioTypePickerView("))
+        #expect(controls.contains("Text(\"Easy options\")"))
 
         // Run/Walk (and other GPS cardios) open CardioGoalSheet, which offers
         // Steady state vs Intervals.

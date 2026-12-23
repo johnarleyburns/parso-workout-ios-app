@@ -278,15 +278,15 @@ struct RedesignPhase7Tests {
 
     @Test func setCardUsesTheTwoFramePhotoBandInsteadOfATinyThumbnail() throws {
         let flow = try source("Cadence/Cadence/Features/Train/StrengthSetFlowViews.swift")
+        let rest = try source("Cadence/Cadence/Features/Train/StrengthRestSurface.swift")
         let cardStart = try #require(flow.range(of: "struct StrengthSetCardSurface"))
-        let restStart = try #require(flow.range(of: "struct StrengthRestSurface"))
-        let card = String(flow[cardStart.lowerBound..<restStart.lowerBound])
+        let card = String(flow[cardStart.lowerBound...])
         #expect(card.contains("ExercisePhotoRow("))
         #expect(card.contains("StrengthSetCardLayoutPolicy.resolvedBandHeight("))
         #expect(!card.contains("ExerciseThumbnail("))
         #expect(!card.contains("compact: true"))
-        #expect(flow.contains("StrengthRestSurface"))
-        #expect(flow.contains("customSize: CGFloat(StrengthSetCardLayoutPolicy.restImageSize)"))
+        #expect(rest.contains("struct StrengthRestSurface"))
+        #expect(rest.contains("customSize: CGFloat(StrengthSetCardLayoutPolicy.restImageSize)"))
 
         let photo = try source("Cadence/Cadence/Features/Train/ExercisePhotoRow.swift")
         #expect(photo.contains("fixedHeight"))

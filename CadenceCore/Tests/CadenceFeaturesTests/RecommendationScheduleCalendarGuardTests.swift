@@ -193,8 +193,10 @@ struct RecommendationScheduleCalendarGuardTests {
     }
 
     @Test func everyRoutineAndCardioPlanSurfaceEmbedsSchedule() throws {
+        let routineDetail = try source("Cadence/Cadence/Features/Library/RoutineDetailView.swift")
+        #expect(!routineDetail.contains("ScheduleWorkoutSection"),
+                "calendar entry lives on the Calendar surface, not routine detail")
         let surfaces = [
-            "Cadence/Cadence/Features/Library/RoutineDetailView.swift",
             "Cadence/Cadence/Features/Yoga/YogaRoutineDetailView.swift",
             "Cadence/Cadence/Features/Train/CustomRoutineEditorView.swift",
             "Cadence/Cadence/Features/Yoga/YogaRoutineBuilderView.swift",
@@ -216,7 +218,7 @@ struct RecommendationScheduleCalendarGuardTests {
     @Test func calendarFlowForcesCheckboxAndRemovesStart() throws {
         let detail = try source("Cadence/Cadence/Features/Library/RoutineDetailView.swift")
         #expect(detail.contains("scheduleOnly"))
-        #expect(detail.contains("forcedOn"))
+        #expect(!detail.contains("forcedOn"))
         #expect(detail.contains("if !scheduleOnly"))
         let yoga = try source("Cadence/Cadence/Features/Yoga/YogaRoutineDetailView.swift")
         #expect(yoga.contains("scheduleOnly"))

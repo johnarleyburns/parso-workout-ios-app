@@ -27,15 +27,16 @@ struct HomeCompactLayoutGuardTests {
         #expect(card.contains("ThisWeekCompactPresentation.ringDiameter"))
     }
 
-    @Test func startWorkoutListIsStrengthAndCardioWithAllActivitiesSheet() throws {
+    @Test func startWorkoutListHasEasyOptionsInsteadOfAllActivities() throws {
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
         #expect(controls.contains("Start a workout"))
         #expect(controls.contains("case strength, cardio, yoga"))
         #expect(!controls.contains("HomeStartList.rows(recentCardio:"))
         #expect(!controls.contains("HomeStartList.moreChoices()"))
-        #expect(controls.contains("All activities"))
-        #expect(controls.contains("CardioTypePickerView("))
-        #expect(controls.contains("home.start.more"))
+        #expect(!controls.contains("All activities"))
+        #expect(!controls.contains("CardioTypePickerView("))
+        #expect(controls.contains("Text(\"Easy options\")"))
+        #expect(controls.contains("home.start.easyOptions"))
     }
 
     @Test func sectionCardPaddingIsDoubleThePreviousInset() {
@@ -99,13 +100,11 @@ struct HomeCompactLayoutGuardTests {
         #expect(!home.contains("homeSavedRoutinesRow"))
 
         let header = try source("Cadence/Cadence/Features/Home/TodayRedesignViews.swift")
-        #expect(header.contains("onYoga"))
-        #expect(header.contains("Label(\"Yoga\""))
-        #expect(header.contains("Label(\"Fill the Gaps\""))
-        #expect(header.contains("Label(\"Easy options\""))
-        #expect(header.contains("Label(\"Saved workouts\""))
-        #expect(header.contains("Label(\"This Week\""))
-        #expect(header.contains("Label(\"Browse routines\""))
+        #expect(!header.contains("Menu {"))
+        #expect(!header.contains("home.more"))
+        #expect(!header.contains("Label(\"Saved workouts\""))
+        #expect(!header.contains("Label(\"All Activities\""))
+        #expect(header.contains("home.settings"))
 
         let progress = try source("Cadence/Cadence/Features/Progress/ProgressView.swift")
         #expect(!progress.contains("ProgressObservationsView"))

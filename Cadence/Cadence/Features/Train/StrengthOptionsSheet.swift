@@ -20,7 +20,8 @@ enum StrengthOptionsAction: Hashable {
     case saveHealth
     case workoutSettings
     case pause
-    case toggleEffortMode
+    case toggleShowEffort
+    case routineDetails
 }
 
 /// The redesigned workout options sheet (SPEC §4.6 `More`): exercise,
@@ -34,9 +35,31 @@ struct StrengthOptionsSheet: View {
     let healthSaved: Bool
     let hasSets: Bool
     let isPaused: Bool
-    let effortModeLabel: String
+    private let initialShowsEffort: Bool
     let heartRateValue: String
     let onSelect: (StrengthOptionsAction) -> Void
+    @State private var showsEffort: Bool
+
+    init(exerciseName: String,
+         currentKind: SetKind,
+         restSeconds: Int,
+         healthSaved: Bool,
+         hasSets: Bool,
+         isPaused: Bool,
+         showsEffort: Bool,
+         heartRateValue: String,
+         onSelect: @escaping (StrengthOptionsAction) -> Void) {
+        self.exerciseName = exerciseName
+        self.currentKind = currentKind
+        self.restSeconds = restSeconds
+        self.healthSaved = healthSaved
+        self.hasSets = hasSets
+        self.isPaused = isPaused
+        self.initialShowsEffort = showsEffort
+        self.heartRateValue = heartRateValue
+        self.onSelect = onSelect
+        _showsEffort = State(initialValue: showsEffort)
+    }
 
     var body: some View {
         StrengthSheetChrome(title: exerciseName) {
@@ -58,6 +81,10 @@ struct StrengthOptionsSheet: View {
                     card {
                         optionRow("Add exercise", identifier: "strength.options.addExercise") {
                             onSelect(.addExercise)
+                        }
+                        divider
+                        optionRow("Routine details", identifier: "strength.options.routineDetails") {
+                            onSelect(.routineDetails)
                         }
                         divider
                         valueRow("Rest timer", value: Format.clock(restSeconds),
@@ -102,9 +129,10 @@ struct StrengthOptionsSheet: View {
                             onSelect(.restrictEquipment)
                         }
                         divider
-                        valueRow("Effort", value: effortModeLabel,
-                                 identifier: "strength.options.effort") {
-                            onSelect(.toggleEffortMode)
+                        checkRow("Show RPE/RIR", isOn: showsEffort,
+                                 identifier: "strength.options.showEffort") {
+                            showsEffort.toggle()
+                            onSelect(.toggleShowEffort)
                         }
                         divider
                         optionRow("Workout settings", identifier: "strength.options.workoutSettings") {
@@ -146,6 +174,7 @@ struct StrengthOptionsSheet: View {
             }
         }
         .accessibilityIdentifier("strength.options.sheet")
+        .onAppear { showsEffort = initialShowsEffort }
     }
 
     private var divider: some View {
@@ -192,6 +221,30 @@ struct StrengthOptionsSheet: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier)
+    }
+
+    private func checkRow(_ title: LocalizedStringKey, isOn: Bool, identifier: String,
+                          action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Text(title)
+                    .cadenceFont(.body)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                Spacer(minLength: 8)
+                if isOn {
+                    Image(systemName: "checkmark")
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.accentText)
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(.horizontal, CadenceTheme.cardInset)
+            .frame(minHeight: CadenceTheme.rowMinHeight)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(identifier)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
     private func rowContent(_ title: LocalizedStringKey, value: String?, chevron: Bool) -> some View {

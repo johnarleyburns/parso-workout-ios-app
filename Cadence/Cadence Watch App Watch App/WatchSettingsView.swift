@@ -32,6 +32,17 @@ struct WatchSettingsView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("watch.settings.spokenCues")
+                Button {
+                    WatchHaptics.tap()
+                    watchAppSettings.showStrengthEffort.toggle()
+                } label: {
+                    WatchTitleSubtitleCard(
+                        title: "Show RPE/RIR",
+                        subtitle: watchAppSettings.showStrengthEffort
+                            ? String(localized: "On") : String(localized: "Off"))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("watch.settings.showEffort")
 
                 Text("Phone sync")
                     .watchCaptionSemibold()

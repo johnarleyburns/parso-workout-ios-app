@@ -34,7 +34,7 @@ struct ReleasePhoneGuardTests {
 
     @Test func scheduleCallersPassEstimateAvailability() throws {
         let callers = [
-            ("Cadence/Cadence/Features/Library/RoutineDetailView.swift", true),
+            ("Cadence/Cadence/Features/Library/RoutineDetailView.swift", false),
             ("Cadence/Cadence/Features/Yoga/YogaRoutineDetailView.swift", true),
             ("Cadence/Cadence/Features/Yoga/YogaRoutineBuilderView.swift", true),
             ("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Volume.swift", true),
@@ -97,8 +97,8 @@ struct ReleasePhoneGuardTests {
         #expect(schedule.contains("ScheduledWorkoutStore.updateSchedules"))
         #expect(schedule.contains("scheduledWorkoutChanged"))
         let detail = try source("Cadence/Cadence/Features/Library/RoutineDetailView.swift")
-        #expect(detail.contains("CustomRoutineFactory.planIDPrefix"))
-        #expect(detail.contains("customRoutineID: scheduleRoutineID"))
+        #expect(!detail.contains("ScheduleWorkoutSection("))
+        #expect(!detail.contains("customRoutineID: scheduleRoutineID"))
 
         let yoga = try source("Cadence/Cadence/Features/Yoga/YogaRoutineBuilderView.swift")
         #expect(!yoga.contains("CadenceToolbarEditButton"))
@@ -129,9 +129,9 @@ struct ReleasePhoneGuardTests {
 
     @Test func layoutCardsAreRemovedFromExercisesAndSchedule() throws {
         let routine = try source("Cadence/Cadence/Features/Library/RoutineDetailView.swift")
-        let scheduleStart = try #require(routine.range(of: "ScheduleWorkoutSection("))
-        let scheduleTail = String(routine[scheduleStart.lowerBound...])
-        #expect(!scheduleTail.prefix(700).contains(".background(.background.secondary"))
+        #expect(!routine.contains("ScheduleWorkoutSection("),
+                "routine detail no longer embeds the calendar-only schedule section")
+        #expect(!routine.contains("ExercisePhotoExpansionRow("))
         #expect(!routine.contains(".padding()\n        .background(.background.secondary"))
         let editing = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Editing.swift")
         #expect(!editing.contains(".workoutPlanRowCard()"))

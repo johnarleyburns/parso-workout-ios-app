@@ -210,7 +210,7 @@ extension HomeView {
             // intermediate review sheet.
             startHomeRecommendation(recommendation)
         case .browseRoutines:
-            path.append(HomeRoute.savedWorkouts)
+            startStrengthRoutines()
         case .findExercises:
             rootTabSelection.wrappedValue = .search
         case .viewThisWeek:

@@ -109,8 +109,6 @@ extension HomeView {
             path.append(HomeRoute.equipmentRestrictions)
         } else if arguments.contains("-CadenceScreenshotSettings") {
             path.append(HomeRoute.settings)
-        } else if arguments.contains("-CadenceScreenshotPrograms") {
-            path.append(HomeRoute.savedWorkouts)
         } else if arguments.contains("-CadenceScreenshotCoach") {
             path.append(HomeRoute.coach)
         } else if arguments.contains("-CadenceScreenshotFind") {
@@ -144,7 +142,8 @@ extension HomeView {
             onSuggested: { openTodaySuggestion() },
             onCardio: { start($0) },
             onCustomCardio: { startOtherCardio(description: $0, gps: $1, mode: $2, intervalProtocolID: $3) },
-            onSuggestedCardio: requestSuggestedCardio)
+            onSuggestedCardio: requestSuggestedCardio,
+            onEasyOptions: { recoveryOptionsPresented = true })
     }
 
     /// Rows for the compact dual card; empty keeps the existing hero. Only the

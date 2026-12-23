@@ -6,7 +6,6 @@ import Foundation
 public enum HomeMenuDestination: String, CaseIterable, Equatable, Sendable, Identifiable {
     case routines
     case yoga
-    case savedWorkouts
     case thisWeek
     case fillGaps
     case easyOptions
@@ -29,9 +28,7 @@ public enum RootTabItem: String, CaseIterable, Equatable, Sendable, Identifiable
 
 public enum HomeToolbarPresentation {
     /// Today overflow destinations in shipping order.
-    public static let menu: [HomeMenuDestination] = [
-        .routines, .yoga, .savedWorkouts, .thisWeek, .fillGaps, .easyOptions, .settings
-    ]
+    public static let menu: [HomeMenuDestination] = [.settings]
     /// Visible tab-bar items, in shipping order.
     public static let tabs: [RootTabItem] = [.workout, .progress, .find]
 }

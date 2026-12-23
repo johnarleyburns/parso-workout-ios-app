@@ -39,7 +39,7 @@ struct RowExpansionTests {
 
 @Suite("Exercise photo expansion surfaces")
 struct ExercisePhotoExpansionSurfaceTests {
-    @Test func routinePickerAndYogaShareTheSameExpansionControls() throws {
+    @Test func routineRowsUsePlainDisclosuresAndPickerYogaKeepPhotoExpansion() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
@@ -48,9 +48,10 @@ struct ExercisePhotoExpansionSurfaceTests {
 
         let routine = try String(contentsOf: root.appendingPathComponent(
             "Cadence/Cadence/Features/Library/RoutineDetailView.swift"), encoding: .utf8)
-        #expect(routine.contains("ExercisePhotoExpansionRow("))
-        #expect(routine.contains("ExpandAllControl("))
-        #expect(routine.contains("routine.toggleAllPhotos"))
+        #expect(!routine.contains("ExercisePhotoExpansionRow("))
+        #expect(!routine.contains("routine.toggleAllPhotos"))
+        #expect(routine.contains("routine.exercise.toggle."))
+        #expect(routine.contains("routine.exercise.showDetails."))
 
         let picker = try String(contentsOf: root.appendingPathComponent(
             "Cadence/Cadence/Features/Train/ExercisePickerView+Equipment.swift"), encoding: .utf8)

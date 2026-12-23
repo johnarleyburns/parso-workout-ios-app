@@ -54,6 +54,7 @@ struct SessionView: View {
     @AppStorage("kettlebellInfoShown") var kettlebellInfoShown = false
     @State var showDeleteConfirm = false
     @State var showWorkoutCompletePrompt = false
+    @State var workoutCompleteEnding = false
 
     @State var healthSaved = false
     @State var allPeople: [Person] = []
@@ -99,6 +100,7 @@ struct SessionView: View {
     @State var strengthOptionsPresented = false
     @State var strengthFinishPresented = false
     @State var strengthWorkoutDetailsPresented = false
+    @State var liveRoutineDetailsPresented = false
     @State var autoPresentedEmptyAdd = false
 
     @State var prMoment: PRMoment?

@@ -172,8 +172,6 @@ struct CatalogLocalizationTests {
         Entry(id: "P096", symbol: "SuggestedCardioPreviewView", path: "Cadence/Cadence/Features/Home/WorkoutForYouModalityView.swift"),
         Entry(id: "P097", symbol: "SuggestedExerciseInfoView", path: "Cadence/Cadence/Features/Home/SuggestedExerciseInfoView.swift"),
         Entry(id: "P098", symbol: "SwimRecordView", path: "Cadence/Cadence/Features/Cardio/SwimRecordView.swift"),
-        Entry(id: "P099", symbol: "TemplateEditorView", path: "Cadence/Cadence/Features/Train/TemplatesView.swift"),
-        Entry(id: "P100", symbol: "TemplatesView", path: "Cadence/Cadence/Features/Train/TemplatesView.swift"),
         Entry(id: "P101", symbol: "TestsView", path: "Cadence/Cadence/Features/Tests/TestsView.swift"),
         Entry(id: "P102", symbol: "TimerCardioSetupView", path: "Cadence/Cadence/Features/Cardio/TimerCardioSetupView.swift"),
         Entry(id: "P103", symbol: "TrainingProgressView", path: "Cadence/Cadence/Features/Progress/ProgressView.swift"),
@@ -197,7 +195,7 @@ struct CatalogLocalizationTests {
         Entry(id: "P121", symbol: "YogaSessionSummaryView", path: "Cadence/Cadence/Features/Yoga/YogaSessionSummaryView.swift"),
         Entry(id: "P122", symbol: "StrengthStartView", path: "Cadence/Cadence/Features/Train/StrengthStartView.swift"),
         Entry(id: "P123", symbol: "StrengthSetCardSurface", path: "Cadence/Cadence/Features/Train/StrengthSetFlowViews.swift"),
-        Entry(id: "P124", symbol: "StrengthRestSurface", path: "Cadence/Cadence/Features/Train/StrengthSetFlowViews.swift"),
+        Entry(id: "P124", symbol: "StrengthRestSurface", path: "Cadence/Cadence/Features/Train/StrengthRestSurface.swift"),
         Entry(id: "P125", symbol: "StrengthOptionsSheet", path: "Cadence/Cadence/Features/Train/StrengthOptionsSheet.swift"),
         Entry(id: "P126", symbol: "StrengthPlanSheet", path: "Cadence/Cadence/Features/Train/StrengthPlanSheets.swift"),
         Entry(id: "P127", symbol: "StrengthSetsSheet", path: "Cadence/Cadence/Features/Train/StrengthSetsSheet.swift"),
@@ -227,7 +225,7 @@ struct CatalogLocalizationTests {
 
     @Test func everyCatalogScreenHasItsRenderer() throws {
         let root = root()
-        #expect(Self.entries.count == 204)
+        #expect(Self.entries.count == 202)
         for entry in Self.entries {
             let url = root.appendingPathComponent(entry.path)
             let source = try String(contentsOf: url, encoding: .utf8)

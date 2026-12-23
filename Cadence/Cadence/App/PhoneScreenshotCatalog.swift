@@ -69,8 +69,6 @@ enum PhoneScreenshotScreen: String, CaseIterable, Hashable {
     case exerciseSwapView = "ExerciseSwapView"
     case findExercisesView = "FindExercisesView"
     case exerciseDetailView = "ExerciseDetailView"
-    case templatesView = "TemplatesView"
-    case templateEditorView = "TemplateEditorView"
     case customExerciseEditView = "CustomExerciseEditView"
     case customRoutineEditorView = "CustomRoutineEditorView"
     case customRoutineDetailView = "CustomRoutineDetailView"

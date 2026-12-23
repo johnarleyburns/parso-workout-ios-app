@@ -64,9 +64,9 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
         #expect(controls.contains("case strength, cardio, yoga"))
         #expect(!controls.contains("case strength, routines, run, walk, yoga, cycle"))
         #expect(!controls.contains("HomeStartList.rows(recentCardio:"))
-        #expect(controls.contains("All activities"))
-        #expect(controls.contains("home.start.more"))
-        #expect(controls.contains("CardioTypePickerView("))
+        #expect(!controls.contains("All activities"))
+        #expect(controls.contains("Text(\"Easy options\")"))
+        #expect(controls.contains("home.start.easyOptions"))
         #expect(controls.contains("LazyVGrid"))
     }
 

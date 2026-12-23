@@ -99,7 +99,7 @@ struct TodayFollowUp20261219Tests {
         let supportingSections = try source("Cadence/Cadence/Features/Home/HomeTodaySupportingSections.swift")
         let remaining = try chunk(in: supportingSections,
                                   from: "var homeRemainingScheduleSection",
-                                  to: "var homeSavedRoutinesRow")
+                                  to: "var homeWeeklySummaryRow")
         #expect(remaining.contains("cachedTodayScheduledItems"))
         #expect(!remaining.contains("todayScheduledItems()"))
 

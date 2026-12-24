@@ -61,6 +61,8 @@ struct TodayScreenHeader: View {
                     .cadenceFont(.screenTitle)
                     .foregroundStyle(CadenceTheme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
+                    // One left edge for the greeting, date, card text and START.
+                    .padding(.leading, CadenceTheme.cardInset)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("home.title")
             }

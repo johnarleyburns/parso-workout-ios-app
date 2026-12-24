@@ -11,11 +11,7 @@ import CadencePhoneFeatures
 struct HomeRecommendAnotherWorkoutLoadingCard: View {
     var body: some View {
         HStack(spacing: CadenceTheme.rowGap) {
-            Image(systemName: "sparkles")
-                .foregroundStyle(CadenceTheme.accentText)
-                .frame(width: CadenceTheme.rowIconColumn)
-                .accessibilityHidden(true)
-            Text("Recommend another workout")
+            Text("An optional extra workout for you")
                 .cadenceFont(.bodySemibold)
                 .foregroundStyle(CadenceTheme.textPrimary)
             Spacer(minLength: 0)
@@ -25,7 +21,7 @@ struct HomeRecommendAnotherWorkoutLoadingCard: View {
         .padding(.horizontal, CadenceTheme.cardInset)
         .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("Recommend another workout"))
+        .accessibilityLabel(Text("An optional extra workout for you"))
         .accessibilityValue(Text("Loading..."))
         .accessibilityIdentifier("home.recommendAnotherWorkout.loading")
     }
@@ -44,13 +40,8 @@ struct HomeRecommendAnotherWorkoutCard: View {
             showInfo = true
         } label: {
             HStack(spacing: CadenceTheme.rowGap) {
-                Image(systemName: recommendation.symbol)
-                    .cadenceFont(.bodySemibold)
-                    .foregroundStyle(CadenceTheme.accentText)
-                    .frame(width: CadenceTheme.rowIconColumn)
-                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
-                    Text("Recommend another workout")
+                    Text("An optional extra workout for you")
                         .cadenceFont(.captionSemibold)
                         .foregroundStyle(CadenceTheme.accentText)
                     Text(recommendation.title)
@@ -63,26 +54,35 @@ struct HomeRecommendAnotherWorkoutCard: View {
                         .foregroundStyle(CadenceTheme.textSecondary)
                         .accessibilityIdentifier("home.recommendAnotherWorkout.time")
                 }
-                Spacer(minLength: 0)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: recommendation.symbol)
+                    .cadenceFont(.title)
+                    .foregroundStyle(CadenceTheme.accentText)
+                    .frame(minWidth: CadenceTheme.hitTarget, minHeight: CadenceTheme.hitTarget)
+                    .accessibilityHidden(true)
                 Image(systemName: "chevron.right")
                     .cadenceFont(.captionSemibold)
                     .foregroundStyle(CadenceTheme.textSecondary)
                     .accessibilityHidden(true)
             }
             .padding(.vertical, CadenceTheme.rowVerticalPadding)
+            // Lines up with the text inside the card above.
+            .padding(.horizontal, CadenceTheme.cardInset)
             .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("Recommend another workout, \(recommendation.title), \(timeText)"))
+        .accessibilityLabel(Text(verbatim: [String(localized: "An optional extra workout for you"), recommendation.title, timeText]
+            .filter { !$0.isEmpty }.joined(separator: ", ")))
         .accessibilityHint(Text("Opens the recommendation details"))
         .accessibilityIdentifier("home.recommendAnotherWorkout")
         .sheet(isPresented: $showInfo) {
             HomeRecommendationDetailSheet(
                 recommendation: recommendation,
                 timeText: timeText,
-                titleText: String(localized: "Recommend another workout"),
+                titleText: String(localized: "An optional extra workout for you"),
                 onStart: onStart,
                 onShowAnother: onShowAnother)
         }

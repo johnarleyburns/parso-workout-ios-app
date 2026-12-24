@@ -10,9 +10,6 @@ struct HomeTodaySkippedScheduleRow: View {
 
     var body: some View {
         HStack(spacing: CadenceTheme.rowGap) {
-            Image(systemName: "minus.circle")
-                .foregroundStyle(CadenceTheme.textSecondary)
-                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                 Text("Skipped today")
                     .cadenceFont(.captionSemibold)

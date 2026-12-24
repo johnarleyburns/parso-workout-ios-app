@@ -14,7 +14,8 @@ struct WatchYogaRoutineDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 6) {
+            // Lazy, so opening a long routine never builds every pose at once.
+            LazyVStack(spacing: 6) {
                 startButton(identifier: "watch.yoga.start.top")
                 ForEach(plan.steps) { step in
                     NavigationLink {

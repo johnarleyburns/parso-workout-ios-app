@@ -172,7 +172,7 @@ struct RedesignPhase7Tests {
         #expect(!view.contains("ExercisePickerView(action: .use"))
 
         let session = try source("Cadence/Cadence/Features/Train/SessionView+RenderingSupport.swift")
-        #expect(session.contains("presentStrengthAdd(fromPlan: false)"))
+        #expect(session.contains("presentStrengthAdd()"))
     }
 
     // MARK: Sets end after the last planned set (SPEC §4.6 / §9.2)

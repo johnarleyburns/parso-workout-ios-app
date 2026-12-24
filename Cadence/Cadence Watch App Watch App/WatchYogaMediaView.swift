@@ -1,3 +1,4 @@
+import ImageIO
 import SwiftUI
 import UIKit
 import CadenceCore
@@ -37,7 +38,7 @@ enum WatchYogaImageCache {
         return cache
     }()
 
-    private static func bundledURL(forMediaFile file: String) -> URL? {
+    nonisolated private static func bundledURL(forMediaFile file: String) -> URL? {
         guard !file.isEmpty else { return nil }
         var name = file
         if name.hasPrefix("thumbs/") { name.removeFirst("thumbs/".count) }
@@ -71,5 +72,53 @@ enum WatchYogaImageCache {
         guard let image else { return nil }
         cache.setObject(image, forKey: key)
         return image
+    }
+
+    // MARK: List thumbnails
+
+    private static let thumbnails: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 160
+        return cache
+    }()
+
+    /// Longest side of a list photo: 64 pt wide at 2x, with room for tall poses.
+    nonisolated private static let thumbnailPixels = 192
+
+    static func cachedThumbnail(for media: YogaMedia?) -> UIImage? {
+        media.flatMap { thumbnails.object(forKey: cacheKey(for: $0)) }
+    }
+
+    /// Decodes a small copy off the main actor.
+    static func thumbnail(for media: YogaMedia?) async -> UIImage? {
+        guard let media else { return nil }
+        let key = cacheKey(for: media)
+        if let cached = thumbnails.object(forKey: key) { return cached }
+        let data = media.data
+        let file = media.file
+        let image = await Task.detached(priority: .userInitiated) {
+            decodeThumbnail(data: data, file: file)
+        }.value
+        if let image { thumbnails.setObject(image, forKey: key) }
+        return image
+    }
+
+    nonisolated private static func decodeThumbnail(data: Data?, file: String) -> UIImage? {
+        let source: CGImageSource?
+        if let data {
+            source = CGImageSourceCreateWithData(data as CFData, nil)
+        } else if let url = bundledURL(forMediaFile: file) {
+            source = CGImageSourceCreateWithURL(url as CFURL, nil)
+        } else {
+            source = nil
+        }
+        guard let source else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: thumbnailPixels,
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary).map { UIImage(cgImage: $0) }
     }
 }

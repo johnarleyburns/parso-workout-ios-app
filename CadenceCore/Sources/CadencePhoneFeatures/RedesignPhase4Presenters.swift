@@ -435,12 +435,16 @@ public enum RedesignIntervalsPresenter {
 // MARK: - HR Connect (SPEC §4.9)
 
 public enum RedesignHRConnectPresenter {
-    public static func appleWatchStatus(available: Bool, bpm: Int?) -> String {
+    public static func appleWatchStatus(available: Bool, bpm: Int?,
+                                        connecting: Bool = false) -> String {
         guard available else {
             return String(localized: "Unavailable", bundle: FeatureLocalization.bundle)
         }
         if bpm != nil {
             return String(localized: "Live", bundle: FeatureLocalization.bundle)
+        }
+        if connecting {
+            return String(localized: "Connecting…", bundle: FeatureLocalization.bundle)
         }
         return String(localized: "Connect", bundle: FeatureLocalization.bundle)
     }

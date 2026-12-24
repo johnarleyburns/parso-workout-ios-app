@@ -156,6 +156,24 @@ public final class WatchHRRelay {
         rejection == .alreadyActive
     }
 
+    /// True from the request until the first reading: the Watch is being opened
+    /// or its workout is starting. Restarting or stopping now would close it.
+    public var isConnecting: Bool {
+        switch state {
+        case .launchingWatchApp, .connecting, .waitingForSample: return true
+        default: return false
+        }
+    }
+
+    /// Whether a second start request for the same workout must leave the
+    /// current one alone. Starting again would stop the Watch workout first.
+    public func shouldKeepCurrentStart(requestedType: String, currentType: String?) -> Bool {
+        guard requestID != nil, requestedType == currentType else { return false }
+        if isConnecting { return true }
+        if case .live = state { return true }
+        return false
+    }
+
     public func timeout() {
         state = .timedOut(message: {
             #if os(Linux)

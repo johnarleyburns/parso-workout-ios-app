@@ -32,7 +32,7 @@ struct TodayFollowUp20261219Tests {
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
         #expect(controls.contains("case strength, cardio, yoga, easy"))
         #expect(controls.contains("return 2"))
-        #expect(controls.contains("minHeight: 132"))
+        #expect(controls.contains("LayoutMetrics.startTileHeight"))
         #expect(controls.contains("spacing: 12"))
     }
 
@@ -47,7 +47,7 @@ struct TodayFollowUp20261219Tests {
     @Test func launchTilesUseLargeEqualTargets() throws {
         let controls = try source("Cadence/Cadence/Features/Home/HomeWorkoutStartControls.swift")
         let tile = try chunk(in: controls, from: "private func launchTile", to: "private var")
-        #expect(tile.contains("minHeight: 132"))
+        #expect(tile.contains("LayoutMetrics.startTileHeight"))
         #expect(tile.contains("CadenceTheme.hitTarget"))
         #expect(!tile.contains(".frame(width: 32, height: 32)"))
         let supporting = try source("Cadence/Cadence/Features/Home/HomeTodaySupportingSections.swift")
@@ -57,27 +57,27 @@ struct TodayFollowUp20261219Tests {
 
     // MARK: Recommendation review label
 
-    @Test func strengthRecommendationReviewOffersChooseThisWorkout() throws {
+    @Test func recommendationReviewOffersStartThisWorkout() throws {
         let card = try source("Cadence/Cadence/Features/Home/HomeRecommendedForYouCard.swift")
         let detail = try chunk(in: card, from: "struct HomeRecommendationDetailSheet", to: "\n}\n")
         #expect(detail.contains("private var primaryActionTitle: LocalizedStringKey"))
-        #expect(detail.contains("if case .strength = recommendation.choice"))
-        #expect(detail.contains("return \"Choose this Workout\""))
-        #expect(detail.contains("Label(primaryActionTitle, systemImage: primaryActionSymbol)"))
+        #expect(detail.contains("return \"Start this Workout\""))
+        #expect(!detail.contains("Choose this Workout"))
+        #expect(detail.contains("Label(primaryActionTitle, systemImage: \"play.fill\")"))
         #expect(detail.contains("home.recommendedForYou.detail.start"))
     }
 
-    @Test func chooseThisWorkoutIsLocalizedInEveryShippedLocale() throws {
+    @Test func startThisWorkoutIsLocalizedInEveryShippedLocale() throws {
         let raw = try source("Cadence/Cadence/Localizable.xcstrings")
         let object = try JSONSerialization.jsonObject(with: Data(raw.utf8))
         let root = try #require(object as? [String: Any])
         let strings = try #require(root["strings"] as? [String: Any])
-        let entry = try #require(strings["Choose this Workout"] as? [String: Any],
-                                 "Choose this Workout missing from the phone catalog")
+        let entry = try #require(strings["Start this Workout"] as? [String: Any],
+                                 "Start this Workout missing from the phone catalog")
         let localizations = try #require(entry["localizations"] as? [String: Any])
         for locale in ["en-GB", "de", "es", "fr", "nl", "pt-BR", "zh-Hans", "zh-Hant"] {
             let localization = try #require(localizations[locale] as? [String: Any],
-                                            "Choose this Workout missing \(locale)")
+                                            "Start this Workout missing \(locale)")
             let unit = try #require(localization["stringUnit"] as? [String: Any])
             let value = try #require(unit["value"] as? String)
             #expect(!value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

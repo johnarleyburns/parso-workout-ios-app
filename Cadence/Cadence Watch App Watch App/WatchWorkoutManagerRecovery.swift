@@ -93,7 +93,7 @@ extension WatchWorkoutManager {
                       self.session === s, self.builder === b else { return }
                 let startedAt = Date()
                 s.startActivity(with: startedAt)
-                b.beginCollection(withStart: startedAt) { [weak self] success, error in
+                b.beginCollection(withStart: startedAt) { @Sendable [weak self] success, error in
                     guard !success else { return }
                     let message = error?.localizedDescription ?? "Workout measurements could not start."
                     Task { @MainActor [weak self] in
@@ -104,7 +104,7 @@ extension WatchWorkoutManager {
                 }
             }
             // Mirror setup is best-effort: failure never blocks the workout.
-            s.startMirroringToCompanionDevice { _, mirrorError in
+            s.startMirroringToCompanionDevice { @Sendable _, mirrorError in
                 if let mirrorError {
                     NSLog("Workout mirroring failed (nonfatal): %@", mirrorError.localizedDescription)
                 }

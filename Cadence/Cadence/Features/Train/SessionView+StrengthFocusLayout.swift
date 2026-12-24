@@ -94,21 +94,12 @@ extension SessionView {
                 restState: logged,
                 nextExercise: nextUp?.exercise,
                 nextSetText: nextUp?.setText,
-                showsEffort: settings.showStrengthEffort,
-                effortMode: lastEffortMode,
-                selectedRPE: logged.effortRPE,
-                onAdd30: {
-                    rest.add(30)
-                    syncRestEnd(to: rest.endsAt)
-                },
-                onSelectEffort: { choice in selectStrengthRestEffort(choice) },
-                onSelectEffortMode: { mode in setStrengthEffortMode(mode) },
                 onOpenNextExercise: {
                     if let next = nextUp?.exercise {
                         starRestNextExerciseDetail(next)
                     }
                 },
-                onAddExercise: { presentStrengthAdd(fromPlan: false) },
+                onAddExercise: { presentStrengthAdd() },
                 onComplete: {
                     timers.beginWork(now: Date())
                     Haptics.restComplete()
@@ -128,7 +119,9 @@ extension SessionView {
                 isEditing: draft.editingSetID != nil,
                 isLarge: isLarge,
                 isCompactHeight: compactHeight,
+                showsEffort: settings.showStrengthEffort,
                 onTapHowTo: { openStrengthHowTo(for: exercise) },
+                onOpenDetails: { starRestNextExerciseDetail(exercise) },
                 onDecreaseWeight: { strengthStepWeight(direction: -1) },
                 onIncreaseWeight: { strengthStepWeight(direction: 1) },
                 onTapWeight: {
@@ -141,6 +134,8 @@ extension SessionView {
                     strengthKeypadMode = .reps
                     strengthKeypadPresented = true
                 },
+                onSelectEffort: { choice in selectStrengthSetEffort(choice) },
+                onSelectEffortMode: { mode in setStrengthEffortMode(mode) },
                 onTapLastTime: { strengthLastTimePresented = true },
                 onTapPlates: { strengthPlatesPresented = true })
         } else if isEmptySession {
@@ -148,7 +143,7 @@ extension SessionView {
                 sessionEmptyActions
                 CadenceActionButton(title: String(localized: "Add exercise"),
                                     systemImage: "plus") {
-                    presentStrengthAdd(fromPlan: false)
+                    presentStrengthAdd()
                 }
                 .frame(maxWidth: .infinity)
                 .accessibilityIdentifier("strength.focus.addExercise")
@@ -259,7 +254,7 @@ extension SessionView {
                     Divider()
                 }
                 Button {
-                    presentStrengthAdd(fromPlan: true)
+                    presentStrengthAdd()
                 } label: {
                     HStack(spacing: 10) {
                         Image(systemName: "plus").cadenceFont(.bodySemibold)

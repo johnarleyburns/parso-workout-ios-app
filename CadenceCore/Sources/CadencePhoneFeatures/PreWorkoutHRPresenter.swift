@@ -39,7 +39,7 @@ public struct PreWorkoutHRState: Equatable, Sendable {
 public enum PreWorkoutHRPresenter {
 
     public static func continueLabel(_ s: PreWorkoutHRState) -> String {
-        if s.watchBPM != nil { return {
+        if s.watchBPM != nil || (s.relayBusy && !s.strapConnected) { return {
             #if os(Linux)
             "Continue with Apple Watch"
             #else
@@ -72,12 +72,22 @@ public enum PreWorkoutHRPresenter {
     public static func continueAction(_ s: PreWorkoutHRState) -> PreWorkoutHRContinue {
         if s.watchBPM != nil { return .watch }
         if s.strapConnected { return .bluetooth }
+        // A Watch that is still connecting keeps going; its readings join the
+        // workout when they arrive.
+        if s.relayBusy { return .watch }
         return .none
     }
 
-    /// ALWAYS true — never blocks on `.connecting` / `.waitingForSample`. Each
-    /// tap begins a fresh `start_workout` with a new requestID; the visible
-    /// progress state and one-minute timeout keep the connection attempt honest.
+    /// Whether Continue must end the Watch request. Never while it is still
+    /// connecting: that closed the Watch app just as it opened.
+    public static func stopsWatchOnContinue(_ s: PreWorkoutHRState) -> Bool {
+        s.watchBPM == nil && !s.relayBusy
+    }
+
+    /// ALWAYS true — never blocks on `.connecting` / `.waitingForSample`. A
+    /// repeat tap while connecting keeps the current request; after a timeout or
+    /// failure it begins a fresh one. The visible progress state and one-minute
+    /// timeout keep the connection attempt honest.
     public static func checkEnabled(_ s: PreWorkoutHRState) -> Bool {
         true
     }

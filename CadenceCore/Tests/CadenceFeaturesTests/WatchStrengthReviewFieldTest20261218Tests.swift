@@ -36,8 +36,8 @@ struct WatchStrengthReviewFieldTest20261218Tests {
         #expect(root.contains("isActive: launcherPage == 4"))
         #expect(root.contains(".tag(3)"))
         #expect(root.contains(".tag(4)"))
-        #expect(root.contains(".watchPageIndex(current: launcherPage, count: 5)"))
-        #expect(root.contains("WatchPagePosition(current: launcherPage, count: 5)"))
+        #expect(root.contains(".watchPageIndex(current: launcherPage, count: 6)"))
+        #expect(root.contains("WatchPagePosition(current: launcherPage, count: 6)"))
         #expect(root.contains("scroll") || root.contains("TabView"))
 
         let rows = try watch("WatchHomeChoiceRows.swift")

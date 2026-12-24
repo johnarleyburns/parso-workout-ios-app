@@ -5,20 +5,14 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
-/// Rest surface: countdown ring, +30 s, the NEXT exercise/set, and optional
-/// effort entry hidden behind a compact "RPE / RIR" disclosure. The timer
-/// tick publishes only real end-time changes.
+/// Rest surface: countdown ring and the NEXT exercise/set, nothing to fill in.
+/// Effort is entered on the set card before the set is logged. The timer tick
+/// publishes only real end-time changes.
 struct StrengthRestSurface: View {
     @Bindable var rest: RestTimerModel
     let restState: LoggedSetRestState
     let nextExercise: Exercise?
     let nextSetText: String?
-    let showsEffort: Bool
-    let effortMode: WatchEffortMode
-    let selectedRPE: Double?
-    let onAdd30: () -> Void
-    let onSelectEffort: (RestEffortChoice) -> Void
-    let onSelectEffortMode: (WatchEffortMode) -> Void
     let onOpenNextExercise: () -> Void
     let onAddExercise: () -> Void
     let onComplete: () -> Void
@@ -49,21 +43,6 @@ struct StrengthRestSurface: View {
             .frame(width: 220, height: 220)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("rest.ring")
-
-            if showsEffort { effortCard }
-
-            Button(action: onAdd30) {
-                Text("+30 s")
-                    .cadenceFont(.bodySemibold)
-                    .foregroundStyle(CadenceTheme.textPrimary)
-                    .padding(.horizontal, 18)
-                    .frame(minHeight: CadenceTheme.hitTarget)
-                    .background(CadenceTheme.card, in: Capsule())
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("rest.add30")
-            .accessibilityLabel("Add 30 seconds")
 
             nextUpCard
         }
@@ -135,69 +114,5 @@ struct StrengthRestSurface: View {
         .padding(.horizontal, CadenceTheme.pagePaddingCompact)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("rest.nextUp")
-    }
-
-    private var effortCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: CadenceTheme.chipGap) {
-                Text("RPE / RIR")
-                    .cadenceFont(.captionSemibold)
-                    .foregroundStyle(CadenceTheme.textSecondary)
-                Spacer(minLength: 6)
-                ForEach(WatchEffortMode.allCases) { mode in
-                    let selected = effortMode == mode
-                    Button {
-                        onSelectEffortMode(mode)
-                        Haptics.selection()
-                    } label: {
-                        Text(verbatim: mode.displayName)
-                            .cadenceFont(.captionSemibold)
-                            .foregroundStyle(selected ? CadenceTheme.onAccent : CadenceTheme.textPrimary)
-                            .padding(.horizontal, 10)
-                            .frame(minHeight: 30)
-                            .background(selected ? CadenceTheme.strength : CadenceTheme.elevated,
-                                        in: Capsule())
-                            .contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("strength.rest.effortMode.\(mode.rawValue)")
-                    .accessibilityAddTraits(selected ? .isSelected : [])
-                }
-            }
-            Text(effortMode == .rir ? LocalizedStringKey("Reps left?") : LocalizedStringKey("RPE"))
-                .cadenceFont(.captionSemibold)
-                .foregroundStyle(CadenceTheme.textSecondary)
-            HStack(spacing: CadenceTheme.chipGap) {
-                ForEach(RestEffortChoice.choices(for: effortMode)) { choice in
-                    let isSelected = selectedRPE.flatMap {
-                        RestEffortChoice.choice(forRPE: $0)
-                    } == choice
-                    Button {
-                        onSelectEffort(choice)
-                    } label: {
-                        Text(verbatim: choice.label(mode: effortMode))
-                            .cadenceFont(.bodySemibold)
-                            .foregroundStyle(isSelected ? CadenceTheme.onAccent : CadenceTheme.textPrimary)
-                            .frame(maxWidth: .infinity)
-                            .frame(minHeight: 38)
-                            .background(isSelected ? CadenceTheme.strength : CadenceTheme.elevated,
-                                        in: Capsule())
-                            .contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("strength.rest.effort.\(choice.rawValue)")
-                    .accessibilityLabel(Text(verbatim: choice.label(mode: effortMode)))
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
-                }
-            }
-        }
-        .padding(.horizontal, CadenceTheme.cardInset)
-        .padding(.vertical, 10)
-        .background(CadenceTheme.card,
-                    in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
-                                         style: .continuous))
-        .padding(.horizontal, CadenceTheme.pagePaddingCompact)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("strength.rest.effort")
     }
 }

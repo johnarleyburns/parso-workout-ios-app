@@ -206,9 +206,12 @@ extension SessionView {
             active.pause(origin: .manual)
         }
     }
-    func endWorkout() {
+    /// Finishes the workout. `cooldownSeconds` is the time actually spent
+    /// cooling down, so skipping it is always recorded as none.
+    func endWorkout(cooldownSeconds: Double = 0) {
         // The coordinator may already have ended this session at its inactivity deadline.
         if session.endReasonRaw == StrengthEndReason.inactivity.rawValue { return }
+        session.cooldownSeconds = max(0, cooldownSeconds)
         WorkoutCues.endBeepSequence(enabled: settings.workoutSounds)
         let recorderForEnd = active.heartRateRecorder
         recorderForEnd?.flush()

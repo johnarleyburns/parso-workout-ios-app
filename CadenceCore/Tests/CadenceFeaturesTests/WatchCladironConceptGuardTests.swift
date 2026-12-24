@@ -107,7 +107,7 @@ struct WatchCladironConceptGuardTests {
         #expect(!rest.contains("WatchSetFieldsLayout"))
         #expect(!rest.contains("Button(\"+30s\")"))
         #expect(!rest.contains("Button(\"Skip\")"))
-        #expect(rest.contains("Text(\"Edit Last Set\")"))
+        #expect(!rest.contains("Edit Last Set"))
         #expect(rest.contains("floatingAdvanceButton"))
     }
 

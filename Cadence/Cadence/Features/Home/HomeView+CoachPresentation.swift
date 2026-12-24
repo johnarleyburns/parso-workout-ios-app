@@ -82,7 +82,7 @@ extension HomeView {
         return routine.plan.id
     }
 
-    private var homeCoachWeatherStatus: HomeCoachWeatherStatus {
+    var homeCoachWeatherStatus: HomeCoachWeatherStatus {
         guard settings.useWeatherForCoach else { return .disabled }
         guard HomeWeatherProvider.shared.isWeatherAuthorized() else { return .denied }
         switch homeCoachWeatherFetchState {

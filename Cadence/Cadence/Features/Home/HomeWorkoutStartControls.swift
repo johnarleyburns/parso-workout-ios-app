@@ -12,7 +12,7 @@ private struct HomeStartWidthKey: PreferenceKey {
     }
 }
 
-/// Today's default Start controls: a large 2 x 2 grid of Strength, Cardio,
+/// Today's default Start controls: a compact 2 x 2 grid of Strength, Cardio,
 /// Yoga and Easy tiles in the scrolling body.
 struct HomeWorkoutStartControls: View {
     let recentCardioTypes: [WorkoutType]
@@ -116,7 +116,7 @@ struct HomeWorkoutStartControls: View {
             case .easy: onEasyOptions()
             }
         } label: {
-            VStack(spacing: 10) {
+            HStack(spacing: CadenceTheme.chipGap) {
                 Image(systemName: tile.symbol)
                     .cadenceFont(.title)
                     .foregroundStyle(tile.tint)
@@ -128,9 +128,9 @@ struct HomeWorkoutStartControls: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .multilineTextAlignment(.center)
             }
-            .frame(maxWidth: .infinity, minHeight: 132, alignment: .center)
             .padding(.horizontal, CadenceTheme.chipGap)
-            .padding(.vertical, 16)
+            .frame(maxWidth: .infinity, minHeight: CGFloat(LayoutMetrics.startTileHeight),
+                   alignment: .center)
             .background(CadenceTheme.card,
                         in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
                                              style: .continuous))

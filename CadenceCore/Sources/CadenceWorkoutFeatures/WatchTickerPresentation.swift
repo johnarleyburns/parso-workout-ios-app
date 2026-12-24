@@ -10,6 +10,23 @@ public enum WatchTickerPresentation {
     public static let toolbarTrailingWidth: Double = 74
     public static let toolbarBackTrailingWidth: Double = 46
 
+    /// Active Yoga pose name: a little narrower than a normal title.
+    public static let poseNameWidth: Double = 96
+    /// Left margin plus the space the system clock keeps on the right.
+    public static let clockRowMargins: Double = 8 + 56
+
+    /// Ticker width that always ends just left of the clock, on any case size.
+    public static func clockRowWidth(screenWidth: Double) -> Double {
+        max(60, min(poseNameWidth, screenWidth - clockRowMargins))
+    }
+
+    /// The clock's row is about 15% of the screen on every Watch size. A
+    /// navigation bar makes the reported inset taller; the title must not follow.
+    public static func clockRowHeight(reportedInset: Double, screenHeight: Double) -> Double {
+        guard screenHeight > 0 else { return reportedInset }
+        return min(reportedInset, screenHeight * 0.15)
+    }
+
     public static func needsScroll(textWidth: Double, available: Double) -> Bool {
         textWidth > available + 0.5
     }

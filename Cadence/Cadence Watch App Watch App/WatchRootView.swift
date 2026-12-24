@@ -185,10 +185,11 @@ struct WatchRootView: View {
                                         }
                                     })
                     .tag(4)
+                WatchAboutView(isTopLevel: true).tag(5)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            .watchPageIndex(current: launcherPage, count: 5)
-            .environment(\.watchPagePosition, WatchPagePosition(current: launcherPage, count: 5))
+            .watchPageIndex(current: launcherPage, count: 6)
+            .environment(\.watchPagePosition, WatchPagePosition(current: launcherPage, count: 6))
             .navigationTitle("").toolbar(.hidden, for: .navigationBar)
             .background(WatchTone.canvas.ignoresSafeArea())
             .task(id: sessionOwnership) {

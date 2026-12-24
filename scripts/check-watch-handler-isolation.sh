@@ -16,4 +16,12 @@ grep -q 'errorHandler: Self.watchStateErrorHandler' <<<"$body" ||
   { echo "watch-handler-isolation: handlers must come from nonisolated factories" >&2; exit 1; }
 grep -q 'nonisolated private static func watchStateReplyHandler' "$FILE"
 grep -q 'nonisolated private static func watchStateErrorHandler' "$FILE"
+# The Watch side has the same trap: an inline handler in a @MainActor method closed
+# the Watch app when a live heart-rate send failed as the phone connected.
+WATCH="$ROOT/Cadence/Cadence Watch App Watch App"
+if grep -rnE '(replyHandler|errorHandler): *\{' "$WATCH" --include='*.swift'; then
+  echo "watch-handler-isolation: inline WatchConnectivity handler in the Watch app" >&2
+  exit 1
+fi
+grep -q 'nonisolated static func liveSendErrorHandler' "$WATCH/WatchWorkoutManager+HeartRatePolling.swift"
 echo "watch-handler-isolation: ok"

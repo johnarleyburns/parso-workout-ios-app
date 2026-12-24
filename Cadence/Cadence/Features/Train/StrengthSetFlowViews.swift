@@ -116,17 +116,19 @@ struct StrengthSetCardSurface: View {
     let isEditing: Bool
     let isLarge: Bool
     var isCompactHeight: Bool = false
+    let showsEffort: Bool
     let onTapHowTo: () -> Void
+    let onOpenDetails: () -> Void
     let onDecreaseWeight: () -> Void
     let onIncreaseWeight: () -> Void
     let onTapWeight: () -> Void
     let onDecreaseReps: () -> Void
     let onIncreaseReps: () -> Void
     let onTapReps: () -> Void
+    let onSelectEffort: (RestEffortChoice) -> Void
+    let onSelectEffortMode: (WatchEffortMode) -> Void
     let onTapLastTime: () -> Void
     let onTapPlates: () -> Void
-
-    @State private var showsExerciseDetails = false
 
     private var displayWeight: String {
         if draft.nonWeighted { return "—" }
@@ -170,59 +172,51 @@ struct StrengthSetCardSurface: View {
             .accessibilityIdentifier("strength.set.photo")
             .frame(maxWidth: .infinity)
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: name)
-                    .cadenceFont(.title)
-                    .foregroundStyle(CadenceTheme.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                HStack(alignment: .center, spacing: 8) {
-                    Text(verbatim: setProgressText)
-                        .cadenceFont(.caption)
-                        .foregroundStyle(CadenceTheme.textSecondary)
-                    if let mainMuscle {
-                        Button(action: onTapHowTo) {
-                            Text(verbatim: mainMuscle)
-                                .cadenceFont(.captionSemibold)
-                                .foregroundStyle(CadenceTheme.strength)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 3)
-                                .background(CadenceTheme.strength.opacity(0.16), in: Capsule())
-                                .frame(minHeight: CadenceTheme.hitTarget)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(Text("Muscle focus: \(mainMuscle)"))
-                        .accessibilityHint("Shows how-to and muscles")
-                    }
-                    Spacer(minLength: 4)
-                    if let exercise, !exercise.localizedInstructions.isEmpty {
-                        Button {
-                            withAnimation(.easeInOut(duration: 0.16)) {
-                                showsExerciseDetails.toggle()
+            HStack(alignment: .center, spacing: 8) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: name)
+                        .cadenceFont(.title)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(alignment: .center, spacing: 8) {
+                        Text(verbatim: setProgressText)
+                            .cadenceFont(.caption)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                        if let mainMuscle {
+                            Button(action: onTapHowTo) {
+                                Text(verbatim: mainMuscle)
+                                    .cadenceFont(.captionSemibold)
+                                    .foregroundStyle(CadenceTheme.strength)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 3)
+                                    .background(CadenceTheme.strength.opacity(0.16), in: Capsule())
+                                    .frame(minHeight: CadenceTheme.hitTarget)
                             }
-                        } label: {
-                            Text(showsExerciseDetails ? "Hide details" : "Show details...")
-                                .cadenceFont(.captionSemibold)
-                                .foregroundStyle(CadenceTheme.accentText)
-                                .frame(minHeight: CadenceTheme.hitTarget)
-                                .contentShape(Rectangle())
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(Text("Muscle focus: \(mainMuscle)"))
+                            .accessibilityHint("Shows how-to and muscles")
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("strength.set.showDetails")
                     }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if exercise != nil {
+                    Button {
+                        Haptics.selection()
+                        onOpenDetails()
+                    } label: {
+                        Image(systemName: "chevron.right")
+                            .cadenceFont(.bodySemibold)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .frame(width: CadenceTheme.hitTarget, height: CadenceTheme.hitTarget)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Exercise details for \(name)"))
+                    .accessibilityIdentifier("strength.set.details")
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .contain)
-
-            if showsExerciseDetails,
-               let exercise, !exercise.localizedInstructions.isEmpty {
-                Text(verbatim: exercise.localizedInstructions.joined(separator: "\n\n"))
-                    .cadenceFont(.body)
-                    .foregroundStyle(CadenceTheme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityIdentifier("strength.set.exerciseDetails")
-            }
 
             VStack(spacing: isCompactHeight ? 12 : 20) {
                 StrengthStepperBlock(
@@ -252,6 +246,12 @@ struct StrengthSetCardSurface: View {
             }
             .frame(maxWidth: .infinity)
 
+            if showsEffort {
+                StrengthEffortCard(effortMode: draft.effortMode, selectedRPE: draft.effort,
+                                   onSelectEffort: onSelectEffort,
+                                   onSelectEffortMode: onSelectEffortMode)
+            }
+
             if let plateCaption {
                 Text(verbatim: plateCaption)
                     .cadenceFont(.caption)
@@ -278,9 +278,6 @@ struct StrengthSetCardSurface: View {
         .padding(.bottom, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .accessibilityIdentifier(isEditing ? "strength.set.editing" : "strength.set.card")
-        .onChange(of: draft.exerciseID) { _, _ in
-            showsExerciseDetails = false
-        }
     }
 
     private func chip(title: LocalizedStringKey, identifier: String,

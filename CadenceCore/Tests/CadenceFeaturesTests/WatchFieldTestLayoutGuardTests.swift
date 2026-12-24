@@ -453,7 +453,7 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(rest.contains("savedBlock"))
         #expect(rest.contains("restRing"))
         #expect(rest.contains("Text(\"Saved\")"))
-        #expect(rest.contains("Text(\"Edit Last Set\")"))
+        #expect(!rest.contains("Edit Last Set"))
         #expect(!rest.contains("WatchSetFieldsLayout"))
         #expect(!rest.contains("+30s"))
         #expect(rest.contains("floatingAdvanceButton"))

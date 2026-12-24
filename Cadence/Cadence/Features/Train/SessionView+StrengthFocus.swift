@@ -143,7 +143,8 @@ extension SessionView {
             setTotal: config.setTotal,
             isBarbell: config.isBarbell,
             barWeightKg: config.barWeightKg,
-            effort: config.rpe.map(Double.init),
+            // A new set starts with no effort; a suggestion is never saved as entered.
+            effort: editingID == nil ? nil : config.rpe.map(Double.init),
             effortMode: lastEffortMode,
             unit: config.unit)
         strengthFocusDraft = draft
@@ -289,7 +290,7 @@ extension SessionView {
             kind: kind)
         guard let saved = addSet(
             to: exercise, weightKg: normalized.weightKg, reps: draft.reps,
-            rpe: nil, isWarmup: kind == .warmup,
+            rpe: settings.showStrengthEffort ? draft.effort : nil, isWarmup: kind == .warmup,
             usesBodyweight: normalized.usesBodyweight, note: nil,
             performedBy: people(for: draft.performerID), kind: kind,
             barWeightKg: draft.isBarbell ? draft.barWeightKg : nil) else { return }
@@ -355,19 +356,18 @@ extension SessionView {
         }
     }
 
-    func selectStrengthRestEffort(_ choice: RestEffortChoice) {
-        strengthSetFlow.selectEffort(choice, mode: lastEffortMode)
-        guard let logged = strengthSetFlow.loggedSet,
-              let rpe = logged.effortRPE,
-              let entry = session.orderedSets.first(where: { $0.id == logged.setID }) else { return }
-        try? WorkoutRepository.updateSet(entry, rpe: .some(Optional(rpe)), in: context)
-        recordActivity()
+    /// Effort belongs to the set being entered and is saved with it by Log set.
+    func selectStrengthSetEffort(_ choice: RestEffortChoice) {
+        guard var draft = strengthFocusDraft else { return }
+        draft.toggleEffort(choice)
+        strengthFocusDraft = draft
         Haptics.selection()
     }
 
     func setStrengthEffortMode(_ mode: WatchEffortMode) {
         lastEffortMode = mode
         settings.lastStrengthEffortMode = mode
+        strengthFocusDraft?.effortMode = mode
         Haptics.selection()
     }
 }

@@ -3,7 +3,8 @@ import CadenceCore
 
 /// Watch Yoga list thumbnail: constant image width for the allowed row space,
 /// with height fitted to the photo's aspect ratio so the row is only as tall
-/// as the image plus its margin.
+/// as the image plus its margin. The photo is decoded at list size off the main
+/// actor, so scrolling never waits for a full-size JPEG.
 struct WatchYogaScaledThumbnail: View {
     static let rowWidth: CGFloat = 64
 
@@ -11,8 +12,10 @@ struct WatchYogaScaledThumbnail: View {
     var width: CGFloat = WatchYogaScaledThumbnail.rowWidth
     var cornerRadius: CGFloat = 8
 
+    @State private var loaded: UIImage?
+
     var body: some View {
-        let image = WatchYogaImageCache.image(for: media)
+        let image = loaded ?? WatchYogaImageCache.cachedThumbnail(for: media)
         let height = image.map { image in
             width * image.size.height / max(CGFloat(1), image.size.width)
         } ?? width * 0.75
@@ -33,5 +36,8 @@ struct WatchYogaScaledThumbnail: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         .accessibilityHidden(true)
+        .task(id: media?.mediaID) {
+            loaded = await WatchYogaImageCache.thumbnail(for: media)
+        }
     }
 }

@@ -276,7 +276,7 @@ extension SessionView {
         .background(SessionIdleTicker { handleIdleTimer(Date()) })
         .modifier(SessionFinishConfirmationModifier(
             isPresented: $showFinishConfirm,
-            onFinish: endWorkout,
+            onFinish: { endWorkout() },
             onCoolDown: startCooldownAfterDialog))
         .sheet(isPresented: $showWorkoutCompletePrompt,
                onDismiss: handleWorkoutCompleteSheetDismissed) {

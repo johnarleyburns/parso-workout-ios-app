@@ -52,10 +52,12 @@ public enum LayoutMetrics {
     /// workout screen is the same shape as a card on Home (field test
     /// 2026-08-19 #5).
     public static let cardCornerRadius: Double = 16
-    /// Standard fixed height for Home's Recommended for You card: title,
-    /// time line, two lines of reason text, and the Start/Another actions.
-    /// Longer details open from the Info sheet instead of reflowing the card.
+    /// Minimum height of Home's Your Schedule Today card.
     public static let recommendedCardHeight: Double = 252
+    /// Minimum content height of Home's compact Recommended for You card.
+    public static let recommendedRowHeight: Double = 76
+    /// Home's Strength/Cardio/Yoga/Easy tiles: half of the former 164 pt.
+    public static let startTileHeight: Double = 82
 
     // MARK: Type scale
 

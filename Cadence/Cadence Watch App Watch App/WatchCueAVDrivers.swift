@@ -1,82 +1,208 @@
 import AVFoundation
 import CadenceFeatures
 import CadenceWorkoutFeatures
+import WatchKit
 
-/// AVSpeechSynthesizer adapter. Speech uses the app session so the coordinator's lease
-/// is the only thing keeping it active. Delegate callbacks carry only an object identity,
-/// which is mapped to the request ID on the main actor.
+/// Spoken cues, played as ordinary mixed audio.
+///
+/// `AVSpeechSynthesizer.speak` lowers every other app's audio through its own
+/// speech path and can leave it lowered after the utterance, whatever the app's
+/// session options say. During a workout that made music on the Watch almost
+/// inaudible. So the synthesizer only ever renders to a file here (`write`),
+/// and the clip plays through `AVAudioPlayer` under the coordinator's
+/// `.mixWithOthers` session, exactly like the bells. Never call `speak`.
 @MainActor
-final class WatchAVSpeechDriver: NSObject, WatchCueSpeechDriving, AVSpeechSynthesizerDelegate {
+final class WatchAVSpeechDriver: NSObject, WatchCueSpeechDriving {
     var onEvent: (@MainActor @Sendable (WatchSpeechEvent) -> Void)?
-    private var synthesizer = AVSpeechSynthesizer()
-    private var utterances: [ObjectIdentifier: (id: UUID, utterance: AVSpeechUtterance)] = [:]
 
-    var synthesizerUsesApplicationAudioSession: Bool { synthesizer.usesApplicationAudioSession }
-
-    override init() {
-        super.init()
-        configure()
+    /// Everything one cue owns. Each cue has its own synthesizer, so cancelling
+    /// one can never drop the next.
+    private struct Job {
+        let synthesizer: AVSpeechSynthesizer
+        let writer: WatchSpeechClipWriter
+        var player: AVAudioPlayer?
+        var proxy: WatchClipPlayerProxy?
     }
 
-    private func configure() {
-        synthesizer.usesApplicationAudioSession = true
-        synthesizer.delegate = self
-    }
+    private var jobs: [UUID: Job] = [:]
 
     func enqueue(id: UUID, text: String) {
         let utterance = AVSpeechUtterance(string: text)
         utterance.rate = 0.48
         utterance.volume = 1
-        utterance.prefersAssistiveTechnologySettings = true
         if let voice = AVSpeechSynthesisVoice(language: Locale.current.identifier)
             ?? AVSpeechSynthesisVoice(language: Locale.current.language.languageCode?.identifier ?? "en-US") {
             utterance.voice = voice
         }
-        utterances[ObjectIdentifier(utterance)] = (id, utterance)
-        synthesizer.speak(utterance)
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("watch-cue-\(id.uuidString)")
+            .appendingPathExtension("caf")
+        let writer = WatchSpeechClipWriter(url: url) { [weak self] succeeded in
+            Task { @MainActor [weak self] in self?.rendered(id, succeeded: succeeded) }
+        }
+        let synthesizer = AVSpeechSynthesizer()
+        synthesizer.usesApplicationAudioSession = true
+        synthesizer.delegate = writer
+        jobs[id] = Job(synthesizer: synthesizer, writer: writer)
+        synthesizer.write(utterance, toBufferCallback: Self.bufferHandler(writer))
     }
 
     func cancel(id: UUID) {
-        guard let key = utterances.first(where: { $0.value.id == id })?.key else { return }
-        utterances.removeValue(forKey: key)
-        // Only stop when this request is still known to the synthesizer; stopping an idle
-        // synthesizer immediately before speaking drops the new utterance on watchOS.
-        synthesizer.stopSpeaking(at: .immediate)
+        guard let job = jobs.removeValue(forKey: id) else { return }
+        tearDown(job)
     }
 
     func reset() {
-        utterances.removeAll()
-        synthesizer.delegate = nil
-        synthesizer = AVSpeechSynthesizer()
-        configure()
+        let all = jobs.values
+        jobs.removeAll()
+        for job in all { tearDown(job) }
     }
 
-    private func deliver(_ key: ObjectIdentifier, finish: Bool) {
-        guard let entry = utterances[key] else { return }
-        if finish { utterances.removeValue(forKey: key) }
-        onEvent?(finish ? .finished(entry.id) : .started(entry.id))
+    /// AVFoundation calls this off the main actor, so it is formed outside it.
+    nonisolated private static func bufferHandler(_ writer: WatchSpeechClipWriter)
+        -> @Sendable (AVAudioBuffer) -> Void {
+        { buffer in writer.append(buffer) }
     }
 
-    private func deliverCancel(_ key: ObjectIdentifier) {
-        // A cancel() already removed the mapping, so a late callback is ignored.
-        guard let entry = utterances.removeValue(forKey: key) else { return }
-        onEvent?(.cancelled(entry.id))
+    private func rendered(_ id: UUID, succeeded: Bool) {
+        guard var job = jobs[id] else { return }
+        guard succeeded, let player = try? AVAudioPlayer(contentsOf: job.writer.url) else {
+            fail(id)
+            return
+        }
+        let proxy = WatchClipPlayerProxy { [weak self] finished in
+            Task { @MainActor [weak self] in self?.played(id, finished: finished) }
+        }
+        player.delegate = proxy
+        job.player = player
+        job.proxy = proxy
+        jobs[id] = job
+        player.prepareToPlay()
+        guard player.play() else {
+            fail(id)
+            return
+        }
+        onEvent?(.started(id))
     }
 
-    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
-        let key = ObjectIdentifier(utterance)
-        Task { @MainActor in self.deliver(key, finish: false) }
+    private func played(_ id: UUID, finished: Bool) {
+        // A cancelled cue already removed its job, so a late callback is ignored.
+        guard let job = jobs.removeValue(forKey: id) else { return }
+        tearDown(job)
+        onEvent?(finished ? .finished(id) : .failed(id))
     }
 
-    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        let key = ObjectIdentifier(utterance)
-        Task { @MainActor in self.deliver(key, finish: true) }
+    /// A cue that cannot be rendered is felt instead of spoken; falling back to
+    /// `speak` would quiet the music again.
+    private func fail(_ id: UUID) {
+        guard let job = jobs.removeValue(forKey: id) else { return }
+        tearDown(job)
+        WKInterfaceDevice.current().play(.notification)
+        onEvent?(.failed(id))
     }
 
-    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-        let key = ObjectIdentifier(utterance)
-        Task { @MainActor in self.deliverCancel(key) }
+    private func tearDown(_ job: Job) {
+        job.synthesizer.delegate = nil
+        job.synthesizer.stopSpeaking(at: .immediate)
+        job.player?.delegate = nil
+        job.player?.stop()
+        job.writer.discard()
     }
+}
+
+/// Collects one cue's rendered audio into a file. AVFoundation delivers buffers
+/// and delegate callbacks on its own queues; all state is guarded by `lock`.
+final class WatchSpeechClipWriter: NSObject, AVSpeechSynthesizerDelegate, @unchecked Sendable {
+    let url: URL
+    private let lock = NSLock()
+    private var file: AVAudioFile?
+    private var hasAudio = false
+    private var isDone = false
+    private let completion: @Sendable (Bool) -> Void
+
+    init(url: URL, completion: @escaping @Sendable (Bool) -> Void) {
+        self.url = url
+        self.completion = completion
+    }
+
+    func append(_ buffer: AVAudioBuffer) {
+        guard let pcm = buffer as? AVAudioPCMBuffer else {
+            finish(succeeded: false)
+            return
+        }
+        // An empty buffer marks the end of the utterance.
+        guard pcm.frameLength > 0 else {
+            finishIfRendered()
+            return
+        }
+        lock.lock()
+        guard !isDone else {
+            lock.unlock()
+            return
+        }
+        var failed = false
+        do {
+            if file == nil {
+                file = try AVAudioFile(forWriting: url, settings: pcm.format.settings,
+                                       commonFormat: pcm.format.commonFormat,
+                                       interleaved: pcm.format.isInterleaved)
+            }
+            try file?.write(from: pcm)
+            hasAudio = true
+        } catch {
+            failed = true
+        }
+        lock.unlock()
+        if failed { finish(succeeded: false) }
+    }
+
+    /// Ends the clip if anything was rendered; a leading empty buffer is ignored.
+    private func finishIfRendered() {
+        lock.lock()
+        let ready = hasAudio
+        lock.unlock()
+        if ready { finish(succeeded: true) }
+    }
+
+    private func finish(succeeded: Bool) {
+        lock.lock()
+        guard !isDone else {
+            lock.unlock()
+            return
+        }
+        isDone = true
+        // Releasing the file closes it, so the player reads a complete clip.
+        file = nil
+        lock.unlock()
+        completion(succeeded)
+    }
+
+    /// Cancelled or finished: no more callbacks, no file left behind.
+    func discard() {
+        lock.lock()
+        isDone = true
+        file = nil
+        lock.unlock()
+        try? FileManager.default.removeItem(at: url)
+    }
+
+    /// Backup for a voice that never sends the closing empty buffer.
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + 0.3) { [weak self] in
+            self?.finishIfRendered()
+        }
+    }
+}
+
+/// Reports the end of one clip; a new object per clip, so an old callback can
+/// never be mistaken for a new one.
+private final class WatchClipPlayerProxy: NSObject, AVAudioPlayerDelegate, Sendable {
+    private let deliver: @Sendable (Bool) -> Void
+
+    init(deliver: @escaping @Sendable (Bool) -> Void) { self.deliver = deliver }
+
+    func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) { deliver(flag) }
+    func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) { deliver(false) }
 }
 
 /// Distinct AVAudioPlayer + delegate proxy per playback, so an old callback can never be

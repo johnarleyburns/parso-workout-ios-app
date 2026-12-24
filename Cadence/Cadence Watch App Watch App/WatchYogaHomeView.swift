@@ -5,7 +5,7 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 
 /// Cladiron Watch v4 screen 067 — Yoga library: saved flows and built-in
-/// routines with photos, then individual asanas and the full pose browser.
+/// routines, then individual asanas and the full pose browser.
 struct WatchYogaHomeView: View {
     @Environment(\.locale) private var locale
     @Environment(\.modelContext) private var context
@@ -21,7 +21,7 @@ struct WatchYogaHomeView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 6) {
+            LazyVStack(alignment: .leading, spacing: 6) {
                 if isLoading {
                     HStack(spacing: 8) {
                         ProgressView()
@@ -79,8 +79,7 @@ struct WatchYogaHomeView: View {
         NavigationLink {
             WatchYogaRoutineDetailView(plan: plan)
         } label: {
-            HStack(alignment: .top, spacing: 8) {
-                WatchYogaScaledThumbnail(media: plan.coverMedia, cornerRadius: 10)
+            HStack(alignment: .center, spacing: 8) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(plan.title)
                         .watchBodySemibold()
@@ -93,9 +92,13 @@ struct WatchYogaHomeView: View {
                         .lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .watchCaptionSemibold()
+                    .foregroundStyle(WatchTone.secondary)
+                    .accessibilityHidden(true)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 8)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .padding(.horizontal, 10)
             .padding(.vertical, 4)
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))
             .contentShape(Rectangle())
@@ -201,7 +204,7 @@ struct WatchYogaPoseBrowserView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 6) {
+            LazyVStack(spacing: 6) {
                 ForEach(visiblePoses, id: \.id) { pose in
                     NavigationLink {
                         WatchYogaPoseGuideView(pose: pose)

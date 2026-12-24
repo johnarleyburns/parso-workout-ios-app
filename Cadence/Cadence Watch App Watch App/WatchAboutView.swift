@@ -10,7 +10,12 @@ enum WatchAppVersion {
     static let display = "\(shortVersion) (\(build))"
 }
 
+/// Version, build and phone-connection details. The rightmost top-level page of
+/// the launcher, and also reachable from Settings.
 struct WatchAboutView: View {
+    /// A launcher page has nothing to go back to.
+    var isTopLevel = false
+
     @Environment(WatchWorkoutManager.self) private var watchManager
     @Environment(\.dismiss) private var dismiss
 
@@ -43,15 +48,17 @@ struct WatchAboutView: View {
                     .watchCaption()
                     .foregroundStyle(WatchTone.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                WatchBackButton { dismiss() }
-                    .accessibilityIdentifier("watch.about.dismiss")
+                if !isTopLevel {
+                    WatchBackButton { dismiss() }
+                        .accessibilityIdentifier("watch.about.dismiss")
+                }
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle("About")
+        .watchScreenTitle("About", showsBack: !isTopLevel)
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("watch.about.screen")
     }

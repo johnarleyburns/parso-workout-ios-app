@@ -924,6 +924,14 @@ final class AppModel: NSObject, @unchecked Sendable {
     /// Tells the Apple Watch to start an `HKWorkoutSession` for the given
     /// raw type string and begin streaming live heart rate.
     func startWatchWorkout(rawType: String) {
+        // Tapping again while the Watch is connecting or live must not restart
+        // it: that stops the workout the Watch just opened.
+        if watchHRRelay.shouldKeepCurrentStart(requestedType: rawType,
+                                               currentType: watchHRExpectedWorkoutType) {
+            // Connected but quiet: repair the link without a second workout.
+            if !watchHRRelay.isConnecting, watchHRRelay.freshBPM == nil { reconnectWatchHR() }
+            return
+        }
         watchRetryArmed = false
         watchStartInProgress = true
         watchError = nil

@@ -82,22 +82,22 @@ struct PhoneFieldTest20261223Tests {
         #expect(!controls.contains("Easy options"))
         #expect(!controls.contains("home.start.easyOptions"))
         #expect(controls.contains("return 2"))
-        #expect(controls.contains("minHeight: 132"))
+        #expect(controls.contains("LayoutMetrics.startTileHeight"))
     }
 
-    @Test func recommendedStrengthOpensPlanDirectlyWithoutPlannedPreview() throws {
+    @Test func recommendedStrengthStartsDirectlyWithoutPlannedPreview() throws {
         let routing = try source("Cadence/Cadence/Features/Home/HomeRouting.swift")
         #expect(!routing.contains("PlannedWorkoutDetailView"))
         #expect(!routing.contains("plannedWorkoutDetail"))
         let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
         #expect(!content.contains("plannedWorkoutDetail"))
         let recommendation = try source("Cadence/Cadence/Features/Home/HomeView+Recommendation.swift")
-        #expect(recommendation.contains("workoutEditorPlan = plan"))
+        #expect(recommendation.contains("handleEditorStart(plan)"))
         let scroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
         #expect(scroll.contains("homeTodayScheduleOrRecommendationContent"))
         let card = try source("Cadence/Cadence/Features/Home/HomeRecommendedForYouCard.swift")
         #expect(card.contains("onStart()"))
-        #expect(card.contains("home.recommendedForYou.open"))
+        #expect(card.contains("home.recommendedForYou.detail.start"))
     }
 
     // MARK: - Cardio setup and intervals
@@ -288,16 +288,18 @@ struct PhoneFieldTest20261223Tests {
         #expect(cardioPhases.contains("phase == .warmup ? CadenceTheme.success : CadenceTheme.cardio"))
     }
 
-    @Test func se2SetEntryShowDetailsSitsOnProgressRow() throws {
+    @Test func se2SetEntryChevronOpensFullExerciseDetails() throws {
         let view = try source("Cadence/Cadence/Features/Train/StrengthSetFlowViews.swift")
         let start = try #require(view.range(of: "Text(verbatim: setProgressText)"))
-        let end = try #require(view.range(of: "strength.set.showDetails", range: start.upperBound..<view.endIndex))
+        let end = try #require(view.range(of: "strength.set.details", range: start.upperBound..<view.endIndex))
         let row = String(view[start.lowerBound..<end.upperBound])
         #expect(row.contains("if let mainMuscle"))
-        #expect(row.contains("strength.set.showDetails"))
-        #expect(row.contains("Show details..."))
-        #expect(row.contains(".cadenceFont(.captionSemibold)"))
-        #expect(!row.contains("VStack(alignment: .leading, spacing: 6)"))
+        #expect(row.contains("onOpenDetails()"))
+        #expect(row.contains("chevron.right"))
+        #expect(!view.contains("Show details"))
+        #expect(!view.contains("Hide details"))
+        let layout = try source("Cadence/Cadence/Features/Train/SessionView+StrengthFocusLayout.swift")
+        #expect(layout.contains("onOpenDetails: { starRestNextExerciseDetail(exercise) }"))
     }
 
     @Test func se3OverflowAndLiveSheetUseExerciseListTerminology() throws {
@@ -355,7 +357,7 @@ struct PhoneFieldTest20261223Tests {
         #expect(noneTail.contains("onAddExercise()"))
         #expect(noneTail.contains("rest.nextUp.addExercise"))
         let focus = try source("Cadence/Cadence/Features/Train/SessionView+StrengthFocusLayout.swift")
-        #expect(focus.contains("onAddExercise: { presentStrengthAdd(fromPlan: false) }"))
+        #expect(focus.contains("onAddExercise: { presentStrengthAdd() }"))
     }
 
     @Test func se8AddExercisePresentsImmediatelyWhileRequestLoads() throws {
@@ -381,7 +383,7 @@ struct PhoneFieldTest20261223Tests {
         #expect(rows.contains("Image(systemName: \"chevron.right\")"))
         let sheet = try source("Cadence/Cadence/Features/Train/StrengthAddExerciseSheet.swift")
         #expect(sheet.contains("preview = .exercise(exercise)"))
-        #expect(sheet.contains(".sheet(item: $preview)"))
+        #expect(sheet.contains(".sheet(isPresented: Binding(get: { preview != nil }"))
         #expect(sheet.contains("actionTitle: \"Add Exercise\""))
         #expect(sheet.contains("case .exercise(let exercise): onAddExercise(exercise)"))
         #expect(sheet.contains("case .suggested(let suggestion, _): onAddSuggested(suggestion)"))
@@ -389,13 +391,17 @@ struct PhoneFieldTest20261223Tests {
         #expect(!sheet.contains("private func thumbnail("))
     }
 
-    @Test func se10BestFitSaysDetailsAndOpensDetail() throws {
+    @Test func se10BestFitIsOneRowWithAChevronThatOpensDetail() throws {
         let sheet = try source("Cadence/Cadence/Features/Train/StrengthAddExerciseSheet.swift")
-        let bestStart = try #require(sheet.range(of: "private func bestFitCard"))
-        let best = String(sheet[bestStart.lowerBound...])
-        #expect(best.contains("Text(\"Details\").frame(maxWidth: .infinity)"))
-        #expect(best.contains("strength.add.best.details"))
+        let rows = try source("Cadence/Cadence/Features/Train/StrengthAddExerciseSheet+Rows.swift")
+        let bestStart = try #require(rows.range(of: "func bestFitCard"))
+        let bestEnd = try #require(rows.range(of: "func addRow", range: bestStart.upperBound..<rows.endIndex))
+        let best = String(rows[bestStart.lowerBound..<bestEnd.lowerBound])
+        #expect(best.components(separatedBy: "Button {").count - 1 == 1)
+        #expect(best.contains("chevron.right"))
         #expect(best.contains("openPreview(for: suggestion)"))
+        #expect(!best.contains("\"Details\""))
+        #expect(!best.contains("\"Another\""))
         #expect(!sheet.contains("strength.add.best.add"))
         #expect(!sheet.contains("Text(\"Add\").frame(maxWidth: .infinity)"))
     }
@@ -490,7 +496,10 @@ struct PhoneFieldTest20261223Tests {
         #expect(view.contains("Text(showsDetails ? \"Hide details\" : \"Show details...\")"))
         #expect(view.contains("prehr.details.toggle"))
         let detailStart = try #require(view.range(of: "if showsDetails {"))
-        let details = String(view[detailStart.lowerBound...].prefix(1_300))
+        let details = String(view[detailStart.lowerBound...].prefix(1_500))
+        #expect(details.contains("Use a Bluetooth chest strap or Apple Watch"))
+        #expect(view.components(separatedBy: "Use a Bluetooth").count - 1 == 1,
+                "The strap/Watch text must only appear behind Show details")
         #expect(details.contains("Cladiron opens on your Apple Watch by itself."))
         #expect(details.contains("You can also start an exercise directly in Cladiron on your Apple Watch."))
         #expect(details.contains("No heart rate arrived from your Apple Watch."))
@@ -569,7 +578,7 @@ struct PhoneFieldTest20261223Tests {
         #expect(!rest.contains("nextSetFields"))
         #expect(!rest.contains("weightField("))
         #expect(!rest.contains("repsField"))
-        #expect(rest.contains("Text(\"Edit Last Set\")"))
+        #expect(!rest.contains("Edit Last Set"))
         #expect(rest.contains("watchRest.nextSet"))
         #expect(rest.contains("watchRest.floatingAdvance"))
 
@@ -727,20 +736,20 @@ struct PhoneFieldTest20261223Tests {
         let active = String(player[activeStart.lowerBound..<activeEnd.lowerBound])
         #expect(active.contains("VStack(spacing: 0)"))
         #expect(active.contains(".frame(height: 76)"))
-        #expect(active.contains(".padding(.top, -6)"))
+        #expect(active.contains(".padding(.top, -2)"))
         #expect(active.contains(".padding(.bottom, -2)"))
         let timerStart = try #require(active.range(of: "WatchMetricText(text: timeText(runner.remainingSeconds)"))
         let timerTail = String(active[timerStart.lowerBound...].prefix(320))
-        #expect(timerTail.contains(".padding(.top, -2)"))
+        #expect(timerTail.contains(".padding(.top, 5)"))
         #expect(player.contains(".watchScreenTitle(alwaysTicker: navigationTitleText)"))
         #expect(player.contains("runner.jump(to: index)"))
 
         let pause = try watch("WatchYogaPauseSummaryView.swift")
         #expect(pause.components(separatedBy: "Button {").count - 1 == 4)
-        #expect(pause.contains("YogaSummaryFaceButton(title: runner.isPaused ? \"Resume\" : \"Pause\")"))
-        #expect(pause.contains("YogaSummaryFaceButton(title: \"End practice\", destructive: true)"))
-        #expect(pause.contains("YogaSummaryFaceButton(title: \"Skip pose\")"))
-        #expect(pause.contains("YogaSummaryFaceButton(title: \"List poses\")"))
+        #expect(pause.contains("YogaSummaryFaceButton(title: runner.isPaused ? \"Resume\" : \"Pause\""))
+        #expect(pause.contains("YogaSummaryFaceButton(title: \"End practice\""))
+        #expect(pause.contains("YogaSummaryFaceButton(title: \"Skip pose\""))
+        #expect(pause.contains("YogaSummaryFaceButton(title: \"List poses\""))
         #expect(pause.contains("GridItem(.flexible(), spacing: 6)"))
         #expect(!pause.contains("WatchTitleSubtitleCard"))
         #expect(!pause.contains("remainingText"))

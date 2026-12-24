@@ -23,6 +23,23 @@ private let hrPollingLog = Logger(subsystem: "guru.parso.cadence", category: "Wa
 extension WatchWorkoutManager {
     private var uptimeNow: TimeInterval { ProcessInfo.processInfo.systemUptime }
 
+    /// WatchConnectivity calls error handlers on its own background queue. A
+    /// closure formed inside a `@MainActor` method inherits that isolation and
+    /// traps there (Swift 6), which closed the Watch app the moment a live
+    /// heart-rate send failed while the phone was connecting. These handlers
+    /// must come from nonisolated factories; see
+    /// scripts/check-watch-handler-isolation.sh.
+    nonisolated static func liveSendErrorHandler(_ what: String) -> @Sendable (any Error) -> Void {
+        { error in
+            hrPollingLog.debug("live HR \(what, privacy: .public) send failed: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    /// HealthKit also answers off the main actor.
+    nonisolated static func mirrorSendHandler() -> @Sendable (Bool, (any Error)?) -> Void {
+        { _, _ in }
+    }
+
     /// A heart-rate reading from HealthKit (`sampleEnd` is the end of its
     /// sample) or from a Bluetooth strap (`nil`). Sends it to the phone unless
     /// it was already handled.
@@ -58,7 +75,7 @@ extension WatchWorkoutManager {
             bpm: bpm
         )
         guard let data = try? JSONEncoder().encode(packet) else { return }
-        session.sendToRemoteWorkoutSession(data: data) { _, _ in }
+        session.sendToRemoteWorkoutSession(data: data, completion: Self.mirrorSendHandler())
     }
 
     /// Sends the latest value now, or as soon as the minimum gap allows.
@@ -87,9 +104,8 @@ extension WatchWorkoutManager {
             let status = WatchHRLiveStatus(requestID: liveRequestID,
                                            lastRealSampleEnd: lastObservedReading?.end,
                                            sensorHasFreshReading: false)
-            session.sendMessage(status.payload, replyHandler: nil, errorHandler: { error in
-                hrPollingLog.debug("live HR status send failed: \(error.localizedDescription, privacy: .public)")
-            })
+            session.sendMessage(status.payload, replyHandler: nil,
+                                errorHandler: Self.liveSendErrorHandler("status"))
             return
         }
         guard let bpm = currentBPM, bpm > 0 else { return }
@@ -101,9 +117,8 @@ extension WatchWorkoutManager {
             payload["sampleEnd"] = observed.end.timeIntervalSince1970
             payload["source"] = observed.isHealthKit ? "watchHealthKit" : "watchBLE"
         }
-        session.sendMessage(payload, replyHandler: nil, errorHandler: { error in
-            hrPollingLog.debug("live HR sample send failed: \(error.localizedDescription, privacy: .public)")
-        })
+        session.sendMessage(payload, replyHandler: nil,
+                            errorHandler: Self.liveSendErrorHandler("sample"))
         relaySchedule.recordSend(uptime: uptimeNow)
     }
 

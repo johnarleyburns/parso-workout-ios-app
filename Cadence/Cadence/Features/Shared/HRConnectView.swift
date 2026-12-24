@@ -108,7 +108,8 @@ struct HRConnectView: View {
                         }
                         Spacer(minLength: 8)
                         Text(verbatim: RedesignHRConnectPresenter.appleWatchStatus(
-                            available: model.watchAvailable, bpm: currentBPM))
+                            available: model.watchAvailable, bpm: currentBPM,
+                            connecting: model.watchHRRelay.isConnecting))
                             .cadenceFont(.body)
                             .foregroundStyle(CadenceTheme.textSecondary)
                         Image(systemName: "chevron.right")
@@ -269,12 +270,16 @@ struct HRConnectView: View {
 
     private func finish() {
         let currentBPM = watchBPM(at: Date())
-        if currentBPM == nil {
+        // Still connecting: leave the Watch running; its readings join the
+        // workout as soon as they arrive. Only drop a request
+        // that failed, and never the Watch of a workout already under way.
+        let watchConnecting = model.watchHRRelay.isConnecting
+        if currentBPM == nil, !watchConnecting, model.currentPhoneWorkoutSessionID == nil {
             model.stopWatchWorkout()
             model.cancelWatchPreflight()
         }
         hrm.stopScanning()
-        let hasLiveHR = currentBPM != nil || strapConnected
+        let hasLiveHR = currentBPM != nil || strapConnected || watchConnecting
         let chosen = (!hasLiveHR && showsEstimatePicker) ? estimate : nil
         onDone(hasLiveHR, chosen)
     }

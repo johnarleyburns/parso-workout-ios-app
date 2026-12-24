@@ -96,7 +96,11 @@ extension HomeView {
 
     private var todayPrimaryColumn: some View {
         VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-            homeTodayScheduleOrRecommendationContent
+            // Date and conditions stay above the recommendation. Do not remove.
+            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                homeConditionsRow
+                homeTodayScheduleOrRecommendationContent
+            }
             if !homeSuppressStarts {
                 workoutStartControls
             }

@@ -91,7 +91,7 @@ struct FieldIssuesV3RegressionTests {
         let dashboard = try source("Cadence/Cadence/Features/Home/HomeView+Dashboard.swift")
         #expect(!dashboard.contains("homeCoachReviewRecommendation"))
         let recommendation = try source("Cadence/Cadence/Features/Home/HomeView+Recommendation.swift")
-        #expect(recommendation.contains("workoutEditorPlan = plan"))
+        #expect(recommendation.contains("handleEditorStart(plan)"))
         #expect(recommendation.contains("startOutdoorWithGoal(type)"))
         #expect(recommendation.contains("launchSuggestedCardio(suggestion)"))
     }

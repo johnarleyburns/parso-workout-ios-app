@@ -121,7 +121,7 @@ struct WatchYogaFieldTest20261218Tests {
         #expect(media.contains(".frame(width: width, height: height)"))
 
         let home = try watch("WatchYogaHomeView.swift")
-        #expect(home.contains("WatchYogaScaledThumbnail(media: plan.coverMedia"))
+        #expect(!home.contains("plan.coverMedia"), "Routine rows have no photo")
         #expect(home.contains("WatchYogaScaledThumbnail(media: pose.media"))
         #expect(!home.contains(".frame(width: 62, height: 44)"))
         #expect(!home.contains(".frame(width: 52, height: 44)"))

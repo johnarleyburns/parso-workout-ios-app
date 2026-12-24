@@ -28,6 +28,7 @@ struct WatchYogaRoutinePlayerView: View {
     @State private var confirmEnd = false
     @State private var didSave = false
     @State private var showingPoseList = false
+    @State private var poseRows: [WatchYogaPoseListRow] = []
 
     init(plan: YogaRoutinePlan, initialStepIndex: Int = 0, initialPaused: Bool = false,
          initialRemaining: Int? = nil, onDone: (() -> Void)? = nil) {
@@ -56,14 +57,15 @@ struct WatchYogaRoutinePlayerView: View {
             } else {
                 pager
                     .watchScreenTitle(alwaysTicker: navigationTitleText)
+                    // Nothing behind the pose list needs to keep animating.
+                    .environment(\.watchTickerPaused, showingPoseList)
             }
         }
         .navigationBarBackButtonHidden(true)
         .sheet(isPresented: $showingPoseList) {
             NavigationStack {
-                WatchYogaPoseListView(plan: plan,
-                                      currentStepIndex: runner.stepIndex,
-                                      locale: locale) { index in
+                WatchYogaPoseListView(rows: poseRows,
+                                      currentStepIndex: runner.stepIndex) { index in
                     runner.jump(to: index)
                     lastTick = Date()
                     showingPoseList = false
@@ -73,6 +75,9 @@ struct WatchYogaRoutinePlayerView: View {
                         page = .pose
                     }
                 }
+                // The routine clock redraws this screen every second; the list
+                // only changes with the current pose.
+                .equatable()
             }
         }
         .confirmationDialog("End practice?", isPresented: $confirmEnd, titleVisibility: .visible) {
@@ -136,7 +141,10 @@ struct WatchYogaRoutinePlayerView: View {
                     page = .pose
                 }
             },
-            onListPoses: { showingPoseList = true },
+            onListPoses: {
+                poseRows = WatchYogaPoseListRow.rows(plan: plan, localeIdentifier: locale.identifier)
+                showingPoseList = true
+            },
             onEnd: { confirmEnd = true })
     }
 
@@ -148,12 +156,12 @@ struct WatchYogaRoutinePlayerView: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 76)
                         .padding(.horizontal, 12)
-                        .padding(.top, -6)
+                        .padding(.top, -2)
                         .padding(.bottom, -2)
                     WatchMetricText(text: timeText(runner.remainingSeconds),
                                     baseSize: 24, minBaseSize: 20)
                         .contentTransition(.numericText())
-                        .padding(.top, -2)
+                        .padding(.top, 5)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(Text("Time remaining"))
                         .accessibilityValue(Text(timeText(runner.remainingSeconds)))
@@ -316,59 +324,5 @@ struct WatchYogaRoutinePlayerView: View {
     private func timeText(_ seconds: Int) -> String {
         let total = max(0, seconds)
         return String(format: "%d:%02d", total / 60, total % 60)
-    }
-}
-
-
-/// Full list of the active routine's poses, opened by the Yoga summary
-/// face's List poses button. Tapping a pose jumps back to it.
-private struct WatchYogaPoseListView: View {
-    let plan: YogaRoutinePlan
-    let currentStepIndex: Int
-    let locale: Locale
-    let onSelect: (Int) -> Void
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        List {
-            ForEach(Array(plan.steps.enumerated()), id: \.element.id) { index, step in
-                Button {
-                    WatchHaptics.tap()
-                    onSelect(index)
-                } label: {
-                    HStack(spacing: 6) {
-                        Text(verbatim: "\(index + 1)")
-                            .monospacedDigit()
-                            .foregroundStyle(index == currentStepIndex ? WatchTone.yoga : WatchTone.secondary)
-                        Text(step.pose.text(for: locale.identifier).name)
-                            .watchBodySemibold()
-                            .foregroundStyle(WatchTone.primary)
-                        Spacer(minLength: 4)
-                        if index == currentStepIndex {
-                            Image(systemName: "checkmark")
-                                .foregroundStyle(WatchTone.yoga)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("watchYoga.poseList.\(index)")
-            }
-            Button {
-                WatchHaptics.tap()
-                dismiss()
-            } label: {
-                Text("Done")
-                    .watchBodyBold()
-                    .frame(maxWidth: .infinity, minHeight: 44)
-            }
-            .buttonStyle(WatchPillStyle(kind: .primary))
-            .listRowBackground(Color.clear)
-            .accessibilityIdentifier("watchYoga.poseList.done")
-        }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle("List poses", showsBack: false)
     }
 }

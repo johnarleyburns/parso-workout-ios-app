@@ -47,7 +47,7 @@ struct PhoneFollowUpFieldTest20261218Tests {
         #expect(content.contains("workoutStartControls"))
 
         let cards = try source("Cadence/Cadence/Features/Home/HomeRecommendedForYouCard.swift")
-        #expect(cards.contains("LayoutMetrics.recommendedCardHeight"))
+        #expect(cards.contains("LayoutMetrics.recommendedRowHeight"))
         #expect(cards.contains("home.recommendedForYou"))
         #expect(!cards.contains(".frame(minHeight: CGFloat(LayoutMetrics.recommendedCardHeight)"))
     }

@@ -84,7 +84,8 @@ struct HomeRecommendedForYouCard: View {
         .buttonStyle(.plain)
         .cadenceCard(.hero)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("Recommended for You") + Text(verbatim: ", \(recommendation.title), \(time)"))
+        .accessibilityLabel(Text(verbatim: [String(localized: "Recommended for You"), recommendation.title, time]
+            .filter { !$0.isEmpty }.joined(separator: ", ")))
         .accessibilityHint(Text("Opens the recommendation details"))
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("home.recommendedForYou")

@@ -156,7 +156,7 @@ struct WatchYogaRoutinePlayerView: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 76)
                         .padding(.horizontal, 12)
-                        .padding(.top, -6)
+                        .padding(.top, -2)
                         .padding(.bottom, -2)
                     WatchMetricText(text: timeText(runner.remainingSeconds),
                                     baseSize: 24, minBaseSize: 20)

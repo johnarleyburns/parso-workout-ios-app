@@ -15,8 +15,14 @@ public enum HomeDoneTodayPresenter {
         /// "12 sets · 42m · 7:10 AM"
         public let detail: String
         public let occurredAt: Date
-        /// Summary to open; yoga has no summary screen in History.
-        public let route: WorkoutsTodayPresenter.HistoryRoute?
+    }
+
+    /// One workout is simply shown. Several stay folded behind their count
+    /// until the person opens the list.
+    public static func isCollapsible(_ items: [Item]) -> Bool { items.count > 1 }
+
+    public static func visible(_ items: [Item], expanded: Bool) -> [Item] {
+        isCollapsible(items) && !expanded ? [] : items
     }
 
     public static func items(sessions: [WorkoutSession], cardio: [CardioWorkout],
@@ -28,14 +34,14 @@ public enum HomeDoneTodayPresenter {
             .map { entry in
                 Item(id: entry.sourceId, kind: entry.kind == .strength ? .strength : .cardio,
                      title: entry.title, detail: join([entry.value, time(entry.occurredAt)]),
-                     occurredAt: entry.occurredAt, route: WorkoutsTodayPresenter.historyRoute(for: entry))
+                     occurredAt: entry.occurredAt)
             }
         let mindful = mindfulness
             .filter { $0.endedAt != nil && calendar.isDate($0.start, inSameDayAs: now) }
             .map { session in
                 Item(id: session.id, kind: .mindfulness, title: title(of: session),
                      detail: join([minutes(session.practiceSeconds), time(session.endedAt ?? session.start)]),
-                     occurredAt: session.endedAt ?? session.start, route: nil)
+                     occurredAt: session.endedAt ?? session.start)
             }
         return (workouts + mindful).sorted { $0.occurredAt > $1.occurredAt }
     }

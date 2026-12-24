@@ -50,7 +50,7 @@ struct InlineEditorConfig: Equatable {
     var effortMode: WatchEffortMode = .rpe
     /// True for barbell weight accounting (the bar is added to the plates).
     var isBarbell: Bool = false
-    /// Plate math is offered for free-barbell exercises only.
+    /// Plate math is offered for barbell and Smith machine exercises only.
     var showsPlates: Bool = false
     var barWeightKg: Double? = nil
 

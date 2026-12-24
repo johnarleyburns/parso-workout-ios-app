@@ -453,10 +453,10 @@ public final class Exercise {
         }
     }
 
-    /// Plates are loaded on a free barbell only. A Smith machine shares the
-    /// barbell's weight accounting but is not one.
+    /// Exercises loaded with plates on a bar: free barbells and the Smith
+    /// machine, which is loaded the same way. Nothing else.
     public var usesBarbellPlates: Bool {
-        equipmentValue == .barbell && resolvedLoadAccountingMode == .barbell
+        (equipmentValue == .barbell || equipmentValue == .smith) && resolvedLoadAccountingMode == .barbell
     }
 
     /// Standard bar weight in kg (20.4117 kg ≈ 45 lb).

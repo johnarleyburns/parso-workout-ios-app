@@ -549,10 +549,35 @@ public enum RedesignYogaPresenter {
     public static func summary(plan: YogaRoutinePlan,
                                practiceSeconds: Int,
                                completedSteps: Int) -> RedesignYogaSummaryDisplay {
+        summary(routineTitle: plan.title, practiceSeconds: practiceSeconds, completedSteps: completedSteps,
+                totalSteps: plan.steps.count, plannedMinutes: plan.durationMinutes)
+    }
+
+    /// The same summary for a finished session opened again later. Reads only
+    /// what was saved, so it works even if the routine has since been removed.
+    public static func summary(session: MindfulnessSession) -> RedesignYogaSummaryDisplay {
+        let saved = session.routineTitle ?? ""
+        return summary(
+            routineTitle: saved.isEmpty ? String(localized: "Yoga", bundle: FeatureLocalization.bundle) : saved,
+            practiceSeconds: Int(session.practiceSeconds.rounded()),
+            completedSteps: session.completedSteps, totalSteps: session.totalSteps,
+            plannedMinutes: max(1, Int((Double(session.plannedDurationSeconds) / 60).rounded(.up))))
+    }
+
+    /// The saved session's routine, if it is still in the library.
+    public static func plan(for session: MindfulnessSession, catalog: YogaCatalog, locale: String?,
+                            custom: [YogaRoutinePlan]) -> YogaRoutinePlan? {
+        guard let id = session.routineID else { return nil }
+        return custom.first { $0.id == id }
+            ?? YogaRoutinePlanBuilder.plans(catalog: catalog, locale: locale).first { $0.id == id }
+    }
+
+    private static func summary(routineTitle: String, practiceSeconds: Int, completedSteps: Int,
+                                totalSteps: Int, plannedMinutes: Int) -> RedesignYogaSummaryDisplay {
         let completed = max(0, completedSteps)
         return RedesignYogaSummaryDisplay(
             title: String(localized: "Flow complete", bundle: FeatureLocalization.bundle),
-            routineTitle: plan.title,
+            routineTitle: routineTitle,
             metrics: [
                 .init(title: "TIME", value: timeText(max(0, practiceSeconds))),
                 .init(title: "POSES", value: "\(completed)")
@@ -560,10 +585,10 @@ public enum RedesignYogaPresenter {
             rows: [
                 .init(id: .poses,
                       title: String(localized: "Poses", bundle: FeatureLocalization.bundle),
-                      value: "\(completed)/\(plan.steps.count)"),
+                      value: "\(completed)/\(totalSteps)"),
                 .init(id: .planned,
                       title: String(localized: "Planned", bundle: FeatureLocalization.bundle),
-                      value: "\(plan.durationMinutes) min")
+                      value: "\(plannedMinutes) min")
             ])
     }
 

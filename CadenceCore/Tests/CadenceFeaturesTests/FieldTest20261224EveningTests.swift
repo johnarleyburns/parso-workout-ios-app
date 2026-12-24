@@ -133,14 +133,14 @@ struct FieldTest20261224EveningTests {
             .contains("Text(rest.isOver ? \"Rest over!\" : \"Rest\")"))
     }
 
-    @Test func platesAreOfferedForFreeBarbellsOnly() throws {
+    @Test func platesAreOfferedForBarbellsAndSmithMachinesOnly() throws {
         for equipment in Equipment.allCases {
             let exercise = Exercise(name: "Test")
             exercise.equipmentValue = equipment
-            #expect(exercise.usesBarbellPlates == (equipment == .barbell))
+            #expect(exercise.usesBarbellPlates == [.barbell, .smith].contains(equipment))
             // A stored accounting mode does not turn a machine into a barbell.
             exercise.loadAccountingModeValue = .barbell
-            #expect(exercise.usesBarbellPlates == (equipment == .barbell))
+            #expect(exercise.usesBarbellPlates == [.barbell, .smith].contains(equipment))
         }
         #expect(try phone("Features/Train/SessionView+StrengthFocusLayout.swift")
             .contains("showsPlates: exercise.usesBarbellPlates"))
@@ -177,10 +177,45 @@ struct FieldTest20261224EveningTests {
             now: noon, calendar: calendar, time: { _ in "T" })
         #expect(items.map(\.id) == [walk.id, lift.id, flow.id])
         #expect(items.map(\.kind) == [.cardio, .strength, .mindfulness])
-        #expect(items[1].route == .strength(lift.id))
-        #expect(items[2].route == nil)
         #expect(items[2].title == "Morning Flow")
         #expect(items[2].detail == "10 min · T")
+    }
+
+    @Test func oneWorkoutIsShownAndSeveralStartFolded() throws {
+        let start = now
+        func items(_ count: Int) -> [HomeDoneTodayPresenter.Item] {
+            HomeDoneTodayPresenter.items(
+                sessions: [], cardio: (0..<count).map { index in
+                    CardioWorkout(type: .walk, start: start.addingTimeInterval(Double(index)),
+                                  end: start.addingTimeInterval(600))
+                }, mindfulness: [], now: start, time: { _ in "T" })
+        }
+        #expect(!HomeDoneTodayPresenter.isCollapsible(items(1)))
+        #expect(HomeDoneTodayPresenter.visible(items(1), expanded: false).count == 1)
+        #expect(HomeDoneTodayPresenter.isCollapsible(items(3)))
+        #expect(HomeDoneTodayPresenter.visible(items(3), expanded: false).isEmpty)
+        #expect(HomeDoneTodayPresenter.visible(items(3), expanded: true).count == 3)
+        let section = try phone("Features/Home/HomeDoneTodaySection.swift")
+        #expect(section.contains("@State private var expanded = false"))
+        #expect(section.contains("home.doneToday.toggle"))
+    }
+
+    // MARK: Yoga summary
+
+    @Test func aFinishedYogaSessionOpensItsOwnSummary() throws {
+        let session = MindfulnessSession(
+            kind: .yoga, start: now, endedAt: now.addingTimeInterval(700), plannedDurationSeconds: 601,
+            practiceSeconds: 605, routineID: "gone", routineTitle: "Morning Flow",
+            completedSteps: 4, totalSteps: 6)
+        let summary = RedesignYogaPresenter.summary(session: session)
+        #expect(summary.routineTitle == "Morning Flow")
+        #expect(summary.metrics.map(\.value) == ["10:05", "4"])
+        #expect(summary.rows.map(\.value) == ["4/6", "11 min"])
+        #expect(try phone("Features/Home/HomeView+DashboardScroll.swift")
+            .contains("case .mindfulness: path.append(HistorySummaryRoute.yoga(item.id))"))
+        for file in ["Features/Home/HomeRouting.swift", "Features/Progress/ProgressView.swift"] {
+            #expect(try phone(file).contains("YogaHistorySummaryView(sessionID: id)"))
+        }
     }
 
     @Test func doneTodaySitsBetweenTheDateAndTheRecommendation() throws {

@@ -105,10 +105,11 @@ extension HomeView {
                 homeConditionsRow
                 HomeDoneTodaySection(
                     refreshKey: .init(day: Calendar.current.startOfDay(for: Date()),
-                                      history: homeHistorySnapshot)) { route in
-                    switch route {
-                    case .strength(let id): path.append(HistorySummaryRoute.strength(id))
-                    case .cardio(let id): path.append(HistorySummaryRoute.cardio(id))
+                                      history: homeHistorySnapshot)) { item in
+                    switch item.kind {
+                    case .strength: path.append(HistorySummaryRoute.strength(item.id))
+                    case .cardio: path.append(HistorySummaryRoute.cardio(item.id))
+                    case .mindfulness: path.append(HistorySummaryRoute.yoga(item.id))
                     }
                 }
                 homeTodayScheduleOrRecommendationContent

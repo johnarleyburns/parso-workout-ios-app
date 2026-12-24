@@ -5,7 +5,7 @@ import CadenceFeatures
 import CadencePhoneFeatures
 
 /// What the person already did today, directly under the date. Nothing shows
-/// until something is finished. Its own view, so loading it never redraws Home.
+/// until something is finished; one workout is shown, several start folded. Its own view, so loading it never redraws Home.
 struct HomeDoneTodaySection: View {
     struct RefreshKey: Equatable {
         let day: Date
@@ -13,32 +13,30 @@ struct HomeDoneTodaySection: View {
     }
 
     let refreshKey: RefreshKey
-    let onOpen: (WorkoutsTodayPresenter.HistoryRoute) -> Void
+    let onOpen: (HomeDoneTodayPresenter.Item) -> Void
 
     @Environment(\.modelContext) private var context
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var items: [HomeDoneTodayPresenter.Item] = []
+    @State private var expanded = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if !items.isEmpty {
-                Text("Done today")
-                    .cadenceFont(.captionSemibold)
-                    .foregroundStyle(CadenceTheme.success)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier("home.doneToday.title")
-                ForEach(items) { item in
-                    if let route = item.route {
-                        Button {
-                            Haptics.selection()
-                            onOpen(route)
-                        } label: {
-                            row(item)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityHint(Text("Shows workout details"))
-                    } else {
+                if HomeDoneTodayPresenter.isCollapsible(items) {
+                    disclosure
+                } else {
+                    title
+                }
+                ForEach(HomeDoneTodayPresenter.visible(items, expanded: expanded)) { item in
+                    Button {
+                        Haptics.selection()
+                        onOpen(item)
+                    } label: {
                         row(item)
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(Text("Shows workout details"))
                 }
             }
         }
@@ -48,6 +46,41 @@ struct HomeDoneTodaySection: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.doneToday")
         .task(id: refreshKey) { await load() }
+    }
+
+    private var title: some View {
+        Text("Done today")
+            .cadenceFont(.captionSemibold)
+            .foregroundStyle(CadenceTheme.success)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier("home.doneToday.title")
+    }
+
+    private var disclosure: some View {
+        Button {
+            Haptics.selection()
+            withAnimation(reduceMotion ? nil : .snappy(duration: 0.18)) { expanded.toggle() }
+        } label: {
+            HStack(spacing: CadenceTheme.rowGap) {
+                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                    title
+                    Text("\(items.count) workouts")
+                        .cadenceFont(.bodySemibold)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: CadenceTheme.rowMinHeight)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(Text(expanded ? LocalizedStringKey("Expanded") : LocalizedStringKey("Collapsed")))
+        .accessibilityIdentifier("home.doneToday.toggle")
     }
 
     private func row(_ item: HomeDoneTodayPresenter.Item) -> some View {
@@ -71,7 +104,6 @@ struct HomeDoneTodaySection: View {
             Image(systemName: "chevron.right")
                 .cadenceFont(.captionSemibold)
                 .foregroundStyle(CadenceTheme.textSecondary)
-                .opacity(item.route == nil ? 0 : 1)
                 .accessibilityHidden(true)
         }
         .frame(minHeight: CadenceTheme.rowMinHeight)

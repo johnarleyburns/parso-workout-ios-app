@@ -25,6 +25,10 @@ import Foundation
 public struct WatchHRRelaySchedule: Equatable, Sendable {
     public static let minimumGap: TimeInterval = 1
     public static let heartbeatInterval: TimeInterval = 5
+    /// How long a quiet sensor may keep showing its last reading. Gripping a
+    /// bar or a loose band often stops readings for 15–25 s; dropping the
+    /// number that quickly looked like a lost connection.
+    public static let sensorQuietLimit: TimeInterval = 30
 
     private var lastSentUptime: TimeInterval?
     private var newestReadingEnd: Date?
@@ -47,14 +51,14 @@ public struct WatchHRRelaySchedule: Equatable, Sendable {
         return true
     }
 
-    /// Whether no new reading has arrived for longer than the phone's stale
-    /// window: the sensor has stopped, so resending the last value would show
+    /// Whether no new reading has arrived for longer than `sensorQuietLimit`:
+    /// the sensor has stopped, so resending the last value would show
     /// a frozen number as live. Measured from arrival on the Watch, not from
     /// the sample's own time, so a reading HealthKit delivers late is still
     /// sent when it arrives.
     public func isNewestReadingStale(uptime: TimeInterval) -> Bool {
         guard let lastNewReadingUptime, uptime >= lastNewReadingUptime else { return false }
-        return uptime - lastNewReadingUptime > WatchHRRelay.staleAfter
+        return uptime - lastNewReadingUptime > Self.sensorQuietLimit
     }
 
     /// Seconds to wait before a message may be sent; zero means now.

@@ -1,6 +1,162 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Opens your scheduled workout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Öffnet dein geplantes Training"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Opens your scheduled workout"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre tu entrenamiento programado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvre votre entraînement prévu"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Opent je geplande training"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre seu treino agendado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打开已安排的训练"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "開啟已排定的訓練"
+          }
+        }
+      }
+    },
+    "Connects or reconnects heart rate from your Apple Watch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verbindet die Herzfrequenz deiner Apple Watch oder stellt die Verbindung wieder her"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Connects or reconnects heart rate from your Apple Watch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conecta o vuelve a conectar la frecuencia cardiaca de tu Apple Watch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Connecte ou reconnecte la fréquence cardiaque de votre Apple Watch"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verbindt de hartslag van je Apple Watch of herstelt de verbinding"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conecta ou reconecta a frequência cardíaca do seu Apple Watch"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "连接或重新连接 Apple Watch 的心率"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "連線或重新連線 Apple Watch 的心率"
+          }
+        }
+      }
+    },
+    "%lld beats per minute" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld Schläge pro Minute"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld beats per minute"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld latidos por minuto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld battements par minute"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld slagen per minuut"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld batimentos por minuto"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "每分钟 %lld 次"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "每分鐘 %lld 次"
+          }
+        }
+      }
+    },
     "Preparing personal records" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -19169,59 +19325,6 @@
       },
       "comment" : "UI text shown in: Progress Strength Chart (Cadence/Cadence/Features/Progress/ProgressStrengthChartView.swift)"
     },
-    "Check for Live HR" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Nach Live-HF suchen"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Check for Live HR"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Buscar FC en directo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Rechercher la FC en direct"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Live hartslag zoeken"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Verificar FC ao vivo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "检查实时心率"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "檢查即時心率"
-          }
-        }
-      },
-      "comment" : "UI text shown in: Pre Workout HR (Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift)"
-    },
     "Check in when idle" : {
       "localizations" : {
         "de" : {
@@ -25814,54 +25917,54 @@
       },
       "comment" : "UI text shown in: App Model (Cadence/Cadence/App/AppModel.swift)"
     },
-    "Couldn’t open Cladiron on your Apple Watch%@. Check that it’s on your wrist and unlocked, then tap Check for Live HR." : {
+    "Couldn’t open Cladiron on your Apple Watch%@. Check that it’s on your wrist and unlocked, then tap Connect." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cladiron konnte auf deiner Apple Watch nicht geöffnet werden%@. Prüfe, ob du sie trägst und sie entsperrt ist, und tippe dann auf „Nach Live-HF suchen“."
+            "value" : "Cladiron konnte auf deiner Apple Watch nicht geöffnet werden%@. Prüfe, ob du sie trägst und sie entsperrt ist, und tippe dann auf „Verbinden“."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Couldn’t open Cladiron on your Apple Watch%@. Check that it’s on your wrist and unlocked, then tap Check for Live HR."
+            "value" : "Couldn’t open Cladiron on your Apple Watch%@. Check that it’s on your wrist and unlocked, then tap Connect."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No se pudo abrir Cladiron en tu Apple Watch%@. Comprueba que lo llevas puesto y desbloqueado y toca Buscar FC en directo."
+            "value" : "No se pudo abrir Cladiron en tu Apple Watch%@. Comprueba que lo llevas puesto y desbloqueado y toca Conectar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Impossible d’ouvrir Cladiron sur votre Apple Watch%@. Vérifiez qu’elle est à votre poignet et déverrouillée, puis touchez Rechercher la FC en direct."
+            "value" : "Impossible d’ouvrir Cladiron sur votre Apple Watch%@. Vérifiez qu’elle est à votre poignet et déverrouillée, puis touchez Connecter."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cladiron kon niet worden geopend op je Apple Watch%@. Controleer of je hem draagt en of hij ontgrendeld is, en tik dan op Live hartslag zoeken."
+            "value" : "Cladiron kon niet worden geopend op je Apple Watch%@. Controleer of je hem draagt en of hij ontgrendeld is, en tik dan op Verbinden."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Não foi possível abrir o Cladiron no seu Apple Watch%@. Verifique se ele está no pulso e desbloqueado e toque em Verificar FC ao vivo."
+            "value" : "Não foi possível abrir o Cladiron no seu Apple Watch%@. Verifique se ele está no pulso e desbloqueado e toque em Conectar."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "无法在你的 Apple Watch 上打开 Cladiron%@。请确认手表已戴好并解锁，然后轻点“检查实时心率”。"
+            "value" : "无法在你的 Apple Watch 上打开 Cladiron%@。请确认手表已戴好并解锁，然后轻点“连接”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "無法在你的 Apple Watch 上開啟 Cladiron%@。請確認手錶已戴好並解鎖，然後點一下「檢查即時心率」。"
+            "value" : "無法在你的 Apple Watch 上開啟 Cladiron%@。請確認手錶已戴好並解鎖，然後點一下「連線」。"
           }
         }
       },
@@ -50898,54 +51001,54 @@
       },
       "comment" : "UI text shown in: Workout Plan Exercise Section (Cadence/Cadence/Features/Home/WorkoutPlanExerciseSection.swift)"
     },
-    "No heart rate arrived from your Apple Watch. Check that it’s on your wrist and unlocked, then tap Check for Live HR." : {
+    "No heart rate arrived from your Apple Watch. Check that it’s on your wrist and unlocked, then tap Connect." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Von deiner Apple Watch kam keine Herzfrequenz. Prüfe, ob sie am Handgelenk und entsperrt ist, und tippe dann auf „Live-HF prüfen“."
+            "value" : "Von deiner Apple Watch kam keine Herzfrequenz. Prüfe, ob sie am Handgelenk und entsperrt ist, und tippe dann auf „Verbinden“."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No heart rate arrived from your Apple Watch. Check that it’s on your wrist and unlocked, then tap Check for Live HR."
+            "value" : "No heart rate arrived from your Apple Watch. Check that it’s on your wrist and unlocked, then tap Connect."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No llegó frecuencia cardiaca de tu Apple Watch. Comprueba que esté en tu muñeca y desbloqueado, y toca «Comprobar FC en vivo»."
+            "value" : "No llegó frecuencia cardiaca de tu Apple Watch. Comprueba que esté en tu muñeca y desbloqueado, y toca «Conectar»."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aucune fréquence cardiaque n’est arrivée de votre Apple Watch. Vérifiez qu’elle est à votre poignet et déverrouillée, puis touchez « Vérifier la FC en direct »."
+            "value" : "Aucune fréquence cardiaque n’est arrivée de votre Apple Watch. Vérifiez qu’elle est à votre poignet et déverrouillée, puis touchez « Connecter »."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Er kwam geen hartslag van je Apple Watch. Controleer of hij om je pols zit en ontgrendeld is, en tik daarna op 'Controleer live hartslag'."
+            "value" : "Er kwam geen hartslag van je Apple Watch. Controleer of hij om je pols zit en ontgrendeld is, en tik daarna op 'Verbinden'."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nenhuma frequência cardíaca chegou do seu Apple Watch. Verifique se ele está no pulso e desbloqueado e toque em “Verificar FC ao vivo”."
+            "value" : "Nenhuma frequência cardíaca chegou do seu Apple Watch. Verifique se ele está no pulso e desbloqueado e toque em “Conectar”."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "未收到来自 Apple Watch 的心率。请确认它戴在手腕上且已解锁，然后轻点“检查实时心率”。"
+            "value" : "未收到来自 Apple Watch 的心率。请确认它戴在手腕上且已解锁，然后轻点“连接”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "未收到來自 Apple Watch 的心率。請確認它戴在手腕上且已解鎖，然後點一下「檢查即時心率」。"
+            "value" : "未收到來自 Apple Watch 的心率。請確認它戴在手腕上且已解鎖，然後點一下「連線」。"
           }
         }
       },
@@ -51798,59 +51901,6 @@
         }
       },
       "comment" : "UI text shown in: Exercise Picker (Cadence/Cadence/Features/Train/ExercisePickerView.swift)"
-    },
-    "No recent heart rate from Apple Watch · tap Check for Live HR" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Keine aktuelle Herzfrequenz von der Apple Watch · tippe auf „Live-HF prüfen“"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No recent heart rate from Apple Watch · tap Check for Live HR"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No hay frecuencia cardiaca reciente del Apple Watch · toca «Comprobar FC en vivo»"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aucune fréquence cardiaque récente de l’Apple Watch · touchez « Vérifier la FC en direct »"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Geen recente hartslag van Apple Watch · tik op 'Controleer live hartslag'"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Nenhuma frequência cardíaca recente do Apple Watch · toque em “Verificar FC ao vivo”"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Apple Watch 近期无心率 · 轻点“检查实时心率”"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Apple Watch 近期無心率 · 點一下「檢查即時心率」"
-          }
-        }
-      },
-      "comment" : "UI text shown in: Pre Workout HR (Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift)"
     },
     "No recent import" : {
       "localizations" : {
@@ -96608,54 +96658,54 @@
         }
       }
     },
-    "A workout is already running on your Apple Watch. End it there, then tap Reconnect Apple Watch HR." : {
+    "A workout is already running on your Apple Watch. End it there, then tap Connect." : {
       "localizations" : {
         "en-GB" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A workout is already running on your Apple Watch. End it there, then tap Reconnect Apple Watch HR."
+            "value" : "A workout is already running on your Apple Watch. End it there, then tap Connect."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Auf Ihrer Apple Watch läuft bereits ein Training. Beenden Sie den Vorgang dort und tippen Sie dann auf „Apple Watch HR erneut verbinden“."
+            "value" : "Auf Ihrer Apple Watch läuft bereits ein Training. Beenden Sie den Vorgang dort und tippen Sie dann auf „Verbinden“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ya se está ejecutando un entrenamiento en tu Apple Watch. Termine allí, luego toque Volver a conectar Apple Watch HR."
+            "value" : "Ya se está ejecutando un entrenamiento en tu Apple Watch. Termine allí, luego toque Conectar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Un entraînement est déjà en cours sur votre Apple Watch. Terminez là, puis appuyez sur Reconnecter l'Apple Watch HR."
+            "value" : "Un entraînement est déjà en cours sur votre Apple Watch. Terminez là, puis appuyez sur Connecter."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Er loopt al een training op uw Apple Watch. Beëindig het daar en tik vervolgens op Apple Watch HR opnieuw verbinden."
+            "value" : "Er loopt al een training op uw Apple Watch. Beëindig het daar en tik vervolgens op Verbinden."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Um treino já está em execução no seu Apple Watch. Termine aí e toque em Reconectar Apple Watch HR."
+            "value" : "Um treino já está em execução no seu Apple Watch. Termine aí e toque em Conectar."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "您的 Apple Watch 上已开始进行训练。到此结束，然后轻点“重新连接 Apple Watch HR”。"
+            "value" : "您的 Apple Watch 上已开始进行训练。到此结束，然后轻点“连接”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "您的 Apple Watch 上已開始進行訓練。到此結束，然後輕點“重新連線 Apple Watch HR”。"
+            "value" : "您的 Apple Watch 上已開始進行訓練。到此結束，然後輕點“連線”。"
           }
         }
       }
@@ -114638,58 +114688,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "最近的動作"
-          }
-        }
-      }
-    },
-    "Reconnect Apple Watch HR" : {
-      "localizations" : {
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Reconnect Apple Watch HR"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Verbinden Sie die Apple Watch HR erneut"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Vuelva a conectar el Apple Watch HR"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Reconnecter l'Apple Watch HR"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Sluit Apple Watch HR opnieuw aan"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Reconecte o Apple Watch HR"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "重新连接 Apple Watch HR"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "重新連線 Apple Watch HR"
           }
         }
       }

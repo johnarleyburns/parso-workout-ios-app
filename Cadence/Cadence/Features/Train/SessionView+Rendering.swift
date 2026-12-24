@@ -287,11 +287,11 @@ extension SessionView {
         .sheet(isPresented: $datePickerPresented, content: sessionDatePickerSheet)
         .sheet(isPresented: $endDatePickerPresented, content: sessionEndDatePickerSheet)
         .confirmationDialog("Heart Rate", isPresented: $showHRInfo, titleVisibility: .visible) {
-            Button("Reconnect Apple Watch HR") { model.reconnectWatchHR() }
+            Button("Connect") { model.startWatchStrength() }
                 .accessibilityIdentifier("session.watch.reconnect")
             Button("Done", role: .cancel) {}
         } message: {
-            Text(model.watchHRStatusText)
+            Text(model.watchHRKnownStatus())
         }
         .sheet(isPresented: $showHRConnect) {
             HRConnectView(workoutType: nil, showsIntensityEstimate: true,

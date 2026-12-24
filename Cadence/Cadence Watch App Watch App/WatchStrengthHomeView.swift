@@ -48,6 +48,10 @@ struct WatchStrengthHomeView: View {
                     musclesSection
                     planRows
                     repSchemeSection
+                    if let onDismiss {
+                        WatchBackButton(action: onDismiss)
+                            .accessibilityIdentifier("watchStrength.exercises.dismiss")
+                    }
                 }
                 .padding(.horizontal, 8)
             }
@@ -288,10 +292,6 @@ struct WatchStrengthHomeView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("watchStrength.addExercise")
-        if let onDismiss {
-            WatchBackButton(action: onDismiss)
-                .accessibilityIdentifier("watchStrength.exercises.dismiss")
-        }
     }
 
     /// Opens the shared picker after the small Add Exercise menu has

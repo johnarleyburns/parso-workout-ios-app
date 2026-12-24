@@ -84,6 +84,7 @@ extension HomeView {
                 if let item = plannedHeroItem(id: id, in: scheduled) {
                     HomeTodayScheduleCard(
                         item: item,
+                        exerciseNames: { todayScheduledExerciseNames(item) },
                         onStart: { startTodayScheduledWorkout(item) },
                         onReschedule: { rescheduleTodayScheduledWorkout(item) },
                         onSkip: { skipTodayScheduledWorkout(item) })

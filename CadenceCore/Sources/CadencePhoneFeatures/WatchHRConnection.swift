@@ -72,9 +72,15 @@ public struct WatchHRDiagnostics: Equatable, Sendable {
 
 /// Deterministic (clock passed in) state machine for the handshake.
 public struct WatchHRConnection: Sendable {
-    public static let initialWait: TimeInterval = 15
-    public static let maxAttempts = 5
-    public static let maxBackoff: TimeInterval = 120
+    public static let initialWait: TimeInterval = 8
+    /// Timed attempts only; with `maxBackoff` this keeps trying for about ten
+    /// minutes before asking the user to tap Connect.
+    public static let maxAttempts = 20
+    public static let firstBackoff: TimeInterval = 4
+    public static let maxBackoff: TimeInterval = 30
+    /// Raising and lowering the wrist flips reachability all the time. Those
+    /// prompts are spaced out but never use up the timed attempts.
+    public static let minimumPromptGap: TimeInterval = 3
 
     public private(set) var identity: WatchHRConnectionIdentity?
     public private(set) var state: WatchHRLinkState = .notRequested
@@ -86,6 +92,14 @@ public struct WatchHRConnection: Sendable {
     /// transport evidence, not evidence of a fresh physiological measurement.
     private var lastTransportAt: Date?
     private var nextQueryAt: Date?
+    private var lastPromptAt: Date?
+    /// The user tapped Connect and no reading has arrived since.
+    private var userWantsConnection = false
+
+    /// Whether repairing the link may start the Watch workout again. Once
+    /// readings have flowed, a workout missing on the Watch was ended there,
+    /// so only an explicit tap may restart it.
+    public var mayRestartWatchWorkout: Bool { userWantsConnection || lastSampleAt == nil }
 
     public static let transportStaleAfter: TimeInterval = 3 * WatchHRRelaySchedule.heartbeatInterval
 
@@ -106,6 +120,7 @@ public struct WatchHRConnection: Sendable {
     public mutating func start(_ identity: WatchHRConnectionIdentity, now: Date) {
         self.identity = identity
         attempts = 0; lastFailure = nil; lastSampleAt = nil; lastTransportAt = nil
+        lastPromptAt = nil; userWantsConnection = false
         nextQueryAt = now.addingTimeInterval(Self.initialWait)
         move(.startingWatchWorkout(identity))
     }
@@ -141,6 +156,7 @@ public struct WatchHRConnection: Sendable {
         }
         lastSampleAt = at
         lastTransportAt = at
+        userWantsConnection = false
         attempts = 0
         // Every real sample moves the watchdog deadline forward; the caller
         // re-arms its one-shot timer from `nextWakeDelay`.
@@ -201,6 +217,8 @@ public struct WatchHRConnection: Sendable {
         switch state {
         case .startingWatchWorkout, .awaitingWatchAdoption, .awaitingFirstSample, .reconciling: break
         case .live where !isLive(now: now): break
+        // A repairable failure keeps being retried until the attempts run out.
+        case .recoverableFailure(let reason, true) where reason != .retriesExhausted: break
         default: return nil
         }
         guard let due = nextQueryAt, now >= due else { return nil }
@@ -225,18 +243,22 @@ public struct WatchHRConnection: Sendable {
     /// Reachability / activation: prompt attempt, still bounded.
     public mutating func reachabilityOrActivation(_ reason: WatchHRReconcileReason, now: Date) -> WatchHRReconcileReason? {
         switch state {
-        case .startingWatchWorkout, .awaitingWatchAdoption, .awaitingFirstSample, .reconciling, .recoverableFailure:
-            return beginAttempt(reason, now: now)
-        case .live where !isLive(now: now):
-            return beginAttempt(reason, now: now)
+        case .startingWatchWorkout, .awaitingWatchAdoption, .awaitingFirstSample, .reconciling, .recoverableFailure: break
+        case .live where !isLive(now: now): break
         default: return nil
         }
+        if let lastPromptAt, now.timeIntervalSince(lastPromptAt) < Self.minimumPromptGap { return nil }
+        lastPromptAt = now
+        // The link just changed, so start the quick retries over.
+        attempts = 0
+        return beginAttempt(reason, now: now)
     }
 
-    /// The explicit user "Reconnect Apple Watch HR" action resets the budget.
+    /// The user tapped Connect: retry now, with a fresh budget.
     public mutating func userReconnect(now: Date) -> WatchHRReconcileReason? {
         guard identity != nil, state != .ended, state != .ending else { return nil }
         attempts = 0
+        userWantsConnection = true
         return beginAttempt(.userRequested, now: now)
     }
 
@@ -247,7 +269,7 @@ public struct WatchHRConnection: Sendable {
             return nil
         }
         attempts += 1
-        let backoff = min(Self.initialWait * pow(2, Double(attempts)), Self.maxBackoff)
+        let backoff = min(Self.firstBackoff * pow(2, Double(attempts - 1)), Self.maxBackoff)
         nextQueryAt = now.addingTimeInterval(backoff)
         move(.reconciling(reason))
         return reason

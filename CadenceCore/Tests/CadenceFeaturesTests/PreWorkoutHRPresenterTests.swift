@@ -23,7 +23,7 @@ struct PreWorkoutHRPresenterTests {
 
     // MARK: continueEnabled — ALWAYS true (the fix)
 
-    /// The exact field report: "Check for Live HR" was tapped, no sample ever
+    /// The exact field report: "Connect" was tapped, no sample ever
     /// arrived, no strap is connected — the screen used to be inoperable.
     @Test func continueIsEnabledWithNoHRAndWatchRequested() {
         let s = state(watchRequested: true)
@@ -100,7 +100,7 @@ struct PreWorkoutHRPresenterTests {
             state(watchBPM: 72, strapConnected: true, watchRequested: true, relayBusy: true),
         ] {
             #expect(PreWorkoutHRPresenter.checkEnabled(s),
-                          "Check for Live HR must never be disabled by a transient relay state")
+                          "Connect must never be disabled by a transient relay state")
         }
     }
 }

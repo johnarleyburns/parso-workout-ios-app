@@ -118,7 +118,7 @@ struct WatchCladironConceptGuardTests {
         #expect(!partners.contains("isReordering"))
         #expect(!partners.contains("watchPartners.reorder"))
         #expect(partners.contains("Text(status)"))
-        #expect(partners.contains("WatchTitleSubtitleCard(title: \"Done\""))
+        #expect(partners.contains("Text(\"Done\")"))
         #expect(partners.contains("watchPartners.done"))
         #expect(partners.contains("isCurrent ? \"Lifting\""))
 

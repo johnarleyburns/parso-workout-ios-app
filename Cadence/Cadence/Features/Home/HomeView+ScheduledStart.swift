@@ -21,6 +21,12 @@ extension HomeView {
         startScheduledWorkout(record)
     }
 
+    func todayScheduledExerciseNames(_ item: HomeTodayScheduledItem) -> [String] {
+        scheduledWorkouts.first(where: { $0.id == item.recordID }).map {
+            HomeTodaySchedulePresenter.exerciseNames(payload: $0.payloadData, version: $0.payloadVersion)
+        } ?? []
+    }
+
     func startScheduledWorkout(_ record: ScheduledWorkout,
                                occurrenceDayKey: String = "") {
         if ScheduledWorkoutStore.isYogaPayload(record.payloadData,

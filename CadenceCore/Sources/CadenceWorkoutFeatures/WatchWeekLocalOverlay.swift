@@ -9,7 +9,7 @@ import CadenceCore
 /// double count. Identity is the completion's own stable ID (the strength
 /// `completion_id` / cardio `WatchCardioCompletion.id`), never a random UI UUID.
 public struct WatchWeekLocalOverlay: Codable, Equatable, Sendable, Identifiable {
-    public enum Kind: String, Codable, Sendable { case strength, cardio }
+    public enum Kind: String, Codable, Sendable { case strength, cardio, yoga }
 
     public let id: UUID
     /// `AppSettings.weekKey(for:)` of `completedAt`; identifies the overlay's week
@@ -18,16 +18,20 @@ public struct WatchWeekLocalOverlay: Codable, Equatable, Sendable, Identifiable 
     public let kind: Kind
     public let sets: Double
     public let moderateEquivalentMinutes: Double
+    /// Optional so overlays saved before yoga tracking still decode.
+    public let yogaMinutes: Double?
     public let completedAt: Date
 
     public init(id: UUID, weekKey: String, kind: Kind,
                 sets: Double = 0, moderateEquivalentMinutes: Double = 0,
+                yogaMinutes: Double? = nil,
                 completedAt: Date) {
         self.id = id
         self.weekKey = weekKey
         self.kind = kind
         self.sets = max(0, sets)
         self.moderateEquivalentMinutes = max(0, moderateEquivalentMinutes)
+        self.yogaMinutes = yogaMinutes.map { max(0, $0) }
         self.completedAt = completedAt
     }
 }

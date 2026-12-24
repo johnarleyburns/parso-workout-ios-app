@@ -94,24 +94,37 @@ struct PreWorkoutHRWatchCard: View {
         preWorkoutHRState(model: model, watchSelected: watchSelected, now: freshnessTick)
     }
     private var watchBPM: Int? { model.watchHRRelay.freshBPM(at: freshnessTick) }
-    private var watchStatus: String {
-        if case .live = model.watchHRRelay.state, watchBPM == nil {
-            return String(localized: "No recent heart rate from Apple Watch · tap Check for Live HR")
-        }
-        return model.watchConnectionStatus
-    }
 
     var body: some View {
         Group {
             if model.watchAvailable {
                 HRSourceCard(icon: "applewatch", title: String(localized: "Apple Watch"), tint: CadenceTheme.accentText) {
-                    Button("Check for Live HR") {
+                    // Connects, reconnects or restarts, whichever the link needs.
+                    Button("Connect") {
                         watchSelected = true
                         if let workoutType { model.startWatchWorkout(type: workoutType) } else { model.startWatchStrength() }
                     }
                     .buttonStyle(.bordered)
                     .disabled(!PreWorkoutHRPresenter.checkEnabled(hrState))
+                    .accessibilityHint("Connects or reconnects heart rate from your Apple Watch")
                     .accessibilityIdentifier("prehr.watch.check")
+                }
+                HStack(spacing: 8) {
+                    if watchBPM == nil, model.watchHRRelay.isConnecting || model.watchConnectionInProgress {
+                        ProgressView()
+                            .controlSize(.small)
+                            .accessibilityIdentifier("prehr.watch.spinner")
+                    }
+                    Text(model.watchHRKnownStatus(now: freshnessTick))
+                        .cadenceFont(.captionSemibold)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("prehr.watch.status")
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if let watchBPM {
+                    HRValueLabel(bpm: watchBPM, note: "LIVE · from Apple Watch", noteColor: .green)
+                        .accessibilityIdentifier("prehr.watchBPM")
                 }
                 if watchSelected {
                     if PreWorkoutHRPresenter.shouldShowAlwaysOnTip(watchRequested: watchSelected,
@@ -130,31 +143,6 @@ struct PreWorkoutHRWatchCard: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityElement(children: .contain)
                         .accessibilityIdentifier("prehr.watch.alwaysOnTip")
-                    }
-                    if model.watchHRConnection.identity != nil {
-                        Text(model.watchHRStatusText)
-                            .cadenceFont(.captionSemibold)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .accessibilityIdentifier("prehr.watch.linkStatus")
-                        Button("Reconnect Apple Watch HR") { model.reconnectWatchHR() }
-                            .buttonStyle(.bordered)
-                            .accessibilityHint("Asks your Apple Watch which workout it is running and repairs the connection without starting a second workout")
-                            .accessibilityIdentifier("prehr.watch.reconnect")
-                    }
-                    if model.watchConnectionInProgress {
-                        HStack(spacing: 8) {
-                            ProgressView()
-                                .controlSize(.small)
-                                .accessibilityIdentifier("prehr.watch.spinner")
-                            Text(watchStatus)
-                                .cadenceFont(.caption)
-                                .foregroundStyle(CadenceTheme.textSecondary)
-                                .accessibilityIdentifier("prehr.watch.status")
-                        }
-                    }
-                    if let watchBPM {
-                        HRValueLabel(bpm: watchBPM, note: "LIVE · from Apple Watch", noteColor: .green)
-                            .accessibilityIdentifier("prehr.watchBPM")
                     }
                 }
             } else {

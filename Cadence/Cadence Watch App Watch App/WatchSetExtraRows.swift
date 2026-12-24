@@ -55,6 +55,10 @@ struct WatchSetFullWidthRowButton: View {
                 Text(title)
                     .watchBodySemibold()
                 Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .watchCaptionSemibold()
+                    .foregroundStyle(WatchTone.secondary)
+                    .accessibilityHidden(true)
             }
         }
         .buttonStyle(WatchMenuCardButtonStyle())

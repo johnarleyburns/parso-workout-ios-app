@@ -35,6 +35,11 @@ public enum WatchHRMirrorRouting {
     /// one is active, otherwise the live phone-cardio session. Never strength-only.
     public static func activeSessionID(strength: UUID?, cardio: UUID?) -> UUID? { strength ?? cardio }
 
+    /// The workout live heart rate belongs to. The Connect screen and warm-up run
+    /// before any workout exists, so the identity reserved for the Watch request
+    /// comes first; without it mirrored and queued readings were thrown away there.
+    public static func liveSessionID(requested: UUID?, workout: UUID?) -> UUID? { requested ?? workout }
+
     public enum Decision: Equatable, Sendable {
         case accept
         case rejectedInvalid

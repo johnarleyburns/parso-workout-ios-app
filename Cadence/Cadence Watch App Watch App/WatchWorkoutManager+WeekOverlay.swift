@@ -74,6 +74,14 @@ extension WatchWorkoutManager {
         refreshWeekLocalOverlays()
     }
 
+    /// Yoga practice minutes, shown at once and dropped when the phone confirms.
+    func recordYogaCompletionOverlay(id: UUID, practiceSeconds: Double, endedAt: Date) {
+        weekOverlayStore.record(WatchWeekLocalOverlay(
+            id: id, weekKey: Self.currentWeekKey(now: endedAt), kind: .yoga,
+            yogaMinutes: practiceSeconds / 60, completedAt: endedAt))
+        refreshWeekLocalOverlays()
+    }
+
     /// The phone has absorbed this completion into its baseline; remove it so a
     /// later baseline sync is additive-free (never double counted).
     func acknowledgeWeekOverlay(id: UUID) {

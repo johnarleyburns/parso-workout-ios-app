@@ -47,6 +47,11 @@ extension WatchWorkoutManager {
     /// again. Returns false when there is no such workout to adopt.
     func adoptPhoneLaunchedWorkout(requestID: UUID, type: String, phoneWorkoutSessionID: UUID? = nil,
                                   captureEpoch: UUID? = nil) -> Bool {
+        // The phone repeated a request this workout already belongs to.
+        if isActive, phoneRequestID == requestID.uuidString, workoutType == type {
+            sendHeartRateToPhoneSoon()
+            return true
+        }
         let state = WatchPhoneAdoptionPolicy.State(
             isActive: isActive, awaitingPhoneCommand: phoneLaunchPendingSince != nil,
             currentRequestID: phoneRequestID, currentType: workoutType,

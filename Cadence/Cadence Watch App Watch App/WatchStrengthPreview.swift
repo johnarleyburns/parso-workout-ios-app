@@ -52,8 +52,6 @@ struct WatchStrengthPreview: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
-                startButton(identifier: "watchStrength.preview.startTop")
-
                 NavigationLink { repDefaults } label: {
                     WatchTitleSubtitleCard(
                         title: "Rep scheme",
@@ -273,7 +271,6 @@ struct WatchStrengthPreview: View {
             infoExercise = name
         } label: {
             HStack(spacing: 8) {
-                WatchExerciseThumbnail(imageName: detail?.imageName, size: 42)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(name.localizedExerciseName)
                         .watchBodySemibold()
@@ -291,6 +288,10 @@ struct WatchStrengthPreview: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .watchCaptionSemibold()
+                    .foregroundStyle(WatchTone.secondary)
+                    .accessibilityHidden(true)
             }
             .frame(minHeight: 52)
             .padding(.horizontal, 8)

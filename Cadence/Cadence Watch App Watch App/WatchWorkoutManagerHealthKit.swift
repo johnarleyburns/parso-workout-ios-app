@@ -32,6 +32,16 @@ extension WatchWorkoutManager: HKWorkoutSessionDelegate {
         }
     }
 
+    /// The phone's mirrored copy dropped (out of range, phone app closed).
+    nonisolated func workoutSession(_ workoutSession: HKWorkoutSession,
+                                    didDisconnectFromRemoteDeviceWithError error: Error?) {
+        let id = ObjectIdentifier(workoutSession)
+        Task { @MainActor [weak self] in
+            guard let self, self.session.map(ObjectIdentifier.init) == id else { return }
+            self.restartMirroringIfDue()
+        }
+    }
+
     nonisolated func workoutSession(_ workoutSession: HKWorkoutSession, didFailWithError error: Error) {
         let id = ObjectIdentifier(workoutSession)
         Task { @MainActor [weak self] in

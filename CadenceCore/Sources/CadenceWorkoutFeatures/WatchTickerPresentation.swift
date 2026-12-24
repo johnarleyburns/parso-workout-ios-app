@@ -27,6 +27,12 @@ public enum WatchTickerPresentation {
         return min(reportedInset, screenHeight * 0.15)
     }
 
+    /// Baseline of the system clock, measured from the top of the screen:
+    /// 31 pt on the 248 pt tall 46 mm screen, and in proportion on the others.
+    public static func clockBaseline(screenHeight: Double) -> Double {
+        screenHeight * 0.125
+    }
+
     public static func needsScroll(textWidth: Double, available: Double) -> Bool {
         textWidth > available + 0.5
     }

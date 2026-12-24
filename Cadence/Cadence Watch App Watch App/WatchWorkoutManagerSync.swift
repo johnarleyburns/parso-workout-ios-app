@@ -139,7 +139,7 @@ extension WatchWorkoutManager: WCSessionDelegate {
         }
         if message["action"] as? String == "mindfulness_completion_ack",
            let rawID = message["id"] as? String, let id = UUID(uuidString: rawID) {
-            WatchMindfulnessSync.shared.acknowledge(id)
+            WatchMindfulnessSync.shared.acknowledge(id); acknowledgeWeekOverlay(id: id)
             return ["ack": true]
         }
         guard let rawAction = message[WatchSync.Key.command] as? String,

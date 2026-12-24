@@ -41,16 +41,6 @@ struct WatchPartnersView: View {
                         }
                 }
             }
-            Button {
-                WatchHaptics.tap()
-                close()
-            } label: {
-                WatchTitleSubtitleCard(title: "Done", showsChevron: true)
-            }
-            .buttonStyle(.plain)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
-            .accessibilityIdentifier("watchPartners.done")
             Section("From your iPhone") {
                 if phonePartnerNames.isEmpty {
                     Text("No partners on your iPhone yet.")
@@ -92,6 +82,16 @@ struct WatchPartnersView: View {
                     .accessibilityIdentifier("watchPartners.previous.\(name)")
                 }
             }
+            Button {
+                WatchHaptics.tap()
+                close()
+            } label: {
+                Text("Done")
+            }
+            .buttonStyle(WatchPillStyle(kind: .primary))
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 6, leading: 4, bottom: 4, trailing: 4))
+            .accessibilityIdentifier("watchPartners.done")
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)

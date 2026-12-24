@@ -14,9 +14,9 @@ public enum WatchWeekRingTone: Sendable, Equatable {
     case green
 }
 
-/// One of the two This Week rings (Strength sets, Cardio minutes) with its label text parts.
+/// One of the This Week rings (Strength sets, Cardio minutes, Yoga minutes) with its label text parts.
 public struct WatchWeekRing: Equatable, Sendable, Identifiable {
-    public enum Kind: String, Sendable { case strength, cardio }
+    public enum Kind: String, Sendable { case strength, cardio, yoga }
     public let kind: Kind
     public let value: Double
     public let minimum: Double
@@ -34,7 +34,12 @@ public struct WatchWeekRing: Equatable, Sendable, Identifiable {
     public var progress: Double { target > 0 ? min(1, value / target) : 0 }
 
     public var tone: WatchWeekRingTone {
-        switch kind == .strength ? WeeklyActivityColor.strength(value) : WeeklyActivityColor.cardio(value) {
+        let role = switch kind {
+        case .strength: WeeklyActivityColor.strength(value)
+        case .cardio: WeeklyActivityColor.cardio(value)
+        case .yoga: WeeklyActivityColor.yoga(value)
+        }
+        return switch role {
         case .red: .red
         case .yellow: .yellow
         case .lightGreen: .lightGreen
@@ -47,7 +52,7 @@ public struct WatchWeekRing: Equatable, Sendable, Identifiable {
 }
 
 public enum WatchWeekRings {
-    /// Strength first, then cardio. Cardio uses the 150/300 guideline scale shared with the phone;
+    /// Strength first, then cardio, then yoga. Cardio uses the 150/300 guideline scale shared with the phone;
     /// strength thresholds come from the phone because they scale with the muscle groups tracked.
     public static func rings(from summary: WatchSync.WeekSummary?) -> [WatchWeekRing] {
         rings(baseline: summary, overlays: [], currentWeekKey: "")
@@ -70,10 +75,14 @@ public enum WatchWeekRings {
         let current = overlays.filter { $0.weekKey == currentWeekKey }
         let overlaySets = current.reduce(0.0) { $0 + $1.sets }
         let overlayCardio = current.reduce(0.0) { $0 + $1.moderateEquivalentMinutes }
+        let overlayYoga = current.reduce(0.0) { $0 + ($1.yogaMinutes ?? 0) }
+        let yogaTarget = summary.yogaTargetMinutes > 0 ? summary.yogaTargetMinutes : 150
         return [
             WatchWeekRing(kind: .strength, value: summary.sets + overlaySets, minimum: minimum, target: target),
             WatchWeekRing(kind: .cardio, value: summary.cardioMinutes + overlayCardio,
                           minimum: WeeklyCardioProgress.minimum, target: cardioTarget),
+            WatchWeekRing(kind: .yoga, value: summary.yogaMinutes + overlayYoga,
+                          minimum: min(90, yogaTarget), target: yogaTarget),
         ]
     }
 }

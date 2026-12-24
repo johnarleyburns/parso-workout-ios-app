@@ -172,8 +172,18 @@ extension VerticalAlignment {
 enum WatchTopRowLayout {
     static let clockReserve: CGFloat = 54
     static let fallbackHeight: CGFloat = 44
-    /// Bottom inset that seats the title baseline on the clock's baseline.
-    static let titleBaselineInset: CGFloat = 4
+    /// Space under the baseline inside the 18 pt title box.
+    static let titleDescent: CGFloat = 4.5
+
+    /// Height that seats the title's baseline on the system clock's baseline.
+    @MainActor static var titleRowHeight: CGFloat {
+        CGFloat(WatchTickerPresentation.clockBaseline(
+            screenHeight: Double(WKInterfaceDevice.current().screenBounds.height))) + titleDescent
+    }
+
+    /// How far a container (pager, navigation stack) pushed a page down from
+    /// the top of the screen; the title moves back up by this much.
+    static func drop(_ globalMinY: CGFloat) -> CGFloat { min(60, max(0, globalMinY)) }
 
     static func topInset(_ reported: CGFloat) -> CGFloat {
         reported > 0 ? reported : fallbackHeight
@@ -220,7 +230,6 @@ struct WatchStatusRowHeader<Leading: View, Trailing: View>: View {
         }
             .padding(.leading, 8)
             .padding(.trailing, WatchTopRowLayout.clockReserve)
-            .padding(.bottom, WatchTopRowLayout.titleBaselineInset)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
             .alignmentGuide(.basealign) { dimensions in
                 dimensions[.lastTextBaseline]
@@ -252,51 +261,27 @@ struct WatchStatusRowScreen<Content: View, Leading: View, Trailing: View>: View 
     let title: WatchScreenTitleContent
     let leading: Leading
     let trailing: Trailing
-    /// Keeps the title in the clock's row under a taller navigation-bar inset.
-    var pinsTitleToClockRow = false
 
     var body: some View {
         GeometryReader { proxy in
-            let reported = proxy.safeAreaInsets.top
-            let topInset = pinsTitleToClockRow
-                ? WatchTopRowLayout.clockRowInset(reported) : WatchTopRowLayout.topInset(reported)
+            // The title is placed by the screen, never by the taller area a
+            // pager or hidden navigation bar reports.
+            let drop = WatchTopRowLayout.drop(proxy.frame(in: .global).minY)
+            let topInset = WatchTopRowLayout.clockRowInset(proxy.safeAreaInsets.top)
             ZStack(alignment: .topLeading) {
                 content
-                    .padding(.top, topInset)
+                    .padding(.top, max(0, topInset - drop))
                     .frame(width: proxy.size.width, height: proxy.size.height,
                            alignment: .topLeading)
                 WatchStatusRowHeader(title: title, leading: leading, trailing: trailing)
-                    .frame(width: proxy.size.width, height: topInset, alignment: .center)
+                    .frame(width: proxy.size.width, height: WatchTopRowLayout.titleRowHeight)
+                    .offset(y: -drop)
             }
         }
         .ignoresSafeArea(edges: .top)
         .navigationTitle("")
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
-    }
-}
-
-/// Optional control shown at the top right of a root pager face, left of the
-/// system clock and aligned to the status-bar title row.
-struct WatchStatusRowTrailingOverlay<Content: View>: View {
-    let content: Content
-
-    init(@ViewBuilder content: () -> Content) {
-        self.content = content()
-    }
-
-    var body: some View {
-        GeometryReader { proxy in
-            let topInset = WatchTopRowLayout.topInset(proxy.safeAreaInsets.top)
-            HStack(spacing: 0) {
-                Spacer(minLength: 0)
-                content
-            }
-            .padding(.trailing, WatchTopRowLayout.clockReserve)
-            .frame(height: topInset)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        }
-        .ignoresSafeArea(edges: .top)
     }
 }
 

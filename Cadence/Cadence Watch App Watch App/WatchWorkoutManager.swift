@@ -112,6 +112,7 @@ final class WatchWorkoutManager: NSObject {
     var phoneCaptureEpoch: UUID? // adopted from the start command
     var phoneWorkoutSessionID: UUID? // paired with phoneRequestID; see +HeartRateOutbox
     @ObservationIgnored var lastOutboxFlushUptime: TimeInterval = 0
+    @ObservationIgnored var lastMirrorRestartUptime: TimeInterval = 0
     /// Watch-started strength completion HR: its own durable chunk journal, independent of phone-launch identity.
     @ObservationIgnored lazy var strengthCompletionOutbox = WatchStrengthCompletionOutbox(
         outbox: WatchHeartRateOutbox(store: WatchOutboxStores.strengthCompletion(), transport: WatchWCHeartRateTransport()))

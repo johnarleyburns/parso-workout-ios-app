@@ -11,6 +11,9 @@ import CadencePhoneFeatures
 struct StrengthFocusTopBar: View {
     let segments: [Double]
     let planAccessibilityLabel: String
+    /// Live heart rate at the far left; hidden when reviewing a finished workout.
+    var showsHeartRate = true
+    var onHeartRate: () -> Void = {}
     let onPlan: () -> Void
     let onOptions: () -> Void
 
@@ -20,10 +23,9 @@ struct StrengthFocusTopBar: View {
 
     var body: some View {
         HStack(spacing: CadenceTheme.rowGap) {
-            Color.clear
-                .frame(width: CadenceTheme.circleButtonDiameter,
-                       height: CadenceTheme.circleButtonDiameter)
-                .accessibilityHidden(true)
+            if showsHeartRate {
+                StrengthTopBarHeartRate(onTap: onHeartRate)
+            }
             Button(action: onPlan) {
                 HStack(spacing: 4) {
                     ForEach(Array(values.enumerated()), id: \.offset) { _, progress in

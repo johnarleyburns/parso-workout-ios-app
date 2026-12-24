@@ -116,6 +116,7 @@ enum WatchScreenshotData {
         return WatchSync.WeekSummary(
             sets: 23, setsMinimum: 12, setsTarget: 24,
             cardioMinutes: 145, cardioTargetMinutes: 300,
+            yogaMinutes: 60, yogaTargetMinutes: 150,
             updatedAt: Date(),
             muscleSets: Dictionary(uniqueKeysWithValues: sets.map { ($0.key.rawValue, $0.value) }),
             muscleTargets: targets)

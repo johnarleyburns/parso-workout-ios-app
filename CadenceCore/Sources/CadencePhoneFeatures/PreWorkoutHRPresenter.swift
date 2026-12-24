@@ -15,7 +15,7 @@ public enum PreWorkoutHRContinue: Equatable, Sendable {
 public struct PreWorkoutHRState: Equatable, Sendable {
     public var watchBPM: Int?
     public var strapConnected: Bool
-    /// Whether "Check for Live HR" has been tapped.
+    /// Whether "Connect" has been tapped.
     public var watchRequested: Bool
     /// The watch relay is mid-connection (`.connecting` / `.waitingForSample`).
     public var relayBusy: Bool
@@ -33,7 +33,7 @@ public struct PreWorkoutHRState: Equatable, Sendable {
 
 /// The HR gate's Continue/Check button decisions. NFR-8: the escape hatch must
 /// never be disabled by a failed or transient sensor connection, so the primary
-/// action is always available and "Check for Live HR" never blocks on transient
+/// action is always available and "Connect" never blocks on transient
 /// relay states — a tap during a stuck relay is exactly the recovery action the
 /// user wants to take.
 public enum PreWorkoutHRPresenter {

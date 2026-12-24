@@ -4,93 +4,191 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
-/// Today's scheduled-workout hero. It replaces Recommended for You whenever a
-/// visible schedule occurs today and mirrors the recommendation card's layout:
-/// a status caption, the workout title, scheduled time, rationale, and Start
-/// plus a secondary Reschedule action.
+/// Today's scheduled workout, shown instead of Recommended for You and built
+/// the same way: text on the left, the workout icon and a chevron on the right,
+/// only as tall as the text. The whole card opens the Your Schedule Today
+/// screen, where Start, Reschedule and Skip live.
 struct HomeTodayScheduleCard: View {
     let item: HomeTodayScheduledItem
+    /// Read only when the screen opens.
+    let exerciseNames: () -> [String]
     let onStart: () -> Void
     let onReschedule: () -> Void
     let onSkip: () -> Void
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
-            Label("Your Schedule Today", systemImage: "calendar")
-                .cadenceFont(.captionSemibold)
-                .foregroundStyle(CadenceTheme.accentText)
+    @State private var showDetails = false
+    @State private var chosen: HomeTodayScheduleAction?
 
-            HStack(alignment: .top, spacing: CadenceTheme.cardSpacing) {
-                Image(systemName: symbol)
-                    .cadenceFont(.title)
-                    .foregroundStyle(CadenceTheme.accentText)
-                    .frame(minWidth: CadenceTheme.hitTarget, minHeight: CadenceTheme.hitTarget)
-                    .background(CadenceTheme.accent.opacity(0.14), in: Circle())
-                    .accessibilityHidden(true)
+    var body: some View {
+        let time = item.homeTimeText
+        Button {
+            Haptics.selection()
+            showDetails = true
+        } label: {
+            HStack(alignment: .center, spacing: CadenceTheme.cardSpacing) {
                 VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                    Text("Your Schedule Today")
+                        .cadenceFont(.captionSemibold)
+                        .foregroundStyle(CadenceTheme.accentText)
                     Text(item.title)
                         .cadenceFont(.title)
                         .foregroundStyle(CadenceTheme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("home.scheduleToday.title")
-                    Label(timeText, systemImage: "clock")
+                    Text(verbatim: time)
                         .cadenceFont(.caption)
-                        .foregroundStyle(CadenceTheme.accentText)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("home.scheduleToday.time")
                 }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                HomeTodayScheduleIcon(modality: item.modality)
+                Image(systemName: "chevron.right")
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .accessibilityHidden(true)
             }
-
-            HStack(spacing: CadenceTheme.cardSpacing) {
-                Button(action: onStart) {
-                    Label(startLabel, systemImage: "play.fill")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(CadencePrimaryButtonStyle())
-                .accessibilityIdentifier("home.scheduleToday.start")
-
-                Button(action: onReschedule) {
-                    Label("Reschedule", systemImage: "calendar.badge.clock")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(CadenceSecondaryButtonStyle())
-                .accessibilityIdentifier("home.scheduleToday.reschedule")
-            }
-
-            Button(action: onSkip) {
-                Label("Skip", systemImage: "minus.circle")
-                    .frame(maxWidth: .infinity, minHeight: CadenceTheme.hitTarget)
-                    .contentShape(Rectangle())
-            }
-            .cadenceFont(.bodySemibold)
-            .foregroundStyle(CadenceTheme.accentText)
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("home.scheduleToday.skip")
+            .contentShape(Rectangle())
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(minHeight: CGFloat(LayoutMetrics.recommendedCardHeight), alignment: .topLeading)
+        .buttonStyle(.plain)
         .cadenceCard(.hero)
-        .accessibilityElement(children: .contain)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(verbatim: [String(localized: "Your Schedule Today"), item.title, time]
+            .joined(separator: ", ")))
+        .accessibilityHint(Text("Opens your scheduled workout"))
+        .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("home.scheduleToday")
+        // The choice runs after the screen has closed: Reschedule and Start
+        // present screens of their own, and Skip removes this card.
+        .sheet(isPresented: $showDetails, onDismiss: runChosenAction) {
+            HomeTodayScheduleDetailSheet(item: item, timeText: time,
+                                         exerciseNames: exerciseNames()) { action in
+                chosen = action
+                showDetails = false
+            }
+        }
     }
 
-    private var startLabel: LocalizedStringKey {
-        item.status == .started ? "Resume" : "Start"
+    private func runChosenAction() {
+        let action = chosen
+        chosen = nil
+        switch action {
+        case .start: onStart()
+        case .reschedule: onReschedule()
+        case .skip: onSkip()
+        case nil: break
+        }
+    }
+}
+
+enum HomeTodayScheduleAction { case start, reschedule, skip }
+
+private struct HomeTodayScheduleIcon: View {
+    let modality: HomeWorkoutModality?
+
+    var body: some View {
+        Image(systemName: symbol)
+            .cadenceFont(.title)
+            .foregroundStyle(CadenceTheme.accentText)
+            .frame(minWidth: CadenceTheme.hitTarget, minHeight: CadenceTheme.hitTarget)
+            .background(CadenceTheme.accent.opacity(0.14), in: Circle())
+            .accessibilityHidden(true)
     }
 
     private var symbol: String {
-        switch item.modality {
+        switch modality {
         case .some(.strength): return "dumbbell.fill"
         case .some(.cardio): return "heart.fill"
         case .some(.yoga): return "figure.yoga"
         case .none: return "calendar"
         }
     }
+}
 
-    private var timeText: String {
-        let time = HomeTodaySchedulePresenter.timeText(for: item.scheduledDate)
-        if item.isRepeating {
+private extension HomeTodayScheduledItem {
+    var homeTimeText: String {
+        let time = HomeTodaySchedulePresenter.timeText(for: scheduledDate)
+        if isRepeating {
             return String(localized: "\(time) · repeating")
         }
-        return String(localized: "\(time) · \(item.durationMinutes) min")
+        return String(localized: "\(time) · \(durationMinutes) min")
+    }
+}
+
+/// The scheduled workout's own screen, matching Recommended for You: what it
+/// is, then Start this Workout, Reschedule and Skip.
+struct HomeTodayScheduleDetailSheet: View {
+    let item: HomeTodayScheduledItem
+    let timeText: String
+    let exerciseNames: [String]
+    let onChoose: (HomeTodayScheduleAction) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+
+    private var startTitle: LocalizedStringKey {
+        item.status == .started ? "Resume" : "Start this Workout"
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
+                    HStack(alignment: .top, spacing: CadenceTheme.cardSpacing) {
+                        HomeTodayScheduleIcon(modality: item.modality)
+                        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                            Text(item.title)
+                                .cadenceFont(.title)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Label(timeText, systemImage: "clock")
+                                .cadenceFont(.captionSemibold)
+                                .foregroundStyle(CadenceTheme.accentText)
+                        }
+                    }
+                    if !exerciseNames.isEmpty {
+                        VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                            Text("Workout")
+                                .cadenceFont(.captionSemibold)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                            Text(verbatim: exerciseNames.map(\.localizedExerciseName).joined(separator: " · "))
+                                .cadenceFont(.body)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("home.scheduleToday.exercises")
+                        }
+                    }
+                    VStack(spacing: CadenceTheme.cardSpacing) {
+                        Button { onChoose(.start) } label: {
+                            Label(startTitle, systemImage: "play.fill")
+                        }
+                        .buttonStyle(CadencePrimaryButtonStyle())
+                        .accessibilityIdentifier("home.scheduleToday.start")
+                        Button { onChoose(.reschedule) } label: {
+                            Label("Reschedule", systemImage: "calendar.badge.clock")
+                        }
+                        .buttonStyle(CadenceSecondaryButtonStyle())
+                        .accessibilityIdentifier("home.scheduleToday.reschedule")
+                        Button { onChoose(.skip) } label: {
+                            Label("Skip", systemImage: "minus.circle")
+                        }
+                        .buttonStyle(CadenceSecondaryButtonStyle())
+                        .accessibilityIdentifier("home.scheduleToday.skip")
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+                .padding(.top, CadenceTheme.pageTopInset)
+                .padding(.bottom, CadenceTheme.pageBottomInset)
+            }
+            .background(CadenceTheme.groupedSurface.ignoresSafeArea())
+            .navigationTitle("Your Schedule Today")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    CadenceToolbarIconButton(systemImage: "xmark", label: "Close") { dismiss() }
+                        .accessibilityIdentifier("home.scheduleToday.close")
+                }
+            }
+        }
+        .accessibilityIdentifier("home.scheduleToday.sheet")
     }
 }

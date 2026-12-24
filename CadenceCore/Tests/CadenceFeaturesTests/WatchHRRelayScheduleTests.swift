@@ -47,19 +47,19 @@ struct WatchHRRelayScheduleTests {
         #expect(schedule.delayBeforeSending(uptime: 10) == 0)
     }
 
-    @Test func heartbeatStopsAfterFifteenSecondsWithoutANewReading() {
+    @Test func heartbeatStopsAfterThirtySecondsWithoutANewReading() {
         var schedule = WatchHRRelaySchedule()
         #expect(!schedule.isNewestReadingStale(uptime: 100), "no reading yet")
         let first = schedule.observeReading(endingAt: t0, uptime: 100)
         #expect(first)
-        #expect(!schedule.isNewestReadingStale(uptime: 115))
-        #expect(schedule.isNewestReadingStale(uptime: 115.5))
-        let reread = schedule.observeReading(endingAt: t0, uptime: 116)
+        #expect(!schedule.isNewestReadingStale(uptime: 130))
+        #expect(schedule.isNewestReadingStale(uptime: 130.5))
+        let reread = schedule.observeReading(endingAt: t0, uptime: 131)
         #expect(!reread, "a re-read is not a new reading")
-        #expect(schedule.isNewestReadingStale(uptime: 116))
-        let strap = schedule.observeReading(endingAt: nil, uptime: 117)
+        #expect(schedule.isNewestReadingStale(uptime: 131))
+        let strap = schedule.observeReading(endingAt: nil, uptime: 132)
         #expect(strap, "a strap reading counts as new")
-        #expect(!schedule.isNewestReadingStale(uptime: 117))
+        #expect(!schedule.isNewestReadingStale(uptime: 132))
     }
 
     @Test func aLateHealthKitReadingIsFreshWhenItArrives() {

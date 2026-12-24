@@ -1,4 +1,6 @@
 import SwiftUI
+import WatchKit
+import CadenceWorkoutFeatures
 
 /// One compact, centered title row shared by every page of the live workout
 /// pager. The system navigation bar is hidden there: per-page navigation bars
@@ -98,7 +100,7 @@ extension WatchPageHeader where Trailing == EmptyView {
     }
 }
 
-/// Compact header button: a 28 pt visual row with a 32 pt touch target.
+/// Compact header button.
 struct WatchHeaderButton: View {
     let systemImage: String
     let label: LocalizedStringKey
@@ -120,8 +122,7 @@ struct WatchHeaderButton: View {
 }
 
 /// Noninteractive pager dots in the parent bottom safeAreaInset. Fixed 14 pt
-/// strip, 4 pt dots with 5 pt gaps; hidden from VoiceOver because the page
-/// heading carries the localized current page name and position.
+/// strip; hidden from VoiceOver because the page heading carries the position.
 struct WatchPageIndex: View {
     let current: Int
     let count: Int
@@ -156,7 +157,7 @@ extension View {
 
 /// Shared geometry for the Watch top row: every screen title is drawn in the
 /// status-bar row on the same horizontal line as the system wall clock. The
-/// trailing reserve keeps titles and controls clear of the clock on the right.
+/// trailing reserve keeps titles clear of the clock on the right.
 extension VerticalAlignment {
     private enum WatchClockBaseline: AlignmentID {
         static func defaultValue(in dimensions: ViewDimensions) -> CGFloat {
@@ -176,6 +177,14 @@ enum WatchTopRowLayout {
 
     static func topInset(_ reported: CGFloat) -> CGFloat {
         reported > 0 ? reported : fallbackHeight
+    }
+
+    /// Height of the row the system clock sits in, never the taller area a
+    /// navigation bar reserves below it.
+    @MainActor static func clockRowInset(_ reported: CGFloat) -> CGFloat {
+        CGFloat(WatchTickerPresentation.clockRowHeight(
+            reportedInset: Double(topInset(reported)),
+            screenHeight: Double(WKInterfaceDevice.current().screenBounds.height)))
     }
 }
 
@@ -200,8 +209,7 @@ struct WatchBackLeading: View {
 struct WatchStatusRowHeader<Leading: View, Trailing: View>: View {
     let title: WatchScreenTitleContent
     /// Actions are routed to the bottom action bar by `WatchStatusRowScreen`.
-    /// The header deliberately renders only the title so no top-toolbar
-    /// controls can collide with the system clock.
+    /// The header renders only the title, so nothing collides with the clock.
     let leading: Leading
     let trailing: Trailing
 
@@ -244,10 +252,14 @@ struct WatchStatusRowScreen<Content: View, Leading: View, Trailing: View>: View 
     let title: WatchScreenTitleContent
     let leading: Leading
     let trailing: Trailing
+    /// Keeps the title in the clock's row under a taller navigation-bar inset.
+    var pinsTitleToClockRow = false
 
     var body: some View {
         GeometryReader { proxy in
-            let topInset = WatchTopRowLayout.topInset(proxy.safeAreaInsets.top)
+            let reported = proxy.safeAreaInsets.top
+            let topInset = pinsTitleToClockRow
+                ? WatchTopRowLayout.clockRowInset(reported) : WatchTopRowLayout.topInset(reported)
             ZStack(alignment: .topLeading) {
                 content
                     .padding(.top, topInset)

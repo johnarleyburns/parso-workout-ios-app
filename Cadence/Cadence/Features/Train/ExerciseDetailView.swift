@@ -21,6 +21,9 @@ struct ExerciseDetailView: View {
     /// Modal pickers pop after picking; Find's read-only detail stays put.
     var dismissesAfterPick = true
     var onAddToWorkout: (() -> Void)? = nil
+    /// Add exercise only: replaces this page with the next suggestion.
+    var onSuggestAnother: (() -> Void)? = nil
+    var canSuggestAnother = true
     /// Debug-only anchor used by the marketing screenshot route.
     var screenshotSection: ScreenshotSection? = nil
 
@@ -90,6 +93,16 @@ struct ExerciseDetailView: View {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    if let onSuggestAnother {
+                        Button {
+                            Haptics.selection()
+                            onSuggestAnother()
+                        } label: {
+                            Label("Suggest another", systemImage: "arrow.triangle.2.circlepath")
+                        }
+                        .disabled(!canSuggestAnother)
+                        .accessibilityIdentifier("detail.suggestAnother")
+                    }
                     Button {
                         exercise.isFavorite.toggle()
                         try? context.save()

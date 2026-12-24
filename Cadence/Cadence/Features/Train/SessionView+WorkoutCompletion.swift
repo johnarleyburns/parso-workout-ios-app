@@ -16,6 +16,12 @@ extension SessionView {
         WorkoutCompleteSheet(
             title: session.title.isEmpty ? String(localized: "Workout") : session.title,
             summary: workoutCompleteSummary,
+            onCoolDown: {
+                // Same hand-off as Done: dismissal must not reopen set entry.
+                workoutCompleteEnding = true
+                showWorkoutCompletePrompt = false
+                refreshStrengthSheetsAfterTransition { startCooldown() }
+            },
             onDone: {
                 workoutCompleteEnding = true
                 showWorkoutCompletePrompt = false

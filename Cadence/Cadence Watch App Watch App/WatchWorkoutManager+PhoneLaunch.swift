@@ -42,11 +42,18 @@ extension WatchWorkoutManager {
         }
     }
 
-    /// Attaches the phone's request to the workout its launch started.
-    /// Returns false when there is no such workout to adopt.
+    /// Attaches the phone's request to the workout its launch started, or
+    /// renames a phone-owned workout of the same type when the phone asks
+    /// again. Returns false when there is no such workout to adopt.
     func adoptPhoneLaunchedWorkout(requestID: UUID, type: String, phoneWorkoutSessionID: UUID? = nil,
                                   captureEpoch: UUID? = nil) -> Bool {
-        guard phoneLaunchPendingSince != nil, phoneRequestID == nil, isActive else { return false }
+        let state = WatchPhoneAdoptionPolicy.State(
+            isActive: isActive, awaitingPhoneCommand: phoneLaunchPendingSince != nil,
+            currentRequestID: phoneRequestID, currentType: workoutType,
+            hasWatchOwnedCardio: cardioSessionStart != nil)
+        guard WatchPhoneAdoptionPolicy.canAdopt(state, requestedType: type) else { return false }
+        // Readings already journaled belong to the previous request.
+        if phoneRequestID != nil { endPhoneWorkoutJournal() }
         phoneLaunchPendingSince = nil
         phoneRequestID = requestID.uuidString
         bindPhoneWorkoutSession(phoneWorkoutSessionID, captureEpoch: captureEpoch)

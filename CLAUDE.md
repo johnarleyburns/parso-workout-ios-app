@@ -92,7 +92,7 @@ Supporter badge; it unlocks nothing. There are no subscriptions, trials,
 entitlements, paywalls, or Pro targets.
 
 ## Information Architecture (4 primary tabs plus system Search)
-- **Today** (Home) — strength/cardio start controls, Coach says, and compact weekly review. When a workout is scheduled today, Home shows Your Schedule Today (Start and Reschedule) with a secondary Recommend another workout that accounts for the schedule; otherwise it shows Recommended for You. Custom routines and scheduled workouts update the same Calendar schedule in place.
+- **Today** (Home) — the date and current weather above the recommendation (never remove this row), then strength/cardio/yoga/easy start controls. When a workout is scheduled today, Home shows Your Schedule Today (Start and Reschedule) with a secondary Recommend another workout that accounts for the schedule; otherwise it shows Recommended for You. Custom routines and scheduled workouts update the same Calendar schedule in place.
 - **Progress** — history, PR timeline, per-exercise trends, assessment trends, consistency heatmap, and the Tests entry point.
 - **Calendar** — month view of one-off and repeating scheduled workouts with add/edit/reschedule/remove flows.
 - **Settings** — exercise library, saved workouts, coach controls, transparency, sync, and app settings.

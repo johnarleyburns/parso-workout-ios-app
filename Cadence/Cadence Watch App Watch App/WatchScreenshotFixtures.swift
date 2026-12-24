@@ -23,12 +23,10 @@ final class WatchScreenshotFixtures {
     var historySummary: WatchWorkoutHistorySummary?
     var cardioMetrics: CardioMetricsModel?
     var cardioSummary: WatchWorkoutManager.SavedWorkoutSummary?
-    var sessionSetRow: WatchSessionSetRow?
 
     var flowKeypad: WatchStrengthFlowModel?
     var flowRest: WatchStrengthFlowModel?
     var flowHome: WatchStrengthFlowModel?
-    var flowShared: WatchStrengthFlowModel?
     var flowStrengthHome: WatchStrengthFlowModel?
     var flowPartners: WatchStrengthFlowModel?
     var flowWarmup: WatchStrengthFlowModel?
@@ -62,27 +60,7 @@ final class WatchScreenshotFixtures {
             flowRest = flow
         case .watchStrengthHomeView:
             flowStrengthHome = makeFlow(context: context, settings: settings)
-        case .watchTodaySetsSharedView:
-            let flow = makeFlow(context: context, settings: settings, partners: ["Alex"])
-            if let first = flow.exerciseList.first?.exercise {
-                flow.startLogSet(for: first)
-                flow.currentWeight = 83.91
-                flow.currentReps = 9
-                flow.effortValue = 8.0
-                _ = flow.logSet()
-                flow.selectPerformer(at: 1)
-                flow.startLogSet(for: first)
-                flow.currentWeight = 52.16
-                flow.currentReps = 8
-                flow.effortValue = 8.0
-                _ = flow.logSet()
-            }
-            if case .rest = flow.stage {
-                flow.restTimer.skip()
-                flow.finishRest()
-            }
-            flowShared = flow
-        case .watchTodaySetsView, .watchEditSavedSetView, .watchUndoSetView, .watchWorkoutMusclesView:
+        case .watchWorkoutMusclesView:
             let flow = makeFlow(context: context, settings: settings)
             if let first = flow.exerciseList.first?.exercise {
                 log(flow, exercise: first, sets: 1, weight: 83.91, reps: 9, rpe: 8)
@@ -93,8 +71,6 @@ final class WatchScreenshotFixtures {
                 flow.finishRest()
             }
             flowHome = flow
-            if case .watchEditSavedSetView = screen { sessionSetRow = flow.sessionSetRows().last }
-            if case .watchUndoSetView = screen { sessionSetRow = flow.sessionSetRows().last }
         case .watchPartnersView, .watchPartnersManualSwitchView:
             let flow = makeFlow(context: context, settings: settings, partners: ["Alex"])
             flow.goToPartners()

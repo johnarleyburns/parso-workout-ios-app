@@ -52,7 +52,7 @@ struct WatchIntervalPhaseTimerFace: View {
     private var heartText: String {
         let bpm = watchManager.currentBPM.map { "\(Int($0)) BPM" } ?? "-- BPM"
         guard let zone = heartZone else { return bpm }
-        return "\(bpm) · Z\(zone)"
+        return "\(bpm) Z\(zone)"
     }
 
     private var pageTitle: String {
@@ -124,7 +124,7 @@ struct WatchIntervalWorkRestFace: View {
     private var heartText: String {
         let bpm = watchManager.currentBPM.map { "\(Int($0)) BPM" } ?? "-- BPM"
         guard let zone = heartZone else { return bpm }
-        return "\(bpm) · Z\(zone)"
+        return "\(bpm) Z\(zone)"
     }
 
     private var phaseHeadline: String {

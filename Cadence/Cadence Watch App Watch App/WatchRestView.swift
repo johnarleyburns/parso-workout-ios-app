@@ -5,8 +5,8 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 
 /// Cladiron Watch v4 Rest (screens 019 / 020 / 030 / 131): saved result on the
-/// left, ring countdown with pulse on the right, a single Edit Last Set button,
-/// and one floating green checkmark that advances to the next set.
+/// left, ring countdown with pulse on the right, and one floating green
+/// checkmark that advances to the next set.
 struct WatchRestView: View {
     @Bindable var bindableModel: WatchStrengthFlowModel
     var model: WatchStrengthFlowModel { bindableModel }
@@ -18,7 +18,6 @@ struct WatchRestView: View {
     @State private var cues = WatchIntervalCuePlayer()
     @State private var total: Int = 1
     @State private var lastWidgetState: CadenceWatchWidgetState?
-    @State private var showingSets = false
 
     init(model: WatchStrengthFlowModel) { self.bindableModel = model }
 
@@ -69,9 +68,6 @@ struct WatchRestView: View {
             reloadWidget()
             cues.stop()
         }
-        .sheet(isPresented: $showingSets) {
-            NavigationStack { WatchTodaySetsView(model: model) }
-        }
     }
 
     private var restContent: some View {
@@ -89,17 +85,6 @@ struct WatchRestView: View {
                     .foregroundStyle(WatchTone.accent)
                     .accessibilityIdentifier("watchRest.planned")
             }
-            Button {
-                WatchHaptics.tap()
-                showingSets = true
-            } label: {
-                Text("Edit Last Set")
-                    .watchBodyBold()
-                    .frame(maxWidth: .infinity, minHeight: 44)
-            }
-            .buttonStyle(WatchPillStyle(kind: .secondary))
-            .accessibilityIdentifier("watchRest.editSet")
-            .padding(.horizontal, 8)
         }
         .frame(maxWidth: .infinity, alignment: .top)
         .padding(.top, 4)

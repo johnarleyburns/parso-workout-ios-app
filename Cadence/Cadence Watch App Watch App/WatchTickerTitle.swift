@@ -1,4 +1,5 @@
 import SwiftUI
+import WatchKit
 import CadenceCore
 import CadenceWorkoutFeatures
 
@@ -15,6 +16,7 @@ struct WatchTickerTitle: View {
     let text: String
     let maxWidth: CGFloat
     var alwaysScroll = false
+    @Environment(\.watchTickerPaused) private var isPaused
 
     @State private var textWidth: CGFloat = 0
     @State private var start = Date()
@@ -27,7 +29,7 @@ struct WatchTickerTitle: View {
     var body: some View {
         Group {
             if needsScroll {
-                TimelineView(.periodic(from: .now, by: 0.1)) { context in
+                TimelineView(.animation(minimumInterval: 0.1, paused: isPaused)) { context in
                     let offset = WatchTickerPresentation.offset(
                         elapsed: context.date.timeIntervalSince(start),
                         textWidth: Double(textWidth),
@@ -168,6 +170,11 @@ private struct WatchTickerScreenTitleModifier<Trailing: View>: ViewModifier {
     }
 }
 
+extension EnvironmentValues {
+    /// Stops the tickertape while something covers it.
+    @Entry var watchTickerPaused = false
+}
+
 private struct WatchAlwaysTickerScreenTitleModifier: ViewModifier {
     let title: String
     let maxWidth: CGFloat
@@ -176,7 +183,8 @@ private struct WatchAlwaysTickerScreenTitleModifier: ViewModifier {
         WatchStatusRowScreen(content: content,
                              title: .alwaysTicker(title, maxWidth: maxWidth),
                              leading: EmptyView(),
-                             trailing: EmptyView())
+                             trailing: EmptyView(),
+                             pinsTitleToClockRow: true)
     }
 }
 
@@ -219,6 +227,7 @@ extension View {
     func watchScreenTitle(alwaysTicker title: String) -> some View {
         modifier(WatchAlwaysTickerScreenTitleModifier(
             title: title,
-            maxWidth: WatchTickerToolbarWidth.width(showsBack: false, hasTrailing: false)))
+            maxWidth: CGFloat(WatchTickerPresentation.clockRowWidth(
+                screenWidth: Double(WKInterfaceDevice.current().screenBounds.width)))))
     }
 }

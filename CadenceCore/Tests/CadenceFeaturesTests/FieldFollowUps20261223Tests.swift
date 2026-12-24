@@ -113,8 +113,9 @@ struct FieldFollowUps20261223Tests {
         let rest = try source("Cadence/Cadence/Features/Train/StrengthRestSurface.swift")
         #expect(rest.contains("Text(\"Next up:\")"))
         #expect(rest.contains("Text(\"No more exercises planned\")"))
-        #expect(rest.contains("if showsEffort { effortCard }"),
-                "Rest RPE/RIR chips are hidden unless the option is enabled")
+        let card = try source("Cadence/Cadence/Features/Train/StrengthSetFlowViews.swift")
+        #expect(card.contains("if showsEffort {"),
+                "RPE/RIR chips are hidden unless the option is enabled")
         let nextUp = try source("Cadence/Cadence/Features/Train/SessionView+StrengthRestNextUp.swift")
         #expect(nextUp.contains("nextPlannedTarget"))
         #expect(!nextUp.contains("logged.exerciseID"),
@@ -258,14 +259,10 @@ struct FieldFollowUps20261223Tests {
         #expect(coverage.contains("RoutineMuscleCoverageView(coverage: routineCoverage, showsHeader: false)"))
     }
 
-    @Test func phoneActiveExerciseDetailsToggleAndDoNotAutoPresentHowTo() throws {
+    @Test func phoneActiveExerciseDetailsOpenFromChevronAndDoNotAutoPresentHowTo() throws {
         let flow = try source("Cadence/Cadence/Features/Train/StrengthSetFlowViews.swift")
-        #expect(flow.contains("showsExerciseDetails"))
-        #expect(flow.contains("Show details..."))
-        #expect(flow.contains("Hide details"))
-        #expect(flow.contains("strength.set.showDetails"))
-        #expect(flow.contains("strength.set.exerciseDetails"))
-        #expect(flow.contains("exercise.localizedInstructions.joined"))
+        #expect(!flow.contains("Show details"))
+        #expect(flow.contains("strength.set.details"))
         let focus = try source("Cadence/Cadence/Features/Train/SessionView+StrengthFocus.swift")
         #expect(!focus.contains("shouldAutoOpen"))
     }

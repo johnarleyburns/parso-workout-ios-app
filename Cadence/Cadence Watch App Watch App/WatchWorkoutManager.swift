@@ -182,6 +182,8 @@ final class WatchWorkoutManager: NSObject {
                       spec: WorkoutConfigurationSpec? = nil, phoneRequestID: UUID? = nil,
                       phoneWorkoutSessionID: UUID? = nil, captureEpoch: UUID? = nil) -> Bool {
         guard !isActive, !isMonitoring else { return false }
+        // A record left by an earlier Watch cardio must never pause or end this workout.
+        settleOrphanCardioRecord()
         workoutStartError = nil
         finalizedStrengthCapture = nil
         // A fresh start owns its HR/timing state; nothing from an earlier

@@ -92,7 +92,9 @@ extension WatchRootView {
         switch launcherPage {
         case 1: return "This Week"
         case 2: return "Muscle Groups"
-        case 3: return "My Workouts"
+        case 3: return "Routines"
+        case 4: return "My Workouts"
+        case 5: return "About"
         default: return LocalizedStringKey(WatchHomeChrome.navigationTitle)
         }
     }

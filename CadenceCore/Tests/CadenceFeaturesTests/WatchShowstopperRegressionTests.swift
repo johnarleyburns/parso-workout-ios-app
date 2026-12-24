@@ -60,7 +60,7 @@ struct WatchShowstopperRegressionTests {
         #expect(titleCalls > 50)
 
         let about = try watch("WatchAboutView.swift")
-        #expect(about.contains(".watchScreenTitle(\"About\")"))
+        #expect(about.contains(".watchScreenTitle(\"About\", showsBack: !isTopLevel)"))
         #expect(about.contains("WatchBackButton"))
         let settings = try watch("WatchSettingsView.swift")
         #expect(settings.contains(".watchScreenTitle(\"Settings\")"))

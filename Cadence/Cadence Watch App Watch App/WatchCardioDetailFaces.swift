@@ -52,7 +52,9 @@ struct WatchCardioPerformanceFace: View {
                     Image(systemName: "heart.fill").foregroundStyle(WatchTone.heart)
                     Text(presentation.bpmText ?? "—").monospacedDigit()
                     if let zone = presentation.hrZone ?? (metrics.hrZone > 0 ? metrics.hrZone : nil) {
-                        Text(verbatim: "· Z\(zone)")
+                        Text(verbatim: "Z\(zone)")
+                            .lineLimit(1)
+                            .fixedSize()
                     }
                 }
                 Spacer(minLength: 4)

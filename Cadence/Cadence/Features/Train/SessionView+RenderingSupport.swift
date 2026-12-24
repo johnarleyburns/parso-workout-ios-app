@@ -80,7 +80,7 @@ extension SessionView {
             try? await Task.sleep(for: .milliseconds(250))
             guard !Task.isCancelled, isActiveSession, !isManualLog,
                   isEmptySession else { return }
-            presentStrengthAdd(fromPlan: false)
+            presentStrengthAdd()
         }
     }
 
@@ -97,9 +97,8 @@ extension SessionView {
     }
 
     func finishCooldown(_ seconds: Int) {
-        session.cooldownSeconds = Double(seconds)
         coolingDown = false
-        endWorkout()
+        endWorkout(cooldownSeconds: Double(seconds))
     }
 
     func startCooldown() {
@@ -240,7 +239,8 @@ extension SessionView {
     func cooldownOverlay() -> some View {
         GuidedPhaseOverlay(
             title: String(localized: "Cool Down"),
-            minutes: session.cooldownSeconds > 0 ? Int(session.cooldownSeconds / 60) : settings.cooldownMinutes,
+            minutes: PlannedCooldownStore().offeredMinutes(
+                sessionID: session.id, settingsMinutes: settings.cooldownMinutes),
             tint: Color(red: 0.392, green: 0.824, blue: 1),
             idPrefix: "cooldown",
             soundsEnabled: settings.workoutSounds,

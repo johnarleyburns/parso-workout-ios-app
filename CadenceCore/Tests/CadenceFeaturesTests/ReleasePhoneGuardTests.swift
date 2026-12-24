@@ -147,11 +147,11 @@ struct ReleasePhoneGuardTests {
 
     @Test func recommendedCardReasonWrapsWithoutTruncation() throws {
         let card = try source("Cadence/Cadence/Features/Home/HomeRecommendedForYouCard.swift")
-        #expect(card.contains("home.recommendedForYou.reason"))
+        #expect(card.contains("Text(recommendation.reason)"))
         #expect(!card.contains(".lineLimit(2)"))
         #expect(!card.contains(".truncationMode(.tail)"))
         #expect(card.contains(".fixedSize(horizontal: false, vertical: true)"))
-        #expect(card.contains("LayoutMetrics.recommendedCardHeight"))
+        #expect(card.contains("LayoutMetrics.recommendedRowHeight"))
     }
 
     @Test func observationsFullPageExpandsEverySuggestionWithoutToggle() throws {

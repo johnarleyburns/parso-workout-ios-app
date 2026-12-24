@@ -215,7 +215,9 @@ struct WatchCardioOverviewFace: View {
                         .foregroundStyle(WatchTone.heart)
                     Text(bpm).monospacedDigit()
                     if let zone = presentation.hrZone ?? (metrics.hrZone > 0 ? metrics.hrZone : nil) {
-                        Text(verbatim: " · Z\(zone)")
+                        Text(verbatim: "Z\(zone)")
+                            .lineLimit(1)
+                            .fixedSize()
                     }
                 }
                 .watchBodySemibold()

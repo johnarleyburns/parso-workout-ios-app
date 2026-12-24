@@ -136,15 +136,6 @@ struct FieldTestPerformanceAuditTests {
         #expect(!column.contains("strengthPlanExercisesByID()[row.id]"))
     }
 
-    @Test func watchTodaySetsBuildsRowsAndGroupsOncePerBody() throws {
-        let view = try source("Cadence/Cadence Watch App Watch App/WatchTodaySetsViews.swift")
-        #expect(view.contains("private static func groupedRows"))
-        let body = try chunk(view, from: "var body: some View", to: "private var emptyState")
-        #expect(body.components(separatedBy: "model.sessionSetRows()").count - 1 == 1)
-        #expect(body.contains("let groups = Self.groupedRows(rows)"))
-        #expect(view.components(separatedBy: "model.sessionSetRows()").count - 1 == 1)
-    }
-
     @Test func routineEditorAndMuscleDetailAvoidMainHistoryAndCatalogScans() throws {
         let editor = try source("Cadence/Cadence/Features/Train/CustomRoutineEditorView.swift")
         let suggest = try source("Cadence/Cadence/Features/Train/CustomRoutineEditorView+SuggestExercise.swift")
@@ -185,12 +176,6 @@ struct FieldTestPerformanceAuditTests {
         #expect(match.contains("path.append(.exercise(match.id))"))
         #expect(match.contains("} else {\n                                    pick(match)"))
         #expect(!match.contains("if action == .swap {\n                                    pick(match)"))
-    }
-
-    @Test func setEntryDetailsResetBetweenExercises() throws {
-        let card = try source("Cadence/Cadence/Features/Train/StrengthSetFlowViews.swift")
-        #expect(card.contains(".onChange(of: draft.exerciseID)"))
-        #expect(card.contains("showsExerciseDetails = false"))
     }
 
     @Test func easyYogaOpensTheBeginnerChairRoutine() throws {

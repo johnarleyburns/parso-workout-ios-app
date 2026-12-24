@@ -78,42 +78,6 @@ extension WatchScreenshotCatalogContent {
             NavigationStack {
                 WatchSetTypeView(selected: .working) { _ in }
             }
-        case .watchTodaySetsView:
-            if let model = fixtures.flowHome {
-                NavigationStack { WatchTodaySetsView(model: model) }
-            } else {
-                ProgressView()
-            }
-        case .watchTodaySetsSharedView:
-            if let model = fixtures.flowShared {
-                NavigationStack { WatchTodaySetsView(model: model) }
-            } else {
-                ProgressView()
-            }
-        case .watchSetsFilterView:
-            NavigationStack {
-                WatchSetsFilterView(selection: .constant(nil), performers: ["Me", "Alex"])
-            }
-        case .watchTodaySetsEmptyView:
-            if let model = fixtures.flowKeypad {
-                NavigationStack { WatchTodaySetsView(model: model) }
-            } else {
-                ProgressView()
-            }
-        case .watchEditSavedSetView:
-            if let model = fixtures.flowHome, let row = fixtures.sessionSetRow {
-                NavigationStack { WatchEditSavedSetView(model: model, row: row) }
-            } else {
-                ProgressView()
-            }
-        case .watchUndoSetView:
-            if let model = fixtures.flowHome, let row = fixtures.sessionSetRow {
-                NavigationStack {
-                    WatchUndoSetView(model: model, row: row, onFinish: {})
-                }
-            } else {
-                ProgressView()
-            }
         case .watchSetNotSavedView:
             WatchSetNotSavedView(
                 draft: WatchSetNotSavedDraft(exerciseName: "Bench Press",

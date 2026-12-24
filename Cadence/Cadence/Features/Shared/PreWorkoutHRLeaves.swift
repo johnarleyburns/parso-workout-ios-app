@@ -166,6 +166,10 @@ struct PreWorkoutHRWatchCard: View {
                 }
             }
         }
+        .onAppear {
+            // A connection already in progress (or live) shows its status here too.
+            if model.watchHRRelay.isConnecting || model.watchHRRelay.freshBPM != nil { watchSelected = true }
+        }
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1))
@@ -222,7 +226,9 @@ struct PreWorkoutHRActions: View {
         let state = preWorkoutHRState(model: model, watchSelected: watchSelected)
         VStack(spacing: 12) {
             Button {
-                if state.watchBPM == nil { model.stopWatchWorkout(); model.cancelWatchPreflight() }
+                if PreWorkoutHRPresenter.stopsWatchOnContinue(state) {
+                    model.stopWatchWorkout(); model.cancelWatchPreflight()
+                }
                 let source = PreWorkoutHRPresenter.continueAction(state)
                 let chosen = source == .none && showsIntensityEstimate ? estimate : nil
                 onContinue(HRSourceChoice(source), chosen)

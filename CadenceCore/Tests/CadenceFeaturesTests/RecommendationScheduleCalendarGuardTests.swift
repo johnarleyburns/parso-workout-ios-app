@@ -55,19 +55,18 @@ struct RecommendationScheduleCalendarGuardTests {
             newContextKey: "settled", activitySettled: true))
     }
 
-    @Test func recommendationCardHasSpinnerFixedHeightAndInfoSheet() throws {
+    @Test func recommendationCardHasSpinnerSharedHeightAndDetailSheet() throws {
         #expect(LayoutMetrics.recommendedCardHeight >= 180)
         let actions = try source("Cadence/Cadence/Features/Home/HomeView+RecommendationRefresh.swift")
         #expect(actions.contains("HomeRecommendationLoadingPolicy"))
         #expect(actions.contains("dashboardActivityReady"))
         let card = try source("Cadence/Cadence/Features/Home/HomeRecommendedForYouCard.swift")
         #expect(card.contains("ProgressView"))
-        #expect(card.contains("LayoutMetrics.recommendedCardHeight"))
-        #expect(card.contains("info.circle"))
-        #expect(card.contains("home.recommendedForYou.info"))
+        #expect(card.contains("LayoutMetrics.recommendedRowHeight"))
+        #expect(!card.contains("info.circle"))
         #expect(card.contains("HomeRecommendationDetailSheet"))
-        #expect(card.contains("home.recommendedForYou.start"))
-        #expect(card.contains("home.recommendedForYou.another"))
+        #expect(card.contains("home.recommendedForYou.detail.start"))
+        #expect(card.contains("home.recommendedForYou.detail.another"))
         #expect(card.contains("home.recommendedForYou.exercises"))
         #expect(!card.contains("lineLimit(2)"))
         #expect(card.contains("fixedSize(horizontal: false, vertical: true)"))

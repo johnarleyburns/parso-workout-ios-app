@@ -371,7 +371,8 @@ extension HomeView {
                 unit: settings.unit,
                 warmupMinutes: settings.warmupMinutes,
                 cooldownMinutes: settings.cooldownMinutes)
-            workoutEditorPlan = plan
+            // Start means start: heart-rate gate, then warm-up, then the workout.
+            handleEditorStart(plan)
         case .cardio(let type, let indoor):
             let duration = recommendation.durationMinutes ?? 20
             if !indoor, type.usesGPS {

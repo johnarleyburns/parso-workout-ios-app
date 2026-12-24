@@ -10,19 +10,15 @@ import CadencePhoneFeatures
 struct HomeRecommendedForYouLoadingCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
-            Label("Recommended for You", systemImage: "sparkles")
+            Text("Recommended for You")
                 .cadenceFont(.captionSemibold)
                 .foregroundStyle(CadenceTheme.accentText)
-            HStack {
-                Spacer(minLength: 0)
-                ProgressView()
-                    .controlSize(.regular)
-                Spacer(minLength: 0)
-            }
-            .frame(maxWidth: .infinity, minHeight: 88)
+            ProgressView()
+                .controlSize(.regular)
+                .frame(maxWidth: .infinity, minHeight: CadenceTheme.hitTarget)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: CGFloat(LayoutMetrics.recommendedCardHeight), alignment: .topLeading)
+        .frame(minHeight: CGFloat(LayoutMetrics.recommendedRowHeight), alignment: .topLeading)
         .cadenceCard()
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text("Recommended for You"))
@@ -31,100 +27,71 @@ struct HomeRecommendedForYouLoadingCard: View {
     }
 }
 
-/// The one-tap recommendation hero above Start a Workout.
-/// It never starts a workout automatically: Start opens the existing strength
-/// review or cardio setup flow, and Another reruns the novelty-aware engine.
-/// Longer detail lives behind the Info button.
+/// The compact recommendation above Start: title and time on the left, the
+/// workout icon and a chevron on the right. The whole card opens the
+/// Recommended for You screen, where the reason, Start and Another live.
 struct HomeRecommendedForYouCard: View {
     let recommendation: HomeRecommendation
     let onStart: () -> Void
     let onShowAnother: () -> Void
 
     @Environment(AppSettings.self) private var settings
-    @State private var showInfo = false
+    @State private var showDetails = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
-            HStack(alignment: .center, spacing: 8) {
-                Label("Recommended for You", systemImage: "sparkles")
+        let time = timeText
+        Button {
+            Haptics.selection()
+            showDetails = true
+        } label: {
+            VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+                Text("Recommended for You")
                     .cadenceFont(.captionSemibold)
                     .foregroundStyle(CadenceTheme.accentText)
-                Spacer(minLength: 0)
-                Button {
-                    showInfo = true
-                } label: {
-                    Image(systemName: "info.circle")
-                        .cadenceFont(.bodySemibold)
-                        .foregroundStyle(CadenceTheme.accentText)
-                        .frame(minWidth: CadenceTheme.hitTarget,
-                               minHeight: CadenceTheme.hitTarget)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("Info"))
-                .accessibilityIdentifier("home.recommendedForYou.info")
-            }
-
-            Button {
-                Haptics.selection()
-                onStart()
-            } label: {
-                HStack(alignment: .top, spacing: CadenceTheme.cardSpacing) {
-                    Image(systemName: recommendation.symbol)
-                        .cadenceFont(.title)
-                        .foregroundStyle(CadenceTheme.accentText)
-                        .frame(minWidth: CadenceTheme.hitTarget, minHeight: CadenceTheme.hitTarget)
-                        .background(CadenceTheme.accent.opacity(0.14), in: Circle())
-                        .accessibilityHidden(true)
+                HStack(alignment: .center, spacing: CadenceTheme.cardSpacing) {
                     VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                         Text(recommendation.title)
                             .cadenceFont(.title)
                             .foregroundStyle(CadenceTheme.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("home.recommendedForYou.title")
-                        Label(timeText, systemImage: "clock")
-                            .cadenceFont(.caption)
-                            .foregroundStyle(CadenceTheme.accentText)
-                            .accessibilityIdentifier("home.recommendedForYou.time")
-                        Text(recommendation.reason)
-                            .cadenceFont(.body)
-                            .foregroundStyle(CadenceTheme.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .layoutPriority(1)
-                            .accessibilityIdentifier("home.recommendedForYou.reason")
+                        if !time.isEmpty {
+                            Text(verbatim: time)
+                                .cadenceFont(.caption)
+                                .foregroundStyle(CadenceTheme.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("home.recommendedForYou.time")
+                        }
                     }
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: recommendation.symbol)
+                        .cadenceFont(.title)
+                        .foregroundStyle(CadenceTheme.accentText)
+                        .frame(minWidth: CadenceTheme.hitTarget, minHeight: CadenceTheme.hitTarget)
+                        .background(CadenceTheme.accent.opacity(0.14), in: Circle())
+                        .accessibilityHidden(true)
+                    Image(systemName: "chevron.right")
+                        .cadenceFont(.captionSemibold)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .accessibilityHidden(true)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("home.recommendedForYou.open")
-
-            HStack(spacing: 10) {
-                Button(action: onStart) {
-                    Label("Start", systemImage: "play.fill")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(CadencePrimaryButtonStyle())
-                .accessibilityIdentifier("home.recommendedForYou.start")
-
-                Button(action: onShowAnother) {
-                    Label("Another", systemImage: "arrow.triangle.2.circlepath")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(CadenceSecondaryButtonStyle())
-                .accessibilityIdentifier("home.recommendedForYou.another")
-            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(minHeight: CGFloat(LayoutMetrics.recommendedRowHeight), alignment: .topLeading)
+            .contentShape(Rectangle())
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: CGFloat(LayoutMetrics.recommendedCardHeight), alignment: .topLeading)
+        .buttonStyle(.plain)
         .cadenceCard(.hero)
-        .accessibilityElement(children: .contain)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text("Recommended for You") + Text(verbatim: ", \(recommendation.title), \(time)"))
+        .accessibilityHint(Text("Opens the recommendation details"))
+        .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("home.recommendedForYou")
-        .sheet(isPresented: $showInfo) {
+        .sheet(isPresented: $showDetails) {
             HomeRecommendationDetailSheet(
                 recommendation: recommendation,
-                timeText: timeText,
+                timeText: time,
                 onStart: onStart,
                 onShowAnother: onShowAnother)
         }
@@ -151,9 +118,9 @@ struct HomeRecommendedForYouCard: View {
     }
 }
 
-/// Full recommendation content opened from the card's Info button. Long
-/// exercise lists, the complete reason, and context notes live here so the
-/// standard Home card never grows or reflows.
+/// Full recommendation content opened from the card. Exercise lists, the
+/// complete reason, context notes, Start and Another live here so the Home
+/// card stays compact.
 struct HomeRecommendationDetailSheet: View {
     let recommendation: HomeRecommendation
     let timeText: String
@@ -175,13 +142,10 @@ struct HomeRecommendationDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     private var primaryActionTitle: LocalizedStringKey {
-        if case .strength = recommendation.choice { return "Choose this Workout" }
-        return "Start"
-    }
-
-    private var primaryActionSymbol: String {
-        if case .strength = recommendation.choice { return "checkmark" }
-        return "play.fill"
+        switch recommendation.choice {
+        case .strength, .cardio, .yoga: return "Start this Workout"
+        case .goalAchieved, .browse: return "Start"
+        }
     }
 
     var body: some View {
@@ -244,7 +208,7 @@ struct HomeRecommendationDetailSheet: View {
                                     dismiss()
                                     onStart()
                                 } label: {
-                                    Label(primaryActionTitle, systemImage: primaryActionSymbol)
+                                    Label(primaryActionTitle, systemImage: "play.fill")
                                 }
                                 .buttonStyle(CadencePrimaryButtonStyle())
                                 .accessibilityIdentifier("home.recommendedForYou.detail.start")

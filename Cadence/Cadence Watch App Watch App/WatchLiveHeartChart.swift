@@ -75,7 +75,9 @@ struct WatchZoneBreakdownView: View {
                     Text(zone.0)
                         .watchCaptionBold()
                         .foregroundStyle(zone.2)
-                        .frame(width: 20, alignment: .leading)
+                        .lineLimit(1)
+                        .fixedSize()
+                        .frame(minWidth: 26, alignment: .leading)
                     GeometryReader { proxy in
                         ZStack(alignment: .leading) {
                             Capsule().fill(Color.white.opacity(0.14))
@@ -87,6 +89,7 @@ struct WatchZoneBreakdownView: View {
                     Text(WatchZoneBreakdownPresentation.label(seconds: zone.1))
                         .watchCaptionSemiboldMonospaced()
                         .foregroundStyle(WatchTone.primary)
+                        .lineLimit(1)
                         .frame(width: 26, alignment: .trailing)
                 }
                 .accessibilityElement(children: .combine)

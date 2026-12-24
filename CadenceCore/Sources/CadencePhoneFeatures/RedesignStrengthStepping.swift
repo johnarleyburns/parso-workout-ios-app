@@ -121,6 +121,11 @@ public struct StrengthFocusDraft: Equatable, Sendable {
         self.unit = unit
     }
 
+    /// Selects an effort for the set being entered; the same choice again clears it.
+    public mutating func toggleEffort(_ choice: RestEffortChoice) {
+        effort = effort.flatMap(RestEffortChoice.choice(forRPE:)) == choice ? nil : choice.rpeValue
+    }
+
     public var weightDisplayText: String {
         ExpandedSetDraftModel.displayWeightText(
             weight, hasExplicitEntry: hasExplicitWeight, bodyweight: bodyweight)

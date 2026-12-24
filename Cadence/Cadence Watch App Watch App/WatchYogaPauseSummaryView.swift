@@ -1,8 +1,10 @@
 import SwiftUI
 import CadenceCore
+import CadenceWorkoutFeatures
 
-/// Left pager face for active Yoga: four equal controls only —
-/// Pause/Resume, End practice, Skip pose, and List poses.
+/// Left pager face for active Yoga: four equal icon controls, matching the
+/// Strength workout's controls page — Pause/Resume, End practice, Skip pose,
+/// and List poses.
 struct WatchYogaPauseSummaryView: View {
     let runner: YogaRoutineRunner
     let locale: Locale
@@ -24,7 +26,9 @@ struct WatchYogaPauseSummaryView: View {
                     WatchHaptics.tap()
                     if runner.isPaused { onResume() } else { onPause() }
                 } label: {
-                    YogaSummaryFaceButton(title: runner.isPaused ? "Resume" : "Pause")
+                    YogaSummaryFaceButton(title: runner.isPaused ? "Resume" : "Pause",
+                                          systemImage: runner.isPaused ? "play.fill" : "pause.fill",
+                                          tint: WatchTone.intervals)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier(runner.isPaused ? "watchYoga.resume" : "watchYoga.pause")
@@ -33,7 +37,9 @@ struct WatchYogaPauseSummaryView: View {
                     WatchHaptics.tap()
                     onEnd()
                 } label: {
-                    YogaSummaryFaceButton(title: "End practice", destructive: true)
+                    YogaSummaryFaceButton(title: "End practice",
+                                          systemImage: WatchPhasePresentation.endSystemImage,
+                                          tint: WatchTone.heart)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("watchYoga.paused.end")
@@ -42,7 +48,8 @@ struct WatchYogaPauseSummaryView: View {
                     WatchHaptics.tap()
                     onSkipPose()
                 } label: {
-                    YogaSummaryFaceButton(title: "Skip pose")
+                    YogaSummaryFaceButton(title: "Skip pose", systemImage: "forward.end.fill",
+                                          tint: WatchTone.cardio)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("watchYoga.skipPose")
@@ -51,7 +58,8 @@ struct WatchYogaPauseSummaryView: View {
                     WatchHaptics.tap()
                     onListPoses()
                 } label: {
-                    YogaSummaryFaceButton(title: "List poses")
+                    YogaSummaryFaceButton(title: "List poses", systemImage: "list.bullet",
+                                          tint: WatchTone.accent)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("watchYoga.listPoses")
@@ -65,23 +73,28 @@ struct WatchYogaPauseSummaryView: View {
     }
 }
 
-/// One of the four equal Yoga summary-face controls.
+/// One of the four equal Yoga controls; the same tile as `controlTile` on the
+/// Strength controls page.
 private struct YogaSummaryFaceButton: View {
     let title: LocalizedStringKey
-    var destructive: Bool = false
+    let systemImage: String
+    let tint: Color
 
     var body: some View {
-        Text(title)
-            .watchBodyBold()
-            .foregroundStyle(destructive ? Color.red : WatchTone.primary)
-            .multilineTextAlignment(.center)
-            .lineLimit(2)
-            .frame(maxWidth: .infinity, minHeight: 64)
-            .padding(.horizontal, 4)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(WatchTone.surface))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(WatchTone.surfaceRaised, lineWidth: 1))
-            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        VStack(spacing: 4) {
+            Image(systemName: systemImage)
+                .watchTitle()
+                .foregroundStyle(tint)
+                .accessibilityHidden(true)
+            Text(title)
+                .watchBodyBold()
+                .foregroundStyle(WatchTone.primary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, minHeight: 62)
+        .padding(.horizontal, 4)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))
+        .contentShape(Rectangle())
     }
 }

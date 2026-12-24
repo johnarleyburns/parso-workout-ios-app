@@ -21,9 +21,9 @@ private enum StrengthAddPreviewTarget: Identifiable {
     }
 }
 /// Add exercise sheet (SPEC §4.6 `Add`): search field, BEST FIT card with
-/// Details and Another cycling the existing suggestion engine, MORE IDEAS,
-/// RECENT, and full-catalog search results when the user types. Selecting a
-/// row opens exercise details; its bottom action adds the movement.
+/// a chevron, MORE IDEAS, RECENT, and full-catalog search results when the user
+/// types. Selecting a row opens exercise details; its bottom action adds the
+/// movement and its menu suggests another.
 struct StrengthAddExerciseSheet: View {
     let request: SuggestedExerciseRequest?
     let recentNames: [String]
@@ -43,6 +43,10 @@ struct StrengthAddExerciseSheet: View {
     @State private var loadFailed = false
     @State private var shownIDs: Set<String>
     @State private var preview: StrengthAddPreviewTarget?
+    @State private var queue = SuggestAnotherQueue()
+    @State private var refilling = false
+    @State private var exhausted = false
+    @State private var wantsNext = false
 
     init(request: SuggestedExerciseRequest?,
          recentNames: [String],
@@ -130,24 +134,40 @@ struct StrengthAddExerciseSheet: View {
             }, uniquingKeysWith: { first, _ in first })
         }
         .task(id: request?.id) { await loadInitialSuggestions() }
-        .sheet(item: $preview) { target in
-            NavigationStack {
-                ExerciseDetailView(
-                    exercise: target.exercise,
-                    actionTitle: "Add Exercise",
-                    actionSystemImage: "plus",
-                    onAddToWorkout: {
-                        preview = nil
-                        switch target {
-                        case .suggested(let suggestion, _): onAddSuggested(suggestion)
-                        case .exercise(let exercise): onAddExercise(exercise)
-                        }
-                        dismiss()
-                    })
-            }
+        // One presentation for the whole visit: "Suggest another" swaps the
+        // details in place instead of closing and reopening the sheet.
+        .sheet(isPresented: Binding(get: { preview != nil }, set: { if !$0 { closePreview() } })) {
+            if let target = preview { previewDetails(target) }
         }
         .accessibilityIdentifier("strength.add.sheet")
     }
+
+    private func previewDetails(_ target: StrengthAddPreviewTarget) -> some View {
+        NavigationStack {
+            ExerciseDetailView(
+                exercise: target.exercise,
+                actionTitle: "Add Exercise",
+                actionSystemImage: "plus",
+                onAddToWorkout: {
+                    closePreview()
+                    switch target {
+                    case .suggested(let suggestion, _): onAddSuggested(suggestion)
+                    case .exercise(let exercise): onAddExercise(exercise)
+                    }
+                    dismiss()
+                },
+                onSuggestAnother: request == nil ? nil : { suggestAnother() },
+                canSuggestAnother: !wantsNext && !(exhausted && queue.remaining(in: moreIdeas) == 0))
+                .id(target.id)
+        }
+    }
+
+    /// Back on the Add exercise list; a suggestion still loading must not reopen it.
+    private func closePreview() {
+        wantsNext = false
+        preview = nil
+    }
+
     @ViewBuilder
     private var suggestedContent: some View {
         if calculating {
@@ -213,59 +233,6 @@ struct StrengthAddExerciseSheet: View {
         }
     }
 
-    private func bestFitCard(_ suggestion: SuggestedWorkoutExercise) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("BEST FIT")
-                .cadenceFont(.sectionLabel)
-                .foregroundStyle(CadenceTheme.strength)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: suggestion.name.localizedExerciseName)
-                    .cadenceFont(.title)
-                    .foregroundStyle(CadenceTheme.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(verbatim: reasonLine(for: suggestion))
-                    .cadenceFont(.caption)
-                    .foregroundStyle(CadenceTheme.textSecondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            HStack(spacing: 12) {
-                Button {
-                    openPreview(for: suggestion)
-                } label: {
-                    Text("Details").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(CadencePrimaryButtonStyle(
-                    tint: CadenceTheme.strength,
-                    minHeight: CGFloat(CadenceTheme.primaryButtonHeight),
-                    labelFont: CadenceType.primaryAction))
-                .accessibilityIdentifier("strength.add.best.details")
-                Button {
-                    cycleAnother()
-                } label: {
-                    Text("Another")
-                        .cadenceFont(.bodySemibold)
-                        .foregroundStyle(CadenceTheme.textPrimary)
-                        .padding(.horizontal, 18)
-                        .frame(minHeight: CadenceTheme.primaryButtonHeight)
-                        .background(CadenceTheme.elevated, in: Capsule())
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("strength.add.best.another")
-            }
-        }
-        .padding(CadenceTheme.cardInset)
-        .background(CadenceTheme.strength.opacity(0.12),
-                    in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
-                                         style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius, style: .continuous)
-                .strokeBorder(CadenceTheme.strength.opacity(0.35), lineWidth: 1)
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("strength.add.bestFit")
-    }
-
     private func ideaRow(_ idea: SuggestedWorkoutExercise) -> some View {
         Button {
             openPreview(for: idea)
@@ -320,9 +287,11 @@ struct StrengthAddExerciseSheet: View {
         .accessibilityIdentifier("strength.add.recent.\(name)")
     }
 
-    private func openPreview(for suggestion: SuggestedWorkoutExercise) {
+    func openPreview(for suggestion: SuggestedWorkoutExercise) {
         guard let exercise = resolvedExercise(named: suggestion.name) else { return }
+        queue.markShown(suggestion.candidateID)
         preview = .suggested(suggestion, exercise)
+        refillIdeas()
     }
 
     private func resolvedExercise(named name: String) -> Exercise? {
@@ -363,37 +332,52 @@ struct StrengthAddExerciseSheet: View {
         best = first
         moreIdeas = Array(result.dropFirst())
         for item in result { shownIDs.insert(item.candidateID) }
+        if wantsNext { suggestAnother() }
     }
 
-    private func cycleAnother() {
-        if !moreIdeas.isEmpty {
-            best = moreIdeas.removeFirst()
+    // MARK: Suggest another
+
+    /// Replaces the details on screen with the next suggestion.
+    private func suggestAnother() {
+        // Coming from Recent or search, the best fit itself is still unseen.
+        if let best, !queue.shownIDs.contains(best.candidateID) {
+            wantsNext = false
+            openPreview(for: best)
             return
         }
-        guard let request, let current = best else { return }
-        shownIDs.insert(current.candidateID)
-        calculating = true
+        while let next = queue.next(from: &moreIdeas) {
+            guard let exercise = resolvedExercise(named: next.name) else { continue }
+            best = next
+            preview = .suggested(next, exercise)
+            wantsNext = false
+            refillIdeas()
+            return
+        }
+        // The next one is still being worked out; show it as soon as it is ready.
+        wantsNext = !exhausted
+        refillIdeas()
+    }
+
+    /// Keeps the next suggestions ready, so "Suggest another" answers at once.
+    private func refillIdeas() {
+        guard let request, !calculating, !refilling, !exhausted, queue.remaining(in: moreIdeas) < 2 else { return }
+        refilling = true
         let input = request.input
         let style = request.style
         let allocated = request.alreadyAllocatedByMuscle
         let priority = request.priorityMuscle
         let excluded = shownIDs.union(request.excludingCandidateIDs)
         Task { @MainActor in
-            let next: SuggestedWorkoutExercise? = await Task.detached(priority: .userInitiated) {
+            let ideas = await Task.detached(priority: .userInitiated) {
                 BestFitSuggestionCycler(excludedCandidateIDs: excluded)
-                    .suggestion(input: input, style: style,
-                                alreadyAllocatedByMuscle: allocated,
-                                priorityMuscle: priority)
+                    .suggestions(input: input, style: style, alreadyAllocatedByMuscle: allocated,
+                                 priorityMuscle: priority, count: 3)
             }.value
-            guard !Task.isCancelled else { return }
-            calculating = false
-            if let next {
-                best = next
-                shownIDs.insert(next.candidateID)
-            } else {
-                loadFailed = true
-                best = nil
-            }
+            refilling = false
+            exhausted = ideas.isEmpty
+            moreIdeas.append(contentsOf: ideas)
+            for idea in ideas { shownIDs.insert(idea.candidateID) }
+            if wantsNext { suggestAnother() }
         }
     }
 }

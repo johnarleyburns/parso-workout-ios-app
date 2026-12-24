@@ -4,12 +4,13 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
-/// Full completion screen shown after the final planned set. Done ends and
-/// saves the workout; closing the sheet returns to the live workout so the
+/// Full completion screen shown after the final planned set. Cool down runs the
+/// optional cool-down and then finishes; Done ends and saves the workout; closing the sheet returns to the live workout so the
 /// athlete can add an exercise or log more sets.
 struct WorkoutCompleteSheet: View {
     let title: String
     let summary: String
+    let onCoolDown: () -> Void
     let onDone: () -> Void
     let onDismiss: () -> Void
 
@@ -37,6 +38,12 @@ struct WorkoutCompleteSheet: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 12)
+                Button(action: onCoolDown) {
+                    Label("Cool down, then finish", systemImage: "figure.cooldown")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(CadenceSecondaryButtonStyle())
+                .accessibilityIdentifier("workout.complete.coolDown")
                 Button(action: onDone) {
                     Text("Done").frame(maxWidth: .infinity)
                 }
@@ -66,7 +73,7 @@ struct WorkoutCompleteSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.fraction(0.7), .large])
         .accessibilityIdentifier("workout.complete.sheet")
     }
 }

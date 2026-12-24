@@ -63,7 +63,7 @@ struct WatchSetEntryFieldTest20261218Tests {
         #expect(!headerParts.contains("Set \\(current)/\\(total) ›"))
     }
 
-    @Test func restScrollsAndUsesSingleCheckmarkAndEditLastSet() throws {
+    @Test func restScrollsAndUsesSingleCheckmark() throws {
         let rest = try watch("WatchRestView.swift")
         #expect(rest.contains("ScrollView"))
         #expect(!rest.contains("ViewThatFits"))
@@ -74,7 +74,7 @@ struct WatchSetEntryFieldTest20261218Tests {
         #expect(!rest.contains("WatchSetFieldsLayout"))
         #expect(!rest.contains("+30s"))
         #expect(!rest.contains("watchRest.skip"))
-        #expect(rest.contains("Text(\"Edit Last Set\")"))
+        #expect(!rest.contains("Edit Last Set"))
         #expect(rest.contains("watchRest.nextSet"))
     }
 

@@ -20,7 +20,8 @@ extension HomeView {
         session.enginePlanJSON = plan.enginePlanJSON
         session.activePartnerIDs = plan.partnerIDs.map(\.uuidString)
         session.plannedPerformerPrescriptions = plan.performerPrescriptions()
-        session.cooldownSeconds = Double(plan.cooldownMinutes * 60)
+        // Planned length only; `cooldownSeconds` records a cool-down actually done.
+        PlannedCooldownStore().save(minutes: plan.cooldownMinutes, sessionID: session.id)
         if let target = scheduledWorkoutBeingStarted {
             let recordID = target.recordID
             if let scheduled = try? context.fetch(FetchDescriptor<ScheduledWorkout>(

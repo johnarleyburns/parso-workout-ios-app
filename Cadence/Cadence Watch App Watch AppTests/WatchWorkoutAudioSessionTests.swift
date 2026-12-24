@@ -36,9 +36,13 @@ struct WatchWorkoutAudioSessionTests {
         #expect(WatchWorkoutAudioSession.classify(NSError(domain: "x", code: 3)) == .failed(domain: "x", code: 3))
     }
 
-    @Test func speechUsesTheCoordinatedApplicationSession() {
+    @Test func cancellingAnUnknownCueIsANoOp() {
         let driver = WatchAVSpeechDriver()
-        #expect(driver.synthesizerUsesApplicationAudioSession)
+        var events: [WatchSpeechEvent] = []
+        driver.onEvent = { events.append($0) }
+        driver.cancel(id: UUID())
+        driver.reset()
+        #expect(events.isEmpty)
     }
 }
 

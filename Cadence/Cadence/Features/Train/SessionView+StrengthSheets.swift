@@ -107,7 +107,7 @@ extension SessionView {
                 strengthPlanPresented = false
                 refreshStrengthSheetsAfterTransition { requestStrengthRemove(exerciseID: id) }
             },
-            onAddExercise: { presentStrengthAdd(fromPlan: true) },
+            onAddExercise: { presentStrengthAdd() },
             onFinish: {
                 strengthPlanPresented = false
                 refreshStrengthSheetsAfterTransition { strengthFinishPresented = true }
@@ -171,18 +171,26 @@ extension SessionView {
             onAddExercise: { exercise in
                 handleExercisePickerSelection(exercise)
                 strengthAddPresented = false
-                handleStrengthAdded(name: exercise.name)
+                handleStrengthAdded(name: exercise.name, exercise: exercise)
             },
             onClose: { strengthAddPresented = false })
     }
 
-    func handleStrengthAdded(name: String) {
-        let added = exerciseForName(named: name)
-        if strengthAddFromPlan {
-            strengthAddFromPlan = false
-            refreshStrengthSheetsAfterTransition { strengthPlanPresented = true }
-            return
+    /// Accepting an exercise always lands on its set entry, wherever Add
+    /// exercise was opened from (plan, options, rest or a finished workout).
+    func handleStrengthAdded(name: String, exercise: Exercise? = nil) {
+        let added = exercise ?? exerciseForName(named: name)
+            ?? (try? WorkoutRepository.findOrCreateExercise(named: name, in: context))
+        if strengthRestVisible {
+            rest.skip()
+            syncRestEnd(to: nil)
+            timers.beginWork(now: Date())
+            strengthRestVisible = false
+            strengthSetFlow.advanceToNextSet()
         }
+        // The index refreshes in the background; set entry must not fall back
+        // to another planned exercise until then.
+        if let added { plannedExerciseIndex[added.name] = added }
         strengthFocusExerciseID = added?.id
         strengthFocusEditingSetID = nil
         strengthExtraSetExerciseID = nil
@@ -190,10 +198,9 @@ extension SessionView {
         refreshStrengthFocusDraftSoon()
     }
 
-    func presentStrengthAdd(fromPlan: Bool) {
+    func presentStrengthAdd() {
         strengthAddRequestTask?.cancel()
         strengthAddRequest = nil
-        strengthAddFromPlan = fromPlan
         let needsTransition = strengthPlanPresented || strengthOptionsPresented
         strengthPlanPresented = false
         strengthOptionsPresented = false
@@ -259,7 +266,7 @@ extension SessionView {
             guard let id else { return }
             refreshStrengthSheetsAfterTransition { requestStrengthRemove(exerciseID: id) }
         case .addExercise:
-            presentStrengthAdd(fromPlan: false)
+            presentStrengthAdd()
         case .restTimer, .workoutSettings:
             strengthOptionsPresented = false
             workoutSettings = settings.lastStrengthSettings

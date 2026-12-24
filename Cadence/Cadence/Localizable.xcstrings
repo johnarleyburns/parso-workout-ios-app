@@ -132503,60 +132503,60 @@
         }
       }
     },
-    "Recommend another workout" : {
+    "An optional extra workout for you" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Recommend another workout"
+            "value" : "An optional extra workout for you"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Recommend another workout"
+            "value" : "An optional extra workout for you"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Anderes Training empfehlen"
+            "value" : "Ein optionales Extra-Training für dich"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Recomendar otro entrenamiento"
+            "value" : "Un entrenamiento extra opcional para ti"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Recommander une autre séance"
+            "value" : "Une séance supplémentaire facultative pour vous"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Een andere workout aanbevelen"
+            "value" : "Een optionele extra workout voor jou"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Recomendar outro treino"
+            "value" : "Um treino extra opcional para você"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "推荐另一项训练"
+            "value" : "为你准备的可选额外训练"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "推薦另一項訓練"
+            "value" : "為你準備的選用額外訓練"
           }
         }
       }

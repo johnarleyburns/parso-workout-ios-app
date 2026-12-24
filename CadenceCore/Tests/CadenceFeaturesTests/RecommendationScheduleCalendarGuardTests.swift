@@ -89,7 +89,7 @@ struct RecommendationScheduleCalendarGuardTests {
         #expect(scheduleCard.contains("home.scheduleToday.time"))
         #expect(scheduleCard.contains("Reschedule"))
         let anotherCard = try source("Cadence/Cadence/Features/Home/HomeRecommendAnotherWorkoutCard.swift")
-        #expect(anotherCard.contains("Recommend another workout"))
+        #expect(anotherCard.contains("An optional extra workout for you"))
         #expect(anotherCard.contains("Opens the recommendation details"))
         #expect(!anotherCard.contains("home.recommendAnotherWorkout.start"))
         #expect(!anotherCard.contains("home.recommendAnotherWorkout.another"))

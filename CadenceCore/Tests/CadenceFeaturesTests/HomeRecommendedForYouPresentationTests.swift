@@ -81,7 +81,7 @@ struct HomeRecommendedForYouPresentationTests {
         #expect(scheduleCard.contains("Text(item.title)"))
 
         let another = try source("Cadence/Cadence/Features/Home/HomeRecommendAnotherWorkoutCard.swift")
-        #expect(another.contains("Recommend another workout"))
+        #expect(another.contains("An optional extra workout for you"))
         #expect(another.contains("home.recommendAnotherWorkout"))
         #expect(another.contains("Opens the recommendation details"))
         #expect(another.contains("HomeRecommendationDetailSheet"))

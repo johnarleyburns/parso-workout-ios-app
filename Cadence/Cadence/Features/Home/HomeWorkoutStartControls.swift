@@ -118,18 +118,21 @@ struct HomeWorkoutStartControls: View {
             }
         } label: {
             HStack(spacing: CadenceTheme.chipGap) {
+                Text(tile.title)
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: tile.symbol)
                     .cadenceFont(.title)
                     .foregroundStyle(tile.tint)
                     .frame(width: CadenceTheme.hitTarget, height: CadenceTheme.hitTarget)
                     .accessibilityHidden(true)
-                Text(tile.title)
-                    .cadenceFont(.bodySemibold)
-                    .foregroundStyle(CadenceTheme.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .multilineTextAlignment(.center)
             }
-            .padding(.horizontal, CadenceTheme.chipGap)
+            // The label starts on the same line as the text above the grid.
+            .padding(.leading, CadenceTheme.cardInset)
+            .padding(.trailing, CadenceTheme.chipGap)
             .frame(maxWidth: .infinity, minHeight: CGFloat(LayoutMetrics.startTileHeight),
                    alignment: .center)
             .background(CadenceTheme.card,

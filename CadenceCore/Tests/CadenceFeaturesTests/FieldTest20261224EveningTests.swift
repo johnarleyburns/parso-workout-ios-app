@@ -163,9 +163,9 @@ struct FieldTest20261224EveningTests {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!
         let noon = calendar.startOfDay(for: now).addingTimeInterval(12 * 3_600)
-        let lift = WorkoutSession(date: noon.addingTimeInterval(-7_200), title: "Push")
+        let lift = WorkoutSession(title: "Push", date: noon.addingTimeInterval(-7_200))
         lift.endedAt = noon.addingTimeInterval(-3_600)
-        let open = WorkoutSession(date: noon.addingTimeInterval(-600), title: "Still going")
+        let open = WorkoutSession(title: "Still going", date: noon.addingTimeInterval(-600))
         let walk = CardioWorkout(type: .walk, start: noon.addingTimeInterval(-1_800), end: noon.addingTimeInterval(-600))
         let old = CardioWorkout(type: .run, start: noon.addingTimeInterval(-90_000), end: noon.addingTimeInterval(-88_000))
         let flow = MindfulnessSession(kind: .yoga, start: noon.addingTimeInterval(-10_000),

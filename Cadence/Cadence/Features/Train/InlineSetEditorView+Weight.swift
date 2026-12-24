@@ -73,7 +73,7 @@ extension InlineSetEditorView {
                     }
                 }
             }
-            if config.isBarbell {
+            if config.showsPlates {
                 Button {
                     plateMathPresented = true
                 } label: {

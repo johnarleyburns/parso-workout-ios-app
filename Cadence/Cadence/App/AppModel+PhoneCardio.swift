@@ -146,7 +146,7 @@ extension AppModel: PhoneCardioLifecycleActions {
         let modelContext = ModelContext(container)
         let existing = (try? modelContext.fetch(FetchDescriptor<CardioWorkout>(
             predicate: #Predicate { $0.id == sessionID })))?.first
-        stopWatchWorkout()
+        stopWatchWorkout(forPhoneSessionID: sessionID)
         let active = session.activeDuration(endedAt: endedAt)
         var saved = existing
         if saved == nil {

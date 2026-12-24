@@ -48,9 +48,10 @@ struct InlineEditorConfig: Equatable {
     /// default is missing (e.g. the Me Person row has not loaded yet).
     var lastTimeText: String? = nil
     var effortMode: WatchEffortMode = .rpe
-    /// True only for resolved barbell accounting; Plate math is hidden for all
-    /// other equipment modes.
+    /// True for barbell weight accounting (the bar is added to the plates).
     var isBarbell: Bool = false
+    /// Plate math is offered for free-barbell exercises only.
+    var showsPlates: Bool = false
     var barWeightKg: Double? = nil
 
     static func == (lhs: InlineEditorConfig, rhs: InlineEditorConfig) -> Bool {

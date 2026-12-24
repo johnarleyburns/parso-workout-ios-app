@@ -185,6 +185,7 @@ extension SessionView {
             lastTimeText: ownerLastTime,
             effortMode: lastEffortMode,
             isBarbell: exercise.resolvedLoadAccountingMode == .barbell,
+            showsPlates: exercise.usesBarbellPlates,
             barWeightKg: exercise.resolvedLoadAccountingMode == .barbell
                 ? (editingSet?.barWeightKg ?? exercise.effectiveDefaultBarWeightKg)
                 : nil

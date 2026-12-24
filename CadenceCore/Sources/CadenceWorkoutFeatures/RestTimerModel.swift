@@ -17,6 +17,9 @@ public final class RestTimerModel {
     public private(set) var isPaused = false
     public private(set) var endsAt: Date?
 
+    /// The rest that was started has run out (or was skipped).
+    public var isOver: Bool { total > 0 && remaining == 0 }
+
     public init() {}
 
     public func start(seconds: Int) {

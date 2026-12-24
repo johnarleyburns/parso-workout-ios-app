@@ -49,6 +49,8 @@ struct HRConnectView: View {
                             .foregroundStyle(CadenceTheme.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    // Same edge as the sensor names inside the card below.
+                    .padding(.horizontal, CadenceTheme.cardInset)
                     TimelineView(.periodic(from: .now, by: 1)) { context in
                         sourcesCard(at: context.date)
                     }
@@ -91,10 +93,6 @@ struct HRConnectView: View {
                     requestWatchHR()
                 } label: {
                     HStack(spacing: 12) {
-                        Circle()
-                            .fill(currentBPM != nil ? CadenceTheme.success : CadenceTheme.textTertiary)
-                            .frame(width: 10, height: 10)
-                            .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Apple Watch")
                                 .cadenceFont(.bodyMedium)
@@ -106,6 +104,10 @@ struct HRConnectView: View {
                                     .accessibilityIdentifier("hrConnect.watchBPM")
                             }
                         }
+                        Circle()
+                            .fill(currentBPM != nil ? CadenceTheme.success : CadenceTheme.textTertiary)
+                            .frame(width: 10, height: 10)
+                            .accessibilityHidden(true)
                         Spacer(minLength: 8)
                         Text(verbatim: RedesignHRConnectPresenter.appleWatchStatus(
                             available: model.watchAvailable, bpm: currentBPM,
@@ -129,14 +131,14 @@ struct HRConnectView: View {
                     connectDefaultStrap()
                 } label: {
                     HStack(spacing: 12) {
-                        Circle()
-                            .fill(strapConnected ? CadenceTheme.success : CadenceTheme.textTertiary)
-                            .frame(width: 10, height: 10)
-                            .accessibilityHidden(true)
                         Text(verbatim: defaultDevice?.name ?? String(localized: "Chest strap"))
                             .cadenceFont(.bodyMedium)
                             .foregroundStyle(CadenceTheme.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
+                        Circle()
+                            .fill(strapConnected ? CadenceTheme.success : CadenceTheme.textTertiary)
+                            .frame(width: 10, height: 10)
+                            .accessibilityHidden(true)
                         Spacer(minLength: 8)
                         Text(verbatim: RedesignHRConnectPresenter.chestStrapStatus(
                             connected: strapConnected))
@@ -270,10 +272,10 @@ struct HRConnectView: View {
 
     private func finish() {
         let currentBPM = watchBPM(at: Date())
-        // Still connecting: leave the Watch running; its readings join the
+        // Connecting or briefly quiet: leave the Watch running; its readings join the
         // workout as soon as they arrive. Only drop a request
         // that failed, and never the Watch of a workout already under way.
-        let watchConnecting = model.watchHRRelay.isConnecting
+        let watchConnecting = model.watchHRRelay.holdsRequest
         if currentBPM == nil, !watchConnecting, model.currentPhoneWorkoutSessionID == nil {
             model.stopWatchWorkout()
             model.cancelWatchPreflight()

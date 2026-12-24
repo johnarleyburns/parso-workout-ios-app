@@ -117,6 +117,13 @@ public struct WatchHRConnection: Sendable {
         }
     }
 
+    /// True while a different workout owns the link, so ending `sessionID` must
+    /// leave the Watch alone.
+    public func isCapturing(otherThan sessionID: UUID) -> Bool {
+        guard let owner = identity?.phoneSessionID, owner != sessionID else { return false }
+        return isCapturing(sessionID: owner)
+    }
+
     public mutating func start(_ identity: WatchHRConnectionIdentity, now: Date) {
         self.identity = identity
         attempts = 0; lastFailure = nil; lastSampleAt = nil; lastTransportAt = nil

@@ -5,7 +5,7 @@ import CadenceFeatures
 import CadencePhoneFeatures
 
 /// Wall-clock yoga player redesigned for SPEC §4.12 `YogaPose`: photo, pose
-/// name + side, big violet countdown, Back/Skip chips, Pause, with voice cues,
+/// name + side, big violet countdown, floating back/pause/skip buttons, with voice cues,
 /// info, End session, and Next pose preserved behind the "…" menu.
 struct YogaRoutinePlayerView: View {
     let plan: YogaRoutinePlan
@@ -104,7 +104,6 @@ struct YogaRoutinePlayerView: View {
                         poseCard(step)
                     }
                     timer
-                    chips
                     if let next = runner.nextStep {
                         nextPose(next)
                     }
@@ -117,16 +116,7 @@ struct YogaRoutinePlayerView: View {
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            CadenceBottomBar {
-                CadencePrimaryButton(
-                    title: runner.isPaused ? "Resume" : "Pause",
-                    tint: CadenceTheme.yoga) {
-                        Haptics.selection()
-                        runner.togglePause()
-                        lastTick = Date()
-                    }
-                    .accessibilityIdentifier("yoga.pause")
-            }
+            transportControls
         }
     }
 
@@ -227,15 +217,22 @@ struct YogaRoutinePlayerView: View {
             .accessibilityIdentifier("yoga.remaining")
     }
 
-    private var chips: some View {
-        HStack(spacing: 12) {
-            chip("Back", systemImage: "chevron.left", identifier: "yoga.back",
-                 disabled: runner.stepIndex == 0) {
+    /// Three equal floating glass buttons: back, pause or play, skip.
+    private var transportControls: some View {
+        HStack(spacing: CadenceTheme.rowGap) {
+            transportButton("backward.fill", label: "Back", identifier: "yoga.back",
+                            disabled: runner.stepIndex == 0) {
                 runner.goBack()
                 lastTick = Date()
             }
-            chip("Skip", systemImage: "chevron.right", identifier: "yoga.skip",
-                 disabled: false) {
+            transportButton(runner.isPaused ? "play.fill" : "pause.fill",
+                            label: runner.isPaused ? "Resume" : "Pause",
+                            identifier: "yoga.pause") {
+                Haptics.selection()
+                runner.togglePause()
+                lastTick = Date()
+            }
+            transportButton("forward.fill", label: "Skip", identifier: "yoga.skip") {
                 let wasPaused = runner.isPaused
                 if wasPaused { runner.resume() }
                 runner.advance()
@@ -244,27 +241,25 @@ struct YogaRoutinePlayerView: View {
                 if runner.isFinished { finishSession() }
             }
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: 680)
+        .padding(.horizontal, CadenceTheme.pagePaddingCompact)
+        .padding(.vertical, CadenceTheme.bottomBarVerticalPadding)
     }
 
-    private func chip(_ title: LocalizedStringKey, systemImage: String, identifier: String,
-                      disabled: Bool, action: @escaping () -> Void) -> some View {
+    private func transportButton(_ systemImage: String, label: LocalizedStringKey, identifier: String,
+                                 disabled: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 4) {
-                Image(systemName: systemImage)
-                    .cadenceFont(.captionSemibold)
-                    .accessibilityHidden(true)
-                Text(title)
-                    .cadenceFont(.bodySemibold)
-            }
-            .foregroundStyle(disabled ? CadenceTheme.textTertiary : CadenceTheme.textPrimary)
-            .padding(.horizontal, 18)
-            .frame(minHeight: CadenceTheme.hitTarget)
-            .background(CadenceTheme.card, in: Capsule())
-            .contentShape(Capsule())
+            Image(systemName: systemImage)
+                .cadenceFont(.title)
+                .foregroundStyle(disabled ? CadenceTheme.textTertiary : CadenceTheme.textPrimary)
+                .frame(maxWidth: .infinity, minHeight: CadenceTheme.primaryButtonHeight)
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        .cadenceGlassBackground(in: Capsule(), interactive: !disabled,
+                                fallback: AnyShapeStyle(CadenceTheme.card))
         .disabled(disabled)
+        .accessibilityLabel(Text(label))
         .accessibilityIdentifier(identifier)
     }
 

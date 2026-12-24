@@ -80,6 +80,8 @@ struct PreWorkoutHRView: View {
                         .accessibilityIdentifier("prehr.details")
                     }
                 }
+                // Same edge as the source names inside the cards below.
+                .padding(.horizontal, CadenceTheme.cardInset)
 
                 VStack(spacing: CadenceTheme.cardSpacing) {
                     if let cardioMode, let intervalSelection {

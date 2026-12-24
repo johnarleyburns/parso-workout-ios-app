@@ -27,6 +27,13 @@ struct StrengthRestSurface: View {
 
     var body: some View {
         VStack(spacing: 18) {
+            Text(rest.isOver ? "Rest over!" : "Rest")
+                .cadenceFont(.screenTitle)
+                .foregroundStyle(rest.isOver ? CadenceTheme.success : CadenceTheme.textPrimary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("rest.title")
             ZStack {
                 Circle()
                     .stroke(CadenceTheme.card, lineWidth: 8)

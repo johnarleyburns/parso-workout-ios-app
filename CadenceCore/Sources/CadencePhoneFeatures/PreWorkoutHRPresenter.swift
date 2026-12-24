@@ -17,7 +17,7 @@ public struct PreWorkoutHRState: Equatable, Sendable {
     public var strapConnected: Bool
     /// Whether "Connect" has been tapped.
     public var watchRequested: Bool
-    /// The watch relay is mid-connection (`.connecting` / `.waitingForSample`).
+    /// The Watch has the request: connecting, or streaming but briefly quiet.
     public var relayBusy: Bool
 
     public init(watchBPM: Int?,

@@ -31,7 +31,7 @@ struct HomeTextAlignmentTests {
         let title = try #require(extra.range(of: "Text(recommendation.title)"))
         let icon = try #require(extra.range(of: "Image(systemName: recommendation.symbol)"))
         #expect(title.lowerBound < icon.lowerBound)
-        #expect(extra.contains("An optional extra workout for you"))
+        #expect(extra.contains("Extra challenge"))
         #expect(!extra.contains("Recommend another workout"))
     }
 }

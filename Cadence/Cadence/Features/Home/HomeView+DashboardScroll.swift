@@ -103,6 +103,14 @@ extension HomeView {
             // Date and conditions stay above the recommendation. Do not remove.
             VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
                 homeConditionsRow
+                HomeDoneTodaySection(
+                    refreshKey: .init(day: Calendar.current.startOfDay(for: Date()),
+                                      history: homeHistorySnapshot)) { route in
+                    switch route {
+                    case .strength(let id): path.append(HistorySummaryRoute.strength(id))
+                    case .cardio(let id): path.append(HistorySummaryRoute.cardio(id))
+                    }
+                }
                 homeTodayScheduleOrRecommendationContent
             }
             if !homeSuppressStarts {

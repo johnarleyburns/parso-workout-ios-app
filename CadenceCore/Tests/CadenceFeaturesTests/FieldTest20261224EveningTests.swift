@@ -127,7 +127,7 @@ struct FieldTest20261224EveningTests {
         #expect(!rest.isOver)
         rest.tick()
         #expect(rest.isOver)
-        rest.add(30)
+        rest.start(seconds: 30)
         #expect(!rest.isOver)
         #expect(try phone("Features/Train/StrengthRestSurface.swift")
             .contains("Text(rest.isOver ? \"Rest over!\" : \"Rest\")"))

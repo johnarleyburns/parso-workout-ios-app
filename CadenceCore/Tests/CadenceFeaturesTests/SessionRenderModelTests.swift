@@ -267,6 +267,50 @@ struct SessionRenderModelTests {
         #expect(state.contexts[0].pendingReps == [8, 8, 8])
     }
 
+    /// TestFlight 1345 crash (#991): swapping a planned movement for one that is
+    /// already planned stored the name twice, and `build` trapped on the
+    /// duplicate key at every refresh.
+    @Test func duplicatePlannedNamesBuildOneCardInsteadOfTrapping() throws {
+        let ctx = try makeContext()
+        let session = try WorkoutRepository.createSession(title: "Test", in: ctx)
+        let bench = try WorkoutRepository.findOrCreateExercise(named: "Bench Press", in: ctx)
+        let squat = try WorkoutRepository.findOrCreateExercise(named: "Back Squat", in: ctx)
+        session.plannedExerciseNames = ["Bench Press", "Back Squat", "Barbell Row"]
+        session.plannedRepLadder = [8, 8, 8]
+
+        // The same write the live Swap flow performs.
+        var names = session.plannedExerciseNames
+        names[2] = "bench press"
+        session.plannedExerciseNames = names
+        try ctx.save()
+
+        #expect(session.plannedExerciseNames == ["Bench Press", "Back Squat"])
+        let state = SessionRenderModel.build(
+            session: session, prRule: .topWeight, formula: .epley,
+            allPeople: try WorkoutRepository.allPeople(ctx),
+            plannedExercises: [squat, bench])
+        #expect(state.contexts.map(\.name) == ["Bench Press", "Back Squat"])
+    }
+
+    @Test func planListingTheSameMovementTwiceBuildsOneCard() throws {
+        let ctx = try makeContext()
+        let session = try WorkoutRepository.createSession(title: "Test", in: ctx)
+        let bench = try WorkoutRepository.findOrCreateExercise(named: "Bench Press", in: ctx)
+        session.plannedPrescriptions = [
+            PlannedExercisePrescription(exerciseName: "Bench Press",
+                                        sets: [PlannedSetPrescription(targetReps: 5)]),
+            PlannedExercisePrescription(exerciseName: "Bench Press",
+                                        sets: [PlannedSetPrescription(targetReps: 10)])
+        ]
+        try ctx.save()
+
+        let state = SessionRenderModel.build(
+            session: session, prRule: .topWeight, formula: .epley,
+            allPeople: try WorkoutRepository.allPeople(ctx),
+            plannedExercises: [bench])
+        #expect(state.contexts.count == 1)
+    }
+
     @Test func signatureChangesWhenTheWorkoutRepSchemeChanges() {
         let sig1 = SessionRenderModel.Signature(
             sessionID: UUID(), setCount: 0, latestSetUpdate: nil,

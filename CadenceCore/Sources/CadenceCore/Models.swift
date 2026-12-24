@@ -774,9 +774,18 @@ public final class WorkoutSession {
         updatedAt = Date()
     }
 
+    /// Planned movements in order, each at most once (case-insensitive, first
+    /// position wins). Normalizing on read as well as write repairs sessions
+    /// already stored with a duplicate, which crashed the live workout on every
+    /// refresh and relaunch (#991).
     public var plannedExerciseNames: [String] {
-        get { StringArray.decode(plannedExerciseNamesData) }
-        set { plannedExerciseNamesData = StringArray.encode(newValue) }
+        get { Self.distinctNames(StringArray.decode(plannedExerciseNamesData)) }
+        set { plannedExerciseNamesData = StringArray.encode(Self.distinctNames(newValue)) }
+    }
+
+    private static func distinctNames(_ names: [String]) -> [String] {
+        var seen = Set<String>()
+        return names.filter { seen.insert($0.lowercased()).inserted }
     }
 
     /// The chosen per-set rep ladder for a flexible-template launch (e.g. 12-10-8).

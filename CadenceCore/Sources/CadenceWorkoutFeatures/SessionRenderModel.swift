@@ -441,9 +441,10 @@ public enum SessionRenderModel {
 
         let loggedExercises = session.exercisesInOrder
         let loggedIDs = Set(loggedExercises.map(\.id))
-        let plannedOrder = Dictionary(uniqueKeysWithValues: session.plannedExerciseNames.enumerated().map {
+        // Never trap on persisted data: a repeated name keeps its first position.
+        let plannedOrder = Dictionary(session.plannedExerciseNames.enumerated().map {
             ($0.element.lowercased(), $0.offset)
-        })
+        }, uniquingKeysWith: { first, _ in first })
         let planned = plannedExercises.filter { exercise in
             guard !loggedIDs.contains(exercise.id) else { return false }
             return session.plannedExerciseNames.contains {

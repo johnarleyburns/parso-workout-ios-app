@@ -11,7 +11,7 @@ import CadencePhoneFeatures
 struct HomeRecommendAnotherWorkoutLoadingCard: View {
     var body: some View {
         HStack(spacing: CadenceTheme.rowGap) {
-            Text("An optional extra workout for you")
+            Text("Extra challenge")
                 .cadenceFont(.bodySemibold)
                 .foregroundStyle(CadenceTheme.textPrimary)
             Spacer(minLength: 0)
@@ -21,7 +21,7 @@ struct HomeRecommendAnotherWorkoutLoadingCard: View {
         .padding(.horizontal, CadenceTheme.cardInset)
         .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("An optional extra workout for you"))
+        .accessibilityLabel(Text("Extra challenge"))
         .accessibilityValue(Text("Loading..."))
         .accessibilityIdentifier("home.recommendAnotherWorkout.loading")
     }
@@ -41,7 +41,7 @@ struct HomeRecommendAnotherWorkoutCard: View {
         } label: {
             HStack(spacing: CadenceTheme.rowGap) {
                 VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
-                    Text("An optional extra workout for you")
+                    Text("Extra challenge")
                         .cadenceFont(.captionSemibold)
                         .foregroundStyle(CadenceTheme.accentText)
                     Text(recommendation.title)
@@ -74,7 +74,7 @@ struct HomeRecommendAnotherWorkoutCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text(verbatim: [String(localized: "An optional extra workout for you"), recommendation.title, timeText]
+        .accessibilityLabel(Text(verbatim: [String(localized: "Extra challenge"), recommendation.title, timeText]
             .filter { !$0.isEmpty }.joined(separator: ", ")))
         .accessibilityHint(Text("Opens the recommendation details"))
         .accessibilityIdentifier("home.recommendAnotherWorkout")
@@ -82,7 +82,7 @@ struct HomeRecommendAnotherWorkoutCard: View {
             HomeRecommendationDetailSheet(
                 recommendation: recommendation,
                 timeText: timeText,
-                titleText: String(localized: "An optional extra workout for you"),
+                titleText: String(localized: "Extra challenge"),
                 onStart: onStart,
                 onShowAnother: onShowAnother)
         }

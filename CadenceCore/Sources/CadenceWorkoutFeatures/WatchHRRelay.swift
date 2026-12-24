@@ -165,6 +165,13 @@ public final class WatchHRRelay {
         }
     }
 
+    /// The Watch has this request: it is connecting, streaming, or was streaming
+    /// and has gone quiet for a moment. Leaving the Connect screen keeps it.
+    public var holdsRequest: Bool {
+        if case .live = state { return true }
+        return isConnecting
+    }
+
     /// The user tapped Connect again: show progress without losing the request.
     public func resumeConnecting(now: Date = Date()) {
         guard let requestID else { return }
@@ -182,8 +189,12 @@ public final class WatchHRRelay {
 
     public nonisolated static let justRequestedWindow: TimeInterval = 5
 
-    public func connectAction(requestedType: String, currentType: String?, now: Date = Date()) -> ConnectAction {
-        guard requestID != nil, requestedType == currentType else { return .start }
+    /// `belongsToWorkout` is false when the link was made for a different phone
+    /// workout. Its readings could never be recorded in this one, so a fresh
+    /// request is made; the Watch keeps recording under the new name.
+    public func connectAction(requestedType: String, currentType: String?, belongsToWorkout: Bool = true,
+                              now: Date = Date()) -> ConnectAction {
+        guard requestID != nil, requestedType == currentType, belongsToWorkout else { return .start }
         switch state {
         case .launchingWatchApp(_, let since), .connecting(_, let since), .waitingForSample(_, let since):
             return now.timeIntervalSince(since) < Self.justRequestedWindow ? .wait : .repair

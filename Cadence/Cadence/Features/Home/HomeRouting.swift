@@ -69,6 +69,7 @@ enum HistorySummaryRoute: Hashable {
     case strength(UUID)
     case strengthFocused(UUID, UUID?)
     case cardio(UUID)
+    case yoga(UUID)
 }
 
 struct MissingWorkoutRouteView: View {
@@ -133,6 +134,8 @@ struct HomeHistoryDestinationView: View {
             } else {
                 MissingWorkoutRouteView()
             }
+        case .yoga(let id):
+            YogaHistorySummaryView(sessionID: id)
         }
     }
 

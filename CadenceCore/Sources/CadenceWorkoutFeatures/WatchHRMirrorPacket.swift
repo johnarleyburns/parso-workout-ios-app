@@ -35,6 +35,17 @@ public enum WatchHRMirrorRouting {
     /// one is active, otherwise the live phone-cardio session. Never strength-only.
     public static func activeSessionID(strength: UUID?, cardio: UUID?) -> UUID? { strength ?? cardio }
 
+    /// The phone cardio workout heart rate may belong to, or nil. A cardio record
+    /// can outlive its workout: it is restored after a relaunch without its
+    /// recorder, and kept after an automatic end. Such a leftover used to claim
+    /// the Watch request made for the next strength workout, whose readings were
+    /// then filed under the old cardio workout and lost.
+    public static func ownedCardioSessionID(_ id: UUID?, isFinished: Bool, hasRecorder: Bool,
+                                            isInUse: Bool) -> UUID? {
+        guard !isFinished, hasRecorder, isInUse else { return nil }
+        return id
+    }
+
     /// The workout live heart rate belongs to. The Connect screen and warm-up run
     /// before any workout exists, so the identity reserved for the Watch request
     /// comes first; without it mirrored and queued readings were thrown away there.

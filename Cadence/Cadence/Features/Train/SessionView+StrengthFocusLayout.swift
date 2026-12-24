@@ -117,7 +117,7 @@ extension SessionView {
                 draft: draft,
                 plateCaption: strengthPlateCaption(for: draft),
                 showsLastTime: strengthHasLastTime(for: draft),
-                showsPlates: draft.isBarbell,
+                showsPlates: exercise.usesBarbellPlates,
                 isEditing: draft.editingSetID != nil,
                 isLarge: isLarge,
                 isCompactHeight: compactHeight,

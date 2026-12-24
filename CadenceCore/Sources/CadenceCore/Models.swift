@@ -453,6 +453,12 @@ public final class Exercise {
         }
     }
 
+    /// Exercises loaded with plates on a bar: free barbells and the Smith
+    /// machine, which is loaded the same way. Nothing else.
+    public var usesBarbellPlates: Bool {
+        (equipmentValue == .barbell || equipmentValue == .smith) && resolvedLoadAccountingMode == .barbell
+    }
+
     /// Standard bar weight in kg (20.4117 kg ≈ 45 lb).
     public static let defaultBarWeightKg: Double = 45.0 / 2.2046226218487757
 

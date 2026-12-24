@@ -110,6 +110,8 @@ struct TrainingProgressView: View {
             } else {
                 MissingWorkoutRouteView()
             }
+        case .yoga(let id):
+            YogaHistorySummaryView(sessionID: id)
         }
     }
 

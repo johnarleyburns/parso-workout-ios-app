@@ -15,17 +15,10 @@ private func preWorkoutHRState(model: AppModel,
     var strapConnected = false
     if case .connected = hrm.state, hrm.source == .bluetooth { strapConnected = true }
     let watchBPM = model.watchHRRelay.freshBPM(at: now)
-    var relayBusy = false
-    switch model.watchHRRelay.state {
-    case .launchingWatchApp, .connecting, .waitingForSample:
-        relayBusy = true
-    default:
-        break
-    }
     return PreWorkoutHRState(watchBPM: watchBPM,
                              strapConnected: strapConnected,
                              watchRequested: watchSelected,
-                             relayBusy: relayBusy)
+                             relayBusy: model.watchHRRelay.holdsRequest)
 }
 
 /// Bluetooth strap row. Owns the saved-device query and the scanner lifecycle
@@ -121,6 +114,7 @@ struct PreWorkoutHRWatchCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("prehr.watch.status")
                 }
+                .padding(.horizontal, CadenceTheme.cardInset)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if let watchBPM {
                     HRValueLabel(bpm: watchBPM, note: "LIVE · from Apple Watch", noteColor: .green)
@@ -244,7 +238,8 @@ struct PreWorkoutHRActions: View {
     }
 }
 
-/// A labeled HR source row (icon + title on the left, a value/control on the right).
+/// A labeled HR source row: the name starts on the page title's edge, then its
+/// icon, with a value or control on the right.
 private struct HRSourceCard<Trailing: View>: View {
     let icon: String
     let title: String
@@ -253,8 +248,9 @@ private struct HRSourceCard<Trailing: View>: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: icon).cadenceFont(.title).foregroundStyle(tint).frame(width: 32)
             Text(title).cadenceFont(.bodySemibold)
+            Image(systemName: icon).cadenceFont(.title).foregroundStyle(tint)
+                .accessibilityHidden(true)
             Spacer()
             trailing()
         }

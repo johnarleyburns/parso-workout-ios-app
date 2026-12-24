@@ -928,7 +928,9 @@ final class AppModel: NSObject, @unchecked Sendable {
     func startWatchWorkout(rawType: String) {
         // Connect always does the right thing for the current state. It never
         // restarts a Watch that is connecting or live: that would close it.
-        switch watchHRRelay.connectAction(requestedType: rawType, currentType: watchHRExpectedWorkoutType) {
+        let belongs = currentPhoneWorkoutSessionID.map { watchHRConnection.isCapturing(sessionID: $0) } ?? true
+        switch watchHRRelay.connectAction(requestedType: rawType, currentType: watchHRExpectedWorkoutType,
+                                          belongsToWorkout: belongs) {
         case .wait: return
         case .repair where watchHRConnection.identity?.requestID == watchHRRelay.activeRequestID:
             repairWatchHR()
@@ -980,7 +982,7 @@ final class AppModel: NSObject, @unchecked Sendable {
         // the reserved identity the session will be created with.
         // Phone cardio also reserves up front: its PhoneLiveCardioSession is created later
         // (beginPhoneCardio) with this same ID so the mirrored channel routes from packet one.
-        let reservation = (_active?.strengthSession == nil && phoneCardio.session == nil) ? reserveWatchPreflight() : nil
+        let reservation = currentPhoneWorkoutSessionID == nil ? reserveWatchPreflight() : nil
         let phoneSessionID = currentPhoneWorkoutSessionID ?? reservation?.phoneWorkoutSessionID
         // A start inside an already-running strength session has no reservation;
         // it still gets its own epoch so every envelope is identity-complete.
@@ -1345,6 +1347,8 @@ final class AppModel: NSObject, @unchecked Sendable {
     /// durable route survives a phone relaunch, when the in-memory relay no
     /// longer remembers the request ID that started the Watch workout.
     func stopWatchWorkout(forPhoneSessionID sessionID: UUID) {
+        // An old workout reaching its deadline must not stop the one under way.
+        guard !watchHRConnection.isCapturing(otherThan: sessionID) else { return }
         let target = watchHRConnection.identity.flatMap {
             $0.phoneSessionID == sessionID ? $0.requestID : nil
         }
@@ -1792,21 +1796,37 @@ extension AppModel {
             // Age is the measurement time, never the heartbeat receipt time.
             watchLastSampleEnd = max(watchLastSampleEnd ?? .distantPast, Date(timeIntervalSince1970: end))
         }
-        guard let end = message["sampleEnd"] as? TimeInterval,
-              let session = _active?.strengthSession,
-              watchRequestSessionIDs[requestID] == session.id,
-              let recorder = _active?.heartRateRecorder, recorder.sessionID == session.id else { return }
-        let sampleID = (message["sampleID"] as? String)
+        guard let end = message["sampleEnd"] as? TimeInterval else { return }
         let source: HeartRateObservationSource = (message["source"] as? String)
             .flatMap(HeartRateObservationSource.init(rawValue:)) ?? .watchHealthKit
+        recordWatchReading(bpm: bpm, at: Date(timeIntervalSince1970: end), source: source,
+                           sampleID: message["sampleID"] as? String, requestID: requestID)
+    }
+
+    /// Every live route records here. The same reading can arrive by more than
+    /// one route; the recorder keeps one per measurement time.
+    private func recordWatchReading(bpm: Double, at end: Date, source: HeartRateObservationSource,
+                                    sampleID: String?, requestID: UUID) {
+        guard let session = _active?.strengthSession,
+              (watchRequestSessionIDs[requestID]
+                  ?? WatchHeartRateRouteStore().sessionID(for: requestID)) == session.id,
+              let recorder = _active?.heartRateRecorder, recorder.sessionID == session.id else { return }
         recorder.record(HeartRateObservation(
-            source: source, observedAt: Date(timeIntervalSince1970: end), bpm: bpm,
-            requestID: requestID, sampleID: sampleID))
+            source: source, observedAt: end, bpm: bpm, requestID: requestID, sampleID: sampleID))
     }
 
     /// Identity of the live phone workout (strength or phone cardio) HR is scoped to.
     var currentPhoneWorkoutSessionID: UUID? {
-        WatchHRMirrorRouting.activeSessionID(strength: _active?.strengthSession?.id, cardio: phoneCardio.session?.id)
+        WatchHRMirrorRouting.activeSessionID(strength: _active?.strengthSession?.id, cardio: livePhoneCardioSessionID)
+    }
+
+    /// The phone cardio workout actually under way. A leftover record never counts.
+    private var livePhoneCardioSessionID: UUID? {
+        guard let cardio = phoneCardio.session else { return nil }
+        return WatchHRMirrorRouting.ownedCardioSessionID(
+            cardio.id, isFinished: cardio.receipt != nil,
+            hasRecorder: phoneCardioContexts[cardio.id] != nil,
+            isInUse: phoneCardioHasLiveView || parkedCardio.isParked || _active?.liveWorkout.active != nil)
     }
 
     /// Workout, or reserved preflight identity, that live Watch HR belongs to.
@@ -1815,8 +1835,9 @@ extension AppModel {
                                            workout: currentPhoneWorkoutSessionID)
     }
 
-    /// Live-display HR from the mirrored workout session. Scoped by session,
-    /// request and capture epoch; never touches the durable outbox or recorder.
+    /// Live HR from the mirrored workout session, the route that keeps working
+    /// with the Watch screen dimmed. Scoped by session, request and capture
+    /// epoch, shown and recorded; never touches the durable outbox.
     func handleMirroredHeartRate(_ chunks: [Data], now: Date = Date()) {
         // Packet arrival can wake a locked phone; use it to run overdue reconciliation.
         runWatchReconcileStep(now: now)
@@ -1838,6 +1859,8 @@ extension AppModel {
             watchActive = true
             watchStartInProgress = false
             hrm.injectExternalBPM(packet.bpm)
+            recordWatchReading(bpm: packet.bpm, at: end, source: .watchHealthKit, sampleID: nil,
+                               requestID: packet.watchRequestID)
             scheduleWatchReconcile()
         }
     }

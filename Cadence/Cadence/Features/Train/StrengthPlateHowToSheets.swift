@@ -154,44 +154,24 @@ struct StrengthPlatesSheet: View {
 
     private var plateVisual: some View {
         VStack(spacing: 10) {
-            ZStack(alignment: .bottom) {
-                Capsule()
-                    .fill(CadenceTheme.elevated)
-                    .frame(height: 6)
-                HStack(alignment: .bottom, spacing: 10) {
-                    ForEach(Array(perSidePlates.enumerated()), id: \.offset) { _, plate in
-                        RoundedRectangle(cornerRadius: 4, style: .continuous)
-                            .fill(plateFill(plate))
-                            .frame(width: 18,
-                                   height: CGFloat(28 + min(Double(truncating: NSDecimalNumber(decimal: plate)), 60)))
-                    }
-                }
-                .padding(.bottom, 4)
-            }
-            .padding(.top, 24)
-            .frame(minHeight: 110)
-            .frame(maxWidth: .infinity)
-            .background(CadenceTheme.card,
-                        in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
-                                             style: .continuous))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Plates, each side")
-            .accessibilityValue(perSidePlates.map(formatDecimal).joined(separator: " + "))
-            HStack(spacing: 12) {
-                ForEach(Array(perSidePlates.enumerated()), id: \.offset) { _, plate in
-                    Text(verbatim: formatDecimal(plate))
-                        .cadenceFont(.caption)
-                        .foregroundStyle(CadenceTheme.textSecondary)
-                }
-            }
+            BarbellPlateDiagram(perSide: perSidePlates.map { NSDecimalNumber(decimal: $0).doubleValue },
+                                unit: unit)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 14)
+                .frame(maxWidth: .infinity)
+                .background(CadenceTheme.card,
+                            in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
+                                                 style: .continuous))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Plates, each side")
+                .accessibilityValue(perSidePlates.map(formatDecimal).joined(separator: " + "))
+            Text(verbatim: perSidePlates.map(formatDecimal).joined(separator: " + "))
+                .cadenceFont(.caption)
+                .monospacedDigit()
+                .foregroundStyle(CadenceTheme.textSecondary)
+                .multilineTextAlignment(.center)
+                .accessibilityHidden(true)
         }
-    }
-
-    private func plateFill(_ plate: Decimal) -> Color {
-        let value = Double(truncating: NSDecimalNumber(decimal: plate))
-        if value >= 20 { return CadenceTheme.pace }
-        if value >= 10 { return CadenceTheme.strength }
-        return CadenceTheme.warning
     }
 
     private func format(_ value: Decimal) -> String {

@@ -16,6 +16,8 @@ struct RecordCardioView: View {
     var estimatedIntensity: EstimatedCardioIntensity? = nil
     var warmupMinutes: Int = 0
     var cooldownMinutes: Int = 0
+    /// False only in the screenshot catalog, which shows the live screen.
+    var countsDown = true
     var onSaved: (CardioWorkout) -> Void = { _ in }
 
     @Environment(\.modelContext) var context
@@ -30,6 +32,8 @@ struct RecordCardioView: View {
     @State var cancelled = false
     @State var phoneSessionID: UUID?
     @State private var didConfigureStart = false
+    /// The activity waiting behind the Get Ready countdown.
+    @State var countdownType: CardioType?
     @State var showWarmup = false
     @State var showCooldown = false
     @State var cooldownDone = false
@@ -43,6 +47,16 @@ struct RecordCardioView: View {
                     rootTabSelection.wrappedValue = .home
                     dismiss()
                 })
+            } else if let type = countdownType {
+                PreWorkoutCountdownView(
+                    seconds: settings.preWorkoutCountdown,
+                    soundsEnabled: settings.workoutSounds,
+                    onStart: { countdownType = nil; beginAfterCountdown(type) },
+                    onCancel: {
+                        cancelled = true
+                        model.stopWatchWorkout()
+                        dismiss()
+                    })
             } else if showWarmup {
                 CardioGuidedPhaseOverlay(
                     phase: .warmup,
@@ -116,11 +130,7 @@ struct RecordCardioView: View {
             didConfigureStart = true
             model.phoneCardioHasLiveView = true
             if adoptParked() { return }
-            if warmupMinutes > 0 {
-                showWarmup = true
-            } else if let t = initialType, !started {
-                startRecorder(t)
-            }
+            if let t = initialType, !started { beginCountdown(t) }
         }
     }
 

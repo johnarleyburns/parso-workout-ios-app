@@ -238,13 +238,13 @@ struct WatchIntervalWorkRestFace: View {
     }
 }
 
-/// Interval controls page: Pause/Resume, End, Skip phase, add one minute.
+/// Interval controls page: Pause/Resume, End, Skip, Details.
 struct WatchIntervalControlsPage: View {
     let runner: IntervalRunner
     let onPause: () -> Void
     let onEnd: () -> Void
     let onSkip: () -> Void
-    let onAddMinute: () -> Void
+    let onDetails: () -> Void
 
     var body: some View {
         VStack(spacing: 2) {
@@ -263,12 +263,12 @@ struct WatchIntervalControlsPage: View {
                         controlTile("End", systemImage: WatchPhasePresentation.endSystemImage,
                                     destructive: true,
                                     identifier: "watchInterval.end", action: onEnd)
-                        controlTile("Skip phase", systemImage: "forward.end.fill",
+                        controlTile("Skip", systemImage: "forward.end.fill",
                                     tint: WatchTone.intervals,
                                     identifier: "watchInterval.skip", action: onSkip)
-                        controlTile("1 min", systemImage: "plus",
+                        controlTile("Details", systemImage: "list.bullet",
                                     tint: WatchTone.accent,
-                                    identifier: "watchInterval.addMinute", action: onAddMinute)
+                                    identifier: "watchInterval.details", action: onDetails)
                     }
                 }
                 .padding(.horizontal, 8)

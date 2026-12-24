@@ -71350,59 +71350,6 @@
       },
       "comment" : "UI text shown in: Guided Phase Overlay (Cadence/Cadence/Features/Shared/GuidedPhaseOverlay.swift)"
     },
-    "Skip countdown?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Countdown überspringen?"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Skip countdown?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "¿Omitir la cuenta atrás?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Passer le compte à rebours ?"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aftellen overslaan?"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Pular a contagem regressiva?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "跳过倒计时？"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "略過倒數？"
-          }
-        }
-      },
-      "comment" : "UI text shown in: Pre Workout Countdown (Cadence/Cadence/Features/Home/PreWorkoutCountdownView.swift)"
-    },
     "Skip phase" : {
       "localizations" : {
         "de" : {
@@ -73579,59 +73526,6 @@
         }
       },
       "comment" : "UI text shown in: Cadence Platform Integration (Cadence/Cadence/App/CadencePlatformIntegration.swift); Voice Logging Sheet (Cadence/Cadence/Features/Train/VoiceLoggingSheet.swift)"
-    },
-    "Start workout immediately." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Training sofort starten."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Start workout immediately."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Empezar el entrenamiento de inmediato."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Démarrer l’entraînement immédiatement."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Training meteen starten."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Começar o treino imediatamente."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "立即开始训练。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "立即開始訓練。"
-          }
-        }
-      },
-      "comment" : "UI text shown in: Pre Workout Countdown (Cadence/Cadence/Features/Home/PreWorkoutCountdownView.swift)"
     },
     "Status" : {
       "localizations" : {

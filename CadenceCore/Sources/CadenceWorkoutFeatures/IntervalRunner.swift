@@ -55,6 +55,7 @@ public final class IntervalRunner {
         return nil
     }
 
+    public var currentPhaseIndex: Int? { current?.index }
     public var currentPhaseID: Int? { current?.phase.id }
     public var phaseKind: IntervalPhaseKind? { current?.phase.kind }
     /// Kind of the phase after the current one, if any.

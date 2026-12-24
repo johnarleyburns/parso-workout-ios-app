@@ -17,6 +17,8 @@ struct OutdoorCardioView: View {
     var estimatedIntensity: EstimatedCardioIntensity? = nil
     var warmupMinutes: Int = 0
     var cooldownMinutes: Int = 0
+    /// False only in the screenshot catalog, which shows the live screen.
+    var countsDown = true
     var onSaved: (CardioWorkout) -> Void = { _ in }
 
     @Environment(\.modelContext) var context
@@ -31,6 +33,7 @@ struct OutdoorCardioView: View {
     @State var cancelled = false
     @State var phoneSessionID: UUID?
     @State private var didConfigureStart = false
+    @State var showCountdown = false
     @State var showWarmup = false
     @State var showCooldown = false
     @State var cooldownDone = false
@@ -42,6 +45,16 @@ struct OutdoorCardioView: View {
                     rootTabSelection.wrappedValue = .home
                     dismiss()
                 })
+            } else if showCountdown {
+                PreWorkoutCountdownView(
+                    seconds: settings.preWorkoutCountdown,
+                    soundsEnabled: settings.workoutSounds,
+                    onStart: { showCountdown = false; beginAfterCountdown() },
+                    onCancel: {
+                        cancelled = true
+                        model.stopWatchWorkout()
+                        dismiss()
+                    })
             } else if showWarmup {
                 CardioGuidedPhaseOverlay(
                     phase: .warmup,
@@ -85,15 +98,12 @@ struct OutdoorCardioView: View {
                 }
                 .keepAwake()
                 .onAppear {
+                    // Again after Get Ready or a warm-up covered this screen.
+                    model.phoneCardioHasLiveView = true
                     guard !didConfigureStart else { return }
                     didConfigureStart = true
-                    model.phoneCardioHasLiveView = true
                     if adoptParked() { return }
-                    if warmupMinutes > 0 {
-                        showWarmup = true
-                    } else {
-                        startIfNeeded()
-                    }
+                    if countsDown, settings.preWorkoutCountdown > 0 { showCountdown = true } else { beginAfterCountdown() }
                 }
                 .onDisappear {
                     model.phoneCardioHasLiveView = false

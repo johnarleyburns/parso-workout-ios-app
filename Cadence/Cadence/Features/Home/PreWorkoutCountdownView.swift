@@ -1,10 +1,12 @@
 import SwiftUI
 import Combine
 
-/// A "get ready" countdown shown before a workout begins (default 30s, settable
-/// down or to 0 to disable). One prominent value, context, and existing controls.
+/// A "get ready" countdown shown before a workout begins (default 10 s, settable
+/// down or to 0 to disable). The last three seconds tick, in step with the number
+/// on screen; the start alert belongs to the workout that follows. Skip starts at once.
 struct PreWorkoutCountdownView: View {
     let seconds: Int
+    let soundsEnabled: Bool
     let onStart: () -> Void
     let onCancel: () -> Void
 
@@ -12,11 +14,12 @@ struct PreWorkoutCountdownView: View {
     @State private var scale = 1.0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var paused = false
-    @State private var showSkipConfirmation = false
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
-    init(seconds: Int, onStart: @escaping () -> Void, onCancel: @escaping () -> Void) {
+    init(seconds: Int, soundsEnabled: Bool = false,
+         onStart: @escaping () -> Void, onCancel: @escaping () -> Void) {
         self.seconds = seconds
+        self.soundsEnabled = soundsEnabled
         self.onStart = onStart
         self.onCancel = onCancel
         _remaining = State(initialValue: max(0, seconds))
@@ -49,7 +52,7 @@ struct PreWorkoutCountdownView: View {
                     .accessibilityIdentifier("countdown.pause")
 
                     Button {
-                        showSkipConfirmation = true
+                        onStart()
                     } label: {
                         Label("Skip", systemImage: "forward.fill")
                             .frame(maxWidth: .infinity)
@@ -66,12 +69,6 @@ struct PreWorkoutCountdownView: View {
             }
             .padding(.horizontal, CadenceTheme.pagePaddingCompact)
         }
-        .confirmationDialog("Skip countdown?", isPresented: $showSkipConfirmation, titleVisibility: .visible) {
-            Button("Skip", role: .destructive) { onStart() }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Start workout immediately.")
-        }
         // Part of the workout start sequence — no auto-lock (Phase 1c).
         .keepAwake()
         .onAppear { if remaining <= 0 { onStart() } }
@@ -82,6 +79,7 @@ struct PreWorkoutCountdownView: View {
                 withAnimation(.easeOut(duration: 0.16).delay(0.16)) { scale = 1.0 }
             }
             remaining -= 1
+            if (1...3).contains(remaining) { WorkoutCues.countdownTick(enabled: soundsEnabled) }
             if remaining <= 0 { onStart() }
         }
     }

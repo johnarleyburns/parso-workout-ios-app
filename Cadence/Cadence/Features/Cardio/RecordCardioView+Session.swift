@@ -14,6 +14,15 @@ extension RecordCardioView {
         Task { await endWorkout(recorder) }
     }
 
+    /// Shows Get Ready first, unless it is turned off in Settings.
+    func beginCountdown(_ type: CardioType) {
+        if countsDown, settings.preWorkoutCountdown > 0 { countdownType = type } else { beginAfterCountdown(type) }
+    }
+
+    func beginAfterCountdown(_ type: CardioType) {
+        if warmupMinutes > 0, initialType != nil { showWarmup = true } else { startRecorder(type) }
+    }
+
     func beginRecorder() {
         if let t = initialType { startRecorder(t) }
     }
@@ -69,7 +78,7 @@ extension RecordCardioView {
             profile: r.usesGPS ? .outdoor : .indoor,
             autoPauseEnabled: settings.lastCardioSettings.autoPause,
             context: PhoneCardioContext(recorder: r, customTitle: customTitle))
-        WorkoutCues.startBeepSequence(enabled: settings.workoutSounds)
+        WorkoutCues.singleStart(enabled: settings.workoutSounds)
     }
 
     var activityPicker: some View {
@@ -77,7 +86,7 @@ extension RecordCardioView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 16)], spacing: 16) {
                 ForEach(types) { type in
                     Button {
-                        startRecorder(type)
+                        beginCountdown(type)
                     } label: {
                         VStack(spacing: 8) {
                             Image(systemName: type.symbol)

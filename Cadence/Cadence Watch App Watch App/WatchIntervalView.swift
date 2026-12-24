@@ -17,6 +17,7 @@ struct WatchIntervalView: View {
     @State private var runner: IntervalRunner
     @State private var haptics: WatchIntervalHaptics
     @State private var isShowingConfirmEnd = false
+    @State private var isShowingDetails = false
     @State private var showSummary = false
     @State private var page: Page = .main
 
@@ -100,12 +101,13 @@ struct WatchIntervalView: View {
                 onPause: togglePause,
                 onEnd: { isShowingConfirmEnd = true },
                 onSkip: { skipPhase(); page = .main },
-                onAddMinute: { addOneMinute(); page = .main })
+                onDetails: { isShowingDetails = true })
                 .tag(Page.controls)
             intervalPage.tag(Page.main)
             WatchHeartPage().tag(Page.heart)
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
+        .sheet(isPresented: $isShowingDetails) { WatchIntervalDetailsView(plan: plan, runner: runner) }
         .watchPageIndex(current: pageIndex, count: 3)
         .environment(\.watchPagePosition, WatchPagePosition(current: pageIndex, count: 3))
     }
@@ -150,8 +152,6 @@ struct WatchIntervalView: View {
         runner.skipPhase()
         if runner.isComplete { transitionToSummary() }
     }
-
-    private func addOneMinute() { runner.addTime(60) }
 
     private func endWorkout() {
         runner.end()

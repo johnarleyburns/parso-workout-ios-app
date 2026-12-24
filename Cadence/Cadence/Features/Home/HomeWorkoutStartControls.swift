@@ -82,6 +82,7 @@ struct HomeWorkoutStartControls: View {
                 .tracking(CadenceTheme.sectionLabelTracking)
                 .cadenceFont(.bodySemibold)
                 .foregroundStyle(CadenceTheme.textSecondary)
+                .padding(.leading, CadenceTheme.cardInset)
                 .accessibilityLabel(Text("Start a workout"))
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("home.start.anchor")

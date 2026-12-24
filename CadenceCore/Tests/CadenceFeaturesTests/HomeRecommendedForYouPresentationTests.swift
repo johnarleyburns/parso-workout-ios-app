@@ -77,7 +77,7 @@ struct HomeRecommendedForYouPresentationTests {
         #expect(scheduleCard.contains("home.scheduleToday.start"))
         #expect(scheduleCard.contains("home.scheduleToday.reschedule"))
         #expect(scheduleCard.contains("Reschedule"))
-        #expect(scheduleCard.contains("LayoutMetrics.recommendedCardHeight"))
+        #expect(!scheduleCard.contains("minHeight: CGFloat(LayoutMetrics"))
         #expect(scheduleCard.contains("Text(item.title)"))
 
         let another = try source("Cadence/Cadence/Features/Home/HomeRecommendAnotherWorkoutCard.swift")

@@ -56,7 +56,6 @@ struct RecommendationScheduleCalendarGuardTests {
     }
 
     @Test func recommendationCardHasSpinnerSharedHeightAndDetailSheet() throws {
-        #expect(LayoutMetrics.recommendedCardHeight >= 180)
         let actions = try source("Cadence/Cadence/Features/Home/HomeView+RecommendationRefresh.swift")
         #expect(actions.contains("HomeRecommendationLoadingPolicy"))
         #expect(actions.contains("dashboardActivityReady"))

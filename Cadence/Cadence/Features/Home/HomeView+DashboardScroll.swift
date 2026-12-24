@@ -77,8 +77,12 @@ extension HomeView {
                 .id("week.top")
                 .padding(.top, CadenceTheme.pageTopInset)
                 .padding(.bottom, CadenceTabBarClearance.scrollContentBottom)
+                .padding(.horizontal, CGFloat(layout.pagePadding) + CadenceTheme.rowTextGap)
                 .frame(maxWidth: .infinity, alignment: .top)
             }
+            // The scroll view reaches the page edges and the margin is inside
+            // it, so the scroll bar runs beside the cards instead of over them.
+            .padding(.horizontal, -CGFloat(layout.pagePadding))
         }
         .alert("Thank you for supporting us", isPresented: $supporterThanksPresented) {
             Button("OK", role: .cancel) {}

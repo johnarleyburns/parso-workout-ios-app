@@ -60,11 +60,9 @@ struct WatchStrengthReviewFieldTest20261218Tests {
         #expect(myID.lowerBound < routineID.lowerBound)
     }
 
-    @Test func reviewHasStartAtTopAndSetsUnderMuscle() throws {
+    @Test func reviewHasOneStartAtTheBottomAndSetsUnderMuscle() throws {
         let preview = try watch("WatchStrengthPreview.swift")
-        let topStart = try #require(preview.range(of: "startButton(identifier: \"watchStrength.preview.startTop\")"))
-        let repScheme = try #require(preview.range(of: "NavigationLink { repDefaults }"))
-        #expect(topStart.lowerBound < repScheme.lowerBound)
+        #expect(preview.components(separatedBy: "startButton(identifier: \"").count - 1 == 1)
         #expect(preview.contains("startButton(identifier: \"watchStrength.preview.start\")"))
         let bottomStart = try #require(preview.range(of: "startButton(identifier: \"watchStrength.preview.start\")"))
         let addExercise = try #require(preview.range(of: "Add exercise"))
@@ -79,7 +77,7 @@ struct WatchStrengthReviewFieldTest20261218Tests {
         let sets = try #require(row.range(of: "Text(String(localized: \"\\(count) sets\"))"))
         #expect(name.lowerBound < muscle.lowerBound)
         #expect(muscle.lowerBound < sets.lowerBound)
-        #expect(!row.contains("Image(systemName: \"chevron.right\")"))
+        #expect(row.contains("Image(systemName: \"chevron.right\")"))
         // Sets is inside the leading content VStack, not a trailing column.
         let setsToEnd = String(row[sets.upperBound...])
         #expect(setsToEnd.contains("}\n                .frame(maxWidth: .infinity, alignment: .leading)"))

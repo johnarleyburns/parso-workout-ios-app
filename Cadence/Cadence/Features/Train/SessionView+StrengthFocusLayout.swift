@@ -78,6 +78,8 @@ extension SessionView {
         StrengthFocusTopBar(
             segments: strengthTopBarSegments(),
             planAccessibilityLabel: strengthPlanAccessibilityLabel,
+            showsHeartRate: isActiveSession && !isManualLog,
+            onHeartRate: { showHRConnect = true },
             onPlan: {
                 strengthPlanEditing = false
                 strengthPlanPresented = true

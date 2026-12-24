@@ -36,8 +36,27 @@ extension WatchWorkoutManager {
     }
 
     /// HealthKit also answers off the main actor.
-    nonisolated static func mirrorSendHandler() -> @Sendable (Bool, (any Error)?) -> Void {
-        { _, _ in }
+    nonisolated static func mirrorSendHandler(owner: WatchWorkoutManager) -> @Sendable (Bool, (any Error)?) -> Void {
+        { [weak owner] sent, _ in
+            guard !sent else { return }
+            Task { @MainActor [weak owner] in owner?.restartMirroringIfDue() }
+        }
+    }
+
+    /// The mirrored link to the phone does not come back by itself after a
+    /// drop. It is the route that keeps working with the screen dimmed, so ask
+    /// for it again, at most every few seconds.
+    func restartMirroringIfDue() {
+        guard phoneRequestID != nil, let session, session.state == .running || session.state == .paused,
+              uptimeNow - lastMirrorRestartUptime >= Self.mirrorRestartGap else { return }
+        lastMirrorRestartUptime = uptimeNow
+        session.startMirroringToCompanionDevice(completion: Self.mirrorRestartHandler())
+    }
+
+    private static let mirrorRestartGap: TimeInterval = 8
+
+    nonisolated private static func mirrorRestartHandler() -> @Sendable (Bool, (any Error)?) -> Void {
+        { started, _ in hrPollingLog.info("mirroring restarted: \(started)") }
     }
 
     /// A heart-rate reading from HealthKit (`sampleEnd` is the end of its
@@ -55,18 +74,17 @@ extension WatchWorkoutManager {
         guard relaySchedule.observeReading(endingAt: sampleEnd, uptime: uptimeNow) else { return }
         // A strap reading has no sample time; stamp it when observed.
         lastObservedReading = (bpm, sampleEnd ?? Date(), sampleEnd != nil)
-        sendHeartRateToMirroredPhone(bpm: bpm, sampleEnd: sampleEnd)
         sendHeartRateToPhoneSoon()
     }
 
     /// Live-display copy over the mirrored workout session. The durable outbox
     /// and WatchConnectivity paths are unchanged and remain authoritative.
-    func sendHeartRateToMirroredPhone(bpm: Double, sampleEnd: Date?) {
+    /// Heartbeats go this way too: with the screen dimmed it can be the only route.
+    func sendHeartRateToMirroredPhone(bpm: Double, sampleEnd: Date) {
         guard let session,
               let phoneWorkoutSessionID,
               let captureEpoch = phoneCaptureEpoch,
-              let request = phoneRequestID.flatMap(UUID.init(uuidString:)),
-              let sampleEnd else { return }
+              let request = phoneRequestID.flatMap(UUID.init(uuidString:)) else { return }
         let packet = WatchHRMirrorPacket(
             phoneWorkoutSessionID: phoneWorkoutSessionID,
             watchRequestID: request,
@@ -75,7 +93,7 @@ extension WatchWorkoutManager {
             bpm: bpm
         )
         guard let data = try? JSONEncoder().encode(packet) else { return }
-        session.sendToRemoteWorkoutSession(data: data, completion: Self.mirrorSendHandler())
+        session.sendToRemoteWorkoutSession(data: data, completion: Self.mirrorSendHandler(owner: self))
     }
 
     /// Sends the latest value now, or as soon as the minimum gap allows.
@@ -90,21 +108,21 @@ extension WatchWorkoutManager {
         }
     }
 
-    /// Sends `currentBPM`, then arms the heartbeat. An unreachable phone skips
-    /// this send; the heartbeat retries. With no new reading for longer than
-    /// the phone's stale window the last value is not resent, so a lost
+    /// Sends `currentBPM`, then arms the heartbeat. The mirrored copy goes even
+    /// when the phone is not reachable for messages. With no new reading for
+    /// longer than `sensorQuietLimit` the last value is not resent, so a lost
     /// sensor shows as stale on the phone instead of a frozen live value.
     private func sendHeartRateToPhone() {
         defer { scheduleHeartRateRelay(after: WatchHRRelaySchedule.heartbeatInterval) }
         guard let requestID = phoneRequestID,
-              let liveRequestID = UUID(uuidString: requestID),
-              let session = wcSession, session.isReachable else { return }
+              let liveRequestID = UUID(uuidString: requestID) else { return }
+        let session = wcSession.flatMap { $0.isReachable ? $0 : nil }
         if relaySchedule.isNewestReadingStale(uptime: uptimeNow) {
             // Liveness only: proves the route works without resending a stale BPM.
             let status = WatchHRLiveStatus(requestID: liveRequestID,
                                            lastRealSampleEnd: lastObservedReading?.end,
                                            sensorHasFreshReading: false)
-            session.sendMessage(status.payload, replyHandler: nil,
+            session?.sendMessage(status.payload, replyHandler: nil,
                                 errorHandler: Self.liveSendErrorHandler("status"))
             return
         }
@@ -116,8 +134,9 @@ extension WatchWorkoutManager {
             payload["bpm"] = observed.bpm
             payload["sampleEnd"] = observed.end.timeIntervalSince1970
             payload["source"] = observed.isHealthKit ? "watchHealthKit" : "watchBLE"
+            sendHeartRateToMirroredPhone(bpm: observed.bpm, sampleEnd: observed.end)
         }
-        session.sendMessage(payload, replyHandler: nil,
+        session?.sendMessage(payload, replyHandler: nil,
                             errorHandler: Self.liveSendErrorHandler("sample"))
         relaySchedule.recordSend(uptime: uptimeNow)
     }

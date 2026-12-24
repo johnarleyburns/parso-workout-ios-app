@@ -72,7 +72,6 @@ struct WatchExerciseBrowseView: View {
                         onSelect(entry)
                     } label: {
                         HStack(spacing: 8) {
-                            WatchExerciseThumbnail(imageName: entry.imageName, size: 42)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(entry.name.localizedExerciseName)
                                     .watchBodySemibold()
@@ -88,6 +87,10 @@ struct WatchExerciseBrowseView: View {
                                 }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
+                            Image(systemName: "chevron.right")
+                                .watchCaptionSemibold()
+                                .foregroundStyle(WatchTone.secondary)
+                                .accessibilityHidden(true)
                         }
                         .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
                         .padding(.horizontal, 8)

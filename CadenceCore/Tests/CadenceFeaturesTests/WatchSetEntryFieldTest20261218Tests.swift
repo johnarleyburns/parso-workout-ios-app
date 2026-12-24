@@ -212,7 +212,7 @@ struct WatchSetEntryFieldTest20261218Tests {
         #expect(!partners.contains("movePerformerAtRotationOffset"))
         #expect(partners.contains("model.selectPerformer(at: option.index)"))
         #expect(partners.contains("isCurrent ? \"Lifting\""))
-        #expect(partners.contains("WatchTitleSubtitleCard(title: \"Done\", showsChevron: true)"))
+        #expect(partners.contains("Text(\"Done\")"))
         #expect(partners.components(separatedBy: "\"Done\"").count - 1 == 1)
         #expect(partners.contains(".watchScreenTitle(\"Partners\", showsBack: false)"))
         #expect(!partners.contains("WatchBackButton"))

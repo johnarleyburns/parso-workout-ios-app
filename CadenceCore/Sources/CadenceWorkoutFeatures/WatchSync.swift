@@ -91,6 +91,8 @@ public enum WatchSync {
         public static let weekSetsTarget = "week.setsTarget"
         public static let weekCardioMinutes = "week.cardioMinutes"
         public static let weekCardioTargetMinutes = "week.cardioTargetMinutes"
+        public static let weekYogaMinutes = "week.yogaMinutes"
+        public static let weekYogaTargetMinutes = "week.yogaTargetMinutes"
         public static let weekUpdatedAt = "week.updatedAt"
         public static let weekMuscleSets = "week.muscleSets"
         public static let weekMuscleTargets = "week.muscleTargets"
@@ -709,6 +711,9 @@ public enum WatchSync {
         /// The user's moderate-equivalent weekly cardio goal. Additive; older
         /// payloads omit it and fall back to the 300-minute guideline target.
         public var cardioTargetMinutes: Double
+        /// Yoga practice minutes and goal. Additive; older payloads omit them.
+        public var yogaMinutes: Double
+        public var yogaTargetMinutes: Double
         public var updatedAt: Date
         /// Per-muscle credited sets for the current week, keyed by
         /// `MuscleGroup.rawValue`. Additive; older Watch/phone payloads simply
@@ -719,6 +724,8 @@ public enum WatchSync {
         public init(sets: Double, setsMinimum: Double, setsTarget: Double,
                     cardioMinutes: Double,
                     cardioTargetMinutes: Double = 300,
+                    yogaMinutes: Double = 0,
+                    yogaTargetMinutes: Double = 150,
                     updatedAt: Date,
                     muscleSets: [String: Double] = [:],
                     muscleTargets: [String: Double] = [:]) {
@@ -727,6 +734,8 @@ public enum WatchSync {
             self.setsTarget = max(0, setsTarget)
             self.cardioMinutes = max(0, cardioMinutes)
             self.cardioTargetMinutes = max(0, cardioTargetMinutes)
+            self.yogaMinutes = max(0, yogaMinutes)
+            self.yogaTargetMinutes = max(0, yogaTargetMinutes)
             self.updatedAt = updatedAt
             self.muscleSets = muscleSets
             self.muscleTargets = muscleTargets
@@ -738,6 +747,8 @@ public enum WatchSync {
              Key.weekSetsTarget: summary.setsTarget,
              Key.weekCardioMinutes: summary.cardioMinutes,
              Key.weekCardioTargetMinutes: summary.cardioTargetMinutes,
+             Key.weekYogaMinutes: summary.yogaMinutes,
+             Key.weekYogaTargetMinutes: summary.yogaTargetMinutes,
              Key.weekUpdatedAt: summary.updatedAt,
              Key.weekMuscleSets: summary.muscleSets,
              Key.weekMuscleTargets: summary.muscleTargets]
@@ -763,6 +774,8 @@ public enum WatchSync {
                 setsTarget: number(Key.weekSetsTarget) ?? 0,
                 cardioMinutes: cardio,
                 cardioTargetMinutes: number(Key.weekCardioTargetMinutes) ?? 300,
+                yogaMinutes: number(Key.weekYogaMinutes) ?? 0,
+                yogaTargetMinutes: number(Key.weekYogaTargetMinutes) ?? 150,
                 updatedAt: (context[Key.weekUpdatedAt] as? Date) ?? Date(),
                 muscleSets: doubles(Key.weekMuscleSets),
                 muscleTargets: doubles(Key.weekMuscleTargets))

@@ -3,8 +3,8 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// This Week page (swipe left from Today): two concentric activity-style rings — outer Strength
-/// sets, inner Cardio minutes — with text labels, so colour is never the only signal.
+/// This Week page (swipe left from Today): three concentric activity-style rings — outer Strength
+/// sets, middle Cardio minutes, inner Yoga minutes — with text labels, so colour is never the only signal.
 struct WatchWeekView: View {
     let summary: WatchSync.WeekSummary?
     var overlays: [WatchWeekLocalOverlay] = []
@@ -33,8 +33,9 @@ struct WatchWeekView: View {
             ScrollView {
                 VStack(spacing: 10) {
                     ZStack {
-                        ring(rings[0], diameter: side, lineWidth: max(9, side * 0.12), tint: WatchTone.intervals)
-                        ring(rings[1], diameter: side * 0.64, lineWidth: max(9, side * 0.12), tint: WatchTone.accent)
+                        ring(rings[0], diameter: side, lineWidth: side * 0.11, tint: WatchTone.intervals)
+                        ring(rings[1], diameter: side * 0.72, lineWidth: side * 0.11, tint: WatchTone.accent)
+                        ring(rings[2], diameter: side * 0.44, lineWidth: side * 0.11, tint: WatchTone.yoga)
                     }
                     .frame(width: side, height: side)
                     .frame(maxWidth: .infinity)
@@ -46,7 +47,12 @@ struct WatchWeekView: View {
                         legendRow(rings[1], title: String(localized: "Cardio"),
                                   valueText: "\(rings[1].displayValue) \(String(localized: "min"))",
                                   tint: WatchTone.accent, unit: String(localized: "Min"))
+                        legendRow(rings[2], title: String(localized: "Yoga"),
+                                  valueText: "\(rings[2].displayValue) \(String(localized: "min"))",
+                                  tint: WatchTone.yoga, unit: String(localized: "Min"))
                     }
+                    // Clear space between the rings and the first row.
+                    .padding(.top, 10)
                 }
                 .padding(.horizontal, 8)
                 .padding(.vertical, 6)

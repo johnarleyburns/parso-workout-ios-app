@@ -114,22 +114,53 @@ struct WatchHRConnectionTests {
         #expect(c.state == .recoverableFailure(.watchOnlyWorkoutActive, retryAvailable: false))
     }
 
-    @Test func reachabilityFlapsAreBoundedAndRecoverOnValidReport() {
+    @Test func reachabilityFlapsAreSpacedAndNeverUseUpTheTimedAttempts() {
         let id = ids()
         var c = started(id)
         var sent = 0
-        for i in 0..<20 {
+        for i in 0..<60 {
             if c.reachabilityOrActivation(.reachabilityChanged, now: t0.addingTimeInterval(Double(i))) != nil { sent += 1 }
         }
-        #expect(sent == WatchHRConnection.maxAttempts)
+        #expect(sent == 20, "at most one prompt every three seconds")
+        #expect(c.state == .reconciling(.reachabilityChanged))
+        c.apply(.accept)
+        #expect(c.state == .awaitingFirstSample)
+        #expect(c.receiveSample(requestID: id.requestID, at: t0.addingTimeInterval(61)) == .accepted)
+    }
+
+    @Test func timedRetriesAreQuickThenBoundedAndConnectStartsThemAgain() {
+        var c = started(ids())
+        var times: [TimeInterval] = []
+        for second in 0..<1_200 where c.tick(now: t0.addingTimeInterval(Double(second))) != nil {
+            times.append(Double(second))
+        }
+        #expect(times.prefix(4) == [8, 12, 20, 36], "seconds apart, not minutes")
+        #expect(times.count == WatchHRConnection.maxAttempts)
         guard case .recoverableFailure(.retriesExhausted, true) = c.state else {
             Issue.record("\(c.state)")
             return
         }
-        #expect(c.userReconnect(now: t0.addingTimeInterval(30)) != nil)
-        c.apply(.accept)
-        #expect(c.state == .awaitingFirstSample)
-        #expect(c.receiveSample(requestID: id.requestID, at: t0.addingTimeInterval(31)) == .accepted)
+        #expect(c.userReconnect(now: t0.addingTimeInterval(1_300)) != nil)
+    }
+
+    @Test func aRepairableConflictKeepsRetryingByItself() {
+        var c = started(ids())
+        c.apply(.conflict(.requestMismatch))
+        #expect(c.tick(now: t0.addingTimeInterval(9)) != nil)
+        var other = started(ids())
+        other.apply(.conflict(.watchOnlyWorkoutActive))
+        #expect(other.tick(now: t0.addingTimeInterval(9)) == nil)
+    }
+
+    @Test func aWorkoutEndedOnTheWatchRestartsOnlyWhenConnectIsTapped() {
+        let id = ids(); var c = started(id)
+        #expect(c.mayRestartWatchWorkout, "nothing has arrived yet")
+        _ = c.receiveSample(requestID: id.requestID, at: t0)
+        #expect(!c.mayRestartWatchWorkout)
+        _ = c.userReconnect(now: t0.addingTimeInterval(40))
+        #expect(c.mayRestartWatchWorkout)
+        _ = c.receiveSample(requestID: id.requestID, at: t0.addingTimeInterval(41))
+        #expect(!c.mayRestartWatchWorkout)
     }
 
     @Test func stateReportRoundTripsAndOmitsBPM() {

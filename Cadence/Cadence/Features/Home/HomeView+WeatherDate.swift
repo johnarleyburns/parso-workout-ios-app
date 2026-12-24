@@ -26,6 +26,8 @@ struct HomeConditionsRow: View {
             if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
             weather
         }
+        // Lines up with the text inside the cards below.
+        .padding(.horizontal, CadenceTheme.cardInset)
         .frame(maxWidth: .infinity, minHeight: CadenceTheme.hitTarget, alignment: .leading)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.conditions")

@@ -294,6 +294,8 @@ struct WatchYogaRoutinePlayerView: View {
             source: .watch,
             isLogged: true,
             updatedAt: session.updatedAt))
+        watchManager.recordYogaCompletionOverlay(id: session.id, practiceSeconds: Double(elapsed),
+                                                 endedAt: session.endedAt ?? Date())
         watchManager.finishCardioSession(save: true)
         WatchTripleCue.play(soundsEnabled: watchSettings.workoutSounds,
                             spokenCuesEnabled: watchSettings.spokenCues)

@@ -29,33 +29,30 @@ struct FieldTest20261223LateTests {
     @MainActor
     @Test func repeatedStartWhileConnectingKeepsTheCurrentWatchWorkout() {
         let relay = WatchHRRelay()
-        #expect(!relay.shouldKeepCurrentStart(requestedType: "run", currentType: nil))
+        #expect(relay.connectAction(requestedType: "run", currentType: nil) == .start)
         let id = UUID()
         relay.begin(requestID: id, launchingWatchApp: true)
         #expect(relay.isConnecting)
-        #expect(relay.shouldKeepCurrentStart(requestedType: "run", currentType: "run"))
+        #expect(relay.connectAction(requestedType: "run", currentType: "run") == .wait)
         relay.watchAppLaunched()
-        #expect(relay.shouldKeepCurrentStart(requestedType: "run", currentType: "run"))
+        #expect(relay.connectAction(requestedType: "run", currentType: "run") == .wait)
         relay.acknowledged()
-        #expect(relay.shouldKeepCurrentStart(requestedType: "run", currentType: "run"))
+        #expect(relay.connectAction(requestedType: "run", currentType: "run") == .wait)
         #expect(relay.receive(bpm: 120, requestID: id))
         #expect(!relay.isConnecting)
-        #expect(relay.shouldKeepCurrentStart(requestedType: "run", currentType: "run"))
-        #expect(!relay.shouldKeepCurrentStart(requestedType: "cycle", currentType: "run"))
+        #expect(relay.connectAction(requestedType: "run", currentType: "run") == .wait)
+        #expect(relay.connectAction(requestedType: "cycle", currentType: "run") == .start)
     }
 
     @MainActor
     @Test func aFailedOrCancelledRequestCanBeStartedAgain() {
         let relay = WatchHRRelay()
         relay.begin()
-        relay.timeout()
-        #expect(!relay.shouldKeepCurrentStart(requestedType: "run", currentType: "run"))
-        relay.begin()
         relay.fail("x")
-        #expect(!relay.shouldKeepCurrentStart(requestedType: "run", currentType: "run"))
+        #expect(relay.connectAction(requestedType: "run", currentType: "run") == .start)
         relay.begin()
         relay.cancel()
-        #expect(!relay.shouldKeepCurrentStart(requestedType: "run", currentType: "run"))
+        #expect(relay.connectAction(requestedType: "run", currentType: "run") == .start)
     }
 
     @Test func continueNeverStopsAWatchThatIsStillConnecting() {

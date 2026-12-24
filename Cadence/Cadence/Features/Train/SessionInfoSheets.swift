@@ -41,6 +41,44 @@ struct SessionLiveHRInline: View {
     }
 }
 
+/// Heart rate at the far left of the strength top bar, beside the progress bar.
+/// Always there during a workout: a dash means no current reading, and tapping
+/// opens Connect Heart Rate. Its own view, so a heartbeat redraws only this.
+struct StrengthTopBarHeartRate: View {
+    let onTap: () -> Void
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 2)) { context in
+            let bpm = bpm(now: context.date)
+            Button(action: onTap) {
+                HStack(spacing: 4) {
+                    Image(systemName: "heart.fill")
+                        .cadenceFont(.caption)
+                        .foregroundStyle(bpm == nil ? CadenceTheme.textTertiary : CadenceTheme.destructive)
+                    Text(verbatim: bpm.map { "\(Int($0))" } ?? "–")
+                        .cadenceFont(.bodySemiboldMonospaced)
+                        .foregroundStyle(bpm == nil ? CadenceTheme.textSecondary : CadenceTheme.textPrimary)
+                        .fixedSize()
+                }
+                .frame(minWidth: CadenceTheme.hitTarget, minHeight: CadenceTheme.hitTarget, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(Text("Heart rate"))
+            .accessibilityValue(bpm.map { Text("\(Int($0)) beats per minute") } ?? Text("No heart rate yet"))
+            .accessibilityHint(Text("Connects or reconnects heart rate from your Apple Watch"))
+            .accessibilityIdentifier("strength.heartRate")
+        }
+    }
+
+    private func bpm(now: Date) -> Double? {
+        if model.hrm.source == .appleWatch, !model.watchHRConnection.isSampleFresh(now: now) { return nil }
+        return model.hrm.currentBPM
+    }
+}
 
 struct SessionLiveHRBand: View {
     @Environment(AppModel.self) private var model
@@ -96,9 +134,9 @@ struct SessionLiveHRBand: View {
                     }
                 }
                 Spacer()
-                Button("Reconnect Apple Watch HR") { model.reconnectWatchHR() }
+                Button("Connect") { model.startWatchStrength() }
                     .cadenceFont(.caption).buttonStyle(.bordered)
-                    .accessibilityHint("Asks your Apple Watch which workout it is running and repairs the connection without starting a second workout")
+                    .accessibilityHint("Connects or reconnects heart rate from your Apple Watch")
                     .accessibilityIdentifier("session.watch.reconnect")
             }
             .padding(.horizontal, 12).padding(.vertical, 4)

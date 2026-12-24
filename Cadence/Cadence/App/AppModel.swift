@@ -890,7 +890,9 @@ final class AppModel: NSObject, @unchecked Sendable {
         var context = session.applicationContext
         if let current = WatchSync.WeekSummary.from(context: context),
            current.sets == summary.sets, current.setsMinimum == summary.setsMinimum,
-           current.setsTarget == summary.setsTarget, current.cardioMinutes == summary.cardioMinutes {
+           current.setsTarget == summary.setsTarget, current.cardioMinutes == summary.cardioMinutes,
+           current.cardioTargetMinutes == summary.cardioTargetMinutes,
+           current.yogaMinutes == summary.yogaMinutes, current.yogaTargetMinutes == summary.yogaTargetMinutes {
             return
         }
         context.merge(WatchSync.WeekSummary.contextDict(summary)) { _, new in new }
@@ -924,13 +926,14 @@ final class AppModel: NSObject, @unchecked Sendable {
     /// Tells the Apple Watch to start an `HKWorkoutSession` for the given
     /// raw type string and begin streaming live heart rate.
     func startWatchWorkout(rawType: String) {
-        // Tapping again while the Watch is connecting or live must not restart
-        // it: that stops the workout the Watch just opened.
-        if watchHRRelay.shouldKeepCurrentStart(requestedType: rawType,
-                                               currentType: watchHRExpectedWorkoutType) {
-            // Connected but quiet: repair the link without a second workout.
-            if !watchHRRelay.isConnecting, watchHRRelay.freshBPM == nil { reconnectWatchHR() }
+        // Connect always does the right thing for the current state. It never
+        // restarts a Watch that is connecting or live: that would close it.
+        switch watchHRRelay.connectAction(requestedType: rawType, currentType: watchHRExpectedWorkoutType) {
+        case .wait: return
+        case .repair where watchHRConnection.identity?.requestID == watchHRRelay.activeRequestID:
+            repairWatchHR()
             return
+        case .repair, .start: break
         }
         watchRetryArmed = false
         watchStartInProgress = true
@@ -941,6 +944,23 @@ final class AppModel: NSObject, @unchecked Sendable {
             return
         }
         performWatchStart(rawType: rawType, retryType: rawType, allowsRetry: true)
+    }
+
+    /// Connect on a link that was already requested but is quiet or timed out.
+    private func repairWatchHR() {
+        watchError = nil
+        watchStartInProgress = true
+        if watchHRRelay.freshBPM == nil { watchHRRelay.resumeConnecting() }
+        armWatchTimeout()
+        reconnectWatchHR()
+    }
+
+    private func armWatchTimeout() {
+        watchTimeout?.invalidate()
+        watchTimeout = Timer.scheduledTimer(
+            withTimeInterval: 60,
+            repeats: false,
+            block: Self.watchTimeoutHandler(owner: self))
     }
 
     private func performWatchStart(rawType: String, retryType: String, allowsRetry: Bool) {
@@ -990,10 +1010,7 @@ final class AppModel: NSObject, @unchecked Sendable {
         session.transferUserInfo(command.payload)
         watchActive = false
         // Armed first so a launch that fails at once can cancel it.
-        watchTimeout = Timer.scheduledTimer(
-            withTimeInterval: 60,
-            repeats: false,
-            block: Self.watchTimeoutHandler(owner: self))
+        armWatchTimeout()
         if session.isReachable {
             watchHRRelay.begin(requestID: requestID)
             session.sendMessage(
@@ -1126,7 +1143,7 @@ final class AppModel: NSObject, @unchecked Sendable {
         // Cladiron opens on the Watch.
         stopWatchWorkout(targetRequestID: requestID)
         let detail = reason.map { " (\($0))" } ?? ""
-        watchHRRelay.fail(String(localized: "Couldn’t open Cladiron on your Apple Watch\(detail). Check that it’s on your wrist and unlocked, then tap Check for Live HR."))
+        watchHRRelay.fail(String(localized: "Couldn’t open Cladiron on your Apple Watch\(detail). Check that it’s on your wrist and unlocked, then tap Connect."))
     }
 
     nonisolated private static func watchTimeoutHandler(owner: AppModel) -> @Sendable (Timer) -> Void {
@@ -1136,13 +1153,25 @@ final class AppModel: NSObject, @unchecked Sendable {
                 owner.watchHRRelay.timeout()
                 owner.watchActive = false
                 owner.watchStartInProgress = false
-                owner.watchError = String(localized: "No heart rate arrived from your Apple Watch. Check that it’s on your wrist and unlocked, then tap Check for Live HR.")
+                owner.watchError = String(localized: "No heart rate arrived from your Apple Watch. Check that it’s on your wrist and unlocked, then tap Connect.")
                 owner.watchTimeout?.invalidate()
             }
         }
     }
 
     // MARK: - Watch HR reconciliation
+
+    /// The one status line under Connect: what is known right now.
+    func watchHRKnownStatus(now: Date = Date()) -> String {
+        if watchHRRelay.freshBPM(at: now) != nil { return String(localized: "Receiving live HR") }
+        switch watchHRRelay.state {
+        case .launchingWatchApp, .connecting, .waitingForSample, .timedOut, .failed:
+            return watchConnectionStatus
+        case .live, .actionRequired, .unavailable:
+            if let watchError { return watchError }
+            return watchStartInProgress ? watchConnectionStatus : watchHRStatusText
+        }
+    }
 
     /// Plain-language state for the live-workout HR row.
     var watchHRStatusText: String {
@@ -1160,13 +1189,13 @@ final class AppModel: NSObject, @unchecked Sendable {
             return String(localized: "Apple Watch connection needs attention")
         case .reconciling: return String(localized: "Reconnecting")
         case .recoverableFailure(.watchOnlyWorkoutActive, _):
-            return String(localized: "A workout is already running on your Apple Watch. End it there, then tap Reconnect Apple Watch HR.")
+            return String(localized: "A workout is already running on your Apple Watch. End it there, then tap Connect.")
         case .recoverableFailure: return String(localized: "Connection needs attention")
         }
     }
 
-    /// The "Reconnect Apple Watch HR" action: runs the scoped protocol; it
-    /// never starts a second Watch workout.
+    /// Runs the scoped repair protocol for the current request; it never starts
+    /// a second Watch workout.
     func reconnectWatchHR() {
         guard let reason = watchHRConnection.userReconnect(now: Date()) else { return }
         sendWatchStateQuery(reason)
@@ -1238,16 +1267,45 @@ final class AppModel: NSObject, @unchecked Sendable {
     }
 
     private func redeliverWatchStart() {
-        guard let command = lastWatchStartCommand, command.requestID == watchHRConnection.identity?.requestID else { return }
-        wcSession?.transferUserInfo(command.payload)
-        if wcSession?.isReachable == true { wcSession?.sendMessage(command.payload, replyHandler: nil, errorHandler: nil) }
+        guard var command = lastWatchStartCommand, let requestID = command.requestID,
+              requestID == watchHRConnection.identity?.requestID, let session = wcSession else { return }
+        let mayRestart = watchHRConnection.mayRestartWatchWorkout
+        if mayRestart {
+            command = command.reissued(at: nextWatchHRCommandIssuedAt())
+            lastWatchStartCommand = command
+        }
+        // Only the newest copy waits in the queue.
+        for transfer in session.outstandingUserInfoTransfers {
+            let queued = WatchHRCommand(payload: transfer.userInfo)
+            if queued?.action == .start, queued?.requestID == requestID { transfer.cancel() }
+        }
+        session.transferUserInfo(command.payload)
+        if session.isReachable {
+            session.sendMessage(command.payload,
+                                replyHandler: Self.watchReplyHandler(owner: self, requestID: requestID),
+                                errorHandler: nil)
+        } else if mayRestart, let rawType = command.workoutType, let provider = health as? HealthKitProvider {
+            // Not running or asleep: have HealthKit wake it, so the queued command
+            // is handled now instead of whenever Cladiron next opens there.
+            provider.startWatchApp(with: WatchWorkoutLaunch.configuration(forRawType: rawType),
+                                   completion: Self.watchWakeHandler())
+        }
+    }
+
+    /// Best effort; the timed retries and the 60 s timeout report failure.
+    nonisolated private static func watchWakeHandler() -> @Sendable (Bool, (any Error)?) -> Void {
+        { _, _ in }
     }
 
     private func applyWatchStateReply(_ reply: [String: Any], identity: WatchHRConnectionIdentity) {
         guard identity == watchHRConnection.identity, let report = WatchHRStateReport(payload: reply) else { return }
         let expectedType = watchHRExpectedWorkoutType ?? "strength"
-        let decision = WatchHRConnection.decide(report: report, expecting: identity,
+        var decision = WatchHRConnection.decide(report: report, expecting: identity,
                                                 expectedType: expectedType)
+        if decision == .redeliverStart, !report.isWorkoutActive, !watchHRConnection.mayRestartWatchWorkout {
+            // It was streaming and is gone: ended on the Watch. Connect restarts it.
+            decision = .conflict(.watchNotRunningWorkout)
+        }
         watchHRLog.info("reconcile decision applied")
         watchHRConnection.apply(decision)
         switch decision {
@@ -1258,10 +1316,19 @@ final class AppModel: NSObject, @unchecked Sendable {
         case .stopOrphan(let orphan):
             // Only ever a phone-owned session (it carries a request ID); a
             // Watch-only workout reports no ID and is a conflict instead.
+            // The same kind of workout is simply renamed by the new start.
+            if report.workoutType == expectedType {
+                redeliverWatchStart()
+                return
+            }
             let stop = WatchHRCommand(action: .stop, requestID: orphan, issuedAt: nextWatchHRCommandIssuedAt())
             wcSession?.sendMessage(stop.payload, replyHandler: nil, errorHandler: nil)
             wcSession?.transferUserInfo(stop.payload)
-            redeliverWatchStart()
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(1.2))
+                guard self?.watchHRConnection.identity == identity else { return }
+                self?.redeliverWatchStart()
+            }
         case .conflict:
             watchError = watchHRStatusText
         }
@@ -1742,21 +1809,27 @@ extension AppModel {
         WatchHRMirrorRouting.activeSessionID(strength: _active?.strengthSession?.id, cardio: phoneCardio.session?.id)
     }
 
+    /// Workout, or reserved preflight identity, that live Watch HR belongs to.
+    private var liveWatchHRSessionID: UUID? {
+        WatchHRMirrorRouting.liveSessionID(requested: watchHRConnection.identity?.phoneSessionID,
+                                           workout: currentPhoneWorkoutSessionID)
+    }
+
     /// Live-display HR from the mirrored workout session. Scoped by session,
     /// request and capture epoch; never touches the durable outbox or recorder.
     func handleMirroredHeartRate(_ chunks: [Data], now: Date = Date()) {
         // Packet arrival can wake a locked phone; use it to run overdue reconciliation.
         runWatchReconcileStep(now: now)
         for packet in WatchHRMirrorRouting.decode(chunks) {
-            let sessionID = currentPhoneWorkoutSessionID
             let decision = WatchHRMirrorRouting.decide(
-                packet, activeSessionID: sessionID,
+                packet, activeSessionID: liveWatchHRSessionID,
                 activeRequestID: watchHRConnection.identity?.requestID,
                 routeCaptureEpoch: WatchHeartRateRouteStore().route(for: packet.phoneWorkoutSessionID)?.captureEpoch,
-                now: now)
+                now: now, staleAfter: WatchHRRelaySchedule.sensorQuietLimit)
             guard decision == .accept else { continue }
             let end = Date(timeIntervalSince1970: packet.sampleEnd)
-            guard end > (watchLastSampleEnd ?? .distantPast) else { continue }
+            // An equal time is the Watch's heartbeat: same reading, link alive.
+            guard end >= (watchLastSampleEnd ?? .distantPast) else { continue }
             watchLastSampleEnd = end
             guard watchHRRelay.receive(bpm: Int(packet.bpm.rounded()), requestID: packet.watchRequestID) else { continue }
             _ = watchHRConnection.receiveSample(requestID: packet.watchRequestID, at: now)
@@ -1773,9 +1846,9 @@ extension AppModel {
     func promoteDurableWatchHR(_ message: WatchHRMessage, now: Date) {
         guard let newest = WatchHRLivePromotion.newestFreshObservation(
             in: message,
-            activeSessionID: currentPhoneWorkoutSessionID,
+            activeSessionID: liveWatchHRSessionID,
             activeRequestID: watchHRConnection.identity?.requestID,
-            now: now
+            now: now, staleAfter: WatchHRRelaySchedule.sensorQuietLimit
         ) else { return }
 
         let observedAt = Date(timeIntervalSince1970: newest.sampleEnd)
@@ -1784,6 +1857,7 @@ extension AppModel {
                                    requestID: message.watchRequestID) else { return }
         _ = watchHRConnection.receiveSample(requestID: message.watchRequestID, at: now)
         hrm.injectExternalBPM(newest.bpm)
+        watchTimeout?.invalidate(); watchTimeout = nil
         watchActive = true
         watchStartInProgress = false
         watchError = nil

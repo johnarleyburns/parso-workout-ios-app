@@ -4,7 +4,7 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// My Workouts page (swipe left from This Week): today's planned sessions, then recent history.
+/// History page (swipe left from This Week): today's planned sessions, then recent history.
 struct WatchMyWorkoutsView: View {
     let plan: WatchSync.TodayPlan?
     /// Watch-owned cardio completions are visible immediately; the phone snapshot
@@ -54,7 +54,7 @@ struct WatchMyWorkoutsView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle("Workouts", showsBack: false)
+        .watchScreenTitle("History", showsBack: false)
         .accessibilityIdentifier("watch.myWorkouts")
         .navigationDestination(isPresented: Binding(
             get: { destinationRow != nil },

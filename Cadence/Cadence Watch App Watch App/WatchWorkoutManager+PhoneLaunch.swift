@@ -47,6 +47,11 @@ extension WatchWorkoutManager {
     /// again. Returns false when there is no such workout to adopt.
     func adoptPhoneLaunchedWorkout(requestID: UUID, type: String, phoneWorkoutSessionID: UUID? = nil,
                                   captureEpoch: UUID? = nil) -> Bool {
+        // The phone repeated a request this workout already belongs to.
+        if isActive, phoneRequestID == requestID.uuidString, workoutType == type {
+            sendHeartRateToPhoneSoon()
+            return true
+        }
         let state = WatchPhoneAdoptionPolicy.State(
             isActive: isActive, awaitingPhoneCommand: phoneLaunchPendingSince != nil,
             currentRequestID: phoneRequestID, currentType: workoutType,
@@ -99,7 +104,9 @@ extension WatchWorkoutManager {
     /// Read-only answer to the phone's `query_state`: what this Watch actually
     /// owns, without BPM values or HealthKit identifiers.
     func stateReport(queryIssuedAt: TimeInterval?) -> WatchHRStateReport {
-        WatchHRStateReport(
+        // The phone is asking because it shows nothing: send the reading too.
+        sendHeartRateToPhoneSoon()
+        return WatchHRStateReport(
             isWorkoutActive: isActive || isMonitoring,
             healthKitRunning: session?.state == .running,
             workoutType: workoutType,

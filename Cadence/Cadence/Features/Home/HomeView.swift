@@ -218,7 +218,9 @@ struct HomeView: View {
         let target = targetedRows.reduce(0.0) { total, _ in total + Double(goal) }
         model.updateWatchWeekSummary(WatchWeekSummaryPresenter.make(
             dashboard: dashboard, setsPerMuscleGoal: goal,
-            cardioTargetMinutes: dashboard.cardioDetail.targetMinutes))
+            cardioTargetMinutes: dashboard.cardioDetail.targetMinutes,
+            yogaMinutes: weeklyIntent?.yogaMinutes ?? 0,
+            yogaTargetMinutes: settings.coachSchedulePreferences.weeklyYogaTargetMinutes))
         CadencePlatformSnapshotStore.save(CadenceTodaySnapshot(
             dayKey: Self.dayString(),
             planTitle: todayScheduled?.title ?? String(localized: "Recovery day"),

@@ -609,7 +609,7 @@ struct PhoneFieldTest20261223Tests {
         #expect(!partners.contains("watchPartners.reorder"))
         #expect(!partners.contains("Done reordering"))
         #expect(partners.components(separatedBy: "\"Done\"").count - 1 == 1)
-        #expect(partners.contains("WatchTitleSubtitleCard(title: \"Done\", showsChevron: true)"))
+        #expect(partners.contains("Text(\"Done\")"))
         #expect(partners.contains("model.selectPerformer(at: option.index)"))
         #expect(partners.contains("close()"))
         #expect(!partners.contains("WatchBackButton"))

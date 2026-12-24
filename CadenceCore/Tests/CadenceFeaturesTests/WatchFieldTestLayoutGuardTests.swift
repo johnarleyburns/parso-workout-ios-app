@@ -195,7 +195,7 @@ struct WatchFieldTestLayoutGuardTests {
     @Test func partnersShowsKnownPartnersAndOffersAWayBack() throws {
         let partners = try watch("WatchPartnersView.swift")
         #expect(partners.contains("WatchPartnerDirectory"))
-        #expect(partners.contains("WatchTitleSubtitleCard(title: \"Done\""))
+        #expect(partners.contains("Text(\"Done\")"))
         #expect(!partners.contains("Section(\"Rotation\")"))
         // The phone roster is the default list, with optional checkmarks.
         #expect(partners.contains("manager.recentPartnerNames"))

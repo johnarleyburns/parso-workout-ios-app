@@ -34,6 +34,14 @@ public struct WatchHRCommand: Equatable, Sendable {
         self.issuedAt = issuedAt
     }
 
+    /// The same command, stamped again. The Watch ignores anything not newer
+    /// than the last command it applied, so a repeat after a stop or a lost
+    /// Watch workout needs a new time to count.
+    public func reissued(at issuedAt: TimeInterval) -> WatchHRCommand {
+        WatchHRCommand(action: action, requestID: requestID, workoutType: workoutType, issuedAt: issuedAt,
+                       phoneWorkoutSessionID: phoneWorkoutSessionID, captureEpoch: captureEpoch)
+    }
+
     public init?(payload: [String: Any]) {
         guard let rawAction = payload[WatchSync.Key.command] as? String,
               let action = Action(rawValue: rawAction),

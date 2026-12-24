@@ -63,6 +63,15 @@ public struct HomeScheduledActivity: Equatable, Hashable, Sendable {
 }
 
 public enum HomeTodaySchedulePresenter {
+    /// Exercises of a scheduled strength workout, in order. Empty for cardio,
+    /// yoga and anything unreadable.
+    public static func exerciseNames(payload: Data, version: Int) -> [String] {
+        guard !ScheduledWorkoutStore.isYogaPayload(payload, version: version),
+              (try? ScheduledWorkoutStore.decodeCardioType(payload, version: version)) == nil,
+              let plan = try? ScheduledWorkoutStore.decode(payload, version: version) else { return [] }
+        return plan.exercises.map(\.name)
+    }
+
     /// Expands today's saved schedules (one-off and repeating) and keeps the
     /// presenter's deterministic chronological order.
     public static func items(records: [ScheduledWorkoutSnapshot],

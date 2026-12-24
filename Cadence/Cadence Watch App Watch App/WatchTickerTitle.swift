@@ -183,8 +183,7 @@ private struct WatchAlwaysTickerScreenTitleModifier: ViewModifier {
         WatchStatusRowScreen(content: content,
                              title: .alwaysTicker(title, maxWidth: maxWidth),
                              leading: EmptyView(),
-                             trailing: EmptyView(),
-                             pinsTitleToClockRow: true)
+                             trailing: EmptyView())
     }
 }
 

@@ -16,19 +16,19 @@ public enum WatchHRRejection: String, Codable, Sendable {
         case .alreadyActive:
             return {
                 #if os(Linux)
-                "Your Apple Watch is still finishing an earlier heart-rate session. Tap Check for Live HR again."
+                "Your Apple Watch is still finishing an earlier heart-rate session. Tap Connect again."
                 #else
-                String(localized: "Your Apple Watch is still finishing an earlier heart-rate session. Tap Check for Live HR again.", bundle: FeatureLocalization.bundle)
+                String(localized: "Your Apple Watch is still finishing an earlier heart-rate session. Tap Connect again.", bundle: FeatureLocalization.bundle)
                 #endif
             }()
         case .watchWorkoutActive:
-            return "A workout is already running in Cladiron on your Apple Watch. End it there, then tap Check for Live HR."
+            return "A workout is already running in Cladiron on your Apple Watch. End it there, then tap Connect."
         case .unavailable:
             return {
                 #if os(Linux)
-                "Heart rate isn’t available from your Apple Watch right now. Tap Check for Live HR to try again."
+                "Heart rate isn’t available from your Apple Watch right now. Tap Connect to try again."
                 #else
-                String(localized: "Heart rate isn’t available from your Apple Watch right now. Tap Check for Live HR to try again.", bundle: FeatureLocalization.bundle)
+                String(localized: "Heart rate isn’t available from your Apple Watch right now. Tap Connect to try again.", bundle: FeatureLocalization.bundle)
                 #endif
             }()
         case .unsupported:
@@ -44,17 +44,17 @@ public enum WatchHRRejection: String, Codable, Sendable {
             // Health permission sheet only there.
             return {
                 #if os(Linux)
-                "Cladiron doesn’t have Health access on your Apple Watch yet. Open Cladiron on the Watch once to allow it, then tap Check for Live HR."
+                "Cladiron doesn’t have Health access on your Apple Watch yet. Open Cladiron on the Watch once to allow it, then tap Connect."
                 #else
-                String(localized: "Cladiron doesn’t have Health access on your Apple Watch yet. Open Cladiron on the Watch once to allow it, then tap Check for Live HR.", bundle: FeatureLocalization.bundle)
+                String(localized: "Cladiron doesn’t have Health access on your Apple Watch yet. Open Cladiron on the Watch once to allow it, then tap Connect.", bundle: FeatureLocalization.bundle)
                 #endif
             }()
         case .sessionStartFailed:
             return {
                 #if os(Linux)
-                "Your Apple Watch couldn’t start the workout. Tap Check for Live HR to try again."
+                "Your Apple Watch couldn’t start the workout. Tap Connect to try again."
                 #else
-                String(localized: "Your Apple Watch couldn’t start the workout. Tap Check for Live HR to try again.", bundle: FeatureLocalization.bundle)
+                String(localized: "Your Apple Watch couldn’t start the workout. Tap Connect to try again.", bundle: FeatureLocalization.bundle)
                 #endif
             }()
         }
@@ -101,9 +101,9 @@ public final class WatchHRRelay {
     public init(initial: WatchHRConnectionState? = nil) {
         state = initial ?? .actionRequired(message: {
             #if os(Linux)
-            "Tap Check for Live HR to connect your Apple Watch"
+            "Tap Connect to connect your Apple Watch"
             #else
-            String(localized: "Tap Check for Live HR to connect your Apple Watch", bundle: FeatureLocalization.bundle)
+            String(localized: "Tap Connect to connect your Apple Watch", bundle: FeatureLocalization.bundle)
             #endif
         }())
     }
@@ -165,21 +165,40 @@ public final class WatchHRRelay {
         }
     }
 
-    /// Whether a second start request for the same workout must leave the
-    /// current one alone. Starting again would stop the Watch workout first.
-    public func shouldKeepCurrentStart(requestedType: String, currentType: String?) -> Bool {
-        guard requestID != nil, requestedType == currentType else { return false }
-        if isConnecting { return true }
-        if case .live = state { return true }
-        return false
+    /// The user tapped Connect again: show progress without losing the request.
+    public func resumeConnecting(now: Date = Date()) {
+        guard let requestID else { return }
+        state = .connecting(requestID: requestID, startedAt: now)
+    }
+
+    /// What tapping Connect does for the state the link is in.
+    public enum ConnectAction: Equatable, Sendable {
+        /// Already live, or a request was made moments ago.
+        case wait
+        /// The Watch has this request: repair the link, never a second workout.
+        case repair
+        case start
+    }
+
+    public nonisolated static let justRequestedWindow: TimeInterval = 5
+
+    public func connectAction(requestedType: String, currentType: String?, now: Date = Date()) -> ConnectAction {
+        guard requestID != nil, requestedType == currentType else { return .start }
+        switch state {
+        case .launchingWatchApp(_, let since), .connecting(_, let since), .waitingForSample(_, let since):
+            return now.timeIntervalSince(since) < Self.justRequestedWindow ? .wait : .repair
+        case .live: return freshBPM(at: now) == nil ? .repair : .wait
+        case .timedOut: return .repair
+        case .failed, .actionRequired, .unavailable: return .start
+        }
     }
 
     public func timeout() {
         state = .timedOut(message: {
             #if os(Linux)
-            "No heart rate arrived from your Apple Watch. Check that it’s on your wrist and unlocked, then tap Check for Live HR."
+            "No heart rate arrived from your Apple Watch. Check that it’s on your wrist and unlocked, then tap Connect."
             #else
-            String(localized: "No heart rate arrived from your Apple Watch. Check that it’s on your wrist and unlocked, then tap Check for Live HR.", bundle: FeatureLocalization.bundle)
+            String(localized: "No heart rate arrived from your Apple Watch. Check that it’s on your wrist and unlocked, then tap Connect.", bundle: FeatureLocalization.bundle)
             #endif
         }())
     }

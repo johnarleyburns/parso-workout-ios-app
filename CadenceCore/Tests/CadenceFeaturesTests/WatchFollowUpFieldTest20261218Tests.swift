@@ -59,7 +59,7 @@ struct WatchFollowUpFieldTest20261218Tests {
         let rowEnd = try #require(preview.range(of: "private func setCount(",
                                                  range: rowStart.upperBound..<preview.endIndex))
         let row = String(preview[rowStart.lowerBound..<rowEnd.lowerBound])
-        #expect(!row.contains("chevron.right"))
+        #expect(row.contains("chevron.right"))
         #expect(row.contains("infoExercise = name"))
 
         let keypad = try watch("WatchSetKeypadView.swift")

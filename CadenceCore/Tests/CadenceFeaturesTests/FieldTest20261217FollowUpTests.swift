@@ -109,14 +109,14 @@ struct FieldTest20261217FollowUpTests {
         #expect(!sources.contains("case .suggest: \"Lift\""))
     }
 
-    @Test func watchPreviewRowsDropChevronsAndKeepLongPressDeleteOrSwap() throws {
+    @Test func watchPreviewRowsHaveChevronsAndKeepLongPressDeleteOrSwap() throws {
         let preview = try watch("WatchStrengthPreview.swift")
         #expect(preview.contains("exerciseRow(name)"))
         #expect(preview.contains("WatchSuggestedExerciseInfoView(name: infoExercise)"))
         #expect(preview.contains(".sheet(item: $swapTarget)"))
         #expect(preview.contains("confirmationDialog"))
         #expect(!preview.contains("Image(systemName: \"info.circle\").frame(minWidth: 44, minHeight: 44)"))
-        #expect(!preview.contains("Image(systemName: \"chevron.right\")"))
+        #expect(preview.contains("Image(systemName: \"chevron.right\")"))
         #expect(preview.contains("simultaneousGesture(LongPressGesture(minimumDuration: 0.6)"))
         #expect(preview.contains("Button(\"Swap Exercise\")"))
         #expect(preview.contains("Button(\"Delete Exercise\", role: .destructive)"))

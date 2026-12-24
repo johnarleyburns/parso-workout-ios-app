@@ -120,7 +120,6 @@ extension WatchAddExercisePicker {
             previewEntry = row.entry
         } label: {
             HStack(spacing: 8) {
-                WatchExerciseThumbnail(imageName: row.entry.imageName, size: 42)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(row.displayName)
                         .watchBodySemibold()
@@ -136,6 +135,10 @@ extension WatchAddExercisePicker {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .watchCaptionSemibold()
+                    .foregroundStyle(WatchTone.secondary)
+                    .accessibilityHidden(true)
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 4)

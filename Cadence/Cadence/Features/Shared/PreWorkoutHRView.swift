@@ -70,7 +70,7 @@ struct PreWorkoutHRView: View {
                             Text("Use a Bluetooth chest strap or Apple Watch, then start when you see live heart rate.")
                             Text("Cladiron opens on your Apple Watch by itself. Wait here while it connects; it can take up to a minute.")
                             Text("You can also start an exercise directly in Cladiron on your Apple Watch.")
-                            Text("No heart rate arrived from your Apple Watch. Check that it’s on your wrist and unlocked, then tap Check for Live HR.")
+                            Text("No heart rate arrived from your Apple Watch. Check that it’s on your wrist and unlocked, then tap Connect.")
                         }
                         .cadenceFont(.caption)
                         .foregroundStyle(CadenceTheme.textSecondary)

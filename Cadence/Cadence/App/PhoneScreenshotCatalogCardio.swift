@@ -57,11 +57,13 @@ extension PhoneScreenshotCatalogContent {
                 type: .run,
                 customTitle: "Morning Run",
                 goalMeters: 5_000,
-                captureHR: false)
+                captureHR: false,
+                countsDown: false)
         case .recordCardioView:
             RecordCardioView(
                 initialType: .run,
-                tracksGPS: true)
+                tracksGPS: true,
+                countsDown: false)
         case .swimRecordView:
             SwimRecordView()
         case .timerCardioSetupView:

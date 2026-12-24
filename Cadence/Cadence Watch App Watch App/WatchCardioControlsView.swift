@@ -39,7 +39,8 @@ struct WatchCardioControlsView: View {
                     fourthControl)
             }
             .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .padding(.top, 12)
+            .padding(.bottom, 4)
             .frame(maxWidth: .infinity, alignment: .top)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

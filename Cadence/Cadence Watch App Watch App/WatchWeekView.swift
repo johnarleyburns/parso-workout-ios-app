@@ -13,6 +13,9 @@ struct WatchWeekView: View {
     /// geometry off the Today page until this page is actually visible.
     var isActive: Bool = true
 
+    /// The same clear space above and below the rings.
+    private static let ringGap: CGFloat = 8
+
     private var rings: [WatchWeekRing] {
         WatchWeekRings.rings(baseline: summary, overlays: overlays, currentWeekKey: currentWeekKey)
     }
@@ -31,13 +34,14 @@ struct WatchWeekView: View {
             let side = min(proxy.size.width * 0.58, proxy.size.height * 0.44)
             let rings = self.rings
             ScrollView {
-                VStack(spacing: 10) {
+                VStack(spacing: Self.ringGap) {
                     ZStack {
                         ring(rings[0], diameter: side, lineWidth: side * 0.11, tint: WatchTone.intervals)
                         ring(rings[1], diameter: side * 0.72, lineWidth: side * 0.11, tint: WatchTone.accent)
                         ring(rings[2], diameter: side * 0.44, lineWidth: side * 0.11, tint: WatchTone.yoga)
                     }
-                    .frame(width: side, height: side)
+                    // Includes the outer half of the stroke, so the gaps are real.
+                    .frame(width: side * 1.11, height: side * 1.11)
                     .frame(maxWidth: .infinity)
                     .accessibilityHidden(true)
                     VStack(spacing: 6) {
@@ -51,11 +55,10 @@ struct WatchWeekView: View {
                                   valueText: "\(rings[2].displayValue) \(String(localized: "min"))",
                                   tint: WatchTone.yoga, unit: String(localized: "Min"))
                     }
-                    // Clear space between the rings and the first row.
-                    .padding(.top, 10)
                 }
                 .padding(.horizontal, 8)
-                .padding(.vertical, 6)
+                .padding(.top, Self.ringGap)
+                .padding(.bottom, 6)
             }
         }
         .background(WatchTone.canvas.ignoresSafeArea())

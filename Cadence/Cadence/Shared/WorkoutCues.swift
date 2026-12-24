@@ -44,6 +44,12 @@ enum WorkoutCues {
         TonePlayer.countdownStart()
     }
 
+    /// One tick, played with each of the last three seconds of a visible countdown.
+    static func countdownTick(enabled: Bool) {
+        guard enabled else { return }
+        TonePlayer.playTick()
+    }
+
     /// Single start alert for immediate launches, such as skipping warm-up.
     static func singleStart(enabled: Bool) {
         guard enabled else { return }

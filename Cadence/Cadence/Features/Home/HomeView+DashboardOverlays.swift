@@ -31,10 +31,11 @@ extension HomeView {
         if let p = pending {
             PreWorkoutCountdownView(
                 seconds: settings.preWorkoutCountdown,
+                soundsEnabled: settings.workoutSounds,
                 onStart: {
                     let k = p.kind
                     var t = Transaction(); t.disablesAnimations = true
-                    withTransaction(t) { launch(k); pending = nil }
+                    withTransaction(t) { launch(k, startCue: .single); pending = nil }
                 },
                 onCancel: { pending = nil })
                 .transition(.identity)

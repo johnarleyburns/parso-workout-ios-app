@@ -126,6 +126,10 @@ extension HomeView {
             launch(.interval(interval))
             return
         }
+        // Steady cardio counts down inside its own recorder, so every route to
+        // it shows the same countdown exactly once.
+        if case .outdoor = kind { launch(kind); return }
+        if case .timer = kind { launch(kind); return }
         if kind.isStrength || settings.preWorkoutCountdown > 0 {
             pending = PendingWorkout(kind: kind)
         } else {
@@ -140,6 +144,8 @@ extension HomeView {
                 pendingPlan = nil
                 startStrengthAfterLease(startCue: startCue) { try? materializePlan(plan) }
             } else { startStrengthAfterLease(startCue: startCue) { try? WorkoutRepository.createSession(title: String(localized: "Workout"), in: context) } }
+        case .quickLift(let plan, let ladder):
+            launchQuickLift(plan, effectiveLadder: ladder)
         case .plan(let plan, let ladder):
             startStrengthAfterLease(startCue: startCue) { try? WorkoutRepository.startSession(from: plan, repLadder: ladder, in: context) }
         case .reuse(let past):

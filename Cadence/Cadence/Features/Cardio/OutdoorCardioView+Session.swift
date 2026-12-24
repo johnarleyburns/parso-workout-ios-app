@@ -33,6 +33,11 @@ extension OutdoorCardioView {
             customTitle: customTitle, goalMeters: goalMeters, captureHR: captureHR))
     }
 
+    /// Get Ready is over (or turned off): the warm-up if one was chosen, else the workout.
+    func beginAfterCountdown() {
+        if warmupMinutes > 0 { showWarmup = true } else { startIfNeeded() }
+    }
+
     func startIfNeeded() {
         guard recorder == nil else { return }
         model.location.setHighAccuracy(settings.gpsHighAccuracy)
@@ -45,7 +50,7 @@ extension OutdoorCardioView {
             type: type, route: "outdoor", start: r.startDate, profile: .outdoor,
             autoPauseEnabled: settings.lastCardioSettings.autoPause,
             context: PhoneCardioContext(recorder: r, customTitle: customTitle, goalMeters: goalMeters))
-        WorkoutCues.startBeepSequence(enabled: settings.workoutSounds)
+        WorkoutCues.singleStart(enabled: settings.workoutSounds)
     }
 
     func togglePause() {

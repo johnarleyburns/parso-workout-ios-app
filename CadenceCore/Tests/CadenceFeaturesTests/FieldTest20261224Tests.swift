@@ -232,6 +232,5 @@ struct FieldTest20261224Tests {
         let week = try watch("WatchWeekView.swift")
         #expect(week.contains("ring(rings[2]"))
         #expect(week.contains("legendRow(rings[2]"))
-        #expect(week.contains(".padding(.top, 10)"))
     }
 }

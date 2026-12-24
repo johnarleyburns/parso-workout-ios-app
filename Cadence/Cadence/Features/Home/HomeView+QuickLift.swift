@@ -98,9 +98,8 @@ extension HomeView {
     }
 
     /// The selection page hands back a concrete plan (or nil for Empty
-    /// Routine) plus the rep scheme chosen before the workout. Strength still
-    /// skips the plan preview and heart-rate gate, but the session now carries
-    /// the owner's chosen reps from the first set.
+    /// Routine) plus the rep scheme chosen before the workout. Like every other
+    /// strength start, Connect Heart Rate comes first and the workout follows.
     func startQuickLift(plan: WorkoutPlan?, ladder: [Int]?) {
         guard active.liveWorkout.active == nil else {
             showWorkoutConflict = true
@@ -113,6 +112,12 @@ extension HomeView {
                               warmupMinutes: 0, cooldownMinutes: 0)
         } ?? EditablePlan.empty(warmup: 0, cooldown: 0)
         let effectiveLadder = ladder ?? plan?.repLadder
+        hrGateKind = .quickLift(editable, effectiveLadder)
+    }
+
+    /// Creates the chosen routine's workout, carrying the owner's reps from the
+    /// first set.
+    func launchQuickLift(_ editable: EditablePlan, effectiveLadder: [Int]?) {
         startStrengthAfterLease(startCue: .single) {
             guard let session = try? materializePlan(editable) else { return nil }
             if let effectiveLadder, !effectiveLadder.isEmpty {

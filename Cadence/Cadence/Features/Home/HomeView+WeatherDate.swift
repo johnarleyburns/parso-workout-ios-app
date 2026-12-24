@@ -22,6 +22,7 @@ struct HomeConditionsRow: View {
             Text(verbatim: dateText)
                 .cadenceFont(.bodySemibold)
                 .foregroundStyle(CadenceTheme.textPrimary)
+                .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
                 .accessibilityIdentifier("home.conditions.date")
             if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
             weather
@@ -37,15 +38,7 @@ struct HomeConditionsRow: View {
     private var weather: some View {
         switch content {
         case .weather(let display):
-            Label {
-                Text(verbatim: HomeConditionsPresenter.weatherText(display))
-                    .foregroundStyle(CadenceTheme.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-            } icon: {
-                Image(systemName: display.symbolName)
-                    .foregroundStyle(display.isUnsafe ? CadenceTheme.warning : CadenceTheme.achievement)
-            }
-            .cadenceFont(.bodySemibold)
+            weatherLine(display)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: display.accessibilityLabel))
             .accessibilityIdentifier("home.conditions.weather")
@@ -61,6 +54,34 @@ struct HomeConditionsRow: View {
                 .accessibilityIdentifier("home.conditions.checking")
         case .retry:
             action("Weather unavailable · Retry", identifier: "home.conditions.retry", perform: onRetry)
+        }
+    }
+
+    /// Always one line beside the date: the full text, then the same text a
+    /// step smaller, then just the temperature. The icon and the VoiceOver
+    /// label still say the condition.
+    @ViewBuilder
+    private func weatherLine(_ display: HomeCoachWeatherDisplay) -> some View {
+        let full = HomeConditionsPresenter.weatherText(display)
+        if dynamicTypeSize.isAccessibilitySize {
+            weatherLabel(full, display: display).cadenceFont(.bodySemibold)
+                .fixedSize(horizontal: false, vertical: true)
+        } else {
+            ViewThatFits(in: .horizontal) {
+                weatherLabel(full, display: display).cadenceFont(.bodySemibold).lineLimit(1)
+                weatherLabel(full, display: display).cadenceFont(.captionSemibold).lineLimit(1)
+                weatherLabel(display.temperatureText ?? full, display: display)
+                    .cadenceFont(.bodySemibold).lineLimit(1)
+            }
+        }
+    }
+
+    private func weatherLabel(_ text: String, display: HomeCoachWeatherDisplay) -> some View {
+        Label {
+            Text(verbatim: text).foregroundStyle(CadenceTheme.textPrimary)
+        } icon: {
+            Image(systemName: display.symbolName)
+                .foregroundStyle(display.isUnsafe ? CadenceTheme.warning : CadenceTheme.achievement)
         }
     }
 

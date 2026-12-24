@@ -28,6 +28,6 @@ public enum HomeConditionsPresenter {
 
     public static func weatherText(_ display: HomeCoachWeatherDisplay) -> String {
         guard let temperature = display.temperatureText else { return display.conditionText }
-        return "\(temperature) · \(display.conditionText)"
+        return "\(temperature) \(display.conditionText)"
     }
 }

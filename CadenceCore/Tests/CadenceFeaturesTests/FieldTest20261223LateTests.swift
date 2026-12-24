@@ -229,7 +229,7 @@ struct FieldTest20261223LateTests {
         #expect(HomeConditionsPresenter.content(display: nil, status: .checking) == .checking)
         #expect(HomeConditionsPresenter.content(display: nil, status: .unavailable) == .retry)
         #expect(HomeConditionsPresenter.content(display: nil, status: .available) == .retry)
-        #expect(HomeConditionsPresenter.weatherText(display) == "72°F · Clear")
+        #expect(HomeConditionsPresenter.weatherText(display) == "72°F Clear")
     }
 
     @Test func startTilesAreHalfTheirFormerHeight() {

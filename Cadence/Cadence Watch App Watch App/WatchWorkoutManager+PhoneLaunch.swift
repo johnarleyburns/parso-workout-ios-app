@@ -104,7 +104,9 @@ extension WatchWorkoutManager {
     /// Read-only answer to the phone's `query_state`: what this Watch actually
     /// owns, without BPM values or HealthKit identifiers.
     func stateReport(queryIssuedAt: TimeInterval?) -> WatchHRStateReport {
-        WatchHRStateReport(
+        // The phone is asking because it shows nothing: send the reading too.
+        sendHeartRateToPhoneSoon()
+        return WatchHRStateReport(
             isWorkoutActive: isActive || isMonitoring,
             healthKitRunning: session?.state == .running,
             workoutType: workoutType,

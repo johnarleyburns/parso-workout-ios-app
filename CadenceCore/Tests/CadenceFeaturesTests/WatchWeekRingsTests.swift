@@ -26,8 +26,8 @@ struct WatchWeekRingsTests {
 
     @Test func ringsOrderAndDefaults() {
         let empty = WatchWeekRings.rings(from: nil)
-        #expect(empty.map(\.kind) == [.strength, .cardio])
-        #expect(empty.map(\.tone) == [.red, .red])
+        #expect(empty.map(\.kind) == [.strength, .cardio, .yoga])
+        #expect(empty.map(\.tone) == [.red, .red, .red])
         #expect(empty[1].minimum == 150)
         #expect(empty[1].target == 300)
 

@@ -35,13 +35,10 @@ struct WatchFieldTestRound3Tests {
     @Test func intervalReviewOmitsWarmupBecauseProtocolsHaveBuiltInWarmup() throws {
         #expect(IntervalProtocolCatalog.option(id: "tabata").plan.phases.contains { $0.kind == .warmup })
 
-        let setup = try watch("WatchCardioSetupView.swift")
-        let review = try slice(setup, from: "private var intervalReviewContent",
-                               to: "func startButton")
-        #expect(!review.contains("watch.cardio.interval.warmup"))
-        #expect(!review.contains("Warm-up"))
-        #expect(review.contains("watch.cardio.interval.change"))
-        #expect(review.contains("startButton(title: \"Start\")"))
+        let page = try watch("WatchCardioSetupView+Page.swift")
+        #expect(!page.contains("watch.cardio.interval.warmup"))
+        #expect(!page.contains("Warm-up"))
+        #expect(page.contains("watch.cardio.interval.change"))
     }
 
     @Test func warmupAndIntervalWorkRestFacesStartAtTheTop() throws {

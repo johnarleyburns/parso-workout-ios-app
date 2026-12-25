@@ -90,7 +90,7 @@ struct HomeView: View {
     @State var otherCardioTitle: String?
     @State var intervalType: WorkoutType?
     @State var intervalLaunch: IntervalLaunch?
-    @State var swimPresented = false
+    @State var swimPresented = false; @State var swimEntry = SwimEntry.setup
     @State var pending: PendingWorkout?
     @State var hrGateKind: PendingWorkout.Kind?
     @State var startWarmupAfterHRGate = false

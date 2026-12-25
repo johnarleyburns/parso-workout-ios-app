@@ -138,10 +138,10 @@ struct RaceRecordView: View {
     private var nextButton: some View {
         Group {
             if recorder != nil {
-                CadencePrimaryButton(title: finishTitle, tint: CadenceTheme.cardio) { finishLeg() }
+                CadencePrimaryButton(title: finishTitle, tint: CadenceTheme.accent) { finishLeg() }
                     .accessibilityIdentifier("race.finishLeg")
             } else if let type = race.currentType {
-                CadencePrimaryButton(title: startTitle(type), tint: CadenceTheme.cardio) { beginLeg() }
+                CadencePrimaryButton(title: startTitle(type), tint: CadenceTheme.accent) { beginLeg() }
                     .accessibilityIdentifier("race.startLeg")
             }
         }
@@ -289,7 +289,7 @@ private struct RaceSummaryView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             CadenceBottomBar {
-                CadencePrimaryButton(title: "Done", tint: CadenceTheme.cardio, action: onDone)
+                CadencePrimaryButton(title: "Done", tint: CadenceTheme.accent, action: onDone)
                     .accessibilityIdentifier("race.done")
             }
         }

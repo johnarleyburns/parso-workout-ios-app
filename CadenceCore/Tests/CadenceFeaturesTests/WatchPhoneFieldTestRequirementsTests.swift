@@ -43,7 +43,7 @@ struct WatchPhoneFieldTestRequirementsTests {
         #expect(root.contains("cardioDestination: { AnyView(cardioSetupView(for: $0)) }"))
         let setup = try watch("WatchCardioSetupView.swift")
         let modes = try watch("WatchCardioModeViews.swift")
-        #expect(setup.contains("WatchCardioModeChooser"))
+        #expect(try watch("WatchCardioSetupView+Page.swift").contains("WatchCardioModePicker("))
         #expect(modes.contains("Steady state"))
         #expect(modes.contains("Intervals"))
         #expect(setup.contains("trainingMode: mode"))

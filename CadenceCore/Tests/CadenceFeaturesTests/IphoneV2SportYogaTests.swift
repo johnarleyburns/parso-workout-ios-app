@@ -108,17 +108,15 @@ struct IphoneV2SportYogaTests {
         #expect(watch.contains("WatchIntervalSetupView"))
     }
 
-    @Test func phoneModeChooserMatchesWatchGlyphsAndLabels() throws {
+    @Test func phoneModeChoiceUsesTheWatchWords() throws {
         let mode = try source("Cadence/Cadence/Features/Cardio/CardioModeSelectionView.swift")
-        #expect(mode.contains("PhoneCardioSteadyGlyph"))
-        #expect(mode.contains("PhoneCardioIntervalsGlyph"))
+        let watch = try source("Cadence/Cadence Watch App Watch App/WatchCardioModeViews.swift")
+        for title in ["title: \"Steady state\"", "title: \"Intervals\""] {
+            #expect(mode.contains(title))
+            #expect(watch.contains(title))
+        }
         #expect(mode.contains("cardio.mode.steady"))
         #expect(mode.contains("cardio.mode.intervals"))
-        #expect(mode.contains("Steady state"))
-        #expect(mode.contains("Intervals"))
-        let watch = try source("Cadence/Cadence Watch App Watch App/WatchCardioModeViews.swift")
-        #expect(watch.contains("WatchSteadyStateGlyph"))
-        #expect(watch.contains("WatchIntervalsGlyph"))
     }
 
     @Test func yogaGuidePausesOnceAndBackKeepsRemainingTimerPaused() throws {

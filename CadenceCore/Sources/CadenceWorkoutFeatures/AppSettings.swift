@@ -131,6 +131,9 @@ public final class AppSettings {
         self.useWeatherForCoach = defaults.object(forKey: "settings.useWeatherForCoach") as? Bool ?? false
         self.lastIntervalSettings = Self.readWorkoutSettings(defaults, "settings.lastIntervalSettings", fallback: .cardioDefault)
         self.lastIntervalProtocolID = defaults.string(forKey: "settings.lastIntervalProtocolID")
+        self.swimTargetLaps = defaults.object(forKey: "settings.swimTargetLaps") as? Int ?? 20
+        self.lastCardioMode = Self.read(defaults, "settings.lastCardioMode", CardioTrainingMode.self) ?? .steady
+        raiseOldCountdowns()
         // In UI tests the countdown is off by default (so workout-start flows stay
         // fast); a test can opt in with `-preCountdown N`.
         if ProcessInfo.processInfo.arguments.contains("-uiTest") {
@@ -356,6 +359,36 @@ public final class AppSettings {
 
     public var lastIntervalSettings: WorkoutSettings {
         didSet { Self.writeWorkoutSettings(defaults, "settings.lastIntervalSettings", lastIntervalSettings) }
+    }
+
+    /// Get Ready used to be 5 seconds, and that number stayed in every saved
+    /// setting after the default became 10. Raised once; a shorter time chosen
+    /// afterwards is kept, and so is "off".
+    private func raiseOldCountdowns() {
+        let key = "settings.countdownRaisedToTen"
+        guard !defaults.bool(forKey: key) else { return }
+        defaults.set(true, forKey: key)
+        let ten = GetReadyCountdown.defaultSeconds
+        func raised(_ old: WorkoutSettings) -> WorkoutSettings {
+            guard (1..<ten).contains(old.preWorkoutCountdown) else { return old }
+            var new = old
+            new.preWorkoutCountdown = ten
+            return new
+        }
+        if (1..<ten).contains(preWorkoutCountdown) { preWorkoutCountdown = ten }
+        lastStrengthSettings = raised(lastStrengthSettings)
+        lastCardioSettings = raised(lastCardioSettings)
+        lastIntervalSettings = raised(lastIntervalSettings)
+    }
+
+    /// The pool laps aimed for last time.
+    public var swimTargetLaps: Int {
+        didSet { defaults.set(swimTargetLaps, forKey: "settings.swimTargetLaps") }
+    }
+
+    /// Steady state or intervals, whichever was picked last under any cardio.
+    public var lastCardioMode: CardioTrainingMode {
+        didSet { defaults.set(lastCardioMode.rawValue, forKey: "settings.lastCardioMode") }
     }
 
     /// The interval protocol last chosen under any cardio type. nil means the

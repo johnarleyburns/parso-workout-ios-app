@@ -68,7 +68,7 @@ struct RaceSetupView: View {
             .frame(maxWidth: .infinity)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            CadencePrimaryButton(title: "Start", tint: CadenceTheme.cardio) {
+            CadencePrimaryButton(title: "Start", tint: CadenceTheme.accent) {
                 Haptics.selection()
                 onStart(PhoneRaceSetup(kind: kind, poolLengthMeters: pool > 0 ? pool : nil))
             }
@@ -108,7 +108,7 @@ struct RaceSetupView: View {
                 .foregroundStyle(isOn ? CadenceTheme.onAccent : CadenceTheme.textPrimary)
                 .padding(.horizontal, 20)
                 .frame(minHeight: 52)
-                .background(isOn ? CadenceTheme.cardio : CadenceTheme.card, in: Capsule())
+                .background(isOn ? CadenceTheme.accent : CadenceTheme.card, in: Capsule())
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)

@@ -30,6 +30,8 @@ struct OtherCardioEntryView: View {
                     .accessibilityIdentifier("otherCardio.gps")
             }
             CardioModeSelectionView(mode: $mode, interval: $interval)
+                .onAppear { mode = settings.lastCardioMode }
+                .onChange(of: mode) { _, picked in settings.lastCardioMode = picked }
             Section {
                 ScheduleWorkoutSection(
                     title: scheduleTitle,

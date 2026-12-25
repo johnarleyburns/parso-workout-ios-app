@@ -22,14 +22,15 @@ struct WatchCardioSessionView: View {
     @State private var legSaved = false
     @State private var page: Page = .metrics
 
-    enum Page: Hashable { case controls, metrics, heart }
+    enum Page: Hashable { case controls, metrics, map, heart }
 
     private var pageIndex: Int {
-        switch page {
-        case .controls: 0
-        case .metrics: 1
-        case .heart: 2
-        }
+        pages.firstIndex(of: page) ?? 0
+    }
+
+    /// The map comes right after the numbers, for anything GPS records.
+    private var pages: [Page] {
+        spec.usesGPS ? [.controls, .metrics, .map, .heart] : [.controls, .metrics, .heart]
     }
 
     var body: some View {
@@ -123,6 +124,10 @@ struct WatchCardioSessionView: View {
             .tag(Page.controls)
             WatchCardioView(metrics: metrics, kind: kind, spec: spec)
                 .tag(Page.metrics)
+            if spec.usesGPS {
+                WatchRoutePage(isShowing: page == .map)
+                    .tag(Page.map)
+            }
             WatchHeartPage()
                 .tag(Page.heart)
         }
@@ -154,8 +159,8 @@ struct WatchCardioSessionView: View {
                 .accessibilityIdentifier("watch.cardio.autoPaused")
             }
         }
-        .watchPageIndex(current: pageIndex, count: 3)
-        .environment(\.watchPagePosition, WatchPagePosition(current: pageIndex, count: 3))
+        .watchPageIndex(current: pageIndex, count: pages.count)
+        .environment(\.watchPagePosition, WatchPagePosition(current: pageIndex, count: pages.count))
         .alert("End Workout?", isPresented: $isShowingConfirmEnd) {
             Button("End", role: .destructive) {
                 if let race { saveLeg(race, ending: true) } else { prepareSummary() }

@@ -50,7 +50,8 @@ struct FieldTest20261217FollowUpTests {
 
         let setup = try watch("WatchCardioSetupView.swift")
             + (try watch("WatchCardioModeViews.swift"))
-        #expect(setup.contains("WatchCardioModeChooser"))
+            + (try watch("WatchCardioSetupView+Page.swift"))
+        #expect(setup.contains("WatchCardioModePicker("))
         #expect(setup.contains("Steady state"))
         #expect(setup.contains("Intervals"))
         #expect(setup.contains("trainingMode: mode"))

@@ -1,5 +1,6 @@
 import SwiftUI
 import MapKit
+import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 /// Where the workout went, straight under its numbers. A tap opens it larger.

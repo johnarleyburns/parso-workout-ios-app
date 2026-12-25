@@ -103,7 +103,7 @@ struct CardioGoalSheet: View {
                     RedesignHeroCard(
                         title: hero.title, detail: hero.detail, rationale: hero.rationale,
                         citationIDs: heroCitationIDs,
-                        tint: CadenceTheme.cardio, showsAction: false, isPlain: true,
+                        tint: CadenceTheme.accent, showsAction: false, isPlain: true,
                         action: saveAndStart)
                     CardioModeSelectionView(mode: $mode, interval: $interval)
                     if scheduleOnly { scheduleSection } else {
@@ -119,7 +119,7 @@ struct CardioGoalSheet: View {
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if !scheduleOnly {
-                    CadencePrimaryButton(title: "Start", tint: CadenceTheme.cardio) {
+                    CadencePrimaryButton(title: "Start", tint: CadenceTheme.accent) {
                         Haptics.selection()
                         saveAndStart()
                     }
@@ -132,6 +132,7 @@ struct CardioGoalSheet: View {
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showingOptions) { optionsSheet }
             .onAppear { loadSettings() }
+            .onChange(of: mode) { _, picked in settings.lastCardioMode = picked }
         }
         .accessibilityIdentifier("cardioStart.screen")
     }
@@ -323,11 +324,13 @@ struct CardioGoalSheet: View {
     }
     private func loadSettings() {
         let ws = settings.lastCardioSettings
-        preWorkoutCountdown = ws.preWorkoutCountdown
+        preWorkoutCountdown = settings.preWorkoutCountdown
         gpsHighAccuracy = ws.gpsHighAccuracy
         autoPause = ws.autoPause
         useHR = ws.useHRMonitoring
         interval = settings.cardioIntervalSelection
+        // What was picked last, unless a plan already says how to train.
+        if recommendation == nil { mode = settings.lastCardioMode }
         warmupMinutes = max(1, ws.warmupMinutes)
         cooldownMinutes = max(1, ws.cooldownMinutes)
     }

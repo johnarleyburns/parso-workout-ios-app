@@ -21,19 +21,18 @@ struct WatchIntervalView: View {
     @State private var showSummary = false
     @State private var page: Page = .main
 
-    enum Page: Hashable { case controls, main, heart }
+    enum Page: Hashable { case controls, main, map, heart }
 
     @Environment(WatchWorkoutManager.self) private var watchManager
     @Environment(AppSettings.self) private var watchAppSettings
     @Environment(\.scenePhase) private var scenePhase
 
     private var pageIndex: Int {
-        switch page {
-        case .controls: 0
-        case .main: 1
-        case .heart: 2
-        }
+        pages.firstIndex(of: page) ?? 0
     }
+
+    private var usesGPS: Bool { spec?.usesGPS == true }
+    private var pages: [Page] { usesGPS ? [.controls, .main, .map, .heart] : [.controls, .main, .heart] }
 
     init(plan: IntervalPlan, kind: String, type: CardioType? = nil,
          spec: WorkoutConfigurationSpec? = nil,
@@ -104,12 +103,13 @@ struct WatchIntervalView: View {
                 onDetails: { isShowingDetails = true })
                 .tag(Page.controls)
             intervalPage.tag(Page.main)
+            if usesGPS { WatchRoutePage(isShowing: page == .map).tag(Page.map) }
             WatchHeartPage().tag(Page.heart)
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
         .sheet(isPresented: $isShowingDetails) { WatchIntervalDetailsView(plan: plan, runner: runner) }
-        .watchPageIndex(current: pageIndex, count: 3)
-        .environment(\.watchPagePosition, WatchPagePosition(current: pageIndex, count: 3))
+        .watchPageIndex(current: pageIndex, count: pages.count)
+        .environment(\.watchPagePosition, WatchPagePosition(current: pageIndex, count: pages.count))
     }
 
     private var intervalPage: some View {

@@ -81,7 +81,7 @@ struct FieldTest20261225Tests {
     }
 
     @Test func theWatchCardioPreviewHasNoDetailsPage() throws {
-        let setup = try watch("WatchCardioSetupView.swift") + watch("WatchCardioSetupView+Steady.swift")
+        let setup = try watch("WatchCardioSetupView.swift") + watch("WatchCardioSetupView+Page.swift")
         #expect(!setup.contains("optionsSheet"))
         #expect(!setup.contains("Label(\"Details\""))
         #expect(setup.contains("plannedDistanceMeters: mode == .steady ? goalDistanceMeters : nil"))

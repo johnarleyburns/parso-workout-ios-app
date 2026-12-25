@@ -360,8 +360,8 @@ extension HomeView {
                              estimatedIntensity: pendingCardioEstimate,
                              onSaved: { _ in workoutSaved(); releaseCardioWorkout() })
             }
-            .fullScreenCover(isPresented: $swimPresented, onDismiss: releaseCardioWorkout) {
-                SwimRecordView(estimatedIntensity: pendingCardioEstimate,
+            .fullScreenCover(isPresented: $swimPresented, onDismiss: { swimEntry = .setup; releaseCardioWorkout() }) {
+                SwimRecordView(estimatedIntensity: pendingCardioEstimate, entry: swimEntry,
                                  onSaved: { _ in workoutSaved(); releaseCardioWorkout() })
             }
             .fullScreenCover(isPresented: $yogaHomePresented,

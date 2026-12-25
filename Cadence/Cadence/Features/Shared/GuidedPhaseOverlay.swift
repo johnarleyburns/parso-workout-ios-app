@@ -140,7 +140,7 @@ struct GuidedPhaseOverlay: View {
                                 CadenceSectionLabel("Next")
                                 Text(verbatim: nextLabel)
                                     .cadenceFont(.title)
-                                    .foregroundStyle(CadenceTheme.cardio)
+                                    .foregroundStyle(CadenceTheme.accentText)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)

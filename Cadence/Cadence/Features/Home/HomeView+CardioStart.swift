@@ -61,6 +61,7 @@ extension HomeView {
             let setupAfterHR = cardioSetupAfterHR
             Task { @MainActor in
                 await Task.yield()
+                swimEntry = .ready
                 if setupAfterHR {
                     cardioSetupAfterHR = false
                     launch(.swim)
@@ -134,6 +135,7 @@ extension HomeView {
                 launch(kind)
             } else {
                 begin(kind)
+                pendingCardioMode = .steady
             }
         }
     }

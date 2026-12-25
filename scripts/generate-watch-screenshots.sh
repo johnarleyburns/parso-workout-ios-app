@@ -285,8 +285,11 @@ capture_appearance() {
   # Walk the interface catalogue first from a fresh install. Marketing captures
   # launch and persist live workouts; leaving that state behind made the later
   # catalogue launch stall before WatchStrengthPreview on CI.
-  install_app
-  capture_interface "$appearance"
+  # Every screen, for a design check. Nothing publishes these.
+  if [ "${CADENCE_SCREENSHOT_EVERY_SCREEN:-0}" = "1" ]; then
+    install_app
+    capture_interface "$appearance"
+  fi
   if [ "${CADENCE_WATCH_SCREENSHOT_SKIP_MARKETING:-0}" != "1" ]; then
     install_app
     prewarm

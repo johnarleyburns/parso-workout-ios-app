@@ -137,7 +137,7 @@ The checked-in light and dark sets for iPhone, iPad, and Apple Watch live in
 `docs/app-store/screenshots/`. The website uses 900×1947 WebP copies from
 `docs/assets/{light,dark}/` and `docs/assets/watch/{light,dark}/`; it shows dark
 by default and has a Dark / Light control. The **App Screenshots** workflow
-captures every screen from the Debug simulator build with seeded data. See
+captures them from the Debug simulator build with seeded data. See
 `docs/app-store/screenshot-refresh.md` for the capture matrix, the
 phone/iPad/Watch scripts, and the publish step.
 

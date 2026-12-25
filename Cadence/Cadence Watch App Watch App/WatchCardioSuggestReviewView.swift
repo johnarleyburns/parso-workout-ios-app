@@ -41,14 +41,13 @@ struct WatchCardioSuggestReviewView: View {
                             WatchHaptics.success()
                             onStart(suggestion)
                         } label: {
-                            Text("Review setup")
+                            Text("Start")
                                 .watchBodyBold()
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(WatchPillStyle(kind: .primary))
                         .disabled(watchManager.isActive)
                         .accessibilityIdentifier("watchCardio.suggest.start")
-                        .accessibilityHint("Opens the start flow for the suggested cardio workout")
                     }
                 } else if finished && needsSync {
                     VStack(alignment: .leading, spacing: 6) {

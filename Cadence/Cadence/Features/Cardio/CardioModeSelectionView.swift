@@ -4,7 +4,7 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
-/// The Steady / Intervals segmented choice shown on every cardio setup surface
+/// The Steady state / Intervals segmented choice shown on every cardio setup surface
 /// (SPEC §4.8). Choosing Intervals opens the existing interval setup flow
 /// (Intervals → protocols / Boxing / Custom).
 struct CardioModeSelectionView: View {
@@ -39,39 +39,11 @@ struct CardioModeSelectionContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 0) {
-                ForEach(CardioTrainingMode.allCases) { option in
-                    Button {
-                        Haptics.selection()
-                        mode = option
-                    } label: {
-                        Text(option == .steady ? "Steady" : "Intervals")
-                            .cadenceFont(.bodySemibold)
-                            .foregroundStyle(mode == option
-                                             ? CadenceTheme.onAccent
-                                             : CadenceTheme.textSecondary)
-                            .frame(maxWidth: .infinity, minHeight: CadenceTheme.chipHeight)
-                            .background {
-                                if mode == option {
-                                    Capsule().fill(CadenceTheme.cardio)
-                                }
-                            }
-                            .contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier(option == .steady
-                                             ? "cardio.mode.steady"
-                                             : "cardio.mode.intervals")
-                    .accessibilityLabel(option == .steady
-                                        ? Text("Steady state")
-                                        : Text("Intervals"))
-                    .accessibilityAddTraits(mode == option ? .isSelected : [])
-                }
-            }
-            .padding(4)
-            .background(CadenceTheme.card, in: Capsule())
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("cardio.mode")
+            CardioSegmentedChoice(
+                options: [.init(value: CardioTrainingMode.steady, title: "Steady state",
+                                identifier: "cardio.mode.steady"),
+                          .init(value: .intervals, title: "Intervals", identifier: "cardio.mode.intervals")],
+                selection: $mode, identifier: "cardio.mode")
 
             if mode == .intervals {
                 Button {
@@ -215,36 +187,5 @@ struct IntervalPickerView: View {
                 IntervalInfoView(option: option)
             }
         }
-    }
-}
-
-
-/// Phone counterpart of the Watch's continuous Steady state glyph.
-struct PhoneCardioSteadyGlyph: View {
-    var body: some View {
-        HStack(spacing: 4) {
-            ForEach(0..<5, id: \.self) { _ in
-                Capsule()
-                    .fill(CadenceTheme.accent)
-                    .frame(width: 16, height: 7)
-            }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
-/// Phone counterpart of the Watch's alternating work/rest bars.
-struct PhoneCardioIntervalsGlyph: View {
-    private let heights: [CGFloat] = [18, 7, 26, 12, 10]
-
-    var body: some View {
-        HStack(alignment: .center, spacing: 4) {
-            ForEach(Array(heights.enumerated()), id: \.offset) { _, height in
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(CadenceTheme.accentText)
-                    .frame(width: 10, height: height)
-            }
-        }
-        .accessibilityHidden(true)
     }
 }

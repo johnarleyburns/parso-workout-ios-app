@@ -182,7 +182,7 @@ struct FieldTest20261217FollowUpTests {
         #expect(header.contains("titleRow(card)"))
         #expect(header.contains("watchSet.lastTime"))
         #expect(!header.contains("watchSet.rpe"))
-        #expect(set.contains(".watchScreenTitle(card.exerciseName.localizedExerciseName, showsBack: false)"))
+        #expect(set.contains(".watchScreenTitle(verbatim: card.exerciseName.localizedExerciseName, showsBack: false)"))
         #expect(set.contains("lifterRow(lifter)"))
         #expect(set.contains("if model.showsEffort"))
         #expect(set.contains("watchSet.details"))
@@ -216,7 +216,7 @@ struct FieldTest20261217FollowUpTests {
         #expect(!add.contains("Text(\"Matches\")"))
         #expect(add.contains("isSearchFocused = true"))
         #expect(add.contains("Task.yield()"))
-        #expect(add.contains(".watchScreenTitle(pageTitleText, showsBack: false)"))
+        #expect(add.contains(".watchScreenTitle(verbatim: pageTitleText, showsBack: false)"))
         #expect(!add.contains("private var pageHeader"))
         #expect(add.contains("listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))"))
     }
@@ -253,7 +253,7 @@ struct FieldTest20261217FollowUpTests {
         #expect(goal.contains("CardioModeSelectionView"))
         #expect(goal.contains("mode == .intervals"))
         #expect(goal.contains("interval.protocolID"))
-        #expect(CardioTrainingMode.allCases.map(\.title) == ["Steady State", "Intervals"])
+        #expect(CardioTrainingMode.allCases.map(\.title) == ["Steady state", "Intervals"])
 
         // Scheduling a boxing/cardio session must also land on a setup surface
         // with the same Steady State / Intervals choice; only legacy HIIT skips it.

@@ -124,7 +124,7 @@ struct WatchIntervalInfoView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle(option.title, showsBack: false)
+        .watchScreenTitle(verbatim: option.title, showsBack: false)
         .accessibilityIdentifier("watch.interval.info")
     }
 }

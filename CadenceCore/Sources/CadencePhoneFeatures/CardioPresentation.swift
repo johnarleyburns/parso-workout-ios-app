@@ -57,9 +57,9 @@ public struct CardioPresentation: Equatable, Sendable {
         return true
     }
 
-    public static let returnToTodayLabel = "Return to Today"
-    public static let minimizeHint = "Minimizes the paused workout. It stays paused and is not ended or discarded."
-    public static let pausedAnnouncement = "Workout paused. Return to Today is available."
+    public static var returnToTodayLabel: String { featureText("Return to Today") }
+    public static var minimizeHint: String { featureText("Minimizes the paused workout. It stays paused and is not ended or discarded.") }
+    public static var pausedAnnouncement: String { featureText("Workout paused. Return to Today is available.") }
     public static let runningDismissReason = "Pause the workout to return to Today. Dismissing never ends it."
 }
 

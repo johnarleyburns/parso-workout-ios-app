@@ -43,7 +43,7 @@ struct WatchStrengthControlsPage: View {
                 endConfirmationOverlay
             }
         }
-        .watchScreenTitle(pageTitle, showsBack: false)
+        .watchScreenTitle(verbatim: pageTitle, showsBack: false)
     }
 
     private var controlsGrid: some View {

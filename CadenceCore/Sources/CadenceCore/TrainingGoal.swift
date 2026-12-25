@@ -12,7 +12,7 @@ public enum TrainingGoal: String, CaseIterable, Codable, Sendable, Identifiable 
 
     public var displayName: String {
         switch self {
-        case .strength:    return "Strength"
+        case .strength:    return coreText("Strength")
         case .hypertrophy: return {
             #if os(Linux)
             "Hypertrophy"

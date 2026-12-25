@@ -112,7 +112,7 @@ struct WatchWorkoutViewsView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle(String(localized: "\(sportTitle) views"))
+        .watchScreenTitle(verbatim: String(localized: "\(sportTitle) views"))
         .id(revision)
     }
 

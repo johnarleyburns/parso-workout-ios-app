@@ -74,7 +74,7 @@ struct WatchSetNumericEntrySheet: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle(target.title, showsBack: false)
+        .watchScreenTitle(verbatim: target.title, showsBack: false)
     }
 
     private var rows: [[String]] {

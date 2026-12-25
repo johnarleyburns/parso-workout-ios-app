@@ -235,7 +235,7 @@ capture_appearance() {
   capture "$appearance" cardio 12 -CadenceScreenshotCardio
   # The live workout is saved, and a relaunch would bring it back paused; keep it
   # last. The wait lets the exercise photos load.
-  capture "$appearance" workout 20 -CadenceScreenshotWorkout -CadenceScreenshotNoCoachMark
+  capture "$appearance" workout 45 -CadenceScreenshotWorkout -CadenceScreenshotNoCoachMark
   # The marketing workout launch persisted an active session. Reinstall the
   # app before the catalogue so its walk starts from clean, deterministic seed
   # state rather than recovering the marketing session on launch.

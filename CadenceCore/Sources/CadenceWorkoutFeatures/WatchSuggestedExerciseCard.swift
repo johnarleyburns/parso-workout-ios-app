@@ -6,7 +6,7 @@ import CadenceCore
 /// view renders them and the workout changes only through
 /// `WatchStrengthFlowModel.addSuggestedExercise` after the native Add confirm.
 public enum WatchSuggestedExerciseCard {
-    public static let unavailableMessage = "This exercise is no longer available. Refresh and try again."
+    public static var unavailableMessage: String { featureText("This exercise is no longer available. Refresh and try again.") }
 
     /// The catalog entry for the suggestion, matched by canonical name (the
     /// candidate was built from that name). Nil means Add must stay disabled.

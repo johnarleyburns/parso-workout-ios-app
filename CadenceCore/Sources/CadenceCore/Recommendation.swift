@@ -12,9 +12,9 @@ public enum RecommendationConfidence: Int, Sendable, Equatable, Comparable {
     }
     public var label: String {
         switch self {
-        case .low:      return "lower confidence"
-        case .moderate: return "moderate confidence"
-        case .high:     return "well supported"
+        case .low:      return coreText("lower confidence")
+        case .moderate: return coreText("moderate confidence")
+        case .high:     return coreText("well supported")
         }
     }
 }

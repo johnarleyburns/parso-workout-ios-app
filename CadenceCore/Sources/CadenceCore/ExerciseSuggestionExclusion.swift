@@ -62,10 +62,10 @@ public enum ExerciseSuggestionExclusionReason: String, CaseIterable, Codable, Id
 
     public var displayName: String {
         switch self {
-        case .notAtGym: "Not available at my gym"
-        case .injuryOrHealth: "Injury or health concern"
-        case .personalPreference: "Personal preference"
-        case .other: "Other"
+        case .notAtGym: coreText("Not available at my gym")
+        case .injuryOrHealth: coreText("Injury or health concern")
+        case .personalPreference: coreText("Personal preference")
+        case .other: coreText("Other")
         }
     }
 }

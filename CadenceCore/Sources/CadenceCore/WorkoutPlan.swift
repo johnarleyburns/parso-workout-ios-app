@@ -92,7 +92,7 @@ public struct WorkoutPlan: Equatable, Hashable, Sendable, Identifiable, Codable 
     /// A short, human display of the scheme. Strength is the only scheme.
     public var schemeSummary: String {
         switch scheme {
-        case .strength: return "Strength"
+        case .strength: return coreText("Strength")
         }
     }
 }

@@ -89,7 +89,7 @@ struct WatchWorkoutMusclesView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle(title)
+        .watchScreenTitle(verbatim: title)
         .accessibilityIdentifier("watchWorkoutMuscles")
         .sheet(isPresented: $showingAllGroups) {
             WatchMuscleGroupsBreakdownView(primary: primary, supporting: supporting)

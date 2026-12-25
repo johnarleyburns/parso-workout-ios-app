@@ -154,7 +154,7 @@ struct WatchPhoneFieldTestRequirementsTests {
         #expect(keypad.contains("lifterRow(lifter)"))
         #expect(rowText.contains(".watchBodyBold()"))
 
-        #expect(keypad.contains(".watchScreenTitle(card.exerciseName.localizedExerciseName, showsBack: false)"))
+        #expect(keypad.contains(".watchScreenTitle(verbatim: card.exerciseName.localizedExerciseName, showsBack: false)"))
         #expect(keypad.contains("ToolbarItem(placement: .bottomBar)"))
         #expect(keypad.contains("toolbarActions(card)"))
         #expect(!keypad.contains("pinnedColumn"))
@@ -200,7 +200,7 @@ struct WatchPhoneFieldTestRequirementsTests {
         #expect(add.contains("isSearchFocused = true"))
         #expect(add.contains("Task.yield()"))
         // Find title sits upper left in the shared toolbar with the back button.
-        #expect(add.contains(".watchScreenTitle(pageTitleText, showsBack: false)"))
+        #expect(add.contains(".watchScreenTitle(verbatim: pageTitleText, showsBack: false)"))
         #expect(!add.contains("private var pageHeader"))
         // The search field and results render directly in the list.
         let picker = try #require(add.range(of: "private var picker: some View"))

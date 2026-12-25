@@ -163,7 +163,7 @@ struct WatchStrengthPreview: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle(navigationTitleText)
+        .watchScreenTitle(verbatim: navigationTitleText)
         .onAppear { applyStoredDefaults() }
         .task(id: exerciseNames.joined(separator: "|")) { await loadExerciseDetails() }
         .confirmationDialog(

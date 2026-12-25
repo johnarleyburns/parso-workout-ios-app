@@ -6,7 +6,7 @@ one of our own views or functions that takes a String and it stays English in ev
 language, with nothing in the String Catalogs to show for it. This finds those
 literals; wrap them in String(localized:).
 """
-import pathlib, re, sys
+import json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Not text for a person.
@@ -173,6 +173,20 @@ def main():
                         found.append((path.relative_to(ROOT), text.count("\n", 0, at) + 1, m[1], key, lit, at))
     if "--positions" in sys.argv:
         return found
+    # The packages' own helpers look their key up in one catalog each.
+    missing = []
+    for helper, catalog in (("coreText", "CadenceCore"), ("featureText", "CadenceFeatures")):
+        path = ROOT / f"CadenceCore/Sources/{catalog}/Resources/Localizable.xcstrings"
+        known = json.loads(path.read_text())["strings"]
+        for p in sorted((ROOT / "CadenceCore/Sources").rglob("*.swift")):
+            for m in re.finditer(helper + r'\("((?:[^"\\]|\\.)*)"\)', strip(p.read_text())):
+                key = re.sub(r"\\\(.*?\)+(?=\W|$)", "%@", m[1])
+                if key not in known and "\\(" not in m[1]:
+                    missing.append(f"{p.relative_to(ROOT)}: {helper}({key!r}) is not in {path.relative_to(ROOT)}")
+    for line in missing:
+        print(line)
+    if missing:
+        return 1
     for path, line, call, label, lit, _ in found:
         print(f"{path}:{line}: {call}({label}: {lit}) is never translated; use String(localized:)")
     if found:

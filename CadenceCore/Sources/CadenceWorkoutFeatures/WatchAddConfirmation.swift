@@ -21,9 +21,9 @@ public struct WatchAddConfirmation: Equatable, Sendable {
 
         public var message: String {
             switch self {
-            case .alreadyPresent: return "Already in this workout"
-            case .unavailable(let t): return "\(t.name) is no longer available. Refresh and try again."
-            case .saveFailed(let t): return "Couldn't save \(t.name). Try again."
+            case .alreadyPresent: return featureText("Already in this workout")
+            case .unavailable(let t): return featureText("\(t.name) is no longer available. Refresh and try again.")
+            case .saveFailed(let t): return featureText("Couldn't save \(t.name). Try again.")
             }
         }
     }

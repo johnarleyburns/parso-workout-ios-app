@@ -16,9 +16,9 @@ public final class WatchSuggestedExerciseShell {
         case ready(SuggestedWorkoutExercise)
     }
 
-    public static let calculatingTitle = "Finding an exercise…"
-    public static let unavailableMessage = "Suggestions are updating—sync with iPhone and try again"
-    public static let noResultMessage = "No suitable exercise found for this workout"
+    public static var calculatingTitle: String { featureText("Finding an exercise…") }
+    public static var unavailableMessage: String { featureText("Suggestions are updating—sync with iPhone and try again") }
+    public static var noResultMessage: String { featureText("No suitable exercise found for this workout") }
 
     public let session: WatchSingleExerciseSuggestionSession
     private let loadMirror: () -> WatchMesocycleMirror?

@@ -41,9 +41,9 @@ public enum CardioSuggestionIntensity: String, Codable, Hashable, Sendable {
 
     public var displayName: String {
         switch self {
-        case .easy: return "Easy"
-        case .moderate: return "Moderate"
-        case .interval: return "Intervals"
+        case .easy: return coreText("Easy")
+        case .moderate: return coreText("Moderate")
+        case .interval: return coreText("Intervals")
         }
     }
 }

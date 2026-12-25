@@ -49,14 +49,14 @@ public struct AerobicEventDetails: Sendable, Equatable {
         
         public var displayName: String {
             switch self {
-            case .running: return "Run"
-            case .walking: return "Walk"
-            case .cycling: return "Cycle"
-            case .swimming: return "Swim"
-            case .rowing: return "Row"
+            case .running: return coreText("Run")
+            case .walking: return coreText("Walk")
+            case .cycling: return coreText("Cycle")
+            case .swimming: return coreText("Swim")
+            case .rowing: return coreText("Row")
             case .hiit: return "HIIT"
-            case .boxing: return "Boxing"
-            case .other: return "Other"
+            case .boxing: return coreText("Boxing")
+            case .other: return coreText("Other")
             }
         }
     }

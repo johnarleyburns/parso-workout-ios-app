@@ -15,10 +15,10 @@ public struct PartnerRowAccessibility: Equatable, Sendable {
     }
 
     public var label: String { name }
-    public var value: String { isSelected ? "Selected" : "Not selected" }
+    public var value: String { isSelected ? featureText("Selected") : featureText("Not selected") }
     public var hint: String {
-        isSelected ? "Double-tap to remove \(name) as a training partner"
-                   : "Double-tap to add \(name) as a training partner"
+        isSelected ? featureText("Double-tap to remove \(name) as a training partner")
+                   : featureText("Double-tap to add \(name) as a training partner")
     }
     /// The selected trait is applied only while selected.
     public var hasSelectedTrait: Bool { isSelected }

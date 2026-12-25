@@ -149,10 +149,10 @@ struct CardioOnePageTests {
     // MARK: Every language
 
     /// A literal given to a String parameter is never looked up: "Today" and every
-    /// Watch card stayed English. A literal now picks the localized overload.
+    /// Watch card stayed English. A literal can now only be a localized key.
     @Test func watchTitlesAreTranslated() throws {
         #expect(try watch("WatchPageChrome.swift")
-            .contains("@_disfavoredOverload func watchScreenTitle(_ title: String,"))
+            .contains("func watchScreenTitle(verbatim title: String,"))
         #expect(try source("scripts/check-localization-coverage.sh").contains("check-literal-localization.py"))
         #expect(try watch("WatchCardioSetupView+Page.swift")
             .contains("String(localized: \"\\(selectedOption.plan.workRounds) rounds\")"))

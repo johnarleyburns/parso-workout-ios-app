@@ -351,8 +351,9 @@ extension View {
         modifier(WatchScreenTitleTopModifier(title: .localized(title), showsBack: showsBack))
     }
 
-    /// For text already in the person's language; a literal takes the overload above.
-    @_disfavoredOverload func watchScreenTitle(_ title: String, showsBack: Bool = true) -> some View {
+    /// For text already in the person's language. The label keeps a plain literal
+    /// from landing here, where it would stay English.
+    func watchScreenTitle(verbatim title: String, showsBack: Bool = true) -> some View {
         modifier(WatchScreenTitleTopModifier(title: .plain(title), showsBack: showsBack))
     }
 

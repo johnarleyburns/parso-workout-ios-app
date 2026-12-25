@@ -27,7 +27,7 @@ struct WatchYogaPoseGuideView: View {
 
     var body: some View {
         guideContent
-            .watchScreenTitle(navigationTitleText, showsBack: false)
+            .watchScreenTitle(verbatim: navigationTitleText, showsBack: false)
         .navigationBarTitleDisplayMode(.inline)
         .fullScreenCover(isPresented: $showingPhoto) {
             enlargedPhoto

@@ -45,7 +45,7 @@ struct WatchIntervalSetupView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle(isHIIT ? model.hiitProtocol.displayName : kind)
+        .watchScreenTitle(verbatim: isHIIT ? model.hiitProtocol.displayName : kind)
     }
 
     private var hiitSetup: some View {

@@ -61,7 +61,7 @@ struct FieldTestBatch7Tests {
         let add = try watch("WatchAddExercisePicker.swift")
             + (try watch("WatchAddExercisePicker+Entry.swift"))
         #expect(add.contains("embeddedInPager"))
-        #expect(add.contains(".watchScreenTitle(pageTitleText, showsBack: false)"))
+        #expect(add.contains(".watchScreenTitle(verbatim: pageTitleText, showsBack: false)"))
         #expect(!add.contains("private var pageHeader"))
         #expect(!add.contains("Task.sleep(for: .milliseconds(400))"))
         #expect(add.contains("Task.yield()"))
@@ -74,7 +74,7 @@ struct FieldTestBatch7Tests {
         let controls = String(pages[..<heartStart.lowerBound])
         #expect(controls.contains("private var pageTitle: String"))
         #expect(controls.contains("watchManager.isPaused ? \"Paused\" : \"Controls\""))
-        #expect(controls.contains(".watchScreenTitle(pageTitle, showsBack: false)"))
+        #expect(controls.contains(".watchScreenTitle(verbatim: pageTitle, showsBack: false)"))
         #expect(controls.contains("WatchStrengthControlsTimePresentation"))
         #expect(!controls.contains("Text(Duration.seconds(watchManager.effectiveElapsed)"))
         #expect(!controls.contains("Label(watchManager.currentBPM"))
@@ -96,7 +96,7 @@ struct FieldTestBatch7Tests {
             .contains("ToolbarItem(placement: .bottomBar)"))
         let add = try watch("WatchAddExercisePicker.swift")
         #expect(!add.contains("WatchPageHeader"))
-        #expect(add.contains(".watchScreenTitle(pageTitleText, showsBack: false)"))
+        #expect(add.contains(".watchScreenTitle(verbatim: pageTitleText, showsBack: false)"))
     }
 
     @Test func watchTimerDrivenViewsDoNotInvalidateTheWholePager() throws {

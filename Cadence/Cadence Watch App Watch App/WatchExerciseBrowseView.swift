@@ -109,6 +109,6 @@ struct WatchExerciseBrowseView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle(title)
+        .watchScreenTitle(verbatim: title)
     }
 }

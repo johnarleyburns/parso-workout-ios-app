@@ -65,7 +65,7 @@ struct WatchAddExercisePicker: View {
                 }
             }
         }
-        .watchScreenTitle(pageTitleText, showsBack: false)
+        .watchScreenTitle(verbatim: pageTitleText, showsBack: false)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .sheet(isPresented: $showingBrowse) {

@@ -43,8 +43,15 @@ public enum DistanceFormat {
 
     public static func pace(secPerKm: Double?, unit: DistanceUnitPreference) -> String {
         guard let secPerKm, secPerKm.isFinite, secPerKm > 0 else { return "—" }
-        let seconds = Int((secPerKm * unitMeters(unit) / 1_000).rounded(.down))
+        guard let seconds = wholePaceSeconds(secPerKm * unitMeters(unit) / 1_000) else { return "—" }
         return String(format: "%d:%02d /%@", seconds / 60, seconds % 60, unit.abbreviation)
+    }
+
+    /// Whole seconds of a pace, or nil when nobody moves that slowly. In the first
+    /// meters a pace can be any size, and turning a huge one into the Watch's
+    /// 32-bit `Int` ends the app.
+    public static func wholePaceSeconds(_ value: Double) -> Int? {
+        value.isFinite && value >= 0 && value < 100 * 60 ? Int(value) : nil
     }
 
     public static func speed(secPerKm: Double?, unit: DistanceUnitPreference) -> String {
@@ -60,7 +67,7 @@ public enum DistanceFormat {
     /// Swimmers use time per 100, in the pool's own unit.
     public static func swimPace(secPerKm: Double?, yards: Bool) -> String {
         guard let secPerKm, secPerKm.isFinite, secPerKm > 0 else { return "—" }
-        let seconds = Int((secPerKm / 10 * (yards ? metersPerYard : 1)).rounded())
+        guard let seconds = wholePaceSeconds((secPerKm / 10 * (yards ? metersPerYard : 1)).rounded()) else { return "—" }
         return String(format: "%d:%02d /100 %@", seconds / 60, seconds % 60, yards ? "yd" : "m")
     }
 

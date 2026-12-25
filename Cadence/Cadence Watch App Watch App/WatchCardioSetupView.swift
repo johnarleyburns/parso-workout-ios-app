@@ -14,16 +14,16 @@ struct WatchCardioSetupView: View {
     var initialProtocolID: String = IntervalProtocolCatalog.fallbackID
     let onStart: (WorkoutConfigurationSpec) -> Void
 
-    @Environment(\.dismiss) private var dismiss
-    @Environment(AppSettings.self) private var watchSettings
+    @Environment(\.dismiss) var dismiss
+    @Environment(AppSettings.self) var watchSettings
     @State var helpPresented = false
-    @State private var stage: Stage = .chooser
-    @State private var mode: CardioTrainingMode = .steady
+    @State var stage: Stage = .chooser
+    @State var mode: CardioTrainingMode = .steady
     @State private var selectedProtocolID = IntervalProtocolCatalog.fallbackID
     @State private var infoOption: IntervalProtocolOption?
-    @State private var showingOptions = false
-    @State private var goalDurationSeconds: Int?
-    @State private var goalZone: Int?
+    @State var goalDistanceMeters: Double?
+    @State var goalDurationSeconds: Int?
+    @State var goalZone: Int?
     @State private var didLoadGoals = false
     @State private var didConfigureStage = false
 
@@ -36,8 +36,10 @@ struct WatchCardioSetupView: View {
         }
     }
 
-    private func setGpsOn(_ on: Bool) {
+    func setGpsOn(_ on: Bool) {
         location = on ? .outdoor : .indoor
+        // Without GPS nothing measures a ride, so its distance goal goes too.
+        if kind == .cycle, !on { goalDistanceMeters = nil }
     }
 
     private var selectedOption: IntervalProtocolOption {
@@ -56,9 +58,6 @@ struct WatchCardioSetupView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
         .watchScreenTitle(ticker: displayName, showsBack: false)
-        .sheet(isPresented: $showingOptions) {
-            optionsSheet
-        }
         .onAppear {
             if !didConfigureStage {
                 didConfigureStage = true
@@ -120,103 +119,11 @@ struct WatchCardioSetupView: View {
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity, alignment: .top)
         }
+        .scrollBounceBehavior(.basedOnSize)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
-    // MARK: Steady setup
-
-    private var steadySetupContent: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
-                Button {
-                    WatchHaptics.tap()
-                    stage = .chooser
-                } label: {
-                    WatchTitleSubtitleCard(title: modeTitle(mode), showsChevron: true)
-                }
-                .buttonStyle(.watchTap)
-                .accessibilityLabel(Text("Training mode"))
-                .accessibilityValue(Text(modeTitle(mode)))
-                .accessibilityIdentifier("watch.cardio.mode")
-
-                if usesGPSOption {
-                    Button {
-                        WatchHaptics.tap()
-                        setGpsOn(!gpsOn)
-                    } label: {
-                        WatchTitleSubtitleCard(title: "GPS", subtitle: gpsOn ? "On" : "Off")
-                    }
-                    .buttonStyle(.watchTap)
-                    .accessibilityLabel(Text("GPS"))
-                    .accessibilityValue(Text(gpsOn ? "On" : "Off"))
-                    .accessibilityIdentifier("watch.cardio.gps")
-                }
-
-                Button {
-                    WatchHaptics.tap()
-                    showingOptions = true
-                } label: {
-                    Label("Details", systemImage: "slider.horizontal.3")
-                        .watchBodyBold()
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(WatchPillStyle(kind: .secondary))
-                .accessibilityLabel(Text("Details"))
-                .accessibilityIdentifier("watch.cardio.setup.options")
-
-                startButton(title: buttonTitle) { start(mode: .steady) }
-                    .accessibilityIdentifier("watch.cardio.start")
-
-                WatchBackButton { dismiss() }
-                    .accessibilityIdentifier("watch.cardio.dismiss")
-            }
-            .padding(.horizontal, 6)
-            .padding(.vertical, 6)
-            .frame(maxWidth: .infinity, alignment: .top)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-    }
-
-    private var optionsSheet: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
-                    if kind == .swim { swimOptions }
-                    if kind == .cycle {
-                        NavigationLink {
-                            WatchCardioSuggestReviewView(onStart: { suggestion in
-                                start(suggestion: suggestion)
-                            })
-                        } label: {
-                            WatchTitleSubtitleCard(title: "Personalized",
-                                                   subtitle: "Cardio plan",
-                                                   showsChevron: true)
-                        }
-                        .buttonStyle(.watchTap)
-                        .accessibilityIdentifier("watch.cardio.personalized")
-                    }
-                    NavigationLink {
-                        WatchWorkoutViewsView(kind: kind)
-                    } label: {
-                        WatchTitleSubtitleCard(title: "\(displayName) views", showsChevron: true)
-                    }
-                    .buttonStyle(.watchTap)
-                    .accessibilityIdentifier("watch.cardio.workoutViews")
-                    WatchCardioGoalOptions(
-                        goalDurationSeconds: $goalDurationSeconds,
-                        goalZone: $goalZone)
-                    WatchBackButton { showingOptions = false }
-                        .accessibilityIdentifier("watch.cardio.details.dismiss")
-                }
-                .padding(.horizontal, 6)
-                .padding(.vertical, 6)
-            }
-            .background(WatchTone.canvas.ignoresSafeArea())
-            .watchScreenTitle("Details")
-        }
-    }
-
-    private var usesGPSOption: Bool {
+    var usesGPSOption: Bool {
         switch kind {
         case .run, .walk, .cycle, .rowing: return true
         default: return false
@@ -283,10 +190,11 @@ struct WatchCardioSetupView: View {
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity, alignment: .top)
         }
+        .scrollBounceBehavior(.basedOnSize)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
-    private func startButton(title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+    func startButton(title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
                 .watchBodyBold()
@@ -296,7 +204,7 @@ struct WatchCardioSetupView: View {
         .accessibilityLabel(Text(title))
     }
 
-    private func start(suggestion: CardioSuggestion) {
+    func start(suggestion: CardioSuggestion) {
         let spec: WorkoutConfigurationSpec
         if let protocolID = suggestion.protocolID {
             spec = WorkoutConfigurationSpec(
@@ -315,13 +223,14 @@ struct WatchCardioSetupView: View {
         dismiss()
     }
 
-    private func start(mode: CardioTrainingMode) {
+    func start(mode: CardioTrainingMode) {
         let spec = WorkoutConfigurationSpec(
             kind: kind, location: resolvedLocation,
             plannedDurationSeconds: goalDurationSeconds,
             targetZone: goalZone,
             trainingMode: mode,
-            intervalProtocolID: mode == .intervals ? selectedProtocolID : nil)
+            intervalProtocolID: mode == .intervals ? selectedProtocolID : nil,
+            plannedDistanceMeters: mode == .steady ? goalDistanceMeters : nil)
         if mode == .intervals {
             watchSettings.lastIntervalProtocolID = selectedProtocolID
         }
@@ -329,14 +238,14 @@ struct WatchCardioSetupView: View {
         dismiss()
     }
 
-    private func modeTitle(_ style: CardioTrainingMode) -> String {
+    func modeTitle(_ style: CardioTrainingMode) -> String {
         switch style {
         case .steady: return String(localized: "Steady state")
         case .intervals: return String(localized: "Intervals")
         }
     }
 
-    private var displayName: String {
+    var displayName: String {
         switch kind {
         case .run: return String(localized: "Run")
         case .walk: return String(localized: "Walk")
@@ -352,7 +261,7 @@ struct WatchCardioSetupView: View {
         }
     }
 
-    private var buttonTitle: LocalizedStringKey {
+    var buttonTitle: LocalizedStringKey {
         switch kind {
         case .run: return "Start run"
         case .walk: return "Start walk"

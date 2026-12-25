@@ -157,7 +157,9 @@ final class WatchStoreBootstrap: ObservableObject {
         }
         catalogPreparationStarted = true
         let revision = StarterLibraryReconciliation.revision()
-        Task.detached(priority: .utility) {
+        // Lowest priority: after an update this decodes the whole database, and on
+        // the Watch's two cores anything higher makes buttons miss taps.
+        Task.detached(priority: .background) {
             let context = ModelContext(container)
             _ = try? StarterLibraryReconciliation.reconcileIfStale(context, revision: revision)
         }

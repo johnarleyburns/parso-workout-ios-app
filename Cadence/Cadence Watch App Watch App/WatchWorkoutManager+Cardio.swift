@@ -21,6 +21,7 @@ extension WatchWorkoutManager {
         }
         setActiveScheduledOccurrence(scheduledOccurrence)
         beginCardioSession(ownsSession: ownsSession)
+        route.setGoal(spec)
         let type = cardioType ?? CardioType(rawValue: rawType) ?? .other
         let isSwim = spec?.kind == .swim || rawType == "swim" || type == .swim
         if trackInactivity {

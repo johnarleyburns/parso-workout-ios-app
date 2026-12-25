@@ -14,6 +14,8 @@ public struct WorkoutConfigurationSpec: Equatable {
     public let location: Location
     public let heartRateEnabled: Bool
     public let plannedDurationSeconds: Int?
+    /// A distance goal; a workout has this or a planned time, never both.
+    public let plannedDistanceMeters: Double?
     public let targetZone: Int?
     public let trainingMode: CardioTrainingMode
     /// The chosen interval protocol when `trainingMode == .intervals`.
@@ -34,7 +36,9 @@ public struct WorkoutConfigurationSpec: Equatable {
     public init(kind: CardioKind, location: Location = .indoor, heartRateEnabled: Bool = true,
                 plannedDurationSeconds: Int? = nil, targetZone: Int? = nil,
                 trainingMode: CardioTrainingMode = .steady,
-                intervalProtocolID: String? = nil) {
+                intervalProtocolID: String? = nil,
+                plannedDistanceMeters: Double? = nil) {
+        self.plannedDistanceMeters = plannedDistanceMeters
         self.kind = kind
         self.location = location
         self.heartRateEnabled = heartRateEnabled
@@ -49,6 +53,7 @@ public struct WorkoutConfigurationSpec: Equatable {
                 trainingMode: CardioTrainingMode = .steady,
                 intervalProtocolID: String? = nil) {
         self.heartRateEnabled = true
+        self.plannedDistanceMeters = nil
         self.plannedDurationSeconds = plannedDurationSeconds
         self.targetZone = targetZone
         self.trainingMode = trainingMode
@@ -261,7 +266,8 @@ public final class CardioMetricsModel {
         }
         guard let sec = currentPaceSecPerKm, sec.isFinite, sec > 0 else { return "--" }
         let perUnit: Double = distanceUnit == .kilometers ? sec : sec * 1.609344
-        let m = Int(perUnit) / 60, s = Int(perUnit) % 60
+        guard let seconds = DistanceFormat.wholePaceSeconds(perUnit) else { return "--" }
+        let m = seconds / 60, s = seconds % 60
         let label = distanceUnit == .kilometers ? "/km" : "/mi"
         return String(format: "%d:%02d %@", m, s, label)
     }
@@ -283,8 +289,8 @@ public final class CardioMetricsModel {
     }
 
     public func formatSplit() -> String {
-        guard let split = splitPer500m else { return "--" }
-        let m = Int(split) / 60, s = Int(split) % 60
+        guard let split = splitPer500m, let seconds = DistanceFormat.wholePaceSeconds(split) else { return "--" }
+        let m = seconds / 60, s = seconds % 60
         return String(format: "%d:%02d /500m", m, s)
     }
 }

@@ -39,6 +39,22 @@ extension HomeView {
                          intervalOverride: interval.customPlan)
     }
 
+    /// A triathlon owns the phone's one live workout from the swim to the finish.
+    func startRace(_ setup: PhoneRaceSetup) {
+        guard active.liveWorkout.active == nil,
+              case .granted = active.liveWorkout.requestStart(
+                intent: LiveWorkoutStartIntent(kind: .outdoorCardio(id: setup.id, type: setup.kind.legs[0]),
+                                               routePayload: setup.kind.rawValue, origin: .homeStart),
+                descriptorName: MultisportResult.name(setup.kind)) else {
+            showWorkoutConflict = true
+            return
+        }
+        Task { @MainActor in
+            await Task.yield()
+            phoneRace = setup
+        }
+    }
+
     func handleCardioGoalDismiss() {
         if pendingSwimAfterCardioStart {
             pendingSwimAfterCardioStart = false

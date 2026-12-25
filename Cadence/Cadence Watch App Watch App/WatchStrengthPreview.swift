@@ -17,7 +17,6 @@ struct WatchStrengthPreview: View {
     @AppStorage(WatchStrengthPreviewDefaults.partnersKey) private var lastPartners = ""
     @AppStorage(WatchStrengthPreviewDefaults.restSecondsKey) private var lastRestSeconds = 60
     @AppStorage(WatchStrengthPreviewDefaults.partnersChosenKey) private var partnersChosen = false
-    @AppStorage(WatchStrengthPreviewDefaults.startingLifterKey) private var lastStartingLifter = ""
     @State var setup: WatchStrengthPreviewSetup
     @State var exerciseNames: [String]
     @State var addedPrescriptions: [String: PlannedExercisePrescription] = [:]
@@ -333,8 +332,6 @@ struct WatchStrengthPreview: View {
         setup.restSeconds = WatchStrengthPreviewDefaults.restSeconds(stored: lastRestSeconds)
         setup.partnerNames = WatchStrengthPreviewDefaults.partnerNames(stored: lastPartners,
             launchPartners: launchPartners, previouslyChosen: partnersChosen)
-        setup.startingLifterName = WatchStrengthPreviewDefaults.startingLifter(
-            stored: lastStartingLifter, partnerNames: setup.normalizedPartnerNames)
     }
 
     private func removeExercise(named name: String) {
@@ -387,7 +384,6 @@ struct WatchStrengthPreview: View {
         lastRepPattern = WatchStrengthPreviewDefaults.repsText(displayedReps)
         lastRestSeconds = setup.restSeconds ?? WatchStrengthPreviewDefaults.fallbackRestSeconds
         lastPartners = WatchCustomStrengthDefaults.encodedPartners(setup.normalizedPartnerNames)
-        lastStartingLifter = setup.normalizedStartingLifterName ?? ""
         partnersChosen = true
     }
 

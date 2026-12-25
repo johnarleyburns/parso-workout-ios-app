@@ -14,6 +14,7 @@ public enum WatchVoiceCue: Equatable, Sendable {
     case restComplete
     case workoutComplete
     case split(SplitCue)
+    case goal(GoalCueTracker.Cue, movingSeconds: TimeInterval)
 
     public var speechText: String {
         switch self {
@@ -42,6 +43,8 @@ public enum WatchVoiceCue: Equatable, Sendable {
             return "Workout complete"
         case .split(let cue):
             return SplitCuePhrase.spoken(cue)
+        case .goal(let cue, let movingSeconds):
+            return SplitCuePhrase.spoken(cue, movingSeconds: movingSeconds)
         }
     }
 
@@ -55,6 +58,7 @@ public enum WatchVoiceCue: Equatable, Sendable {
         case .restComplete: return "restComplete"
         case .workoutComplete: return "workoutComplete"
         case .split(let cue): return "split:\(cue.index)"
+        case .goal(let cue, _): return "goal:\(cue)"
         }
     }
 }

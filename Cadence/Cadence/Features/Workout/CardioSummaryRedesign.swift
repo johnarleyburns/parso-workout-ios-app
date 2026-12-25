@@ -1,6 +1,5 @@
 import SwiftUI
 import Charts
-import MapKit
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
@@ -48,7 +47,11 @@ struct CardioSummaryRedesign: View {
                     .foregroundStyle(CadenceTheme.textTertiary)
             }
             metricsGrid(display.metrics)
-            rowsCard(display.rows)
+            if data.route.count > 1 {
+                CardioSummaryRouteCard(route: data.route) { activeSheet = .route }
+            }
+            // The route is on the page itself, so it needs no row of its own.
+            rowsCard(display.rows.filter { $0.id != .route })
         }
         .frame(maxWidth: 680, alignment: .leading)
         .sheet(item: $activeSheet) { sheet in
@@ -239,30 +242,14 @@ struct CardioSummaryRedesign: View {
 
     private var routeSheet: some View {
         StrengthSheetChrome(title: String(localized: "Route")) {
-            Map(initialPosition: .region(routeRegion)) {
-                MapPolyline(coordinates: data.route.map {
-                    CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon)
-                })
-                .stroke(CadenceTheme.cardio, lineWidth: 4)
-            }
-            .frame(minHeight: 300)
-            .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
-                                        style: .continuous))
-            .accessibilityIdentifier("summary.map")
+            CardioSummaryRouteMap(route: data.route, isInteractive: true)
+                .frame(minHeight: 300)
+                .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
+                                            style: .continuous))
+                .accessibilityIdentifier("summary.map")
             Spacer(minLength: 0)
             sheetDoneButton()
         }
-    }
-
-    private var routeRegion: MKCoordinateRegion {
-        let lats = data.route.map(\.lat), lons = data.route.map(\.lon)
-        let minLat = lats.min() ?? 0, maxLat = lats.max() ?? 0
-        let minLon = lons.min() ?? 0, maxLon = lons.max() ?? 0
-        let center = CLLocationCoordinate2D(latitude: (minLat + maxLat) / 2,
-                                            longitude: (minLon + maxLon) / 2)
-        let span = MKCoordinateSpan(latitudeDelta: max(0.005, (maxLat - minLat) * 1.4),
-                                    longitudeDelta: max(0.005, (maxLon - minLon) * 1.4))
-        return MKCoordinateRegion(center: center, span: span)
     }
 
     private var warmCoolSheet: some View {

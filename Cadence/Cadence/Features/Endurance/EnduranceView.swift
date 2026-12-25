@@ -11,7 +11,8 @@ struct EnduranceView: View {
     @Environment(AppSettings.self) private var settings
     @State private var model = EnduranceHistoryModel()
     @State private var preferences = ActivityPreferences.shared
-    @State private var sport: CardioType = .run
+    /// nil is triathlon, which is several sports in one.
+    @State private var sport: CardioType? = .run
     @State private var period: DistanceTotals.Period = .week
     @State private var goalsPresented = false
     @State private var gearEditing: GearItem?
@@ -21,7 +22,8 @@ struct EnduranceView: View {
     var body: some View {
         List {
             if let history = model.history {
-                if history.sports.isEmpty { emptySection } else { totals(history) }
+                totals(history)
+                if sport == nil { EnduranceRacesSection(races: history.races, unit: unit) }
                 goalsSection(history)
                 racePlanSection(history)
                 if !history.records.isEmpty { recordsSection(history.records) }
@@ -57,15 +59,16 @@ struct EnduranceView: View {
     // MARK: Totals
 
     private func totals(_ history: EnduranceHistory) -> some View {
-        let sports = history.sports
-        let shown = sports.contains(sport) ? sport : sports[0]
+        let sports = history.sports.isEmpty ? [CardioType.run] : history.sports
+        let shown = sport.map { sports.contains($0) ? $0 : sports[0] }
+        let isEmpty = shown == nil ? history.races.isEmpty : history.sports.isEmpty
         return Section {
-            if sports.count > 1 {
-                Picker("Sport", selection: Binding(get: { shown }, set: { sport = $0 })) {
-                    ForEach(sports) { Text(verbatim: $0.displayName).tag($0) }
-                }
-                .accessibilityIdentifier("endurance.sport")
+            Picker("Sport", selection: Binding(get: { shown }, set: { sport = $0 })) {
+                ForEach(sports) { Text(verbatim: $0.displayName).tag(CardioType?.some($0)) }
+                Text(verbatim: MultisportResult.name(.triathlon)).tag(CardioType?.none)
             }
+            .accessibilityIdentifier("endurance.sport")
+            if isEmpty { emptyNote(isTriathlon: shown == nil) } else {
             Picker("Period", selection: $period) {
                 Text("Week").tag(DistanceTotals.Period.week)
                 Text("Month").tag(DistanceTotals.Period.month)
@@ -73,18 +76,25 @@ struct EnduranceView: View {
             }
             .pickerStyle(.segmented)
             .accessibilityIdentifier("endurance.period")
-            DistanceTotalsChart(totals: DistanceTotals.series(history.entries, type: shown, period: period),
-                                type: shown, period: period, unit: unit)
+            DistanceTotalsChart(
+                totals: shown.map { DistanceTotals.series(history.entries, type: $0, period: period) }
+                    ?? DistanceTotals.series(history.races.map(\.entry), period: period),
+                type: shown ?? .other, period: period, unit: unit)
+            }
         } header: {
             Text("Distance")
         }
     }
 
-    private var emptySection: some View {
-        Section {
-            Text("Runs, rides and swims with a distance show up here, whichever watch recorded them.")
-                .foregroundStyle(CadenceTheme.textSecondary)
+    private func emptyNote(isTriathlon: Bool) -> some View {
+        Group {
+            if isTriathlon {
+                Text("Record a triathlon from Cardio, on iPhone or Apple Watch, and it shows up here with every sport, T1 and T2.")
+            } else {
+                Text("Runs, rides and swims with a distance show up here, whichever watch recorded them.")
+            }
         }
+        .foregroundStyle(CadenceTheme.textSecondary)
     }
 
     // MARK: Goals

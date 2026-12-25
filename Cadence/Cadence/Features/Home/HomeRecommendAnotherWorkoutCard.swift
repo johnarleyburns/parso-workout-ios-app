@@ -32,6 +32,8 @@ struct HomeRecommendAnotherWorkoutCard: View {
     let recommendation: HomeRecommendation
     let onStart: () -> Void
     let onShowAnother: () -> Void
+    /// Opens the workout itself, with no summary page in between.
+    var onPreview: (() -> Void)?
 
     @Environment(AppSettings.self) private var settings
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -39,7 +41,7 @@ struct HomeRecommendAnotherWorkoutCard: View {
 
     var body: some View {
         Button {
-            showInfo = true
+            if let onPreview { onPreview() } else { showInfo = true }
         } label: {
             HStack(spacing: CadenceTheme.rowGap) {
                 VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
@@ -80,6 +82,11 @@ struct HomeRecommendAnotherWorkoutCard: View {
             .filter { !$0.isEmpty }.joined(separator: ", ")))
         .accessibilityHint(Text("Opens the recommendation details"))
         .accessibilityIdentifier("home.recommendAnotherWorkout")
+        .contextMenu {
+            if onPreview != nil {
+                Button("Another", systemImage: "arrow.triangle.2.circlepath", action: onShowAnother)
+            }
+        }
         .sheet(isPresented: $showInfo) {
             HomeRecommendationDetailSheet(
                 recommendation: recommendation,

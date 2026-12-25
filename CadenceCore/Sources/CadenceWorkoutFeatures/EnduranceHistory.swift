@@ -1,4 +1,5 @@
 import CadenceCore
+import CadenceFeatures
 import Foundation
 #if canImport(SwiftData)
 import SwiftData
@@ -8,10 +9,13 @@ import SwiftData
 public struct EnduranceHistory: Equatable, Sendable {
     public var entries: [DistanceEntry]
     public var records: [BestEffortRecord]
+    /// Triathlons and the like, newest first.
+    public var races: [EnduranceRace]
 
-    public init(entries: [DistanceEntry] = [], records: [BestEffortRecord] = []) {
+    public init(entries: [DistanceEntry] = [], records: [BestEffortRecord] = [], races: [EnduranceRace] = []) {
         self.entries = entries
         self.records = records
+        self.races = races
     }
 
     public var sports: [CardioType] { DistanceTotals.sports(in: entries) }
@@ -50,7 +54,56 @@ public struct EnduranceHistory: Equatable, Sendable {
             if let efforts = detail.bestEfforts, !efforts.isEmpty { runs.append((row.id, row.start, efforts)) }
         }
         if context.hasChanges { try context.save() }
-        return EnduranceHistory(entries: entries, records: BestEffortRecords.fastest(runs))
+        return EnduranceHistory(entries: entries, records: BestEffortRecords.fastest(runs),
+                                races: EnduranceRace.all(in: rows))
+    }
+#endif
+}
+
+/// A finished race as one result: every sport, the changes between them, the total.
+public struct EnduranceRace: Equatable, Sendable, Identifiable {
+    public let id: UUID
+    /// Any leg's page shows the whole race; this is the first one's.
+    public let firstWorkoutID: UUID
+    public let result: MultisportResult
+
+    public init(id: UUID, firstWorkoutID: UUID, result: MultisportResult) {
+        self.id = id
+        self.firstWorkoutID = firstWorkoutID
+        self.result = result
+    }
+
+    public var start: Date { result.legs.first?.start ?? .distantPast }
+    public var meters: Double { result.legs.reduce(0) { $0 + $1.meters } }
+
+    /// The race as one line of a distance total. Its time includes the changes.
+    public var entry: DistanceEntry {
+        DistanceEntry(type: .other, start: start, meters: meters, movingSeconds: result.totalSeconds)
+    }
+
+    /// "Swim 12:01 · T1 1:40 · Cycle 41:12 · T2 0:58 · Run 24:30"
+    public var breakdown: String {
+        result.rows.map { row in
+            switch row {
+            case .leg(let leg): return "\(leg.type.displayName) \(Format.duration(leg.seconds))"
+            case .transition(let number, let seconds): return "T\(number) \(Format.duration(seconds))"
+            }
+        }.joined(separator: " · ")
+    }
+
+#if canImport(SwiftData)
+    static func all(in workouts: [CardioWorkout]) -> [EnduranceRace] {
+        var legs: [UUID: [CardioWorkout]] = [:]
+        for workout in workouts where workout.activityDetailData.contains("raceID") {
+            guard let race = workout.activityDetail.multisport else { continue }
+            legs[race.raceID, default: []].append(workout)
+        }
+        return legs.compactMap { id, workouts -> EnduranceRace? in
+            // One sport on its own is just that workout.
+            guard workouts.count > 1, let first = workouts.min(by: { $0.start < $1.start }),
+                  let result = MultisportResult(workouts: workouts, raceID: id) else { return nil }
+            return EnduranceRace(id: id, firstWorkoutID: first.id, result: result)
+        }.sorted { $0.start > $1.start }
     }
 #endif
 }

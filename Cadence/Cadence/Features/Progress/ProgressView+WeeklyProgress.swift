@@ -5,25 +5,28 @@ import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 extension ProgressAnalyticsView {
-    /// Progress root top card: the existing compact three-ring weekly card.
-    @ViewBuilder
+    /// Progress root top card: the existing compact three-ring weekly card. While
+    /// the week is added up the same card stands there with its numbers blanked,
+    /// so the page never moves when they arrive.
     var progressWeeklyHeader: some View {
-        if let display = progressWeeklyDisplay {
-            ProgressWeeklyIntentCard(display: display)
-        }
+        let isReady = preparedFacts != nil && preparedWeeklySummary != nil
+        return ProgressWeeklyIntentCard(display: progressWeeklyDisplay)
+            .redacted(reason: isReady ? [] : .placeholder)
+            .allowsHitTesting(isReady)
+            .accessibilityHidden(!isReady)
     }
 
-    /// Weekly display built from the prepared section data.
-    private var progressWeeklyDisplay: WeeklyIntentDisplay? {
-        guard let facts = preparedFacts, let summary = preparedWeeklySummary else { return nil }
+    /// Weekly display built from the prepared section data; zeros until it is there.
+    private var progressWeeklyDisplay: WeeklyIntentDisplay {
+        let setsByGroup = preparedFacts?.weeklySetsByGroup ?? [:]
         let goal = settings.coachSchedulePreferences.weeklySetsPerMuscleGoal
         let rows = HomeDashboardPresenter.volumeRows(
-            setsByGroup: facts.weeklySetsByGroup,
+            setsByGroup: setsByGroup,
             tracked: settings.coachSchedulePreferences.trackedMuscleGroups)
         let tracked = rows.filter(\.isTracked)
         // FEATURE_PARITY: the Strength ring is weekly strength sets, matching
         // Today's rings card, not muscle-coverage count.
-        let strengthSets = facts.weeklySetsByGroup.values.reduce(0.0, +)
+        let strengthSets = setsByGroup.values.reduce(0.0, +)
         let strengthTarget = max(1, Double(max(1, goal) * max(1, tracked.count)))
         let strengthProgress = HomeDashboardState.Progress(
             completed: strengthSets,
@@ -32,7 +35,7 @@ extension ProgressAnalyticsView {
                                 bundle: FeatureLocalization.bundle),
             normalized: min(1, max(0, strengthSets / strengthTarget)))
         let cardioTarget = max(1, settings.coachSchedulePreferences.weeklyCardioTargetMinutes)
-        let cardioMinutes = summary.cardio.moderateEquivalentMinutes
+        let cardioMinutes = preparedWeeklySummary?.cardio.moderateEquivalentMinutes ?? 0
         let cardioProgress = HomeDashboardState.Progress(
             completed: cardioMinutes,
             target: cardioTarget,
@@ -40,7 +43,7 @@ extension ProgressAnalyticsView {
                                 bundle: FeatureLocalization.bundle),
             normalized: min(1, max(0, cardioMinutes / cardioTarget)))
         let yogaTarget = max(1, settings.coachSchedulePreferences.weeklyYogaTargetMinutes)
-        let yogaMinutes = summary.yogaMinutes ?? 0
+        let yogaMinutes = preparedWeeklySummary?.yogaMinutes ?? 0
         let yogaProgress = HomeDashboardState.Progress(
             completed: yogaMinutes,
             target: yogaTarget,

@@ -55,3 +55,41 @@ public enum WatchCardioPlanTarget {
         return max(0, Double(durationSeconds) - max(0, elapsed))
     }
 }
+
+extension WorkoutConfigurationSpec {
+    /// 0...1 towards the time or distance goal, or nil without one.
+    public func goalProgress(elapsed: TimeInterval, distanceMeters: Double) -> Double? {
+        if let plannedDistanceMeters, plannedDistanceMeters > 0 {
+            return min(1, max(0, distanceMeters / plannedDistanceMeters))
+        }
+        return WatchCardioPlanTarget.progress(elapsed: elapsed, durationSeconds: plannedDurationSeconds)
+    }
+
+    /// "5K" for a distance goal.
+    public func distanceGoalTitle(type: CardioType, unit: DistanceUnitPreference) -> String? {
+        guard let plannedDistanceMeters, plannedDistanceMeters > 0 else { return nil }
+        return CardioGoalPreset.title(meters: plannedDistanceMeters, type: type, unit: unit)
+    }
+
+    /// Halfway and reached, for the goal this workout has.
+    public var goalCues: GoalCueTracker? {
+        GoalCueTracker(goalMeters: plannedDistanceMeters ?? plannedDurationSeconds.map(Double.init))
+    }
+}
+
+extension WorkoutConfigurationSpec.CardioKind {
+    public var cardioType: CardioType {
+        switch self {
+        case .run: .run
+        case .walk: .walk
+        case .cycle: .cycle
+        case .swim: .swim
+        case .hiit: .hiit
+        case .boxing: .boxing
+        case .rowing: .rowing
+        case .elliptical: .elliptical
+        case .stairClimber: .stairClimber
+        case .other, .strength: .other
+        }
+    }
+}

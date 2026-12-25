@@ -12,6 +12,9 @@ final class PhoneCardioContext {
     let recorder: CardioRecorder?
     let customTitle: String?
     let goalMeters: Double?
+    /// Set while a triathlon leg is recorded, so a leg the app has to finish by
+    /// itself still belongs to its race.
+    let multisport: MultisportLegReference?
     /// Swim only: kept current by the swim view.
     var laps = 0
     var targetLaps = 20
@@ -19,7 +22,9 @@ final class PhoneCardioContext {
     var splitCues: SplitCueTracker?
     /// Announces halfway to the goal and reaching it.
     var goalCues: GoalCueTracker?
-    init(recorder: CardioRecorder?, customTitle: String? = nil, goalMeters: Double? = nil) {
+    init(recorder: CardioRecorder?, customTitle: String? = nil, goalMeters: Double? = nil,
+         multisport: MultisportLegReference? = nil) {
+        self.multisport = multisport
         self.recorder = recorder; self.customTitle = customTitle; self.goalMeters = goalMeters
     }
 }

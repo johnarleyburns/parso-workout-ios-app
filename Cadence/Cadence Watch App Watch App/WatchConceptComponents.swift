@@ -85,14 +85,16 @@ struct WatchSetActionButtonStyle: ButtonStyle {
 struct WatchMenuCardButtonStyle: ButtonStyle {
     var fill: Color = WatchTone.surface
     var foreground: Color = WatchTone.primary
+    /// The whole card's height, to line up with a neighbor; nil is the list size.
+    var height: CGFloat?
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .watchBodySemibold()
             .foregroundStyle(foreground)
-            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: height ?? 48, alignment: .leading)
             .padding(.horizontal, 12)
-            .padding(.vertical, 5)
+            .padding(.vertical, height == nil ? 5 : 0)
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(fill))
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.8 : 1)

@@ -111,28 +111,11 @@ struct WatchCladironConceptGuardTests {
         #expect(rest.contains("floatingAdvanceButton"))
     }
 
-    @Test func partnersScreenOffersFirstTurnSelectionAndOneDone() throws {
-        let partners = try watch("WatchPartnersView.swift")
-        #expect(partners.contains("model.performerOptionsInRotationOrder"))
-        #expect(!partners.contains("movePerformerAtRotationOffset"))
-        #expect(!partners.contains("isReordering"))
-        #expect(!partners.contains("watchPartners.reorder"))
-        #expect(partners.contains("Text(status)"))
-        #expect(partners.contains("Text(\"Done\")"))
-        #expect(partners.contains("watchPartners.done"))
-        #expect(partners.contains("isCurrent ? \"Lifting\""))
-
-        let picker = try watch("WatchStrengthPreviewPickers.swift")
-        #expect(picker.contains("Section(\"Starts first\")"))
-        #expect(picker.contains("setup.startingLifterName = name"))
-    }
-
     @Test func liftReviewMatchesTheConceptAndPassesTheStarter() throws {
         let preview = try watch("WatchStrengthPreview.swift")
         #expect(preview.contains("WatchTitleSubtitleCard("))
         #expect(preview.contains("title: \"Rep scheme\""))
         #expect(preview.contains("WatchStrengthPreviewDefaults.partnersValueText"))
-        #expect(preview.contains("WatchStrengthPreviewDefaults.startingLifter("))
         #expect(preview.contains("startingPerformerName: startedStartingLifter"))
         #expect(preview.contains("WatchPrimaryStartButton"))
         #expect(preview.contains("navigationTitleText"))
@@ -143,11 +126,12 @@ struct WatchCladironConceptGuardTests {
 
     @Test func cardioSetupLiveAndControlsMatchTheConcept() throws {
         let setup = try watch("WatchCardioSetupView.swift")
+        let steady = try watch("WatchCardioSetupView+Steady.swift")
         #expect(setup.contains(".watchScreenTitle(ticker: displayName, showsBack: false)"))
         #expect(setup.contains("WatchCardioModeChooser"))
-        #expect(setup.contains("WatchTitleSubtitleCard(title: \"GPS\""))
+        #expect(steady.contains("WatchTitleSubtitleCard(title: \"GPS\""))
         #expect(setup.contains("watch.cardio.start"))
-        #expect(setup.contains("WatchCardioGoalOptions"))
+        #expect(steady.contains("WatchCardioGoalOptions("))
 
         let live = try watch("WatchCardioView.swift")
             + (try watch("WatchCardioMetricFaces.swift"))

@@ -213,7 +213,6 @@ private struct OutdoorCardioLiveScreen: View {
                                 model.phoneCardioUserAction()
                                 Haptics.play(.setLogged)
                             },
-                            onDiscard: clock.elapsed(now: Date()) < 60 ? onCancel : nil,
                             idPrefix: "outdoor")
                     }
                 }

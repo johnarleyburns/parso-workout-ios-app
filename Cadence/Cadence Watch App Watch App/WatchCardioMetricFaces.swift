@@ -86,8 +86,8 @@ struct WatchCardioOverviewFace: View {
                     .foregroundStyle(WatchTone.accent)
                     .accessibilityIdentifier("watch.cardio.elapsed")
             }
-            if let progress = WatchCardioPlanTarget.progress(elapsed: metrics.elapsed,
-                                                             durationSeconds: spec.plannedDurationSeconds) {
+            if let progress = spec.goalProgress(elapsed: metrics.elapsed,
+                                                 distanceMeters: metrics.distanceMeters) {
                 WatchLinearProgressBar(progress: progress, tint: WatchTone.accent)
                     .padding(.horizontal, 4)
             }
@@ -164,19 +164,21 @@ struct WatchCardioOverviewFace: View {
 
     @ViewBuilder
     private var targetLine: some View {
-        if let target = WatchCardioPlanTarget.text(durationSeconds: spec.plannedDurationSeconds,
-                                                   zone: spec.targetZone) {
+        let distanceGoal = spec.distanceGoalTitle(type: metrics.kind.cardioType, unit: metrics.distanceUnit)
+        let plan = WatchCardioPlanTarget.text(durationSeconds: spec.plannedDurationSeconds, zone: spec.targetZone)
+        let target = [distanceGoal, plan].compactMap { $0 }.joined(separator: " · ")
+        if !target.isEmpty {
             VStack(spacing: 3) {
                 Text(target)
                     .watchBodySemibold()
                     .foregroundStyle(WatchTone.accent)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                if let progress = WatchCardioPlanTarget.progress(elapsed: metrics.elapsed,
-                                                                 durationSeconds: spec.plannedDurationSeconds) {
+                if let progress = spec.goalProgress(elapsed: metrics.elapsed,
+                                                 distanceMeters: metrics.distanceMeters) {
                     WatchLinearProgressBar(progress: progress, tint: WatchTone.accent)
                         .padding(.horizontal, 4)
-                        .accessibilityLabel(Text("Planned time"))
+                        .accessibilityLabel(Text("Goal"))
                 }
             }
             .padding(.top, 1)

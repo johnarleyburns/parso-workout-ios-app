@@ -603,15 +603,12 @@ struct PhoneFieldTest20261223Tests {
     }
 
     @Test func w10PartnersHasOneDoneAndNoReorderControls() throws {
-        let partners = try watch("WatchPartnersView.swift")
+        // Redesigned 2026-12-25: one shared list, only partners, checks and Done.
+        let partners = try watch("WatchPartnersView.swift") + watch("WatchPartnerList.swift")
         #expect(!partners.contains("isReordering"))
         #expect(!partners.contains("movePerformerAtRotationOffset"))
-        #expect(!partners.contains("watchPartners.reorder"))
-        #expect(!partners.contains("Done reordering"))
+        #expect(!partners.contains("Section("))
         #expect(partners.components(separatedBy: "\"Done\"").count - 1 == 1)
-        #expect(partners.contains("Text(\"Done\")"))
-        #expect(partners.contains("model.selectPerformer(at: option.index)"))
-        #expect(partners.contains("close()"))
         #expect(!partners.contains("WatchBackButton"))
         #expect(partners.contains(".watchScreenTitle(\"Partners\", showsBack: false)"))
     }

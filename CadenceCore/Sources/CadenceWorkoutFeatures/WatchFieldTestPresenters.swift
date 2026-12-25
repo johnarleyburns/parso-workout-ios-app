@@ -179,6 +179,12 @@ public enum WatchStrengthControlsPresentation {
 }
 
 public enum WatchPartnerDirectory {
+    /// Every partner the Partners screen lists, once each. The order does not
+    /// change when someone is checked, so rows never move under a finger.
+    public static func roster(known: [String], inWorkout: [String]) -> [String] {
+        addable(allNames: known + inWorkout, currentNames: [])
+    }
+
     /// Names the user has trained with before that are not already in this
     /// workout's rotation. Case/whitespace variants count as the same person.
     public static func addable(allNames: [String], currentNames: [String]) -> [String] {

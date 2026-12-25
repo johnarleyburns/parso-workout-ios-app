@@ -46,10 +46,10 @@ struct CladironFollowUpRegressionTests {
     }
 
     @Test func watchCardioSetupOffersGoalOptionsAndKeepsStartLabels() throws {
-        let setup = try watch("WatchCardioSetupView.swift")
+        let setup = try watch("WatchCardioSetupView.swift") + watch("WatchCardioSetupView+Steady.swift")
         let goals = try watch("WatchCardioGoalOptions.swift")
         #expect(setup.contains("WatchCardioGoalOptions("))
-        #expect(goals.contains("watch.cardio.goal.duration.none"))
+        #expect(goals.contains("watch.cardio.goal.none"))
         #expect(goals.contains("watch.cardio.goal.duration."))
         #expect(goals.contains("watch.cardio.goal.zone.none"))
         #expect(goals.contains("watch.cardio.goal.zone."))
@@ -58,7 +58,7 @@ struct CladironFollowUpRegressionTests {
         #expect(setup.contains("goalDurationSeconds = plannedDurationSeconds"))
         #expect(setup.contains("goalZone = targetZone"))
         #expect(goals.contains("Text(\"Goal\")"))
-        #expect(goals.contains("Text(\"Duration\")"))
+        #expect(goals.contains("Text(\"Distance\")"))
         #expect(goals.contains("Text(\"Zone\")"))
     }
 

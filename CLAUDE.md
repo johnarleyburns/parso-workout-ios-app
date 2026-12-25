@@ -69,7 +69,7 @@ Current direction, so you don't design against the wrong target:
   history, and export are free forever. Trainer mode, client sharing, Pro,
   trials, paywalls, and two-Apple-ID sharing are retired non-goals.
 - **Endurance scope (2026-12-24)** — GPS on phone and Watch, splits/laps, totals,
-  goals, race plans, gear, Watch triathlon, bike sensors, Strava/Garmin import.
+  goals, race plans, gear, triathlon on phone and Watch, bike sensors, Strava/Garmin import.
   Garmin users are a priority: every goal and plan must count workouts that arrive
   from Apple Health or files. Non-goals: feeds, kudos, segments, route planning.
 - **Supporter contribution** — the only purchase is the optional $29.99
@@ -111,7 +111,7 @@ entitlements, paywalls, or Pro targets.
 - **Settings** — exercise library, saved workouts, coach controls, transparency, sync, and app settings.
 - **Search** — the iOS 18+ system search tab for the unified exercise catalog.
 
-**Outdoor cardio rules (2026-12-25, from studying what runners like and dislike in other apps):** numbers come first and stay large, the route map sits below them and never shrinks them; place (Outdoors with GPS by default) and distance goal are on the start page itself; Pause is small, the screen can be locked, and moving on while paused is announced; halfway and goal reached are spoken. Heart rate reconnects the source used last. Home's first card keeps one reserved height, loading or ready.
+**Outdoor cardio rules (2026-12-25, from studying what runners like and dislike in other apps):** numbers come first and stay large, the route map sits below them and never shrinks them; place (Outdoors with GPS by default) and distance goal are on the start page itself; Pause is small, the screen can be locked, and moving on while paused is announced; halfway and goal reached are spoken. Heart rate reconnects the source used last. Every option is on the preview itself: never add a Details, summary or review page between a choice and its workout, on phone or Watch, unless the owner asks for it. Home's first card keeps one reserved height, loading or ready.
 
 ## Current release (v1) — iPhone + embedded Watch app
 The watch app **shipped 2026-07-17** (W1–W4: strength with partners, HIIT/Boxing, cardio suite, live wrist HR, Health save + phone sync); the W5 backlog (Resume, complication, routes) is deferred. v1 ships:

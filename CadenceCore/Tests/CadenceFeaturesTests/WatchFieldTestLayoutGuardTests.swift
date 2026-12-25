@@ -193,15 +193,15 @@ struct WatchFieldTestLayoutGuardTests {
     }
 
     @Test func partnersShowsKnownPartnersAndOffersAWayBack() throws {
-        let partners = try watch("WatchPartnersView.swift")
-        #expect(partners.contains("WatchPartnerDirectory"))
-        #expect(partners.contains("Text(\"Done\")"))
-        #expect(!partners.contains("Section(\"Rotation\")"))
-        // The phone roster is the default list, with optional checkmarks.
-        #expect(partners.contains("manager.recentPartnerNames"))
-        #expect(partners.contains("Section(\"From your iPhone\")"))
-        #expect(partners.contains("Image(systemName: \"checkmark\")"))
-        #expect(partners.contains("togglePartner"))
+        let list = try watch("WatchPartnerList.swift")
+        #expect(list.contains("Button(\"Done\")"))
+        #expect(list.contains("checkmark.circle.fill"))
+        for name in ["WatchPartnersView.swift", "WatchStrengthPreviewPickers.swift"] {
+            let screen = try watch(name)
+            #expect(screen.contains("WatchPartnerList("), "\(name)")
+            #expect(screen.contains("WatchPartnerDirectory.roster("), "\(name)")
+            #expect(screen.contains("manager.recentPartnerNames"), "\(name)")
+        }
     }
 
     @Test func liftTermIsUsedInsteadOfPersonalizedWorkout() throws {

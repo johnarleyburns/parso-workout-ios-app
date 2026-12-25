@@ -68,6 +68,7 @@ struct WatchStrengthHubView: View {
             .padding(.horizontal, 4)
             .padding(.vertical, 4)
         }
+        .scrollBounceBehavior(.basedOnSize)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
         .watchScreenTitle("Strength")

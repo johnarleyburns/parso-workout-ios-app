@@ -56,6 +56,17 @@ public struct RacePlanSession: Codable, Equatable, Sendable, Identifiable {
     public var minutes: Int
     /// The Calendar entry made for it, once the plan was added.
     public var scheduledID: UUID?
+
+    public init(id: UUID = UUID(), date: Date, kind: Kind, type: CardioType, meters: Double, minutes: Int,
+                scheduledID: UUID? = nil) {
+        self.id = id
+        self.date = date
+        self.kind = kind
+        self.type = type
+        self.meters = meters
+        self.minutes = minutes
+        self.scheduledID = scheduledID
+    }
 }
 
 public struct RacePlanWeek: Codable, Equatable, Sendable, Identifiable {
@@ -280,7 +291,7 @@ public enum RacePlanBuilder {
         // Rounded down: the limit on a single run is a limit.
         let rounded = max(type == .swim ? 300 : 2_000, (meters / step).rounded(.down) * step)
         sessions.append(RacePlanSession(id: UUID(), date: date, kind: kind, type: type, meters: rounded,
-                                        minutes: minutes(rounded, type: type, pace: pace), scheduledID: nil))
+                                        minutes: minutes(rounded, type: type, pace: pace)))
     }
 
     private static func finish(_ sessions: [RacePlanSession], goal: RaceGoal, phase: RacePlanWeek.Phase, race: Date,
@@ -290,7 +301,7 @@ public enum RacePlanBuilder {
         let total = minutes(goal.runMeters, type: .run, pace: pace) + minutes(goal.bikeMeters, type: .cycle, pace: pace)
             + minutes(goal.swimMeters, type: .swim, pace: pace)
         kept.append(RacePlanSession(id: UUID(), date: race, kind: .race, type: goal.isTriathlon ? .other : .run,
-                                    meters: goal.runMeters + goal.bikeMeters + goal.swimMeters, minutes: total, scheduledID: nil))
+                                    meters: goal.runMeters + goal.bikeMeters + goal.swimMeters, minutes: total))
         return kept
     }
 

@@ -28,8 +28,9 @@ public struct ZipArchiveReader: Sendable {
         let earliest = max(0, data.count - 22 - 65_535)
         while end >= earliest, bytes.u32(end) != 0x0605_4B50 { end -= 1 }
         guard end >= earliest, end >= 0 else { throw Failure.damaged }
-        var count = Int(bytes.u16(end + 10)), offset = Int(bytes.u32(end + 16))
-        if count == 0xFFFF || offset == 0xFFFF_FFFF {
+        // Clamped throughout: `Int` has 32 bits on some Apple Watches.
+        var count = Int(bytes.u16(end + 10)), offset = Int(clamping: bytes.u32(end + 16))
+        if count == 0xFFFF || bytes.u32(end + 16) == .max {
             // Zip64, used by archives over 4 GB or 65,535 files.
             guard end >= 20, bytes.u32(end - 20) == 0x0706_4B50 else { throw Failure.damaged }
             let record = Int(clamping: bytes.u64(end - 12))
@@ -45,8 +46,9 @@ public struct ZipArchiveReader: Sendable {
             guard bytes.has(offset + 46, nameLength + extraLength + commentLength) else { throw Failure.damaged }
             let start = data.startIndex + offset + 46
             let path = String(decoding: data[start..<(start + nameLength)], as: UTF8.self)
-            var compressed = Int(bytes.u32(offset + 20)), size = Int(bytes.u32(offset + 24))
-            var header = Int(bytes.u32(offset + 42))
+            let stated = (compressed: bytes.u32(offset + 20), size: bytes.u32(offset + 24), header: bytes.u32(offset + 42))
+            var compressed = Int(clamping: stated.compressed), size = Int(clamping: stated.size)
+            var header = Int(clamping: stated.header)
             var extra = offset + 46 + nameLength
             let extraEnd = extra + extraLength
             while extra + 4 <= extraEnd {
@@ -54,9 +56,9 @@ public struct ZipArchiveReader: Sendable {
                 if id == 1, extra + 4 + length <= extraEnd {
                     var field = extra + 4
                     func next() -> Int { defer { field += 8 }; return Int(clamping: bytes.u64(field)) }
-                    if size == 0xFFFF_FFFF, field + 8 <= extraEnd { size = next() }
-                    if compressed == 0xFFFF_FFFF, field + 8 <= extraEnd { compressed = next() }
-                    if header == 0xFFFF_FFFF, field + 8 <= extraEnd { header = next() }
+                    if stated.size == .max, field + 8 <= extraEnd { size = next() }
+                    if stated.compressed == .max, field + 8 <= extraEnd { compressed = next() }
+                    if stated.header == .max, field + 8 <= extraEnd { header = next() }
                 }
                 extra += 4 + length
             }

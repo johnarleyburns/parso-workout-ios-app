@@ -51,7 +51,41 @@ extension ProgressAnalyticsView {
                 onSelectSection: openProgressSection)
         case .history:
             HistoryView(path: $path)
+        case .endurance:
+            EnduranceView()
         }
+    }
+
+    /// Runs, rides and swims have a page of their own.
+    var enduranceRow: some View {
+        Button {
+            Haptics.selection()
+            path.append(ProgressDetailRoute.endurance)
+        } label: {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Distance and races")
+                        .cadenceFont(.bodyMedium)
+                        .foregroundStyle(CadenceTheme.textPrimary)
+                    Text("Weekly distance, race plans, best times, shoes, Garmin and Strava import")
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .accessibilityHidden(true)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(CadenceTheme.cardInset)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .background(CadenceTheme.card,
+                    in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius, style: .continuous))
+        .accessibilityIdentifier("progress.endurance")
     }
 
     func openProgressSection(_ question: ProgressQuestion) {

@@ -36,6 +36,8 @@ struct CardioDetailView: View {
         if workout.originValue == .healthKitImported {
             return HealthKitWorkoutOriginPresenter.label(for: workout.healthKitProvenance).primary
         }
+        // The app or file an imported activity came from.
+        if let source = workout.activityDetail.importSource { return source }
         return workout.sourceValue.rawValue.capitalized
     }
 
@@ -64,6 +66,8 @@ struct CardioDetailView: View {
             }
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 12, leading: 0, bottom: 12, trailing: 0))
+
+            ActivityGearPicker(workout: workout)
 
             if analysis.route.count > 1 {
                 Section("Route") {

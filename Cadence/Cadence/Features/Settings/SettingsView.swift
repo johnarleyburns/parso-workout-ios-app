@@ -72,6 +72,22 @@ struct SettingsView: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("settings.trainingPartners")
+            Divider().padding(.leading, CadenceTheme.cardInset)
+            NavigationLink {
+                GarminGuideView()
+            } label: {
+                settingsRowLabel(title: "Garmin watch", value: nil)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("settings.garmin")
+            Divider().padding(.leading, CadenceTheme.cardInset)
+            NavigationLink {
+                ActivityImportView()
+            } label: {
+                settingsRowLabel(title: "Import activities", value: nil)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("settings.importActivities")
         }
         .background(CadenceTheme.card,
                     in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,

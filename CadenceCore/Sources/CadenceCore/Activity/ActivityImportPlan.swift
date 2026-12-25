@@ -82,7 +82,7 @@ public struct ActivityImportPlan: Sendable {
         var items = Self.files(in: root, archive: 0)
         // Garmin's account export keeps the original files in zips inside the zip.
         for entry in root.entries where entry.path.lowercased().hasSuffix(".zip") {
-            guard let inner = try? ZipArchiveReader(root.contents(of: entry)) else { continue }
+            guard let inner = try? ZipArchiveReader(Self.onDisk(root.contents(of: entry))) else { continue }
             let found = Self.files(in: inner, archive: archives.count)
             guard !found.isEmpty else { continue }
             archives.append(inner)
@@ -98,6 +98,16 @@ public struct ActivityImportPlan: Sendable {
     private static func files(in archive: ZipArchiveReader, archive index: Int) -> [Item] {
         archive.entries.filter { !$0.isDirectory && isActivityFile($0.path) && !$0.path.contains("__MACOSX") }
             .map { Item(name: lastPart($0.path), content: .entry(archive: index, $0), row: nil) }
+    }
+
+    /// Moves a large inner archive out of memory: the mapped file stays readable
+    /// after it is deleted, and the system reads only the pages in use.
+    private static func onDisk(_ data: Data) -> Data {
+        guard data.count > 4_000_000 else { return data }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        guard (try? data.write(to: url)) != nil else { return data }
+        return (try? Data(contentsOf: url, options: .alwaysMapped)) ?? data
     }
 
     static func isActivityFile(_ path: String) -> Bool {

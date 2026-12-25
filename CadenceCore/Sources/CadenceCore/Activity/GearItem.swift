@@ -13,9 +13,12 @@ public struct GearItem: Codable, Equatable, Sendable, Identifiable {
     public var isRetired: Bool
     /// New runs or rides use it without asking.
     public var isDefault: Bool
+    /// When it became the default; earlier workouts are left alone.
+    public var defaultSince: Date?
 
     public init(id: UUID = UUID(), name: String, kind: Kind, startingMeters: Double = 0,
-                replaceAtMeters: Double? = nil, isRetired: Bool = false, isDefault: Bool = false) {
+                replaceAtMeters: Double? = nil, isRetired: Bool = false, isDefault: Bool = false,
+                defaultSince: Date? = nil) {
         self.id = id
         self.name = name
         self.kind = kind
@@ -23,6 +26,7 @@ public struct GearItem: Codable, Equatable, Sendable, Identifiable {
         self.replaceAtMeters = replaceAtMeters
         self.isRetired = isRetired
         self.isDefault = isDefault
+        self.defaultSince = defaultSince
     }
 
     public static func kind(for type: CardioType) -> Kind? {
@@ -39,9 +43,16 @@ public struct ActivityPreferencesSnapshot: Codable, Equatable, Sendable {
     public var splitCues: Bool
     public var hiddenRouteMeters: Double
     public var gear: [GearItem]
-    public init(splitCues: Bool = true, hiddenRouteMeters: Double = 200, gear: [GearItem] = []) {
+    /// Distance to reach each week, by `CardioType` raw value. Optional, like the
+    /// plan, so choices saved before these existed still load.
+    public var weeklyGoals: [String: Double]?
+    public var racePlan: RacePlan?
+    public init(splitCues: Bool = true, hiddenRouteMeters: Double = 200, gear: [GearItem] = [],
+                weeklyGoals: [String: Double]? = nil, racePlan: RacePlan? = nil) {
         self.splitCues = splitCues
         self.hiddenRouteMeters = hiddenRouteMeters
         self.gear = gear
+        self.weeklyGoals = weeklyGoals
+        self.racePlan = racePlan
     }
 }

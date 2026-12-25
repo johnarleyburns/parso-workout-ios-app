@@ -25,7 +25,7 @@ private func message(for failure: GarminFITBridge.Failure) -> String {
     case .notFIT: String(localized: "That file isn't a FIT file. Choose a .fit activity file.")
     case .malformed: String(localized: "That FIT file looks damaged or incomplete, so nothing was imported.")
     case .tooLarge: String(localized: "That file is too large to import safely.")
-    case .sidecarRequired: String(localized: "This FIT file was not made by Cladiron, so it has no exact workout data. Strict import never guesses sets and reps from a generic activity, and nothing was imported.")
+    case .sidecarRequired: String(localized: "This FIT file was not made by Cladiron, so it has no exact workout data. Strict import never guesses sets and reps from a generic activity, and nothing was imported. For a run, ride or swim, use Import activities in Settings.")
     case .invalidSidecar: String(localized: "This FIT file's Cladiron workout data is invalid, so nothing was imported.")
     case .cancelled: String(localized: "Import cancelled. Nothing was changed.")
     case .writeFailed: String(localized: "Cladiron couldn't save the workout. Nothing was changed.")

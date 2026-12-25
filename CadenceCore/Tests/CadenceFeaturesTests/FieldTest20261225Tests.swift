@@ -105,8 +105,9 @@ struct FieldTest20261225Tests {
     }
 
     @Test func thePartnerButtonIsAsTallAsWeightAndReps() throws {
-        #expect(try watch("WatchSetKeypadView.swift").contains(
-            "height: CGFloat(WatchSetEntryPresentation.metricFieldMinHeight)"))
+        let entry = try watch("WatchSetKeypadView.swift")
+        #expect(entry.contains("height: fieldsHeight))"))
+        #expect(entry.contains(".onGeometryChange(for: CGFloat.self) { $0.size.height }"))
     }
 
     @Test func partnersIsNeverASheetSoItsTitleSitsOnTheClockLine() throws {

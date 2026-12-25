@@ -16,6 +16,8 @@ struct WatchSetKeypadView: View {
     @FocusState private var crownFocused: Bool
     @State private var activeSheet: ActiveSheet?
     @State private var showingPartners = false
+    /// The weight and reps row as drawn; the partner button copies it.
+    @State private var fieldsHeight = CGFloat(WatchSetEntryPresentation.metricFieldMinHeight)
     @State private var isLogging = false
     @State private var notSaved: WatchSetNotSavedDraft?
     @State private var submissionGate = SetSubmissionGate()
@@ -185,7 +187,7 @@ struct WatchSetKeypadView: View {
         .buttonStyle(WatchMenuCardButtonStyle(
             fill: isOwner ? WatchTone.accentSoft : WatchTone.cardioDeep,
             foreground: isOwner ? WatchTone.accent : WatchTone.cardio,
-            height: CGFloat(WatchSetEntryPresentation.metricFieldMinHeight)))
+            height: fieldsHeight))
         .accessibilityLabel(Text("\(lifter), current lifter"))
         .accessibilityIdentifier("watchStrength.lifterChip")
         .accessibilityHint(Text("Opens Partners"))
@@ -249,6 +251,10 @@ struct WatchSetKeypadView: View {
             onFocusReps: { focus = .reps },
             onDoubleTapWeight: { directEntry = .weight },
             onDoubleTapReps: { directEntry = .reps })
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                // Stacked at the largest text sizes, where one row is half of it.
+                fieldsHeight = dynamicTypeSize >= .accessibility1 ? height / 2 : height
+            }
             .padding(.horizontal, 8)
             .padding(.top, CGFloat(WatchSetEntryPresentation.fieldTopSpacing))
     }

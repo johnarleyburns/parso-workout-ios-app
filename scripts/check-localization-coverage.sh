@@ -5,6 +5,8 @@
 # key may be stale, and hand-built English plurals (`n == 1 ? "" : "s"`) may not
 # come back. The DB++ exercise-name sidecar must cover every locale too.
 # Keys come from the compiler: run scripts/sync-localization-catalogs.sh.
+# The languages are the ones in languages.json; the App Store text, the website and
+# everything else are held to the same list by check-language-coverage.py.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -13,19 +15,10 @@ cd "$ROOT"
 python3 - <<'PY'
 import collections, json, pathlib, re, sys
 
-locales = ["en-GB", "de", "es", "fr", "nl", "pt-BR", "zh-Hans", "zh-Hant"]
-catalogs = [
-    "Cadence/Cadence/Localizable.xcstrings",
-    "Cadence/Cadence/AppShortcuts.xcstrings",
-    "Cadence/Cadence/InfoPlist.xcstrings",
-    "Cadence/Cadence Watch App Watch App/Localizable.xcstrings",
-    "Cadence/Cadence Watch App Watch App/InfoPlist.xcstrings",
-    "CadenceWidgets/Localizable.xcstrings",
-    "CadenceWidgets/InfoPlist.xcstrings",
-    "CadenceWatchWidgets/Localizable.xcstrings",
-    "CadenceCore/Sources/CadenceCore/Resources/Localizable.xcstrings",
-    "CadenceCore/Sources/CadenceFeatures/Resources/Localizable.xcstrings",
-]
+locales = [l["app"] for l in json.loads(pathlib.Path("languages.json").read_text())["languages"] if l["app"] != "en"]
+# Every catalog in the repository, so a new target cannot be forgotten.
+catalogs = sorted(str(p) for p in pathlib.Path(".").glob("**/*.xcstrings")
+                  if ".build" not in p.parts and "DerivedData" not in p.parts)
 errors = []
 
 def units(loc):
@@ -101,4 +94,5 @@ if errors:
 print(f"localization guardrail: {len(catalogs)} catalogs, {total} keys, {len(locales) + 1} locales, {len(sidecar)} DB++ names")
 PY
 
-exec python3 "$ROOT/scripts/check-source-localization-coverage.py"
+python3 "$ROOT/scripts/check-source-localization-coverage.py"
+exec python3 "$ROOT/scripts/check-language-coverage.py"

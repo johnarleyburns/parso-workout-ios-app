@@ -8,9 +8,18 @@
 <meta name="theme-color" content="#f2f6f2">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
 <link rel="apple-touch-icon" href="../assets/icon-180.png">
+<!-- alternates -->
 <link rel="alternate" hreflang="en" href="https://johnarleyburns.github.io/parso-workout-ios-app/">
+<link rel="alternate" hreflang="en-GB" href="https://johnarleyburns.github.io/parso-workout-ios-app/en-gb/">
 <link rel="alternate" hreflang="de" href="https://johnarleyburns.github.io/parso-workout-ios-app/de/">
+<link rel="alternate" hreflang="es" href="https://johnarleyburns.github.io/parso-workout-ios-app/es/">
+<link rel="alternate" hreflang="fr" href="https://johnarleyburns.github.io/parso-workout-ios-app/fr/">
+<link rel="alternate" hreflang="nl" href="https://johnarleyburns.github.io/parso-workout-ios-app/nl/">
+<link rel="alternate" hreflang="pt-BR" href="https://johnarleyburns.github.io/parso-workout-ios-app/pt-br/">
 <link rel="alternate" hreflang="zh-Hans" href="https://johnarleyburns.github.io/parso-workout-ios-app/zh-hans/">
+<link rel="alternate" hreflang="zh-Hant" href="https://johnarleyburns.github.io/parso-workout-ios-app/zh-hant/">
+<!-- /alternates -->
+<link rel="canonical" href="https://johnarleyburns.github.io/parso-workout-ios-app/zh-hans/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Cladiron — 私人力量教练">
 <meta property="og:description" content="一款私密、循证的力量与有氧教练。73 篇引用论文、独立手表训练、Garmin FIT 导出，无需账号、广告或遥测。">
@@ -237,6 +246,22 @@
   /* --- Evidence, protocol, DB++ and Garmin sections ------------------- */
   .watch-shot figcaption strong { display: block; color: var(--ink); font-size: 0.86rem; }
   .watch-shot figcaption span { display: block; margin-top: 2px; }
+  .watch-full-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 24px 16px; margin-top: 22px; }
+  .watch-full-grid .watch-shot { width: 100%; }
+  .watch-full-group { margin-top: 42px; }
+  .watch-full-group h3 { margin: 0; font-size: 1.08rem; letter-spacing: -0.02em; }
+  .watch-shot figcaption code.watch-source { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.73rem; font-weight: 650; color: var(--ink); overflow-wrap: anywhere; }
+  .watch-full-grid figcaption span { font-size: 0.78rem; line-height: 1.4; }
+  .phone-full-group { margin-top: 42px; }
+  .phone-full-group h3 { margin: 0; font-size: 1.08rem; letter-spacing: -0.02em; }
+  .phone-full-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 30px 18px; margin-top: 22px; align-items: start; }
+  .pad-full-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 30px 20px; margin-top: 22px; align-items: start; }
+  .phone-shot { margin: 0; text-align: left; }
+  .phone-shot img { display: block; width: 100%; height: auto; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 16px 32px rgba(14, 30, 18, 0.12); }
+  .pad-full-grid .phone-shot img { border-radius: 14px; }
+  .phone-shot figcaption { margin-top: 9px; color: var(--muted); font-size: 0.82rem; line-height: 1.4; }
+  .phone-shot figcaption code.watch-source { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.73rem; font-weight: 650; color: var(--ink); overflow-wrap: anywhere; }
+  .phone-shot figcaption span { display: block; margin-top: 2px; font-size: 0.78rem; line-height: 1.4; }
   .watch-story { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-top: 34px; }
   .watch-copy h3 { margin: 0 0 8px; font-size: 1.16rem; letter-spacing: -0.02em; }
   .watch-copy p { margin: 0 0 12px; color: var(--muted); font-size: 0.96rem; line-height: 1.6; }
@@ -328,8 +353,12 @@
     .evidence-stats { grid-template-columns: 1fr; }
   }
 
+  @media (max-width: 560px) {
+    /* The App Store button is right below; the name and the language need the room. */
+    .nav-inner > .pill { display: none; }
+    .lang-select { max-width: 190px; text-overflow: ellipsis; }
+  }
 </style>
-<link rel="canonical" href="https://johnarleyburns.github.io/parso-workout-ios-app/zh-hans/">
 </head>
 <body>
 <a class="skip" href="#main">跳至内容</a>
@@ -346,10 +375,17 @@
       <a href="#screens">截图</a>
       <a href="#privacy">隐私</a>
     </nav>
-    <select class="lang-select" aria-label="语言">
+    <select class="lang-select" aria-label="语言"><!-- language-options -->
       <option value="../">English</option>
+      <option value="../en-gb/">English (UK)</option>
       <option value="../de/">Deutsch</option>
+      <option value="../es/">Español</option>
+      <option value="../fr/">Français</option>
+      <option value="../nl/">Nederlands</option>
+      <option value="../pt-br/">Português (Brasil)</option>
       <option value="./" selected>简体中文</option>
+      <option value="../zh-hant/">繁體中文</option>
+      <!-- /language-options -->
     </select>
     <a class="pill" href="https://apps.apple.com/app/id6776911562" rel="noopener">即将推出</a>
   </div>
@@ -578,8 +614,9 @@
       <p class="section-sub">Cladiron 是独立的 Apple Watch 应用。抬腕即可开始力量训练、逐组记录、查看分步动作要领、执行 HIIT 协议或记录有氧——全部在手表上完成。手表保留自己的训练日志，并在 iPhone 靠近时把完成的训练传回手机。</p>
     </div>
     <div class="watch-rail" aria-label="Cladiron Apple Watch 截图">
-      <figure class="watch-shot"><img class="watch-dark" src="../assets/zh-hans/watch/dark/watch-home.webp" alt="Cladiron Watch 今日界面" loading="lazy"><img class="watch-light" src="../assets/zh-hans/watch/light/watch-home.webp" alt="Cladiron Watch 今日界面" loading="lazy"><figcaption><strong>今日</strong><span>从手腕直接开始力量、有氧或间歇训练。</span></figcaption></figure>
+      <figure class="watch-shot"><img class="watch-dark" src="../assets/zh-hans/watch/dark/watch-home.webp" alt="Cladiron Watch 今日界面" loading="lazy"><img class="watch-light" src="../assets/zh-hans/watch/light/watch-home.webp" alt="Cladiron Watch 今日界面" loading="lazy"><figcaption><strong>今天</strong><span>从手腕直接开始力量、有氧或间歇训练。</span></figcaption></figure>
       <figure class="watch-shot"><img class="watch-dark" src="../assets/zh-hans/watch/dark/watch-strength.webp" alt="Cladiron Watch 逐组记录界面" loading="lazy"><img class="watch-light" src="../assets/zh-hans/watch/light/watch-strength.webp" alt="Cladiron Watch 逐组记录界面" loading="lazy"><figcaption><strong>逐组记录</strong><span>重量、次数、RPE 和伙伴轮换，一组一组记录。</span></figcaption></figure>
+      <figure class="watch-shot"><img class="watch-dark" src="../assets/watch/dark/watch-rest.webp" alt="Cladiron Watch 休息计时界面" loading="lazy"><img class="watch-light" src="../assets/watch/light/watch-rest.webp" alt="Cladiron Watch 休息计时界面" loading="lazy"><figcaption><strong>休息计时</strong><span>组间清楚显示下一组、重量和倒计时。</span></figcaption></figure>
       <figure class="watch-shot"><img class="watch-dark" src="../assets/zh-hans/watch/dark/watch-howto.webp" alt="Cladiron Watch 动作要领界面" loading="lazy"><img class="watch-light" src="../assets/zh-hans/watch/light/watch-howto.webp" alt="Cladiron Watch 动作要领界面" loading="lazy"><figcaption><strong>动作要领</strong><span>腕上查看图片和分步说明。</span></figcaption></figure>
       <figure class="watch-shot"><img class="watch-dark" src="../assets/zh-hans/watch/dark/watch-intervals.webp" alt="Cladiron Watch HIIT 间歇界面" loading="lazy"><img class="watch-light" src="../assets/zh-hans/watch/light/watch-intervals.webp" alt="Cladiron Watch HIIT 间歇界面" loading="lazy"><figcaption><strong>HIIT 间歇</strong><span>工作、休息和回合倒计时，配合触觉与语音提示。</span></figcaption></figure>
       <figure class="watch-shot"><img class="watch-dark" src="../assets/zh-hans/watch/dark/watch-cardio.webp" alt="Cladiron Watch 有氧界面" loading="lazy"><img class="watch-light" src="../assets/zh-hans/watch/light/watch-cardio.webp" alt="Cladiron Watch 有氧界面" loading="lazy"><figcaption><strong>有氧</strong><span>实时心率、区间、圈数、距离和配速。</span></figcaption></figure>
@@ -604,6 +641,7 @@
     </div>
   </section>
 
+
   <section class="section wrap" id="cardio">
     <div class="section-head">
       <p class="kicker">有氧与 HIIT</p>
@@ -612,50 +650,50 @@
     </div>
     <div class="protocol-grid">
         <article class="protocol-card">
-          <h3>Tabata <span>8 组</span></h3>
+          <h3>Tabata <span>8 轮</span></h3>
           <div class="protocol-intervals"><span><b>20 秒</b> 全力</span><span><b>10 秒</b> 休息</span><span><b>5 分钟</b> 热身</span><span><b>5 分钟</b> 冷身</span></div>
           <p>经典 4 分钟训练块：8 组 20 秒全力冲刺，组间休息 10 秒。Cladiron 在前后加上 5 分钟热身和 5 分钟冷身。</p>
-          <div class="protocol-cite">Tabata 等（1996）。<em>Effects of moderate-intensity endurance and high-intensity intermittent training on anaerobic capacity and VO₂max.</em> <a href="https://doi.org/10.1097/00005768-199610000-00018">DOI ↗</a>。</div>
+          <div class="protocol-cite">Tabata 等（1996）。 <em>Effects of moderate-intensity endurance and high-intensity intermittent training on anaerobic capacity and VO₂max.</em> <a href="https://doi.org/10.1097/00005768-199610000-00018">DOI ↗</a>.</div>
         </article>
         <article class="protocol-card">
           <h3>Norwegian 4×4 <span>4 组</span></h3>
           <div class="protocol-intervals"><span><b>4 分钟</b> 高强度</span><span><b>3 分钟</b> 主动恢复</span><span><b>10 分钟</b> 热身</span><span><b>5 分钟</b> 冷身</span></div>
           <p>4 组 4 分钟高强度训练，强度约为最大心率的 90–95%，组间 3 分钟主动恢复。这是研究最充分的健康成年人 VO₂max 提升方案之一。</p>
-          <div class="protocol-cite">Helgerud 等（2007）。<em>Aerobic high-intensity intervals improve VO₂max more than moderate training.</em> <a href="https://doi.org/10.1249/mss.0b013e3180304570">DOI ↗</a>。</div>
+          <div class="protocol-cite">Helgerud 等（2007）。 <em>Aerobic high-intensity intervals improve VO₂max more than moderate training.</em> <a href="https://doi.org/10.1249/mss.0b013e3180304570">DOI ↗</a>.</div>
         </article>
         <article class="protocol-card">
-          <h3>Gibala <span>8 组</span></h3>
+          <h3>Gibala <span>8 轮</span></h3>
           <div class="protocol-intervals"><span><b>60 秒</b> 高强度</span><span><b>60 秒</b> 恢复</span><span><b>3 分钟</b> 热身</span><span><b>2 分钟</b> 冷身</span></div>
           <p>8 组 60 秒高强度训练，组间恢复 1 分钟，总计约 20 分钟。来自 Gibala 实验室低训练量间歇研究的实用模板。</p>
-          <div class="protocol-cite">Gibala 等（2006）。<em>Short-term sprint interval versus traditional endurance training.</em> <a href="https://doi.org/10.1113/jphysiol.2006.112094">DOI ↗</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3381816/">Gibala &amp; Little（2012），<em>J Physiol</em></a>。</div>
+          <div class="protocol-cite">Gibala 等（2006）。 <em>Short-term sprint interval versus traditional endurance training.</em> <a href="https://doi.org/10.1113/jphysiol.2006.112094">DOI ↗</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3381816/">Gibala &amp; Little（2012）， <em>J Physiol</em></a>.</div>
         </article>
         <article class="protocol-card">
           <h3>SIT（Wingate） <span>4 次冲刺</span></h3>
           <div class="protocol-intervals"><span><b>30 秒</b> 全力</span><span><b>4 分钟</b> 恢复</span><span><b>3 分钟</b> 热身</span><span><b>3 分钟</b> 冷身</span></div>
           <p>4 组 30 秒全力 Wingate 冲刺，组间恢复 4 分钟。效果强、要求高，适合有经验的训练者。</p>
-          <div class="protocol-cite">Sloth 等（2013）。<em>Effects of sprint interval training on VO₂max and aerobic performance.</em> <a href="https://doi.org/10.1111/sms.12092">Sloth DOI ↗</a> · <a href="https://doi.org/10.2165/00007256-198704060-00001">Bar-Or DOI ↗</a>。</div>
+          <div class="protocol-cite">Sloth 等（2013）。 <em>Effects of sprint interval training on VO₂max and aerobic performance.</em> <a href="https://doi.org/10.1111/sms.12092">Sloth DOI ↗</a> · <a href="https://doi.org/10.2165/00007256-198704060-00001">Bar-Or DOI ↗</a>.</div>
         </article>
         <article class="protocol-card">
           <h3>REHIT <span>2 次冲刺</span></h3>
           <div class="protocol-intervals"><span><b>20 秒</b> 全力</span><span><b>3 分钟</b> 恢复</span><span><b>2 分钟</b> 热身</span><span><b>2 分钟</b> 冷身</span></div>
           <p>低强度努力 HIIT：在短时间内完成 2 组 20 秒冲刺。是间歇库中时间投入最少的方案。</p>
-          <div class="protocol-cite">Metcalfe 等（2012）。<em>Towards the minimal amount of exercise for improving metabolic health.</em> <a href="https://doi.org/10.1007/s00421-011-2254-z">DOI ↗</a>。</div>
+          <div class="protocol-cite">Metcalfe 等（2012）。 <em>Towards the minimal amount of exercise for improving metabolic health.</em> <a href="https://doi.org/10.1007/s00421-011-2254-z">DOI ↗</a>.</div>
         </article>
         <article class="protocol-card">
           <h3>Gillen <span>3 次冲刺</span></h3>
           <div class="protocol-intervals"><span><b>20 秒</b> 全力</span><span><b>2 分钟</b> 恢复</span><span><b>2 分钟</b> 热身</span><span><b>3 分钟</b> 冷身</span></div>
           <p>10 分钟冲刺间歇课：3 组 20 秒全力冲刺，组间 2 分钟轻松恢复。</p>
-          <div class="protocol-cite">Gillen 等（2016）。<em>Twelve weeks of sprint interval training improves indices of cardiometabolic health.</em> <a href="https://doi.org/10.1371/journal.pone.0154075">DOI ↗</a>。</div>
+          <div class="protocol-cite">Gillen 等（2016）。 <em>Twelve weeks of sprint interval training improves indices of cardiometabolic health.</em> <a href="https://doi.org/10.1371/journal.pone.0154075">DOI ↗</a>.</div>
         </article>
         <article class="protocol-card">
           <h3>10-20-30 <span>3 × 5</span></h3>
           <div class="protocol-intervals"><span><b>30 秒</b> 轻松</span><span><b>20 秒</b> 中等</span><span><b>10 秒</b> 冲刺</span><span><b>2 分钟</b> 组间</span><span><b>5 分钟</b> 热身</span><span><b>2 分钟</b> 冷身</span></div>
           <p>每组 5 个 30/20/10 循环，共 3 组，组间休息 2 分钟。这种阶梯节奏让你用更少的总量跑得更快。</p>
-          <div class="protocol-cite">Gunnarsson &amp; Bangsbo（2012）。<em>The 10-20-30 training concept improves performance and health profile.</em> <a href="https://doi.org/10.1152/japplphysiol.00334.2012">DOI ↗</a>。</div>
+          <div class="protocol-cite">Gunnarsson &amp; Bangsbo（2012）。 <em>The 10-20-30 training concept improves performance and health profile.</em> <a href="https://doi.org/10.1152/japplphysiol.00334.2012">DOI ↗</a>.</div>
         </article>
         <article class="protocol-card protocol-boxing">
           <h3>拳击 <span>可配置</span></h3>
-          <div class="protocol-intervals"><span><b>8 回合</b> 默认</span><span><b>3 分钟</b> 工作</span><span><b>1 分钟</b> 休息</span><span><b>1–20</b> 回合</span><span><b>2–3 分钟</b> 每回合</span><span><b>30–60 秒</b> 休息</span></div>
+          <div class="protocol-intervals"><span><b>8 轮</b> 默认</span><span><b>3 分钟</b> 工作</span><span><b>1 分钟</b> 休息</span><span><b>1–20</b> 回合</span><span><b>2–3 分钟</b> 回合</span><span><b>30–60 秒</b> 休息</span></div>
           <p>拳击是可配置格式，不是带引用的 HIIT 协议：按你的健身房或课程设置回合数、工作时间和休息。Cladiron 仍会处理提示、心率和总结。</p>
           <div class="protocol-cite">没有研究引用——这是训练格式，不是试验中的协议。</div>
         </article>
@@ -774,6 +812,7 @@
           <li>记录到的计时、距离、卡路里和心率采样。</li>
           <li>户外有氧的 GPS 路线采样。</li>
           <li>带有完整训练数据的 DB++ sidecar，供 Cladiron 重新导入。</li>
+          <li>任何 Garmin 导入的跑步、骑行和游泳，包含地图、分段和心率。</li>
           <li>严格导入：没有 sidecar 的通用 FIT 文件绝不会被猜测成组数和次数。</li>
         </ul>
       </aside>
@@ -802,7 +841,7 @@
 <footer class="footer">
   <div class="wrap footer-inner">
     <div class="footer-brand"><img src="../assets/icon-180.png" alt="" width="42" height="42"><div><strong>Cladiron</strong><span>私人力量教练。</span><a class="footer-maker" href="https://parso.guru/">由 Parso 打造</a></div></div>
-    <nav aria-label="页脚"><a href="#features">功能</a><a href="#watch">手表</a><a href="#cardio">有氧</a><a href="#evidence">证据</a><a href="#exercise-db">动作库</a><a href="#garmin-fit">Garmin FIT</a><a href="#screens">截图</a><a href="#compare">对比</a><a href="privacy.html">隐私</a><a href="terms.html">条款</a><a href="https://github.com/johnarleyburns/parso-workout-ios-app">源代码</a><a href="https://github.com/johnarleyburns/parso-workout-ios-app/issues">支持</a><a href="../" hreflang="en">English</a><a href="../de/" hreflang="de" lang="de">Deutsch</a><a href="./" hreflang="zh-Hans" lang="zh-Hans">简体中文</a><a href="mailto:info@parso.guru">联系</a></nav>
+    <nav aria-label="页脚"><a href="#features">功能</a><a href="#watch">手表</a><a href="#cardio">有氧</a><a href="#evidence">证据</a><a href="#exercise-db">动作库</a><a href="#garmin-fit">Garmin FIT</a><a href="#screens">截图</a><a href="#compare">对比</a><a href="privacy.html">隐私</a><a href="terms.html">条款</a><a href="https://github.com/johnarleyburns/parso-workout-ios-app">源代码</a><a href="https://github.com/johnarleyburns/parso-workout-ios-app/issues">支持</a><!-- language-links --><a href="../" hreflang="en" lang="en">English</a><a href="../en-gb/" hreflang="en-GB" lang="en-GB">English (UK)</a><a href="../de/" hreflang="de" lang="de">Deutsch</a><a href="../es/" hreflang="es" lang="es">Español</a><a href="../fr/" hreflang="fr" lang="fr">Français</a><a href="../nl/" hreflang="nl" lang="nl">Nederlands</a><a href="../pt-br/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a href="./" hreflang="zh-Hans" lang="zh-Hans">简体中文</a><a href="../zh-hant/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a><!-- /language-links --><a href="mailto:info@parso.guru">联系</a></nav>
   </div>
   <div class="wrap footer-bottom"><span>© 2026 <a href="https://parso.guru/">Parso Consulting</a>. Cladiron 是开源软件，采用 GPLv3 与 App Store 例外条款。</span><span>一般训练建议，不构成医疗建议。</span></div>
 </footer>

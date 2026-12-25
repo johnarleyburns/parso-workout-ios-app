@@ -1,0 +1,17 @@
+{
+  "language": "zh-Hant",
+  "locale": "zh-Hant",
+  "slug": "zh-hant",
+  "name": "Cladiron",
+  "subtitle": "私人力量教練",
+  "description": "Cladiron 是一款私密、基於科學的力量教練，適用於 iPhone 和 Apple Watch。記錄每組訓練、追蹤進步，並理解你的訓練——每條教練建議都有已發表運動科學的依據。\n\n永久免費\n完整追蹤器免費，沒有廣告、帳號或追蹤。與訂閱制追蹤器不同，它開源，並把你的資料留在你的裝置上：\n- 快速記錄每組：重量、次數、RPE、備註和上次記錄\n- PR 識別和每個動作的趨勢\n- 估算 1RM、每週訓練量對比循證基準、堅持度\n- 內建例行訓練：全身、上肢/下肢、推/拉/腿、5x5、自重、奧林匹克\n- 為酒店房間、公寓和小型健身房限制器械：只使用你擁有的器械\n- 基於引用協議的力量和有氧評估\n- Apple 健康匯入（步數、心率、Apple Watch 訓練）和摘要寫回\n- Apple Watch App：無需手機的力量、HIIT/拳擊回合和有氧（跑步、步行、騎行、游泳、划船），支援腕上即時心率\n- 完整 JSON 匯出/匯入，資料可移植，可遷移到全新安裝\n- 即時教練洞察：Cladiron 持續讀取你的記錄，告訴你它注意到的訓練變化——免費\n\n跑步、騎行、游泳\n- 開始前選擇目標（5 公里、10 公里、半馬等），運動中查看路線、剩餘距離和預計時間；完成一半和達成目標時語音播報\n- 用 iPhone 或 Apple Watch 記錄 GPS 跑步、騎行和開放水域游泳：分段、計圈、移動時間、爬升和配速圖表\n- Apple Watch 鐵人三項模式，含換項計時\n- 每週距離目標、1 公里到半馬最佳成績、跑鞋和腳踏車裡程\n- 5 公里到馬拉松及鐵人三項比賽計劃，註明研究依據，經你確認後才加入日曆\n- Garmin 使用者：訓練透過 Apple 健康進入；開啟 FIT 檔案可補上地圖，也可匯入全部歷史。同樣支援 Strava 壓縮包\n\n教練\nCladiron 把觀察轉化為行動。它構建和審查你的計劃，規定具體的組數和次數，根據記錄的表現和恢復自動調節，規劃減載，並引用每個決策背後的研究。\n\n隱私優先\n- 沒有帳號、廣告、遙測，也沒有開發者運營的伺服器；所有訓練資料留在你的裝置上\n- 健康、藍芽和位置資料留在你的裝置上\n- 開源、隱私優先，沒有開發者伺服器或追蹤\n\n包含 Apple Watch\n在手腕上無需手機訓練：力量（支援夥伴輪換）、HIIT 和拳擊回合，以及有氧（跑步、步行、騎行、游泳計圈、划船）。腕上即時心率，訓練計入活動圓環，完成的訓練自動回傳到 iPhone。\n\nCladiron 的體能測試和訓練建議是一般教育性教練指導，不是醫療建議、診斷或治療。開始或改變訓練計劃前請諮詢合格專業人士。\n\n—\n可選支援：\n- 支援開發 — $29.99，一次性消耗型\n該支援由 Apple 處理，不會解鎖任何功能，僅在購買成功後於首頁新增支持者徽章。\n截圖：https://johnarleyburns.github.io/parso-workout-ios-app/zh-hant/#screens · 網站：https://johnarleyburns.github.io/parso-workout-ios-app/zh-hant/ · 原始碼：https://github.com/johnarleyburns/parso-workout-ios-app\n隱私權政策：https://johnarleyburns.github.io/parso-workout-ios-app/zh-hant/privacy.html\n服務條款：https://johnarleyburns.github.io/parso-workout-ios-app/zh-hant/terms.html",
+  "keywords": "訓練,健身,力量,增肌,舉重,力量舉,記錄,RPE,1RM,計劃,PR,無廣告,開源,Watch",
+  "promotionalText": "Cladiron 讀取你的訓練，構建有研究依據的計劃，並告訴你它注意到了什麼——免費。可選支援幫助持續開發。",
+  "supportUrl": "https://github.com/johnarleyburns/parso-workout-ios-app/issues",
+  "marketingUrl": "https://johnarleyburns.github.io/parso-workout-ios-app/zh-hant/",
+  "privacyPolicyUrl": "https://johnarleyburns.github.io/parso-workout-ios-app/zh-hant/privacy.html",
+  "supporterName": "支持開發",
+  "supporterDescription": "自願支持，不會解鎖任何功能。",
+  "search": "臥推",
+  "nowPlaying": "上肢力量"
+}

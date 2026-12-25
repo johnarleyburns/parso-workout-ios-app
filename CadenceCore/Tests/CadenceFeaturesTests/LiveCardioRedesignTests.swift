@@ -18,10 +18,19 @@ struct LiveCardioRedesignTests {
 
     @Test func runnersAreOfferedFiveKUpToAMarathon() {
         let run = CardioGoalPreset.all(for: .run, unit: .miles)
-        #expect(run.map(\.title) == ["1 mi", "5K", "10K", "Half marathon", "Marathon"])
-        #expect(run[1].meters == 5_000)
-        #expect(CardioGoalPreset.all(for: .walk, unit: .kilometers).map(\.title) == ["1 km", "5K", "10K"])
-        #expect(CardioGoalPreset.all(for: .cycle, unit: .miles).map(\.title) == ["10 mi", "25 mi", "50 mi", "100 mi"])
+        #expect(run.map(\.title) 
+            == ["1 mi", "2 mi", "5K", "5 mi", "10K", "10 mi", "Half marathon", "20 mi", "Marathon"])
+        #expect(run[2].meters == 5_000)
+        #expect(CardioGoalPreset.all(for: .walk, unit: .kilometers).map(\.title) 
+            == ["1 km", "2 km", "3 km", "5K", "8 km", "10K"])
+        #expect(CardioGoalPreset.all(for: .cycle, unit: .miles).map(\.title) 
+            == ["5 mi", "10 mi", "15 mi", "20 mi", "25 mi", "50 mi", "75 mi", "100 mi"])
+    }
+
+    @Test func everyGoalIsVisibleWithoutScrollingSideways() throws {
+        let view = try phone("Features/Cardio/CardioPlaceAndGoalView.swift")
+        #expect(view.contains("CadenceFlowLayout("))
+        #expect(!view.contains("ScrollView"))
     }
 
     @Test func aCustomGoalIsNamedByItsDistance() {

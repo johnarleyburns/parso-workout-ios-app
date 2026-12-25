@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="nl" data-shots="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cladiron — Privé krachtcoach</title>
+<meta name="description" content="Cladiron is een privé, wetenschappelijk onderbouwde kracht- en cardiocoach voor iPhone en Apple Watch. 73 geciteerde artikelen, zelfstandig trainen op de Watch, Garmin FIT-export en geen account, advertenties of telemetrie.">
+<meta name="theme-color" content="#f2f6f2">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<!-- alternates -->
+<link rel="alternate" hreflang="en" href="https://johnarleyburns.github.io/parso-workout-ios-app/">
+<link rel="alternate" hreflang="en-GB" href="https://johnarleyburns.github.io/parso-workout-ios-app/en-gb/">
+<link rel="alternate" hreflang="de" href="https://johnarleyburns.github.io/parso-workout-ios-app/de/">
+<link rel="alternate" hreflang="es" href="https://johnarleyburns.github.io/parso-workout-ios-app/es/">
+<link rel="alternate" hreflang="fr" href="https://johnarleyburns.github.io/parso-workout-ios-app/fr/">
+<link rel="alternate" hreflang="nl" href="https://johnarleyburns.github.io/parso-workout-ios-app/nl/">
+<link rel="alternate" hreflang="pt-BR" href="https://johnarleyburns.github.io/parso-workout-ios-app/pt-br/">
+<link rel="alternate" hreflang="zh-Hans" href="https://johnarleyburns.github.io/parso-workout-ios-app/zh-hans/">
+<link rel="alternate" hreflang="zh-Hant" href="https://johnarleyburns.github.io/parso-workout-ios-app/zh-hant/">
+<!-- /alternates -->
+<link rel="canonical" href="https://johnarleyburns.github.io/parso-workout-ios-app/nl/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cladiron — Privé krachtcoach">
+<meta property="og:description" content="Een privé, wetenschappelijk onderbouwde kracht- en cardiocoach. 73 geciteerde artikelen, zelfstandig trainen op de Watch, Garmin FIT-export, geen account, advertenties of telemetrie.">
+<meta property="og:url" content="https://johnarleyburns.github.io/parso-workout-ios-app/nl/">
+<meta property="og:image" content="https://johnarleyburns.github.io/parso-workout-ios-app/assets/icon-512.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --bg: #f2f6f2;
+    --surface: #fbfdfb;
+    --surface-2: #f5faf6;
+    --ink: #101711;
+    --muted: #5c6a60;
+    --line: rgba(16, 23, 17, 0.12);
+    --accent: #1f9d55;
+    --accent-2: #63d68d;
+    --blue: #0a84ff;
+    --dark: #0e1410;
+    --dark-2: #172019;
+    --shadow: 0 30px 70px rgba(14, 30, 18, 0.22);
+    --max: 1180px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  img { max-width: 100%; }
+  a { color: inherit; }
+  ::selection { background: rgba(31, 157, 85, 0.2); }
+  .wrap { width: min(var(--max), calc(100% - 40px)); margin-inline: auto; }
+  .skip { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--ink); color: #fff; padding: 10px 16px; }
+  .skip:focus { left: 0; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .nav { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--line); background: rgba(242, 246, 242, 0.82); backdrop-filter: blur(18px) saturate(1.25); -webkit-backdrop-filter: blur(18px) saturate(1.25); }
+  .nav-inner { height: 64px; display: flex; align-items: center; gap: 26px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 750; letter-spacing: -0.03em; }
+  .brand img { border-radius: 8px; display: block; }
+  .nav nav { display: flex; align-items: center; gap: 26px; margin-left: auto; }
+  .nav nav a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; }
+  .nav nav a:hover { color: var(--ink); }
+  .pill { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: rgba(251, 253, 251, 0.75); border-radius: 999px; padding: 7px 12px; color: var(--muted); font-size: 12px; font-weight: 650; white-space: nowrap; }
+  .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(31, 157, 85, 0.12); }
+  .lang-select { appearance: none; border: 1px solid var(--line); border-radius: 999px; background: rgba(251, 253, 251, 0.78) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='m1 1 4 4 4-4' fill='none' stroke='%235c6a60' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center; color: var(--muted); cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; padding: 7px 26px 7px 11px; }
+  .lang-select:hover { color: var(--ink); }
+  .compare-table-wrap { overflow-x: auto; margin-top: 28px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); }
+  .compare-table { width: 100%; min-width: 760px; border-collapse: collapse; }
+  .compare-table th, .compare-table td { padding: 14px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  .compare-table thead th { background: var(--surface-2); color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: 0.1em; text-transform: uppercase; }
+  .compare-table tbody th { color: var(--ink); font-weight: 650; font-size: 0.92rem; }
+  .compare-table td { color: var(--muted); font-size: 0.9rem; }
+  .compare-table td.yes { color: var(--accent); font-weight: 750; }
+  .compare-table tr:last-child th, .compare-table tr:last-child td { border-bottom: 0; }
+  .compare-note { margin: 14px 0 0; color: var(--muted); font-size: 0.8rem; }
+  .tablet-stage { display: flex; justify-content: center; margin-top: 34px; }
+  .tablet { width: min(760px, 100%); padding: 14px; border-radius: 36px; background: linear-gradient(148deg, #3a453d 0%, #0b0f0c 52%, #202a23 100%); box-shadow: var(--shadow); }
+  .tablet img { display: block; width: 100%; height: auto; border-radius: 25px; background: #000; }
+
+  .hero { position: relative; overflow: hidden; padding: clamp(58px, 8vw, 104px) 0 clamp(42px, 6vw, 70px); }
+  .hero::before { content: ""; position: absolute; inset: -20% -10% auto; height: 820px; background: radial-gradient(56% 58% at 78% 18%, rgba(99, 214, 141, 0.22), transparent 68%), radial-gradient(46% 46% at 10% 30%, rgba(10, 132, 255, 0.1), transparent 70%); pointer-events: none; }
+  .hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); align-items: center; gap: clamp(30px, 5vw, 72px); }
+  .eyebrow { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--accent); font-size: 11px; font-weight: 750; letter-spacing: 0.13em; text-transform: uppercase; }
+  .eyebrow::before { content: ""; width: 22px; height: 1px; background: currentColor; opacity: 0.7; }
+  h1 { margin: 18px 0 22px; font-size: clamp(2.85rem, 6vw, 5.25rem); line-height: 0.98; letter-spacing: -0.058em; font-weight: 820; }
+  h1 .shine { background: linear-gradient(105deg, #0d6b38 0%, #1f9d55 44%, #5fd68a 64%, #3d6b50 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lede { max-width: 36rem; margin: 0; color: var(--muted); font-size: clamp(1.02rem, 1.35vw, 1.22rem); line-height: 1.6; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 30px; }
+  .store { display: inline-flex; align-items: center; gap: 11px; border-radius: 16px; background: var(--ink); color: #fff; padding: 10px 17px; box-shadow: 0 14px 30px rgba(16, 23, 17, 0.18); }
+  .store svg { width: 25px; height: 25px; fill: currentColor; flex: none; }
+  .store small { display: block; font-size: 9px; line-height: 1.2; font-weight: 650; letter-spacing: 0.09em; text-transform: uppercase; opacity: 0.62; }
+  .store strong { display: block; font-size: 16px; line-height: 1.2; letter-spacing: -0.02em; }
+  .ghost { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 650; padding: 12px 4px; border-bottom: 1px solid rgba(16, 23, 17, 0.28); }
+  .ghost:hover { border-color: var(--ink); }
+  .meta { display: flex; flex-wrap: wrap; gap: 7px 20px; list-style: none; margin: 28px 0 0; padding: 0; color: var(--muted); font-size: 13px; }
+  .meta li { display: flex; align-items: center; gap: 8px; }
+  .meta li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex: none; }
+
+  .hero-art { position: relative; min-height: 620px; display: flex; align-items: center; justify-content: center; }
+  .hero-art .glow { position: absolute; width: 76%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(31, 157, 85, 0.24), transparent 66%); filter: blur(18px); }
+  .phone { position: relative; padding: 7px; border-radius: 41px; background: linear-gradient(148deg, #3a453d 0%, #0b0f0c 52%, #202a23 100%); box-shadow: 0 36px 72px rgba(14, 30, 18, 0.3), 0 9px 22px rgba(14, 30, 18, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
+  .phone img { display: block; width: 100%; height: auto; border-radius: 34px; background: #000; }
+  .hero-art .main { width: min(315px, 60%); z-index: 3; }
+  .hero-art .side { position: absolute; width: 222px; opacity: 0.97; }
+  .hero-art .left { left: 0; top: 70px; transform: rotate(-8deg); z-index: 1; }
+  .hero-art .right { right: 0; top: 104px; transform: rotate(8deg); z-index: 2; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 28px 0; margin-top: 8px; }
+  .stats > div { padding: 0 26px; border-left: 1px solid var(--line); }
+  .stats > div:first-child { border-left: 0; padding-left: 0; }
+  .stats strong { display: block; font-size: clamp(2rem, 3.4vw, 2.85rem); line-height: 1; letter-spacing: -0.055em; font-weight: 800; }
+  .stats span { display: block; margin-top: 8px; color: var(--muted); font-size: 13px; line-height: 1.35; }
+
+  .section { padding: clamp(70px, 9vw, 116px) 0; }
+  .section-head { max-width: 760px; margin-bottom: 42px; }
+  .kicker { margin: 0 0 12px; color: var(--accent); font-size: 11px; font-weight: 750; letter-spacing: 0.14em; text-transform: uppercase; }
+  h2 { margin: 0 0 16px; font-size: clamp(2.1rem, 4vw, 3.45rem); line-height: 1.04; letter-spacing: -0.048em; font-weight: 810; }
+  .section-sub { max-width: 640px; margin: 0; color: var(--muted); font-size: 1.04rem; line-height: 1.6; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .card { border: 1px solid var(--line); border-radius: 22px; background: rgba(251, 253, 251, 0.78); padding: 26px; box-shadow: 0 12px 34px rgba(14, 30, 18, 0.04); }
+  .card .icon { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 18px; border-radius: 13px; background: rgba(31, 157, 85, 0.11); color: var(--accent); }
+  .card .icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .card h3 { margin: 0 0 8px; font-size: 1.08rem; letter-spacing: -0.022em; }
+  .card p { margin: 0; color: var(--muted); font-size: 0.94rem; line-height: 1.58; }
+
+  .split-wrap { border-block: 1px solid var(--line); background: linear-gradient(180deg, rgba(251, 253, 251, 0.2), rgba(251, 253, 251, 0.78)); }
+  .split { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(34px, 6vw, 82px); padding: clamp(68px, 8vw, 108px) 0; }
+  .checks { display: grid; gap: 13px; margin: 26px 0 0; padding: 0; list-style: none; }
+  .checks li { position: relative; padding-left: 31px; color: var(--ink); font-size: 0.98rem; }
+  .checks li::before { content: ""; position: absolute; left: 0; top: 3px; width: 19px; height: 19px; border-radius: 50%; background: rgba(31, 157, 85, 0.13); }
+  .checks li::after { content: ""; position: absolute; left: 6px; top: 8px; width: 7px; height: 4px; border-left: 1.8px solid var(--accent); border-bottom: 1.8px solid var(--accent); transform: rotate(-45deg); }
+  .phone-stage { display: flex; justify-content: center; }
+  .phone-stage .phone { width: min(100%, 340px); transform: perspective(1400px) rotateY(-5deg) rotateX(2deg); }
+
+  .section-head.row { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; max-width: none; }
+  .shot-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .shot-controls { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: rgba(251, 253, 251, 0.78); border-radius: 999px; padding: 4px; }
+  .shot-controls span { padding: 0 8px; color: var(--muted); font-size: 12px; font-weight: 650; }
+  .shot-controls button { appearance: none; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; padding: 7px 12px; }
+  .shot-controls button.active { background: var(--ink); color: #fff; }
+  .shot-note { margin: 0 0 18px; color: var(--muted); font-size: 0.86rem; }
+  .shot-rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 286px); gap: 26px; overflow-x: auto; padding: 10px 4px 30px; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
+  .shot { margin: 0; scroll-snap-align: center; }
+  .shot .phone { width: 100%; }
+  .shot figcaption { display: grid; gap: 4px; padding: 16px 4px 0; }
+  .shot figcaption strong { font-size: 0.98rem; letter-spacing: -0.015em; }
+  .shot figcaption span { color: var(--muted); font-size: 0.86rem; line-height: 1.45; }
+  html[data-shots="dark"] .shot-light, html[data-shots="dark"] .watch-light { display: none; }
+  html[data-shots="light"] .shot-dark, html[data-shots="light"] .watch-dark { display: none; }
+  .watch-rail { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin-top: 26px; }
+  .watch-shot { margin: 0; width: min(170px, 30vw); text-align: center; }
+  .watch-shot img { display: block; width: 100%; border-radius: 26px; background: #000; box-shadow: 0 24px 48px rgba(14, 30, 18, 0.22); }
+  .watch-shot figcaption { margin-top: 10px; color: var(--muted); font-size: 0.82rem; }
+
+  .free-band { background: radial-gradient(60% 80% at 90% 20%, rgba(31, 157, 85, 0.18), transparent 70%), var(--dark); color: #f4fbf6; padding: clamp(60px, 8vw, 92px) 0; }
+  .free-inner { display: flex; align-items: center; justify-content: space-between; gap: 42px; }
+  .free-band .kicker { color: var(--accent-2); }
+  .free-band h2 { color: #fff; }
+  .free-band p { margin: 0; color: rgba(244, 251, 246, 0.68); }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; max-width: 560px; }
+  .chips span { border: 1px solid rgba(244, 251, 246, 0.18); background: rgba(244, 251, 246, 0.055); border-radius: 999px; padding: 10px 16px; font-size: 12px; font-weight: 750; letter-spacing: 0.025em; }
+
+  .devices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .device-card { display: flex; flex-direction: column; min-height: 300px; border: 1px solid var(--line); border-radius: 24px; background: rgba(251, 253, 251, 0.82); padding: 26px; }
+  .device-icon { display: grid; place-items: center; width: 76px; height: 76px; margin-bottom: 20px; border-radius: 23px; background: linear-gradient(145deg, rgba(99, 214, 141, 0.22), rgba(31, 157, 85, 0.08)); color: var(--accent); border: 1px solid rgba(31, 157, 85, 0.16); }
+  .device-icon svg { width: 36px; height: 36px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .device-card h3 { margin: 0 0 7px; font-size: 1.08rem; letter-spacing: -0.02em; }
+  .device-card p { margin: 0; color: var(--muted); font-size: 0.93rem; line-height: 1.55; }
+
+  .privacy-wrap { position: relative; overflow: hidden; margin-top: clamp(40px, 6vw, 80px); background: var(--dark); color: #f4fbf6; padding: clamp(72px, 9vw, 118px) 0; }
+  .privacy-wrap::before { content: ""; position: absolute; inset: -30% -10% auto auto; width: 720px; height: 720px; border-radius: 50%; background: radial-gradient(circle, rgba(31, 157, 85, 0.26), transparent 65%); pointer-events: none; }
+  .privacy { position: relative; display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); align-items: center; gap: clamp(36px, 6vw, 72px); }
+  .privacy .kicker { color: var(--accent-2); }
+  .privacy h2 { color: #fff; font-size: clamp(2.6rem, 5vw, 4.2rem); }
+  .privacy p { max-width: 38rem; margin: 0 0 16px; color: rgba(244, 251, 246, 0.7); }
+  .privacy-links { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 28px; }
+  .privacy-links a { color: #fff; text-decoration: none; font-size: 14px; font-weight: 700; border-bottom: 1px solid rgba(255, 255, 255, 0.3); padding-bottom: 3px; }
+  .privacy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .privacy-grid div { border: 1px solid rgba(244, 251, 246, 0.14); border-radius: 18px; background: rgba(244, 251, 246, 0.055); padding: 22px; }
+  .privacy-grid strong { display: block; font-size: 2.2rem; line-height: 1; letter-spacing: -0.055em; }
+  .privacy-grid span { display: block; margin-top: 8px; color: rgba(244, 251, 246, 0.6); font-size: 0.82rem; }
+
+  .footer { padding: 44px 0 28px; border-top: 1px solid var(--line); background: var(--bg); }
+  .footer-inner { display: flex; align-items: flex-start; justify-content: space-between; gap: 28px; }
+  .footer-brand { display: flex; align-items: center; gap: 12px; }
+  .footer-brand img { border-radius: 11px; }
+  .footer-brand strong { display: block; font-size: 15px; letter-spacing: -0.02em; }
+  .footer-brand span { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+  .footer nav { display: flex; flex-wrap: wrap; gap: 12px 20px; }
+  .footer nav a { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 600; }
+  .footer nav a:hover { color: var(--ink); }
+  .footer-maker { display: inline-block; margin-top: 4px; color: var(--accent); font-size: 12px; font-weight: 650; text-decoration: none; }
+  .footer-maker:hover { text-decoration: underline; }
+  .footer-bottom a { color: inherit; text-decoration: none; }
+  .footer-bottom a:hover { text-decoration: underline; }
+  .footer-bottom { display: flex; justify-content: space-between; gap: 20px; margin-top: 34px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11.5px; }
+
+  @media (max-width: 980px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-art { min-height: 550px; margin-top: 12px; }
+    .hero-art .main { width: min(300px, 58vw); }
+    .hero-art .side { width: min(188px, 32vw); }
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .split { grid-template-columns: 1fr; }
+    .phone-stage .phone { transform: none; }
+    .devices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .privacy { grid-template-columns: 1fr; gap: 42px; }
+    .free-inner { flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 720px) {
+    .wrap { width: min(var(--max), calc(100% - 32px)); }
+    .nav nav { display: none; }
+    .nav-inner { justify-content: space-between; }
+    .hero { padding-top: 48px; }
+    .hero-art { min-height: 0; padding: 18px 0 6px; }
+    .hero-art .side { display: none; }
+    .hero-art .main { width: min(280px, 76vw); }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 0; }
+    .stats > div { padding: 0 18px; }
+    .stats > div:nth-child(odd) { border-left: 0; padding-left: 0; }
+    .cards { grid-template-columns: 1fr; }
+    .section-head.row { flex-direction: column; align-items: flex-start; }
+    .devices { grid-template-columns: 1fr; }
+    .footer-inner, .footer-bottom { flex-direction: column; }
+  }
+  @media (max-width: 480px) {
+    h1 { font-size: 2.6rem; }
+    .shot-rail { grid-auto-columns: minmax(214px, 82vw); }
+    .privacy-grid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+
+  /* --- Evidence, protocol, DB++ and Garmin sections ------------------- */
+  .watch-shot figcaption strong { display: block; color: var(--ink); font-size: 0.86rem; }
+  .watch-shot figcaption span { display: block; margin-top: 2px; }
+  .watch-full-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 24px 16px; margin-top: 22px; }
+  .watch-full-grid .watch-shot { width: 100%; }
+  .watch-full-group { margin-top: 42px; }
+  .watch-full-group h3 { margin: 0; font-size: 1.08rem; letter-spacing: -0.02em; }
+  .watch-shot figcaption code.watch-source { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.73rem; font-weight: 650; color: var(--ink); overflow-wrap: anywhere; }
+  .watch-full-grid figcaption span { font-size: 0.78rem; line-height: 1.4; }
+  .phone-full-group { margin-top: 42px; }
+  .phone-full-group h3 { margin: 0; font-size: 1.08rem; letter-spacing: -0.02em; }
+  .phone-full-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 30px 18px; margin-top: 22px; align-items: start; }
+  .pad-full-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 30px 20px; margin-top: 22px; align-items: start; }
+  .phone-shot { margin: 0; text-align: left; }
+  .phone-shot img { display: block; width: 100%; height: auto; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 16px 32px rgba(14, 30, 18, 0.12); }
+  .pad-full-grid .phone-shot img { border-radius: 14px; }
+  .phone-shot figcaption { margin-top: 9px; color: var(--muted); font-size: 0.82rem; line-height: 1.4; }
+  .phone-shot figcaption code.watch-source { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.73rem; font-weight: 650; color: var(--ink); overflow-wrap: anywhere; }
+  .phone-shot figcaption span { display: block; margin-top: 2px; font-size: 0.78rem; line-height: 1.4; }
+  .watch-story { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-top: 34px; }
+  .watch-copy h3 { margin: 0 0 8px; font-size: 1.16rem; letter-spacing: -0.02em; }
+  .watch-copy p { margin: 0 0 12px; color: var(--muted); font-size: 0.96rem; line-height: 1.6; }
+  .watch-points { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 9px; }
+  .watch-points li { position: relative; padding-left: 24px; color: var(--muted); font-size: 0.91rem; line-height: 1.5; }
+  .watch-points li::before { content: ""; position: absolute; left: 2px; top: 0.55em; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(31, 157, 85, 0.12); }
+  .watch-proof { display: flex; align-items: center; gap: 18px; margin-top: 24px; padding: 18px 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+  .watch-proof strong { font-size: 2.1rem; line-height: 1; letter-spacing: -0.06em; color: var(--accent); }
+  .watch-proof span { color: var(--muted); font-size: 0.9rem; }
+
+  .evidence-band { background: var(--surface); border-block: 1px solid var(--line); padding: clamp(64px, 8vw, 96px) 0; }
+  .evidence-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
+  .evidence-stat { border: 1px solid var(--line); border-radius: 18px; background: var(--bg); padding: 22px; }
+  .evidence-stat strong { display: block; font-size: 2.1rem; letter-spacing: -0.055em; line-height: 1; }
+  .evidence-stat span { display: block; margin-top: 7px; color: var(--muted); font-size: 0.82rem; }
+  .evidence-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 38px; align-items: start; margin-top: 34px; }
+  .evidence-grid h3, .dbplus-grid h3 { margin: 0 0 10px; font-size: 1.25rem; letter-spacing: -0.025em; }
+  .evidence-grid p, .dbplus-grid p { margin: 0 0 13px; color: var(--muted); font-size: 0.96rem; line-height: 1.6; }
+  .evidence-list { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 11px; }
+  .evidence-list li { position: relative; padding-left: 26px; color: var(--muted); font-size: 0.93rem; line-height: 1.5; }
+  .evidence-list li::before { content: "✓"; position: absolute; left: 0; top: -1px; color: var(--accent); font-weight: 800; }
+  .source-links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+  .source-links a { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; background: var(--surface); color: var(--ink); font-size: 12.5px; font-weight: 700; text-decoration: none; }
+  .source-links a:hover { border-color: var(--accent); color: var(--accent); }
+  .evidence-panel { border: 1px solid var(--line); border-radius: 22px; background: var(--bg); padding: 26px; }
+  .evidence-panel .kicker { margin-bottom: 8px; }
+  .evidence-panel h3 { margin: 0 0 8px; font-size: 1.18rem; letter-spacing: -0.02em; }
+  .evidence-panel p { margin: 0 0 11px; color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
+  .evidence-panel .evidence-use { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--ink); font-size: 0.86rem; }
+  .evidence-panel a { color: var(--accent); }
+
+  .protocol-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 30px; }
+  .protocol-card { border: 1px solid var(--line); border-radius: 22px; background: rgba(251, 253, 251, 0.84); padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  .protocol-card h3 { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 1.1rem; letter-spacing: -0.02em; }
+  .protocol-card h3 span { color: var(--accent); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; white-space: nowrap; }
+  .protocol-intervals { display: flex; flex-wrap: wrap; gap: 6px; }
+  .protocol-intervals span { border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 5px 8px; font-size: 11.5px; color: var(--muted); }
+  .protocol-intervals b { color: var(--ink); font-weight: 750; }
+  .protocol-card p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
+  .protocol-cite { margin-top: auto; padding-top: 11px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+  .protocol-cite a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .protocol-cite a:hover { color: var(--accent); }
+  .protocol-cite em { font-style: italic; }
+  .protocol-boxing { grid-column: 1 / -1; }
+  .protocol-note { margin: 20px 0 0; color: var(--muted); font-size: 0.82rem; line-height: 1.55; }
+
+  .dbplus-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: 40px; align-items: start; }
+  .dbplus-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .dbplus-shots figure { margin: 0; }
+  .dbplus-shots img { width: 100%; border-radius: 22px; border: 1px solid var(--line); background: var(--surface); display: block; }
+  .dbplus-shots figcaption { margin-top: 8px; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+  .dbplus-shots figcaption strong { display: block; color: var(--ink); font-size: 0.84rem; }
+  .attribution-table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 0.9rem; }
+  .attribution-table th, .attribution-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .attribution-table th { color: var(--muted); font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; }
+  .attribution-table td:last-child { text-align: right; font-weight: 750; white-space: nowrap; }
+  .attribution-note { margin-top: 12px; color: var(--muted); font-size: 0.8rem; line-height: 1.5; }
+
+  .garmin-band { background: linear-gradient(135deg, #0b1a2a, #102b3d); color: #fff; padding: clamp(64px, 8vw, 96px) 0; }
+  .garmin-band .kicker { color: #7fd4ff; }
+  .garmin-band h2 { color: #fff; }
+  .garmin-band p { color: rgba(255, 255, 255, 0.72); }
+  .garmin-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: 42px; align-items: center; }
+  .garmin-lockup { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+  .garmin-lockup img { width: 150px; height: auto; background: #fff; border-radius: 10px; padding: 9px 12px; }
+  .garmin-lockup span { color: #7fd4ff; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+  .garmin-links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+  .garmin-links a { display: inline-flex; align-items: center; gap: 7px; border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 999px; padding: 9px 14px; color: #fff; font-size: 12.5px; font-weight: 700; text-decoration: none; background: rgba(255, 255, 255, 0.06); }
+  .garmin-links a:hover { background: rgba(255, 255, 255, 0.14); }
+  .garmin-panel { border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 22px; background: rgba(255, 255, 255, 0.055); padding: 26px; }
+  .garmin-panel h3 { margin: 0 0 12px; font-size: 1rem; }
+  .garmin-panel ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .garmin-panel li { position: relative; padding-left: 24px; color: rgba(255, 255, 255, 0.7); font-size: 0.88rem; line-height: 1.5; }
+  .garmin-panel li::before { content: "→"; position: absolute; left: 0; color: #7fd4ff; font-weight: 800; }
+  .garmin-band code { color: #fff; background: rgba(255, 255, 255, 0.12); padding: 1px 5px; border-radius: 4px; }
+  .garmin-legal { margin: 20px 0 0; color: rgba(255, 255, 255, 0.45); font-size: 10.5px; line-height: 1.5; }
+  .garmin-backup { margin-top: 10px; color: rgba(255, 255, 255, 0.58); font-size: 0.78rem; }
+
+  @media (max-width: 980px) {
+    .watch-story, .evidence-grid, .dbplus-grid, .garmin-grid { grid-template-columns: 1fr; }
+    .evidence-stats { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 720px) {
+    .protocol-grid { grid-template-columns: 1fr; }
+    .protocol-boxing { grid-column: auto; }
+  }
+  @media (max-width: 560px) {
+    .dbplus-shots { grid-template-columns: 1fr; }
+    .evidence-stats { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 560px) {
+    /* The App Store button is right below; the name and the language need the room. */
+    .nav-inner > .pill { display: none; }
+    .lang-select { max-width: 190px; text-overflow: ellipsis; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Naar inhoud</a>
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="Cladiron-startpagina"><img src="../assets/icon-32.png" alt="" width="30" height="30"><span>Cladiron</span></a>
+    <nav aria-label="Hoofdmenu">
+      <a href="#features">Functies</a>
+      <a href="#watch">Watch</a>
+      <a href="#cardio">Cardio</a>
+      <a href="#evidence">Onderbouwing</a>
+      <a href="#garmin-fit">FIT</a>
+      <a href="#compare">Vergelijken</a><a href="#runners">Hardlopers</a>
+      <a href="#screens">Schermafbeeldingen</a>
+      <a href="#privacy">Privacy</a>
+    </nav>
+    <select class="lang-select" aria-label="Taal"><!-- language-options -->
+      <option value="../">English</option>
+      <option value="../en-gb/">English (UK)</option>
+      <option value="../de/">Deutsch</option>
+      <option value="../es/">Español</option>
+      <option value="../fr/">Français</option>
+      <option value="./" selected>Nederlands</option>
+      <option value="../pt-br/">Português (Brasil)</option>
+      <option value="../zh-hans/">简体中文</option>
+      <option value="../zh-hant/">繁體中文</option>
+      <!-- /language-options -->
+    </select>
+    <a class="pill" href="https://apps.apple.com/app/id6776911562" rel="noopener">Binnenkort</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Privé krachtcoach voor iPhone en Apple Watch</p>
+        <h1>Train met bewijs.<br><span class="shine">Je data blijft van jou.</span></h1>
+        <p class="lede">Cladiron legt je sets vast, leest je training en onderbouwt elke aanbeveling met geciteerde sportwetenschap, allemaal op je apparaat.</p>
+        <div class="hero-actions">
+          <a class="store" href="https://apps.apple.com/app/id6776911562" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.365 1.43c0 1.14-.417 2.2-1.25 3.18-.99 1.16-2.19 1.83-3.47 1.73-.02-.14-.04-.33-.04-.57 0-1.09.47-2.26 1.3-3.18.42-.48.95-.88 1.6-1.2.64-.31 1.25-.48 1.82-.5.02.18.04.36.04.54zM20.5 17.2c-.36.83-.79 1.6-1.29 2.3-.68.97-1.24 1.64-1.68 2.01-.67.61-1.39.93-2.16.95-.55 0-1.22-.16-1.99-.48-.78-.32-1.49-.48-2.15-.48-.69 0-1.42.16-2.19.48-.77.32-1.4.49-1.9.5-.74.03-1.48-.3-2.2-.99-.48-.4-1.07-1.1-1.76-2.1-.74-1.07-1.35-2.31-1.83-3.73-.51-1.53-.77-3.01-.77-4.44 0-1.64.35-3.05 1.06-4.23A6.25 6.25 0 0 1 6.4 4.79c.76 0 1.65.24 2.67.7 1.02.47 1.68.7 1.97.7.22 0 .95-.27 2.19-.81 1.17-.5 2.16-.7 2.97-.62 2.2.18 3.85 1.04 4.94 2.6-1.97 1.2-2.94 2.87-2.92 5.01.02 1.67.63 3.06 1.83 4.16.54.52 1.15.92 1.82 1.2-.15.43-.31.84-.5 1.24z"/></svg>
+            <span><small>Binnenkort in de</small><strong>App Store</strong></span>
+          </a>
+          <a class="ghost" href="#screens">Bekijk de schermafbeeldingen <span aria-hidden="true">→</span></a>
+        </div>
+        <ul class="meta" aria-label="In één oogopslag"><li>Gratis</li><li>Geen account</li><li>Geen advertenties of telemetrie</li></ul>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="glow"></div>
+        <div class="phone side left"><img src="../assets/dark/04-strength.webp" alt="" width="900" height="1947"></div>
+        <div class="phone main"><img src="../assets/dark/01-home.webp" alt="" width="900" height="1947"></div>
+        <div class="phone side right"><img src="../assets/dark/02-progress.webp" alt="" width="900" height="1947"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap stats" aria-label="Cladiron in één oogopslag">
+    <div><strong>0</strong><span>accounts of trackers</span></div>
+    <div><strong>100%</strong><span>trainingsdata op je apparaat</span></div>
+    <div><strong>3</strong><span>kracht, cardio en intervallen</span></div>
+    <div><strong>Gratis</strong><span>volledige tracker, geen betaalmuur</span></div>
+  </section>
+
+  <section class="section wrap" id="features">
+    <div class="section-head">
+      <p class="kicker">Een coach die laat zien waarom</p>
+      <h2>Wetenschap, geen zwarte doos.</h2>
+      <p class="section-sub">Cladiron leest de trainingen die je vastlegt en legt uit wat opvalt, met het principe en de bron achter elke keuze.</p>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M8 7h8M8 11h6"/></svg></span>
+        <h3>Coaching met bronnen</h3>
+        <p>Elke aanbeveling verwijst naar gepubliceerd onderzoek, zodat je ziet waarom die keuze is gemaakt.</p>
+      </article>
+      <article class="card">
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 7h12M6 12h12M6 17h8"/><path d="M3 7h.01M3 12h.01M3 17h.01"/></svg></span>
+        <h3>Snel sets vastleggen</h3>
+        <p>Gewicht, herhalingen, RPE, notities en wat je de vorige keer deed. ‘Eerdere training gebruiken’ vult alle voorgestelde sets in, en Recent blijft één tik weg in twee scrollbare rijen.</p>
+      </article>
+      <article class="card">
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 2 5-6"/></svg></span>
+        <h3>Voortgang met context</h3>
+        <p>Geschat 1RM, weekvolume naast onderbouwde richtwaarden, regelmaat en trends.</p>
+      </article>
+      <article class="card">
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+        <h3>Programma’s en routines</h3>
+        <p>Sjablonen voor full body, boven/onder, push/pull/benen, 5x5, 5/3/1, calisthenics en gewichtheffen.</p>
+      </article>
+      <article class="card">
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10h16M4 14h16M7 6v12M17 6v12"/></svg></span>
+        <h3>Houdt rekening met je materiaal</h3>
+        <p>Beperk het materiaal tot een hotelkamer, kleine sportschool of thuis. Suggesties gebruiken alleen wat je hebt.</p>
+      </article>
+      <article class="card">
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.7"/><path d="M10.5 18.5h3"/></svg></span>
+        <h3>Apple Watch inbegrepen</h3>
+        <p>Kracht, HIIT en cardio zonder telefoon, met live hartslag op je pols. Eén start- en eindsignaal van drie bellen, gesproken aanwijzingen in plaats van bellen, en Snelle cardio met grote hartslag, zone en rondeteller.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="split-wrap">
+    <div class="wrap split">
+      <div>
+        <p class="kicker">De coach</p>
+        <h2>Hij vertelt wat hem opviel. En daarna waarom.</h2>
+        <p class="section-sub">De coach van Cladiron is een deterministisch expertsysteem op je apparaat, geen clouddienst of zwarte doos. Hij leest je logboek, stelt de volgende training voor en houdt de onderbouwing erbij.</p>
+        <ul class="checks">
+          <li>Aanbeveling, reden en bron op één plek</li>
+          <li>Automatische bijsturing op basis van prestaties en herstel</li>
+          <li>Deloadplanning en vervangingen die bij je materiaal passen</li>
+          <li>Alleen op je apparaat; geen prompts of trainingsdata naar ons</li>
+        </ul>
+      </div>
+      <div class="phone-stage"><div class="phone"><img src="../assets/dark/04-strength.webp" alt="Live inzicht van de Cladiron-coach tijdens een krachttraining" width="900" height="1947" loading="lazy"></div></div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="compare">
+    <div class="section-head">
+      <p class="kicker">Waarom Cladiron</p>
+      <h2>Gratis, open en gemaakt om zichzelf uit te leggen.</h2>
+      <p class="section-sub">De meeste trackers zijn gesloten diensten met een account en betaalde niveaus. Apple Fitness+ is een lessenbibliotheek met abonnement, geen krachtlogboek. Cladiron is een complete, gratis opensourcetracker die je training op je apparaat houdt en zijn bronnen noemt.</p>
+    </div>
+    <div class="compare-table-wrap">
+      <table class="compare-table">
+        <thead><tr><th scope="col">Functie</th><th scope="col">Cladiron</th><th scope="col">Strong</th><th scope="col">Hevy</th><th scope="col">Strava</th><th scope="col">Apple Fitness+</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Volledige tracker gratis</th><td class="yes">Ja</td><td>Gratis versie + PRO</td><td>Gratis versie + Pro</td><td>Gratis versie + abonnement</td><td>Abonnement</td></tr>
+          <tr><th scope="row">Account vereist</th><td class="yes">Nee</td><td>Ja</td><td>Ja</td><td>Ja</td><td>Apple ID + abonnement</td></tr>
+          <tr><th scope="row">Open source</th><td class="yes">Ja</td><td>Nee</td><td>Nee</td><td>Nee</td><td>Nee</td></tr>
+          <tr><th scope="row">Data op je apparaat, geen server van de ontwikkelaar</th><td class="yes">Ja</td><td>Cloudsynchronisatie</td><td>Cloudsynchronisatie</td><td>Clouddienst</td><td>Clouddienst</td></tr>
+          <tr><th scope="row">Coaching met bronnen</th><td class="yes">Elke aanbeveling</td><td>Geen bronnen</td><td>Geen bronnen</td><td>Geen krachtcoach</td><td>Lessen, geen krachtlogboek</td></tr>
+          <tr><th scope="row">Gratis suggesties op basis van je materiaal</th><td class="yes">Ja</td><td>Handmatige routines</td><td>Trainer is Pro</td><td>Nee</td><td>Nee</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="compare-note">Gebaseerd op de openbare functies van elk product in december 2026. Strong, Hevy en Strava zijn merken van hun eigenaren; Apple Fitness+ is een dienst van Apple. Cladiron is niet aan hen verbonden. Bekijk hun actuele voorwaarden voordat je een abonnement neemt.</p>
+  </section>
+
+  <section class="section wrap" id="runners">
+    <div class="section-head">
+      <p class="kicker">Hardlopers en triatleten</p>
+      <h2>De trainingshelft van Strava, zonder abonnement.</h2>
+      <p class="section-sub">Gebruik je gratis Strava of een Garmin, dan kan Cladiron je training bijhouden zonder nog een betaalde dienst. Het wil de sociale kant niet vervangen: houd Strava voor vrienden, kudos en segmenten. Ze werken prima naast elkaar.</p>
+    </div>
+    <div class="protocol-grid">
+        <article class="protocol-card">
+          <h3>Leg overal vast</h3>
+          <p>Hardlopen, fietsen en openwaterzwemmen met gps op iPhone of Apple Watch, met splits per mijl of kilometer, ronden, bewegingstijd, hoogtemeters en tempografieken. Grote cijfers, je route eronder en je afstandsdoel, met gesproken melding halverwege en aan het eind.</p>
+        </article>
+        <article class="protocol-card">
+          <h3>Gebruik je Garmin</h3>
+          <p>Trainingen komen binnen via Apple Gezondheid. Open het FIT-bestand voor de kaart, splits en beste tijden, of importeer je hele Garmin-geschiedenis.</p>
+        </article>
+        <article class="protocol-card">
+          <h3>Train voor een wedstrijd</h3>
+          <p>Van 5 km tot marathon, en sprint- of olympische triatlon. Plannen beginnen bij je laatste 30 dagen, noemen hun onderzoek en komen pas in je agenda nadat je ze hebt bekeken.</p>
+        </article>
+        <article class="protocol-card">
+          <h3>Zwemmen, fietsen, lopen</h3>
+          <p>De triatlonmodus op Apple Watch klokt elke sport en beide wissels. Zwembaden in meters of 25 yard, met tempo per 100.</p>
+        </article>
+        <article class="protocol-card">
+          <h3>Kijk verder vooruit</h3>
+          <p>Afstand per week, maand en jaar, weekdoelen, beste tijden van 1 km tot halve marathon, en kilometers voor schoenen en fietsen.</p>
+        </article>
+        <article class="protocol-card">
+          <h3>Neem je geschiedenis mee</h3>
+          <p>Importeer een Strava-archief zoals het is, nog ingepakt. Deel elke activiteit als FIT- of GPX-bestand, met begin en einde van de route verborgen.</p>
+        </article>
+    </div>
+    <div class="compare-table-wrap">
+      <table class="compare-table">
+        <thead><tr><th scope="col">Voor hardlopers en triatleten</th><th scope="col">Cladiron</th><th scope="col">Strava, gratis</th><th scope="col">Strava, abonnement</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Prijs</th><td class="yes">Gratis</td><td>Gratis</td><td>$ 79,99 per jaar (VS)</td></tr>
+          <tr><th scope="row">Account</th><td class="yes">Geen</td><td>Vereist</td><td>Vereist</td></tr>
+          <tr><th scope="row">Hardlopen, fietsen en zwemmen vastleggen</th><td class="yes">Ja</td><td>Ja</td><td>Ja</td></tr>
+          <tr><th scope="row">Opnemen met Apple Watch</th><td class="yes">Ja</td><td>Ja</td><td>Ja</td></tr>
+          <tr><th scope="row">Garmin-trainingen</th><td class="yes">Via Apple Gezondheid of bestanden</td><td>Directe synchronisatie, met kaart</td><td>Directe synchronisatie, met kaart</td></tr>
+          <tr><th scope="row">Wekelijkse afstandsdoelen</th><td class="yes">Ja</td><td>Nee</td><td>Ja</td></tr>
+          <tr><th scope="row">Beste 1 km, mijl, 5 km, 10 km en halve</th><td class="yes">Ja</td><td>Nee</td><td>Ja</td></tr>
+          <tr><th scope="row">Tijd in hartslagzones</th><td class="yes">Ja</td><td>Nee</td><td>Ja</td></tr>
+          <tr><th scope="row">Wedstrijdplannen</th><td class="yes">5 km tot marathon, triatlon, met bronnen</td><td>Nee</td><td>Runna, los of als bundel</td></tr>
+          <tr><th scope="row">Begeleide triatlon op Apple Watch, met wissels</th><td class="yes">Ja</td><td>Nee</td><td>Nee</td></tr>
+          <tr><th scope="row">Krachttraining en coach met bronnen</th><td class="yes">Ja</td><td>Nee</td><td>Nee</td></tr>
+          <tr><th scope="row">Vrienden, kudos en clubs</th><td>Nee</td><td class="yes">Ja</td><td class="yes">Ja</td></tr>
+          <tr><th scope="row">Segmenten en ranglijsten</th><td>Nee</td><td class="yes">Topresultaten</td><td class="yes">Volledig</td></tr>
+          <tr><th scope="row">Routes plannen</th><td>Nee</td><td>Nee</td><td class="yes">Ja</td></tr>
+          <tr><th scope="row">Android en web</th><td>Nee</td><td class="yes">Ja</td><td class="yes">Ja</td></tr>
+          <tr><th scope="row">Waar je data staat</th><td class="yes">Op je iPhone</td><td>Op de servers van Strava</td><td>Op de servers van Strava</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="compare-note">Gebaseerd op de openbare informatie van Strava in december 2026; kijk op strava.com voor actuele functies en prijzen. Strava, Runna en Garmin zijn merken van hun eigenaren. Cladiron is niet verbonden aan, goedgekeurd door of gesponsord door hen.</p>
+  </section>
+
+  <section class="section wrap" id="screens">
+    <div class="shot-head">
+      <div class="section-head"><p class="kicker">Schermafbeeldingen</p><h2>Kijk even rond.</h2></div>
+      <div class="shot-controls" role="group" aria-label="Weergave van schermafbeeldingen">
+        <span>Weergave</span>
+        <button type="button" data-shot-theme="dark" class="active">Donker</button>
+        <button type="button" data-shot-theme="light">Licht</button>
+      </div>
+    </div>
+    <p class="shot-note">Standaard zie je het donkere thema. Cladiron volgt de weergave van je iPhone; kies Licht om dezelfde schermen in de lichte modus te zien.</p>
+    <div class="shot-rail" aria-label="Schermafbeeldingen van de Cladiron-app" tabindex="0">
+      <figure class="shot"><div class="phone"><img class="shot-dark" src="../assets/dark/01-home.webp" alt="Startscherm van Cladiron in donkere modus" width="900" height="1947" loading="lazy"><img class="shot-light" src="../assets/light/01-home.webp" alt="Startscherm van Cladiron in lichte modus" width="900" height="1947" loading="lazy"></div><figcaption><strong>Vandaag</strong><span>Je plan, context van de coach en wat je gaat trainen.</span></figcaption></figure>
+      <figure class="shot"><div class="phone"><img class="shot-dark" src="../assets/dark/04-strength.webp" alt="Sets vastleggen in Cladiron in donkere modus" width="900" height="1947" loading="lazy"><img class="shot-light" src="../assets/light/04-strength.webp" alt="Sets vastleggen in Cladiron in lichte modus" width="900" height="1947" loading="lazy"></div><figcaption><strong>Kracht vastleggen</strong><span>Snelle sets met RPE, doelen van de vorige keer en Recent in twee rijen.</span></figcaption></figure>
+      <figure class="shot"><div class="phone"><img class="shot-dark" src="../assets/dark/02-progress.webp" alt="Kracht- en volumevoortgang in Cladiron in donkere modus" width="900" height="1947" loading="lazy"><img class="shot-light" src="../assets/light/02-progress.webp" alt="Kracht- en volumevoortgang in Cladiron in lichte modus" width="900" height="1947" loading="lazy"></div><figcaption><strong>Voortgang</strong><span>Kracht, volume en regelmaat door de tijd.</span></figcaption></figure>
+      <figure class="shot"><div class="phone"><img class="shot-dark" src="../assets/dark/08-find.webp" alt="Zoeken in de oefeningenbibliotheek van Cladiron in donkere modus" width="900" height="1947" loading="lazy"><img class="shot-light" src="../assets/light/08-find.webp" alt="Zoeken in de oefeningenbibliotheek van Cladiron in lichte modus" width="900" height="1947" loading="lazy"></div><figcaption><strong>Vind elke beweging</strong><span>Doorzoek de hele bibliotheek, met je materiaalbeperkingen toegepast.</span></figcaption></figure>
+      <figure class="shot"><div class="phone"><img class="shot-dark" src="../assets/dark/05-programs.webp" alt="Bewaarde trainingen en routines van Cladiron in donkere modus" width="900" height="1947" loading="lazy"><img class="shot-light" src="../assets/light/05-programs.webp" alt="Bewaarde trainingen en routines van Cladiron in lichte modus" width="900" height="1947" loading="lazy"></div><figcaption><strong>Bewaarde trainingen</strong><span>Je herbruikbare routines, klaar om te starten.</span></figcaption></figure>
+      <figure class="shot"><div class="phone"><img class="shot-dark" src="../assets/dark/06-equipment.webp" alt="Materiaalbeperkingen van Cladiron in donkere modus" width="900" height="1947" loading="lazy"><img class="shot-light" src="../assets/light/06-equipment.webp" alt="Materiaalbeperkingen van Cladiron in lichte modus" width="900" height="1947" loading="lazy"></div><figcaption><strong>Jouw sportschool, jouw materiaal</strong><span>Suggesties gebruiken alleen wat je echt hebt.</span></figcaption></figure>
+      <figure class="shot"><div class="phone"><img class="shot-dark" src="../assets/dark/07-settings.webp" alt="Instellingen en vrijwillige steun van Cladiron in donkere modus" width="900" height="1947" loading="lazy"><img class="shot-light" src="../assets/light/07-settings.webp" alt="Instellingen en vrijwillige steun van Cladiron in lichte modus" width="900" height="1947" loading="lazy"></div><figcaption><strong>Standaard privé</strong><span>Data op je apparaat, volledige export en vrijwillige steun die niets ontgrendelt.</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="section wrap" id="ipad">
+    <div class="section-head"><p class="kicker">Op de iPad</p><h2>Hetzelfde trainingslogboek, met ruimte om na te denken.</h2><p class="section-sub">Het iPad-dashboard zet Coach zegt naast Deze week, plaatst de startacties in vier kolommen en toont de spierdekking aan voor- en achterkant naast elkaar.</p></div>
+    <div class="tablet-stage">
+      <div class="tablet">
+        <img class="shot-dark" src="../assets/ipad/dark/01-home.webp" alt="Cladiron-dashboard op iPad in donkere modus" width="1200" height="1600" loading="lazy">
+        <img class="shot-light" src="../assets/ipad/light/01-home.webp" alt="Cladiron-dashboard op iPad in lichte modus" width="1200" height="1600" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <section class="free-band">
+    <div class="wrap free-inner">
+      <div><p class="kicker">Voor altijd gratis</p><h2>De volledige tracker kost niets.</h2><p>Geen account, geen advertenties, geen betaalmuur. Eén vrijwillige bijdrage steunt de ontwikkeling en ontgrendelt niets.</p></div>
+      <div class="chips" aria-label="Inbegrepen"><span>Kracht</span><span>Cardio</span><span>Intervallen</span><span>Apple Watch</span><span>Apple Gezondheid</span><span>Export / Import</span></div>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <div class="section-head"><p class="kicker">Meer dan je telefoon</p><h2>Train op je pols. Houd het logboek op je telefoon.</h2></div>
+    <div class="devices">
+      <article class="device-card"><div class="device-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="3"/><path d="M10.5 5h3M10.5 19h3"/></svg></div><h3>Apple Watch</h3><p>Kracht zonder telefoon met partnerwissel, HIIT- en boksrondes, en cardio met live hartslag op je pols.</p></article>
+      <article class="device-card"><div class="device-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div><h3>Apple Gezondheid</h3><p>Importeer stappen, hartslag en trainingen; schrijf samenvattingen terug zodat ze meetellen voor je ringen.</p></article>
+      <article class="device-card"><div class="device-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg></div><h3>Coach zegt, op je apparaat</h3><p>Korte berichten over voortgang en aanmoediging, lokaal geherformuleerd door Apple Foundation Models. Zet het uit wanneer je wilt.</p></article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="watch">
+    <div class="section-head">
+      <p class="kicker">Op je pols</p>
+      <h2>De hele sportschool. Geen telefoon te zien.</h2>
+      <p class="section-sub">Cladiron werkt als zelfstandige Apple Watch-app. Begin met tillen, leg elke set vast, volg een stapsgewijze uitleg, doe een HIIT-protocol of neem cardio op, allemaal vanaf je pols. De Watch houdt een eigen logboek bij en stuurt voltooide trainingen naar je iPhone zodra die in de buurt is.</p>
+    </div>
+    <div class="watch-rail" aria-label="Schermafbeeldingen van Cladiron op Apple Watch">
+      <figure class="watch-shot"><img class="watch-dark" src="../assets/watch/dark/watch-home.webp" alt="Vandaag-scherm van Cladiron op de Watch" loading="lazy"><img class="watch-light" src="../assets/watch/light/watch-home.webp" alt="Vandaag-scherm van Cladiron op de Watch" loading="lazy"><figcaption><strong>Vandaag</strong><span>Start kracht, cardio of intervallen vanaf je pols.</span></figcaption></figure>
+      <figure class="watch-shot"><img class="watch-dark" src="../assets/watch/dark/watch-strength.webp" alt="Scherm om sets vast te leggen van Cladiron op de Watch" loading="lazy"><img class="watch-light" src="../assets/watch/light/watch-strength.webp" alt="Scherm om sets vast te leggen van Cladiron op de Watch" loading="lazy"><figcaption><strong>Sets vastleggen</strong><span>Gewicht, herhalingen, RPE en partnerwissel, set voor set.</span></figcaption></figure>
+      <figure class="watch-shot"><img class="watch-dark" src="../assets/watch/dark/watch-rest.webp" alt="Rusttimer van Cladiron op de Watch" loading="lazy"><img class="watch-light" src="../assets/watch/light/watch-rest.webp" alt="Rusttimer van Cladiron op de Watch" loading="lazy"><figcaption><strong>Rusttimer</strong><span>De volgende set, het gewicht en het aftellen blijven tussen sets goed leesbaar.</span></figcaption></figure>
+      <figure class="watch-shot"><img class="watch-dark" src="../assets/watch/dark/watch-howto.webp" alt="Oefeninguitleg van Cladiron op de Watch" loading="lazy"><img class="watch-light" src="../assets/watch/light/watch-howto.webp" alt="Oefeninguitleg van Cladiron op de Watch" loading="lazy"><figcaption><strong>Uitleg bij oefeningen</strong><span>Foto’s en stapsgewijze uitleg, op je pols.</span></figcaption></figure>
+      <figure class="watch-shot"><img class="watch-dark" src="../assets/watch/dark/watch-intervals.webp" alt="HIIT-intervalscherm van Cladiron op de Watch" loading="lazy"><img class="watch-light" src="../assets/watch/light/watch-intervals.webp" alt="HIIT-intervalscherm van Cladiron op de Watch" loading="lazy"><figcaption><strong>HIIT-intervallen</strong><span>Aftellen van werk, rust en rondes met trillingen en gesproken aanwijzingen.</span></figcaption></figure>
+      <figure class="watch-shot"><img class="watch-dark" src="../assets/watch/dark/watch-cardio.webp" alt="Cardioscherm van Cladiron op de Watch" loading="lazy"><img class="watch-light" src="../assets/watch/light/watch-cardio.webp" alt="Cardioscherm van Cladiron op de Watch" loading="lazy"><figcaption><strong>Cardio</strong><span>Live hartslag, zone, ronden, afstand en tempo.</span></figcaption></figure>
+    </div>
+    <div class="watch-story">
+      <div class="watch-copy">
+        <h3>Bewust zelfstandig.</h3>
+        <p>De Watch-app heeft de iPhone tijdens een training niet nodig. Hij houdt een eigen SwiftData-logboek bij, draait de intervallen lokaal en synchroniseert voltooide trainingen via WatchConnectivity zodra de telefoon in de buurt is. Laat de telefoon in je kluisje.</p>
+        <ul class="watch-points">
+          <li>Kracht zonder telefoon met partners, warming-up, cooling-down en RPE per set.</li>
+          <li>Zeven onderbouwde HIIT-protocollen plus instelbare boksrondes.</li>
+          <li>Hardlopen, wandelen, binnen of buiten fietsen, zwemmen met banenteller, roeien, crosstrainer, traploper of andere cardio.</li>
+          <li>Elke voltooide training wordt bewaard in HealthKit en komt terug in het logboek op je iPhone.</li>
+        </ul>
+      </div>
+      <div class="watch-copy">
+        <h3>Hartslag, op jouw manier.</h3>
+        <p>Koppel een Bluetooth-borstband (getest met Garmin-banden) of gebruik de optische sensor van de Apple Watch. Live hartslag en zone staan naast de set, het aftellen en het cardioscherm.</p>
+        <p>De iPhone- en Watch-apps zijn getest in meer dan 1000 echte trainingen, van snelle lunchsessies tot volledige intervaltrainingen.</p>
+        <div class="watch-proof"><strong>1.000+</strong><span>trainingen getest op iPhone en Apple Watch</span></div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="section wrap" id="cardio">
+    <div class="section-head">
+      <p class="kicker">Cardio en HIIT</p>
+      <h2>Achter elk interval zit een artikel.</h2>
+      <p class="section-sub">Zeven HIIT-protocollen uit onderzoek plus instelbare boksrondes. De werk- en hersteltijden komen uit de gepubliceerde protocollen en zijn niet verzonnen voor een marketingpagina.</p>
+    </div>
+    <div class="protocol-grid">
+        <article class="protocol-card">
+          <h3>Tabata <span>8 rondes</span></h3>
+          <div class="protocol-intervals"><span><b>20 s</b> voluit</span><span><b>10 s</b> rust</span><span><b>5 min</b> warming-up</span><span><b>5 min</b> cooling-down</span></div>
+          <p>Het klassieke werkblok van 4 minuten: acht keer 20 seconden voluit met 10 seconden rust. Cladiron voegt 5 minuten warming-up en cooling-down toe.</p>
+          <div class="protocol-cite">Tabata et al. (1996). <em>Effects of moderate-intensity endurance and high-intensity intermittent training on anaerobic capacity and VO₂max.</em> <a href="https://doi.org/10.1097/00005768-199610000-00018">DOI ↗</a>.</div>
+        </article>
+        <article class="protocol-card">
+          <h3>Norwegian 4×4 <span>4 rondes</span></h3>
+          <div class="protocol-intervals"><span><b>4 min</b> zwaar</span><span><b>3 min</b> actief herstel</span><span><b>10 min</b> warming-up</span><span><b>5 min</b> cooling-down</span></div>
+          <p>Vier inspanningen van 4 minuten op ongeveer 90–95% van je maximale hartslag, met 3 minuten actief herstel ertussen. Een van de best onderzochte protocollen om VO₂max te verhogen bij gezonde volwassenen.</p>
+          <div class="protocol-cite">Helgerud et al. (2007). <em>Aerobic high-intensity intervals improve VO₂max more than moderate training.</em> <a href="https://doi.org/10.1249/mss.0b013e3180304570">DOI ↗</a>.</div>
+        </article>
+        <article class="protocol-card">
+          <h3>Gibala <span>8 rondes</span></h3>
+          <div class="protocol-intervals"><span><b>60 s</b> zwaar</span><span><b>60 s</b> herstel</span><span><b>3 min</b> warming-up</span><span><b>2 min</b> cooling-down</span></div>
+          <p>Acht zware inspanningen van 60 seconden met een minuut herstel, samen ongeveer 20 minuten. Een praktisch sjabloon met weinig volume uit het werk van het lab van Gibala.</p>
+          <div class="protocol-cite">Gibala et al. (2006). <em>Short-term sprint interval versus traditional endurance training.</em> <a href="https://doi.org/10.1113/jphysiol.2006.112094">DOI ↗</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3381816/">Gibala en Little (2012), <em>J Physiol</em></a>.</div>
+        </article>
+        <article class="protocol-card">
+          <h3>SIT (Wingate) <span>4 sprints</span></h3>
+          <div class="protocol-intervals"><span><b>30 s</b> voluit</span><span><b>4 min</b> herstel</span><span><b>3 min</b> warming-up</span><span><b>3 min</b> cooling-down</span></div>
+          <p>Vier Wingate-sprints van 30 seconden voluit met vier minuten herstel. Krachtig, zwaar en bedoeld voor ervaren sporters.</p>
+          <div class="protocol-cite">Sloth et al. (2013). <em>Effects of sprint interval training on VO₂max and aerobic performance.</em> <a href="https://doi.org/10.1111/sms.12092">Sloth DOI ↗</a> · <a href="https://doi.org/10.2165/00007256-198704060-00001">Bar-Or DOI ↗</a>.</div>
+        </article>
+        <article class="protocol-card">
+          <h3>REHIT <span>2 sprints</span></h3>
+          <div class="protocol-intervals"><span><b>20 s</b> voluit</span><span><b>3 min</b> herstel</span><span><b>2 min</b> warming-up</span><span><b>2 min</b> cooling-down</span></div>
+          <p>HIIT met minimale inspanning: twee sprints van 20 seconden in een korte training. De minste tijd van de hele bibliotheek.</p>
+          <div class="protocol-cite">Metcalfe et al. (2012). <em>Towards the minimal amount of exercise for improving metabolic health.</em> <a href="https://doi.org/10.1007/s00421-011-2254-z">DOI ↗</a>.</div>
+        </article>
+        <article class="protocol-card">
+          <h3>Gillen <span>3 sprints</span></h3>
+          <div class="protocol-intervals"><span><b>20 s</b> voluit</span><span><b>2 min</b> herstel</span><span><b>2 min</b> warming-up</span><span><b>3 min</b> cooling-down</span></div>
+          <p>Een sprinttraining van 10 minuten: drie keer 20 seconden voluit met twee minuten rustig herstel.</p>
+          <div class="protocol-cite">Gillen et al. (2016). <em>Twelve weeks of sprint interval training improves indices of cardiometabolic health.</em> <a href="https://doi.org/10.1371/journal.pone.0154075">DOI ↗</a>.</div>
+        </article>
+        <article class="protocol-card">
+          <h3>10-20-30 <span>3 × 5</span></h3>
+          <div class="protocol-intervals"><span><b>30 s</b> rustig</span><span><b>20 s</b> matig</span><span><b>10 s</b> sprint</span><span><b>2 min</b> tussen sets</span><span><b>5 min</b> warming-up</span><span><b>2 min</b> cooling-down</span></div>
+          <p>Vijf cycli van 30/20/10 per set, drie sets, met twee minuten ertussen. Door de opbouw kun je sneller lopen met minder totaal volume.</p>
+          <div class="protocol-cite">Gunnarsson en Bangsbo (2012). <em>The 10-20-30 training concept improves performance and health profile.</em> <a href="https://doi.org/10.1152/japplphysiol.00334.2012">DOI ↗</a>.</div>
+        </article>
+        <article class="protocol-card protocol-boxing">
+          <h3>Boksen <span>Instelbaar</span></h3>
+          <div class="protocol-intervals"><span><b>8 rondes</b> standaard</span><span><b>3 min</b> werk</span><span><b>1 min</b> rust</span><span><b>1–20</b> rondes</span><span><b>2–3 min</b> rondes</span><span><b>30–60 s</b> rust</span></div>
+          <p>Boksen is een instelbaar formaat, geen onderbouwd HIIT-protocol: stel rondes, werktijd en rust in zoals bij jouw sportschool of les. Cladiron regelt nog steeds de signalen, hartslag en samenvatting.</p>
+          <div class="protocol-cite">Geen onderzoeksbron: dit is een trainingsvorm, geen protocol uit een studie.</div>
+        </article>
+    </div>
+    <p class="protocol-note">De protocollen zijn intervalsjablonen. De oorspronkelijke studies gebruikten volledige programma’s met verschillende duur, frequentie en deelnemers; Cladiron gebruikt het patroon van werk en herstel en belooft niet de klinische resultaten van de studie. Protocollen op volle inspanning zijn een eigen keuze en geen medisch advies.</p>
+  </section>
+
+  <section class="evidence-band" id="evidence">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Wetenschappelijke onderbouwing</p>
+        <h2>73 artikelen. Bij elke keuze een bron.</h2>
+        <p class="section-sub">De coach van Cladiron is een deterministisch expertsysteem op je apparaat. Elke aanbeveling vermeldt de categorie, de reden en het gepubliceerde artikel erachter. Geen cloudmodel schrijft je schema.</p>
+      </div>
+      <div class="evidence-stats">
+        <div class="evidence-stat"><strong>73</strong><span>geciteerde artikelen</span></div>
+        <div class="evidence-stat"><strong>17</strong><span>categorieën van uitspraken</span></div>
+        <div class="evidence-stat"><strong>938</strong><span>geannoteerde oefeningen</span></div>
+        <div class="evidence-stat"><strong>1.000+</strong><span>geteste trainingen</span></div>
+      </div>
+      <div class="evidence-grid">
+        <div>
+          <h3>Wat ‘onderbouwd’ hier betekent.</h3>
+          <p>Elke uitspraak van de coach heeft een categorie: krachtvolume, VO₂-training, herstel, geldigheid van veldtests, enzovoort. Een bron uit de ene categorie wordt nooit hergebruikt voor een andere uitspraak. De regels zijn deterministisch: hetzelfde logboek geeft dezelfde keuze, met hetzelfde bewijs.</p>
+          <ul class="evidence-list">
+          <li>Aanbeveling, reden en bron op één scherm.</li>
+          <li>Categorieën houden krachtartikelen weg bij uitspraken over cardio.</li>
+          <li>Bronnen verwijzen naar PubMed, DOI’s of vrij toegankelijke volledige teksten.</li>
+          <li>De volledige literatuurlijst staat openbaar in docs/CITATIONS.md.</li>
+          <li>Correcties komen via een pull request, niet via marketing.</li>
+          </ul>
+        <div class="source-links">
+          <a href="https://github.com/johnarleyburns/parso-workout-ios-app/blob/main/docs/CITATIONS.md">Lees alle 73 bronnen →</a>
+          <a href="https://github.com/johnarleyburns/parso-workout-ios-app/blob/main/CadenceCore/Sources/CadenceCore/Citation.swift">Bronnenregister →</a>
+          <a href="https://github.com/johnarleyburns/parso-workout-ios-app#the-coach">Zo werkt de coach →</a>
+        </div>
+        </div>
+        <aside class="evidence-panel">
+          <p class="kicker">Voorbeeld van een bron</p>
+          <h3>Schoenfeld et al. (2021)</h3>
+          <p><em><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7927075/">Loading Recommendations for Muscle Strength, Hypertrophy, and Local Endurance: A Re-Examination of the Repetition Continuum.</a></em></p>
+          <p>Sports 9(2):32 · PMC7927075</p>
+          <p class="evidence-use">Gebruikt door: de regel voor intensiteit × doel en de herhalingsbereiken / doel-RIR per doel.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="exercise-db">
+    <div class="section-head">
+      <p class="kicker">Free Exercise DB++</p>
+      <h2>Spiertoewijzing die je kunt nakijken.</h2>
+      <p class="section-sub">De oefeningencatalogus van Cladiron is gebouwd op Free Exercise DB++ v1.20.0, een open, gecontroleerde annotatielaag boven op Free Exercise DB. Elk oorspronkelijk record blijft bewaard, met daarbij bewegingstype, spierrollen, geschiktheid voor volume, zekerheid en de herkomst van het bewijs.</p>
+    </div>
+    <div class="dbplus-grid">
+      <div>
+        <h3>938 oefeningen. 78 ingebouwde bronnen.</h3>
+        <p>Elke oefening heeft directe, indirecte en stabiliserende spierrollen. Die rollen bepalen het weekvolume: bankdrukken telt volledig voor de borst en deels voor de triceps, en een stabilisator blaast het aantal sets van een spier nooit op.</p>
+        <table class="attribution-table">
+          <thead><tr><th scope="col">Rol</th><th scope="col">Setwaarde</th><th scope="col">Wat het betekent</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Direct</th><td>1,0</td><td>Hoofddoel of belangrijkste bijdrage</td></tr>
+            <tr><th scope="row">Indirect</th><td>0,5</td><td>Wezenlijke bijdrage, geen volledige directe set</td></tr>
+            <tr><th scope="row">Stabilisator</th><td>0,0</td><td>Wezenlijke stabilisatie, telt niet als volume</td></tr>
+          </tbody>
+        </table>
+        <p class="attribution-note">DB++ is een analysemodel, geen medische diagnose. Het schat geen individuele spieractivatie of blessurerisico.</p>
+        <ul class="evidence-list">
+          <li>Volledig oorspronkelijk record bewaard onder ‘source’.</li>
+          <li>Vaste bewegingspatronen en trainingstype.</li>
+          <li>Directe / indirecte / stabiliserende rollen met zekerheid.</li>
+          <li>Geschiktheid voor volume en benodigde opstelling.</li>
+          <li>Meertalige namen en uitleg, met controlestatus.</li>
+        </ul>
+        <div class="source-links">
+          <a href="https://github.com/johnarleyburns/free-exercise-db-plusplus">Free Exercise DB++ op GitHub →</a>
+          <a href="https://github.com/johnarleyburns/free-exercise-db-plusplus/blob/main/docs/METHODOLOGY.md">Methode →</a>
+          <a href="https://github.com/johnarleyburns/free-exercise-db-plusplus/releases/tag/v1.20.0">Versie v1.20.0 →</a>
+          <a href="https://github.com/johnarleyburns/free-exercise-db-plusplus/raw/main/free-exercise-db-plusplus.json">JSON downloaden →</a>
+        </div>
+      </div>
+      <div class="dbplus-shots">
+          <figure>
+            <img class="shot-dark" src="../assets/dark/09-howto.webp" alt="Uitleg (donker)" loading="lazy">
+            <img class="shot-light" src="../assets/light/09-howto.webp" alt="Uitleg (licht)" loading="lazy">
+            <figcaption><strong>Uitleg</strong>De stapsgewijze uitleg hoort bij hetzelfde oefeningrecord.</figcaption>
+          </figure>
+          <figure>
+            <img class="shot-dark" src="../assets/dark/10-muscles.webp" alt="Spierrollen (donker)" loading="lazy">
+            <img class="shot-light" src="../assets/light/10-muscles.webp" alt="Spierrollen (licht)" loading="lazy">
+            <figcaption><strong>Spierrollen</strong>Directe spieren krijgen een volle balk, indirecte een halve.</figcaption>
+          </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="garmin-band" id="garmin-fit">
+    <div class="wrap garmin-grid">
+      <div>
+        <div class="garmin-lockup"><img src="../assets/garmin-logo.svg" alt="Garmin" width="150" height="22"><span>Garmin FIT</span></div>
+        <p class="kicker">Garmin FIT-export</p>
+        <h2>Je logboek, in het formaat van Garmin.</h2>
+        <p>Voltooide trainingen worden geëxporteerd als een voor Garmin geldige <code>.fit</code> activiteit met de standaardberichten File Id, Session, Lap en Event. Een DB++-ontwikkelaarsveld bevat de exacte Cladiron-training, zodat het bestand zonder verlies terug kan. Alles gebeurt op je apparaat; geen Garmin-account, netwerk of telemetrie.</p>
+        <div class="garmin-links">
+          <a href="https://www.garmin.com/">Garmin ↗</a>
+          <a href="https://developer.garmin.com/fit/overview/">Garmin FIT ↗</a>
+          <a href="https://github.com/johnarleyburns/parso-workout-ios-app/blob/main/README.md#garmin-fit-importexport">Meer over de export →</a>
+        </div>
+        <p class="garmin-backup">FIT is een uitwisselingsformaat voor activiteiten. JSON blijft de volledige back-up zonder verlies van sets, tests en voorkeuren.</p>
+        <p class="garmin-legal">Garmin en het Garmin-logo zijn merken van Garmin Ltd. of haar dochterondernemingen. Cladiron is niet verbonden aan, goedgekeurd door of gesponsord door Garmin.</p>
+      </div>
+      <aside class="garmin-panel">
+        <h3>Wat er in het bestand staat</h3>
+        <ul>
+          <li>Standaardberichten van Garmin voor activiteit, sessie, ronde en gebeurtenis.</li>
+          <li>Tijd, afstand, calorieën en hartslagmetingen, als die zijn vastgelegd.</li>
+          <li>Gps-routepunten van cardio buiten.</li>
+          <li>Een DB++-bijlage met de exacte training om weer in Cladiron te importeren.</li>
+          <li>Hardlopen, fietsen en zwemmen uit elke Garmin-import, met kaart, splits en hartslag.</li>
+          <li>Strikte krachtimport: een algemeen FIT-bestand zonder de bijlage wordt nooit gegokt als sets en herhalingen.</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="privacy-wrap" id="privacy">
+    <div class="wrap privacy">
+      <div>
+        <p class="kicker">Privacy als uitgangspunt</p>
+        <h2>Je trainingslogboek is van jou.</h2>
+        <p>Geen account. Geen advertenties. Geen analyse. Geen server van de ontwikkelaar. Je trainingen, tests, inzichten en voorkeuren blijven op je apparaat.</p>
+        <p>Exporteer een volledige JSON-back-up wanneer je wilt, importeer die in een nieuwe installatie en houd zelf de regie over je geschiedenis.</p>
+        <div class="privacy-links"><a href="privacy.html">Privacybeleid</a><a href="terms.html">Gebruiksvoorwaarden</a></div>
+      </div>
+      <div class="privacy-grid" aria-label="Privacy in één oogopslag">
+        <div><strong>0</strong><span>accounts</span></div>
+        <div><strong>0</strong><span>trackers</span></div>
+        <div><strong>0</strong><span>servers van de ontwikkelaar</span></div>
+        <div><strong>100%</strong><span>op je apparaat</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand"><img src="../assets/icon-180.png" alt="" width="42" height="42"><div><strong>Cladiron</strong><span>Privé krachtcoach.</span><a class="footer-maker" href="https://parso.guru/">Gemaakt door Parso</a></div></div>
+    <nav aria-label="Voettekst"><a href="#features">Functies</a><a href="#watch">Watch</a><a href="#cardio">Cardio</a><a href="#evidence">Onderbouwing</a><a href="#exercise-db">Oefeningendatabase</a><a href="#garmin-fit">Garmin FIT</a><a href="#screens">Schermafbeeldingen</a><a href="#compare">Vergelijken</a><a href="privacy.html">Privacy</a><a href="terms.html">Voorwaarden</a><a href="https://github.com/johnarleyburns/parso-workout-ios-app">Broncode</a><a href="https://github.com/johnarleyburns/parso-workout-ios-app/issues">Hulp</a><!-- language-links --><a href="../" hreflang="en" lang="en">English</a><a href="../en-gb/" hreflang="en-GB" lang="en-GB">English (UK)</a><a href="../de/" hreflang="de" lang="de">Deutsch</a><a href="../es/" hreflang="es" lang="es">Español</a><a href="../fr/" hreflang="fr" lang="fr">Français</a><a href="./" hreflang="nl" lang="nl">Nederlands</a><a href="../pt-br/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a href="../zh-hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a><a href="../zh-hant/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a><!-- /language-links --><a href="mailto:info@parso.guru">Contact</a></nav>
+  </div>
+  <div class="wrap footer-bottom"><span>© 2026 <a href="https://parso.guru/">Parso Consulting</a>. Cladiron is open source onder GPLv3 met een uitzondering voor de App Store.</span><span>Algemeen trainingsadvies, geen medisch advies.</span></div>
+</footer>
+<script>
+(() => {
+  document.querySelectorAll('.lang-select').forEach((select) => {
+    select.addEventListener('change', () => { if (select.value) location.href = select.value; });
+  });
+  const root = document.documentElement;
+  const buttons = [...document.querySelectorAll('[data-shot-theme]')];
+  const setTheme = (theme) => {
+    root.dataset.shots = theme;
+    buttons.forEach((button) => {
+      button.classList.toggle('active', button.dataset.shotTheme === theme);
+    });
+  };
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => setTheme(button.dataset.shotTheme));
+  });
+  setTheme(root.dataset.shots || 'dark');
+})();
+</script>
+</body>
+</html>

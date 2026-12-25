@@ -56,7 +56,7 @@ struct ActivityImportView: View {
         .navigationTitle("Import activities")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if showsClose { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            if showsClose { ToolbarItem(placement: .cancellationAction) { CadenceToolbarIconButton(systemImage: "xmark", label: "Close") { dismiss() } } }
         }
         .fileImporter(isPresented: $isPicking, allowedContentTypes: Self.types, allowsMultipleSelection: true) { result in
             if case .success(let urls) = result { begin(urls) }

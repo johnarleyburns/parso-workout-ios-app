@@ -40,9 +40,11 @@ final class ActivityImportModel {
         guard !isWorking, !urls.isEmpty else { return }
         phase = .reading
         let (updates, continuation) = AsyncStream.makeStream(of: Phase.self, bufferingPolicy: .bufferingNewest(1))
-        let work = Task.detached(priority: .userInitiated) {
-            continuation.yield(Self.run(urls, container: container, profile: profile) { continuation.yield($0) })
+        let work = Task.detached(priority: .userInitiated) { () -> Phase in
+            let end = Self.run(urls, container: container, profile: profile) { continuation.yield($0) }
+            continuation.yield(end)
             continuation.finish()
+            return end
         }
         task = Task {
             await withTaskCancellationHandler {

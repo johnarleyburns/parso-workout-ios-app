@@ -36,9 +36,9 @@ struct DistanceGoalsEditor: View {
             .navigationTitle("Weekly distance goals")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Save") {
                         for sport in sports {
                             ActivityPreferences.shared.setWeeklyGoal(values[sport].map { $0 * scale(sport) }, for: sport)
                         }

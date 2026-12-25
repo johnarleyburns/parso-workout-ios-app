@@ -11,7 +11,7 @@ struct SavedActivityView: View {
         NavigationStack {
             SavedActivityPage(id: id ?? UUID())
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { CadenceToolbarIconButton(systemImage: "xmark", label: "Close") { dismiss() } }
             }
         }
     }

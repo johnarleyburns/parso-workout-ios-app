@@ -75,7 +75,7 @@ struct ActivityShareSheet: View {
             .navigationTitle("Share activity")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { CadenceToolbarIconButton(systemImage: "checkmark", label: "Done") { dismiss() } }
             }
         }
         .task(id: hiddenMeters) { await prepare() }

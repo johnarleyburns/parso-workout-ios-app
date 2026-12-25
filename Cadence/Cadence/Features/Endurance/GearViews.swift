@@ -96,9 +96,9 @@ struct GearEditor: View {
             .navigationTitle(isNew ? "New gear" : "Edit gear")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save", action: save)
+                    CadenceToolbarIconButton(systemImage: "checkmark", label: "Save") { save() }
                         .disabled(item.name.trimmingCharacters(in: .whitespaces).isEmpty)
                         .accessibilityIdentifier("gear.save")
                 }

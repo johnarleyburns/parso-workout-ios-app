@@ -45,7 +45,7 @@ struct WatchStrengthReviewView: View {
                         .fill(WatchTone.accentSoft))
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchStrength.review.muscles")
 
                 Button("Save workout", action: onSave)

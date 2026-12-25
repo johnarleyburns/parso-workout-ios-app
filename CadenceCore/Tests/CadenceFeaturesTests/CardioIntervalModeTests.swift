@@ -148,7 +148,8 @@ struct CardioIntervalModeTests {
         let picker = try source("Cadence/Cadence/Features/Cardio/CardioModeSelectionView.swift")
         #expect(picker.contains("IntervalPickerView"))
         #expect(picker.contains("lastIntervalProtocolID"))
-        #expect(picker.contains("Change…"))
+        #expect(!picker.contains("Change…"))
+        #expect(picker.contains("chevron.right"))
         #expect(picker.contains("IntervalProtocolCatalog.all"))
 
         let start = try source("Cadence/Cadence/Features/Home/HomeView+CardioStart.swift")

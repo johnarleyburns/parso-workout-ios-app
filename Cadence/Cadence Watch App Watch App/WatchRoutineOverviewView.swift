@@ -13,7 +13,6 @@ struct WatchRoutineOverviewView: View {
     @State private var primary: [MuscleGroup] = []
     @State private var supporting: [MuscleGroup] = []
     @State private var reviewRoutine = false
-    @State private var startRoutine = false
 
     private var totalSets: Int {
         if let prescriptions = routine.launch.planPayload?.strength?.prescriptions {
@@ -26,11 +25,6 @@ struct WatchRoutineOverviewView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 8) {
-                WatchPrimaryStartButton(title: "Start") {
-                    startRoutine = true
-                }
-                .accessibilityIdentifier("watchRoutine.overview.start")
-
                 Text("\(routine.exerciseCount) lifts · \(totalSets) \(String(localized: "sets"))")
                     .watchBodyBold()
                     .monospacedDigit()
@@ -50,7 +44,7 @@ struct WatchRoutineOverviewView: View {
                         showsChevron: true,
                         subtitleColor: WatchTone.primary)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchRoutine.overview.muscles")
                 Button {
                     WatchHaptics.tap()
@@ -73,9 +67,6 @@ struct WatchRoutineOverviewView: View {
         .watchScreenTitle(routine.name)
         .navigationDestination(isPresented: $reviewRoutine) {
             WatchStrengthPreview(launch: routine.launch)
-        }
-        .navigationDestination(isPresented: $startRoutine) {
-            WatchStrengthPreview(launch: routine.launch, autoStart: true)
         }
         .task(id: routine.id) { await loadMuscles() }
     }

@@ -56,7 +56,7 @@ enum WatchScreenshotData {
     }
 
     static var launch: WatchLiftLaunch {
-        WatchLiftLaunch(title: "Custom Routine",
+        WatchLiftLaunch(title: "Coach's Pick",
                         exerciseNames: strengthExercises,
                         repLadder: repLadder,
                         planPayload: planPayload,

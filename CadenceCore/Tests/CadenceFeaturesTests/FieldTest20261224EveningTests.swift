@@ -218,15 +218,17 @@ struct FieldTest20261224EveningTests {
         }
     }
 
-    @Test func doneTodaySitsBetweenTheDateAndTheRecommendation() throws {
+    @Test func doneTodayClosesTheTodayPage() throws {
         let home = try phone("Features/Home/HomeView+DashboardScroll.swift")
         let column = try #require(home.range(of: "private var todayPrimaryColumn"))
         let body = String(home[column.lowerBound...])
         let date = try #require(body.range(of: "homeConditionsRow"))
         let done = try #require(body.range(of: "HomeDoneTodaySection("))
         let next = try #require(body.range(of: "homeTodayScheduleOrRecommendationContent"))
-        #expect(date.lowerBound < done.lowerBound)
-        #expect(done.lowerBound < next.lowerBound)
+        let starts = try #require(body.range(of: "workoutStartControls"))
+        #expect(date.lowerBound < next.lowerBound)
+        #expect(next.lowerBound < starts.lowerBound)
+        #expect(starts.lowerBound < done.lowerBound)
         #expect(try phone("Features/Home/HomeDoneTodaySection.swift").contains("if !items.isEmpty"))
     }
 

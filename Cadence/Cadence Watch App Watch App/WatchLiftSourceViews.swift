@@ -30,7 +30,7 @@ struct WatchPreviousListView: View {
                             title: workout.title,
                             subtitle: String(localized: "\(dateText(workout.completedAt)) · \(workout.workingSetCount) \(String(localized: "sets"))"))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watchStrength.previous.\(workout.id.uuidString)")
                 }
                 WatchBackButton { dismiss() }

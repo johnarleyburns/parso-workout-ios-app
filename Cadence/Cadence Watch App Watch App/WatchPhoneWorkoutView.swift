@@ -37,7 +37,7 @@ struct WatchPhoneWorkoutView: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background(Capsule().fill(WatchTone.surface))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watch.phoneWorkout.stop")
                 }
                 .padding(.horizontal, 6)

@@ -73,7 +73,7 @@ struct WatchMuscleCoverageView: View {
                     .foregroundStyle(WatchTone.accent)
                     .frame(maxWidth: .infinity, minHeight: 32)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watch.muscleGroups.weeklySets")
 
                 if showingNumbers {

@@ -60,7 +60,7 @@ struct LiveHRView: View {
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .background(Capsule().fill(WatchTone.surface))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watchLiveHR.stop")
                 } else {
                     Button("Start monitoring") { watchManager.startMonitoringSession() }
@@ -101,7 +101,7 @@ struct HRSettingsView: View {
                             titleColor: selected ? WatchTone.accent : WatchTone.primary
 )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityAddTraits(selected ? .isSelected : [])
                     .accessibilityIdentifier("watchHRSettings.source.\(source.rawValue)")
                 }
@@ -116,7 +116,7 @@ struct HRSettingsView: View {
                 } label: {
                     WatchTitleSubtitleCard(title: "Health access", showsChevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchHRSettings.healthAccess")
                 WatchBackButton { dismiss() }
                     .accessibilityIdentifier("watchHRSettings.dismiss")

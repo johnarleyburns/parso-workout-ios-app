@@ -101,14 +101,14 @@ struct WatchSuggestedExerciseView: View {
                     } label: {
                         WatchTitleSubtitleCard(title: "Suggest another", showsChevron: true)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watchSuggest.another")
                     NavigationLink {
                         WatchSuggestedExerciseInfoView(name: exercise.name)
                     } label: {
                         WatchTitleSubtitleCard(title: "Details", showsChevron: true)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watchSuggest.details")
                     Button(role: .cancel) {
                         WatchHaptics.tap()
@@ -116,7 +116,7 @@ struct WatchSuggestedExerciseView: View {
                     } label: {
                         Text("Cancel").frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watchSuggest.cancel")
                     backButton
                 }

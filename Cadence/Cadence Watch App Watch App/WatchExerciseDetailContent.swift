@@ -72,7 +72,7 @@ struct WatchExerciseDetailContent: View {
                     subtitle: note.isEmpty ? String(localized: "Add setup note") : note,
                     showsChevron: true)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.watchTap)
             .accessibilityIdentifier("watchExercise.noteLink")
             if !primary.isEmpty {
                 NavigationLink {
@@ -87,7 +87,7 @@ struct WatchExerciseDetailContent: View {
                         subtitle: (primary + supporting).prefix(3).map(\.displayName).joined(separator: " · "),
                         showsChevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchExercise.musclesLink")
             }
             NavigationLink {
@@ -95,7 +95,7 @@ struct WatchExerciseDetailContent: View {
             } label: {
                 WatchTitleSubtitleCard(title: "Progress", subtitle: "Top weight", showsChevron: true)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.watchTap)
             .accessibilityIdentifier("watchExercise.progressLink")
         }
     }

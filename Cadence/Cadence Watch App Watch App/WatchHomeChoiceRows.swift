@@ -113,7 +113,7 @@ extension WatchRootView {
                 fill: launcherFill(for: option),
                 showsDisclosure: true)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .listRowBackground(Color.clear)
         .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
         .accessibilityIdentifier("watch.workoutChoice.\(option.id)")
@@ -132,7 +132,7 @@ extension WatchRootView {
                 fill: WatchTone.surface,
                 showsDisclosure: true)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .listRowBackground(Color.clear)
         .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
         .accessibilityIdentifier("watch.workoutChoice.moreCardio")
@@ -226,7 +226,7 @@ struct WatchYogaLauncherRow: View {
                 fill: WatchTone.yogaDeep,
                 showsDisclosure: true)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .listRowBackground(Color.clear)
         .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
     }
@@ -248,7 +248,7 @@ struct WatchAllCardioPicker: View {
                             .watchBody()
                             .frame(minHeight: 44, alignment: .leading)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watch.allCardio.\(option.id)")
                 }
                 WatchBackButton { dismiss() }
@@ -276,7 +276,7 @@ extension WatchRootView {
                 fill: WatchTone.surface,
                 showsDisclosure: true)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .listRowBackground(Color.clear)
         .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
         .accessibilityLabel(Text("Settings"))

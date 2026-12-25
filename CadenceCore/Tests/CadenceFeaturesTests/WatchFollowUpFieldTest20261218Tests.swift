@@ -67,7 +67,9 @@ struct WatchFollowUpFieldTest20261218Tests {
         let titleEnd = try #require(keypad.range(of: "private var currentSetType",
                                                   range: titleStart.upperBound..<keypad.endIndex))
         let titleRow = String(keypad[titleStart.lowerBound..<titleEnd.lowerBound])
-        #expect(titleRow.contains(".lineLimit(2)"))
+        // The name moved to the ticker title; this row says which set it is.
+        #expect(keypad.contains(".watchScreenTitle(card.exerciseName.localizedExerciseName, showsBack: false)"))
+        #expect(titleRow.contains("WatchSetHeaderFormat.progressText(card)"))
         #expect(titleRow.contains(".fixedSize(horizontal: false, vertical: true)"))
     }
 
@@ -111,7 +113,7 @@ struct WatchFollowUpFieldTest20261218Tests {
         #expect(player.contains("guard !showingSummary, !didSave, !runner.isPaused, !runner.isFinished"))
         #expect(player.contains("if !runner.isFinished { runner.pause() }"))
         #expect(player.contains(".watchScreenTitle(alwaysTicker: navigationTitleText)"))
-        #expect(player.contains(".watchScreenTitle(\"Complete\", showsBack: false)"))
+        #expect(player.contains(".watchScreenTitle(\"Summary\", showsBack: false)"))
 
         let detail = try watch("WatchYogaRoutineDetailView.swift")
         #expect(detail.contains("WatchYogaRoutinePlayerView(plan: plan)"))

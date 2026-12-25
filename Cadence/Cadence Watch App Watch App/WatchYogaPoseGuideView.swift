@@ -86,7 +86,7 @@ struct WatchYogaPoseGuideView: View {
                     .frame(maxWidth: .infinity, maxHeight: 128)
                     .frame(minHeight: 96)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.watchTap)
             .accessibilityLabel(Text("Enlarge \(text.name) photo"))
             .accessibilityIdentifier("watch.yoga.guide.photo")
             .padding(.horizontal, 18)
@@ -191,7 +191,7 @@ struct WatchYogaPoseTextSections: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background(Capsule().fill(WatchTone.yoga))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .handGestureShortcut(.primaryAction)
                 .accessibilityIdentifier("watch.yoga.guide.resume")
                 .id("resume")

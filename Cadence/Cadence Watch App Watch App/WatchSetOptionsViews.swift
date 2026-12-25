@@ -36,7 +36,7 @@ struct WatchSetOptionsView: View {
                             title: "Effort",
                             subtitle: effortText ?? String(localized: "RPE / RIR"))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watchSet.options.effort")
                 }
 
@@ -48,7 +48,7 @@ struct WatchSetOptionsView: View {
                         title: "Set type",
                         subtitle: setTypeTitle)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchSet.options.setType")
                 WatchBackButton { dismiss() }
                     .accessibilityIdentifier("watchSet.options.dismiss")
@@ -84,7 +84,7 @@ struct WatchSetTypeView: View {
                             titleColor: choice == selected ? WatchTone.accent : WatchTone.primary
 )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityAddTraits(choice == selected ? .isSelected : [])
                     .accessibilityIdentifier("watchSet.type.\(choice.rawValue)")
                 }

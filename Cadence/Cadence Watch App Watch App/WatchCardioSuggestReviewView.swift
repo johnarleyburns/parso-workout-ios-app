@@ -29,7 +29,7 @@ struct WatchCardioSuggestReviewView: View {
                         } label: {
                             WatchTitleSubtitleCard(title: "Why this plan", showsChevron: true)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.watchTap)
                         .accessibilityIdentifier("watchCardio.suggest.why")
                         if watchManager.isActive {
                             Text("Finish your current workout first.")

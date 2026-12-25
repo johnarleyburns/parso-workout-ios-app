@@ -115,7 +115,7 @@ struct WatchHeaderButton: View {
                 .frame(minWidth: 44, minHeight: minimumHeight)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .accessibilityLabel(Text(label))
         .accessibilityIdentifier(identifier)
     }
@@ -183,7 +183,11 @@ enum WatchTopRowLayout {
 
     /// How far a container (pager, navigation stack) pushed a page down from
     /// the top of the screen; the title moves back up by this much.
-    static func drop(_ globalMinY: CGFloat) -> CGFloat { min(60, max(0, globalMinY)) }
+    /// Works both ways: a page outside a pager can also start above the screen
+    /// edge, and its title then has to move down to reach the clock's line.
+    static func drop(_ globalMinY: CGFloat) -> CGFloat {
+        CGFloat(WatchTickerPresentation.titleDrop(pageTop: Double(globalMinY)))
+    }
 
     static func topInset(_ reported: CGFloat) -> CGFloat {
         reported > 0 ? reported : fallbackHeight
@@ -276,6 +280,8 @@ struct WatchStatusRowScreen<Content: View, Leading: View, Trailing: View>: View 
                 WatchStatusRowHeader(title: title, leading: leading, trailing: trailing)
                     .frame(width: proxy.size.width, height: WatchTopRowLayout.titleRowHeight)
                     .offset(y: -drop)
+                    // The title is drawn over the page and must never take its taps.
+                    .allowsHitTesting(false)
             }
         }
         .ignoresSafeArea(edges: .top)

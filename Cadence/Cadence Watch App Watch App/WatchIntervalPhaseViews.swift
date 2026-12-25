@@ -299,7 +299,7 @@ struct WatchIntervalControlsPage: View {
             .background(RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .fill(WatchTone.surface))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .accessibilityIdentifier(identifier)
     }
 }

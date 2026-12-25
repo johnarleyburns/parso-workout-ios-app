@@ -1,5 +1,4 @@
 import SwiftUI
-import WatchConnectivity
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
@@ -13,8 +12,6 @@ struct WatchStrengthSummaryView: View {
     @Environment(WatchWorkoutManager.self) private var watchManager
     @Environment(AppSettings.self) private var watchSettings
     @State private var sentEnd = false
-    @State private var receipt = WatchSaveReceipt.make(savedOnWatch: true, pendingTransfers: 0,
-                                                       phoneReachable: false, transferError: nil)
     @State private var presentation: WatchWorkoutSummaryPresentation?
 
     var body: some View {
@@ -105,14 +102,9 @@ struct WatchStrengthSummaryView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("watchSummary.hrRetained")
                 }
-                if case .failed = receipt.iPhone {
-                    Button("Retry") { sendEnd(force: true) }
-                        .buttonStyle(WatchPillStyle(kind: .secondary, small: true))
-                        .accessibilityIdentifier("watchSummary.retry")
-                }
                 Button("Done") {
                     WatchHaptics.success()
-                    sendEnd(force: false)
+                    sendEnd()
                     onDismiss()
                 }
                 .buttonStyle(WatchPillStyle(kind: .primary))
@@ -121,13 +113,9 @@ struct WatchStrengthSummaryView: View {
             }
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .task {
-            sendEnd(force: false)
-            while !Task.isCancelled {
-                refreshReceipt()
-                try? await Task.sleep(for: .seconds(1))
-            }
-        }
+        .watchScreenTitle("Summary", showsBack: false)
+        // Sending retries by itself through the completion outbox.
+        .task { sendEnd() }
         .task(id: model.recordedHeartRate.count) {
             let next = await makePresentation()
             guard !Task.isCancelled else { return }
@@ -163,17 +151,8 @@ struct WatchStrengthSummaryView: View {
         }.value
     }
 
-    private func refreshReceipt() {
-        let reachable = WCSession.isSupported() && WCSession.default.activationState == .activated && WCSession.default.isReachable
-        let error = watchManager.lastPhoneSyncError
-        let next = WatchSaveReceipt.make(savedOnWatch: true, pendingTransfers: WatchSyncSender.pendingTransfers,
-                                          phoneReachable: reachable, transferError: error)
-        guard next != receipt else { return }
-        receipt = next
-    }
-
-    private func sendEnd(force: Bool) {
-        guard force || !sentEnd, let payload = model.endSessionPayload(completionOutbox: watchManager.strengthCompletionOutbox) else { return }
+    private func sendEnd() {
+        guard !sentEnd, let payload = model.endSessionPayload(completionOutbox: watchManager.strengthCompletionOutbox) else { return }
         sentEnd = true
         WatchSyncSender.send(payload)
         watchManager.strengthCompletionOutbox.flush()

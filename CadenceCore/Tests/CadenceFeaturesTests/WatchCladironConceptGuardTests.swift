@@ -77,7 +77,7 @@ struct WatchCladironConceptGuardTests {
 
     @Test func setCardAndEffortSheetMatchTheConcept() throws {
         let set = try watch("WatchSetKeypadView.swift")
-        #expect(set.contains("WatchSetHeaderFormat.progressTitle(card)"))
+        #expect(set.contains("WatchSetHeaderFormat.progressText(card)"))
         #expect(set.contains("watchSet.more"))
         #expect(set.contains("watchSet.details"))
         #expect(set.contains("WatchSetOptionsView("))

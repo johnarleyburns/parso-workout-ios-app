@@ -30,42 +30,12 @@ final class IntervalHRTracker {
     }
 }
 
-/// Dark-first interval stage with an optional phase tint band. The high-
-/// visibility phase meaning is carried by the WORK/REST pill and text, never
-/// color alone.
-struct IntervalPhaseBackground: View {
-    let runner: IntervalRunner
-    let colorBlind: Bool
-    let reduceMotion: Bool
-
-    var body: some View {
-        ZStack {
-            CadenceTheme.background
-            VStack(spacing: 0) {
-                Spacer()
-                Rectangle()
-                    .fill(bandColor)
-                    .frame(height: 6)
-                Spacer()
-            }
-        }
-    }
-
-    private var bandColor: Color {
-        switch runner.colorState {
-        case .work: return colorBlind ? CadenceTheme.pace : CadenceTheme.cardio
-        case .warning: return CadenceTheme.warning
-        case .imminent: return reduceMotion ? CadenceTheme.warning : CadenceTheme.destructive
-        case .rest: return colorBlind ? CadenceTheme.yoga : CadenceTheme.pace
-        case .neutral: return CadenceTheme.textSecondary
-        }
-    }
-}
-
 /// Phase pill and countdown. The only subtree that reads the runner's
 /// wall-clock phase values every tick.
 struct IntervalPhaseReadout: View {
     let runner: IntervalRunner
+    var colorBlind = false
+    var reduceMotion = false
 
     var body: some View {
         let state = runner.colorState
@@ -99,8 +69,10 @@ struct IntervalPhaseReadout: View {
 
     private func pillColor(_ state: FullScreenColorState) -> Color {
         switch state {
-        case .work, .warning, .imminent: return CadenceTheme.cardio
-        case .rest: return CadenceTheme.pace
+        case .work: return colorBlind ? CadenceTheme.pace : CadenceTheme.cardio
+        case .warning: return CadenceTheme.warning
+        case .imminent: return reduceMotion ? CadenceTheme.warning : CadenceTheme.destructive
+        case .rest: return colorBlind ? CadenceTheme.yoga : CadenceTheme.pace
         case .neutral: return CadenceTheme.textSecondary
         }
     }

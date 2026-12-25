@@ -23,7 +23,7 @@ struct WatchYogaRoutineDetailView: View {
                     } label: {
                         poseRow(step)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watch.yoga.detail.pose.\(step.id)")
                 }
                 startButton(identifier: "watch.yoga.start")
@@ -60,7 +60,7 @@ struct WatchYogaRoutineDetailView: View {
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(Capsule().fill(WatchTone.yoga))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .accessibilityIdentifier(identifier)
         .padding(.top, 2)
     }

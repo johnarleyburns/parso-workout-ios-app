@@ -16,12 +16,12 @@ struct WatchSettingsView: View {
                 NavigationLink { HRSettingsView() } label: {
                     WatchTitleSubtitleCard(title: "Heart rate", showsChevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watch.settings.heartRate")
                 NavigationLink { WatchUnitsView(appSettings: watchAppSettings) } label: {
                     WatchTitleSubtitleCard(title: "Units", showsChevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watch.settings.units")
                 Button {
                     WatchHaptics.tap()
@@ -31,7 +31,7 @@ struct WatchSettingsView: View {
                         title: "Spoken cues",
                         subtitle: watchAppSettings.spokenCues ? String(localized: "On") : String(localized: "Off"))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watch.settings.spokenCues")
                 Button {
                     WatchHaptics.tap()
@@ -42,7 +42,7 @@ struct WatchSettingsView: View {
                         subtitle: watchAppSettings.showStrengthEffort
                             ? String(localized: "On") : String(localized: "Off"))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watch.settings.showEffort")
 
                 Text("Phone sync")
@@ -70,7 +70,7 @@ struct WatchSettingsView: View {
                 NavigationLink { WatchAboutView() } label: {
                     WatchTitleSubtitleCard(title: "About", showsChevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watch.about")
                 WatchBackButton { dismiss() }
                     .accessibilityIdentifier("watchSettings.dismiss")
@@ -172,7 +172,7 @@ struct WatchCardioPickerView: View {
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(WatchTone.surfaceRaised))
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .accessibilityIdentifier("watch.cardio.\(type.rawValue)")
     }
 

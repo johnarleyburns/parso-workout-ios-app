@@ -51,7 +51,7 @@ struct WatchExerciseFilterSection: View {
                 titleColor: selected ? WatchTone.accent : WatchTone.primary
 )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .accessibilityIdentifier(identifier)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }

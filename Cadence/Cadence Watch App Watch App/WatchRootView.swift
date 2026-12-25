@@ -366,7 +366,7 @@ struct WatchRootView: View {
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(Capsule().fill(WatchTone.surface))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .accessibilityIdentifier("watch.resumeStrength.discard")
     }
 

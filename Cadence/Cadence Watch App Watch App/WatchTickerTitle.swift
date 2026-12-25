@@ -82,6 +82,9 @@ enum WatchAutoTickerSource {
 struct WatchAutoTickerTitle: View {
     let source: WatchAutoTickerSource
     var alwaysScroll = false
+    var color: Color = WatchTone.primary
+    var isHeader = true
+    @Environment(\.watchTickerPaused) private var isPaused
 
     @State private var textWidth: CGFloat = 0
     @State private var start = Date()
@@ -92,7 +95,7 @@ struct WatchAutoTickerTitle: View {
             Group {
                 if alwaysScroll || WatchTickerPresentation.needsScroll(textWidth: Double(textWidth),
                                                                        available: Double(available)) {
-                    TimelineView(.periodic(from: .now, by: 0.1)) { context in
+                    TimelineView(.animation(minimumInterval: 0.1, paused: isPaused)) { context in
                         label
                             .offset(x: CGFloat(WatchTickerPresentation.offset(
                                 elapsed: context.date.timeIntervalSince(start),
@@ -111,7 +114,7 @@ struct WatchAutoTickerTitle: View {
         .frame(height: 18)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel)
-        .accessibilityAddTraits(.isHeader)
+        .accessibilityAddTraits(isHeader ? .isHeader : [])
         .onPreferenceChange(WatchTickerWidthKey.self) { width in
             textWidth = width
         }
@@ -123,13 +126,13 @@ struct WatchAutoTickerTitle: View {
         case .localized(let title):
             Text(title)
                 .watchBodySemibold()
-                .foregroundStyle(WatchTone.primary)
+                .foregroundStyle(color)
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
         case .plain(let text):
             Text(verbatim: text)
                 .watchBodySemibold()
-                .foregroundStyle(WatchTone.primary)
+                .foregroundStyle(color)
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
         }

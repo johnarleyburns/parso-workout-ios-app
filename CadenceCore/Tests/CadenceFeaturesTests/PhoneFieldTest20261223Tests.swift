@@ -735,9 +735,7 @@ struct PhoneFieldTest20261223Tests {
         let activeEnd = try #require(player.range(of: "private func statusLine", range: activeStart.upperBound..<player.endIndex))
         let active = String(player[activeStart.lowerBound..<activeEnd.lowerBound])
         #expect(active.contains("VStack(spacing: 0)"))
-        #expect(active.contains(".frame(height: 76)"))
-        #expect(active.contains(".padding(.top, -2)"))
-        #expect(active.contains(".padding(.bottom, -2)"))
+        #expect(active.contains("WatchYogaPoseImage(media: step.pose.media)"))
         let timerStart = try #require(active.range(of: "WatchMetricText(text: timeText(runner.remainingSeconds)"))
         let timerTail = String(active[timerStart.lowerBound...].prefix(320))
         #expect(timerTail.contains(".padding(.top, 5)"))
@@ -747,9 +745,9 @@ struct PhoneFieldTest20261223Tests {
         let pause = try watch("WatchYogaPauseSummaryView.swift")
         #expect(pause.components(separatedBy: "Button {").count - 1 == 4)
         #expect(pause.contains("YogaSummaryFaceButton(title: runner.isPaused ? \"Resume\" : \"Pause\""))
-        #expect(pause.contains("YogaSummaryFaceButton(title: \"End practice\""))
-        #expect(pause.contains("YogaSummaryFaceButton(title: \"Skip pose\""))
-        #expect(pause.contains("YogaSummaryFaceButton(title: \"List poses\""))
+        #expect(pause.contains("YogaSummaryFaceButton(title: \"End\""))
+        #expect(pause.contains("YogaSummaryFaceButton(title: \"Skip\""))
+        #expect(pause.contains("YogaSummaryFaceButton(title: \"Poses\""))
         #expect(pause.contains("GridItem(.flexible(), spacing: 6)"))
         #expect(!pause.contains("WatchTitleSubtitleCard"))
         #expect(!pause.contains("remainingText"))
@@ -777,7 +775,7 @@ struct PhoneFieldTest20261223Tests {
             #expect(!view.contains("Label(\"Dismiss\""), "\(name)")
         }
         let yoga = try watch("WatchYogaSummaryView.swift")
-        #expect(yoga.contains(".watchScreenTitle(\"Complete\", showsBack: false)"))
+        #expect(yoga.contains(".watchScreenTitle(\"Summary\", showsBack: false)"))
         for file in try allSwiftFiles(under: "Cadence/Cadence Watch App Watch App") {
             if file.0.hasSuffix("WatchKitComponents.swift") { continue }
             if file.0.hasSuffix("WatchStrengthView.swift") { continue } // alert cancel role, not a Dismiss control

@@ -52,6 +52,7 @@ struct WatchMetricField: View {
     let hint: Text
     let onFocus: () -> Void
     var onDoubleTap: (() -> Void)? = nil
+    @State private var taps = WatchDoubleTapDetector()
 
     private var metricValue: some View {
         Text(value)
@@ -71,7 +72,12 @@ struct WatchMetricField: View {
     }
 
     var body: some View {
-        Button { onFocus() } label: {
+        // Every tap selects at once; a quick second one opens direct entry. A
+        // separate double-tap gesture made the button wait or miss single taps.
+        Button {
+            onFocus()
+            if taps.isSecondTap(at: Date()) { onDoubleTap?() }
+        } label: {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .center, spacing: 2) { metricValue; metricUnit }
                 VStack(alignment: .center, spacing: 0) { metricValue; metricUnit }
@@ -86,16 +92,28 @@ struct WatchMetricField: View {
                 .stroke(isFocused ? WatchTone.accent : Color.clear, lineWidth: 2))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .simultaneousGesture(TapGesture(count: 2).onEnded {
-            onDoubleTap?()
-        })
+        .buttonStyle(.watchTap)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityName)
         .accessibilityValue(Text("\(value) \(unit)"))
         .accessibilityHint(hint)
         .accessibilityAddTraits(isFocused ? .isSelected : [])
     }
+}
+
+/// Every custom-drawn Watch button. The whole label rectangle takes the tap,
+/// gaps included, and the press shows at once, so one touch is always enough
+/// and always visible. The system plain style only took taps on drawn pixels.
+struct WatchTapStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.55 : 1)
+    }
+}
+
+extension ButtonStyle where Self == WatchTapStyle {
+    static var watchTap: WatchTapStyle { WatchTapStyle() }
 }
 
 /// One capsule vocabulary for every Watch action. Both sizes clear the
@@ -168,8 +186,9 @@ struct WatchCoachLineView: View {
             if !citations.isEmpty {
                 Button { showingCitation = true } label: {
                     Label("The science", systemImage: "info.circle").watchCaptionSemibold()
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .foregroundStyle(WatchTone.accent)
                 .accessibilityIdentifier("watch.coach.science")
             }

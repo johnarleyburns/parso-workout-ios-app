@@ -104,9 +104,15 @@ struct WatchRestView: View {
                     .foregroundStyle(model.currentPerformerIsOwner ? WatchTone.accent : WatchTone.cardio)
                     .lineLimit(1)
             } else {
-                Text("Saved")
-                    .watchCaptionSemibold()
-                    .foregroundStyle(WatchTone.secondary)
+                if model.lastLoggedSetWasPR {
+                    Text("New record")
+                        .watchCaptionSemibold()
+                        .foregroundStyle(WatchTone.gold)
+                } else {
+                    Text("Saved")
+                        .watchCaptionSemibold()
+                        .foregroundStyle(WatchTone.secondary)
+                }
                 Text("Rest")
                     .watchTitle()
                     .lineLimit(1)

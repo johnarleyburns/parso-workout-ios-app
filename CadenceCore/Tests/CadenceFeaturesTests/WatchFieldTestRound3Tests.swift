@@ -121,13 +121,12 @@ struct WatchFieldTestRound3Tests {
     @Test func activeYogaUsesTickerSmallerTimerTopPhotoAndScrollableDetails() throws {
         let player = try watch("WatchYogaRoutinePlayerView.swift")
         #expect(player.contains(".watchScreenTitle(alwaysTicker: navigationTitleText)"))
-        #expect(player.contains(".watchScreenTitle(\"Complete\", showsBack: false)"))
-        #expect(player.contains("WatchMetricText(text: timeText(runner.remainingSeconds),\n                                    baseSize: 24, minBaseSize: 20)"))
+        #expect(player.contains(".watchScreenTitle(\"Summary\", showsBack: false)"))
+        #expect(player.contains("WatchMetricText(text: timeText(runner.remainingSeconds),\n                                        baseSize: 24, minBaseSize: 20)"))
         #expect(!player.contains("baseSize: 28"))
         let active = try slice(player, from: "private var activePosePage",
                                to: "private func statusLine")
-        #expect(!active.contains(".padding(.top, 4)"))
-        #expect(active.contains(".padding(.top, 0)"))
+        #expect(active.contains(".contentMargins(.top, 0, for: .scrollContent)"))
         #expect(active.contains("WatchYogaPoseTextSections(pose: step.pose)"))
         #expect(!player.contains("infoPose"))
         #expect(!player.contains("WatchYogaFloatingButton("))
@@ -154,7 +153,7 @@ struct WatchFieldTestRound3Tests {
 
         let ticker = try watch("WatchTickerTitle.swift")
         #expect(ticker.contains("struct WatchAutoTickerTitle: View"))
-        #expect(ticker.contains("TimelineView(.periodic"))
+        #expect(ticker.contains("TimelineView(.animation"))
         #expect(ticker.contains("WatchTickerPresentation.offset"))
         #expect(ticker.contains(".clipped()"))
         #expect(!ticker.contains("lineLimit(1)\n                .accessibilityAddTraits(.isHeader)"))

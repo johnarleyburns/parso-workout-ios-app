@@ -46,7 +46,7 @@ struct WatchSetNotSavedView: View {
                 } label: {
                     WatchTitleSubtitleCard(title: "Back to draft", showsChevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchSet.writeFailed.back")
             }
             .padding(.horizontal, 6)

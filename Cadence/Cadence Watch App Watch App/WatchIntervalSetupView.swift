@@ -97,7 +97,7 @@ struct WatchIntervalSetupView: View {
                         .frame(width: 46, height: 46)
                         .background(Circle().fill(selected ? WatchTone.accentSoft : WatchTone.surface))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
@@ -150,7 +150,7 @@ struct WatchIntervalSetupView: View {
                 .watchBodySemibold()
                 .frame(minWidth: 44, minHeight: 44)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .foregroundStyle(disabled ? WatchTone.secondary.opacity(0.45) : WatchTone.primary)
         .disabled(disabled)
     }

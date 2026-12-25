@@ -26,7 +26,7 @@ struct WatchSetEffortModeRow: View {
                             .fill(isSelected ? WatchTone.accentSoft : WatchTone.buttonBackground))
                         .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityLabel(Text(verbatim: mode.displayName))
                 .accessibilityValue(Text(verbatim: isSelected ? (effortText ?? "") : ""))
                 .accessibilityAddTraits(isSelected ? .isSelected : [])

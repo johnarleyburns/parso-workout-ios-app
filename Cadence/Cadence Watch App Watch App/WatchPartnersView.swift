@@ -64,7 +64,7 @@ struct WatchPartnersView: View {
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.watchTap)
                         .accessibilityIdentifier("watchPartners.phone.\(name)")
                         .accessibilityValue(isPartnerSelected(name) ? "Checked" : "Not checked")
                         .accessibilityHint("Adds or removes this partner from today's rotation")
@@ -132,7 +132,7 @@ struct WatchPartnersView: View {
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(fill))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .accessibilityHint(Text("Makes this person the current lifter"))
     }
 

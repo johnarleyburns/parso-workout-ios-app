@@ -95,10 +95,10 @@ struct CardioModeSelectionContent: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 8)
-                        Text("Change…")
-                            .cadenceFont(.bodySemibold)
-                            .foregroundStyle(CadenceTheme.accentText)
-                            .fixedSize(horizontal: true, vertical: false)
+                        Image(systemName: "chevron.right")
+                            .cadenceFont(.captionSemibold)
+                            .foregroundStyle(CadenceTheme.textSecondary)
+                            .accessibilityHidden(true)
                     }
                     .padding(.horizontal, CadenceTheme.cardInset)
                     .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)

@@ -51,7 +51,7 @@ struct WatchSessionOwnershipCard: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.watchTap)
             .accessibilityIdentifier("watch.strengthInactivity.notice")
         } else if let notice = watchManager.cardioInactivityNotice {
             Button { watchManager.dismissCardioInactivityNotice() } label: {
@@ -63,7 +63,7 @@ struct WatchSessionOwnershipCard: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.watchTap)
             .accessibilityIdentifier("watch.cardioInactivity.notice")
         } else if let notice = watchManager.abandonedSessionNotice {
             Button { watchManager.abandonedSessionNotice = nil } label: {
@@ -75,7 +75,7 @@ struct WatchSessionOwnershipCard: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.watchTap)
             .accessibilityIdentifier("watch.orphanSession.notice")
         }
     }

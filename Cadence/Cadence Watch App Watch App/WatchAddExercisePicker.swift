@@ -168,7 +168,7 @@ struct WatchAddExercisePicker: View {
                 } label: {
                     WatchTitleSubtitleCard(title: "Filters", showsChevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
                 .accessibilityIdentifier("watchAddExercise.filters")
@@ -180,7 +180,7 @@ struct WatchAddExercisePicker: View {
                 } label: {
                     WatchTitleSubtitleCard(title: "Suggest another", showsChevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
                 .accessibilityIdentifier("watchAddExercise.another")
@@ -271,7 +271,7 @@ struct WatchAddExercisePicker: View {
                 } label: {
                     WatchTitleSubtitleCard(title: "Suggest another", showsChevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchAddExercise.another")
             }
             .listRowBackground(Color.clear)

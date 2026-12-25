@@ -27,7 +27,7 @@ struct WatchUnitsView: View {
                             titleColor: selected ? WatchTone.accent : WatchTone.primary
 )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityAddTraits(selected ? .isSelected : [])
                     .accessibilityIdentifier("watchUnits.weight.\(unit.rawValue)")
                 }
@@ -47,7 +47,7 @@ struct WatchUnitsView: View {
                             titleColor: selected ? WatchTone.accent : WatchTone.primary
 )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityAddTraits(selected ? .isSelected : [])
                     .accessibilityIdentifier("watchUnits.distance.\(du.rawValue)")
                 }

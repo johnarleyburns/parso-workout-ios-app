@@ -61,7 +61,7 @@ struct WatchCardioGoalOptions: View {
                     .stroke(selected ? WatchTone.accent : Color.clear, lineWidth: 2))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .accessibilityIdentifier(identifier)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }

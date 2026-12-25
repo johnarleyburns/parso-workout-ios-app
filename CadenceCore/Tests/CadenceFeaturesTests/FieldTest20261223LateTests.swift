@@ -170,7 +170,7 @@ struct FieldTest20261223LateTests {
         #expect(player.contains("WatchYogaPoseListRow.rows(plan: plan"))
         #expect(player.contains(".environment(\\.watchTickerPaused, showingPoseList)"))
         let list = try watch("WatchYogaPoseListView.swift")
-        #expect(list.contains("List {"))
+        #expect(list.contains("LazyVStack"))
         #expect(!list.contains("text(for:"))
         for name in ["WatchYogaHomeView.swift", "WatchYogaRoutineDetailView.swift"] {
             #expect((try watch(name)).contains("LazyVStack"), "\(name)")

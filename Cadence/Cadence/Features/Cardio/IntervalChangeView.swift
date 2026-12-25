@@ -3,8 +3,8 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// Interval selection opened from a cardio prep screen's "Change" row.
-/// The list has no selection checkmarks or footer action: tapping the interval
+/// Interval selection opened from a cardio prep screen's interval row.
+/// The current interval is tinted; there is no footer action: tapping the interval
 /// itself opens its full-screen details, where Change selects it. It never
 /// starts a workout.
 struct IntervalChangePickerView: View {
@@ -37,6 +37,8 @@ struct IntervalChangePickerView: View {
                 .background(CadenceTheme.card,
                             in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
                                                  style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
+                                            style: .continuous))
                 .padding(.horizontal, CadenceTheme.pagePaddingCompact)
                 .padding(.top, CadenceTheme.pageTopInset)
             }
@@ -86,9 +88,12 @@ struct IntervalChangePickerView: View {
             }
             .padding(.horizontal, CadenceTheme.cardInset)
             .frame(minHeight: CadenceTheme.rowMinHeight)
+            // Tint only: the current interval stands out without moving anything.
+            .background(option.id == selectedID ? CadenceTheme.accent.opacity(0.18) : Color.clear)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(option.id == selectedID ? .isSelected : [])
         .accessibilityIdentifier("interval.change.row.\(option.id)")
     }
 }

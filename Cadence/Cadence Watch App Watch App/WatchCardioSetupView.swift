@@ -135,7 +135,7 @@ struct WatchCardioSetupView: View {
                 } label: {
                     WatchTitleSubtitleCard(title: modeTitle(mode), showsChevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityLabel(Text("Training mode"))
                 .accessibilityValue(Text(modeTitle(mode)))
                 .accessibilityIdentifier("watch.cardio.mode")
@@ -147,7 +147,7 @@ struct WatchCardioSetupView: View {
                     } label: {
                         WatchTitleSubtitleCard(title: "GPS", subtitle: gpsOn ? "On" : "Off")
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityLabel(Text("GPS"))
                     .accessibilityValue(Text(gpsOn ? "On" : "Off"))
                     .accessibilityIdentifier("watch.cardio.gps")
@@ -193,7 +193,7 @@ struct WatchCardioSetupView: View {
                                                    subtitle: "Cardio plan",
                                                    showsChevron: true)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.watchTap)
                         .accessibilityIdentifier("watch.cardio.personalized")
                     }
                     NavigationLink {
@@ -201,7 +201,7 @@ struct WatchCardioSetupView: View {
                     } label: {
                         WatchTitleSubtitleCard(title: "\(displayName) views", showsChevron: true)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watch.cardio.workoutViews")
                     WatchCardioGoalOptions(
                         goalDurationSeconds: $goalDurationSeconds,
@@ -241,7 +241,7 @@ struct WatchCardioSetupView: View {
                             showsChevron: true,
                             titleColor: option.id == selectedProtocolID ? WatchTone.accent : WatchTone.primary)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watch.interval.preset.\(option.id)")
                 }
                 WatchBackButton { dismiss() }
@@ -271,7 +271,7 @@ struct WatchCardioSetupView: View {
                         subtitle: "\(selectedOption.plan.workRounds) rounds",
                         showsChevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watch.cardio.interval.change")
 
                 startButton(title: "Start") { start(mode: .intervals) }

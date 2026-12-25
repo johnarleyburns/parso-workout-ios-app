@@ -107,7 +107,7 @@ struct WatchMyWorkoutsView: View {
                 titleColor: planned ? WatchTone.accent : WatchTone.primary)
                 .accessibilityElement(children: .combine)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .accessibilityAction(named: Text("Delete workout")) {
             guard row.status == .completed else { return }
             pendingDelete = row

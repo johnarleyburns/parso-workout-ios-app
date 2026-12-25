@@ -117,15 +117,9 @@ struct WatchConceptNextPoseView: View {
     let name: String
 
     var body: some View {
-        HStack(spacing: 0) {
-            Text("Next")
-            Text(verbatim: " · \(name)")
-        }
-        .watchBodyBold()
-        .foregroundStyle(WatchTone.yoga)
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity)
+        // One line that always scrolls, however long the pose name is.
+        WatchAutoTickerTitle(source: .plain(String(localized: "Next: \(name)")),
+                             alwaysScroll: true, color: WatchTone.yoga, isHeader: false)
     }
 }
 

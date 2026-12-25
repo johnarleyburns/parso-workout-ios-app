@@ -33,6 +33,12 @@ public enum WatchTickerPresentation {
         screenHeight * 0.125
     }
 
+    /// How far a page starts below (positive) or above (negative) the top of the
+    /// screen. The limit only guards against a page still sliding in.
+    public static func titleDrop(pageTop: Double) -> Double {
+        min(120, max(-120, pageTop))
+    }
+
     public static func needsScroll(textWidth: Double, available: Double) -> Bool {
         textWidth > available + 0.5
     }

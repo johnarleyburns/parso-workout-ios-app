@@ -21,7 +21,7 @@ struct WatchCardioModeChooser: View {
                         WatchSteadyStateGlyph()
                     }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.watchTap)
             .accessibilityIdentifier("watch.cardio.mode.steady")
             .accessibilityAddTraits(.isSelected)
 
@@ -36,7 +36,7 @@ struct WatchCardioModeChooser: View {
                         WatchIntervalsGlyph()
                     }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.watchTap)
             .accessibilityIdentifier("watch.cardio.mode.intervals")
         }
     }
@@ -122,7 +122,7 @@ struct WatchBoxingSetupScreen: View {
                             .frame(width: 46, height: 46)
                             .background(Circle().fill(WatchTone.primary))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityIdentifier("boxing.rounds.set")
                     .accessibilityLabel(Text("Set rounds"))
                     Text(verbatim: "\(rounds)")
@@ -188,7 +188,7 @@ struct WatchBoxingSetupScreen: View {
                                     .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
                                         .fill(rounds == value ? WatchTone.accentSoft : WatchTone.surface))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.watchTap)
                             .accessibilityAddTraits(rounds == value ? .isSelected : [])
                         }
                     }
@@ -225,7 +225,7 @@ struct WatchBoxingSetupScreen: View {
                         .frame(width: 46, height: 46)
                         .background(Circle().fill(selected ? WatchTone.accentSoft : WatchTone.surface))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityAddTraits(selected ? .isSelected : [])
                 .accessibilityLabel(Text(verbatim: option.1))
                 .accessibilityIdentifier("\(identifier).\(option.0)")

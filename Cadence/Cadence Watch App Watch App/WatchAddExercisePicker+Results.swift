@@ -27,7 +27,7 @@ extension WatchAddExercisePicker {
                         .foregroundStyle(WatchTone.secondary)
                         .frame(minWidth: 32, minHeight: 36)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityLabel(Text("Clear search"))
                 .accessibilityIdentifier("watchAddExercise.clearSearch")
             }
@@ -47,7 +47,7 @@ extension WatchAddExercisePicker {
         } label: {
             WatchTitleSubtitleCard(title: "Create exercise", showsChevron: true)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .listRowBackground(Color.clear)
         .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
         .accessibilityIdentifier("watchAddExercise.custom")
@@ -75,7 +75,7 @@ extension WatchAddExercisePicker {
             } label: {
                 WatchTitleSubtitleCard(title: "Clear filters", showsChevron: true)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.watchTap)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
             .accessibilityIdentifier("watchAddExercise.noMatches")
@@ -94,7 +94,7 @@ extension WatchAddExercisePicker {
                 WatchTitleSubtitleCard(title: "Browse", subtitle: "Frequent · Favorites · Coach's Pick",
                                        showsChevron: true)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.watchTap)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
             .accessibilityIdentifier("watchAddExercise.browse")
@@ -146,7 +146,7 @@ extension WatchAddExercisePicker {
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .listRowBackground(Color.clear)
         .listRowInsets(EdgeInsets(top: 1, leading: 4, bottom: 1, trailing: 4))
         .accessibilityLabel(WatchAddExercisePresentation.rowAccessibilityLabel(for: row.name))

@@ -18,7 +18,7 @@ struct WatchStrengthControlsPage: View {
     @State private var showingPartners = false
 
     private var pageTitle: String {
-        watchManager.isPaused ? "Paused" : "Summary"
+        watchManager.isPaused ? "Paused" : "Controls"
     }
 
     var body: some View {
@@ -63,48 +63,58 @@ struct WatchStrengthControlsPage: View {
                 }
             }
             .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .padding(.top, WatchControlsLayout.topPadding)
+            .padding(.bottom, 4)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
+    /// Only the time cards follow the clock. Rebuilding the buttons every
+    /// second could drop a tap that landed on the tick.
     private var pausedContent: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { _ in
-            let time = WatchStrengthControlsTimePresentation.make(
-                elapsed: watchManager.effectiveElapsed,
-                plannedDurationSeconds: plannedDurationSeconds)
-            ScrollView {
-                VStack(spacing: 6) {
-                    WatchTitleSubtitleCard(title: "Elapsed", subtitle: time.elapsedText)
-                        .frame(maxWidth: .infinity)
-                        .accessibilityIdentifier("watchStrength.elapsed")
-                    if let remaining = time.remainingText {
-                        WatchTitleSubtitleCard(title: "Time remaining", subtitle: remaining)
-                            .accessibilityIdentifier("watchStrength.remaining")
-                    }
-                    Button("Resume") {
-                        WatchHaptics.tap()
-                        watchManager.recordStrengthMeaningfulActivity(.userResume)
-                        watchManager.userToggleStrengthPause(origin: .userControl)
-                    }
-                    .buttonStyle(WatchPillStyle(kind: .primary))
-                    .accessibilityIdentifier("watchStrength.resume")
-                    Button {
-                        WatchHaptics.tap()
-                        showingEndConfirmation = true
-                    } label: {
-                        Text("Finish")
-                            .watchBodyBold()
-                            .foregroundStyle(WatchTone.heart)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .fill(WatchTone.surface))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("watchStrength.finish")
+        ScrollView {
+            VStack(spacing: 6) {
+                TimelineView(.periodic(from: .now, by: 1)) { _ in
+                    pausedTimes
                 }
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
+                Button("Resume") {
+                    WatchHaptics.tap()
+                    watchManager.recordStrengthMeaningfulActivity(.userResume)
+                    watchManager.userToggleStrengthPause(origin: .userControl)
+                }
+                .buttonStyle(WatchPillStyle(kind: .primary))
+                .accessibilityIdentifier("watchStrength.resume")
+                Button {
+                    WatchHaptics.tap()
+                    showingEndConfirmation = true
+                } label: {
+                    Text("Finish")
+                        .watchBodyBold()
+                        .foregroundStyle(WatchTone.heart)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .fill(WatchTone.surface))
+                }
+                .buttonStyle(.watchTap)
+                .accessibilityIdentifier("watchStrength.finish")
+            }
+            .padding(.horizontal, 8)
+            .padding(.top, WatchControlsLayout.topPadding)
+            .padding(.bottom, 4)
+        }
+    }
+
+    private var pausedTimes: some View {
+        let time = WatchStrengthControlsTimePresentation.make(
+            elapsed: watchManager.effectiveElapsed,
+            plannedDurationSeconds: plannedDurationSeconds)
+        return VStack(spacing: 6) {
+            WatchTitleSubtitleCard(title: "Elapsed", subtitle: time.elapsedText)
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("watchStrength.elapsed")
+            if let remaining = time.remainingText {
+                WatchTitleSubtitleCard(title: "Time remaining", subtitle: remaining)
+                    .accessibilityIdentifier("watchStrength.remaining")
             }
         }
     }
@@ -127,14 +137,14 @@ struct WatchStrengthControlsPage: View {
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .accessibilityIdentifier(identifier)
     }
 
     private var endConfirmationOverlay: some View {
         ZStack {
             Color.black.opacity(0.88).ignoresSafeArea()
-            VStack(spacing: 8) {
+            ScrollView { VStack(spacing: 8) {
                 Text(LocalizedStringKey(WatchStrengthControlsPresentation.finishConfirmationTitle))
                     .watchBodyBold()
                     .multilineTextAlignment(.center)
@@ -144,7 +154,7 @@ struct WatchStrengthControlsPage: View {
                 } label: {
                     Text(LocalizedStringKey(WatchStrengthControlsPresentation.finishCoolDownTitle))
                         .watchCaptionBold()
-                        .frame(maxWidth: .infinity, minHeight: 34)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(WatchTone.accent)
@@ -156,22 +166,30 @@ struct WatchStrengthControlsPage: View {
                 } label: {
                     Text(LocalizedStringKey(WatchStrengthControlsPresentation.finishEndNowTitle))
                         .watchCaptionBold()
-                        .frame(maxWidth: .infinity, minHeight: 34)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(.red)
                 .accessibilityIdentifier("watchStrength.finish.endNow")
-                Button(LocalizedStringKey(WatchStrengthControlsPresentation.finishCancelTitle)) {
+                Button {
                     showingEndConfirmation = false
+                } label: {
+                    Text(LocalizedStringKey(WatchStrengthControlsPresentation.finishCancelTitle))
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .watchCaption()
                 .foregroundStyle(.secondary)
                 .accessibilityIdentifier("watchStrength.finish.cancel")
             }
-            .padding(8)
+            .padding(8) }
         }
     }
+}
+
+/// Space between the title row and the first row of control tiles.
+enum WatchControlsLayout {
+    static let topPadding: CGFloat = 12
 }
 
 /// Watch v4 screens 038 / 087 / 052 / 053 — live heart page.

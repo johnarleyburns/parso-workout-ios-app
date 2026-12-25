@@ -4,7 +4,7 @@ import CadenceCore
 import CadenceFeatures
 import CadencePhoneFeatures
 
-/// What the person already did today, directly under the date. Nothing shows
+/// What the person already did today, at the bottom of Today. Nothing shows
 /// until something is finished; one workout is shown, several start folded. Its own view, so loading it never redraws Home.
 struct HomeDoneTodaySection: View {
     struct RefreshKey: Equatable {

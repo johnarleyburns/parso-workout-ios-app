@@ -35,7 +35,7 @@ struct WatchCompletedRouteView: View {
                 } label: {
                     WatchTitleSubtitleCard(title: "Details", showsChevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchCompleted.details")
                 WatchBackButton { dismiss() }
                     .accessibilityIdentifier("watchCompleted.dismiss")

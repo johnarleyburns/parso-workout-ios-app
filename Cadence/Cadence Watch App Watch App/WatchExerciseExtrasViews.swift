@@ -91,7 +91,7 @@ struct WatchExerciseNoteView: View {
                     } label: {
                         WatchTitleSubtitleCard(title: "Edit note", showsChevron: true)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watchExercise.note.edit")
                 }
                 WatchBackButton { dismiss() }

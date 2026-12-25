@@ -59,7 +59,7 @@ struct WatchSetEntryFieldTest20261218Tests {
         #expect(keypad.contains("identifier: \"watchSet.more\""))
 
         let headerParts = try watch("WatchSetHeaderParts.swift")
-        #expect(headerParts.contains("return \"Set \\(current)/\\(total)\""))
+        #expect(headerParts.contains("String(localized: \"Set \\(current) of \\(total)\")"))
         #expect(!headerParts.contains("Set \\(current)/\\(total) ›"))
     }
 

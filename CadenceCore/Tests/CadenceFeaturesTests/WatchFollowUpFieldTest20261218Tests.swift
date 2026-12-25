@@ -67,7 +67,9 @@ struct WatchFollowUpFieldTest20261218Tests {
         let titleEnd = try #require(keypad.range(of: "private var currentSetType",
                                                   range: titleStart.upperBound..<keypad.endIndex))
         let titleRow = String(keypad[titleStart.lowerBound..<titleEnd.lowerBound])
-        #expect(titleRow.contains(".lineLimit(2)"))
+        // The name moved to the ticker title; this row says which set it is.
+        #expect(keypad.contains(".watchScreenTitle(card.exerciseName.localizedExerciseName, showsBack: false)"))
+        #expect(titleRow.contains("WatchSetHeaderFormat.progressText(card)"))
         #expect(titleRow.contains(".fixedSize(horizontal: false, vertical: true)"))
     }
 

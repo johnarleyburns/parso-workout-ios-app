@@ -44,7 +44,7 @@ extension WatchMyWorkoutRow {
         }
         if let distanceMeters, distanceMeters > 0 {
             let value = distanceUnit == .miles ? distanceMeters / 1609.344 : distanceMeters / 1000
-            parts.append(String(format: "%.1f %@", locale: .current, value, distanceUnit.abbreviation))
+            parts.append(String(format: "%.1f %@", value, distanceUnit.abbreviation).withLocalDecimals)
         }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }

@@ -137,9 +137,9 @@ public enum WatchCardioLivePresenter {
         guard unit == .kilometers else {
             if meters == 0 { return "0 m" }
             let miles = meters / 1609.344
-            return String(format: "%.2f mi", locale: .current, miles)
+            return String(format: "%.2f mi", miles).withLocalDecimals
         }
-        return meters >= 1000 ? String(format: "%.2f km", locale: .current, meters / 1000) : String(format: "%.0f m", locale: .current, meters)
+        return meters >= 1000 ? String(format: "%.2f km", meters / 1000).withLocalDecimals : String(format: "%.0f m", meters)
     }
 }
 
@@ -250,11 +250,11 @@ public final class CardioMetricsModel {
         if kind == .swim { return DistanceFormat.swimDistance(distanceMeters, yards: swimsInYards) }
         let m = distanceMeters
         if distanceUnit == .kilometers {
-            if m >= 1000 { return String(format: "%.2f km", locale: .current, m / 1000) }
-            return String(format: "%.0f m", locale: .current, m)
+            if m >= 1000 { return String(format: "%.2f km", m / 1000).withLocalDecimals }
+            return String(format: "%.0f m", m)
         } else {
             let miles = m / 1609.344
-            return String(format: "%.2f mi", locale: .current, miles)
+            return String(format: "%.2f mi", miles).withLocalDecimals
         }
     }
 
@@ -275,9 +275,9 @@ public final class CardioMetricsModel {
     public func formatSpeed() -> String {
         guard let mps = currentSpeedMPS, mps.isFinite else { return "--" }
         if distanceUnit == .kilometers {
-            return String(format: "%.1f km/h", locale: .current, mps * 3.6)
+            return String(format: "%.1f km/h", mps * 3.6).withLocalDecimals
         } else {
-            return String(format: "%.1f mph", locale: .current, mps * 2.23694)
+            return String(format: "%.1f mph", mps * 2.23694).withLocalDecimals
         }
     }
 

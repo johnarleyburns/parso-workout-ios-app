@@ -29,16 +29,16 @@ public enum DistanceFormat {
     public static func distance(_ meters: Double, unit: DistanceUnitPreference) -> String {
         switch unit {
         case .kilometers:
-            return meters >= 1_000 ? String(format: "%.2f km", locale: .current, meters / 1_000) : String(format: "%.0f m", locale: .current, meters)
+            return meters >= 1_000 ? String(format: "%.2f km", meters / 1_000).withLocalDecimals : String(format: "%.0f m", meters)
         case .miles:
-            return String(format: "%.2f mi", locale: .current, meters / metersPerMile)
+            return String(format: "%.2f mi", meters / metersPerMile).withLocalDecimals
         }
     }
 
     /// Whole-number totals for a week, month or year.
     public static func total(_ meters: Double, unit: DistanceUnitPreference) -> String {
         let value = meters / unitMeters(unit)
-        return String(format: value >= 100 ? "%.0f %@" : "%.1f %@", locale: .current, value, unit.abbreviation)
+        return String(format: value >= 100 ? "%.0f %@" : "%.1f %@", value, unit.abbreviation).withLocalDecimals
     }
 
     public static func pace(secPerKm: Double?, unit: DistanceUnitPreference) -> String {
@@ -61,7 +61,7 @@ public enum DistanceFormat {
 
     public static func speed(metersPerSecond: Double, unit: DistanceUnitPreference) -> String {
         let value = metersPerSecond * 3_600 / unitMeters(unit)
-        return String(format: unit == .miles ? "%.1f mph" : "%.1f km/h", locale: .current, value)
+        return String(format: unit == .miles ? "%.1f mph" : "%.1f km/h", value).withLocalDecimals
     }
 
     /// Swimmers use time per 100, in the pool's own unit.
@@ -72,7 +72,7 @@ public enum DistanceFormat {
     }
 
     public static func swimDistance(_ meters: Double, yards: Bool) -> String {
-        String(format: "%.0f %@", locale: .current, yards ? meters / metersPerYard : meters, yards ? "yd" : "m")
+        String(format: "%.0f %@", yards ? meters / metersPerYard : meters, yards ? "yd" : "m")
     }
 
     /// The rate a sport is usually read in: pace, speed, time per 100 or per 500.
@@ -96,6 +96,13 @@ public enum DistanceFormat {
     }
 
     public static func elevation(_ meters: Double, unit: DistanceUnitPreference) -> String {
-        unit == .miles ? String(format: "%.0f ft", locale: .current, meters / metersPerFoot) : String(format: "%.0f m", locale: .current, meters)
+        unit == .miles ? String(format: "%.0f ft", meters / metersPerFoot) : String(format: "%.0f m", meters)
+    }
+}
+
+extension String {
+    /// "2.14 km" as written in the person's language: "2,14 km" in German.
+    public var withLocalDecimals: String {
+        replacingOccurrences(of: ".", with: Locale.current.decimalSeparator ?? ".")
     }
 }

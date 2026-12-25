@@ -134,8 +134,7 @@ struct StrengthSetCardSurface: View {
 
     private var displayWeight: String {
         if draft.nonWeighted { return "—" }
-        let text = draft.totalWeightDisplayText
-            .replacingOccurrences(of: ".", with: Locale.current.decimalSeparator ?? ".")
+        let text = draft.totalWeightDisplayText.withLocalDecimals
         return text.isEmpty ? "—" : text
     }
 

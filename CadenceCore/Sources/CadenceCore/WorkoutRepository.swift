@@ -1814,6 +1814,34 @@ extension WorkoutRepository {
         return true
     }
 
+    /// One activity as backups and activity files carry it.
+    public static func exportRow(_ c: CardioWorkout) -> ExportCardio {
+        ExportCardio(
+            id: c.id, type: c.type, start: c.start, end: c.end,
+            distanceMeters: c.distance, activeEnergyKcal: c.activeEnergy,
+            avgHeartRate: c.avgHeartRate, source: c.source,
+            maxHeartRate: c.maxHeartRate, laps: c.laps, targetLaps: c.targetLaps,
+            targetDistance: c.targetDistance, notes: c.notes, isLogged: c.isLogged,
+            customTitle: c.customTitle, importedWorkoutKindRaw: c.importedWorkoutKindRaw,
+            recordOriginRaw: c.recordOriginRaw,
+            healthKitProvenanceData: c.healthKitProvenanceData.isEmpty ? nil : c.healthKitProvenanceData,
+            intervalDetailData: c.intervalDetailData.isEmpty ? nil : c.intervalDetailData,
+            cardioAlgorithmVersionRaw: c.cardioAlgorithmVersionRaw,
+            effectiveRestingHR: c.effectiveRestingHR,
+            effectiveMaximumHR: c.effectiveMaximumHR,
+            heartRateMaximumSourceRaw: c.heartRateMaximumSourceRaw,
+            trainingZonePolicyRaw: c.trainingZonePolicyRaw,
+            intensitySummaryData: c.intensitySummaryData.isEmpty ? nil : c.intensitySummaryData,
+            intensityProfileData: c.intensityProfileData.isEmpty ? nil : c.intensityProfileData,
+            standardMETMinutes: c.standardMETMinutes, standardMETValue: c.standardMETValue,
+            metBasisRaw: c.metBasisRaw, metMethodRaw: c.metMethodRaw,
+            activityDetailData: c.activityDetailData.isEmpty ? nil : c.activityDetailData,
+            hrSamples: c.orderedHRSamples.map { ExportHRSample(t: $0.t, bpm: $0.bpm) },
+            routeSamples: c.orderedRouteSamples.map {
+                ExportRouteSample(t: $0.t, lat: $0.lat, lon: $0.lon, elevation: $0.elevation)
+            })
+    }
+
     public static func allCardio(_ context: ModelContext) throws -> [CardioWorkout] {
         try context.fetch(FetchDescriptor<CardioWorkout>(
             predicate: #Predicate { $0.deletedAt == nil },
@@ -2008,32 +2036,7 @@ extension WorkoutRepository {
                 inactivityAutoEndedAt: session.inactivityAutoEndedAt,
                 endReasonRaw: session.endReasonRaw)
         }
-        let cardio = try allCardio(context).map { c -> ExportCardio in
-            ExportCardio(
-                id: c.id, type: c.type, start: c.start, end: c.end,
-                distanceMeters: c.distance, activeEnergyKcal: c.activeEnergy,
-                avgHeartRate: c.avgHeartRate, source: c.source,
-                maxHeartRate: c.maxHeartRate, laps: c.laps, targetLaps: c.targetLaps,
-                targetDistance: c.targetDistance, notes: c.notes, isLogged: c.isLogged,
-                customTitle: c.customTitle, importedWorkoutKindRaw: c.importedWorkoutKindRaw,
-                recordOriginRaw: c.recordOriginRaw,
-                healthKitProvenanceData: c.healthKitProvenanceData.isEmpty ? nil : c.healthKitProvenanceData,
-                intervalDetailData: c.intervalDetailData.isEmpty ? nil : c.intervalDetailData,
-                cardioAlgorithmVersionRaw: c.cardioAlgorithmVersionRaw,
-                effectiveRestingHR: c.effectiveRestingHR,
-                effectiveMaximumHR: c.effectiveMaximumHR,
-                heartRateMaximumSourceRaw: c.heartRateMaximumSourceRaw,
-                trainingZonePolicyRaw: c.trainingZonePolicyRaw,
-                intensitySummaryData: c.intensitySummaryData.isEmpty ? nil : c.intensitySummaryData,
-                intensityProfileData: c.intensityProfileData.isEmpty ? nil : c.intensityProfileData,
-                standardMETMinutes: c.standardMETMinutes, standardMETValue: c.standardMETValue,
-                metBasisRaw: c.metBasisRaw, metMethodRaw: c.metMethodRaw,
-                activityDetailData: c.activityDetailData.isEmpty ? nil : c.activityDetailData,
-                hrSamples: c.orderedHRSamples.map { ExportHRSample(t: $0.t, bpm: $0.bpm) },
-                routeSamples: c.orderedRouteSamples.map {
-                    ExportRouteSample(t: $0.t, lat: $0.lat, lon: $0.lon, elevation: $0.elevation)
-                })
-        }
+        let cardio = try allCardio(context).map(exportRow)
         let assessments = try context.fetch(FetchDescriptor<Assessment>()).map { a in
             ExportAssessment(id: a.id, date: a.date, kind: a.kind, value: a.value,
                              inputWeight: a.inputWeight, inputReps: a.inputReps,

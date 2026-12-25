@@ -240,7 +240,7 @@ public enum CardioSummaryTintRole: Equatable, Sendable {
 
 public struct RedesignCardioSummaryRow: Equatable, Sendable, Identifiable {
     public enum RowID: Equatable, Sendable, Hashable {
-        case heartRate, route, warmCool, laps, intervals, intensity
+        case activity, heartRate, route, warmCool, laps, intervals, intensity
     }
 
     public let id: RowID
@@ -262,7 +262,8 @@ public struct RedesignCardioSummaryDisplay: Equatable, Sendable {
 }
 
 public enum RedesignCardioSummaryPresenter {
-    public static func make(data: WorkoutSummaryData) -> RedesignCardioSummaryDisplay {
+    public static func make(data: WorkoutSummaryData,
+                            unit: DistanceUnitPreference = DistanceFormat.storedUnit()) -> RedesignCardioSummaryDisplay {
         let title = String(format: String(localized: "%@ complete",
                                           bundle: FeatureLocalization.bundle),
                            data.title)
@@ -273,12 +274,12 @@ public enum RedesignCardioSummaryPresenter {
             let value = data.targetLaps.map { "\(laps)/\($0)" } ?? "\(laps)"
             metrics.append(.init(title: "LAPS", value: value, tintRole: .pace))
         } else if let distance = data.distanceM {
-            metrics.append(.init(title: "DISTANCE", value: Format.distance(distance),
+            metrics.append(.init(title: "DISTANCE", value: Format.distance(distance, unit: unit),
                                  tintRole: .distance))
-            metrics.append(.init(title: "AVG PACE",
-                                 value: data.paceSecPerKm.map {
-                                     CardioMath.formatPace(secPerKm: $0)
-                                 } ?? "—",
+            metrics.append(.init(title: data.cardioType == .cycle ? "AVG SPEED" : "AVG PACE",
+                                 value: DistanceFormat.rate(secPerKm: data.paceSecPerKm,
+                                                            type: data.cardioType ?? .other, unit: unit,
+                                                            poolLengthMeters: data.poolLengthMeters),
                                  tintRole: .pace))
         } else {
             metrics.append(.init(title: "DISTANCE", value: "—", tintRole: .distance))
@@ -287,11 +288,17 @@ public enum RedesignCardioSummaryPresenter {
                              value: data.avgHR.map { String(Int($0.rounded())) } ?? "—",
                              tintRole: .heartRate))
 
-        var rows: [RedesignCardioSummaryRow] = [
+        var rows: [RedesignCardioSummaryRow] = []
+        if data.workoutID != nil, data.distanceM != nil {
+            rows.append(.init(id: .activity,
+                              title: String(localized: "Splits, laps and sharing", bundle: FeatureLocalization.bundle),
+                              value: nil))
+        }
+        rows.append(contentsOf: [
             .init(id: .heartRate,
                   title: String(localized: "Heart rate", bundle: FeatureLocalization.bundle),
                   value: data.maxHR.map { "Max \(Int($0.rounded()))" } ?? "—")
-        ]
+        ])
         if data.route.count > 1 {
             rows.append(.init(id: .route,
                               title: String(localized: "Route", bundle: FeatureLocalization.bundle),

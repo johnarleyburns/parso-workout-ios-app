@@ -157,6 +157,11 @@ public struct WorkoutSummaryData: Equatable, Sendable {
     public let hrSampleCount: Int
     /// Strength only: the Watch/phone is still delivering the remaining HR measurements.
     public let hrCompletionPending: Bool
+    /// Cardio only: the sport decides between pace, speed and time per 100.
+    public let cardioType: CardioType?
+    public let poolLengthMeters: Double?
+    /// Cardio only: opens the saved activity from the summary.
+    public let workoutID: UUID?
 
     public init(kind: Kind,
                 symbol: String = "figure.mixed.cardio",
@@ -190,7 +195,13 @@ public struct WorkoutSummaryData: Equatable, Sendable {
                 cooldownSec: TimeInterval = 0,
                 hrCoverage: HeartRateCoverage? = nil,
                 hrSampleCount: Int = 0,
-                hrCompletionPending: Bool = false) {
+                hrCompletionPending: Bool = false,
+                cardioType: CardioType? = nil,
+                poolLengthMeters: Double? = nil,
+                workoutID: UUID? = nil) {
+        self.cardioType = cardioType
+        self.poolLengthMeters = poolLengthMeters
+        self.workoutID = workoutID
         self.hrCoverage = hrCoverage
         self.hrSampleCount = hrSampleCount
         self.hrCompletionPending = hrCompletionPending
@@ -464,14 +475,14 @@ public struct WorkoutSummaryData: Equatable, Sendable {
     /// tuples so no `@Model` rows escape the value.
     public static func from(cardio: CardioWorkout) -> WorkoutSummaryData {
         let pace: Double? = cardio.distance.flatMap {
-            CardioMath.paceSecPerKm(distanceMeters: $0, seconds: cardio.duration)
+            CardioMath.paceSecPerKm(distanceMeters: $0, seconds: cardio.movingDuration)
         }
         return WorkoutSummaryData(
             kind: .cardio,
             symbol: cardio.typeValue.symbol,
             title: cardio.displayTitle,
             date: cardio.start,
-            durationSec: cardio.duration,
+            durationSec: cardio.movingDuration,
             distanceM: cardio.distance,
             paceSecPerKm: pace,
             calories: cardio.activeEnergy,
@@ -487,7 +498,10 @@ public struct WorkoutSummaryData: Equatable, Sendable {
             interval: cardio.intervalSummary,
             cardioIntensity: cardio.intensitySummary,
             standardMETMinutes: cardio.standardMETMinutes,
-            isLogged: cardio.isLogged
+            isLogged: cardio.isLogged,
+            cardioType: cardio.typeValue,
+            poolLengthMeters: cardio.activityDetail.poolLengthMeters,
+            workoutID: cardio.id
         )
     }
 }

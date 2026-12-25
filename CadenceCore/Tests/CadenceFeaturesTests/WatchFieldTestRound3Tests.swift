@@ -37,7 +37,7 @@ struct WatchFieldTestRound3Tests {
 
         let setup = try watch("WatchCardioSetupView.swift")
         let review = try slice(setup, from: "private var intervalReviewContent",
-                               to: "private func startButton")
+                               to: "func startButton")
         #expect(!review.contains("watch.cardio.interval.warmup"))
         #expect(!review.contains("Warm-up"))
         #expect(review.contains("watch.cardio.interval.change"))

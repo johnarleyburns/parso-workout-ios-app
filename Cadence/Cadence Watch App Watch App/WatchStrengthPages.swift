@@ -22,6 +22,14 @@ struct WatchStrengthControlsPage: View {
     }
 
     var body: some View {
+        if showingPartners {
+            WatchPartnersView(model: model) { showingPartners = false }
+        } else {
+            controls
+        }
+    }
+
+    private var controls: some View {
         ZStack {
             WatchTone.canvas.ignoresSafeArea()
             VStack(spacing: 6) {
@@ -36,9 +44,6 @@ struct WatchStrengthControlsPage: View {
             }
         }
         .watchScreenTitle(pageTitle, showsBack: false)
-        .sheet(isPresented: $showingPartners) {
-            NavigationStack { WatchPartnersView(model: model) }
-        }
     }
 
     private var controlsGrid: some View {

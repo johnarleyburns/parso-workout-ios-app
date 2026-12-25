@@ -4,189 +4,40 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// Watch redesign §5 C2 — partners as an ordered rotation: who's lifting, who's next; tap to make
-/// someone current. Rotation advances automatically after each logged set (D-W3).
+/// Partners during a workout. Shown in place of the page that opened it, never as
+/// a sheet: a sheet sits lower than the clock, which left its title misaligned.
 struct WatchPartnersView: View {
     let model: WatchStrengthFlowModel
+    var onDone: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
     @Environment(WatchWorkoutManager.self) private var manager
     @Query(filter: #Predicate<Person> { !$0.isMe && !$0.isArchived }, sort: \Person.name) private var people: [Person]
-    @State private var newPartner = ""
 
     var body: some View {
-        let performers = orderedPerformers
-        List {
-            if performers.isEmpty {
-                Text("No partner selected")
-                    .watchBody()
-                    .foregroundStyle(WatchTone.secondary)
-                    .accessibilityIdentifier("watchPartners.empty")
-            } else {
-                ForEach(Array(performers.enumerated()), id: \.element.id) { entry in
-                    let offset = entry.offset
-                    let option = entry.element
-                    performerRow(option, offset: offset, count: performers.count)
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 4))
-                        .accessibilityIdentifier("watchPerformer.\(option.name)")
-                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            if option.index > 0 {
-                                Button(role: .destructive) {
-                                    WatchHaptics.delete()
-                                    model.removePartner(at: option.index - 1)
-                                } label: {
-                                    Label("Remove", systemImage: "trash")
-                                }
-                            }
-                        }
-                }
-            }
-            Section("From your iPhone") {
-                if phonePartnerNames.isEmpty {
-                    Text("No partners on your iPhone yet.")
-                        .watchBody()
-                        .foregroundStyle(.secondary)
-                        .accessibilityIdentifier("watchPartners.phone.empty")
+        WatchPartnerList(
+            names: WatchPartnerDirectory.roster(
+                known: manager.recentPartnerNames + people.map(\.name),
+                inWorkout: model.partners.map(\.name)),
+            isInWorkout: { partnerIndex($0) != nil },
+            onToggle: { name in
+                if let index = partnerIndex(name) {
+                    model.removePartner(at: index)
                 } else {
-                    ForEach(phonePartnerNames, id: \.self) { name in
-                        Button {
-                            togglePartner(name)
-                        } label: {
-                            HStack {
-                                Text(name).watchBody()
-                                Spacer()
-                                if isPartnerSelected(name) {
-                                    Image(systemName: "checkmark")
-                                        .watchCaptionBold()
-                                        .foregroundStyle(WatchTone.accent)
-                                }
-                            }
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.watchTap)
-                        .accessibilityIdentifier("watchPartners.phone.\(name)")
-                        .accessibilityValue(isPartnerSelected(name) ? "Checked" : "Not checked")
-                        .accessibilityHint("Adds or removes this partner from today's rotation")
-                    }
+                    model.addPartner(named: name)
                 }
-            }
-            Section("Add partner") {
-                TextField("Add partner", text: $newPartner)
-                    .onSubmit { addPartner(newPartner) }
-                    .accessibilityIdentifier("watchPartners.add")
-                ForEach(addablePartnerNames, id: \.self) { name in
-                    Button { addPartner(name) } label: {
-                        Label(name, systemImage: "plus.circle")
-                    }
-                    .accessibilityIdentifier("watchPartners.previous.\(name)")
-                }
-            }
-            Button {
-                WatchHaptics.tap()
-                close()
-            } label: {
-                Text("Done")
-            }
-            .buttonStyle(WatchPillStyle(kind: .primary))
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 6, leading: 4, bottom: 4, trailing: 4))
-            .accessibilityIdentifier("watchPartners.done")
-        }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle("Partners", showsBack: false)
+            },
+            onAdd: { model.addPartner(named: $0) },
+            onDone: close)
     }
 
-    @ViewBuilder
-    private func performerRow(_ option: WatchPerformerOption, offset: Int, count: Int) -> some View {
-        let isCurrent = option.index == model.currentPerformerIndex
-        let isPartner = !option.isMe
-        let isNext = option.index == nextPerformerIndex
-        let fill = isCurrent ? (isPartner ? WatchTone.cardioDeep : WatchTone.accentSoft) : WatchTone.surface
-        let titleColor = isCurrent ? (isPartner ? WatchTone.cardio : WatchTone.accent) : WatchTone.primary
-        let status: String? = isCurrent ? "Lifting" : (isNext ? "Next" : nil)
-        Button {
-            WatchHaptics.tap()
-            model.selectPerformer(at: option.index)
-            close()
-        } label: {
-            HStack(spacing: 6) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(option.name)
-                        .watchBodySemibold()
-                        .foregroundStyle(titleColor)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let status {
-                        Text(status)
-                            .watchCaption()
-                            .foregroundStyle(isCurrent ? titleColor : WatchTone.secondary)
-                    }
-                }
-                Spacer(minLength: 4)
-            }
-            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(fill))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.watchTap)
-        .accessibilityHint(Text("Makes this person the current lifter"))
-    }
-
-    /// Performer roster in the user's rotation order (stable identity indexes).
-    private var orderedPerformers: [WatchPerformerOption] {
-        model.performerOptionsInRotationOrder
-    }
-
-    /// The phone's active training partners are synced in the Watch settings
-    /// payload, with the Watch's own Person rows as a local fallback. This is
-    /// what lets Watch > Partners default to the same roster as the iPhone.
-    private var phonePartnerNames: [String] {
-        WatchPartnerDirectory.addable(allNames: manager.recentPartnerNames + people.map(\.name),
-                                      currentNames: [])
-    }
-
-    private func isPartnerSelected(_ name: String) -> Bool {
-        model.performerOptions.contains {
-            $0.index > 0 && $0.name.caseInsensitiveCompare(name) == .orderedSame
-        }
-    }
-
-    private func togglePartner(_ name: String) {
-        WatchHaptics.tap()
-        if let option = model.performerOptions.first(where: {
-            $0.index > 0 && $0.name.caseInsensitiveCompare(name) == .orderedSame
-        }) {
-            model.removePartner(at: option.index - 1)
-        } else {
-            model.addPartner(named: name)
-        }
-    }
-
-    private var addablePartnerNames: [String] {
-        WatchPartnerDirectory.addable(allNames: people.map(\.name),
-                                      currentNames: model.performerOptions.map(\.name))
-    }
-
-    private var nextPerformerIndex: Int {
-        model.nextPerformerIndex(after: model.currentPerformerIndex) ?? 0
-    }
-
-    private func addPartner(_ rawName: String) {
-        let name = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
-        newPartner = ""
-        guard !name.isEmpty else { return }
-        WatchHaptics.tap()
-        model.addPartner(named: name)
+    private func partnerIndex(_ name: String) -> Int? {
+        model.partners.firstIndex { $0.name.caseInsensitiveCompare(name) == .orderedSame }
     }
 
     private func close() {
-        // The workout pager can also route here via model.stage; leave through
-        // the flow in that case so the user lands back on the plan, never stuck.
-        if case .partners = model.stage {
+        if let onDone {
+            onDone()
+        } else if case .partners = model.stage {
             model.goBackToHome()
         } else {
             dismiss()

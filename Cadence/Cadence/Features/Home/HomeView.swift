@@ -102,7 +102,7 @@ struct HomeView: View {
     @State var passiveSamples: [PassiveReadinessSample] = []
     @State var historyRefreshToken = UUID()
     @State var liveVolumeDelta: [MuscleGroup: Double] = [:]
-    @State var timerCardioSetup: TimerCardioSetup?
+    @State var timerCardioSetup: TimerCardioSetup?; @State var phoneRace: PhoneRaceSetup?
     @State var pendingPlan: EditablePlan?
     @State var captureHR = false
     @State var cardioPickerPresented = false

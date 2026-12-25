@@ -603,15 +603,12 @@ struct PhoneFieldTest20261223Tests {
     }
 
     @Test func w10PartnersHasOneDoneAndNoReorderControls() throws {
-        let partners = try watch("WatchPartnersView.swift")
+        // Redesigned 2026-12-25: one shared list, only partners, checks and Done.
+        let partners = try watch("WatchPartnersView.swift") + watch("WatchPartnerList.swift")
         #expect(!partners.contains("isReordering"))
         #expect(!partners.contains("movePerformerAtRotationOffset"))
-        #expect(!partners.contains("watchPartners.reorder"))
-        #expect(!partners.contains("Done reordering"))
+        #expect(!partners.contains("Section("))
         #expect(partners.components(separatedBy: "\"Done\"").count - 1 == 1)
-        #expect(partners.contains("Text(\"Done\")"))
-        #expect(partners.contains("model.selectPerformer(at: option.index)"))
-        #expect(partners.contains("close()"))
         #expect(!partners.contains("WatchBackButton"))
         #expect(partners.contains(".watchScreenTitle(\"Partners\", showsBack: false)"))
     }
@@ -637,8 +634,11 @@ struct PhoneFieldTest20261223Tests {
     }
 
     @Test func w12DismissIsInCardioScrollContentNotFloating() throws {
-        let setup = try watch("WatchCardioSetupView.swift")
-        #expect(!setup.contains("safeAreaInset(edge: .bottom"))
+        let setup = try watch("WatchCardioSetupView.swift") + watch("WatchCardioSetupView+Steady.swift")
+        // Only Start may stay in reach at the bottom; Dismiss scrolls with the page.
+        for inset in setup.components(separatedBy: "safeAreaInset(edge: .bottom").dropFirst() {
+            #expect(!inset.contains("WatchBackButton"))
+        }
         #expect(setup.components(separatedBy: "WatchBackButton { dismiss() }").count - 1 >= 4)
         #expect(setup.components(separatedBy: "watch.cardio.dismiss").count - 1 >= 4)
         #expect(setup.contains(".watchScreenTitle(ticker: displayName, showsBack: false)"))

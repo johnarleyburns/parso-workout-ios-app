@@ -26,8 +26,9 @@ extension AppModel {
               let context = phoneCardioContexts[session.id], let recorder = context.recorder,
               recorder.isRecording else { return }
         lastCardioJournalAt = now
-        let entry = recorder.journalEntry(sessionID: session.id, customTitle: context.customTitle,
+        var entry = recorder.journalEntry(sessionID: session.id, customTitle: context.customTitle,
                                           goalMeters: context.goalMeters, at: now)
+        entry.multisport = context.multisport
         let store = Self.cardioJournal
         Task.detached(priority: .utility) { try? store.save(entry) }
     }

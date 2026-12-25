@@ -80,8 +80,6 @@ struct CardioLiveActionBar: View {
     let onEnd: () -> Void
     var onMinimize: (() -> Void)? = nil
     var onLap: (() -> Void)? = nil
-    /// Offered when ending a workout that only just began.
-    var onDiscard: (() -> Void)? = nil
     let idPrefix: String
     var pauseTint: Color = CadenceTheme.time
     @State private var confirmingEnd = false
@@ -124,10 +122,6 @@ struct CardioLiveActionBar: View {
                             titleVisibility: .visible) {
             Button("End workout", role: .destructive) { onEnd() }
                 .accessibilityIdentifier("workout.endConfirm")
-            if let onDiscard {
-                Button("Discard Workout", role: .destructive) { onDiscard() }
-                    .accessibilityIdentifier("workout.discard")
-            }
             Button("Keep going", role: .cancel) {}
                 .accessibilityIdentifier("workout.endCancel")
         }

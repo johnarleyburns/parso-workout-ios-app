@@ -21,6 +21,9 @@ struct WatchSetOptionsView: View {
     let setTypeTitle: String
     var showsEffort: Bool = true
     let onEffort: () -> Void
+    /// Who is up next, when more than one person is lifting.
+    var nextLifter: String?
+    var onNextLifter: () -> Void = {}
     let onSetType: () -> Void
     @Environment(\.dismiss) private var dismiss
 
@@ -50,6 +53,16 @@ struct WatchSetOptionsView: View {
                 }
                 .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchSet.options.setType")
+                if let nextLifter {
+                    Button {
+                        WatchHaptics.tap()
+                        onNextLifter()
+                    } label: {
+                        WatchTitleSubtitleCard(title: "Switch lifter", subtitle: nextLifter)
+                    }
+                    .buttonStyle(.watchTap)
+                    .accessibilityIdentifier("watchSet.options.nextLifter")
+                }
                 WatchBackButton { dismiss() }
                     .accessibilityIdentifier("watchSet.options.dismiss")
             }

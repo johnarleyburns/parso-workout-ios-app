@@ -5,7 +5,8 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 
 /// Generates the personalized strength workout locally from the phone-built
-/// 12-week mirror. No phone Coach snapshot is consumed here.
+/// 12-week mirror. No phone Coach snapshot is consumed here. It opens straight on
+/// the workout preview, which holds the reasons and Start; no page in between.
 struct WatchHomeSuggestedStrengthView: View {
     var previewLaunch: WatchLiftLaunch? = nil
     @Environment(WatchWorkoutManager.self) private var manager
@@ -21,8 +22,27 @@ struct WatchHomeSuggestedStrengthView: View {
     var body: some View {
         Group {
             if let launch = previewLaunch ?? launch {
-                WatchSuggestedStrengthProposalView(launch: launch, citationIDs: citationIDs)
-            } else if finished && needsSync {
+                WatchStrengthPreview(launch: launch, citationIDs: citationIDs)
+            } else {
+                waiting
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .background(WatchTone.canvas.ignoresSafeArea())
+                    .watchScreenTitle("Coach's Pick")
+            }
+        }
+        .task {
+            guard previewLaunch == nil else { return }
+            await generateIfNeeded()
+        }
+        .onChange(of: manager.mesocycleMirrorRevision) { _, _ in
+            Task { @MainActor in await generateIfNeeded() }
+        }
+    }
+
+    /// While the workout is made, or why it can't be.
+    private var waiting: some View {
+        Group {
+            if finished && needsSync {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Sync with iPhone").watchBodySemibold()
@@ -53,21 +73,12 @@ struct WatchHomeSuggestedStrengthView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle("Coach's Pick")
-        .task {
-            guard previewLaunch == nil else { return }
-            await generateIfNeeded()
-        }
-        .onChange(of: manager.mesocycleMirrorRevision) { _, _ in
-            Task { @MainActor in await generateIfNeeded() }
-        }
     }
 
     @MainActor
     private func generateIfNeeded() async {
-        guard !isGenerating else { return }
+        // A workout someone is already reviewing or editing is never swapped out.
+        guard !isGenerating, launch == nil else { return }
         let revision = manager.mesocycleMirrorRevision
         guard WatchSuggestedStrengthRefreshPolicy.shouldGenerate(
             lastRevision: generatedRevision,
@@ -81,11 +92,8 @@ struct WatchHomeSuggestedStrengthView: View {
 
     @MainActor
     private func generate() async {
-        // Deliberately keep an already visible preview on screen while a newer
-        // mirror is assembled. Blanking it here made the Lift screen flash and
-        // reload every time the phone refreshed its mirror.
         needsSync = false
-        if launch == nil { finished = false }
+        finished = false
         // Decoding the 12-week mirror is file I/O plus a large plist decode;
         // keep it off the main actor before building the preview.
         let envelope = await Task.detached(priority: .userInitiated) {
@@ -135,61 +143,5 @@ struct WatchHomeSuggestedStrengthView: View {
                 return .init(lastSets: local.map { .init(weightKg: $0.weight, reps: $0.reps) })
             }
         }.value
-    }
-}
-
-
-/// Cladiron Watch v4 screen 079 — proposal summary before opening the full
-/// exercise order and start flow.
-struct WatchSuggestedStrengthProposalView: View {
-    let launch: WatchLiftLaunch
-    var citationIDs: [String] = []
-    @Environment(\.dismiss) private var dismiss
-    @State private var reviewLift = false
-
-    private var totalSets: Int {
-        if let prescriptions = launch.planPayload?.strength?.prescriptions, !prescriptions.isEmpty {
-            return prescriptions.reduce(0) { $0 + $1.sets.count }
-        }
-        return launch.repLadder.count
-    }
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: 6) {
-                // The screen is already titled Coach's Pick.
-                WatchTitleSubtitleCard(
-                    title: String(localized: "\(launch.exerciseNames.count) \(String(localized: "lifts")) · \(totalSets) \(String(localized: "sets"))"))
-                    .accessibilityIdentifier("watchSuggest.proposal.summary")
-                if let why = WatchLiftWhyPresentation(rationale: launch.rationale) {
-                    NavigationLink {
-                        WatchLiftWhyView(presentation: why, citationIDs: citationIDs)
-                    } label: {
-                        WatchTitleSubtitleCard(title: "Why this lift", showsChevron: true)
-                    }
-                    .buttonStyle(.watchTap)
-                    .accessibilityIdentifier("watchSuggest.proposal.why")
-                }
-                Button {
-                    WatchHaptics.tap()
-                    reviewLift = true
-                } label: {
-                    Text("Review lift")
-                        .watchBodyBold()
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(WatchPillStyle(kind: .primary))
-                .accessibilityIdentifier("watchSuggest.proposal.review")
-                WatchBackButton { dismiss() }
-                    .accessibilityIdentifier("watchSuggest.proposal.dismiss")
-            }
-            .padding(.horizontal, 6)
-            .padding(.vertical, 6)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(WatchTone.canvas.ignoresSafeArea())
-        .navigationDestination(isPresented: $reviewLift) {
-            WatchStrengthPreview(launch: launch, citationIDs: citationIDs)
-        }
     }
 }

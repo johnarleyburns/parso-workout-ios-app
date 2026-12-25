@@ -51,7 +51,7 @@ extension HomeView {
             HomeRecommendedForYouCard(
                 recommendation: recommendation,
                 onStart: { startHomeRecommendation(recommendation) },
-                onShowAnother: { showAnotherHomeRecommendation() })
+                onShowAnother: { showAnotherHomeRecommendation() }, onPreview: preview(for: recommendation))
         } else {
             HomeRecommendedForYouLoadingCard()
         }
@@ -63,7 +63,7 @@ extension HomeView {
             HomeRecommendAnotherWorkoutCard(
                 recommendation: recommendation,
                 onStart: { startHomeRecommendation(recommendation) },
-                onShowAnother: { showAnotherHomeRecommendation() })
+                onShowAnother: { showAnotherHomeRecommendation() }, onPreview: preview(for: recommendation))
         } else {
             HomeRecommendAnotherWorkoutLoadingCard()
         }

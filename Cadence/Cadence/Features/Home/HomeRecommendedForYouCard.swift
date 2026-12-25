@@ -82,6 +82,9 @@ struct HomeRecommendedForYouCard: View {
     let recommendation: HomeRecommendation
     let onStart: () -> Void
     let onShowAnother: () -> Void
+    /// Opens the workout itself for review. A summary page in between only for
+    /// what has no preview of its own.
+    var onPreview: (() -> Void)?
 
     @Environment(AppSettings.self) private var settings
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -91,7 +94,7 @@ struct HomeRecommendedForYouCard: View {
         let time = timeText
         Button {
             Haptics.selection()
-            showDetails = true
+            if let onPreview { onPreview() } else { showDetails = true }
         } label: {
             VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
                 Text("Recommended for You")
@@ -138,6 +141,11 @@ struct HomeRecommendedForYouCard: View {
         .accessibilityHint(Text("Opens the recommendation details"))
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("home.recommendedForYou")
+        .contextMenu {
+            if onPreview != nil {
+                Button("Another", systemImage: "arrow.triangle.2.circlepath", action: onShowAnother)
+            }
+        }
         .sheet(isPresented: $showDetails) {
             HomeRecommendationDetailSheet(
                 recommendation: recommendation,

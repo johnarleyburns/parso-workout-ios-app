@@ -7,6 +7,33 @@ import CadencePhoneFeatures
 /// Wiring for the dismissible Strength suggestion preview. All transitions
 /// live in `SuggestedStrengthPreviewState`; this only performs its effects.
 extension HomeView {
+    /// A recommended lift or cardio workout opens as the workout itself: the plan
+    /// with its reasons, or the cardio start page. Nothing sits in between. Yoga
+    /// and rest days have no such page and keep their short description.
+    func preview(for recommendation: HomeRecommendation) -> (() -> Void)? {
+        switch recommendation.choice {
+        case .strength(let routine):
+            return {
+                var plan = EditablePlan.from(plan: routine.plan, ladder: nil, unit: settings.unit,
+                                             warmupMinutes: settings.warmupMinutes,
+                                             cooldownMinutes: settings.cooldownMinutes)
+                plan.recommendationRationale = SuggestedWorkoutRationale(whyWorkout: recommendation.reason, exercises: [])
+                suggestedStrengthPreview = SuggestedStrengthPreviewState(plan: plan)
+                suggestedWorkoutPlan = plan
+            }
+        case .cardio(let type, let indoor):
+            if indoor || !type.usesGPS { return { startHomeRecommendation(recommendation) } }
+            return {
+                launchSuggestedCardio(CardioSuggestion(
+                    type: type, durationMinutes: recommendation.durationMinutes ?? 20, intensity: .moderate,
+                    indoor: false, rationale: recommendation.reason,
+                    citationIDs: [CitationRegistry.piercy2018PhysicalActivityGuidelines.id]))
+            }
+        case .yoga, .goalAchieved, .browse:
+            return nil
+        }
+    }
+
     func suggestedStrengthHooks(for plan: EditablePlan) -> SuggestedStrengthEditorHooks {
         SuggestedStrengthEditorHooks(
             isRegenerating: suggestedStrengthPreview.isRegenerating,

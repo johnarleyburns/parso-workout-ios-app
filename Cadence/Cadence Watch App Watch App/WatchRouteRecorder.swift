@@ -24,6 +24,8 @@ final class WatchRouteRecorder: NSObject {
     @ObservationIgnored private var usesGPS = false
     @ObservationIgnored private var locations: [CLLocation] = []
     @ObservationIgnored private var splitCues: SplitCueTracker?
+    @ObservationIgnored private var goalCues: GoalCueTracker?
+    @ObservationIgnored private var goalIsTime = false
     @ObservationIgnored private var lastJournal = Date.distantPast
     @ObservationIgnored private lazy var manager: CLLocationManager = {
         let m = CLLocationManager()
@@ -72,6 +74,7 @@ final class WatchRouteRecorder: NSObject {
         locations = []
         latestSplit = nil
         lastJournal = .distantPast
+        goalCues = nil
         splitCues = [.run, .walk, .cycle].contains(type) ? SplitCueTracker(unit: DistanceFormat.storedUnit()) : nil
         isRecording = true
     }
@@ -159,12 +162,26 @@ final class WatchRouteRecorder: NSObject {
 
     /// Reports each finished mile or kilometer once.
     func updateSplits(distanceMeters: Double, spoken: Bool, now: Date = Date()) {
-        guard isRecording, !track.isPaused,
-              let cue = splitCues?.update(distanceMeters: distanceMeters, movingSeconds: movingSeconds(at: now)),
+        guard isRecording, !track.isPaused else { return }
+        updateGoal(distanceMeters: distanceMeters, spoken: spoken, now: now)
+        guard let cue = splitCues?.update(distanceMeters: distanceMeters, movingSeconds: movingSeconds(at: now)),
               ActivityPreferences.shared.splitCues else { return }
         latestSplit = (SplitCuePhrase.written(cue), now)
         WatchHaptics.split()
         WatchWorkoutVoiceCoach.shared.speak(.split(cue), enabled: spoken)
+    }
+
+    func setGoal(_ spec: WorkoutConfigurationSpec?) {
+        goalCues = spec?.goalCues
+        goalIsTime = spec?.plannedDistanceMeters == nil
+    }
+
+    /// Halfway to the time or distance goal, and reaching it.
+    private func updateGoal(distanceMeters: Double, spoken: Bool, now: Date) {
+        let moving = movingSeconds(at: now)
+        guard let cue = goalCues?.update(distanceMeters: goalIsTime ? moving : distanceMeters) else { return }
+        if cue == .reached { WatchHaptics.success() } else { WatchHaptics.split() }
+        WatchWorkoutVoiceCoach.shared.speak(.goal(cue, movingSeconds: moving), enabled: spoken)
     }
 
     /// Text for the first seconds after a split, then nil.

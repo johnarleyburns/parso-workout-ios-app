@@ -10,6 +10,7 @@ import CadencePhoneFeatures
 struct CardioTypePickerView: View {
     let onSelect: (WorkoutType) -> Void
     let onOther: (String, Bool, CardioTrainingMode, String) -> Void
+    var onRace: (PhoneRaceSetup) -> Void = { _ in }
 
     var body: some View {
         ScrollView {
@@ -30,6 +31,17 @@ struct CardioTypePickerView: View {
                     let activities = RedesignCardioStartPresenter.activities
                     ForEach(Array(activities.enumerated()), id: \.element.id) { index, activity in
                         activityRow(activity)
+                        // Swim, bike and run together, next to its sports.
+                        if activity.id == "swim" {
+                            Divider().overlay(CadenceTheme.separator)
+                            NavigationLink {
+                                RaceSetupView(onStart: onRace)
+                            } label: {
+                                rowLabel(MultisportResult.name(.triathlon))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("allActivities.triathlon")
+                        }
                         if index < activities.count - 1 {
                             Divider().overlay(CadenceTheme.separator)
                         }

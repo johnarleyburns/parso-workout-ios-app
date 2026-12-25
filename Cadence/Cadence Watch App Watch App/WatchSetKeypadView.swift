@@ -15,13 +15,16 @@ struct WatchSetKeypadView: View {
     @State private var focus: WatchSetCardField = .weight
     @FocusState private var crownFocused: Bool
     @State private var activeSheet: ActiveSheet?
+    @State private var showingPartners = false
+    /// The weight and reps row as drawn; the partner button copies it.
+    @State private var fieldsHeight = CGFloat(WatchSetEntryPresentation.metricFieldMinHeight)
     @State private var isLogging = false
     @State private var notSaved: WatchSetNotSavedDraft?
     @State private var submissionGate = SetSubmissionGate()
     @State private var directEntry: WatchSetDirectEntry?
 
     enum ActiveSheet: String, Identifiable {
-        case effort, lifters, options, setType, info
+        case effort, options, setType, info
         var id: String { rawValue }
     }
 
@@ -33,6 +36,8 @@ struct WatchSetKeypadView: View {
         if let notSaved {
             WatchSetNotSavedView(draft: notSaved, isRetrying: isLogging, onRetry: log,
                                  onBack: { self.notSaved = nil })
+        } else if showingPartners {
+            WatchPartnersView(model: model) { showingPartners = false }
         } else if let card = model.setCardState {
             page(card)
             .watchScreenTitle(card.exerciseName.localizedExerciseName, showsBack: false)
@@ -74,8 +79,6 @@ struct WatchSetKeypadView: View {
                 case .effort:
                     WatchRPEPickerSheet(mode: $bindableModel.effortMode,
                                         value: $bindableModel.effortValue)
-                case .lifters:
-                    NavigationStack { WatchPartnersView(model: model) }
                 case .options:
                     NavigationStack {
                         WatchSetOptionsView(
@@ -83,6 +86,11 @@ struct WatchSetKeypadView: View {
                             setTypeTitle: setTypeTitle(card),
                             showsEffort: model.showsEffort,
                             onEffort: { activeSheet = .effort },
+                            nextLifter: model.nextLifterName,
+                            onNextLifter: {
+                                activeSheet = nil
+                                model.selectNextPerformer()
+                            },
                             onSetType: { activeSheet = .setType })
                     }
                 case .setType:
@@ -159,12 +167,13 @@ struct WatchSetKeypadView: View {
         currentSetType.title
     }
 
-    /// Who is lifting, as its own full-width row; opens the partner list.
+    /// Who is lifting, as its own full-width row; opens the partner list. The
+    /// same height as the weight and reps fields.
     private func lifterRow(_ lifter: String) -> some View {
         let isOwner = model.currentPerformerIsOwner
         return Button {
             WatchHaptics.tap()
-            activeSheet = .lifters
+            showingPartners = true
         } label: {
             HStack(spacing: 6) {
                 Text(lifter)
@@ -177,10 +186,11 @@ struct WatchSetKeypadView: View {
         }
         .buttonStyle(WatchMenuCardButtonStyle(
             fill: isOwner ? WatchTone.accentSoft : WatchTone.cardioDeep,
-            foreground: isOwner ? WatchTone.accent : WatchTone.cardio))
+            foreground: isOwner ? WatchTone.accent : WatchTone.cardio,
+            height: fieldsHeight))
         .accessibilityLabel(Text("\(lifter), current lifter"))
         .accessibilityIdentifier("watchStrength.lifterChip")
-        .accessibilityHint(Text("Choose who lifts next"))
+        .accessibilityHint(Text("Opens Partners"))
     }
 
     private func bodyContent(_ card: WatchSetCardState) -> some View {
@@ -241,6 +251,10 @@ struct WatchSetKeypadView: View {
             onFocusReps: { focus = .reps },
             onDoubleTapWeight: { directEntry = .weight },
             onDoubleTapReps: { directEntry = .reps })
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                // Stacked at the largest text sizes, where one row is half of it.
+                fieldsHeight = dynamicTypeSize >= .accessibility1 ? height / 2 : height
+            }
             .padding(.horizontal, 8)
             .padding(.top, CGFloat(WatchSetEntryPresentation.fieldTopSpacing))
     }

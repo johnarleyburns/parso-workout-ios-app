@@ -71,8 +71,8 @@ struct WatchCardioPerformanceFace: View {
             Text(metrics.splitText ?? metric.caption)
                 .watchBodySemibold()
                 .foregroundStyle(WatchTone.accent)
-            if let progress = WatchCardioPlanTarget.progress(elapsed: metrics.elapsed,
-                                                             durationSeconds: spec.plannedDurationSeconds) {
+            if let progress = spec.goalProgress(elapsed: metrics.elapsed,
+                                                 distanceMeters: metrics.distanceMeters) {
                 WatchLinearProgressBar(progress: progress, tint: WatchTone.accent)
                     .padding(.horizontal, 4)
             }
@@ -87,7 +87,9 @@ struct WatchCardioTimeFace: View {
     let spec: WorkoutConfigurationSpec
 
     private var goal: String {
-        guard let planned = spec.plannedDurationSeconds, planned > 0 else { return "—" }
+        guard let planned = spec.plannedDurationSeconds, planned > 0 else {
+            return spec.distanceGoalTitle(type: metrics.kind.cardioType, unit: metrics.distanceUnit) ?? "—"
+        }
         return WatchCardioMetricFormat.shortElapsed(TimeInterval(planned))
     }
 
@@ -114,8 +116,8 @@ struct WatchCardioTimeFace: View {
             Text("Elapsed time")
                 .watchBodySemibold()
                 .foregroundStyle(WatchTone.accent)
-            if let progress = WatchCardioPlanTarget.progress(elapsed: metrics.elapsed,
-                                                             durationSeconds: spec.plannedDurationSeconds) {
+            if let progress = spec.goalProgress(elapsed: metrics.elapsed,
+                                                 distanceMeters: metrics.distanceMeters) {
                 WatchLinearProgressBar(progress: progress, tint: WatchTone.accent)
                     .padding(.horizontal, 4)
             }
@@ -159,8 +161,8 @@ struct WatchCardioLapsFace: View {
                 .watchBodySemibold()
                 .foregroundStyle(WatchTone.accent)
                 .accessibilityIdentifier("watch.cardio.laps.completed")
-            if let progress = WatchCardioPlanTarget.progress(elapsed: metrics.elapsed,
-                                                             durationSeconds: spec.plannedDurationSeconds) {
+            if let progress = spec.goalProgress(elapsed: metrics.elapsed,
+                                                 distanceMeters: metrics.distanceMeters) {
                 WatchLinearProgressBar(progress: progress, tint: WatchTone.accent)
                     .padding(.horizontal, 4)
             }
@@ -213,8 +215,8 @@ struct WatchCardioTargetFace: View {
                 .watchBodySemibold()
                 .foregroundStyle(statusColor)
                 .accessibilityIdentifier("watch.cardio.target.status")
-            if let progress = WatchCardioPlanTarget.progress(elapsed: metrics.elapsed,
-                                                             durationSeconds: spec.plannedDurationSeconds) {
+            if let progress = spec.goalProgress(elapsed: metrics.elapsed,
+                                                 distanceMeters: metrics.distanceMeters) {
                 WatchLinearProgressBar(progress: progress, tint: statusColor)
                     .padding(.horizontal, 4)
             }

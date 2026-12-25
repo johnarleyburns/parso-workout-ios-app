@@ -12,6 +12,8 @@ public struct CardioJournalEntry: Codable, Equatable, Sendable {
     public var laps: [CardioLap]
     public var customTitle: String?
     public var goalMeters: Double?
+    /// The race this workout is a leg of.
+    public var multisport: MultisportLegReference?
 
     public init(sessionID: UUID, type: CardioType, start: Date, savedAt: Date, track: RouteTrackBuilder?,
                 hrSamples: [HRSamplePoint], laps: [CardioLap], customTitle: String?, goalMeters: Double?) {
@@ -34,6 +36,7 @@ public struct CardioJournalEntry: Codable, Equatable, Sendable {
         var detail = CardioActivityDetail()
         detail.pauses = CardioPauses.normalized(track?.finishedPauses(at: elapsed) ?? [], duration: elapsed)
         detail.laps = laps
+        detail.multisport = multisport
         var summary = CardioWorkoutSummary(id: sessionID, type: type, start: start, end: savedAt,
                                            distanceMeters: track?.distanceMeters, hrSamples: hrSamples,
                                            route: track?.fixes ?? [], detail: detail)

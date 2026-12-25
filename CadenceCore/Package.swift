@@ -64,6 +64,8 @@ let package = Package(
                 // DB++ names remain the canonical identifiers; this sidecar is
                 // the user-facing localized label layer.
                 .copy("Resources/exercise-names.i18n.json"),
+                // DB++'s own translated names, one small file per language.
+                .copy("Resources/ExerciseNames"),
                 // UI copy produced by Core (labels, summaries, errors), looked
                 // up with `bundle: .module`.
                 .process("Resources/Localizable.xcstrings"),

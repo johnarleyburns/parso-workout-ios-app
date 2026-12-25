@@ -1187,6 +1187,18 @@ public final class WatchStrengthFlowModel {
         return rotation[(position + 1) % rotation.count]
     }
 
+    /// Who lifts after the current person, or nil when training alone.
+    public var nextLifterName: String? {
+        guard let next = nextPerformerIndex(after: currentPerformerIndex) else { return nil }
+        return performerOptions.first { $0.index == next }?.name
+    }
+
+    /// Hands the current set to the next person without logging one.
+    public func selectNextPerformer() {
+        guard let next = nextPerformerIndex(after: currentPerformerIndex) else { return }
+        selectPerformer(at: next)
+    }
+
     public var currentPerformerIsOwner: Bool { currentPerformer == nil }
 
     public func dismissSummary() {

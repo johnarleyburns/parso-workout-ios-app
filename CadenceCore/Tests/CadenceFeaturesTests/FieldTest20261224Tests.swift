@@ -176,9 +176,9 @@ struct FieldTest20261224Tests {
     }
 
     @Test func watchPartnersEndsWithAGreenDone() throws {
-        let body = try chunk(watch("WatchPartnersView.swift"), from: "var body", to: ".listStyle(.plain)")
-        let add = try #require(body.range(of: "Section(\"Add partner\")"))
-        let done = try #require(body.range(of: "Text(\"Done\")"))
+        let body = try chunk(watch("WatchPartnerList.swift"), from: "var body", to: ".scrollBounceBehavior(")
+        let add = try #require(body.range(of: "Label(\"Add Partner\""))
+        let done = try #require(body.range(of: "Button(\"Done\")"))
         #expect(add.lowerBound < done.lowerBound)
         #expect(body[done.lowerBound...].contains("WatchPillStyle(kind: .primary)"))
         #expect(!body[done.lowerBound...].contains("chevron"))

@@ -56,6 +56,12 @@ public enum DistanceTotals {
     /// The latest periods, oldest first, with empty ones at zero.
     public static func series(_ entries: [DistanceEntry], type: CardioType, period: Period, count: Int? = nil,
                               now: Date = Date(), calendar: Calendar = .current) -> [DistanceTotal] {
+        series(entries.filter { $0.type == type }, period: period, count: count, now: now, calendar: calendar)
+    }
+
+    /// The same for entries of any sport together, such as whole races.
+    public static func series(_ entries: [DistanceEntry], period: Period, count: Int? = nil,
+                              now: Date = Date(), calendar: Calendar = .current) -> [DistanceTotal] {
         guard let current = calendar.dateInterval(of: period.component, for: now)?.start else { return [] }
         let count = count ?? period.barCount
         let starts = (0..<count).reversed().compactMap { back -> Date? in
@@ -63,7 +69,7 @@ public enum DistanceTotals {
                 .flatMap { calendar.dateInterval(of: period.component, for: $0)?.start }
         }
         var sums: [Date: (Double, TimeInterval, Int)] = [:]
-        for entry in entries where entry.type == type && entry.start >= (starts.first ?? now) {
+        for entry in entries where entry.start >= (starts.first ?? now) {
             guard let start = calendar.dateInterval(of: period.component, for: entry.start)?.start else { continue }
             let old = sums[start] ?? (0, 0, 0)
             sums[start] = (old.0 + entry.meters, old.1 + entry.movingSeconds, old.2 + 1)

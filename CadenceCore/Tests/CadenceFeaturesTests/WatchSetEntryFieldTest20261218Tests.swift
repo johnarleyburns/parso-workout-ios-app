@@ -99,7 +99,7 @@ struct WatchSetEntryFieldTest20261218Tests {
         #expect(home.contains(".watchScreenTitle(\"Exercises\", showsBack: false)"))
         #expect(!home.contains("Text(\"Exercises\")"))
 
-        let partners = try watch("WatchPartnersView.swift")
+        let partners = try watch("WatchPartnerList.swift")
         #expect(partners.contains(".watchScreenTitle(\"Partners\", showsBack: false)"))
 
         let add = try watch("WatchAddExercisePicker.swift")
@@ -205,16 +205,13 @@ struct WatchSetEntryFieldTest20261218Tests {
     }
 
     @Test func partnersHaveOnlyOneDoneAndNoPersistentReorderControls() throws {
-        let partners = try watch("WatchPartnersView.swift")
+        // Redesigned 2026-12-25: one shared list, only partners, checks and Done.
+        let partners = try watch("WatchPartnersView.swift") + watch("WatchPartnerList.swift")
         #expect(!partners.contains("isReordering"))
-        #expect(!partners.contains("watchPartners.reorder"))
-        #expect(!partners.contains("Done reordering"))
         #expect(!partners.contains("movePerformerAtRotationOffset"))
-        #expect(partners.contains("model.selectPerformer(at: option.index)"))
-        #expect(partners.contains("isCurrent ? \"Lifting\""))
-        #expect(partners.contains("Text(\"Done\")"))
+        #expect(!partners.contains("Section("))
         #expect(partners.components(separatedBy: "\"Done\"").count - 1 == 1)
-        #expect(partners.contains(".watchScreenTitle(\"Partners\", showsBack: false)"))
         #expect(!partners.contains("WatchBackButton"))
+        #expect(partners.contains(".watchScreenTitle(\"Partners\", showsBack: false)"))
     }
 }

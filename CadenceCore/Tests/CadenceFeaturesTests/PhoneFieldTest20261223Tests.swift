@@ -635,7 +635,10 @@ struct PhoneFieldTest20261223Tests {
 
     @Test func w12DismissIsInCardioScrollContentNotFloating() throws {
         let setup = try watch("WatchCardioSetupView.swift") + watch("WatchCardioSetupView+Steady.swift")
-        #expect(!setup.contains("safeAreaInset(edge: .bottom"))
+        // Only Start may stay in reach at the bottom; Dismiss scrolls with the page.
+        for inset in setup.components(separatedBy: "safeAreaInset(edge: .bottom").dropFirst() {
+            #expect(!inset.contains("WatchBackButton"))
+        }
         #expect(setup.components(separatedBy: "WatchBackButton { dismiss() }").count - 1 >= 4)
         #expect(setup.components(separatedBy: "watch.cardio.dismiss").count - 1 >= 4)
         #expect(setup.contains(".watchScreenTitle(ticker: displayName, showsBack: false)"))

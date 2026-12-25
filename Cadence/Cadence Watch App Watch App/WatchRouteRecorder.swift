@@ -36,6 +36,12 @@ final class WatchRouteRecorder: NSObject {
     private static let journal = CardioJournalStore(
         directory: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0])
 
+    /// Asking for background updates without the mode in Info.plist ends the
+    /// app, so the built bundle is asked first. A run then still works; its
+    /// route is only as good as the running workout session keeps it.
+    private static let mayRunInBackground =
+        (Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes") as? [String])?.contains("location") == true
+
     var distanceMeters: Double { track.distanceMeters }
 
     // MARK: Session
@@ -76,7 +82,7 @@ final class WatchRouteRecorder: NSObject {
         case .notDetermined: manager.requestWhenInUseAuthorization()
         case .authorizedAlways, .authorizedWhenInUse:
             // The wrist is down for most of a run.
-            manager.allowsBackgroundLocationUpdates = true
+            if Self.mayRunInBackground { manager.allowsBackgroundLocationUpdates = true }
             manager.startUpdatingLocation()
         default: break
         }
@@ -95,7 +101,7 @@ final class WatchRouteRecorder: NSObject {
     func stop() -> [CLLocation] {
         if usesGPS {
             manager.stopUpdatingLocation()
-            manager.allowsBackgroundLocationUpdates = false
+            if Self.mayRunInBackground { manager.allowsBackgroundLocationUpdates = false }
         }
         isRecording = false
         let kept = locations

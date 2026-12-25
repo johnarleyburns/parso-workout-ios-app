@@ -236,6 +236,8 @@ capture_appearance() {
   # The live workout is saved, and a relaunch would bring it back paused; keep it
   # last. The wait lets the exercise photos load.
   capture "$appearance" workout 45 -CadenceScreenshotWorkout -CadenceScreenshotNoCoachMark
+  sample "$(pgrep -f "/Cadence.app/Cadence" | head -1)" 3 -file "$output_dir/sample-$appearance.txt" >/dev/null 2>&1 || true
+  sleep 20; xcrun simctl io "$udid" screenshot "$output_dir/$appearance/_workout-later.png" >/dev/null 2>&1 || true
   # The marketing workout launch persisted an active session. Reinstall the
   # app before the catalogue so its walk starts from clean, deterministic seed
   # state rather than recovering the marketing session on launch.

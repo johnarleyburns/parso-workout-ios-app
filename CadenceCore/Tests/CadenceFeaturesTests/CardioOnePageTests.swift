@@ -160,6 +160,6 @@ struct CardioOnePageTests {
 
     @Test func theMainMuscleIsReadable() throws {
         let page = try phone("Train/ExerciseDetailView.swift")
-        #expect(page.contains(".foregroundStyle(main ? CadenceTheme.onAccent : CadenceTheme.textPrimary)"))
+        #expect(page.contains(".foregroundStyle(main ? CadenceTheme.onStrength : CadenceTheme.textPrimary)"))
     }
 }

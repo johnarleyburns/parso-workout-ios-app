@@ -291,6 +291,6 @@ extension SessionView {
             $0.pendingSets.isEmpty && $0.sets.contains { !$0.isWarmup && $0.isOwnerSet }
         }.count
         let total = max(cache.state.contexts.count, 1)
-        return "\(Format.duration(active.clock.elapsed())) · \(done) of \(total) exercises done"
+        return String(localized: "\(Format.duration(active.clock.elapsed())) · \(done) of \(total) exercises done")
     }
 }

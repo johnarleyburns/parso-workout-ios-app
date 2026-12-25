@@ -271,7 +271,7 @@ struct ExerciseDetailView: View {
     private func musclePill(_ name: String, main: Bool) -> some View {
         Text(verbatim: name)
             .cadenceFont(.captionSemibold)
-            .foregroundStyle(main ? CadenceTheme.onAccent : CadenceTheme.textPrimary)
+            .foregroundStyle(main ? CadenceTheme.onStrength : CadenceTheme.textPrimary)
             .padding(.horizontal, 10)
             .frame(minHeight: 28)
             .background(main ? CadenceTheme.strength : CadenceTheme.elevated, in: Capsule())

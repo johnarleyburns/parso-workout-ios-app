@@ -44,7 +44,7 @@ public struct EnduranceHistory: Equatable, Sendable {
                 let route = row.routeFixes
                 guard route.count > 1 else { continue }
                 detail.bestEfforts = CardioRouteStore.bestEfforts(type: .run, route: route, pauses: detail.pauses,
-                                                                  distance: row.distance) ?? [:]
+                                                                  distance: row.distance)
                 row.activityDetail = detail
             }
             if let efforts = detail.bestEfforts, !efforts.isEmpty { runs.append((row.id, row.start, efforts)) }

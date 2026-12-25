@@ -21,7 +21,7 @@ Prüfung.
 Die vollständige deutsche Beschreibung, den Werbetext und die Keywords enthält
 `marketing/de-DE.json`. Sie folgt derselben Struktur wie die englische Fassung:
 kostenlos für immer, zitiertes Coaching, Datenschutz by Design, Apple Watch
-inklusive, optionale Unterstützung ohne Freischaltung.
+inklusive, Laufen und Triathlon (auch mit Garmin), optionale Unterstützung ohne Freischaltung.
 
 ## Screenshots
 

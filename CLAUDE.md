@@ -52,7 +52,7 @@ impossible and the PR documents the narrowest reliable manual/device check.
 - **Internal codename:** Cadence — repo, Xcode project, scheme, Swift package (`CadenceCore`), bundle ID, type names. Do NOT rename these.
 
 ## What this is
-Cladiron: an open-source, privacy-first, iPhone-native **strength coach** built on the open `free-exercise-db-plusplus` project. The complete athlete app, including the Coach and planning, is free forever. Its prescriptions are driven by no-lab fitness tests the user administers themselves, and every recommendation cites readable, published science. Cardio is secondary/capture-only. No accounts, no developer-operated server, no telemetry. The exercise database, annotations, and related tooling remain freely available for use by other applications; Cladiron application code is GPLv3-or-later with the Cladiron App Store Exception.
+Cladiron: an open-source, privacy-first, iPhone-native **strength coach** built on the open `free-exercise-db-plusplus` project. The complete athlete app, including the Coach and planning, is free forever. Its prescriptions are driven by no-lab fitness tests the user administers themselves, and every recommendation cites readable, published science. Endurance is a supported second pillar for runners, cyclists and triathletes on iPhone, Apple Watch or Garmin: "good enough" without a subscription, not a social network. No accounts, no developer-operated server, no telemetry. The exercise database, annotations, and related tooling remain freely available for use by other applications; Cladiron application code is GPLv3-or-later with the Cladiron App Store Exception.
 
 ## Roadmap — adopted 2026-08-11
 
@@ -68,6 +68,10 @@ Current direction, so you don't design against the wrong target:
 - **Single-user athlete app** — planning, coaching, execution, partner sessions,
   history, and export are free forever. Trainer mode, client sharing, Pro,
   trials, paywalls, and two-Apple-ID sharing are retired non-goals.
+- **Endurance scope (2026-12-24)** — GPS on phone and Watch, splits/laps, totals,
+  goals, race plans, gear, Watch triathlon, bike sensors, Strava/Garmin import.
+  Garmin users are a priority: every goal and plan must count workouts that arrive
+  from Apple Health or files. Non-goals: feeds, kudos, segments, route planning.
 - **Supporter contribution** — the only purchase is the optional $29.99
   `guru.parso.workout.support.dev` consumable, which unlocks nothing and adds
   a Supporter badge.

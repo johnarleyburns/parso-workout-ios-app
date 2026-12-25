@@ -8,9 +8,17 @@
 <meta name="theme-color" content="#f2f6f2">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
 <link rel="apple-touch-icon" href="../assets/icon-180.png">
+<!-- alternates -->
 <link rel="alternate" hreflang="en" href="https://johnarleyburns.github.io/parso-workout-ios-app/">
+<link rel="alternate" hreflang="en-GB" href="https://johnarleyburns.github.io/parso-workout-ios-app/en-gb/">
 <link rel="alternate" hreflang="de" href="https://johnarleyburns.github.io/parso-workout-ios-app/de/">
+<link rel="alternate" hreflang="es" href="https://johnarleyburns.github.io/parso-workout-ios-app/es/">
+<link rel="alternate" hreflang="fr" href="https://johnarleyburns.github.io/parso-workout-ios-app/fr/">
+<link rel="alternate" hreflang="nl" href="https://johnarleyburns.github.io/parso-workout-ios-app/nl/">
+<link rel="alternate" hreflang="pt-BR" href="https://johnarleyburns.github.io/parso-workout-ios-app/pt-br/">
 <link rel="alternate" hreflang="zh-Hans" href="https://johnarleyburns.github.io/parso-workout-ios-app/zh-hans/">
+<link rel="alternate" hreflang="zh-Hant" href="https://johnarleyburns.github.io/parso-workout-ios-app/zh-hant/">
+<!-- /alternates -->
 <link rel="canonical" href="https://johnarleyburns.github.io/parso-workout-ios-app/de/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Cladiron — Privater Krafttrainer">
@@ -238,6 +246,22 @@
   /* --- Evidence, protocol, DB++ and Garmin sections ------------------- */
   .watch-shot figcaption strong { display: block; color: var(--ink); font-size: 0.86rem; }
   .watch-shot figcaption span { display: block; margin-top: 2px; }
+  .watch-full-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 24px 16px; margin-top: 22px; }
+  .watch-full-grid .watch-shot { width: 100%; }
+  .watch-full-group { margin-top: 42px; }
+  .watch-full-group h3 { margin: 0; font-size: 1.08rem; letter-spacing: -0.02em; }
+  .watch-shot figcaption code.watch-source { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.73rem; font-weight: 650; color: var(--ink); overflow-wrap: anywhere; }
+  .watch-full-grid figcaption span { font-size: 0.78rem; line-height: 1.4; }
+  .phone-full-group { margin-top: 42px; }
+  .phone-full-group h3 { margin: 0; font-size: 1.08rem; letter-spacing: -0.02em; }
+  .phone-full-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 30px 18px; margin-top: 22px; align-items: start; }
+  .pad-full-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 30px 20px; margin-top: 22px; align-items: start; }
+  .phone-shot { margin: 0; text-align: left; }
+  .phone-shot img { display: block; width: 100%; height: auto; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 16px 32px rgba(14, 30, 18, 0.12); }
+  .pad-full-grid .phone-shot img { border-radius: 14px; }
+  .phone-shot figcaption { margin-top: 9px; color: var(--muted); font-size: 0.82rem; line-height: 1.4; }
+  .phone-shot figcaption code.watch-source { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.73rem; font-weight: 650; color: var(--ink); overflow-wrap: anywhere; }
+  .phone-shot figcaption span { display: block; margin-top: 2px; font-size: 0.78rem; line-height: 1.4; }
   .watch-story { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-top: 34px; }
   .watch-copy h3 { margin: 0 0 8px; font-size: 1.16rem; letter-spacing: -0.02em; }
   .watch-copy p { margin: 0 0 12px; color: var(--muted); font-size: 0.96rem; line-height: 1.6; }
@@ -329,6 +353,11 @@
     .evidence-stats { grid-template-columns: 1fr; }
   }
 
+  @media (max-width: 560px) {
+    /* The App Store button is right below; the name and the language need the room. */
+    .nav-inner > .pill { display: none; }
+    .lang-select { max-width: 190px; text-overflow: ellipsis; }
+  }
 </style>
 </head>
 <body>
@@ -346,10 +375,17 @@
       <a href="#screens">Screenshots</a>
       <a href="#privacy">Datenschutz</a>
     </nav>
-    <select class="lang-select" aria-label="Sprache">
+    <select class="lang-select" aria-label="Sprache"><!-- language-options -->
       <option value="../">English</option>
+      <option value="../en-gb/">English (UK)</option>
       <option value="./" selected>Deutsch</option>
+      <option value="../es/">Español</option>
+      <option value="../fr/">Français</option>
+      <option value="../nl/">Nederlands</option>
+      <option value="../pt-br/">Português (Brasil)</option>
       <option value="../zh-hans/">简体中文</option>
+      <option value="../zh-hant/">繁體中文</option>
+      <!-- /language-options -->
     </select>
     <a class="pill" href="https://apps.apple.com/app/id6776911562" rel="noopener">Bald verfügbar</a>
   </div>
@@ -580,6 +616,7 @@
     <div class="watch-rail" aria-label="Cladiron Apple-Watch-Screenshots">
       <figure class="watch-shot"><img class="watch-dark" src="../assets/de/watch/dark/watch-home.webp" alt="Cladiron Watch Heute-Bildschirm" loading="lazy"><img class="watch-light" src="../assets/de/watch/light/watch-home.webp" alt="Cladiron Watch Heute-Bildschirm" loading="lazy"><figcaption><strong>Heute</strong><span>Kraft, Cardio oder Intervalle direkt vom Handgelenk starten.</span></figcaption></figure>
       <figure class="watch-shot"><img class="watch-dark" src="../assets/de/watch/dark/watch-strength.webp" alt="Cladiron Watch Satzprotokoll" loading="lazy"><img class="watch-light" src="../assets/de/watch/light/watch-strength.webp" alt="Cladiron Watch Satzprotokoll" loading="lazy"><figcaption><strong>Satzprotokoll</strong><span>Gewicht, Wiederholungen, RPE und Partnerrotation, Satz für Satz.</span></figcaption></figure>
+      <figure class="watch-shot"><img class="watch-dark" src="../assets/watch/dark/watch-rest.webp" alt="Cladiron Watch Pausentimer" loading="lazy"><img class="watch-light" src="../assets/watch/light/watch-rest.webp" alt="Cladiron Watch Pausentimer" loading="lazy"><figcaption><strong>Pausentimer</strong><span>Nächster Satz, Gewicht und Countdown bleiben zwischen den Sätzen gut lesbar.</span></figcaption></figure>
       <figure class="watch-shot"><img class="watch-dark" src="../assets/de/watch/dark/watch-howto.webp" alt="Cladiron Watch Übungsanleitung" loading="lazy"><img class="watch-light" src="../assets/de/watch/light/watch-howto.webp" alt="Cladiron Watch Übungsanleitung" loading="lazy"><figcaption><strong>Übungsanleitungen</strong><span>Fotos und Schritt-für-Schritt-Anleitungen am Handgelenk.</span></figcaption></figure>
       <figure class="watch-shot"><img class="watch-dark" src="../assets/de/watch/dark/watch-intervals.webp" alt="Cladiron Watch HIIT-Intervall" loading="lazy"><img class="watch-light" src="../assets/de/watch/light/watch-intervals.webp" alt="Cladiron Watch HIIT-Intervall" loading="lazy"><figcaption><strong>HIIT-Intervalle</strong><span>Arbeit, Pause und Runden-Countdown mit haptischen und gesprochenen Hinweisen.</span></figcaption></figure>
       <figure class="watch-shot"><img class="watch-dark" src="../assets/de/watch/dark/watch-cardio.webp" alt="Cladiron Watch Cardio-Bildschirm" loading="lazy"><img class="watch-light" src="../assets/de/watch/light/watch-cardio.webp" alt="Cladiron Watch Cardio-Bildschirm" loading="lazy"><figcaption><strong>Cardio</strong><span>Live-BPM, Zone, Runden, Distanz und Tempo.</span></figcaption></figure>
@@ -599,10 +636,11 @@
         <h3>Herzfrequenz, wie du willst.</h3>
         <p>Verbinde einen Bluetooth-Brustgurt — getestet mit Garmin-Gurten — oder nutze den optischen Herzfrequenzsensor der Apple Watch. Live-BPM und Zone stehen neben der Satzkarte, dem Intervall-Countdown und dem Cardio-Bildschirm.</p>
         <p>Die iPhone- und Watch-Apps wurden in mehr als 1.000 Workouts im Feld getestet — vom schnellen Mittagstraining bis zur vollen Intervalleinheit.</p>
-        <div class="watch-proof"><strong>1,000+</strong><span>Workouts auf iPhone und Apple Watch im Feld getestet</span></div>
+        <div class="watch-proof"><strong>1.000+</strong><span>Workouts auf iPhone und Apple Watch im Feld getestet</span></div>
       </div>
     </div>
   </section>
+
 
   <section class="section wrap" id="cardio">
     <div class="section-head">
@@ -774,6 +812,7 @@
           <li>Zeit, Distanz, Kalorien und Herzfrequenzproben, wo aufgezeichnet.</li>
           <li>GPS-Routenproben für Outdoor-Cardio.</li>
           <li>Ein DB++-Sidecar mit dem exakten Workout für den Cladiron-Re-Import.</li>
+          <li>Läufe, Fahrten und Schwimmeinheiten aus jedem Garmin-Import mit Karte, Zwischenzeiten und Herzfrequenz.</li>
           <li>Strenger Import: Eine generische FIT-Datei ohne Sidecar wird nie in Sätze und Wiederholungen geraten.</li>
         </ul>
       </aside>
@@ -802,7 +841,7 @@
 <footer class="footer">
   <div class="wrap footer-inner">
     <div class="footer-brand"><img src="../assets/icon-180.png" alt="" width="42" height="42"><div><strong>Cladiron</strong><span>Privater Krafttrainer.</span><a class="footer-maker" href="https://parso.guru/">Von Parso entwickelt</a></div></div>
-    <nav aria-label="Fußzeile"><a href="#features">Funktionen</a><a href="#watch">Watch</a><a href="#cardio">Cardio</a><a href="#evidence">Evidenz</a><a href="#exercise-db">Übungs-DB</a><a href="#garmin-fit">Garmin FIT</a><a href="#screens">Screenshots</a><a href="#compare">Vergleich</a><a href="privacy.html">Datenschutz</a><a href="terms.html">Bedingungen</a><a href="https://github.com/johnarleyburns/parso-workout-ios-app">Quellcode</a><a href="https://github.com/johnarleyburns/parso-workout-ios-app/issues">Support</a><a href="../" hreflang="en">English</a><a href="./" hreflang="de" lang="de">Deutsch</a><a href="../zh-hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a><a href="mailto:info@parso.guru">Kontakt</a></nav>
+    <nav aria-label="Fußzeile"><a href="#features">Funktionen</a><a href="#watch">Watch</a><a href="#cardio">Cardio</a><a href="#evidence">Evidenz</a><a href="#exercise-db">Übungs-DB</a><a href="#garmin-fit">Garmin FIT</a><a href="#screens">Screenshots</a><a href="#compare">Vergleich</a><a href="privacy.html">Datenschutz</a><a href="terms.html">Bedingungen</a><a href="https://github.com/johnarleyburns/parso-workout-ios-app">Quellcode</a><a href="https://github.com/johnarleyburns/parso-workout-ios-app/issues">Support</a><!-- language-links --><a href="../" hreflang="en" lang="en">English</a><a href="../en-gb/" hreflang="en-GB" lang="en-GB">English (UK)</a><a href="./" hreflang="de" lang="de">Deutsch</a><a href="../es/" hreflang="es" lang="es">Español</a><a href="../fr/" hreflang="fr" lang="fr">Français</a><a href="../nl/" hreflang="nl" lang="nl">Nederlands</a><a href="../pt-br/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a href="../zh-hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a><a href="../zh-hant/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a><!-- /language-links --><a href="mailto:info@parso.guru">Kontakt</a></nav>
   </div>
   <div class="wrap footer-bottom"><span>© 2026 <a href="https://parso.guru/">Parso Consulting</a>. Cladiron ist Open Source unter GPLv3 mit einer App-Store-Ausnahme.</span><span>Allgemeine Trainingshinweise, keine medizinische Beratung.</span></div>
 </footer>

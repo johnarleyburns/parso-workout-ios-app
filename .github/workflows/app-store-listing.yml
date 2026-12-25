@@ -1,13 +1,16 @@
 name: App Store Listing
 
 on:
+  # Fails loudly when the App Store is missing a language the app ships in.
+  schedule:
+    - cron: "17 14 * * 1"
   workflow_dispatch:
     inputs:
       action:
         description: Inspect, audit, or update the Cladiron App Store listing
         required: true
         type: choice
-        options: [inspect, audit, apply, rename-version, submission-metadata, update-iap-price, sync-version]
+        options: [inspect, audit, apply, apply-all-languages, check-languages, rename-version, submission-metadata, update-iap-price, sync-version]
         default: inspect
       locale:
         description: App Store locale to update
@@ -50,7 +53,7 @@ permissions:
 
 jobs:
   listing:
-    name: ${{ inputs.action }} App Store listing
+    name: ${{ inputs.action || 'check-languages' }} App Store listing
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -73,6 +76,21 @@ jobs:
       - name: Inspect listing
         if: inputs.action == 'inspect'
         run: ruby scripts/app_store_listing.rb inspect
+
+      - name: Check that every language is on the App Store
+        if: github.event_name == 'schedule' || inputs.action == 'check-languages'
+        run: ruby scripts/app_store_listing.rb check-languages
+
+      - name: Publish the text in every language
+        if: inputs.action == 'apply-all-languages'
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          set -Eeuo pipefail
+          test "$CONFIRM" = "UPDATE" || { echo "Type UPDATE in confirm to publish" >&2; exit 2; }
+          python3 scripts/check-language-coverage.py
+          ruby scripts/app_store_listing.rb apply-all-languages
+          ruby scripts/app_store_listing.rb check-languages
 
       - name: Audit submission readiness
         if: inputs.action == 'audit'
@@ -141,10 +159,8 @@ jobs:
         run: |
           set -Eeuo pipefail
           root="docs/app-store/screenshots"
-          case "$LOCALE" in
-            de-DE) root="$root/de" ;;
-            zh-Hans) root="$root/zh-hans" ;;
-          esac
+          folder="$(jq -r --arg l "$LOCALE" '.languages[] | select(.store | index($l)) | .site' languages.json)"
+          if [ -n "$folder" ] && [ -d "$root/$folder" ]; then root="$root/$folder"; fi
           out="$RUNNER_TEMP/cladiron-screenshots"
           mkdir -p "$out"
           for device in iphone ipad watch; do

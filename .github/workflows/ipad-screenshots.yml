@@ -11,7 +11,7 @@ on:
       language:
         description: App language for the captures
         type: choice
-        options: [en, de, zh-Hans]
+        options: [en, en-GB, de, es, fr, nl, pt-BR, zh-Hans, zh-Hant]
         default: en
       appearance:
         description: Capture both themes or refresh only one

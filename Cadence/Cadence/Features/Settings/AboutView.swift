@@ -7,19 +7,8 @@ import CadencePhoneFeatures
 /// online privacy policy.
 /// "Cladiron" is the public product name; the internal target is still "Cadence".
 struct AboutView: View {
-    /// The marketing site follows the app language for the locales that have
-    /// a translated site; other languages fall back to the English page.
-    private static var siteSlug: String {
-        let code = (Bundle.main.preferredLocalizations.first ?? "en").lowercased()
-        if code.hasPrefix("de") { return "de" }
-        if code.hasPrefix("zh-hans") { return "zh-hans" }
-        return ""
-    }
-
-    private var cladironSiteURL: URL {
-        let base = "https://johnarleyburns.github.io/parso-workout-ios-app/"
-        return URL(string: Self.siteSlug.isEmpty ? base : base + Self.siteSlug + "/")!
-    }
+    /// The website, in the language the app is running in.
+    private let cladironSiteURL = MarketingSite.home(for: Bundle.main.preferredLocalizations.first)
 
     private var privacyURL: URL { cladironSiteURL.appendingPathComponent("privacy.html") }
     private let siteURL = URL(string: "https://www.parso.guru")!

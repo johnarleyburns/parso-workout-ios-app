@@ -30,10 +30,12 @@ struct FieldTest20261224NightTests {
     @Test func aFirstTapNeverWaitsAndAQuickSecondOneIsRecognized() {
         var taps = WatchDoubleTapDetector()
         let start = Date(timeIntervalSince1970: 1_000)
-        #expect(!taps.isSecondTap(at: start))
-        #expect(taps.isSecondTap(at: start.addingTimeInterval(0.3)))
-        #expect(!taps.isSecondTap(at: start.addingTimeInterval(0.5)), "a third tap starts over")
-        #expect(!taps.isSecondTap(at: start.addingTimeInterval(5)))
+        // Mutating calls cannot sit inside #expect.
+        var results: [Bool] = []
+        for offset in [0, 0.3, 0.5, 5] {
+            results.append(taps.isSecondTap(at: start.addingTimeInterval(offset)))
+        }
+        #expect(results == [false, true, false, false], "a third tap starts over")
     }
 
     @Test func everyWatchButtonTakesTheWholeTapAndNothingCompetesForIt() throws {

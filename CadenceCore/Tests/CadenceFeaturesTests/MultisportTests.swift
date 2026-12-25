@@ -108,6 +108,23 @@ struct MultisportTests {
         #expect(decoder.power(Data([0, 0]), now: gun).power == nil)
     }
 
+    @Test func aSixHourRideStaysSmallAndKeepsItsAverage() {
+        var series = SensorSeries()
+        for t in 0..<21_600 { series.add(85, at: Double(t)) }
+        #expect(series.points.count <= 401)
+        #expect((series.points.last?.t ?? 0) > 21_000)
+        #expect(series.average == 85)
+    }
+
+    /// Why long workouts are sent as files.
+    @Test func aThreeHourRideIsTooBigForAMessage() throws {
+        let samples = (0..<2_160).map { HRSamplePoint(t: Double($0) * 5.03, bpm: 141.5) }
+        let ride = WatchCardioCompletion(type: .cycle, start: gun, end: gun + 10_800, hrSamples: samples)
+        let data = try ride.encoded()
+        #expect(data.count > WatchCardioCompletion.largestMessage)
+        #expect(try WatchCardioCompletion.decode(data).hrSamples.count == 2_160)
+    }
+
     @Test func averagesLeaveOutCoasting() {
         var series = SensorSeries()
         for (t, value) in [(0.0, 80.0), (1, 100), (6, 0), (12, 90)] { series.add(value, at: t) }

@@ -57,6 +57,11 @@ public struct WatchCardioCompletion: Codable, Equatable, Sendable {
 
     public func encoded() throws -> Data { try JSONEncoder().encode(self) }
 
+    /// WatchConnectivity refuses messages near 64 KB. A few hours of heart rate
+    /// is more than that, so long workouts travel as a file.
+    public static let largestMessage = 40_000
+    public static let fileMetadataKey = "cardioCompletionFile"
+
     public static func decode(_ data: Data) throws -> Self {
         let value = try JSONDecoder().decode(Self.self, from: data)
         guard value.version == currentVersion else { throw DecodeError.unsupportedVersion(value.version) }

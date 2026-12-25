@@ -41,7 +41,7 @@ public struct WatchSwimProgress: Equatable, Sendable {
     public var lapCount: Int? {
         guard let poolLengthMeters else { return nil }
         // A hair of tolerance: 25 yards is not a round number of meters.
-        return Int(floor(distanceMeters / poolLengthMeters + 0.01))
+        return Int(floor(distanceMeters / poolLengthMeters + 0.001))
     }
 
     public init(poolLengthMeters: Double?) {

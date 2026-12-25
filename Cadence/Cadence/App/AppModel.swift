@@ -2179,6 +2179,14 @@ private final class WatchSessionDelegateProxy: NSObject, WCSessionDelegate, @unc
     }
 
     func session(_ session: WCSession, didReceive file: WCSessionFile) {
+        if file.metadata?[WatchCardioCompletion.fileMetadataKey] != nil {
+            // Read now: the system deletes the file when this returns.
+            guard let payload = try? Data(contentsOf: file.fileURL) else { return }
+            Task { @MainActor [weak owner] in
+                owner?.handleWatchUserInfo(["action": "cardio_completion", "payload": payload])
+            }
+            return
+        }
         guard let id = file.metadata?[WatchRouteFile.metadataKey] as? String else { return }
         // The system deletes the file when this returns, so it is kept here.
         guard AppModel.keepWatchRoute(at: file.fileURL) else { return }

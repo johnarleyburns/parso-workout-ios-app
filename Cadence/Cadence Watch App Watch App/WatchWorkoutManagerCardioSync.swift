@@ -51,13 +51,30 @@ extension WatchWorkoutManager {
         guard let session = wcSession, session.activationState == .activated else { return }
         for completion in pendingCardioCompletions {
             guard let data = try? completion.encoded() else { continue }
+            guard data.count <= WatchCardioCompletion.largestMessage else {
+                sendAsFile(data, id: completion.id.uuidString, over: session)
+                continue
+            }
             session.transferUserInfo(["action": "cardio_completion", "payload": data])
         }
         flushPendingRoutes()
         if !pendingCardioCompletions.isEmpty { phoneSyncState = .syncing(Date()) }
     }
 
+    private static func completionFile(_ id: String) -> URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("cardio-\(id).json")
+    }
+
+    private func sendAsFile(_ data: Data, id: String, over session: WCSession) {
+        let key = WatchCardioCompletion.fileMetadataKey
+        guard !session.outstandingFileTransfers.contains(where: { $0.file.metadata?[key] as? String == id }) else { return }
+        let url = Self.completionFile(id)
+        guard (try? data.write(to: url, options: .atomic)) != nil else { return }
+        session.transferFile(url, metadata: [key: id])
+    }
+
     func acknowledgeCardioCompletion(_ id: UUID) {
+        try? FileManager.default.removeItem(at: Self.completionFile(id.uuidString))
         pendingCardioCompletions.removeAll { $0.id == id }
         persistPendingCardioCompletions()
         acknowledgeWeekOverlay(id: id)

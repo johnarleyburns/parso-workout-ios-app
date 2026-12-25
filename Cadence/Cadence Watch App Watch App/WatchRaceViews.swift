@@ -138,6 +138,14 @@ struct WatchRaceView: View {
                     save: { manager.finishRaceLeg($0) },
                     end: { manager.race?.end() }), onDone: legStopped)
                     .id(race.legs.count)
+                    .task(id: race.legs.count) {
+                        // Nothing records this leg: Health was refused, or the app
+                        // was restarted and the workout could not be recovered.
+                        try? await Task.sleep(for: .seconds(10))
+                        guard !Task.isCancelled, !manager.isActive, manager.race?.legStart != nil else { return }
+                        manager.race?.cancelLeg()
+                        if manager.race?.legs.isEmpty == true { close() }
+                    }
             } else if let type = race.currentType {
                 transition(race, to: type)
             }

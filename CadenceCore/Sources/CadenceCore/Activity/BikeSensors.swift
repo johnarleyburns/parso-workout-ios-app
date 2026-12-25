@@ -5,7 +5,9 @@ public struct SensorSeries: Codable, Equatable, Sendable {
     public private(set) var points: [CardioSensorPoint] = []
     private var sum = 0.0
     private var count = 0
-    private static let spacing: TimeInterval = 5
+    private var spacing: TimeInterval = 5
+    /// Enough for a chart, and small enough to send from the Watch.
+    static let limit = 400
 
     public init() {}
 
@@ -13,8 +15,12 @@ public struct SensorSeries: Codable, Equatable, Sendable {
     public mutating func add(_ value: Double, at t: TimeInterval) {
         guard value.isFinite, value >= 0, t >= 0 else { return }
         if value > 0 { sum += value; count += 1 }
-        if let last = points.last, t - last.t < Self.spacing { return }
+        if let last = points.last, t - last.t < spacing { return }
         points.append(CardioSensorPoint(t: t, value: value))
+        if points.count > Self.limit {
+            points = points.enumerated().compactMap { $0.offset.isMultiple(of: 2) ? $0.element : nil }
+            spacing *= 2
+        }
     }
 
     public var average: Double? { count > 0 ? sum / Double(count) : nil }

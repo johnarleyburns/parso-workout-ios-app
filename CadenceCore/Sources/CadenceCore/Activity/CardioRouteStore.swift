@@ -56,7 +56,7 @@ public enum CardioRouteStore {
         let id = file.workoutID
         guard let workout = try context.fetch(FetchDescriptor<CardioWorkout>(
             predicate: #Predicate { $0.id == id })).first else { return .workoutMissing }
-        guard workout.orderedRouteSamples.isEmpty else { return .alreadyPresent }
+        guard workout.routeFixes.isEmpty else { return .alreadyPresent }
         let route = file.route
         guard route.count > 1 else { return .alreadyPresent }
         for fix in route {

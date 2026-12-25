@@ -53,7 +53,7 @@ final class HealthKitProvider: HealthDataProviding {
 
     private var readTypes: Set<HKObjectType> {
         var types: Set<HKObjectType> = [HKObjectType.workoutType()]
-        let ids: [HKQuantityTypeIdentifier] = [.stepCount, .distanceWalkingRunning,
+        let ids: [HKQuantityTypeIdentifier] = [.stepCount, .distanceWalkingRunning, .distanceCycling, .distanceSwimming,
                                                .flightsClimbed, .activeEnergyBurned, .heartRate,
                                                // Passive readiness (revenue Phase 4): read-only,
                                                // on-device, does not change the Data Not Collected

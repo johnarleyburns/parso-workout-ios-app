@@ -20,7 +20,7 @@ struct ProgressPreparedSnapshot: Sendable {
 }
 
 enum ProgressDetailRoute: Hashable {
-    case strength, records, consistency, weeklyVolume, muscles, tests, history
+    case strength, records, consistency, weeklyVolume, muscles, tests, history, endurance
 }
 
 /// Shell: owns navigation and the question-selection persistence; the
@@ -160,6 +160,7 @@ struct ProgressAnalyticsView: View {
                 VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
                     progressWeeklyHeader
                     progressSectionRowsCard
+                    enduranceRow
                 }
                 .padding(.bottom, CadenceTabBarClearance.scrollContentBottom)
                 .frame(maxWidth: .infinity, alignment: .topLeading)

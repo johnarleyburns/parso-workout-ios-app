@@ -81,6 +81,8 @@ public struct CardioActivityDetail: Codable, Equatable, Sendable {
     public var power: [CardioSensorPoint] = []
     public var poolLengthMeters: Double?
     public var gearID: UUID?
+    /// True once someone picked the shoes or bike, or none, by hand.
+    public var gearChosen: Bool?
     public var multisport: MultisportLegReference?
     /// Fastest seconds per `BestEffortDistance` raw value. nil means the route
     /// has not been analyzed yet; empty means it holds no such distance.
@@ -92,7 +94,7 @@ public struct CardioActivityDetail: Codable, Equatable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case pauses, laps, elevationGainMeters, statedMovingSeconds, averageCadence, averagePower
-        case cadence, power, poolLengthMeters, gearID, multisport, bestEfforts, importSource
+        case cadence, power, poolLengthMeters, gearID, gearChosen, multisport, bestEfforts, importSource
     }
 
     public init(from decoder: Decoder) throws {
@@ -107,6 +109,7 @@ public struct CardioActivityDetail: Codable, Equatable, Sendable {
         power = try c.decodeIfPresent([CardioSensorPoint].self, forKey: .power) ?? []
         poolLengthMeters = try c.decodeIfPresent(Double.self, forKey: .poolLengthMeters)
         gearID = try c.decodeIfPresent(UUID.self, forKey: .gearID)
+        gearChosen = try c.decodeIfPresent(Bool.self, forKey: .gearChosen)
         multisport = try c.decodeIfPresent(MultisportLegReference.self, forKey: .multisport)
         bestEfforts = try c.decodeIfPresent([String: TimeInterval].self, forKey: .bestEfforts)
         importSource = try c.decodeIfPresent(String.self, forKey: .importSource)

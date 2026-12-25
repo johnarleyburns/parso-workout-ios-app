@@ -35,8 +35,17 @@ Monetization boundary (binding — keep copy aligned):
   autoregulation, and execution. The optional contribution unlocks nothing;
   it only records Supporter status and shows the Home badge.
 
+Runners and triathletes (secondary audience): people on free Strava or with a
+Garmin who want their training data and race plans without a subscription. The
+comparison with Strava, including what Strava does better, lives on the website
+(`docs/index.html#runners`, German and Chinese alike). Update all three together
+and recheck Strava's public features first.
+
 Avoid:
 
+- Comparisons with, or rankings against, other apps in App Store text, and other
+  companies' names in keywords. "Imports Strava archives" and "Garmin users" state
+  compatibility and are fine.
 - Claims that imply medical advice, diagnosis, treatment, or guaranteed results.
 - Claims that imply generative AI, cloud AI, or a black-box model.
 - Claims that imply cloud sync, social feeds, or nutrition coaching. The App
@@ -156,6 +165,13 @@ The full tracker is free with no ads, no account, and no tracking:
 - Full JSON export/import so your data stays portable and can move to a fresh install
 - Live coach insights: Cladiron continuously reads your logs and tells you what it notices about your training — free
 
+RUN, RIDE, SWIM
+- GPS runs, rides and open-water swims from iPhone or Apple Watch: splits, laps, moving time, climb and pace charts
+- Triathlon mode on Apple Watch with timed transitions
+- Weekly distance goals, best 1K to half marathon, shoe and bike mileage
+- Race plans from 5K to marathon and triathlon, with cited research, added to your calendar only after you review them
+- Garmin users: workouts arrive through Apple Health; open FIT files for the map, or import your full Garmin history. Strava archives import too
+
 THE COACH
 Cladiron turns those observations into action. It builds and reviews your
 program, prescribes exact sets and reps, autoregulates from logged performance
@@ -181,6 +197,12 @@ Terms of Service: https://johnarleyburns.github.io/parso-workout-ios-app/terms.h
 ```
 
 ## What's New
+
+Runner and triathlete update:
+
+```text
+For runners and triathletes: phone-free GPS routes on Apple Watch, splits, laps and pace charts, triathlon mode with transitions, weekly distance goals, race plans with cited research, best times, shoe mileage, and imports from Garmin and Strava. All free.
+```
 
 Initial release:
 

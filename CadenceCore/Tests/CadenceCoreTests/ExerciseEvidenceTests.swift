@@ -27,7 +27,7 @@ struct ExerciseEvidenceTests {
     }
 
     @Test func curatedRegistryIsUnchanged() {
-        #expect(CitationRegistry.all.count == 73)
+        #expect(CitationRegistry.all.count == 78)
         #expect(CitationRegistry.usageReasons.count == CitationRegistry.all.count)
     }
 

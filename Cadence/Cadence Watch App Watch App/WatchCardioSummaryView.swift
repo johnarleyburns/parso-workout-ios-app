@@ -22,7 +22,7 @@ struct WatchCardioSummaryView: View {
 
     private var distanceSummary: String {
         guard summary.distanceMeters > 0 else { return "" }
-        if isSwim { return String(format: "%.0f m", summary.distanceMeters) }
+        if isSwim { return metrics.formatDistance() }
         let unit = metrics.distanceUnit
         if unit == .kilometers {
             return summary.distanceMeters >= 1000

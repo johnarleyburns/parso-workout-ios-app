@@ -328,6 +328,7 @@ final class WatchWorkoutManager: NSObject {
     var activeSwimSpec: WorkoutConfigurationSpec?
     var swimProgress = WatchSwimProgress(poolLengthMeters: nil)
     var swimWaterLockPending = false
+    var race = WatchRaceStore.load() { didSet { WatchRaceStore.save(race) } }
     var isOutdoorSession: Bool = false
 
     func incrementManualLap() { manualLapCount += 1; route.markLap(distanceMeters: measuredDistanceMeters) }
@@ -360,6 +361,7 @@ final class WatchWorkoutManager: NSObject {
         var builderID: ObjectIdentifier?
         var bpm: Double?
         var distanceMeters: Double?
+        var cadence: Double?, power: Double?
         var swimmingDistanceMeters: Double?
         /// End of `bpm`'s HealthKit sample; identifies a reading the relay already sent.
         var bpmSampleEnd: Date?
@@ -387,6 +389,7 @@ final class WatchWorkoutManager: NSObject {
             distanceMeters = isSwimSession ? swimProgress.distanceMeters : meters
             if !isSwimSession { recordCardioEvidence(.distance(totalMeters: meters)) }
         }
+        route.addSensors(cadence: sample.cadence, power: sample.power)
         if let sessionStart { elapsed = Date().timeIntervalSince(sessionStart) }; updateSplits()
     }
     /// The workout session failed; tear everything down (main actor).

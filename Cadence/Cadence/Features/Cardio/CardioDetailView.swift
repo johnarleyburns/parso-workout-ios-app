@@ -18,10 +18,26 @@ struct CardioDetailView: View {
     @State private var titleEditorPresented = false
     @State private var editedTitle = ""
 
+    @State private var analysis = ActivityAnalysis()
+    @State private var sharePresented = false
+
+    private struct AnalysisKey: Equatable {
+        let id: UUID
+        let unit: DistanceUnitPreference
+        let updatedAt: Date
+    }
+
+    private var metrics: [ActivityMetric] {
+        ActivityPresentation.metrics(ActivityFigures(workout: workout, climbMeters: analysis.climbMeters),
+                                     unit: settings.distanceUnit)
+    }
+
     private var summarySourceText: String {
         if workout.originValue == .healthKitImported {
             return HealthKitWorkoutOriginPresenter.label(for: workout.healthKitProvenance).primary
         }
+        // The app or file an imported activity came from.
+        if let source = workout.activityDetail.importSource { return source }
         return workout.sourceValue.rawValue.capitalized
     }
 
@@ -36,23 +52,13 @@ struct CardioDetailView: View {
     }
 
     var body: some View {
+        let detail = workout.activityDetail
         List {
             Section {
                 CardioSummaryMetricsView(
                     dateText: workout.start.formatted(date: .abbreviated, time: .shortened),
-                    durationText: Format.duration(workout.duration),
-                    lapsText: workout.laps.map { lap in
-                        workout.targetLaps.map { "\(lap)/\($0)" } ?? "\(lap)"
-                    },
-                    distanceText: workout.laps == nil ? workout.distance.map { Format.distance($0) } : nil,
-                    paceText: workout.laps == nil
-                        ? workout.distance.map { d in
-                            CardioMath.formatPace(secPerKm: CardioMath.paceSecPerKm(
-                                distanceMeters: d, seconds: workout.duration))
-                        }
-                        : nil,
-                    avgHRText: workout.avgHeartRate.map { Format.heartRate($0) },
-                    maxHRText: workout.maxHeartRate.map { Format.heartRate($0) },
+                    metrics: metrics,
+                    type: workout.typeValue,
                     sourceText: summarySourceText,
                     sourceDetailText: summarySourceDetail,
                     sourceAccessibilityLabel: summarySourceAccessibilityLabel,
@@ -61,7 +67,29 @@ struct CardioDetailView: View {
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 12, leading: 0, bottom: 12, trailing: 0))
 
-            let hr = workout.orderedHRSamples
+            ActivityGearPicker(workout: workout)
+            RaceResultSection(workout: workout, unit: settings.distanceUnit)
+
+            if analysis.route.count > 1 {
+                Section("Route") {
+                    RouteMap(route: analysis.route)
+                        .frame(height: 260)
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .accessibilityIdentifier("cardioDetail.map")
+                }
+            }
+            if !analysis.splits.isEmpty {
+                ActivitySplitsSection(splits: analysis.splits, type: workout.typeValue, unit: settings.distanceUnit)
+            }
+            if !detail.laps.isEmpty {
+                ActivityLapsSection(laps: detail.laps, type: workout.typeValue, unit: settings.distanceUnit)
+            }
+            ActivityChartsSection(analysis: analysis, type: workout.typeValue, unit: settings.distanceUnit)
+            if !analysis.bestEfforts.isEmpty {
+                ActivityBestEffortsSection(efforts: analysis.bestEfforts)
+            }
+
+            let hr = workout.heartRatePoints
             if !hr.isEmpty {
                 Section("Heart Rate") {
                     HRZoneChart(samples: hr.map { ($0.t, $0.bpm) },
@@ -128,28 +156,6 @@ struct CardioDetailView: View {
                 }
             }
 
-            let route = workout.orderedRouteSamples
-            if route.count > 1 {
-                Section("Route") {
-                    RouteMap(samples: route)
-                        .frame(height: 220)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                        .accessibilityIdentifier("cardioDetail.map")
-                }
-                let splits = kmSplits(route)
-                if !splits.isEmpty {
-                    Section("Pace Splits") {
-                        ForEach(Array(splits.enumerated()), id: \.offset) { i, secPerKm in
-                            HStack {
-                                Text("km \(i + 1)")
-                                Spacer()
-                                Text(CardioMath.formatPace(secPerKm: secPerKm)).monospacedDigit()
-                            }
-                        }
-                    }
-                    .accessibilityIdentifier("cardioDetail.splits")
-                }
-            }
         }
         .scrollContentBackground(.hidden)
         .background(CadenceTheme.groupedSurface.ignoresSafeArea())
@@ -158,6 +164,12 @@ struct CardioDetailView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 HStack(spacing: 14) {
+                    Button { sharePresented = true } label: {
+                        Image(systemName: "square.and.arrow.up")
+                    }
+                    .accessibilityLabel("Share activity")
+                    .accessibilityIdentifier("cardioDetail.share")
+
                     Button { datePickerPresented = true } label: {
                         Image(systemName: "calendar")
                     }
@@ -185,6 +197,13 @@ struct CardioDetailView: View {
         } message: {
             Text("This removes the cardio workout. You can restore it from History → View Deleted.")
         }
+        .task(id: AnalysisKey(id: workout.id, unit: settings.distanceUnit, updatedAt: workout.updatedAt)) {
+            analysis = await ActivityAnalysis.make(for: workout, unit: settings.distanceUnit)
+        }
+        .sheet(isPresented: $sharePresented) {
+            ActivityShareSheet(activity: WorkoutRepository.exportRow(workout), route: analysis.route,
+                               metrics: metrics, title: workout.displayTitle, type: workout.typeValue)
+        }
         .sheet(isPresented: $datePickerPresented) {
             NavigationStack {
                 DatePicker("Workout date", selection: Binding(
@@ -203,24 +222,6 @@ struct CardioDetailView: View {
             }
             .presentationDetents([.medium])
         }
-    }
-
-    /// Seconds-per-km for each completed kilometer, from the route samples.
-    private func kmSplits(_ route: [RouteSample]) -> [Double] {
-        guard route.count > 1 else { return [] }
-        var splits: [Double] = []
-        var accumDist = 0.0
-        var splitStartTime = route.first!.t
-        for i in 1..<route.count {
-            let a = route[i - 1], b = route[i]
-            accumDist += GeoMath.distance(lat1: a.lat, lon1: a.lon, lat2: b.lat, lon2: b.lon)
-            if accumDist >= 1000 {
-                splits.append(b.t - splitStartTime)
-                splitStartTime = b.t
-                accumDist -= 1000
-            }
-        }
-        return splits
     }
 
     /// Spoken summary of an HR series for VoiceOver (the chart itself is opaque).
@@ -264,28 +265,18 @@ struct CardioDetailView: View {
 }
 
 private struct RouteMap: View {
-    let samples: [RouteSample]
+    let route: [LocationFix]
 
     var body: some View {
-        Map(initialPosition: .region(region)) {
-            MapPolyline(coordinates: samples.map {
+        Map(initialPosition: .region(RouteRegion.region(for: route))) {
+            MapPolyline(coordinates: route.map {
                 CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon)
             })
-            .stroke(.blue, lineWidth: 4)
+            .stroke(CadenceTheme.cardio, lineWidth: 4)
         }
-    }
-
-    private var region: MKCoordinateRegion {
-        let lats = samples.map(\.lat), lons = samples.map(\.lon)
-        let minLat = lats.min() ?? 0, maxLat = lats.max() ?? 0
-        let minLon = lons.min() ?? 0, maxLon = lons.max() ?? 0
-        let center = CLLocationCoordinate2D(latitude: (minLat + maxLat) / 2, longitude: (minLon + maxLon) / 2)
-        let span = MKCoordinateSpan(latitudeDelta: max(0.005, (maxLat - minLat) * 1.4),
-                                    longitudeDelta: max(0.005, (maxLon - minLon) * 1.4))
-        return MKCoordinateRegion(center: center, span: span)
+        .accessibilityLabel(Text("Route map"))
     }
 }
-
 
 /// Shared "How this applies" copy for the single aggregated cardio-intensity science link.
 enum CardioIntensitySourceContexts {

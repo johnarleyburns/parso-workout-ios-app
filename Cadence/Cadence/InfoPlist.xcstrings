@@ -68,55 +68,55 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cladiron connects to a Bluetooth chest strap to record accurate heart rate during workouts."
+            "value" : "Cladiron connects to a Bluetooth chest strap or watch for heart rate, and to bike sensors for cadence and power, during workouts."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cladiron verbindet sich mit einem Bluetooth-Brustgurt, um während des Trainings eine genaue Herzfrequenz aufzuzeichnen."
+            "value" : "Cladiron verbindet sich beim Training mit einem Bluetooth-Brustgurt oder einer Uhr für die Herzfrequenz und mit Radsensoren für Trittfrequenz und Leistung."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cladiron se conecta a una banda de pecho Bluetooth para registrar con precisión la frecuencia cardiaca durante los entrenamientos."
+            "value" : "Cladiron se conecta durante los entrenamientos a una banda de pecho o un reloj Bluetooth para la frecuencia cardiaca, y a sensores de bici para la cadencia y la potencia."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cladiron se connecte à une ceinture thoracique Bluetooth pour enregistrer une fréquence cardiaque précise pendant vos entraînements."
+            "value" : "Cladiron se connecte pendant l’entraînement à une ceinture ou une montre Bluetooth pour la fréquence cardiaque, et à des capteurs de vélo pour la cadence et la puissance."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cladiron maakt verbinding met een Bluetooth-borstband om tijdens trainingen je hartslag nauwkeurig vast te leggen."
+            "value" : "Cladiron maakt tijdens trainingen verbinding met een Bluetooth-borstband of -horloge voor je hartslag en met fietssensoren voor cadans en vermogen."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O Cladiron se conecta a uma cinta peitoral Bluetooth para registrar com precisão a frequência cardíaca durante os treinos."
+            "value" : "O Cladiron se conecta durante os treinos a uma cinta ou relógio Bluetooth para a frequência cardíaca e a sensores de bicicleta para cadência e potência."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cladiron 会连接蓝牙胸带，在训练时准确记录心率。"
+            "value" : "Cladiron 会在训练时连接蓝牙胸带或手表以获取心率，并连接自行车传感器以获取踏频和功率。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cladiron 會連接藍牙胸帶，在訓練時準確記錄心率。"
+            "value" : "Cladiron 會在訓練時連接藍牙胸帶或手錶以取得心率，並連接自行車感測器以取得踏頻和功率。"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cladiron connects to a Bluetooth chest strap to record accurate heart rate during workouts."
+            "value" : "Cladiron connects to a Bluetooth chest strap or watch for heart rate, and to bike sensors for cadence and power, during workouts."
           }
         }
       }

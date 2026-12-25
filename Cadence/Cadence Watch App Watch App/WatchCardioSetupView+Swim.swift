@@ -1,5 +1,6 @@
 import SwiftUI
 import CadenceCore
+import CadenceWorkoutFeatures
 
 extension WatchCardioSetupView {
     @ViewBuilder
@@ -9,8 +10,7 @@ extension WatchCardioSetupView {
                 Text("Pool length")
                     .watchCaptionSemibold()
                 HStack(spacing: 4) {
-                    poolLengthButton(25)
-                    poolLengthButton(50)
+                    ForEach(WatchSwimSetup.poolLengths, id: \.self) { poolLengthButton($0) }
                 }
             }
             Text("Water lock starts automatically. Hold the Digital Crown to unlock.")
@@ -28,7 +28,7 @@ extension WatchCardioSetupView {
             lapLength = meters
             location = .pool(lapLength: meters)
         } label: {
-            Text("\(Int(meters)) m")
+            Text(verbatim: WatchSwimSetup.poolName(meters))
                 .watchCaptionSemibold()
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(lapLength == meters ? WatchTone.accentSoft : WatchTone.surface,
@@ -37,7 +37,7 @@ extension WatchCardioSetupView {
                     .stroke(lapLength == meters ? WatchTone.accent : Color.clear, lineWidth: 2))
         }
         .buttonStyle(.watchTap)
-        .accessibilityLabel(Text("\(Int(meters)) meter pool"))
+        .accessibilityLabel(Text("\(WatchSwimSetup.poolName(meters)) pool"))
         .accessibilityAddTraits(lapLength == meters ? .isSelected : [])
     }
 }

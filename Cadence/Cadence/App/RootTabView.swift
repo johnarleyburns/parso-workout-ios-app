@@ -30,6 +30,7 @@ struct RootTabView: View {
     @State private var mountedTabs: Set<Tab> = [.home]
     @State private var warmupCover = WarmupCoverController()
     @State private var weekSurface = WeekSurfacePresenter()
+    @State private var activityFiles = ActivityFileInbox()
     /// Liveness heartbeat for crash/upgrade recovery (launch-blockers Phase 1e).
     /// Root-level so it keeps beating while the workout is minimized.
     private let heartbeatTimer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
@@ -244,7 +245,10 @@ struct RootTabView: View {
         .onReceive(NotificationCenter.default.publisher(for: .cadenceShowThisWeek)) { _ in
             selection = .strength
         }
+        .activityFileImport(activityFiles)
         .onOpenURL { url in
+            // A FIT, GPX, TCX or zip file opened from Garmin Connect, Files or Mail.
+            if url.isFileURL { return activityFiles.open(url) }
             guard url.scheme == "cladiron" else { return }
             if url.host == "this-week" || url.path == "/this-week" {
                 // Preserve existing deep links while taking people to the

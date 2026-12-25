@@ -43,6 +43,11 @@ extension OutdoorCardioView {
         model.location.setHighAccuracy(settings.gpsHighAccuracy)
         model.location.requestAuthorization()
         let r = CardioRecorder(location: model.location, hrm: model.hrm)
+        if type == .cycle {
+            BikeSensorMonitor.shared.beginRide()
+            r.bikeSensors = { BikeSensorMonitor.shared.current }
+            r.onEnd = { BikeSensorMonitor.shared.endRide() }
+        }
         r.start(type: type)
         recorder = r
         clock = WorkoutClock(startedAt: r.startDate)

@@ -243,15 +243,3 @@ public struct RouteAnalysis: Sendable {
         return ordered[start...end].filter { far($0, from: first) && far($0, from: last) }
     }
 }
-
-public extension CardioWorkout {
-    var routeFixes: [LocationFix] {
-        orderedRouteSamples.map { LocationFix(t: $0.t, lat: $0.lat, lon: $0.lon, elevation: $0.elevation) }
-    }
-
-    func routeAnalysis() -> RouteAnalysis {
-        RouteAnalysis(route: routeFixes, pauses: activityDetail.pauses,
-                      heartRate: orderedHRSamples.map { HRSamplePoint(t: $0.t, bpm: $0.bpm) },
-                      statedDistance: distance)
-    }
-}

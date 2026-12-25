@@ -569,6 +569,51 @@ endurance athletes?* **Int J Sports Physiol Perform 5(3).**
   distribution* (a large share of easy/low-zone work plus some high-intensity work),
   which is exactly what the per-zone weekly minutes bar visualizes.
 
+### `frandsenRunningSpikes2025` — how much longer one run may get
+Schuster Brandt Frandsen, Hulme, Parner, Møller, Lindman et al. (2025). *How much running is
+too much? Identifying high-risk running sessions in a 5200-person cohort study.* **Br J
+Sports Med 59(17).** <https://doi.org/10.1136/bjsports-2024-109380>
+
+- **Used by:** race plans (`RacePlanBuilder.longestStep`). No planned run is more than 10%
+  longer than the longest run of the last 30 days, and that history counts runs from any
+  source, including Garmin watches. With less than 3 km on record, a plan starts at 3 km.
+- **What it supports:** overuse injuries rose when a single session went more than 10% past
+  the longest run of the previous 30 days.
+- **Caveat:** an observational study of running. Race plans apply the same step to rides and
+  swims as a cautious default, not because this study tested them.
+
+### `bosquetTaper2007` — the taper
+Bosquet, Montpetit, Arvisais & Mujika (2007). *Effects of tapering on performance: a
+meta-analysis.* **Med Sci Sports Exerc 39(8).** <https://doi.org/10.1249/mss.0b013e31806010e0>
+
+- **Used by:** the last one or two weeks of a race plan.
+- **What it supports:** two weeks with 41–60% less volume, at the same intensity and frequency.
+
+### `wangEnduranceTaper2023` — the taper in endurance athletes
+Wang, Wang, Gao & Zhong (2023). *Effects of tapering on performance in endurance athletes: A
+systematic review and meta-analysis.* **PLoS One 18(5).**
+<https://doi.org/10.1371/journal.pone.0282838>
+
+- **Used by:** the last one or two weeks of a race plan, together with `bosquetTaper2007`.
+- **What it supports:** the same cut in volume helps time-trial performance for tapers of up
+  to 21 days.
+
+### `dohertyMarathon2020` — what goes with a faster marathon
+Doherty, Keogh, Davenport, Lawlor, Smyth & Caulfield (2020). *An evaluation of the training
+determinants of marathon performance.* **J Sci Med Sport 23(2).**
+<https://doi.org/10.1016/j.jsams.2019.09.013>
+
+- **Used by:** half-marathon and marathon plans, for growing both weekly distance and the long run.
+- **Caveat:** a meta-regression across cohorts; it shows association, not cause.
+
+### `knoppMarathonPlans2024` — what published marathon plans contain
+Knopp, Appelhans, Schönfelder, Seiler & Wackerhage (2024). *Quantitative Analysis of 92
+12-Week Sub-elite Marathon Training Plans.* **Sports Med - Open 10(1).**
+<https://doi.org/10.1186/s40798-024-00717-5>
+
+- **Used by:** the marathon plan's longest run (31 km) and its mostly easy distance.
+- **Caveat:** describes common practice; it did not test which plan works best.
+
 ### `kaufmannThreshold2023` — threshold-method agreement
 Kaufmann, Gronwald, Herold & Hoos (2023). *Heart Rate Variability-Derived Thresholds for
 Exercise Intensity Prescription in Endurance Sports.* **Sports Med - Open 9(1).**

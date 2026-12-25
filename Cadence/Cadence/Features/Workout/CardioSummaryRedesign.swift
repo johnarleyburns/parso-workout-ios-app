@@ -7,7 +7,7 @@ import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 enum CardioSummarySheet: String, Identifiable {
-    case heartRate, route, warmCool, laps, intervals, intensity
+    case activity, heartRate, route, warmCool, laps, intervals, intensity
 
     var id: String { rawValue }
 }
@@ -136,6 +136,7 @@ struct CardioSummaryRedesign: View {
 
     private func sheet(for id: RedesignCardioSummaryRow.RowID) -> CardioSummarySheet {
         switch id {
+        case .activity: return .activity
         case .heartRate: return .heartRate
         case .route: return .route
         case .warmCool: return .warmCool
@@ -148,6 +149,7 @@ struct CardioSummaryRedesign: View {
     @ViewBuilder
     private func sheetContent(_ sheet: CardioSummarySheet) -> some View {
         switch sheet {
+        case .activity: SavedActivityView(id: data.workoutID)
         case .heartRate: heartRateSheet
         case .route: routeSheet
         case .warmCool: warmCoolSheet

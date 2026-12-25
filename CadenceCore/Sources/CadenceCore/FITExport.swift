@@ -71,12 +71,17 @@ public enum FITExport {
             let moving = detail.movingSeconds(elapsed: elapsed)
 
             emit(sessionMessage(for: workout, startTimestamp: startTimestamp,
-                                endTimestamp: endTimestamp, elapsed: elapsed, moving: moving), local: 1)
+                                endTimestamp: endTimestamp, elapsed: elapsed, moving: moving,
+                                lapCount: UInt16(clamping: max(1, detail.laps.count))), local: 1)
             for time in records {
                 emit(recordMessage(samples, time: time, duration: elapsed,
                                    startTimestamp: startTimestamp), local: 2)
             }
-            emit(lapMessage(for: workout, endTimestamp: endTimestamp, elapsed: elapsed, moving: moving), local: 3)
+            if detail.laps.isEmpty {
+                emit(lapMessage(for: workout, endTimestamp: endTimestamp, elapsed: elapsed, moving: moving), local: 3)
+            } else {
+                for lap in detail.laps { emit(lapMessage(lap, startTimestamp: startTimestamp), local: 3) }
+            }
             emit(activityMessage(endTimestamp: endTimestamp, elapsed: elapsed), local: 4)
         }
 
@@ -91,7 +96,7 @@ public enum FITExport {
         output.append(contentsOf: headerWithoutCRC)
         output.append(contentsOf: u16(crc16(headerWithoutCRC)))
         output.append(contentsOf: body)
-        output.append(contentsOf: u16(crc16(body)))
+        output.append(contentsOf: u16(crc16(output)))
         return Data(output)
     }
 
@@ -106,12 +111,20 @@ public enum FITExport {
         guard bodyEnd + 2 <= bytes.count else { throw Error.truncated }
         if headerSize >= 14 {
             let expected = readUInt16(bytes, at: headerSize - 2, littleEndian: true)
-            let actual = crc16(Array(bytes[0..<(headerSize - 2)]))
-            guard expected == actual else { throw Error.invalidHeaderCRC }
+            let header = Array(bytes[0..<(headerSize - 2)])
+            // Zero means the writer left the header checksum out, which is allowed.
+            guard expected == 0 || expected == crc16(header) || expected == legacyCRC16(header) else {
+                throw Error.invalidHeaderCRC
+            }
         }
         let expectedDataCRC = readUInt16(bytes, at: bodyEnd, littleEndian: true)
-        let actualDataCRC = crc16(Array(bytes[bodyStart..<bodyEnd]))
-        guard expectedDataCRC == actualDataCRC else { throw Error.invalidDataCRC }
+        // The checksum covers the header too. A 14-byte header ends in its own
+        // checksum and so adds nothing; the older 12-byte one does.
+        let isStandard = expectedDataCRC == crc16(Array(bytes[0..<bodyEnd]))
+        // Older Cladiron files also left a reserved byte out of each definition.
+        guard isStandard || expectedDataCRC == legacyCRC16(Array(bytes[bodyStart..<bodyEnd])) else {
+            throw Error.invalidDataCRC
+        }
 
         var definitions: [Int: Definition] = [:]
         var sessions: [SessionDraft] = []
@@ -126,6 +139,7 @@ public enum FITExport {
             cursor += 1
             if header & 0x80 == 0, header & 0x40 != 0 {
                 let local = Int(header & 0x0F)
+                if isStandard { cursor += 1 }
                 guard cursor + 5 <= bodyEnd else { throw Error.truncated }
                 let architecture = bytes[cursor]
                 cursor += 1
@@ -342,6 +356,7 @@ public enum FITExport {
 
     private static func appendDefinition(_ definition: Definition, local: Int, to body: inout [UInt8]) {
         body.append(0x40 | UInt8(local))
+        body.append(0) // reserved
         body.append(0) // little-endian architecture
         body.append(contentsOf: u16(definition.global))
         body.append(UInt8(definition.fields.count))
@@ -353,22 +368,22 @@ public enum FITExport {
     }
 
     private static func fileIDMessage(createdAt: Date) -> Message {
-        Message(global: 0, values: [0: [4], 1: u16(1), 2: u16(0), 3: u32(0),
+        Message(global: 0, values: [0: [4], 1: u16(255), 2: u16(0), 3: u32(0),
                                      4: (try? timestamp(createdAt)).map(u32) ?? u32(0)])
     }
 
     private static func sessionMessage(for workout: ExportCardio, startTimestamp: UInt32,
                                        endTimestamp: UInt32, elapsed: TimeInterval,
-                                       moving: TimeInterval) -> Message {
+                                       moving: TimeInterval, lapCount: UInt16) -> Message {
         let route = workout.routeSamples?.min { $0.t < $1.t }
         var values: [UInt8: [UInt8]] = [
-            253: u32(endTimestamp), 0: [8], 1: [0], 2: u32(startTimestamp),
+            253: u32(endTimestamp), 0: [8], 1: [1], 2: u32(startTimestamp),
             5: [sport(for: workout.type)], 6: [0],
             7: u32(milliseconds(elapsed)), 8: u32(milliseconds(moving)),
             9: u32(scaledUInt32(workout.distanceMeters, scale: 100)),
             11: u16(scaledUInt16(workout.activeEnergyKcal, scale: 1)),
             16: u8(workout.avgHeartRate), 17: u8(workout.maxHeartRate),
-            25: u16(0), 26: u16(1)
+            25: u16(0), 26: u16(lapCount)
         ]
         if let route {
             values[3] = sint32(semicircles(route.lat))
@@ -443,7 +458,7 @@ public enum FITExport {
 
     private static func lapMessage(for workout: ExportCardio, endTimestamp: UInt32,
                                    elapsed: TimeInterval, moving: TimeInterval) -> Message {
-        Message(global: 19, values: [253: u32(endTimestamp), 0: [8], 1: [0],
+        Message(global: 19, values: [253: u32(endTimestamp), 0: [9], 1: [1],
                                       2: u32(endTimestamp - UInt32(max(0, elapsed.rounded()))),
                                       7: u32(milliseconds(elapsed)), 8: u32(milliseconds(moving)),
                                       9: u32(scaledUInt32(workout.distanceMeters, scale: 100)),
@@ -451,9 +466,17 @@ public enum FITExport {
                                       15: u8(workout.avgHeartRate), 16: u8(workout.maxHeartRate)])
     }
 
+    private static func lapMessage(_ lap: CardioLap, startTimestamp: UInt32) -> Message {
+        let start = startTimestamp + UInt32(max(0, lap.start.rounded()))
+        return Message(global: 19, values: [
+            253: u32(startTimestamp + UInt32(max(0, lap.end.rounded()))), 0: [9], 1: [1], 2: u32(start),
+            7: u32(milliseconds(lap.end - lap.start)), 8: u32(milliseconds(lap.activeSeconds)),
+            9: u32(scaledUInt32(lap.distanceMeters, scale: 100))])
+    }
+
     private static func activityMessage(endTimestamp: UInt32, elapsed: TimeInterval) -> Message {
         Message(global: 34, values: [253: u32(endTimestamp), 0: u32(milliseconds(elapsed)),
-                                      1: u16(1), 2: [0], 3: [26], 4: [0]])
+                                      1: u16(1), 2: [0], 3: [26], 4: [1]])
     }
 
     private static func recordTimes(for workout: ExportCardio, detail: CardioActivityDetail, duration: TimeInterval) -> [TimeInterval] {
@@ -742,7 +765,18 @@ public enum FITExport {
             UInt32(bytes[index + 2]) << 8 | UInt32(bytes[index + 3])
     }
 
-    private static func crc16(_ bytes: [UInt8]) -> UInt16 {
+    /// The checksum the FIT standard defines (CRC-16/ARC).
+    static func crc16(_ bytes: [UInt8]) -> UInt16 {
+        bytes.reduce(0) { crc, byte in
+            var value = crc ^ UInt16(byte)
+            for _ in 0..<8 { value = value & 1 != 0 ? (value >> 1) ^ 0xA001 : value >> 1 }
+            return value
+        }
+    }
+
+    /// What Cladiron wrote up to 1.1.1352. It was not the standard one, so other
+    /// apps refused those files, but people may still have them as backups.
+    static func legacyCRC16(_ bytes: [UInt8]) -> UInt16 {
         let table: [UInt16] = [0x0000, 0xCC01, 0xD801, 0x1400, 0xF001, 0x3C00, 0x2800, 0xE401,
                                0xA001, 0x6C00, 0x7800, 0xB401, 0x5000, 0x9C01, 0x8801, 0x4400]
         var crc: UInt16 = 0

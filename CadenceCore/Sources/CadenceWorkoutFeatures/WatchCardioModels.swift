@@ -163,6 +163,9 @@ public final class CardioMetricsModel {
 
     let unit: MeasurementUnitPreference
     public let distanceUnit: DistanceUnitPreference
+    let swimsInYards: Bool
+    /// "88 rpm · 210 W" from paired bike sensors.
+    public var sensorText: String?
     public let kind: WorkoutConfigurationSpec.CardioKind
 
     private var lastDistance: Double = 0
@@ -170,10 +173,11 @@ public final class CardioMetricsModel {
     private var distanceHistory: [(time: Date, dist: Double)] = []
 
     public init(kind: WorkoutConfigurationSpec.CardioKind, unit: MeasurementUnitPreference = .kilograms, distanceUnit: DistanceUnitPreference = .kilometers,
-                heartRateEnabled: Bool = true, gpsEnabled: Bool = false) {
+                heartRateEnabled: Bool = true, gpsEnabled: Bool = false, poolLengthMeters: Double? = nil) {
         self.kind = kind
         self.unit = unit
         self.distanceUnit = distanceUnit
+        self.swimsInYards = DistanceFormat.usesYards(poolLengthMeters: poolLengthMeters, unit: distanceUnit)
         self.heartRateEnabled = heartRateEnabled
         self.gpsEnabled = gpsEnabled
     }
@@ -238,6 +242,7 @@ public final class CardioMetricsModel {
     }
 
     public func formatDistance() -> String {
+        if kind == .swim { return DistanceFormat.swimDistance(distanceMeters, yards: swimsInYards) }
         let m = distanceMeters
         if distanceUnit == .kilometers {
             if m >= 1000 { return String(format: "%.2f km", m / 1000) }
@@ -249,6 +254,11 @@ public final class CardioMetricsModel {
     }
 
     public func formatPace() -> String {
+        // Swim distance arrives a length at a time, so pace is over the whole swim.
+        if kind == .swim {
+            return distanceMeters > 0 && elapsed > 0
+                ? DistanceFormat.swimPace(secPerKm: elapsed / distanceMeters * 1_000, yards: swimsInYards) : "--"
+        }
         guard let sec = currentPaceSecPerKm, sec.isFinite, sec > 0 else { return "--" }
         let perUnit: Double = distanceUnit == .kilometers ? sec : sec * 1.609344
         let m = Int(perUnit) / 60, s = Int(perUnit) % 60

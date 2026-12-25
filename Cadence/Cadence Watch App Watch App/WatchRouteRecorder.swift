@@ -15,6 +15,9 @@ final class WatchRouteRecorder: NSObject {
     /// The latest finished mile or kilometer, shown for a few seconds.
     private(set) var latestSplit: (text: String, at: Date)?
     private(set) var isRecording = false
+    private(set) var sensorText: String?
+    @ObservationIgnored private var cadence = SensorSeries()
+    @ObservationIgnored private var power = SensorSeries()
 
     @ObservationIgnored private var startedAt = Date()
     @ObservationIgnored private var type: CardioType = .run
@@ -58,6 +61,7 @@ final class WatchRouteRecorder: NSObject {
         self.usesGPS = usesGPS
         startedAt = date
         track = RouteTrackBuilder(type: type)
+        (cadence, power, sensorText) = (SensorSeries(), SensorSeries(), nil)
         laps = []
         locations = []
         latestSplit = nil
@@ -128,7 +132,21 @@ final class WatchRouteRecorder: NSObject {
         if !laps.isEmpty {
             detail.laps = laps + [lap(distanceMeters: distanceMeters, at: endedAt)].compactMap { $0 }
         }
+        (detail.cadence, detail.averageCadence) = (cadence.points, cadence.average)
+        (detail.power, detail.averagePower) = (power.points, power.average)
         return detail
+    }
+
+    // MARK: Bike sensors
+
+    func addSensors(cadence rpm: Double?, power watts: Double?, now: Date = Date()) {
+        guard isRecording, rpm != nil || watts != nil else { return }
+        let t = offset(now)
+        if let rpm { cadence.add(rpm, at: t) }
+        if let watts { power.add(watts, at: t) }
+        sensorText = [cadence.average == nil ? nil : cadence.points.last.map { "\(Int((rpm ?? $0.value).rounded())) rpm" },
+                      power.average == nil ? nil : power.points.last.map { "\(Int((watts ?? $0.value).rounded())) W" }]
+            .compactMap { $0 }.joined(separator: " · ")
     }
 
     // MARK: Splits

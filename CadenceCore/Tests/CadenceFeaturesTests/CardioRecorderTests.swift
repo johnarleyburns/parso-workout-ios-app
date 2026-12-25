@@ -110,4 +110,33 @@ struct CardioRecorderTests {
         #expect(hrm.connectedID == id)
         #expect(rec.strapConnected)
     }
+
+    @Test func pausesReachTheRouteAndTheSavedWorkout() {
+        final class PausingLocation: LocationTracking {
+            var fixes: [LocationFix] = []
+            var paused: [Date] = [], resumed: [Date] = []
+            func start() {}
+            func stop() {}
+            func pause(at date: Date) { paused.append(date) }
+            func resume(at date: Date) { resumed.append(date) }
+        }
+        let loc = PausingLocation()
+        let rec = CardioRecorder(location: loc, hrm: FakeHRM())
+        rec.start(type: .run)
+        let start = rec.startDate
+        rec.pause(at: start.addingTimeInterval(60))
+        rec.resume(at: start.addingTimeInterval(90))
+        #expect(loc.paused == [start.addingTimeInterval(60)])
+        #expect(loc.resumed == [start.addingTimeInterval(90)])
+        rec.markLap(at: start.addingTimeInterval(120))
+        let summary = rec.end(at: start.addingTimeInterval(200))
+        #expect(summary.movingSeconds == 170)
+        #expect(summary.detail?.laps.map(\.activeSeconds) == [90, 80])
+    }
+
+    @Test func aWorkoutWithoutLapsHasNone() {
+        let rec = CardioRecorder(location: FakeLocation(), hrm: FakeHRM())
+        rec.start(type: .run)
+        #expect(rec.end(at: rec.startDate.addingTimeInterval(100)).detail?.laps.isEmpty == true)
+    }
 }

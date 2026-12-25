@@ -1596,7 +1596,7 @@ final class AppModel: NSObject, @unchecked Sendable {
         return next
     }
 
-    private var wcSession: WCSession? {
+    var wcSession: WCSession? {
         guard WCSession.isSupported() else { return nil }
         let s = WCSession.default
         return s.activationState == .activated ? s : nil

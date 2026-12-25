@@ -95,7 +95,7 @@ struct WatchFieldTestLayoutGuardTests {
 
     @Test func summaryPageIsTitledAndShowsRingsInsteadOfActionTiles() throws {
         let pages = try watch("WatchStrengthPages.swift")
-        #expect(pages.contains("watchManager.isPaused ? \"Paused\" : \"Summary\""))
+        #expect(pages.contains("watchManager.isPaused ? \"Paused\" : \"Controls\""))
         #expect(pages.contains(".watchScreenTitle(pageTitle, showsBack: false)"))
         #expect(pages.contains("WatchStrengthControlsTimePresentation"))
         #expect(pages.contains("Time remaining"))
@@ -368,7 +368,7 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(header.contains("titleRow(card)"))
         #expect(header.contains("watchSet.lastTime"))
         #expect(!header.contains("watchSet.rpe"))
-        #expect(set.contains(".watchScreenTitle(WatchSetHeaderFormat.progressTitle(card), showsBack: false)"))
+        #expect(set.contains(".watchScreenTitle(card.exerciseName.localizedExerciseName, showsBack: false)"))
         #expect(!set.contains("WatchStackedPageHeader(title: \"Workout\")"))
         #expect(set.contains("ToolbarItem(placement: .bottomBar)"))
         #expect(!set.contains("WatchToolbarClock"))
@@ -380,7 +380,7 @@ struct WatchFieldTestLayoutGuardTests {
 
     @Test func workoutTitleStaysCenteredOnTheStablePageHeader() throws {
         let pages = try watch("WatchStrengthPages.swift")
-        #expect(pages.contains("watchManager.isPaused ? \"Paused\" : \"Summary\""))
+        #expect(pages.contains("watchManager.isPaused ? \"Paused\" : \"Controls\""))
         #expect(pages.contains(".watchScreenTitle(pageTitle, showsBack: false)"))
         #expect(!pages.contains("watchManager.isPaused || showingEndConfirmation"))
     }
@@ -391,7 +391,7 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(set.contains("watchSet.more"))
         #expect(!set.contains("watchSet.rpe"))
         #expect(set.contains("watchSet.details"))
-        #expect(set.contains("WatchSetHeaderFormat.progressTitle(card)"))
+        #expect(set.contains("WatchSetHeaderFormat.progressText(card)"))
         #expect(!set.contains("WatchPageHeader(title: \"Workout\")"))
 
         let chrome = try watch("WatchPageChrome.swift")

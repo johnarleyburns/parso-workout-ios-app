@@ -22,7 +22,7 @@ struct WatchYogaSummaryView: View {
 
     private var titledContent: some View {
         content
-            .watchScreenTitle("Complete", showsBack: false)
+            .watchScreenTitle("Summary", showsBack: false)
     }
 
     private var content: some View {

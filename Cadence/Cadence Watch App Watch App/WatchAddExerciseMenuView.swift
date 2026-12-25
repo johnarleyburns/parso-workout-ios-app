@@ -34,7 +34,7 @@ struct WatchAddExerciseMenuView: View {
                         fill: WatchTone.accentSoft,
                         showsChevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchAddExercise.menu.find")
 
                 Button {
@@ -44,7 +44,7 @@ struct WatchAddExerciseMenuView: View {
                 } label: {
                     WatchTitleSubtitleCard(title: "Coach's Pick", showsChevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchAddExercise.menu.coach")
 
                 Button {
@@ -56,7 +56,7 @@ struct WatchAddExerciseMenuView: View {
                 } label: {
                     WatchTitleSubtitleCard(title: "Custom exercise", showsChevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchAddExercise.menu.custom")
                 WatchBackButton { dismiss() }
                     .accessibilityIdentifier("watchAddExercise.menu.dismiss")

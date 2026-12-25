@@ -74,7 +74,7 @@ struct WatchStrengthHomeView: View {
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(Capsule().fill(.regularMaterial))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .transition(.opacity)
                 .accessibilityIdentifier("watchStrength.exerciseAdded")
                 .accessibilityHint("Double tap to dismiss")
@@ -156,7 +156,7 @@ struct WatchStrengthHomeView: View {
                 titleColor: WatchTone.accent,
                 subtitleColor: WatchTone.primary)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .accessibilityIdentifier("watchStrength.muscles")
         .accessibilityValue(Text(summary.title))
     }
@@ -191,7 +191,7 @@ struct WatchStrengthHomeView: View {
                 .fill(WatchTone.surface))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .accessibilityLabel(Text("Rep Scheme"))
         .accessibilityValue(Text(repSchemeTitle))
         .accessibilityIdentifier("watchStrength.repScheme")
@@ -230,7 +230,7 @@ struct WatchStrengthHomeView: View {
                         }
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watchStrength.repScheme.\(preset.accessibilityID)")
                 }
                 WatchBackButton { showingRepScheme = false }
@@ -269,7 +269,7 @@ struct WatchStrengthHomeView: View {
             } label: {
                 row(item.exercise)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.watchTap)
             .accessibilityIdentifier("watchStrength.exercise.\(item.exercise.name)")
             .simultaneousGesture(LongPressGesture(minimumDuration: 0.6).onEnded { _ in
                 WatchHaptics.tap()
@@ -290,7 +290,7 @@ struct WatchStrengthHomeView: View {
                 fill: WatchTone.surface,
                 showsChevron: true)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .accessibilityIdentifier("watchStrength.addExercise")
     }
 
@@ -315,8 +315,8 @@ struct WatchStrengthHomeView: View {
             completedSetCount: model.completedWorkingSets(for: exercise),
             plannedSetCount: model.plannedWorkingSets(for: exercise).count)
         let progressText = presentation.plannedSetCount > 0
-            ? "\(presentation.completedSetCount)/\(presentation.plannedSetCount)"
-            : "\(presentation.completedSetCount)"
+            ? String(localized: "Set \(presentation.completedSetCount)/\(presentation.plannedSetCount)")
+            : String(localized: "\(presentation.completedSetCount) sets")
         let muscle = WatchExerciseMuscleText.primary(for: exercise)
         return HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
@@ -330,10 +330,14 @@ struct WatchStrengthHomeView: View {
                         .watchCaption()
                         .foregroundStyle(WatchTone.accent)
                 }
+                Text(progressText)
+                    .watchCaptionSemibold()
+                    .monospacedDigit()
+                    .foregroundStyle(WatchTone.secondary)
                 if pendingExerciseID == exercise.id { ProgressView().controlSize(.mini) }
             }
-            Text(progressText)
-                .watchCaptionSemiboldMonospaced()
+            Image(systemName: "chevron.right")
+                .watchCaptionSemibold()
                 .foregroundStyle(WatchTone.secondary)
         }
         .frame(minHeight: 52, alignment: .leading)

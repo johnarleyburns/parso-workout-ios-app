@@ -111,7 +111,7 @@ struct WatchFollowUpFieldTest20261218Tests {
         #expect(player.contains("guard !showingSummary, !didSave, !runner.isPaused, !runner.isFinished"))
         #expect(player.contains("if !runner.isFinished { runner.pause() }"))
         #expect(player.contains(".watchScreenTitle(alwaysTicker: navigationTitleText)"))
-        #expect(player.contains(".watchScreenTitle(\"Complete\", showsBack: false)"))
+        #expect(player.contains(".watchScreenTitle(\"Summary\", showsBack: false)"))
 
         let detail = try watch("WatchYogaRoutineDetailView.swift")
         #expect(detail.contains("WatchYogaRoutinePlayerView(plan: plan)"))

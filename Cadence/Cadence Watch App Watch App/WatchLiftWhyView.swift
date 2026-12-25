@@ -32,7 +32,7 @@ struct WatchLiftWhyView: View {
                     } label: {
                         WatchTitleSubtitleCard(title: "Sources", showsChevron: true)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watchLift.why.sources")
                 }
                 WatchBackButton { dismiss() }

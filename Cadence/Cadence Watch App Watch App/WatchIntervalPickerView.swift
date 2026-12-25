@@ -28,7 +28,7 @@ struct WatchIntervalPickerView: View {
                             showsCheck: selected,
                             titleColor: selected ? WatchTone.accent : WatchTone.primary)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watch.interval.preset.\(option.id)")
                 }
                 WatchBackButton { dismiss() }

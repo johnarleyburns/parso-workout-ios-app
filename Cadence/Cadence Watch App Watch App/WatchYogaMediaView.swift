@@ -1,7 +1,9 @@
 import ImageIO
 import SwiftUI
 import UIKit
+import WatchKit
 import CadenceCore
+import CadenceWorkoutFeatures
 
 /// Renders a bundled or custom yoga photo on the Watch. Images are cached
 /// because multiple rows and the player can ask for the same pose photo.
@@ -27,6 +29,23 @@ struct WatchYogaMediaView: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         .accessibilityHidden(true)
+    }
+}
+
+/// The active pose photo: one height for every pose, width by the photo's
+/// shape. A photo wider than the screen is trimmed at its sides, never shrunk.
+struct WatchYogaPoseImage: View {
+    let media: YogaMedia?
+
+    var body: some View {
+        let size = WatchYogaImageCache.image(for: media)?.size ?? .zero
+        let width = WatchYogaPoseImageLayout.width(
+            imageWidth: Double(size.width), imageHeight: Double(size.height),
+            available: Double(WKInterfaceDevice.current().screenBounds.width) - 16)
+        WatchYogaMediaView(media: media, contentMode: .fill, cornerRadius: 0)
+            .frame(width: CGFloat(width), height: CGFloat(WatchYogaPoseImageLayout.height))
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .frame(maxWidth: .infinity)
     }
 }
 

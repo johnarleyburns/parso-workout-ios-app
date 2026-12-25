@@ -207,7 +207,7 @@ struct WatchStoreRecoveryView: View {
                 } label: {
                     WatchTitleSubtitleCard(title: "Sync from iPhone", showsChevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watch.storeRecovery.syncPhone")
                 }
                 .padding(.horizontal, 6)

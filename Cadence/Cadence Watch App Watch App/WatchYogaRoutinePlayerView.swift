@@ -53,10 +53,11 @@ struct WatchYogaRoutinePlayerView: View {
                     completedSteps: runner.completedSteps,
                     onDone: returnFromSummary,
                     showsTitle: false)
-                .watchScreenTitle("Complete", showsBack: false)
+                .watchScreenTitle("Summary", showsBack: false)
             } else {
+                // Each page carries its own title, like the strength pages. One
+                // title around the pager pushed the pages down a second time.
                 pager
-                    .watchScreenTitle(alwaysTicker: navigationTitleText)
                     // Nothing behind the pose list needs to keep animating.
                     .environment(\.watchTickerPaused, showingPoseList)
             }
@@ -64,8 +65,14 @@ struct WatchYogaRoutinePlayerView: View {
         .navigationBarBackButtonHidden(true)
         .sheet(isPresented: $showingPoseList) {
             NavigationStack {
-                WatchYogaPoseListView(rows: poseRows,
+                WatchYogaPoseListView(routineName: plan.title,
+                                      rows: poseRows,
                                       currentStepIndex: runner.stepIndex) { index in
+                    reconcile(force: true)
+                    guard !showingSummary else {
+                        showingPoseList = false
+                        return
+                    }
                     runner.jump(to: index)
                     lastTick = Date()
                     showingPoseList = false
@@ -88,6 +95,9 @@ struct WatchYogaRoutinePlayerView: View {
             guard !showingSummary else { return }
             await runClock()
         }
+        .onChange(of: showingPoseList) { _, isOpen in
+            if !isOpen { reconcile(force: true) }
+        }
         .onAppear { beginSession() }
         .onDisappear {
             if !didSave && !showingSummary {
@@ -98,7 +108,6 @@ struct WatchYogaRoutinePlayerView: View {
     }
 
     private var navigationTitleText: String {
-        if showingSummary { return String(localized: "Complete") }
         if runner.isPaused { return String(localized: "Paused") }
         if let step = runner.currentStep {
             return step.pose.text(for: locale.identifier).name
@@ -149,38 +158,38 @@ struct WatchYogaRoutinePlayerView: View {
     }
 
     private var activePosePage: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                if let step = runner.currentStep {
-                    WatchYogaMediaView(media: step.pose.media, contentMode: .fit, cornerRadius: 10)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 76)
-                        .padding(.horizontal, 12)
-                        .padding(.top, -2)
-                        .padding(.bottom, -2)
-                    WatchMetricText(text: timeText(runner.remainingSeconds),
-                                    baseSize: 24, minBaseSize: 20)
-                        .contentTransition(.numericText())
-                        .padding(.top, 5)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(Text("Time remaining"))
-                        .accessibilityValue(Text(timeText(runner.remainingSeconds)))
-                    WatchLinearProgressBar(progress: runner.progress, tint: WatchTone.yoga)
-                        .padding(.horizontal, 4)
-                        .padding(.top, 1)
-                    statusLine(step)
-                    cueBlock(step)
-                    WatchYogaPoseTextSections(pose: step.pose)
-                        .padding(.top, 2)
-                        .accessibilityIdentifier("watchYoga.active.details")
+        VStack(spacing: 0) {
+            // Directly under the title row, and always in view.
+            WatchLinearProgressBar(progress: runner.progress, tint: WatchTone.yoga)
+                .padding(.horizontal, 12)
+                .padding(.top, 3)
+            ScrollView {
+                VStack(spacing: 0) {
+                    if let step = runner.currentStep {
+                        WatchYogaPoseImage(media: step.pose.media)
+                            .padding(.top, 4)
+                        WatchMetricText(text: timeText(runner.remainingSeconds),
+                                        baseSize: 24, minBaseSize: 20)
+                            .contentTransition(.numericText())
+                            .padding(.top, 5)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(Text("Time remaining"))
+                            .accessibilityValue(Text(timeText(runner.remainingSeconds)))
+                        statusLine(step)
+                        cueBlock(step)
+                        WatchYogaPoseTextSections(pose: step.pose)
+                            .padding(.top, 2)
+                            .accessibilityIdentifier("watchYoga.active.details")
+                    }
                 }
+                .padding(.horizontal, 8)
+                .padding(.bottom, 12)
             }
-            .padding(.horizontal, 8)
-            .padding(.top, 0)
-            .padding(.bottom, 12)
+            .contentMargins(.top, 0, for: .scrollContent)
         }
-        .contentMargins(.top, 0, for: .scrollContent)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle(alwaysTicker: navigationTitleText)
     }
 
     @ViewBuilder
@@ -236,13 +245,18 @@ struct WatchYogaRoutinePlayerView: View {
         }
     }
 
-    private func reconcile() {
+    /// While the pose list covers this screen, time is only applied when the pose
+    /// changes: redrawing the pages behind it every second made the list jerk.
+    private func reconcile(force: Bool = false) {
         guard !showingSummary, !didSave, !runner.isPaused, !runner.isFinished else {
             lastTick = Date()
             return
         }
         let now = Date()
         let gap = max(0, Int(now.timeIntervalSince(lastTick)))
+        guard force || WatchYogaPoseListClock.appliesTime(
+            listIsOpen: showingPoseList, elapsed: gap,
+            remainingInPose: runner.remainingSeconds) else { return }
         lastTick = now
         guard gap > 0 else { return }
         let before = runner.remainingTotalSeconds

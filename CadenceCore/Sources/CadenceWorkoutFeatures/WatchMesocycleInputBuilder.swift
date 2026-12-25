@@ -108,9 +108,8 @@ public enum WatchMesocycleInputBuilder {
               var launch = CoachSuggestionWatchBridge.launch(option: option, request: request) else {
             return nil
         }
-        // Watch Coach's Pick is presented as the athlete's custom routine, never
-        // the internal "Lift" style name.
-        launch.title = String(localized: "Custom Routine", bundle: FeatureLocalization.bundle)
+        // Named after where it came from, never the internal "Lift" style name.
+        launch.title = String(localized: "Coach's Pick", bundle: FeatureLocalization.bundle)
         return (launch, option.citationIDs)
     }
 

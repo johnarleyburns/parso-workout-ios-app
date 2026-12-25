@@ -122,30 +122,30 @@ struct WatchRedesign20261221GuardTests {
         #expect(strength.contains("fullScreenCover(isPresented: $showingAddExercise)"))
 
         let pages = try watch("WatchStrengthPages.swift")
-        #expect(pages.contains("watchManager.isPaused ? \"Paused\" : \"Summary\""))
+        #expect(pages.contains("watchManager.isPaused ? \"Paused\" : \"Controls\""))
         let home = try watch("WatchStrengthHomeView.swift")
         #expect(home.contains(".watchScreenTitle(\"Exercises\", showsBack: false)"))
         #expect(home.contains("WatchAddExerciseMenuView("))
     }
 
-    @Test func coachsPickShowsItsOwnTitleAndCustomRoutineName() throws {
+    @Test func coachsPickIsNamedCoachsPickEverywhere() throws {
         let suggested = try watch("WatchHomeSuggestedStrengthView.swift")
         #expect(suggested.contains(".watchScreenTitle(\"Coach's Pick\")"))
         #expect(!suggested.contains(".watchScreenTitle(\"Strength\")"))
         #expect(!suggested.contains(".watchScreenTitle(\"Suggested\")"))
-        #expect(suggested.contains("filled.title = String(localized: \"Custom Routine\")"))
+        #expect(suggested.contains("filled.title = String(localized: \"Coach's Pick\")"))
         #expect(!suggested.contains("launch.title = \"Lift\""))
 
         let builder = try source("CadenceCore/Sources/CadenceWorkoutFeatures/WatchMesocycleInputBuilder.swift")
-        #expect(builder.contains("launch.title = String(localized: \"Custom Routine\""))
+        #expect(builder.contains("launch.title = String(localized: \"Coach's Pick\""))
         #expect(builder.contains("var launch = CoachSuggestionWatchBridge.launch"))
 
         let screenshotData = try watch("WatchScreenshotData.swift")
-        #expect(screenshotData.contains("WatchLiftLaunch(title: \"Custom Routine\""))
+        #expect(screenshotData.contains("WatchLiftLaunch(title: \"Coach's Pick\""))
 
         let watchCatalog = try watch("Localizable.xcstrings")
-        #expect(watchCatalog.contains("\"Custom Routine\""))
+        #expect(watchCatalog.contains("\"Coach's Pick\""))
         let featureCatalog = try source("CadenceCore/Sources/CadenceFeatures/Resources/Localizable.xcstrings")
-        #expect(featureCatalog.contains("\"Custom Routine\""))
+        #expect(featureCatalog.contains("\"Coach's Pick\""))
     }
 }

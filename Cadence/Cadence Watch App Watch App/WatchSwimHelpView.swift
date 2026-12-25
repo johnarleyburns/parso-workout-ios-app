@@ -16,7 +16,7 @@ struct WatchSwimHelpView: View {
                     } label: {
                         WatchTitleSubtitleCard(title: "Done", showsChevron: true)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watch.swimHelp.done")
 
                     Text("Water lock turns on after the swim starts. Press and hold the Digital Crown to unlock and eject water, then pause or end the swim.")

@@ -3,8 +3,7 @@ import CadenceCore
 import CadenceWorkoutFeatures
 
 /// Left pager face for active Yoga: four equal icon controls, matching the
-/// Strength workout's controls page — Pause/Resume, End practice, Skip pose,
-/// and List poses.
+/// Strength workout's controls page — Pause/Resume, End, Skip and Poses.
 struct WatchYogaPauseSummaryView: View {
     let runner: YogaRoutineRunner
     let locale: Locale
@@ -30,45 +29,47 @@ struct WatchYogaPauseSummaryView: View {
                                           systemImage: runner.isPaused ? "play.fill" : "pause.fill",
                                           tint: WatchTone.intervals)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier(runner.isPaused ? "watchYoga.resume" : "watchYoga.pause")
 
                 Button {
                     WatchHaptics.tap()
                     onEnd()
                 } label: {
-                    YogaSummaryFaceButton(title: "End practice",
+                    YogaSummaryFaceButton(title: "End",
                                           systemImage: WatchPhasePresentation.endSystemImage,
                                           tint: WatchTone.heart)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchYoga.paused.end")
 
                 Button {
                     WatchHaptics.tap()
                     onSkipPose()
                 } label: {
-                    YogaSummaryFaceButton(title: "Skip pose", systemImage: "forward.end.fill",
+                    YogaSummaryFaceButton(title: "Skip", systemImage: "forward.end.fill",
                                           tint: WatchTone.cardio)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchYoga.skipPose")
 
                 Button {
                     WatchHaptics.tap()
                     onListPoses()
                 } label: {
-                    YogaSummaryFaceButton(title: "List poses", systemImage: "list.bullet",
+                    YogaSummaryFaceButton(title: "Poses", systemImage: "list.bullet",
                                           tint: WatchTone.accent)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchYoga.listPoses")
             }
             .padding(.horizontal, 6)
-            .padding(.vertical, 6)
+            .padding(.top, WatchControlsLayout.topPadding)
+            .padding(.bottom, 6)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
+        .watchScreenTitle("Controls", showsBack: false)
         .accessibilityIdentifier("watchYoga.summaryFace")
     }
 }

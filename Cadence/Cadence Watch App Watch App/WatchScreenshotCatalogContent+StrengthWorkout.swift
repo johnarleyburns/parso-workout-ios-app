@@ -70,33 +70,6 @@ extension WatchScreenshotCatalogContent {
                     ProgressView()
                 }
             }
-        case .watchStrengthSavedFeedbackView:
-            WatchStrengthSavedMomentView(
-                header: String(localized: "Saved"),
-                isPR: false,
-                exerciseName: "Bench Press",
-                resultText: "185 lb × 9",
-                footer: String(localized: "Rest · \(WatchStrengthPreviewDefaults.restText(60))"),
-                footerColor: WatchTone.accent,
-                onTap: {})
-        case .watchStrengthPassWatchView:
-            WatchStrengthSavedMomentView(
-                header: String(localized: "Me · Saved"),
-                isPR: false,
-                exerciseName: "Bench Press",
-                resultText: "185 lb × 9",
-                footer: String(localized: "Alex is next"),
-                footerColor: WatchTone.cardio,
-                onTap: {})
-        case .watchStrengthPRMomentView:
-            WatchStrengthSavedMomentView(
-                header: String(localized: "Saved"),
-                isPR: true,
-                exerciseName: "Barbell Row",
-                resultText: "140 lb × 8",
-                footer: String(localized: "New record"),
-                footerColor: WatchTone.accent,
-                onTap: {})
         case .watchStrengthSummaryView:
             NavigationStack {
                 if let model = fixtures.flowSummary {

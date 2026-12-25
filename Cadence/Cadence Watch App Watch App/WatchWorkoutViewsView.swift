@@ -136,7 +136,7 @@ struct WatchWorkoutViewsView: View {
                 showsCheck: isFirst,
                 titleColor: isFirst ? WatchTone.accent : WatchTone.primary)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .accessibilityLabel(Text(displayTitle(face)))
         .accessibilityValue(Text(isFirst ? String(localized: "First view")
             : (isOn ? String(localized: "On") : String(localized: "Off"))))

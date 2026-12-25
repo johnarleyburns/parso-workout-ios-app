@@ -82,7 +82,7 @@ struct WatchCardioFieldTest20261218Tests {
         #expect(looped >= -(160 + WatchTickerPresentation.gap))
 
         let ticker = try watch("WatchTickerTitle.swift")
-        #expect(ticker.contains("TimelineView(.periodic"))
+        #expect(ticker.contains("TimelineView(.animation"))
         #expect(ticker.contains("WatchTickerPresentation.offset"))
         #expect(ticker.contains(".clipped()"))
         #expect(ticker.contains("func watchScreenTitle(ticker title: String, showsBack: Bool = true)"))

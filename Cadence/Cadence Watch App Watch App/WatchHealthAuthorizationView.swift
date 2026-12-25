@@ -84,7 +84,7 @@ struct WatchHealthAuthorizationView: View {
         } label: {
             WatchTitleSubtitleCard(title: "Continue without", showsChevron: true)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .accessibilityIdentifier("watch.healthAuthorization.continue")
     }
 

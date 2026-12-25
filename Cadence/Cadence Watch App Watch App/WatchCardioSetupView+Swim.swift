@@ -36,7 +36,7 @@ extension WatchCardioSetupView {
                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .stroke(lapLength == meters ? WatchTone.accent : Color.clear, lineWidth: 2))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .accessibilityLabel(Text("\(Int(meters)) meter pool"))
         .accessibilityAddTraits(lapLength == meters ? .isSelected : [])
     }

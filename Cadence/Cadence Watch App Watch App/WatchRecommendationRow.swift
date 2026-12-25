@@ -46,7 +46,7 @@ struct WatchRecommendationRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .accessibilityLabel(Text("Start \(title)"))
         .accessibilityValue(session.isUserScheduled ? Text("Scheduled") : Text(verbatim: ""))
         .accessibilityIdentifier(row.accessibilityIdentifier)

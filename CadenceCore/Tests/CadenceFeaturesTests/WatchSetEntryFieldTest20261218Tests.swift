@@ -28,7 +28,7 @@ struct WatchSetEntryFieldTest20261218Tests {
         #expect(keypad.contains("ScrollView"))
         #expect(!keypad.contains("ViewThatFits"))
         #expect(!keypad.contains("isCompact"))
-        #expect(keypad.contains(".watchScreenTitle(WatchSetHeaderFormat.progressTitle(card), showsBack: false)"))
+        #expect(keypad.contains(".watchScreenTitle(card.exerciseName.localizedExerciseName, showsBack: false)"))
         #expect(!keypad.contains("WatchSetProgressLabel(card: card)"))
 
         let headerStart = try #require(keypad.range(of: "private func header(_ card: WatchSetCardState)"))
@@ -44,11 +44,11 @@ struct WatchSetEntryFieldTest20261218Tests {
         let titleEnd = try #require(keypad.range(of: "private var currentSetType",
                                                   range: titleStart.upperBound..<keypad.endIndex))
         let titleRow = String(keypad[titleStart.lowerBound..<titleEnd.lowerBound])
-        #expect(titleRow.contains("Text(card.exerciseName.localizedExerciseName)"))
+        #expect(titleRow.contains("WatchSetHeaderFormat.progressText(card)"))
         #expect(titleRow.contains(".watchBodyBold()"))
         #expect(!titleRow.contains(".watchTitle()"))
         #expect(!titleRow.contains("moreButton"))
-        #expect(titleRow.contains("lifter.count <= 10"))
+        #expect(keypad.contains("lifterRow(lifter)"))
 
         #expect(!keypad.contains("private var moreButton"))
         #expect(keypad.contains("WatchSetEffortModeRow("))
@@ -189,7 +189,7 @@ struct WatchSetEntryFieldTest20261218Tests {
         #expect(fields.contains("onDoubleTap: onDoubleTapWeight"))
         #expect(fields.contains("onDoubleTap: onDoubleTapReps"))
         let components = try watch("WatchKitComponents.swift")
-        #expect(components.contains("simultaneousGesture(TapGesture(count: 2)"))
+        #expect(components.contains("taps.isSecondTap(at: Date())"))
         #expect(components.contains("onDoubleTap?()"))
 
         let sheet = try watch("WatchSetDirectEntryViews.swift")

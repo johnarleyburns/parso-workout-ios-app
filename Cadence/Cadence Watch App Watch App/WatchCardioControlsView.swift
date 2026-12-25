@@ -101,7 +101,7 @@ struct WatchCardioControlsView: View {
                 .fill(WatchTone.surface))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .accessibilityIdentifier(identifier)
     }
 }

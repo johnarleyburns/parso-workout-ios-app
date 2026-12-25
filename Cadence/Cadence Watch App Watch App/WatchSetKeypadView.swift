@@ -35,14 +35,21 @@ struct WatchSetKeypadView: View {
                                  onBack: { self.notSaved = nil })
         } else if let card = model.setCardState {
             page(card)
-            .watchScreenTitle(WatchSetHeaderFormat.progressTitle(card), showsBack: false)
+            .watchScreenTitle(card.exerciseName.localizedExerciseName, showsBack: false)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .focusable()
-            .focused($crownFocused)
-            .digitalCrownRotation(crownBinding, from: crownRange.lowerBound, through: crownRange.upperBound,
-                                  by: WatchSetCardMetricLayout.crownStep(weightFocused: focus == .weight,
-                                                                       nonWeighted: card.isNonWeighted),
-                                  sensitivity: .medium, isContinuous: false, isHapticFeedbackEnabled: true)
+            // The Crown target sits behind the page. A focusable page took the
+            // first tap for itself, so buttons on it needed a second one.
+            .background {
+                Color.clear
+                    .focusable()
+                    .focused($crownFocused)
+                    .digitalCrownRotation(crownBinding, from: crownRange.lowerBound, through: crownRange.upperBound,
+                                          by: WatchSetCardMetricLayout.crownStep(weightFocused: focus == .weight,
+                                                                               nonWeighted: card.isNonWeighted),
+                                          sensitivity: .medium, isContinuous: false, isHapticFeedbackEnabled: true)
+                    .accessibilityHidden(true)
+            }
+            .defaultFocus($crownFocused, true)
             .onAppear {
                 focus = WatchSetEntryPolicy.initialFocus(isLoadAvailable: !isCurrentExerciseNonWeighted)
                 crownFocused = true
@@ -132,26 +139,14 @@ struct WatchSetKeypadView: View {
         .padding(.horizontal, 8)
     }
 
+    /// The exercise name is the screen title; this line says which set it is.
     private func titleRow(_ card: WatchSetCardState) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .center, spacing: 4) {
-                Text(card.exerciseName.localizedExerciseName)
-                    .watchBodyBold()
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .layoutPriority(1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityLabel(card.exerciseProgress.accessibilityLabel)
-                    .accessibilityAddTraits(.isHeader)
-                if let lifter = card.lifterText, lifter.count <= 10 {
-                    lifterChip(lifter)
-                }
-            }
-            if let lifter = card.lifterText, lifter.count > 10 {
-                lifterChip(lifter)
-            }
-        }
+        Text(verbatim: WatchSetHeaderFormat.progressText(card))
+            .watchBodyBold()
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityLabel(card.exerciseProgress.accessibilityLabel)
+            .accessibilityIdentifier("watchSet.progress")
     }
 
     private var currentSetType: WatchSetTypeChoice {
@@ -164,26 +159,25 @@ struct WatchSetKeypadView: View {
         currentSetType.title
     }
 
-    private func lifterChip(_ lifter: String) -> some View {
+    /// Who is lifting, as its own full-width row; opens the partner list.
+    private func lifterRow(_ lifter: String) -> some View {
         let isOwner = model.currentPerformerIsOwner
         return Button {
+            WatchHaptics.tap()
             activeSheet = .lifters
         } label: {
-            HStack(spacing: 2) {
+            HStack(spacing: 6) {
                 Text(lifter)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
+                    .watchCaptionSemibold()
+                    .accessibilityHidden(true)
             }
-            .watchCaptionSemibold()
-            .padding(.horizontal, 8)
-            .padding(.vertical, 2)
-            .frame(minHeight: CGFloat(WatchSetEntryPresentation.lifterChipMinHeight))
-            .background(Capsule().fill(isOwner ? WatchTone.accentSoft : WatchTone.cardioDeep))
-            .foregroundStyle(isOwner ? WatchTone.accent : WatchTone.cardio)
-            .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(WatchMenuCardButtonStyle(
+            fill: isOwner ? WatchTone.accentSoft : WatchTone.cardioDeep,
+            foreground: isOwner ? WatchTone.accent : WatchTone.cardio))
         .accessibilityLabel(Text("\(lifter), current lifter"))
         .accessibilityIdentifier("watchStrength.lifterChip")
         .accessibilityHint(Text("Choose who lifts next"))
@@ -193,6 +187,11 @@ struct WatchSetKeypadView: View {
         VStack(alignment: .leading, spacing: CGFloat(WatchSetEntryPresentation.headerSpacing)) {
             header(card)
             fields(card)
+            if let lifter = card.lifterText {
+                lifterRow(lifter)
+                    .padding(.horizontal, 8)
+                    .padding(.top, 4)
+            }
             if model.showsEffort {
                 WatchSetEffortModeRow(selectedMode: model.effortMode,
                                       effortText: card.effortText) { mode in
@@ -287,7 +286,7 @@ struct WatchSetKeypadView: View {
             }
         }
         .buttonStyle(WatchSetActionButtonStyle(fill: WatchTone.confirmation, foreground: .black))
-        .disabled(isLogging || isLuminanceReduced)
+        .disabled(isLogging)
         .opacity(isLuminanceReduced ? 0 : 1)
         .handGestureShortcut(.primaryAction)
         .accessibilityLabel(Text(card.logTitle))

@@ -12,18 +12,10 @@ struct WatchStrengthView: View {
     @State private var flowModel: WatchStrengthFlowModel?
     @State private var shouldStopWorkoutOnDisappear = false
     @State private var page: Page = .setEntry
-    @State private var moment: Moment?
     @State private var showingExercises = false
     @State private var showingAddExercise = false
 
     enum Page: Hashable { case summary, setEntry, heart }
-    enum Moment: Equatable {
-        case logged(String), personalRecord(String)
-        var isPersonalRecord: Bool {
-            if case .personalRecord = self { return true }
-            return false
-        }
-    }
 
     private let resumingSession: WorkoutSession?
     private let title: String
@@ -158,8 +150,9 @@ struct WatchStrengthView: View {
             returnToHome()
         }
         .onChange(of: flowModel?.lastLoggedSetID) { _, id in
-            guard id != nil, let model = flowModel else { return }
-            showMoment(model)
+            // The rest screen confirms the set; a record also gets its own tap.
+            guard id != nil, flowModel?.lastLoggedSetWasPR == true else { return }
+            WKInterfaceDevice.current().play(.notification)
         }
         .navigationBarBackButtonHidden(true)
         .ownsWatchWorkoutSession()
@@ -226,16 +219,8 @@ struct WatchStrengthView: View {
                                       plannedDurationSeconds: plannedDurationSeconds)
             .tag(Page.summary)
 
-            ZStack {
-                WatchStrengthSetEntryPage(model: model)
-                if let moment {
-                    WatchStrengthMomentOverlay(
-                        model: flowModel,
-                        isPersonalRecord: moment.isPersonalRecord,
-                        onTap: { self.moment = nil })
-                }
-            }
-            .tag(Page.setEntry)
+            WatchStrengthSetEntryPage(model: model)
+                .tag(Page.setEntry)
 
             WatchHeartPage()
                 .tag(Page.heart)
@@ -281,21 +266,6 @@ struct WatchStrengthView: View {
             Button("Dismiss", role: .cancel) {}
         } message: {
             Text("Add another exercise or finish and save your workout.")
-        }
-    }
-
-    // MARK: Moments (M1/M2)
-
-    private func showMoment(_ model: WatchStrengthFlowModel) {
-        // Logging immediately advances the flow into rest. Use the immutable logged
-        // context, not the next-set/current-card exercise.
-        let name = model.lastLoggedSetContext?.exerciseName ?? model.currentExerciseName ?? ""
-        let next: Moment = model.lastLoggedSetWasPR ? .personalRecord(name) : .logged(name)
-        if case .personalRecord = next { WKInterfaceDevice.current().play(.notification) }
-        withAnimation(.easeOut(duration: 0.2)) { moment = next }
-        Task { @MainActor in
-            try? await Task.sleep(for: .seconds(model.lastLoggedSetWasPR ? 2 : 1.1))
-            withAnimation { moment = nil }
         }
     }
 

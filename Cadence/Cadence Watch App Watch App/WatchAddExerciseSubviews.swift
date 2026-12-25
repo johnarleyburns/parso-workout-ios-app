@@ -85,7 +85,7 @@ struct WatchCustomExerciseForm: View {
                     .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchCustom.primaryMuscle")
 
                 if let feedback {
@@ -142,7 +142,7 @@ extension WatchCustomExerciseForm {
                         .padding(.vertical, 6)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityLabel("\(group.displayName), \(roleName) \(selected ? "selected" : "not selected")")
                 .accessibilityIdentifier("watchCustom.\(idPrefix).\(group.rawValue)")
             }
@@ -193,7 +193,7 @@ struct WatchAddExercisePreview: View {
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .center)
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityLabel(WatchAddExercisePresentation.detailToggleTitle(isExpanded: showingDetail))
                     .accessibilityIdentifier("watchAddExercise.showDetail")
                 }

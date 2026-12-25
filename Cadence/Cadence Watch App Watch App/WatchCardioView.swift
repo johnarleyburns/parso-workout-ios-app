@@ -16,6 +16,7 @@ struct WatchCardioView: View {
     @State private var face: WatchCardioFace = .overview
     @State private var faceSelection: Double = 0
     @State private var configured = false
+    @FocusState private var crownFocused: Bool
 
     private var availableFaces: [WatchCardioFace] {
         var faces = WatchWorkoutViewPreferences.orderedFaces(
@@ -44,19 +45,27 @@ struct WatchCardioView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
         .watchScreenTitle(ticker: faceTitle, showsBack: false)
-            .focusable()
-            .digitalCrownRotation(
-                $faceSelection,
-                from: 0,
-                through: Double(max(1, faces.count - 1)),
-                by: 1,
-                sensitivity: .medium,
-                isContinuous: false,
-                isHapticFeedbackEnabled: true)
+            // Behind the page, so taps on it are never spent on taking focus.
+            .background {
+                Color.clear
+                    .focusable()
+                    .focused($crownFocused)
+                    .digitalCrownRotation(
+                        $faceSelection,
+                        from: 0,
+                        through: Double(max(1, faces.count - 1)),
+                        by: 1,
+                        sensitivity: .medium,
+                        isContinuous: false,
+                        isHapticFeedbackEnabled: true)
+                    .accessibilityHidden(true)
+            }
+            .defaultFocus($crownFocused, true)
             .onChange(of: faceSelection) { _, value in
                 selectFace(Int(value.rounded()))
             }
             .onAppear {
+                crownFocused = true
                 guard !configured else { return }
                 configured = true
                 let wanted = initialFace

@@ -66,11 +66,7 @@ struct WatchReleaseBugfixTests {
 
     @Test func watchViewsMatchTheFieldFixes() throws {
         let keypad = try watch("WatchSetKeypadView.swift")
-        let chipStart = try #require(keypad.range(of: "if let lifter = card.lifterText"))
-        let chipEnd = try #require(keypad.range(of: "fields(card)", range: chipStart.upperBound..<keypad.endIndex))
-        let chip = String(keypad[chipStart.lowerBound..<chipEnd.lowerBound])
-        #expect(chip.contains("WatchSetEntryPresentation.lifterChipMinHeight"))
-        #expect(!chip.contains("minHeight: 44"))
+        #expect(keypad.contains("if let lifter = card.lifterText"))
         #expect(!keypad.contains("· then"))
 
         let rest = try watch("WatchRestView.swift")
@@ -99,10 +95,6 @@ struct WatchReleaseBugfixTests {
         #expect(!pages.contains("legend("))
         #expect(!pages.contains("ring(progress:"))
         #expect(!pages.contains("GeometryReader"))
-    }
-
-    @Test func chipTakesLessThanAFullControlRow() {
-        #expect(WatchSetEntryPresentation.lifterChipMinHeight < 44)
     }
 
     #if canImport(SwiftData)

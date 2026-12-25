@@ -83,17 +83,15 @@ struct WatchStrengthReviewFieldTest20261218Tests {
         #expect(setsToEnd.contains("}\n                .frame(maxWidth: .infinity, alignment: .leading)"))
     }
 
-    @Test func routineOverviewCanStartAndReviewSupportsAutoStart() throws {
+    @Test func routineOverviewOffersReviewAndDismissOnly() throws {
         let overview = try watch("WatchRoutineOverviewView.swift")
-        let start = try #require(overview.range(of: "watchRoutine.overview.start"))
-        let review = try #require(overview.range(of: "watchRoutine.overview.review"))
-        #expect(start.lowerBound < review.lowerBound)
-        #expect(overview.contains("WatchStrengthPreview(launch: routine.launch, autoStart: true)"))
+        #expect(!overview.contains("watchRoutine.overview.start"))
+        #expect(overview.contains("watchRoutine.overview.review"))
+        #expect(overview.contains("watchRoutine.overview.dismiss"))
         #expect(overview.contains("WatchStrengthPreview(launch: routine.launch)"))
 
         let preview = try watch("WatchStrengthPreview.swift")
-        #expect(preview.contains("var autoStart: Bool = false"))
-        #expect(preview.contains("autoStart: Bool = false"))
+        #expect(!preview.contains("autoStart"))
         #expect(preview.contains("startWorkout()"))
     }
 

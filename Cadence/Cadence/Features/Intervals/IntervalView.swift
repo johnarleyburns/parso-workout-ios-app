@@ -7,10 +7,9 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
-/// The flagship interval screen (field-testing §06): the WHOLE screen is the
-/// signal — bright green during work, yellow in the last 30 s, flashing in the
-/// last 3 s, red during rest — readable from across the room for low-vision use.
-/// Meaning is always also carried by a large label + icon (never colour alone).
+/// The flagship interval screen (field-testing §06). The phase pill carries the
+/// phase in words and colour (yellow in the last 30 s, red in the last 3 s)
+/// above a large countdown; meaning never rests on colour alone.
 ///
 /// Intervals are a mode under every cardio type: `saveType` records the chosen
 /// modality, and `usesGPS` adds the live route map plus distance/pace while the
@@ -149,10 +148,7 @@ struct IntervalView: View {
 
     private var runnerView: some View {
         ZStack {
-            IntervalPhaseBackground(runner: runner,
-                                    colorBlind: settings.intervalColorBlind,
-                                    reduceMotion: reduceMotion)
-                .ignoresSafeArea()
+            CadenceTheme.background.ignoresSafeArea()
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
@@ -172,7 +168,9 @@ struct IntervalView: View {
                         .accessibilityIdentifier("interval.menu.end")
                     }
                     IntervalProgressReadout(plan: plan, runner: runner)
-                    IntervalPhaseReadout(runner: runner)
+                    IntervalPhaseReadout(runner: runner,
+                                         colorBlind: settings.intervalColorBlind,
+                                         reduceMotion: reduceMotion)
                     IntervalRoundReadout(plan: plan, runner: runner)
                     HStack(alignment: .top, spacing: 16) {
                         IntervalHRReadout(tracker: hrTracker)
@@ -241,8 +239,6 @@ struct IntervalView: View {
                 hrTracker.append(bpm: bpm, atSecond: whole)
             }
         }
-        // The last-3s flash is rendered inside IntervalPhaseBackground from
-        // the timeline clock; no parent state/redraw is needed for it.
         // Cue scheduling (30 s warning, countdown ticks) is handled by
         // IntervalCueScheduler so it fires reliably in the background.
 

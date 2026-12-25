@@ -21,7 +21,7 @@ struct WatchStrengthHubView: View {
                         fill: WatchTone.accentSoft,
                         showsChevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchStrength.hub.routines")
 
                 NavigationLink {
@@ -34,7 +34,7 @@ struct WatchStrengthHubView: View {
                         fill: WatchTone.surface,
                         showsChevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchStrength.hub.coachPick")
 
                 NavigationLink {
@@ -47,7 +47,7 @@ struct WatchStrengthHubView: View {
                         fill: WatchTone.surface,
                         showsChevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchStrength.hub.previous")
 
                 NavigationLink {
@@ -60,7 +60,7 @@ struct WatchStrengthHubView: View {
                         fill: WatchTone.surface,
                         showsChevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchStrength.hub.empty")
                 WatchBackButton { dismiss() }
                     .accessibilityIdentifier("watchStrength.hub.dismiss")

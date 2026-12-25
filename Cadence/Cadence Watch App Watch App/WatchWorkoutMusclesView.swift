@@ -136,7 +136,7 @@ struct WatchWorkoutMusclesView: View {
                             .foregroundStyle(WatchTone.cardio)
                             .frame(minHeight: 36)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.watchTap)
                     }
                 }
             }

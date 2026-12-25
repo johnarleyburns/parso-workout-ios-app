@@ -27,14 +27,14 @@ struct WatchExerciseBrowseView: View {
                 } label: {
                     WatchTitleSubtitleCard(title: "Frequent", showsChevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchExerciseBrowse.frequent")
                 NavigationLink {
                     browseList(title: "Favorites", entries: favorites, emptyText: "No favorite lifts yet.")
                 } label: {
                     WatchTitleSubtitleCard(title: "Favorites", showsChevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchExerciseBrowse.favorites")
                 NavigationLink {
                     browseList(title: "Coach's Pick", entries: catalog.popular,
@@ -42,7 +42,7 @@ struct WatchExerciseBrowseView: View {
                 } label: {
                     WatchTitleSubtitleCard(title: "Coach's Pick", showsChevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchExerciseBrowse.coach")
                 WatchBackButton { dismiss() }
                     .accessibilityIdentifier("watchExerciseBrowse.dismiss")
@@ -99,7 +99,7 @@ struct WatchExerciseBrowseView: View {
                             .fill(WatchTone.surface))
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watchExerciseBrowse.row.\(entry.id.uuidString)")
                 }
                 WatchBackButton { dismiss() }

@@ -93,7 +93,7 @@ struct SecondPassMainActorPlagueTests {
         #expect(leaves.contains("final class IntervalHRTracker"))
         #expect(leaves.contains("struct IntervalPhaseReadout"))
         #expect(leaves.contains("struct IntervalHRReadout"))
-        #expect(leaves.contains("struct IntervalPhaseBackground"))
+        #expect(!leaves.contains("struct IntervalPhaseBackground"))
     }
 
         @Test func preWorkoutHRGateLeavesOwnLiveObservations() throws {

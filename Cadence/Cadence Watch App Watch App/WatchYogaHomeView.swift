@@ -48,7 +48,7 @@ struct WatchYogaHomeView: View {
                             } label: {
                                 poseRow(pose)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.watchTap)
                             .accessibilityIdentifier("watch.yoga.pose.\(pose.id)")
                         }
                         NavigationLink {
@@ -56,7 +56,7 @@ struct WatchYogaHomeView: View {
                         } label: {
                             WatchTitleSubtitleCard(title: "All poses", showsChevron: true)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.watchTap)
                         .accessibilityIdentifier("watch.yoga.allPoses")
                     }
                 } else {
@@ -103,7 +103,7 @@ struct WatchYogaHomeView: View {
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .accessibilityIdentifier("watch.yoga.routine.\(plan.id)")
     }
 
@@ -230,7 +230,7 @@ struct WatchYogaPoseBrowserView: View {
                         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                 }
                 if !showAll {
                     Button {
@@ -239,7 +239,7 @@ struct WatchYogaPoseBrowserView: View {
                     } label: {
                         WatchTitleSubtitleCard(title: "All poses", showsChevron: true)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watch.yoga.poseBrowser.all")
                 }
                 WatchBackButton { dismiss() }

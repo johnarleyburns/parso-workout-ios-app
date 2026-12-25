@@ -9,7 +9,6 @@ import CadenceWorkoutFeatures
 struct WatchStrengthPreview: View {
     let launch: WatchLiftLaunch
     var citationIDs: [String] = []
-    var autoStart: Bool = false
     @Environment(AppSettings.self) var settings
     @Environment(WatchWorkoutManager.self) private var manager
     @Environment(\.modelContext) private var context
@@ -23,7 +22,6 @@ struct WatchStrengthPreview: View {
     @State var exerciseNames: [String]
     @State var addedPrescriptions: [String: PlannedExercisePrescription] = [:]
     @State private var appliedDefaults = false
-    @State private var didAutoStart = false
     @State private var startedLaunch: WatchLiftLaunch?
     @State private var startedPartners: [String] = []
     @State private var startedStartingLifter: String?
@@ -34,13 +32,17 @@ struct WatchStrengthPreview: View {
     @State private var longPressHandled = false
     @State private var exerciseDetails: [String: WatchPreviewExerciseDetail] = [:]
 
-    init(launch: WatchLiftLaunch, citationIDs: [String] = [], autoStart: Bool = false) {
+    init(launch: WatchLiftLaunch, citationIDs: [String] = []) {
         self.launch = launch
         self.citationIDs = citationIDs
-        self.autoStart = autoStart
         _setup = State(initialValue: WatchStrengthPreviewSetup(launch: launch))
         _exerciseNames = State(initialValue: launch.exerciseNames)
     }
+
+    /// Adding and clearing exercises belong to an empty routine the person is
+    /// building. A ready-made one (Coach's Pick, a routine, Previous) is
+    /// reviewed as it is; a row's long press still swaps or deletes.
+    private var isBuildingOwnRoutine: Bool { launch.exerciseNames.isEmpty }
 
     private var launchPartners: [String] { launch.planPayload?.strength?.performers?.filter { !$0.isOwner }.map(\.displayName) ?? [] }
     private var displayedReps: [Int] { setup.repOverride ?? WatchStrengthPreviewDefaults.fallbackReps }
@@ -57,7 +59,7 @@ struct WatchStrengthPreview: View {
                         title: "Rep scheme",
                         subtitle: WatchStrengthPreviewDefaults.repsText(displayedReps))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchStrength.repDefaults")
                 .accessibilityValue(WatchStrengthPreviewDefaults.repsText(displayedReps))
 
@@ -66,7 +68,7 @@ struct WatchStrengthPreview: View {
                         title: "Partners",
                         subtitle: WatchStrengthPreviewDefaults.partnersValueText(setup.normalizedPartnerNames))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchStrength.preview.partners")
                 .accessibilityValue(WatchStrengthPreviewDefaults.partnersText(setup.normalizedPartnerNames))
 
@@ -75,7 +77,7 @@ struct WatchStrengthPreview: View {
                         title: "Rest",
                         subtitle: WatchStrengthPreviewDefaults.restText(setup.restSeconds ?? WatchStrengthPreviewDefaults.fallbackRestSeconds))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchStrength.preview.rest")
                 .accessibilityValue(WatchStrengthPreviewDefaults.restText(setup.restSeconds ?? WatchStrengthPreviewDefaults.fallbackRestSeconds))
 
@@ -87,7 +89,7 @@ struct WatchStrengthPreview: View {
                                                subtitle: why.whyWorkout,
                                                showsChevron: true)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watchStrength.whyThisWorkout")
                 }
                 if !citationIDs.isEmpty {
@@ -108,11 +110,11 @@ struct WatchStrengthPreview: View {
                             showsChevron: true,
                             subtitleColor: WatchTone.primary)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watchStrength.preview.muscles")
                 }
 
-                if exerciseNames.isEmpty {
+                if isBuildingOwnRoutine, exerciseNames.isEmpty {
                     Text("No exercises yet. Add one with Add exercise, or start and add during the workout.")
                         .watchBody()
                         .foregroundStyle(WatchTone.secondary)
@@ -121,30 +123,32 @@ struct WatchStrengthPreview: View {
                 ForEach(exerciseNames, id: \.self) { name in
                     exerciseRow(name)
                 }
-                NavigationLink {
-                    WatchPreviewAddExerciseView(
-                        existingNames: $exerciseNames,
-                        addedPrescriptions: $addedPrescriptions)
-                } label: {
-                    WatchTitleSubtitleCard(
-                        title: "Add exercise",
-                        icon: "plus",
-                        iconColor: WatchTone.primary,
-                        fill: WatchTone.surface,
-                        showsChevron: false)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("watchStrength.preview.addExercise")
-
-                if !exerciseNames.isEmpty {
-                    Button("Clear") {
-                        WatchHaptics.tap()
-                        exerciseNames = []
-                        addedPrescriptions = [:]
+                if isBuildingOwnRoutine {
+                    NavigationLink {
+                        WatchPreviewAddExerciseView(
+                            existingNames: $exerciseNames,
+                            addedPrescriptions: $addedPrescriptions)
+                    } label: {
+                        WatchTitleSubtitleCard(
+                            title: "Add exercise",
+                            icon: "plus",
+                            iconColor: WatchTone.primary,
+                            fill: WatchTone.surface,
+                            showsChevron: false)
                     }
-                    .watchCaptionSemibold()
-                    .foregroundStyle(.red)
-                    .accessibilityIdentifier("watchStrength.preview.clearExercises")
+                    .buttonStyle(.watchTap)
+                    .accessibilityIdentifier("watchStrength.preview.addExercise")
+
+                    if !exerciseNames.isEmpty {
+                        Button("Clear") {
+                            WatchHaptics.tap()
+                            exerciseNames = []
+                            addedPrescriptions = [:]
+                        }
+                        .watchCaptionSemibold()
+                        .foregroundStyle(.red)
+                        .accessibilityIdentifier("watchStrength.preview.clearExercises")
+                    }
                 }
 
                 if manager.isActive {
@@ -161,12 +165,7 @@ struct WatchStrengthPreview: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
         .watchScreenTitle(navigationTitleText)
-        .onAppear {
-            applyStoredDefaults()
-            guard autoStart, !didAutoStart, !WatchScreenshotSupport.isScreenshotLaunch else { return }
-            didAutoStart = true
-            startWorkout()
-        }
+        .onAppear { applyStoredDefaults() }
         .task(id: exerciseNames.joined(separator: "|")) { await loadExerciseDetails() }
         .confirmationDialog(
             "Exercise options",
@@ -299,7 +298,7 @@ struct WatchStrengthPreview: View {
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(WatchTone.surface))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.watchTap)
         .simultaneousGesture(LongPressGesture(minimumDuration: 0.6).onEnded { _ in
             WatchHaptics.tap()
             longPressHandled = true

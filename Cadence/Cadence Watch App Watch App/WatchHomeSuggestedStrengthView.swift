@@ -107,7 +107,7 @@ struct WatchHomeSuggestedStrengthView: View {
         generatedRevision = envelope.revision
         if let result {
             var filled = await prefilled(result.launch)
-            filled.title = String(localized: "Custom Routine")
+            filled.title = String(localized: "Coach's Pick")
             guard !Task.isCancelled else { return }
             launch = filled
             citationIDs = result.citationIDs
@@ -157,9 +157,9 @@ struct WatchSuggestedStrengthProposalView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
+                // The screen is already titled Coach's Pick.
                 WatchTitleSubtitleCard(
-                    title: launch.title,
-                    subtitle: String(localized: "\(launch.exerciseNames.count) \(String(localized: "lifts")) · \(totalSets) \(String(localized: "sets"))"))
+                    title: String(localized: "\(launch.exerciseNames.count) \(String(localized: "lifts")) · \(totalSets) \(String(localized: "sets"))"))
                     .accessibilityIdentifier("watchSuggest.proposal.summary")
                 if let why = WatchLiftWhyPresentation(rationale: launch.rationale) {
                     NavigationLink {
@@ -167,7 +167,7 @@ struct WatchSuggestedStrengthProposalView: View {
                     } label: {
                         WatchTitleSubtitleCard(title: "Why this lift", showsChevron: true)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watchSuggest.proposal.why")
                 }
                 Button {

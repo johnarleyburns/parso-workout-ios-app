@@ -46,7 +46,18 @@ for plist in "${PLISTS[@]}"; do
     echo "❌ $rel: workout-processing belongs in WKBackgroundModes, not UIBackgroundModes"
     fail=1
   fi
+  if ! array_values UIBackgroundModes "$plist" | grep -qx "location"; then
+    echo "❌ $rel: UIBackgroundModes must include location for outdoor workouts"
+    fail=1
+  fi
 done
+
+# The release job rewrites the archived Watch plist; it must keep location too.
+# Dropping it crashed every outdoor Watch workout on 2026-12-25.
+if ! grep -q 'Add :UIBackgroundModes:[0-9]* string location' "$ROOT/.github/workflows/ios.yml"; then
+  echo "❌ .github/workflows/ios.yml removes location from the Watch app's UIBackgroundModes"
+  fail=1
+fi
 
 if [ "$fail" -ne 0 ]; then
   echo "watch-background-modes guardrail: FAILED"

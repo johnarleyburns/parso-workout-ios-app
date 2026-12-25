@@ -343,7 +343,9 @@ jobs:
         if: success()
         run: |
           set -eo pipefail
-          # UIBackgroundModes keeps only audio (short workout audio clips).
+          # UIBackgroundModes keeps audio (short workout audio clips) and location.
+          # Without location watchOS kills the app the moment an outdoor workout
+          # turns on background GPS (builds 1353 to 1356 crashed on Start run).
           # workout-processing is not a valid UIBackgroundModes value for a
           # watchOS app and is rejected by App Store Connect validation; it
           # belongs in WKBackgroundModes, which this step leaves alone. Without
@@ -358,7 +360,9 @@ jobs:
             /usr/libexec/PlistBuddy -c "Delete :UIBackgroundModes" "$WATCH_PLIST" 2>/dev/null || true
             /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes array" "$WATCH_PLIST"
             /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes:0 string audio" "$WATCH_PLIST"
-            echo "Preserved audio in $WATCH_PLIST"
+            /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes:1 string location" "$WATCH_PLIST"
+            /usr/libexec/PlistBuddy -c "Print :NSLocationWhenInUseUsageDescription" "$WATCH_PLIST" >/dev/null
+            echo "Preserved audio and location in $WATCH_PLIST"
             if ! /usr/libexec/PlistBuddy -c "Print :WKBackgroundModes" "$WATCH_PLIST" 2>/dev/null | grep -q "workout-processing"; then
               echo "Watch Info.plist is missing WKBackgroundModes workout-processing"
               exit 1

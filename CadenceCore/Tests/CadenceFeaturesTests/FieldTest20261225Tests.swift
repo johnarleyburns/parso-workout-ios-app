@@ -85,7 +85,7 @@ struct FieldTest20261225Tests {
         #expect(!setup.contains("optionsSheet"))
         #expect(!setup.contains("Label(\"Details\""))
         #expect(setup.contains("plannedDistanceMeters: mode == .steady ? goalDistanceMeters : nil"))
-        #expect(setup.contains(".safeAreaInset(edge: .bottom, spacing: 0)"))
+        #expect(!setup.contains("safeAreaInset"), "Start scrolls with the page")
     }
 
     // MARK: Watch strength

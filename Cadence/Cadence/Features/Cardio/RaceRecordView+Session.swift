@@ -76,6 +76,9 @@ extension RaceRecordView {
         summary.intensityProfile = profile
         summary.intensitySummary = CardioMinuteAccumulator.summarize(
             duration: summary.movingSeconds, samples: summary.movingHRSamples, profile: profile)
+        if let estimatedIntensity {
+            summary.intensitySummary = estimatedIntensity.minuteSummary(duration: summary.movingSeconds)
+        }
         summary.metEstimate = METEstimator.cardio(type: summary.type, duration: summary.movingSeconds)
         guard let saved = try? WorkoutRepository.saveRecordedCardio(
             summary, source: .iphone, healthKitWorkoutUUID: nil, in: context) else { return }

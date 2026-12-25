@@ -117,7 +117,7 @@ struct YogaStartView: View {
     private func hero(_ plan: YogaRoutinePlan) -> some View {
         RedesignHeroCard(
             title: plan.title,
-            detail: "\(plan.durationMinutes) min · \(plan.poseCount) poses",
+            detail: String(localized: "\(plan.durationMinutes) min · \(plan.poseCount) poses"),
             rationale: plan.summary.isEmpty ? nil : plan.summary,
             tint: CadenceTheme.yoga,
             actionIdentifier: "yoga.start.go") {

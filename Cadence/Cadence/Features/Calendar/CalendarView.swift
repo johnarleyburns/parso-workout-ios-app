@@ -109,13 +109,13 @@ struct CalendarView: View {
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Menu {
-                        scheduleMenuButton("Strength routine", kind: .strength,
+                        scheduleMenuButton(String(localized: "Strength routine"), kind: .strength,
                                            systemImage: "dumbbell.fill",
                                            identifier: "calendar.add.strength")
-                        scheduleMenuButton("Yoga routine", kind: .yoga,
+                        scheduleMenuButton(String(localized: "Yoga routine"), kind: .yoga,
                                            systemImage: "figure.yoga",
                                            identifier: "calendar.add.yoga")
-                        scheduleMenuButton("Cardio workout", kind: .cardio,
+                        scheduleMenuButton(String(localized: "Cardio workout"), kind: .cardio,
                                            systemImage: "heart.fill",
                                            identifier: "calendar.add.cardio")
                     } label: {

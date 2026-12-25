@@ -134,7 +134,9 @@ struct StrengthSetCardSurface: View {
 
     private var displayWeight: String {
         if draft.nonWeighted { return "—" }
-        return draft.totalWeightDisplayText.isEmpty ? "—" : draft.totalWeightDisplayText
+        let text = draft.totalWeightDisplayText
+            .replacingOccurrences(of: ".", with: Locale.current.decimalSeparator ?? ".")
+        return text.isEmpty ? "—" : text
     }
 
     private var mainMuscle: String? {
@@ -224,7 +226,7 @@ struct StrengthSetCardSurface: View {
                 StrengthStepperBlock(
                     valueText: displayWeight,
                     caption: draft.unit.abbreviation,
-                    valueAccessibilityLabel: draft.bodyweight ? "Added weight" : "Weight",
+                    valueAccessibilityLabel: draft.bodyweight ? String(localized: "Added weight") : String(localized: "Weight"),
                     valueAccessibilityValue: "\(displayWeight) \(draft.unit.abbreviation)",
                     decreaseLabel: "Decrease weight",
                     increaseLabel: "Increase weight",
@@ -236,7 +238,7 @@ struct StrengthSetCardSurface: View {
                 StrengthStepperBlock(
                     valueText: "\(draft.reps)",
                     caption: String(localized: "reps"),
-                    valueAccessibilityLabel: "Reps",
+                    valueAccessibilityLabel: String(localized: "Reps"),
                     valueAccessibilityValue: "\(draft.reps)",
                     decreaseLabel: "Decrease reps",
                     increaseLabel: "Increase reps",

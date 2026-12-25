@@ -38,7 +38,7 @@ struct WatchCladironConceptGuardTests {
         #expect(hub.contains("title: \"Previous\""))
         #expect(hub.contains("title: \"Empty\""))
         #expect(hub.contains("WatchStrengthRoutinesView()"))
-        #expect(hub.contains("WatchStrengthView(title: \"Strength\", skipsWarmup: true)"))
+        #expect(hub.contains("WatchStrengthView(title: String(localized: \"Strength\"), skipsWarmup: true)"))
         #expect(hub.contains("WatchTone.accentSoft"))
     }
 
@@ -49,8 +49,8 @@ struct WatchCladironConceptGuardTests {
         #expect(home.contains("WatchTitleSubtitleCard("))
         #expect(home.contains("fill: WatchTone.accentSoft"))
         let menu = try watch("WatchAddExerciseMenuView.swift")
-        #expect(menu.contains("title: \"Find Exercise\""))
-        #expect(menu.contains("title: \"Coach's Pick\""))
+        #expect(menu.contains("title: String(localized: \"Find Exercise\")"))
+        #expect(menu.contains("title: String(localized: \"Coach's Pick\")"))
 
         let entry = try watch("WatchAddExercisePicker+Entry.swift")
         #expect(entry.contains("func focusFindEntry()"))
@@ -114,7 +114,7 @@ struct WatchCladironConceptGuardTests {
     @Test func liftReviewMatchesTheConceptAndPassesTheStarter() throws {
         let preview = try watch("WatchStrengthPreview.swift")
         #expect(preview.contains("WatchTitleSubtitleCard("))
-        #expect(preview.contains("title: \"Rep scheme\""))
+        #expect(preview.contains("title: String(localized: \"Rep scheme\")"))
         #expect(preview.contains("WatchStrengthPreviewDefaults.partnersValueText"))
         #expect(preview.contains("startingPerformerName: startedStartingLifter"))
         #expect(preview.contains("WatchPrimaryStartButton"))

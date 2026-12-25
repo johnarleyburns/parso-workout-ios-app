@@ -18,7 +18,7 @@ struct WatchStrengthRoutinesView: View {
                 WatchSavedRoutinesView()
             } label: {
                 WatchTitleSubtitleCard(
-                    title: "My routines",
+                    title: String(localized: "My routines"),
                     subtitle: "",
                     showsChevron: true)
             }

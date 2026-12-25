@@ -144,8 +144,11 @@ public struct StrengthFocusDraft: Equatable, Sendable {
 
     public var totalWeightDisplayText: String {
         if isBarbell, weight <= 0, !hasExplicitWeight, !bodyweight { return "" }
+        // Plates and a 45 lb bar are each rounded, so 80 kg adds up to 80.01.
+        let tidy = (totalWeight * 20).rounded() / 20
         return ExpandedSetDraftModel.displayWeightText(
-            totalWeight, hasExplicitEntry: hasExplicitWeight, bodyweight: bodyweight)
+            abs(tidy - totalWeight) < 0.02 ? tidy : totalWeight,
+            hasExplicitEntry: hasExplicitWeight, bodyweight: bodyweight)
     }
 
     public var canonicalWeightKg: Double {

@@ -73,7 +73,7 @@ struct PlannedWorkoutsListView: View {
             if items.isEmpty {
                 Text("No saved workout drafts.")
             } else {
-                itemSection("Drafts — start anytime", items: items)
+                itemSection(String(localized: "Drafts — start anytime"), items: items)
             }
         }
         .listStyle(.insetGrouped)

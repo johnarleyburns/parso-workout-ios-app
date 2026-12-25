@@ -99,14 +99,14 @@ struct WatchSuggestedExerciseView: View {
                         WatchHaptics.tap()
                         shell.suggestAnother(activeNames: activeNames, activeWorkingSets: activeSets)
                     } label: {
-                        WatchTitleSubtitleCard(title: "Suggest another", showsChevron: true)
+                        WatchTitleSubtitleCard(title: String(localized: "Suggest another"), showsChevron: true)
                     }
                     .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watchSuggest.another")
                     NavigationLink {
                         WatchSuggestedExerciseInfoView(name: exercise.name)
                     } label: {
-                        WatchTitleSubtitleCard(title: "Details", showsChevron: true)
+                        WatchTitleSubtitleCard(title: String(localized: "Details"), showsChevron: true)
                     }
                     .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watchSuggest.details")

@@ -107,14 +107,14 @@ struct HRSettingsView: View {
                 }
                 if watchManager.hrSource == .bluetooth {
                     WatchTitleSubtitleCard(
-                        title: "Chest Strap Status",
+                        title: String(localized: "Chest Strap Status"),
                         subtitle: batteryDetail.isEmpty ? bleText : "\(bleText) · \(batteryDetail)")
                         .accessibilityIdentifier("watchHRSettings.bleStatus")
                 }
                 NavigationLink {
                     WatchHealthAccessView()
                 } label: {
-                    WatchTitleSubtitleCard(title: "Health access", showsChevron: true)
+                    WatchTitleSubtitleCard(title: String(localized: "Health access"), showsChevron: true)
                 }
                 .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchHRSettings.healthAccess")

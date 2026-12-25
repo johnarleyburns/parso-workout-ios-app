@@ -435,8 +435,8 @@ struct WatchFieldTestLayoutGuardTests {
         #expect(home.contains("WatchAddExerciseMenuView("))
         #expect(home.contains("fill: WatchTone.accentSoft"))
         let menu = try watch("WatchAddExerciseMenuView.swift")
-        #expect(menu.contains("title: \"Find Exercise\""))
-        #expect(menu.contains("title: \"Coach's Pick\""))
+        #expect(menu.contains("title: String(localized: \"Find Exercise\")"))
+        #expect(menu.contains("title: String(localized: \"Coach's Pick\")"))
         #expect(menu.contains("fill: WatchTone.accentSoft"))
     }
 

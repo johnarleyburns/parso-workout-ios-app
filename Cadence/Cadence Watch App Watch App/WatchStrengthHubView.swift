@@ -51,7 +51,7 @@ struct WatchStrengthHubView: View {
                 .accessibilityIdentifier("watchStrength.hub.previous")
 
                 NavigationLink {
-                    WatchStrengthView(title: "Strength", skipsWarmup: true)
+                    WatchStrengthView(title: String(localized: "Strength"), skipsWarmup: true)
                 } label: {
                     WatchConceptRow(
                         title: "Empty",

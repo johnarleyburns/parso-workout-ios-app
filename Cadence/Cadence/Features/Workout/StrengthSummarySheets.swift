@@ -273,19 +273,19 @@ extension StrengthSummaryRedesign {
             ScrollView {
                 if let intensity = data.cardioIntensity {
                     VStack(spacing: 0) {
-                        intensityRow("Actual exercise", "\(wholeMinutes(intensity.actualDuration)) min")
+                        intensityRow("Actual exercise", String(localized: "\(wholeMinutes(intensity.actualDuration)) min"))
                         Divider()
-                        intensityRow("Below moderate", "\(wholeMinutes(intensity.belowModerateDuration)) min · 0 credited")
+                        intensityRow("Below moderate", String(localized: "\(wholeMinutes(intensity.belowModerateDuration)) min · 0 credited"))
                         Divider()
-                        intensityRow("Moderate", "\(wholeMinutes(intensity.moderateDuration)) min · \(wholeMinutes(intensity.moderateDuration)) credited")
+                        intensityRow("Moderate", String(localized: "\(wholeMinutes(intensity.moderateDuration)) min · \(wholeMinutes(intensity.moderateDuration)) credited"))
                         Divider()
-                        intensityRow("Vigorous", "\(wholeMinutes(intensity.vigorousDuration)) min · \(wholeMinutes(intensity.vigorousDuration * 2)) credited")
+                        intensityRow("Vigorous", String(localized: "\(wholeMinutes(intensity.vigorousDuration)) min · \(wholeMinutes(intensity.vigorousDuration * 2)) credited"))
                         if intensity.unclassifiedDuration > 0 {
                             Divider()
-                            intensityRow("Unclassified", "\(wholeMinutes(intensity.unclassifiedDuration)) min")
+                            intensityRow("Unclassified", String(localized: "\(wholeMinutes(intensity.unclassifiedDuration)) min"))
                         }
                         Divider()
-                        intensityRow("Guideline credit", "\(wholeMinutes(intensity.moderateEquivalentMinutes * 60)) min")
+                        intensityRow("Guideline credit", String(localized: "\(wholeMinutes(intensity.moderateEquivalentMinutes * 60)) min"))
                     }
                     .padding(.horizontal, CadenceTheme.cardInset)
                     .background(CadenceTheme.card,

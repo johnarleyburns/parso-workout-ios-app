@@ -268,14 +268,14 @@ struct WorkoutSummaryView: View {
             if showsHeader {
                 Text("Intensity").cadenceFont(.bodySemibold)
             }
-            summaryRow(String(localized: "Actual exercise"), "\(wholeMinutes(summary.actualDuration)) min")
-            summaryRow(String(localized: "Below moderate"), "\(wholeMinutes(summary.belowModerateDuration)) min · 0 credited")
-            summaryRow(String(localized: "Moderate"), "\(wholeMinutes(summary.moderateDuration)) min · \(wholeMinutes(summary.moderateDuration)) credited")
-            summaryRow(String(localized: "Vigorous"), "\(wholeMinutes(summary.vigorousDuration)) min · \(wholeMinutes(summary.vigorousDuration * 2)) credited")
+            summaryRow(String(localized: "Actual exercise"), String(localized: "\(wholeMinutes(summary.actualDuration)) min"))
+            summaryRow(String(localized: "Below moderate"), String(localized: "\(wholeMinutes(summary.belowModerateDuration)) min · 0 credited"))
+            summaryRow(String(localized: "Moderate"), String(localized: "\(wholeMinutes(summary.moderateDuration)) min · \(wholeMinutes(summary.moderateDuration)) credited"))
+            summaryRow(String(localized: "Vigorous"), String(localized: "\(wholeMinutes(summary.vigorousDuration)) min · \(wholeMinutes(summary.vigorousDuration * 2)) credited"))
             if summary.unclassifiedDuration > 0 {
-                summaryRow(String(localized: "Unclassified"), "\(wholeMinutes(summary.unclassifiedDuration)) min")
+                summaryRow(String(localized: "Unclassified"), String(localized: "\(wholeMinutes(summary.unclassifiedDuration)) min"))
             }
-            summaryRow(String(localized: "Guideline credit"), "\(wholeMinutes(summary.moderateEquivalentMinutes * 60)) min")
+            summaryRow(String(localized: "Guideline credit"), String(localized: "\(wholeMinutes(summary.moderateEquivalentMinutes * 60)) min"))
             if let metMinutes = data.standardMETMinutes {
                 summaryRow(String(localized: "Standard MET-minutes"), "\(Int(metMinutes.rounded()))")
             }

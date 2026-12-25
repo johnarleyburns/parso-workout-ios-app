@@ -55,7 +55,7 @@ struct WatchStrengthPreview: View {
             VStack(alignment: .leading, spacing: 6) {
                 NavigationLink { repDefaults } label: {
                     WatchTitleSubtitleCard(
-                        title: "Rep scheme",
+                        title: String(localized: "Rep scheme"),
                         subtitle: WatchStrengthPreviewDefaults.repsText(displayedReps))
                 }
                 .buttonStyle(.watchTap)
@@ -64,7 +64,7 @@ struct WatchStrengthPreview: View {
 
                 NavigationLink { partnerPicker } label: {
                     WatchTitleSubtitleCard(
-                        title: "Partners",
+                        title: String(localized: "Partners"),
                         subtitle: WatchStrengthPreviewDefaults.partnersValueText(setup.normalizedPartnerNames))
                 }
                 .buttonStyle(.watchTap)
@@ -73,7 +73,7 @@ struct WatchStrengthPreview: View {
 
                 NavigationLink { restPicker } label: {
                     WatchTitleSubtitleCard(
-                        title: "Rest",
+                        title: String(localized: "Rest"),
                         subtitle: WatchStrengthPreviewDefaults.restText(setup.restSeconds ?? WatchStrengthPreviewDefaults.fallbackRestSeconds))
                 }
                 .buttonStyle(.watchTap)
@@ -97,13 +97,13 @@ struct WatchStrengthPreview: View {
                 if !plannedMuscles.primary.isEmpty {
                     NavigationLink {
                         WatchWorkoutMusclesView(
-                            title: "Muscles",
+                            title: String(localized: "Muscles"),
                             primary: plannedMuscles.primary,
                             supporting: plannedMuscles.supporting,
                             showsSupportingNames: true)
                     } label: {
                         WatchTitleSubtitleCard(
-                            title: "Muscles",
+                            title: String(localized: "Muscles"),
                             subtitle: plannedMuscles.primary.prefix(3).map(\.displayName).joined(separator: " · "),
                             fill: WatchTone.accentSoft,
                             showsChevron: true,
@@ -129,7 +129,7 @@ struct WatchStrengthPreview: View {
                             addedPrescriptions: $addedPrescriptions)
                     } label: {
                         WatchTitleSubtitleCard(
-                            title: "Add exercise",
+                            title: String(localized: "Add exercise"),
                             icon: "plus",
                             iconColor: WatchTone.primary,
                             fill: WatchTone.surface,

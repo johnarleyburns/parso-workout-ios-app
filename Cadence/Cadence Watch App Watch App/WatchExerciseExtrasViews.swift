@@ -51,11 +51,11 @@ struct WatchExerciseNoteView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
                 WatchTitleSubtitleCard(
-                    title: "Pinned note",
+                    title: String(localized: "Pinned note"),
                     subtitle: note.isEmpty ? String(localized: "No setup note yet") : note)
                     .accessibilityIdentifier("watchExercise.note.pinned")
                 WatchTitleSubtitleCard(
-                    title: "Pause briefly",
+                    title: String(localized: "Pause briefly"),
                     subtitle: cue.isEmpty ? String(localized: "No cue yet") : cue)
                     .accessibilityIdentifier("watchExercise.note.cue")
                 if editing {
@@ -89,7 +89,7 @@ struct WatchExerciseNoteView: View {
                         WatchHaptics.tap()
                         editing = true
                     } label: {
-                        WatchTitleSubtitleCard(title: "Edit note", showsChevron: true)
+                        WatchTitleSubtitleCard(title: String(localized: "Edit note"), showsChevron: true)
                     }
                     .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watchExercise.note.edit")

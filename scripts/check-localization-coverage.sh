@@ -41,6 +41,18 @@ def placeholders(text):
     return collections.Counter(re.sub(r"%(\d+)\$", "%", token)
                                for token in placeholder_re.findall(text or ""))
 
+# Names, units and abbreviations that are the same in every language. Anything else
+# that reads exactly like the English in Chinese was copied, not translated.
+SAME_EVERYWHERE = {"Cladiron", "GPS", "RPE", "RIR", " RIR", "RPE %lld", "RPE / RIR", "Quick Talk", "iPhone", "Apple Watch",
+                   "App Store", "iCloud", "parso.guru", "© 2026 Parso Consulting", "Bundle ID", "DUP", "HIIT", "REHIT",
+                   "SIT (Wingate)", "Gibala", "Gillen", "Tabata", "Brzycki", "Epley", "Garmin FIT", "CFBundleDisplayName"}
+
+def copied(locs, key):
+    english = [u.get("value") for u in units(locs.get("en"))] or [key]
+    if not re.search(r"[A-Za-z]{3}", placeholder_re.sub("", english[-1])):
+        return False
+    return all([u.get("value") for u in units(locs.get(l))][-1:] == english[-1:] for l in ("zh-Hans", "zh-Hant"))
+
 total = 0
 for path in catalogs:
     p = pathlib.Path(path)
@@ -56,6 +68,8 @@ for path in catalogs:
             continue
         total += 1
         locs = entry.get("localizations", {})
+        if key not in SAME_EVERYWHERE and copied(locs, key):
+            errors.append(f"{path}: {key!r} is still English in every language")
         english_plural = is_plural(locs.get("en"))
         for locale in locales:
             us = units(locs.get(locale))
@@ -95,4 +109,5 @@ print(f"localization guardrail: {len(catalogs)} catalogs, {total} keys, {len(loc
 PY
 
 python3 "$ROOT/scripts/check-source-localization-coverage.py"
+python3 "$ROOT/scripts/check-literal-localization.py"
 exec python3 "$ROOT/scripts/check-language-coverage.py"

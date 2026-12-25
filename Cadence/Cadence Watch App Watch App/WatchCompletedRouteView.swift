@@ -33,7 +33,7 @@ struct WatchCompletedRouteView: View {
                     WatchHaptics.tap()
                     showDetails = true
                 } label: {
-                    WatchTitleSubtitleCard(title: "Details", showsChevron: true)
+                    WatchTitleSubtitleCard(title: String(localized: "Details"), showsChevron: true)
                 }
                 .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchCompleted.details")

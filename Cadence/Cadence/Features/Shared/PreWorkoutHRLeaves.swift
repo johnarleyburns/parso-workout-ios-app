@@ -48,7 +48,7 @@ struct PreWorkoutHRStrapRow: View {
             tint: .pink
         ) {
             if let bpm = strapBPM {
-                HRValueLabel(bpm: Int(bpm), note: "live", noteColor: .green)
+                HRValueLabel(bpm: Int(bpm), note: String(localized: "live"), noteColor: .green)
                     .accessibilityIdentifier("prehr.strapBPM")
             } else if strapConnected {
                 ProgressView()
@@ -139,7 +139,7 @@ struct PreWorkoutHRWatchCard: View {
                 .padding(.horizontal, CadenceTheme.cardInset)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if let watchBPM {
-                    HRValueLabel(bpm: watchBPM, note: "LIVE · from Apple Watch", noteColor: .green)
+                    HRValueLabel(bpm: watchBPM, note: String(localized: "LIVE · from Apple Watch"), noteColor: .green)
                         .accessibilityIdentifier("prehr.watchBPM")
                 }
                 if watchSelected {

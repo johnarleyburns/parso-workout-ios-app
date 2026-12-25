@@ -105,6 +105,9 @@ struct FieldFollowUps20261223Tests {
         #expect(draft.totalWeightDisplayText == "20", "Empty bar displays the bar weight")
         draft.setWeight(60)
         #expect(draft.totalWeightDisplayText == "80", "Displayed load is bar plus plates")
+        draft.setWeight(59.6)
+        draft.barWeightKg = 45 / 2.2046226218487757
+        #expect(draft.totalWeightDisplayText == "80", "Rounded plates on a 45 lb bar never read 80.01")
     }
 
     // MARK: - Rest surface, overflow and next-up

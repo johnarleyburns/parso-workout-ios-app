@@ -23,24 +23,24 @@ struct WatchExerciseBrowseView: View {
         ScrollView {
             VStack(spacing: 6) {
                 NavigationLink {
-                    browseList(title: "Frequent", entries: frequent, emptyText: "No recent lifts yet.")
+                    browseList(title: String(localized: "Frequent"), entries: frequent, emptyText: String(localized: "No recent lifts yet."))
                 } label: {
-                    WatchTitleSubtitleCard(title: "Frequent", showsChevron: true)
+                    WatchTitleSubtitleCard(title: String(localized: "Frequent"), showsChevron: true)
                 }
                 .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchExerciseBrowse.frequent")
                 NavigationLink {
-                    browseList(title: "Favorites", entries: favorites, emptyText: "No favorite lifts yet.")
+                    browseList(title: String(localized: "Favorites"), entries: favorites, emptyText: String(localized: "No favorite lifts yet."))
                 } label: {
-                    WatchTitleSubtitleCard(title: "Favorites", showsChevron: true)
+                    WatchTitleSubtitleCard(title: String(localized: "Favorites"), showsChevron: true)
                 }
                 .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchExerciseBrowse.favorites")
                 NavigationLink {
-                    browseList(title: "Coach's Pick", entries: catalog.popular,
-                               emptyText: "No picks available yet.")
+                    browseList(title: String(localized: "Coach's Pick"), entries: catalog.popular,
+                               emptyText: String(localized: "No picks available yet."))
                 } label: {
-                    WatchTitleSubtitleCard(title: "Coach's Pick", showsChevron: true)
+                    WatchTitleSubtitleCard(title: String(localized: "Coach's Pick"), showsChevron: true)
                 }
                 .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchExerciseBrowse.coach")

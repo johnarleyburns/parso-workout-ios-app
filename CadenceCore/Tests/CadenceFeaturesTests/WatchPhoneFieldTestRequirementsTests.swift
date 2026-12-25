@@ -60,7 +60,7 @@ struct WatchPhoneFieldTestRequirementsTests {
         #expect(hub.contains("WatchStrengthRoutinesView()"))
         #expect(hub.contains("WatchHomeSuggestedStrengthView()"))
         #expect(hub.contains("WatchPreviousListView()"))
-        #expect(hub.contains("WatchStrengthView(title: \"Strength\", skipsWarmup: true)"))
+        #expect(hub.contains("WatchStrengthView(title: String(localized: \"Strength\"), skipsWarmup: true)"))
         #expect(!hub.contains("\"Quick Lift\""))
         #expect(!hub.contains("title: \"Suggested\""))
 

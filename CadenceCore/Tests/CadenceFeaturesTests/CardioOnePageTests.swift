@@ -145,4 +145,21 @@ struct CardioOnePageTests {
         #expect(!page.contains("full-interface"))
         #expect(!page.contains("/full/"))
     }
+
+    // MARK: Every language
+
+    /// A literal given to a String parameter is never looked up: "Today" and every
+    /// Watch card stayed English. A literal now picks the localized overload.
+    @Test func watchTitlesAreTranslated() throws {
+        #expect(try watch("WatchPageChrome.swift")
+            .contains("@_disfavoredOverload func watchScreenTitle(_ title: String,"))
+        #expect(try source("scripts/check-localization-coverage.sh").contains("check-literal-localization.py"))
+        #expect(try watch("WatchCardioSetupView+Page.swift")
+            .contains("String(localized: \"\\(selectedOption.plan.workRounds) rounds\")"))
+    }
+
+    @Test func theMainMuscleIsReadable() throws {
+        let page = try phone("Train/ExerciseDetailView.swift")
+        #expect(page.contains(".foregroundStyle(main ? CadenceTheme.onAccent : CadenceTheme.textPrimary)"))
+    }
 }

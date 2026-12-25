@@ -17,7 +17,7 @@ struct WatchLiftWhyView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
                 WatchTitleSubtitleCard(
-                    title: "Weekly coverage",
+                    title: String(localized: "Weekly coverage"),
                     subtitle: presentation.whyWorkout)
                     .accessibilityIdentifier("watchLift.why.workout")
                 ForEach(presentation.exercises) { exercise in
@@ -30,7 +30,7 @@ struct WatchLiftWhyView: View {
                     NavigationLink {
                         WatchCitationCard(claim: presentation.whyWorkout, citations: citations)
                     } label: {
-                        WatchTitleSubtitleCard(title: "Sources", showsChevron: true)
+                        WatchTitleSubtitleCard(title: String(localized: "Sources"), showsChevron: true)
                     }
                     .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watchLift.why.sources")

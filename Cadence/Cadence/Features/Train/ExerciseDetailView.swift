@@ -178,6 +178,8 @@ struct ExerciseDetailView: View {
             }.value
             guard !Task.isCancelled else { return }
             historyDate = latest
+            // The capture of the written steps opens their sheet.
+            if screenshotSection == .instructions { showStepsSheet = true }
         }
         .sheet(isPresented: $showEditSheet) {
             CustomExerciseEditView(exercise: exercise)
@@ -269,7 +271,7 @@ struct ExerciseDetailView: View {
     private func musclePill(_ name: String, main: Bool) -> some View {
         Text(verbatim: name)
             .cadenceFont(.captionSemibold)
-            .foregroundStyle(main ? CadenceTheme.strength : CadenceTheme.textPrimary)
+            .foregroundStyle(main ? CadenceTheme.onAccent : CadenceTheme.textPrimary)
             .padding(.horizontal, 10)
             .frame(minHeight: 28)
             .background(main ? CadenceTheme.strength : CadenceTheme.elevated, in: Capsule())

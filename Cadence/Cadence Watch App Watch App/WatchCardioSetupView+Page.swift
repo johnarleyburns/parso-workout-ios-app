@@ -21,7 +21,7 @@ extension WatchCardioSetupView {
                     } label: {
                         WatchTitleSubtitleCard(
                             title: selectedOption.title,
-                            subtitle: "\(selectedOption.plan.workRounds) rounds",
+                            subtitle: String(localized: "\(selectedOption.plan.workRounds) rounds"),
                             showsChevron: true)
                     }
                     .buttonStyle(.watchTap)
@@ -39,7 +39,7 @@ extension WatchCardioSetupView {
                         WatchHaptics.tap()
                         setGpsOn(!gpsOn)
                     } label: {
-                        WatchTitleSubtitleCard(title: "GPS", subtitle: gpsOn ? "On" : "Off")
+                        WatchTitleSubtitleCard(title: "GPS", subtitle: gpsOn ? String(localized: "On") : String(localized: "Off"))
                     }
                     .buttonStyle(.watchTap)
                     .accessibilityLabel(Text("GPS"))
@@ -51,8 +51,8 @@ extension WatchCardioSetupView {
                     NavigationLink {
                         WatchCardioSuggestReviewView(onStart: { start(suggestion: $0) })
                     } label: {
-                        WatchTitleSubtitleCard(title: "Personalized",
-                                               subtitle: "Cardio plan",
+                        WatchTitleSubtitleCard(title: String(localized: "Personalized"),
+                                               subtitle: String(localized: "Cardio plan"),
                                                showsChevron: true)
                     }
                     .buttonStyle(.watchTap)
@@ -61,7 +61,7 @@ extension WatchCardioSetupView {
                 NavigationLink {
                     WatchWorkoutViewsView(kind: kind)
                 } label: {
-                    WatchTitleSubtitleCard(title: "\(displayName) views", showsChevron: true)
+                    WatchTitleSubtitleCard(title: String(localized: "\(displayName) views"), showsChevron: true)
                 }
                 .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watch.cardio.workoutViews")

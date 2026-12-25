@@ -166,7 +166,7 @@ struct WatchAddExercisePicker: View {
                     WatchHaptics.tap()
                     showingFilters = true
                 } label: {
-                    WatchTitleSubtitleCard(title: "Filters", showsChevron: true)
+                    WatchTitleSubtitleCard(title: String(localized: "Filters"), showsChevron: true)
                 }
                 .buttonStyle(.watchTap)
                 .listRowBackground(Color.clear)
@@ -178,7 +178,7 @@ struct WatchAddExercisePicker: View {
                     suggestionShell.suggestAnother(activeNames: existingNames,
                                                    activeWorkingSets: activeWorkingSets)
                 } label: {
-                    WatchTitleSubtitleCard(title: "Suggest another", showsChevron: true)
+                    WatchTitleSubtitleCard(title: String(localized: "Suggest another"), showsChevron: true)
                 }
                 .buttonStyle(.watchTap)
                 .listRowBackground(Color.clear)
@@ -269,7 +269,7 @@ struct WatchAddExercisePicker: View {
                     suggestionShell.suggestAnother(activeNames: existingNames,
                                                    activeWorkingSets: activeWorkingSets)
                 } label: {
-                    WatchTitleSubtitleCard(title: "Suggest another", showsChevron: true)
+                    WatchTitleSubtitleCard(title: String(localized: "Suggest another"), showsChevron: true)
                 }
                 .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchAddExercise.another")

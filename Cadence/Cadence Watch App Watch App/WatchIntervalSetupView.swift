@@ -51,23 +51,23 @@ struct WatchIntervalSetupView: View {
     private var hiitSetup: some View {
         VStack(spacing: 6) {
             WatchTitleSubtitleCard(
-                title: "\(model.rounds) rounds",
+                title: String(localized: "\(model.rounds) rounds"),
                 subtitle: model.hiitProtocol.subtitle,
                 showsChevron: true)
                 .accessibilityIdentifier("intervalSetup.hiitSubtitle")
             WatchTitleSubtitleCard(
-                title: "Work",
-                subtitle: "\(model.workSeconds) seconds")
+                title: String(localized: "Work"),
+                subtitle: String(localized: "\(model.workSeconds) seconds"))
             WatchTitleSubtitleCard(
-                title: "Rest",
-                subtitle: "\(model.restSeconds) seconds")
+                title: String(localized: "Rest"),
+                subtitle: String(localized: "\(model.restSeconds) seconds"))
         }
     }
 
     private var boxingSetup: some View {
         VStack(spacing: 6) {
             WatchTitleSubtitleCard(
-                title: "Rounds",
+                title: String(localized: "Rounds"),
                 subtitle: "\(max(1, min(20, model.rounds)))",
                 showsChevron: true)
             boxingChoiceRow(title: "Work", options: [(2, "2m"), (3, "3m")],

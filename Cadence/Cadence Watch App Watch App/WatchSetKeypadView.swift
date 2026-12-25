@@ -371,7 +371,7 @@ struct WatchSetKeypadView: View {
             } else if let current = model.setCardState {
                 notSaved = WatchSetNotSavedDraft(
                     exerciseName: current.exerciseName,
-                    loadText: current.isNonWeighted ? "BW" : "\(current.weightText) \(current.unitText)",
+                    loadText: current.isNonWeighted ? String(localized: "BW") : "\(current.weightText) \(current.unitText)",
                     reps: current.reps)
                 WatchHaptics.failure()
             }

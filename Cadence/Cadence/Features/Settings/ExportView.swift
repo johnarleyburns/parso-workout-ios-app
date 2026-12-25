@@ -141,9 +141,9 @@ struct ExportView: View {
     @ViewBuilder
     private func summaryCard(_ s: ExportSummary) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            summaryRow("Strength", value: String(localized: "Sessions: \(s.strengthSessionCount) · Sets: \(s.strengthSetCount)"))
+            summaryRow(String(localized: "Strength"), value: String(localized: "Sessions: \(s.strengthSessionCount) · Sets: \(s.strengthSetCount)"))
             if s.cardioCount > 0 {
-                summaryRow("Cardio", value: String(localized: "\(s.cardioCount) workouts"))
+                summaryRow(String(localized: "Cardio"), value: String(localized: "\(s.cardioCount) workouts"))
                 if !s.cardioByType.isEmpty {
                     Text(cardioBreakdown(s.cardioByType))
                         .cadenceFont(.caption)
@@ -151,7 +151,7 @@ struct ExportView: View {
                 }
             }
             if s.hrSampleCount > 0 || s.routeSampleCount > 0 {
-                summaryRow(String(localized: "Samples"), value: "\(s.hrSampleCount) HR · \(s.routeSampleCount) route")
+                summaryRow(String(localized: "Samples"), value: String(localized: "\(s.hrSampleCount) HR · \(s.routeSampleCount) route"))
             }
             if s.assessmentCount > 0 {
                 summaryRow(String(localized: "Fitness tests"), value: "\(s.assessmentCount)")
@@ -160,7 +160,7 @@ struct ExportView: View {
                 summaryRow(String(localized: "Date range"), value: span)
             }
             if s.includesPreferences {
-                summaryRow(String(localized: "Preferences"), value: "\(s.preferenceKeyCount) settings\(s.includesCoachProfile ? " · Coach profile" : "")")
+                summaryRow(String(localized: "Preferences"), value: String(localized: "\(s.preferenceKeyCount) settings\(s.includesCoachProfile ? " · Coach profile" : "")"))
             }
             Divider()
             summaryRow(String(localized: "Backup size"), value: sizeText(s))

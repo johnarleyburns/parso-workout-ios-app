@@ -114,11 +114,11 @@ struct WatchStrengthControlsPage: View {
             elapsed: watchManager.effectiveElapsed,
             plannedDurationSeconds: plannedDurationSeconds)
         return VStack(spacing: 6) {
-            WatchTitleSubtitleCard(title: "Elapsed", subtitle: time.elapsedText)
+            WatchTitleSubtitleCard(title: String(localized: "Elapsed"), subtitle: time.elapsedText)
                 .frame(maxWidth: .infinity)
                 .accessibilityIdentifier("watchStrength.elapsed")
             if let remaining = time.remainingText {
-                WatchTitleSubtitleCard(title: "Time remaining", subtitle: remaining)
+                WatchTitleSubtitleCard(title: String(localized: "Time remaining"), subtitle: remaining)
                     .accessibilityIdentifier("watchStrength.remaining")
             }
         }
@@ -279,7 +279,7 @@ struct WatchStrengthWaitingCard: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
-                WatchTitleSubtitleCard(title: "Set", subtitle: String(localized: "Next set"))
+                WatchTitleSubtitleCard(title: String(localized: "Set"), subtitle: String(localized: "Next set"))
                     .accessibilityIdentifier("watchStrength.setEntry.waiting")
             }
             .padding(.horizontal, 6)

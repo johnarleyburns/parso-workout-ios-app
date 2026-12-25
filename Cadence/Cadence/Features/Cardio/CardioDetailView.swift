@@ -106,14 +106,14 @@ struct CardioDetailView: View {
 
             if let summary = workout.intensitySummary {
                 Section("Intensity") {
-                    detailRow(String(localized: "Actual exercise"), "\(minutes(summary.actualDuration)) min")
-                    detailRow(String(localized: "Below moderate"), "\(minutes(summary.belowModerateDuration)) min · 0 credited")
-                    detailRow(String(localized: "Moderate"), "\(minutes(summary.moderateDuration)) min · \(minutes(summary.moderateDuration)) credited")
-                    detailRow(String(localized: "Vigorous"), "\(minutes(summary.vigorousDuration)) min · \(minutes(summary.vigorousDuration * 2)) credited")
+                    detailRow(String(localized: "Actual exercise"), String(localized: "\(minutes(summary.actualDuration)) min"))
+                    detailRow(String(localized: "Below moderate"), String(localized: "\(minutes(summary.belowModerateDuration)) min · 0 credited"))
+                    detailRow(String(localized: "Moderate"), String(localized: "\(minutes(summary.moderateDuration)) min · \(minutes(summary.moderateDuration)) credited"))
+                    detailRow(String(localized: "Vigorous"), String(localized: "\(minutes(summary.vigorousDuration)) min · \(minutes(summary.vigorousDuration * 2)) credited"))
                     if summary.unclassifiedDuration > 0 {
-                        detailRow(String(localized: "Unclassified"), "\(minutes(summary.unclassifiedDuration)) min")
+                        detailRow(String(localized: "Unclassified"), String(localized: "\(minutes(summary.unclassifiedDuration)) min"))
                     }
-                    detailRow(String(localized: "Guideline credit"), "\(minutes(summary.moderateEquivalentMinutes * 60)) min")
+                    detailRow(String(localized: "Guideline credit"), String(localized: "\(minutes(summary.moderateEquivalentMinutes * 60)) min"))
                     detailRow(String(localized: "Method"), summary.method.displayName)
                     detailRow(String(localized: "Confidence"), summary.confidence.displayName)
                     CoachSourcesLink(citationIds: CardioIntensityPolicy.citationIDs,
@@ -140,7 +140,7 @@ struct CardioDetailView: View {
             if let met = workout.standardMETMinutes {
                 Section("Activity Dose") {
                     detailRow(String(localized: "Standard MET"), workout.standardMETValue.map { String(format: "%.1f", $0) } ?? "—")
-                    detailRow("MET-minutes", "\(Int(met.rounded()))")
+                    detailRow(String(localized: "MET-minutes"), "\(Int(met.rounded()))")
                     Text("A separate standardized activity estimate; it is not guideline credit.")
                         .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                     if let citation = CitationRegistry.citation(forId: "compendium2024AdultPhysicalActivities") {
@@ -238,7 +238,7 @@ struct CardioDetailView: View {
     private func intervalRow(_ s: IntervalSummary) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             detailRow(String(localized: "Protocol"), s.protocolName)
-            detailRow(String(localized: "Rounds"), "completed \(s.completedRounds)/\(s.rounds)")
+            detailRow(String(localized: "Rounds"), String(localized: "completed \(s.completedRounds)/\(s.rounds)"))
             detailRow(String(localized: "Work / Rest"),
                       "\(Format.duration(s.workSeconds)) / \(Format.duration(s.restSeconds))")
             if s.warmupSeconds > 0 {

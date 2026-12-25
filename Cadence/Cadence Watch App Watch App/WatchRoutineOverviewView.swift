@@ -32,13 +32,13 @@ struct WatchRoutineOverviewView: View {
                     .frame(maxWidth: .infinity)
                 NavigationLink {
                     WatchWorkoutMusclesView(
-                        title: "Muscles",
+                        title: String(localized: "Muscles"),
                         primary: primary,
                         supporting: supporting,
                         showsSupportingNames: true)
                 } label: {
                     WatchTitleSubtitleCard(
-                        title: "Muscles",
+                        title: String(localized: "Muscles"),
                         subtitle: primary.prefix(3).map(\.displayName).joined(separator: " · "),
                         fill: WatchTone.accentSoft,
                         showsChevron: true,

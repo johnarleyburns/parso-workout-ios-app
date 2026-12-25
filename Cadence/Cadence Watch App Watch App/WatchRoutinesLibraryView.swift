@@ -26,8 +26,8 @@ struct WatchRoutinesLibraryView: View {
                 WatchStrengthRoutinesView()
             } label: {
                 WatchTitleSubtitleCard(
-                    title: "Strength",
-                    subtitle: "Lifting plans",
+                    title: String(localized: "Strength"),
+                    subtitle: String(localized: "Lifting plans"),
                     icon: "dumbbell.fill",
                     iconColor: WatchTone.accent,
                     fill: WatchTone.accentSoft,
@@ -41,8 +41,8 @@ struct WatchRoutinesLibraryView: View {
                 WatchYogaHomeView()
             } label: {
                 WatchTitleSubtitleCard(
-                    title: "Yoga",
-                    subtitle: "Guided flows",
+                    title: String(localized: "Yoga"),
+                    subtitle: String(localized: "Guided flows"),
                     icon: "figure.yoga",
                     iconColor: WatchTone.yoga,
                     fill: WatchTone.yogaDeep,
@@ -56,8 +56,8 @@ struct WatchRoutinesLibraryView: View {
                 WatchSavedRoutinesView()
             } label: {
                 WatchTitleSubtitleCard(
-                    title: "Saved",
-                    subtitle: "My routines",
+                    title: String(localized: "Saved"),
+                    subtitle: String(localized: "My routines"),
                     icon: "list.bullet",
                     iconColor: WatchTone.cardio,
                     fill: WatchTone.cardioDeep,

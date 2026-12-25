@@ -118,6 +118,7 @@ struct RunnerActivityPageTests {
         let back = try #require(try FITExport.decode(data).first)
         let detail = CardioActivityDetail.decode(back.activityDetailData)
         #expect(back.type == "cycle")
+        #expect(detail.laps == CardioActivityDetail.decode(activity().activityDetailData).laps)
         #expect(detail.statedMovingSeconds == 600)
         #expect(detail.power.contains(CardioSensorPoint(t: 10, value: 210)))
         #expect(detail.cadence.contains(CardioSensorPoint(t: 10, value: 88)))

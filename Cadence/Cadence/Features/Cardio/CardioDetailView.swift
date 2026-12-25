@@ -84,7 +84,7 @@ struct CardioDetailView: View {
                 ActivityBestEffortsSection(efforts: analysis.bestEfforts)
             }
 
-            let hr = workout.orderedHRSamples
+            let hr = workout.heartRatePoints
             if !hr.isEmpty {
                 Section("Heart Rate") {
                     HRZoneChart(samples: hr.map { ($0.t, $0.bpm) },

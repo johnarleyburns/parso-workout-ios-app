@@ -71,7 +71,7 @@ struct StoreSchemaCoverageTests {
                                "cardioAlgorithmVersionRaw", "effectiveRestingHR",
                                "effectiveMaximumHR", "heartRateMaximumSourceRaw",
                                "trainingZonePolicyRaw", "intensitySummaryData", "intensityProfileData",
-                               "standardMETMinutes", "standardMETValue", "metBasisRaw", "metMethodRaw", "activityDetailData",
+                               "standardMETMinutes", "standardMETValue", "metBasisRaw", "metMethodRaw", "activityDetailData", "trackArchive",
                                "recordOriginRaw", "healthKitProvenanceData"],
             "Exercise": ["annotationConfidence", "category", "createdAt", "customPhotoData1",
                          "customPhotoData2", "defaultBarWeightKg",

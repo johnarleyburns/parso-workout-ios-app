@@ -18,7 +18,7 @@ struct ActivityAnalysis: Sendable {
         let route = workout.routeFixes
         guard route.count > 1 else { return ActivityAnalysis(route: route) }
         let detail = workout.activityDetail
-        let heartRate = workout.orderedHRSamples.map { HRSamplePoint(t: $0.t, bpm: $0.bpm) }
+        let heartRate = workout.heartRatePoints
         let distance = workout.distance, isRun = workout.typeValue == .run
         return await Task.detached(priority: .userInitiated) {
             let analysis = RouteAnalysis(route: route, pauses: detail.pauses, heartRate: heartRate,

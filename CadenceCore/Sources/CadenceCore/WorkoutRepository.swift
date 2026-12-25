@@ -1702,6 +1702,16 @@ extension WorkoutRepository {
                 matched += 1
                 continue
             }
+            // Imported from a file first, then seen in Health: one workout, not two.
+            if let match = existing.first(where: {
+                $0.healthKitWorkoutUUID == nil && $0.trackArchive != nil
+                    && ActivityMatch.isSame(type: $0.typeValue, start: $0.start, end: $0.end ?? $0.start,
+                                            otherType: w.type, otherStart: w.start, otherEnd: w.end)
+            }) {
+                match.healthKitWorkoutUUID = w.id
+                matched += 1
+                continue
+            }
             let c = CardioWorkout(type: w.type, start: w.start, end: w.end,
                                    distance: w.distanceMeters, activeEnergy: w.activeEnergyKcal,
                                    avgHeartRate: w.avgHeartRate, maxHeartRate: w.maxHeartRate,
@@ -1836,8 +1846,8 @@ extension WorkoutRepository {
             standardMETMinutes: c.standardMETMinutes, standardMETValue: c.standardMETValue,
             metBasisRaw: c.metBasisRaw, metMethodRaw: c.metMethodRaw,
             activityDetailData: c.activityDetailData.isEmpty ? nil : c.activityDetailData,
-            hrSamples: c.orderedHRSamples.map { ExportHRSample(t: $0.t, bpm: $0.bpm) },
-            routeSamples: c.orderedRouteSamples.map {
+            hrSamples: c.heartRatePoints.map { ExportHRSample(t: $0.t, bpm: $0.bpm) },
+            routeSamples: c.routeFixes.map {
                 ExportRouteSample(t: $0.t, lat: $0.lat, lon: $0.lon, elevation: $0.elevation)
             })
     }
@@ -2321,6 +2331,13 @@ extension WorkoutRepository {
             cardio.metMethodRaw = ec.metMethodRaw
             cardio.activityDetailData = ec.activityDetailData ?? ""
             context.insert(cardio)
+            if cardio.activityDetail.importSource != nil {
+                cardio.trackArchive = ActivityTrackArchive(ec).encoded()
+                added += 1
+                cardioSinceSave += 1
+                if cardioSinceSave >= 25 { try maybeSave(force: true); cardioSinceSave = 0 }
+                continue
+            }
             for hr in ec.hrSamples ?? [] {
                 context.insert(HRSample(t: hr.t, bpm: hr.bpm, cardio: cardio))
                 pendingSamples += 1

@@ -1383,6 +1383,13 @@ public final class CardioWorkout {
     /// Pauses, laps, sensors, shoes and best efforts as JSON (`CardioActivityDetail`).
     /// Additive; "" when there is nothing beyond the fields above.
     public var activityDetailData: String = ""
+    /// Route and heart rate of an activity imported from a file, packed together
+    /// (`ActivityTrackArchive`). A history of thousands of activities would
+    /// otherwise need millions of sample rows.
+    #if canImport(SwiftData)
+    @Attribute(.externalStorage)
+    #endif
+    public var trackArchive: Data?
 
     #if canImport(SwiftData)
     @Relationship(deleteRule: .cascade, inverse: \HRSample.cardio)

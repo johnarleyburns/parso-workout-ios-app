@@ -559,6 +559,57 @@ public enum CitationRegistry {
         url: "https://doi.org/10.1123/ijspp.5.3.276"
     )
 
+    /// A single run far beyond the last month's longest raises injury risk — the
+    /// limit on every long run in a race plan. Data came from Garmin watches.
+    public static let frandsenRunningSpikes2025 = Citation(
+        id: "frandsenRunningSpikes2025",
+        authors: "Schuster Brandt Frandsen, Hulme, Parner, Møller, Lindman et al.",
+        year: 2025,
+        title: "How much running is too much? Identifying high-risk running sessions in a 5200-person cohort study",
+        source: "British Journal of Sports Medicine 59(17)",
+        url: "https://doi.org/10.1136/bjsports-2024-109380"
+    )
+
+    /// Two weeks of 41–60% less volume at the same intensity — the race taper.
+    public static let bosquetTaper2007 = Citation(
+        id: "bosquetTaper2007",
+        authors: "Bosquet, Montpetit, Arvisais & Mujika",
+        year: 2007,
+        title: "Effects of tapering on performance: a meta-analysis",
+        source: "Medicine & Science in Sports & Exercise 39(8)",
+        url: "https://doi.org/10.1249/mss.0b013e31806010e0"
+    )
+
+    /// The same taper confirmed for endurance athletes, for one to three weeks.
+    public static let wangEnduranceTaper2023 = Citation(
+        id: "wangEnduranceTaper2023",
+        authors: "Wang, Wang, Gao & Zhong",
+        year: 2023,
+        title: "Effects of tapering on performance in endurance athletes: A systematic review and meta-analysis",
+        source: "PLoS One 18(5)",
+        url: "https://doi.org/10.1371/journal.pone.0282838"
+    )
+
+    /// Weekly distance, number of runs and longest run all track marathon time.
+    public static let dohertyMarathon2020 = Citation(
+        id: "dohertyMarathon2020",
+        authors: "Doherty, Keogh, Davenport, Lawlor, Smyth & Caulfield",
+        year: 2020,
+        title: "An evaluation of the training determinants of marathon performance: A meta-analysis with meta-regression",
+        source: "Journal of Science and Medicine in Sport 23(2)",
+        url: "https://doi.org/10.1016/j.jsams.2019.09.013"
+    )
+
+    /// What 92 published marathon plans actually prescribe — sizes the long run.
+    public static let knoppMarathonPlans2024 = Citation(
+        id: "knoppMarathonPlans2024",
+        authors: "Knopp, Appelhans, Schönfelder, Seiler & Wackerhage",
+        year: 2024,
+        title: "Quantitative Analysis of 92 12-Week Sub-elite Marathon Training Plans",
+        source: "Sports Medicine - Open 10(1)",
+        url: "https://doi.org/10.1186/s40798-024-00717-5"
+    )
+
     /// Threshold-method agreement / uncertainty — used for threshold/lactate claims.
     public static let kaufmannThreshold2023 = Citation(
         id: "kaufmannThreshold2023",
@@ -811,7 +862,8 @@ public enum CitationRegistry {
         murlasitsConcurrentSequence2018, currierResistancePrescription2023,
         tabata1996, gibala2006, metcalfeREHIT2012, gunnarsson1020302012,
         brennanExerciseClassification2025,
-        seilerPolarized2010,
+        seilerPolarized2010, frandsenRunningSpikes2025, bosquetTaper2007, wangEnduranceTaper2023,
+        dohertyMarathon2020, knoppMarathonPlans2024,
         javaloyesHRVGuided2019, vesterinenHRVGuided2016, buchheitMonitoring2014,
         cravenSleep2022,
     ]
@@ -882,6 +934,11 @@ public enum CitationRegistry {
         "mezzani2013AerobicIntensity": "Aerobic-intensity position statement — backs using relative HRR and maximum-HR bands to distinguish moderate from vigorous aerobic work.",
         "compendium2024AdultPhysicalActivities": "2024 Adult Compendium — backs standardized MET estimates for common activities and resistance training.",
         "pag2018AerobicStrengthGuidelines": "Physical Activity Guidelines — backs treating aerobic and muscle-strengthening health targets separately.",
+        "frandsenRunningSpikes2025": "Single-run distance and injury risk — race plans never raise one run by more than 10% over the longest of the last 30 days.",
+        "bosquetTaper2007": "Taper meta-analysis — race plans cut distance by about half before race day and keep the hard sessions.",
+        "wangEnduranceTaper2023": "Taper evidence in endurance athletes — supports the one- to two-week taper in race plans.",
+        "dohertyMarathon2020": "Marathon training determinants — why weekly distance and the longest run grow through a marathon plan.",
+        "knoppMarathonPlans2024": "Ninety-two published marathon plans — sizes the longest run and keeps most distance easy.",
         "seilerPolarized2010": "Training intensity distribution in endurance athletes — backs how the coach reads weekly cardio time spread across HR zones (mostly easy, some hard).",
         "kaufmannThreshold2023": "HRV-derived thresholds for exercise intensity prescription — backs threshold/tempo training prescriptions.",
         "milanovicHIIT2015": "HIIT vs continuous endurance training for VO₂max — supplementary evidence for VO₂-interval prescriptions.",

@@ -79,10 +79,10 @@ public enum CardioMath {
         return (frac, max(0, goal - distanceMeters))
     }
 
-    public static func formatPace(secPerKm: Double?) -> String {
-        guard let s = secPerKm, s.isFinite, s > 0 else { return "—" }
-        let m = Int(s) / 60, sec = Int(s) % 60
-        return String(format: "%d:%02d /km", m, sec)
+    /// Pace in the person's distance unit.
+    public static func formatPace(secPerKm: Double?,
+                                  unit: DistanceUnitPreference = DistanceFormat.storedUnit()) -> String {
+        DistanceFormat.pace(secPerKm: secPerKm, unit: unit)
     }
 
     /// Calorie-per-minute constant for strength training (MET 5.0 × 75 kg / 60 min).

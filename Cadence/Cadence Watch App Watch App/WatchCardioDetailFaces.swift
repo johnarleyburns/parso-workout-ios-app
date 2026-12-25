@@ -68,7 +68,7 @@ struct WatchCardioPerformanceFace: View {
                 WatchCardioTimingRow(elapsedText: timing.elapsed,
                                      remainingText: timing.remaining)
             }
-            Text(metric.caption)
+            Text(metrics.splitText ?? metric.caption)
                 .watchBodySemibold()
                 .foregroundStyle(WatchTone.accent)
             if let progress = WatchCardioPlanTarget.progress(elapsed: metrics.elapsed,

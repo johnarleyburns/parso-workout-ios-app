@@ -207,7 +207,7 @@ struct CadenceThisWeekWidgetView: View {
 /// Elapsed time, plus distance and a paused marker for cardio activities.
 private func cardioSummary(_ state: WorkoutLiveActivityAttributes.ContentState) -> String {
     var parts = [Format.duration(TimeInterval(state.elapsedSeconds))]
-    if let d = state.distanceMeters { parts.append(Format.distance(d)) }
+    if let distance = state.distanceText { parts.append(distance) }
     if state.cardioSymbol != nil, state.isPaused { parts.append(String(localized: "Paused")) }
     return parts.joined(separator: " · ")
 }

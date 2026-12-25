@@ -217,6 +217,8 @@ public struct CardioWorkoutSummary: Codable, Equatable, Sendable {
     public var updatedAt: Date?
     /// Apple workout effort score (1...10) written so Training Load has data.
     public var effortScore: Double?
+    /// Pauses, laps and sensor readings recorded with the workout.
+    public var detail: CardioActivityDetail?
     public init(id: UUID, type: CardioType, start: Date, end: Date,
                 distanceMeters: Double? = nil, activeEnergyKcal: Double? = nil,
                 hrSamples: [HRSamplePoint] = [], route: [LocationFix] = [],
@@ -226,8 +228,9 @@ public struct CardioWorkoutSummary: Codable, Equatable, Sendable {
                 intensityProfile: CardioIntensityProfile? = nil,
                 intensitySummary: CardioMinuteSummary? = nil,
                 metEstimate: METEstimate? = nil, updatedAt: Date? = nil,
-                effortScore: Double? = nil) {
+                effortScore: Double? = nil, detail: CardioActivityDetail? = nil) {
         self.effortScore = effortScore
+        self.detail = detail
         self.id = id; self.type = type; self.start = start; self.end = end
         self.distanceMeters = distanceMeters; self.activeEnergyKcal = activeEnergyKcal
         self.hrSamples = hrSamples; self.route = route
@@ -238,6 +241,21 @@ public struct CardioWorkoutSummary: Codable, Equatable, Sendable {
         self.intensitySummary = intensitySummary
         self.metEstimate = metEstimate
         self.updatedAt = updatedAt
+    }
+
+    /// Time moving; `end - start` also holds the pauses.
+    public var movingSeconds: TimeInterval {
+        let elapsed = max(0, end.timeIntervalSince(start))
+        return detail?.movingSeconds(elapsed: elapsed) ?? elapsed
+    }
+
+    /// Heart rate on the moving clock, for time in zones.
+    public var movingHRSamples: [HRSamplePoint] {
+        guard let pauses = detail?.pauses, !pauses.isEmpty else { return hrSamples }
+        return hrSamples.compactMap { sample in
+            guard !pauses.contains(where: { sample.t > $0.start && sample.t < $0.end }) else { return nil }
+            return HRSamplePoint(t: sample.t - CardioPauses.paused(pauses, before: sample.t), bpm: sample.bpm)
+        }
     }
 }
 
@@ -387,14 +405,28 @@ public struct LocationFix: Codable, Equatable, Sendable {
 
 public protocol LocationTracking: AnyObject {
     var fixes: [LocationFix] { get }
+    var distanceMeters: Double { get }
+    /// The recording so far, for recovery after a crash.
+    var track: RouteTrackBuilder? { get }
+    var currentPace: Double? { get }
     func start()
+    func start(type: CardioType)
     func stop()
+    /// Movement during a pause is never part of the workout.
+    func pause(at date: Date)
+    func resume(at date: Date)
 }
 
 public extension LocationTracking {
     /// Total path length of the recorded fixes, in meters. A default so callers
     /// depending only on the protocol (e.g. `CardioRecorder`) get distance for free.
     var distanceMeters: Double { GeoMath.pathDistance(fixes) }
+    var track: RouteTrackBuilder? { nil }
+    /// Seconds per kilometer right now, not the average.
+    var currentPace: Double? { nil }
+    func pause(at date: Date) {}
+    func resume(at date: Date) {}
+    func start(type: CardioType) { start() }
 }
 
 // MARK: - Distance helper

@@ -313,7 +313,10 @@ struct ExportView: View {
                 let ctx = ModelContext(container)
                 let added = try WorkoutRepository.merge(export, in: ctx)
                 await MainActor.run {
-                    if let prefs = export.preferences { prefsSink.applyImportedPreferences(prefs) }
+                    if let prefs = export.preferences {
+                        prefsSink.applyImportedPreferences(prefs)
+                        ActivityPreferences.shared.reload()
+                    }
                     let noData = added == 0 && export.sessions.isEmpty && export.cardio.isEmpty
                         && export.assessments.isEmpty && export.suggestionExclusions.isEmpty
                     let exclusionCount = export.suggestionExclusions.count

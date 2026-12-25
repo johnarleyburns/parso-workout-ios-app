@@ -183,7 +183,9 @@ struct WatchCardioSessionView: View {
         let live = watchManager.liveSummary()
         metrics.updateElapsed(live.duration)
         metrics.updateHR(watchManager.currentBPM)
-        metrics.updateDistance(watchManager.distanceMeters)
+        metrics.updateDistance(live.distanceMeters)
+        watchManager.updateSplits()
+        metrics.splitText = watchManager.route.splitText()
         metrics.lapCount = watchManager.autoLapCount
         metrics.manualLapCount = watchManager.manualLapCount
         metrics.trackLapCount(kind == .swim ? metrics.lapCount : metrics.manualLapCount)

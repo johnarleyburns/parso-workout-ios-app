@@ -1380,6 +1380,9 @@ public final class CardioWorkout {
     public var standardMETValue: Double?
     public var metBasisRaw: String?
     public var metMethodRaw: String?
+    /// Pauses, laps, sensors, shoes and best efforts as JSON (`CardioActivityDetail`).
+    /// Additive; "" when there is nothing beyond the fields above.
+    public var activityDetailData: String = ""
 
     #if canImport(SwiftData)
     @Relationship(deleteRule: .cascade, inverse: \HRSample.cardio)

@@ -94,6 +94,7 @@ extension WatchWorkoutManager {
     /// Pauses the real `HKWorkoutSession` (only one this cardio owns) exactly once.
     func pauseCardioForInactivity(at deadline: Date) {
         guard let record = cardioInactivity.record, record.pauseOrigin == nil else { return }
+        route.pause(at: deadline) // before the session reports its own, later pause
         if record.ownsSession {
             if session?.state == .running { session?.pause() }
             elapsedTracker.startPause(now: deadline)

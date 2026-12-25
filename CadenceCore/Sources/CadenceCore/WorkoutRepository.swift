@@ -1784,10 +1784,11 @@ extension WorkoutRepository {
             customTitle: completion.title,
             intensityProfile: profile,
             intensitySummary: profile.map { CardioMinuteAccumulator.summarize(
-                duration: completion.end.timeIntervalSince(completion.start),
+                duration: completion.movingSeconds,
                 samples: completion.hrSamples, profile: $0) },
             metEstimate: METEstimator.cardio(type: completion.type,
-                                              duration: completion.end.timeIntervalSince(completion.start)))
+                                              duration: completion.movingSeconds),
+            detail: completion.detail)
         let saved = try saveRecordedCardio(summary, source: .watch,
                                     healthKitWorkoutUUID: nil, in: context)
         if completion.type == .swim {
@@ -1858,6 +1859,13 @@ extension WorkoutRepository {
                               healthKitWorkoutUUID: healthKitWorkoutUUID,
                               isLogged: summary.isLogged, customTitle: summary.customTitle)
         c.intervalSummary = summary.intervalSummary
+        var detail = summary.detail ?? CardioActivityDetail()
+        if summary.route.count > 1 {
+            detail.bestEfforts = CardioRouteStore.bestEfforts(type: summary.type, route: summary.route,
+                                                              pauses: detail.pauses,
+                                                              distance: summary.distanceMeters)
+        }
+        c.activityDetail = detail
         if let profile = summary.intensityProfile {
             c.intensityProfile = profile
             c.effectiveRestingHR = profile.restingHR
@@ -1865,8 +1873,8 @@ extension WorkoutRepository {
             c.heartRateMaximumSourceRaw = profile.maximumHRSource.rawValue
         }
         if let intensity = summary.intensitySummary ?? summary.intensityProfile.map({ profile in
-            CardioMinuteAccumulator.summarize(duration: summary.end.timeIntervalSince(summary.start),
-                                               samples: summary.hrSamples,
+            CardioMinuteAccumulator.summarize(duration: summary.movingSeconds,
+                                               samples: summary.movingHRSamples,
                                                profile: profile)
         }) {
             c.intensitySummary = intensity
@@ -2020,6 +2028,7 @@ extension WorkoutRepository {
                 intensityProfileData: c.intensityProfileData.isEmpty ? nil : c.intensityProfileData,
                 standardMETMinutes: c.standardMETMinutes, standardMETValue: c.standardMETValue,
                 metBasisRaw: c.metBasisRaw, metMethodRaw: c.metMethodRaw,
+                activityDetailData: c.activityDetailData.isEmpty ? nil : c.activityDetailData,
                 hrSamples: c.orderedHRSamples.map { ExportHRSample(t: $0.t, bpm: $0.bpm) },
                 routeSamples: c.orderedRouteSamples.map {
                     ExportRouteSample(t: $0.t, lat: $0.lat, lon: $0.lon, elevation: $0.elevation)
@@ -2307,6 +2316,7 @@ extension WorkoutRepository {
             cardio.standardMETValue = ec.standardMETValue
             cardio.metBasisRaw = ec.metBasisRaw
             cardio.metMethodRaw = ec.metMethodRaw
+            cardio.activityDetailData = ec.activityDetailData ?? ""
             context.insert(cardio)
             for hr in ec.hrSamples ?? [] {
                 context.insert(HRSample(t: hr.t, bpm: hr.bpm, cardio: cardio))

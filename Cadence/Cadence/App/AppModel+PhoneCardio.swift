@@ -15,6 +15,8 @@ final class PhoneCardioContext {
     /// Swim only: kept current by the swim view.
     var laps = 0
     var targetLaps = 20
+    /// Announces each finished mile or kilometer; nil for sports without one.
+    var splitCues: SplitCueTracker?
     init(recorder: CardioRecorder?, customTitle: String? = nil, goalMeters: Double? = nil) {
         self.recorder = recorder; self.customTitle = customTitle; self.goalMeters = goalMeters
     }
@@ -47,7 +49,11 @@ extension AppModel: PhoneCardioLifecycleActions {
         let session = PhoneLiveCardioSession(id: sessionID, type: type, route: route, start: start,
                                              sensorProfile: profile, autoPauseEnabled: autoPauseEnabled)
         phoneCardioContexts = [session.id: context]
+        if profile == .outdoor, type == .run || type == .walk || type == .cycle {
+            context.splitCues = SplitCueTracker(unit: DistanceFormat.storedUnit())
+        }
         phoneCardioLastBPM = nil
+        lastCardioJournalAt = .distantPast
         autoEndedCardio = nil
         phoneCardio.attach(session: session)
         syncPhoneCardioLiveActivity()
@@ -58,6 +64,7 @@ extension AppModel: PhoneCardioLifecycleActions {
     func endPhoneCardio(_ id: UUID) {
         guard phoneCardio.session?.id == id else { return }
         phoneCardioContexts[id] = nil
+        clearCardioJournal()
         phoneCardio.detachTerminalSession()
         WorkoutLiveActivityCoordinator.shared.end()
     }
@@ -91,6 +98,8 @@ extension AppModel: PhoneCardioLifecycleActions {
             phoneCardio.recordEvidence(.heartRate(bpm: bpm, sampleAt: now, restingHR: nil, maxHR: nil), at: now)
         }
         phoneCardioLastBPM = bpm
+        journalPhoneCardio(now: now)
+        announceSplitIfDue()
     }
 
     func phoneCardioUserAction() { phoneCardio.recordEvidence(.userAction, at: Date()) }
@@ -133,7 +142,7 @@ extension AppModel: PhoneCardioLifecycleActions {
     func pauseForInactivity(session: PhoneLiveCardioSession, at: Date) {
         // Recorder pause only: the Watch HR session and GPS remain owned until the
         // workout is resumed or finalized, so a resume never loses its sensors.
-        phoneCardioContexts[session.id]?.recorder?.pause()
+        phoneCardioContexts[session.id]?.recorder?.pause(at: at)
     }
 
     func finalizePhoneCardio(sessionID: UUID, endedAt: Date, reason: PhoneCardioFinalizeReason) async {
@@ -171,7 +180,7 @@ extension AppModel: PhoneCardioLifecycleActions {
                 summary.targetDistanceMeters = ctx.goalMeters
                 summary.intensityProfile = profile
                 summary.intensitySummary = CardioMinuteAccumulator.summarize(
-                    duration: active, samples: summary.hrSamples, profile: profile)
+                    duration: active, samples: summary.movingHRSamples, profile: profile)
                 summary.metEstimate = METEstimator.cardio(type: summary.type, duration: active)
                 saved = try? WorkoutRepository.saveRecordedCardio(
                     summary, source: .iphone, healthKitWorkoutUUID: nil, in: modelContext)
@@ -188,6 +197,7 @@ extension AppModel: PhoneCardioLifecycleActions {
         }
         parkedCardio.clear()
         phoneCardioContexts[sessionID] = nil
+        if saved != nil { clearCardioJournal() }
         if let saved { autoEndedCardio = AutoEndedCardio(sessionID: sessionID, workout: saved, endedAt: endedAt) }
         WorkoutLiveActivityCoordinator.shared.end()
     }

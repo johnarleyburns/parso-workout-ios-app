@@ -175,6 +175,7 @@ extension WatchWorkoutManager {
         sessionStart = recovered.startDate ?? Date()
         // Restore Watch cardio ownership from its durable record, then finalize it if overdue.
         if restoreCardioInactivity(), !isActive { return }
+        recoverRoute()
         // An overdue inactivity record finalizes at its STORED deadline before anything resumes.
         reconcileWatchStrengthInactivity()
         if case .endNow(let startedAt) = WatchSessionOwnership.backgroundVerdict(

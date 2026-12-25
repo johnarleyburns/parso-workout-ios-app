@@ -1,3 +1,4 @@
+import CadenceCore
 import CadenceFeatures
 import Foundation
 
@@ -12,6 +13,7 @@ public enum WatchVoiceCue: Equatable, Sendable {
     case warning(seconds: Int?)
     case restComplete
     case workoutComplete
+    case split(SplitCue)
 
     public var speechText: String {
         switch self {
@@ -38,6 +40,8 @@ public enum WatchVoiceCue: Equatable, Sendable {
             return "Rest complete"
         case .workoutComplete:
             return "Workout complete"
+        case .split(let cue):
+            return SplitCuePhrase.spoken(cue)
         }
     }
 
@@ -50,6 +54,7 @@ public enum WatchVoiceCue: Equatable, Sendable {
         case .warning(let seconds): return "warning:\(seconds.map(String.init) ?? "")"
         case .restComplete: return "restComplete"
         case .workoutComplete: return "workoutComplete"
+        case .split(let cue): return "split:\(cue.index)"
         }
     }
 }

@@ -2,6 +2,7 @@ import SwiftUI
 import MapKit
 import CadenceCore
 import CadenceFeatures
+import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 /// Compact live route panel for a GPS interval session. It shows the same

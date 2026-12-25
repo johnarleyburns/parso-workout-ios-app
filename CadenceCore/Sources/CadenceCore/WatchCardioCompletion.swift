@@ -23,6 +23,10 @@ public struct WatchCardioCompletion: Codable, Equatable, Sendable {
     /// occurrence. Optional so legacy completions decode unchanged.
     public let scheduledWorkoutID: UUID?
     public let scheduledOccurrenceDayKey: String?
+    /// Pauses, laps, sensors and race leg. Additive: older completions have none.
+    public let detail: CardioActivityDetail?
+    /// The route follows as its own file (`WatchRouteFile`).
+    public let hasRoute: Bool?
 
     public init(id: UUID = UUID(), type: CardioType, title: String? = nil,
                 start: Date, end: Date, distanceMeters: Double? = nil,
@@ -31,6 +35,7 @@ public struct WatchCardioCompletion: Codable, Equatable, Sendable {
                 swimmingLapCount: Int? = nil, poolLengthMeters: Double? = nil,
                 scheduledWorkoutID: UUID? = nil,
                 scheduledOccurrenceDayKey: String? = nil,
+                detail: CardioActivityDetail? = nil, hasRoute: Bool? = nil,
                 version: Int = currentVersion) {
         self.version = version; self.id = id; self.type = type; self.title = title
         self.start = start; self.end = end
@@ -39,8 +44,15 @@ public struct WatchCardioCompletion: Codable, Equatable, Sendable {
         self.poolLengthMeters = type == .swim ? poolLengthMeters : nil
         self.scheduledWorkoutID = scheduledWorkoutID
         self.scheduledOccurrenceDayKey = scheduledOccurrenceDayKey
+        self.detail = detail; self.hasRoute = hasRoute
         self.hrSamples = hrSamples; self.avgHeartRate = avgHeartRate
         self.maxHeartRate = maxHeartRate; self.gpsEnabled = gpsEnabled
+    }
+
+    /// Time moving; older Watch builds sent no pauses, so theirs is the whole span.
+    public var movingSeconds: TimeInterval {
+        let elapsed = end.timeIntervalSince(start)
+        return detail?.movingSeconds(elapsed: elapsed) ?? elapsed
     }
 
     public func encoded() throws -> Data { try JSONEncoder().encode(self) }

@@ -20,6 +20,7 @@ extension WatchWorkoutManager {
     static var healthShareTypes: Set<HKSampleType> {
         var types: Set<HKSampleType> = [
             HKObjectType.workoutType(),
+            HKSeriesType.workoutRoute(),
             HKObjectType.quantityType(forIdentifier: .distanceWalkingRunning)!,
             HKObjectType.quantityType(forIdentifier: .distanceCycling)!,
             HKObjectType.quantityType(forIdentifier: .distanceSwimming)!,

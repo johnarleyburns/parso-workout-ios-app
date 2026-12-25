@@ -67,7 +67,8 @@ final class WorkoutLiveActivityCoordinator {
     private func cardioState(_ c: PhoneCardioLiveActivityContent) -> WorkoutLiveActivityAttributes.ContentState {
         .init(status: c.isPaused ? String(localized: "Paused") : String(localized: "Active"),
               elapsedSeconds: c.elapsedSeconds, isPaused: c.isPaused,
-              cardioSymbol: c.symbol, distanceMeters: c.distanceMeters)
+              cardioSymbol: c.symbol, distanceMeters: c.distanceMeters,
+              distanceText: c.distanceMeters.map { Format.distance($0) })
     }
 
     func update(elapsedSeconds: Int, status: String, isPaused: Bool,

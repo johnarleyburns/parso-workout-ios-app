@@ -14,12 +14,15 @@ extension WatchWorkoutManager {
     }
 
     func enqueueCardioCompletion(type: CardioType, title: String? = nil,
-                                 summary: SavedWorkoutSummary, endedAt: Date = Date(),
+                                 summary: SavedWorkoutSummary, endedAt: Date? = nil,
                                  ignoringSessionStart: Bool = false) {
+        // The workout ended when End was pressed, not when the summary was closed.
+        let endedAt = endedAt ?? summary.endedAt
         let timing = WatchCardioTiming(cardioSessionStart: ignoringSessionStart ? nil : cardioSessionStart,
                                        measuredDuration: summary.duration, endedAt: endedAt)
+        let id = UUID()
         let completion = WatchCardioCompletion(
-            type: type, title: title, start: timing.start,
+            id: id, type: type, title: title, start: timing.start,
             end: timing.end, distanceMeters: summary.distanceMeters,
             hrSamples: summary.hrSamples,
             avgHeartRate: summary.avgHR, maxHeartRate: summary.maxHR,
@@ -27,7 +30,8 @@ extension WatchWorkoutManager {
             swimmingLapCount: activeSwimSpec?.poolLengthMeters != nil ? autoLapCount : nil,
             poolLengthMeters: activeSwimSpec?.poolLengthMeters,
             scheduledWorkoutID: activeScheduledOccurrence?.scheduledWorkoutID,
-            scheduledOccurrenceDayKey: activeScheduledOccurrence?.occurrenceDayKey)
+            scheduledOccurrenceDayKey: activeScheduledOccurrence?.occurrenceDayKey,
+            detail: activityDetail(for: summary, endedAt: timing.end), hasRoute: queueRoute(for: id))
         guard !pendingCardioCompletions.contains(where: { $0.id == completion.id }) else { return }
         pendingCardioCompletions.append(completion)
         persistPendingCardioCompletions()
@@ -49,6 +53,7 @@ extension WatchWorkoutManager {
             guard let data = try? completion.encoded() else { continue }
             session.transferUserInfo(["action": "cardio_completion", "payload": data])
         }
+        flushPendingRoutes()
         if !pendingCardioCompletions.isEmpty { phoneSyncState = .syncing(Date()) }
     }
 

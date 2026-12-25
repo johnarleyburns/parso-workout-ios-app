@@ -129,18 +129,18 @@ extension WatchWorkoutManager: WCSessionDelegate {
         if WatchHRMessage.isWatchHRPayload(message) { return handleHeartRateProtocol(message) }
         if message["action"] as? String == "cardio_completion_ack",
            let rawID = message["id"] as? String, let id = UUID(uuidString: rawID) {
-            acknowledgeCardioCompletion(id)
-            return ["ack": true]
+            acknowledgeCardioCompletion(id); return ["ack": true]
+        }
+        if message["action"] as? String == WatchRouteFile.acknowledgement, let id = message["id"] as? String {
+            WatchRouteOutbox.remove(id); return ["ack": true]
         }
         if message["action"] as? String == "strength_completion_ack",
            let rawID = message["id"] as? String, let id = UUID(uuidString: rawID) {
-            acknowledgeWeekOverlay(id: id)
-            return ["ack": true]
+            acknowledgeWeekOverlay(id: id); return ["ack": true]
         }
         if message["action"] as? String == "mindfulness_completion_ack",
            let rawID = message["id"] as? String, let id = UUID(uuidString: rawID) {
-            WatchMindfulnessSync.shared.acknowledge(id); acknowledgeWeekOverlay(id: id)
-            return ["ack": true]
+            WatchMindfulnessSync.shared.acknowledge(id); acknowledgeWeekOverlay(id: id); return ["ack": true]
         }
         guard let rawAction = message[WatchSync.Key.command] as? String,
               let action = WatchHRCommand.Action(rawValue: rawAction) else { return ["ack": false] }

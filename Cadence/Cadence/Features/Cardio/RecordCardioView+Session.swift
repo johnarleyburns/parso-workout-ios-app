@@ -122,11 +122,11 @@ extension RecordCardioView {
         let profile = await cardioIntensityProfile(model: model, settings: settings)
         summary.intensityProfile = profile
         summary.intensitySummary = CardioMinuteAccumulator.summarize(
-            duration: summary.end.timeIntervalSince(summary.start),
-            samples: summary.hrSamples, profile: profile)
+            duration: summary.movingSeconds,
+            samples: summary.movingHRSamples, profile: profile)
         summary.applyEstimatedIntensity(estimatedIntensity)
         summary.metEstimate = METEstimator.cardio(type: summary.type,
-                                                   duration: summary.end.timeIntervalSince(summary.start))
+                                                   duration: summary.movingSeconds)
         let saved = try? WorkoutRepository.saveRecordedCardio(summary, source: .iphone,
                                                                healthKitWorkoutUUID: nil, in: context)
         if let saved {

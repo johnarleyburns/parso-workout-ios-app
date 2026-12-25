@@ -272,6 +272,7 @@ public struct ExportCardio: Codable, Equatable, Sendable {
     public var standardMETValue: Double?
     public var metBasisRaw: String?
     public var metMethodRaw: String?
+    public var activityDetailData: String?
     public var hrSamples: [ExportHRSample]?
     public var routeSamples: [ExportRouteSample]?
     public init(id: UUID, type: String, start: Date, end: Date?, distanceMeters: Double?,
@@ -286,7 +287,7 @@ public struct ExportCardio: Codable, Equatable, Sendable {
                 trainingZonePolicyRaw: String? = nil, intensitySummaryData: String? = nil,
                 intensityProfileData: String? = nil, standardMETMinutes: Double? = nil,
                 standardMETValue: Double? = nil, metBasisRaw: String? = nil,
-                metMethodRaw: String? = nil,
+                metMethodRaw: String? = nil, activityDetailData: String? = nil,
                 hrSamples: [ExportHRSample]? = nil, routeSamples: [ExportRouteSample]? = nil) {
         self.id = id; self.type = type; self.start = start; self.end = end
         self.distanceMeters = distanceMeters; self.activeEnergyKcal = activeEnergyKcal
@@ -308,6 +309,7 @@ public struct ExportCardio: Codable, Equatable, Sendable {
         self.standardMETValue = standardMETValue
         self.metBasisRaw = metBasisRaw
         self.metMethodRaw = metMethodRaw
+        self.activityDetailData = activityDetailData
         self.hrSamples = hrSamples; self.routeSamples = routeSamples
     }
 }
@@ -401,6 +403,8 @@ public struct ExportPreferences: Codable, Equatable, Sendable {
     public var excludedEquipmentIDs: [String]?
     /// Whether the earned Supporter badge is shown on Today.
     public var showSupporterBadge: Bool?
+    /// Split announcements, route privacy, shoes and bikes.
+    public var activity: ActivityPreferencesSnapshot?
     public init(unit: String? = nil, distanceUnit: String? = nil,
                 prRule: String? = nil, oneRepMaxFormula: String? = nil,
                 restSeconds: Int? = nil,
@@ -420,7 +424,8 @@ public struct ExportPreferences: Codable, Equatable, Sendable {
                 testRecommendationSnoozes: [String: Date]? = nil,
                 userAge: Int? = nil, cardioMaximumHROverride: Double? = nil,
                 excludedEquipmentIDs: [String]? = nil,
-                showSupporterBadge: Bool? = nil) {
+                showSupporterBadge: Bool? = nil, activity: ActivityPreferencesSnapshot? = nil) {
+        self.activity = activity
         self.unit = unit; self.distanceUnit = distanceUnit; self.prRule = prRule; self.oneRepMaxFormula = oneRepMaxFormula
         self.restSeconds = restSeconds; self.warmupMinutes = warmupMinutes; self.cooldownMinutes = cooldownMinutes
         self.autoStartRest = autoStartRest; self.idleTimeoutMinutes = idleTimeoutMinutes

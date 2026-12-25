@@ -1,11 +1,10 @@
 import SwiftUI
 import MapKit
-import CadenceCore
 import CadencePhoneFeatures
 
 /// Where the workout went, straight under its numbers. A tap opens it larger.
 struct CardioSummaryRouteCard: View {
-    let route: [LocationFix]
+    let route: [(lat: Double, lon: Double)]
     let onOpen: () -> Void
 
     var body: some View {
@@ -27,7 +26,7 @@ struct CardioSummaryRouteCard: View {
 }
 
 struct CardioSummaryRouteMap: View {
-    let route: [LocationFix]
+    let route: [(lat: Double, lon: Double)]
     let isInteractive: Bool
 
     var body: some View {

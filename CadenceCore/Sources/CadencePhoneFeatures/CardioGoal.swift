@@ -27,7 +27,7 @@ public struct LiveGoalProgress: Equatable, Sendable {
 
 /// A route light enough to redraw every second, however long the workout is.
 public enum LiveRoute {
-    public static func points(_ fixes: [LocationFix], limit: Int = 400) -> [LocationFix] {
+    public static func points<Point>(_ fixes: [Point], limit: Int = 400) -> [Point] {
         guard fixes.count > limit, limit > 1 else { return fixes }
         // The stride only changes when the route doubles, so the line stays still.
         var stride = 1

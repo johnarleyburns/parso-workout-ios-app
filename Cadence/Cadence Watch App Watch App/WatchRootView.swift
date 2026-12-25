@@ -127,7 +127,7 @@ struct WatchRootView: View {
                 WatchCardioSetupView(kind: .swim, location: $cardioLocation, lapLength: $cardioLapLength,
                                      unit: watchAppSettings.unit,
                                      plannedDurationSeconds: planned.plannedDurationSeconds,
-                                     targetZone: planned.targetZone) { spec in
+                                     targetZone: planned.targetZone, initialMode: .steady) { spec in
                     if spec.trainingMode == .intervals {
                         let plan = IntervalProtocolCatalog.option(id: spec.intervalProtocolID).plan
                         activeIntervalSession = ActiveIntervalSession(

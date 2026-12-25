@@ -77,7 +77,7 @@ struct TimerCardioSetupView: View {
                          estimatedIntensity: estimatedIntensity,
                          onSaved: onSaved)
         } else if startedSwim {
-            SwimRecordView(estimatedIntensity: estimatedIntensity, onSaved: onSaved)
+            SwimRecordView(estimatedIntensity: estimatedIntensity, entry: .ready, onSaved: onSaved)
         } else if started, selectedType.usesGPS, !indoors {
             OutdoorCardioView(type: selectedType,
                               customTitle: customTitle,
@@ -131,7 +131,7 @@ struct TimerCardioSetupView: View {
                         detail: hero.detail,
                         rationale: hero.rationale,
                         citationIDs: suggestion?.citationIDs ?? [],
-                        tint: CadenceTheme.cardio,
+                        tint: CadenceTheme.accent,
                         showsAction: false,
                         isPlain: true,
                         action: saveAndStart)
@@ -149,7 +149,7 @@ struct TimerCardioSetupView: View {
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if !scheduleOnly {
-                    CadencePrimaryButton(title: "Start", tint: CadenceTheme.cardio) {
+                    CadencePrimaryButton(title: "Start", tint: CadenceTheme.accent) {
                         Haptics.selection()
                         saveAndStart()
                     }
@@ -162,6 +162,7 @@ struct TimerCardioSetupView: View {
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showingOptions) { optionsSheet }
             .onAppear { loadSettings() }
+            .onChange(of: mode) { _, picked in settings.lastCardioMode = picked }
         }
         .accessibilityIdentifier("timerCardio.screen")
     }
@@ -343,9 +344,11 @@ struct TimerCardioSetupView: View {
 
     private func loadSettings() {
         let ws = settings.lastCardioSettings
-        preWorkoutCountdown = ws.preWorkoutCountdown
+        preWorkoutCountdown = settings.preWorkoutCountdown
         useHR = ws.useHRMonitoring
         interval = settings.cardioIntervalSelection
+        // What was picked last, unless a plan already says how to train.
+        if suggestion == nil { mode = settings.lastCardioMode }
     }
 
     private func saveAndStart() {

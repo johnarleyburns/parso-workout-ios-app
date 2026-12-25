@@ -147,7 +147,7 @@ struct CardioGoalPickerView: View {
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 CadenceBottomBar {
-                    CadencePrimaryButton(title: "Done", tint: CadenceTheme.cardio) {
+                    CadencePrimaryButton(title: "Done", tint: CadenceTheme.accent) {
                         if showingCustom {
                             applyCustom()
                         }
@@ -200,7 +200,7 @@ struct CardioGoalPickerView: View {
             HStack(spacing: 8) {
                 Image(systemName: selectedGoalMeters == meters ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(selectedGoalMeters == meters
-                                     ? CadenceTheme.cardio : CadenceTheme.textSecondary)
+                                     ? CadenceTheme.accent : CadenceTheme.textSecondary)
                     .accessibilityHidden(true)
                 Text(title)
                     .cadenceFont(.bodyMedium)
@@ -285,7 +285,7 @@ struct CardioPhaseDurationSheet: View {
                     .accessibilityIdentifier("cardio.phase.minutes")
                 }
                 Spacer(minLength: 0)
-                CadencePrimaryButton(title: "Done", tint: CadenceTheme.cardio) {
+                CadencePrimaryButton(title: "Done", tint: CadenceTheme.accent) {
                     onClose()
                 }
                 .accessibilityIdentifier("cardio.phase.done")
@@ -338,7 +338,7 @@ struct CardioNumberPickerSheet: View {
                     .padding(.horizontal, CadenceTheme.cardInset)
                 }
                 Spacer(minLength: 0)
-                CadencePrimaryButton(title: "Done", tint: CadenceTheme.cardio) {
+                CadencePrimaryButton(title: "Done", tint: CadenceTheme.accent) {
                     onClose()
                 }
                 .accessibilityIdentifier("boxing.picker.done")

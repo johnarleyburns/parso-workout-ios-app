@@ -18,9 +18,16 @@ on:
         type: choice
         options: [both, dark, light]
         default: both
+      every_screen:
+        description: Also capture every screen, for a design check (slow, never published)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+
+env:
+  CADENCE_SCREENSHOT_EVERY_SCREEN: ${{ inputs.every_screen && '1' || '0' }}
 
 jobs:
   screenshots:

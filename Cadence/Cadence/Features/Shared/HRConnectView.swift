@@ -63,7 +63,7 @@ struct HRConnectView: View {
                         }
                     }
                     Spacer(minLength: 12).frame(maxHeight: 40)
-                    CadencePrimaryButton(title: "Done", tint: CadenceTheme.cardio) {
+                    CadencePrimaryButton(title: "Done", tint: CadenceTheme.accent) {
                         finish()
                     }
                     .accessibilityIdentifier("hrConnect.done")

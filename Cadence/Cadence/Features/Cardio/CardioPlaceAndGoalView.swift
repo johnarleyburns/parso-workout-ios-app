@@ -26,39 +26,20 @@ struct CardioPlaceAndGoalView: View {
     var body: some View {
         if type.usesGPS {
             VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
-                HStack(spacing: 0) {
-                    place("Outdoors (GPS)", icon: "location.fill", isIndoors: false, id: "goal.outdoors")
-                    place("Indoors", icon: "house.fill", isIndoors: true, id: "goal.indoors")
-                }
-                .padding(4)
-                .background(CadenceTheme.card, in: Capsule())
-                .accessibilityElement(children: .contain)
-                .accessibilityIdentifier("goal.indoorsOutdoors")
+                CardioSegmentedChoice(
+                    options: [.init(value: false, title: "Outdoors (GPS)", icon: "location.fill",
+                                    identifier: "goal.outdoors"),
+                              .init(value: true, title: "Indoors", icon: "house.fill", identifier: "goal.indoors")],
+                    selection: $indoors, identifier: "goal.indoorsOutdoors")
                 if offersGoal { goals }
             }
             .sheet(isPresented: $showingCustom) {
                 CardioGoalPickerView(type: type, selectedGoalMeters: $goalMeters,
                                      startsWithCustom: true, onClose: { showingCustom = false })
             }
+        } else if type == .swim, mode == .steady {
+            SwimLapGoalRow()
         }
-    }
-
-    private func place(_ title: LocalizedStringKey, icon: String, isIndoors: Bool, id: String) -> some View {
-        let selected = indoors == isIndoors
-        return Button {
-            Haptics.selection()
-            indoors = isIndoors
-        } label: {
-            Label(title, systemImage: icon)
-                .cadenceFont(.bodySemibold)
-                .foregroundStyle(selected ? CadenceTheme.onAccent : CadenceTheme.textSecondary)
-                .frame(maxWidth: .infinity, minHeight: CadenceTheme.chipHeight)
-                .background { if selected { Capsule().fill(CadenceTheme.cardio) } }
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier(id)
-        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private var goals: some View {
@@ -92,7 +73,7 @@ struct CardioPlaceAndGoalView: View {
                 .foregroundStyle(selected ? CadenceTheme.onAccent : CadenceTheme.textPrimary)
                 .padding(.horizontal, 20)
                 .frame(minHeight: 52)
-                .background(selected ? CadenceTheme.cardio : CadenceTheme.card, in: Capsule())
+                .background(selected ? CadenceTheme.accent : CadenceTheme.card, in: Capsule())
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)

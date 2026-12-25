@@ -152,14 +152,14 @@ extension WatchScreenshotCatalogContent {
                 WatchCardioSetupView(kind: .run, location: $cardioLocation,
                                      lapLength: $cardioLapLength, unit: settings.unit,
                                      plannedDurationSeconds: 1800, targetZone: 3,
-                                     initialStage: .setup, onStart: { _ in })
+                                     initialMode: .steady, onStart: { _ in })
             }
         case .watchCardioSetupProtocolsView:
             NavigationStack {
                 WatchCardioSetupView(kind: .run, location: $cardioLocation,
                                      lapLength: $cardioLapLength, unit: settings.unit,
                                      plannedDurationSeconds: 1800, targetZone: 3,
-                                     initialStage: .protocols, initialProtocolID: "tabata",
+                                     initialMode: .intervals, initialStage: .protocols, initialProtocolID: "tabata",
                                      onStart: { _ in })
             }
         case .watchCardioSetupIntervalReviewView:
@@ -167,7 +167,7 @@ extension WatchScreenshotCatalogContent {
                 WatchCardioSetupView(kind: .run, location: $cardioLocation,
                                      lapLength: $cardioLapLength, unit: settings.unit,
                                      plannedDurationSeconds: 1800, targetZone: 3,
-                                     initialStage: .intervalReview, initialProtocolID: "tabata",
+                                     initialMode: .intervals, initialProtocolID: "tabata",
                                      onStart: { _ in })
             }
         case .watchCardioStartingView:
@@ -181,6 +181,8 @@ extension WatchScreenshotCatalogContent {
             } else {
                 ProgressView()
             }
+        case .watchRoutePage:
+            NavigationStack { WatchRoutePage(isShowing: true) }
         case .watchCardioLivePerformanceView:
             if let metrics = fixtures.cardioMetrics {
                 WatchCardioView(metrics: metrics, kind: .run, spec: WatchScreenshotData.cardioSpec,

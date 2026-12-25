@@ -108,7 +108,7 @@ struct CardioLiveActionBar: View {
                 }
                 CadencePrimaryButton(
                     title: isPaused ? "Resume" : "Pause",
-                    tint: isPaused ? CadenceTheme.cardio : pauseTint) {
+                    tint: isPaused ? CadenceTheme.accent : pauseTint) {
                         onPauseToggle()
                     }
                     .accessibilityIdentifier("\(idPrefix).pause")
@@ -200,7 +200,7 @@ struct CardioGuidedPhaseOverlay: View {
             pauseShowsTitle: true,
             finishTitle: phase == .warmup ? String(localized: "Skip") : String(localized: "End"),
             finishSystemImage: "chevron.forward.2",
-            finishTint: CadenceTheme.cardio,
+            finishTint: CadenceTheme.accent,
             onFinish: onFinish,
             liveMetric: liveMetric ?? AnyView(GuidedPhaseLiveHRView(idPrefix: idPrefix)),
             subtitle: subtitle,
@@ -222,7 +222,7 @@ struct CardioInfoSheet<Content: View>: View {
                 VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
                     content()
                     Spacer(minLength: 0)
-                    CadencePrimaryButton(title: "Done", tint: CadenceTheme.cardio) {
+                    CadencePrimaryButton(title: "Done", tint: CadenceTheme.accent) {
                         dismiss()
                     }
                     .accessibilityIdentifier("cardio.info.done")

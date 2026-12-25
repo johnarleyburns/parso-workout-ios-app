@@ -12,6 +12,7 @@ import CadencePhoneFeatures
 /// target laps, nothing complex."
 struct SwimRecordView: View {
     var estimatedIntensity: EstimatedCardioIntensity? = nil
+    var entry: SwimEntry = .setup
     /// Notifies the presenter (Home) the instant a workout is persisted, so its
     /// history-derived surfaces refresh without waiting for app re-entry.
     var onSaved: (CardioWorkout) -> Void = { _ in }
@@ -25,6 +26,8 @@ struct SwimRecordView: View {
     @State private var started = false
     @State private var startDate = Date()
     @State private var targetLaps = 20
+    @State private var gettingReady = false
+    @State private var didAppear = false
     @State private var laps = 0
     @State private var mode: CardioTrainingMode = .steady
     @State private var interval = CardioIntervalSelection(storedID: nil)
@@ -50,6 +53,12 @@ struct SwimRecordView: View {
                     rootTabSelection.wrappedValue = .home
                     dismiss()
                 })
+            } else if gettingReady {
+                PreWorkoutCountdownView(
+                    seconds: settings.preWorkoutCountdown,
+                    soundsEnabled: settings.workoutSounds,
+                    onStart: { gettingReady = false; begin() },
+                    onCancel: { cancelled = true; model.stopWatchWorkout(); dismiss() })
             } else {
                 NavigationStack {
                     Group {
@@ -89,8 +98,13 @@ struct SwimRecordView: View {
         .onChange(of: pausedAt != nil) { _, paused in announceCardioPaused(paused) }
         .onAppear {
             model.phoneCardioHasLiveView = true
+            guard !didAppear else { return }
+            didAppear = true
             interval = settings.cardioIntervalSelection
+            targetLaps = settings.swimTargetLaps
+            mode = entry == .setup ? settings.lastCardioMode : .steady
             adoptParked()
+            if entry == .ready, !started { getReady() }
         }
         .onDisappear { model.phoneCardioHasLiveView = false; parkIfMinimized() }
         .onChange(of: laps) { _, new in
@@ -156,18 +170,7 @@ struct SwimRecordView: View {
                     Spacer()
                 }
                 CardioModeCompactPicker(mode: $mode, interval: $interval)
-                if mode == .steady {
-                    Stepper(value: $targetLaps, in: 1...200) {
-                        HStack(spacing: CadenceTheme.rowGap) {
-                            Text("Target laps")
-                                .fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 8)
-                            Text("\(targetLaps)").monospacedDigit()
-                        }
-                        .frame(minHeight: CadenceTheme.rowMinHeight)
-                    }
-                    .accessibilityIdentifier("swim.targetLaps")
-                }
+                if mode == .steady { SwimLapGoalRow() }
 
                 HStack {
                     @Bindable var settings = settings
@@ -178,27 +181,38 @@ struct SwimRecordView: View {
                 Button {
                     if mode == .intervals {
                         settings.lastIntervalProtocolID = interval.protocolID
+                        settings.lastCardioMode = .intervals
                         intervalPlan = interval.plan
                         return
                     }
-                    startDate = Date(); started = true
-                    let ctx = PhoneCardioContext(recorder: nil)
-                    ctx.targetLaps = targetLaps
-                    phoneSessionID = model.beginPhoneCardio(
-                        type: .swim, route: "swim", start: startDate, profile: .timerOnly,
-                        autoPauseEnabled: settings.lastCardioSettings.autoPause, context: ctx)
+                    settings.lastCardioMode = .steady
+                    getReady()
                 } label: {
                     Label(mode == .intervals ? "Start \(interval.title)" : "Start",
                           systemImage: "play.fill")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(CadencePrimaryButtonStyle(tint: .blue))
+                .buttonStyle(CadencePrimaryButtonStyle())
                 .accessibilityIdentifier("swim.start")
             }
             .padding(.horizontal, CadenceTheme.pagePaddingCompact)
             .padding(.vertical, CadenceTheme.pageTopInset)
         }
         .background(CadenceTheme.groupedSurface.ignoresSafeArea())
+    }
+
+    private func getReady() {
+        targetLaps = settings.swimTargetLaps
+        if settings.preWorkoutCountdown > 0 { gettingReady = true } else { begin() }
+    }
+
+    private func begin() {
+        startDate = Date(); started = true
+        let ctx = PhoneCardioContext(recorder: nil)
+        ctx.targetLaps = targetLaps
+        phoneSessionID = model.beginPhoneCardio(
+            type: .swim, route: "swim", start: startDate, profile: .timerOnly,
+            autoPauseEnabled: settings.lastCardioSettings.autoPause, context: ctx)
     }
 
     private func endSwim() {
@@ -293,7 +307,7 @@ private struct SwimLiveScreen: View {
                     CardioLiveActionBar(isPaused: true, onPauseToggle: onPauseToggle,
                                         onEnd: onEnd, onMinimize: { dismiss() }, idPrefix: "swim")
                 } else {
-                    CadencePrimaryButton(title: "Lap", tint: CadenceTheme.cardio) {
+                    CadencePrimaryButton(title: "Lap", tint: CadenceTheme.accent) {
                         Haptics.selection()
                         laps += 1
                     }
@@ -348,7 +362,7 @@ private struct SwimLapsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             RedesignLiveMetric(title: "Laps", value: "\(laps)",
-                               tint: CadenceTheme.cardio, identifier: "swim.laps")
+                               tint: CadenceTheme.accent, identifier: "swim.laps")
             Text(verbatim: "\(targetLaps) target")
                 .cadenceFont(.caption)
                 .foregroundStyle(CadenceTheme.textSecondary)

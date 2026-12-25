@@ -30,30 +30,19 @@ struct WatchCardioFieldTest20261218Tests {
 
     @Test func runSteadyStateAndIntervalsSetupAreVerticallyScrollable() throws {
         let setup = try watch("WatchCardioSetupView.swift")
-        let chooser = try slice(setup, from: "private var chooserContent", to: "var usesGPSOption")
-        #expect(chooser.contains("ScrollView"))
-        #expect(chooser.contains("WatchCardioModeChooser("))
-
-        let steady = try watch("WatchCardioSetupView+Steady.swift")
-        #expect(steady.contains("ScrollView"))
-        #expect(steady.contains("WatchTitleSubtitleCard(title: modeTitle(mode)"))
-        #expect(steady.contains("watch.cardio.gps"))
-        #expect(steady.contains("startButton(title: buttonTitle)"))
-        // Since 2026-12-25 every option is on this page; there is no Details page.
-        #expect(steady.contains("WatchCardioGoalOptions("))
-        #expect(steady.contains("WatchWorkoutViewsView("))
-        #expect(!steady.contains("Label(\"Details\""))
-
-        let review = try slice(setup, from: "private var intervalReviewContent", to: "func startButton")
-        #expect(review.contains("ScrollView"))
-        #expect(review.contains("watch.cardio.interval.change"))
-        #expect(!review.contains("watch.cardio.interval.warmup"))
-        #expect(startButtonRowIsBeforeIntervalReviewStart(review))
-        #expect(review.contains("startButton(title: \"Start\")"))
-        #expect(review.contains(".frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)"))
-
+        let page = try watch("WatchCardioSetupView+Page.swift")
+        #expect(page.contains("ScrollView"))
+        // Since 2026-12-25 there is one page: the choice, its options and Start.
+        #expect(page.contains("WatchCardioModePicker("))
+        #expect(page.contains("watch.cardio.interval.change"))
+        #expect(!page.contains("watch.cardio.interval.warmup"))
+        #expect(page.contains("watch.cardio.gps"))
+        #expect(page.contains("startButton(title: buttonTitle)"))
+        #expect(page.contains("WatchCardioGoalOptions("))
+        #expect(page.contains("WatchWorkoutViewsView("))
+        #expect(!page.contains("Label(\"Details\""))
         #expect(setup.contains(".watchScreenTitle(ticker: displayName, showsBack: false)"))
-        #expect(setup.contains("WatchBackButton { dismiss() }"))
+        #expect(page.contains("WatchBackButton { dismiss() }"))
     }
 
     @Test func boxingWorkLabelAndButtonsUseTighterMargins() throws {

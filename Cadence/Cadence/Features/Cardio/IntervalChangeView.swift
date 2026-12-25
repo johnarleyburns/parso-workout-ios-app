@@ -152,7 +152,7 @@ struct IntervalChangeDetailView: View {
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 CadenceBottomBar {
-                    CadencePrimaryButton(title: "Change", tint: CadenceTheme.cardio) {
+                    CadencePrimaryButton(title: "Change", tint: CadenceTheme.accent) {
                         Haptics.selection()
                         onChange()
                     }

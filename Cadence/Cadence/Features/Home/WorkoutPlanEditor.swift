@@ -363,7 +363,7 @@ struct WorkoutPlanEditor: View {
         let ws = settings.lastStrengthSettings
         restSeconds = ws.restSeconds
         autoStartRest = ws.autoStartRest
-        preWorkoutCountdown = ws.preWorkoutCountdown
+        preWorkoutCountdown = settings.preWorkoutCountdown
         autoEndOnIdle = ws.autoEndOnIdle
         idleTimeoutMinutes = ws.idleTimeoutMinutes
         plateRounding = ws.plateRounding

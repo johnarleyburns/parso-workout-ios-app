@@ -8,22 +8,21 @@ identifiers.
 ## Capture matrix
 
 The **App Screenshots** GitHub workflow runs
-`scripts/generate-ipad-screenshots.sh --device iphone|ipad --language en|de|zh-Hans`.
-The iPhone job also runs `scripts/generate-watch-screenshots.sh --language en|de|zh-Hans`
+`scripts/generate-ipad-screenshots.sh --device iphone|ipad --language <code>`.
+The iPhone job also runs `scripts/generate-watch-screenshots.sh --language <code>`
 against the watch app embedded in that build. It uploads:
 
 - `cadence-iphone-screenshots` — light and dark: Home, Progress, Strength
-  logging, Programs, Restrict Equipment, Settings/Support, Find, plus
-  `{light,dark}/full/<SwiftUIViewName>.png` for every user-facing iPhone screen
-  in `PhoneScreenshotCatalog.swift`.
+  logging, Programs, Restrict Equipment, Settings/Support and Find.
 - `cadence-ipad-screenshots` — the same screens in light and dark at iPad
-  regular width, plus the same `{light,dark}/full/<SwiftUIViewName>.png`
-  catalogue at iPad size.
+  regular width.
 - `cadence-watch-screenshots` — Today, set logging, the real rest timer,
   exercise how-to, HIIT and cardio. Watch workout UI is dark-first; the
-  phone/iPad sets carry the light theme matrix. It also contains
-  `{light,dark}/full/<SwiftUIViewName>.png` for every user-facing Watch screen
-  in `WatchScreenshotCatalog.swift`.
+  phone/iPad sets carry the light theme matrix.
+
+With `every_screen` on, a run also saves `{light,dark}/full/<SwiftUIViewName>.png`
+for every screen in the two screenshot catalogues. Those are for a design check
+only: they are never published, on the website or anywhere else.
 
 The workflow has a `target` input (`all`, `iphone`, `ipad`, `watch`) and an
 `appearance` input (`both`, `dark`, `light`) so one device and theme can be
@@ -40,7 +39,7 @@ gh run download <run-id> -D /tmp/cadence-screenshots
 python3 scripts/publish-screenshots.py --input /tmp/cadence-screenshots
 ```
 
-Add `--language de` or `--language zh-Hans` to write the localized set to
+Add `--language <code>` (any language in `languages.json`) to write the localized set to
 `docs/assets/<slug>/...` and `docs/app-store/screenshots/<slug>/...`. The
 English set stays at the existing root paths. Narrow a refresh with
 `--family iphone|ipad|watch`, `--appearance light|dark`, or
@@ -58,10 +57,7 @@ That writes:
 
 - `docs/assets/{light,dark}/` at 900×1947 WebP for the website, plus
   `docs/assets/ipad/{light,dark}/` at 1200×1600.
-- `docs/assets/watch/{light,dark}/` for the Watch strip, plus
-  `docs/assets/watch/{light,dark}/full/` for **The full watch interface**.
-- `docs/assets/{light,dark}/full/` for **The full phone interface** and
-  `docs/assets/ipad/{light,dark}/full/` for **The full iPad interface**.
+- `docs/assets/watch/{light,dark}/` for the Watch strip.
 - `docs/app-store/screenshots/{iphone,ipad,watch}/{light,dark}/` at native
   simulator resolution for App Store Connect.
 

@@ -60,7 +60,7 @@ struct CardioSummaryRedesign: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let onDone {
                 CadenceBottomBar {
-                    CadencePrimaryButton(title: "Done", tint: CadenceTheme.cardio) {
+                    CadencePrimaryButton(title: "Done", tint: CadenceTheme.accent) {
                         onDone()
                     }
                     .accessibilityIdentifier("summary.done")
@@ -363,7 +363,7 @@ struct CardioSummaryRedesign: View {
     }
 
     private func sheetDoneButton() -> some View {
-        CadencePrimaryButton(title: "Done", tint: CadenceTheme.cardio) {
+        CadencePrimaryButton(title: "Done", tint: CadenceTheme.accent) {
             activeSheet = nil
         }
         .accessibilityIdentifier("summary.sheet.done")

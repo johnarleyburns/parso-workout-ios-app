@@ -63,6 +63,7 @@ extension HomeView {
 
         if suggestion.type == .swim {
             guard acquireCardio(.swim(id: UUID())) else { return }
+            swimEntry = .coach
             swimPresented = true
             return
         }
@@ -85,7 +86,7 @@ extension HomeView {
     }
     func begin(_ kind: PendingWorkout.Kind) {
         if case .timer = kind {
-            pendingCardioMode = .steady
+            pendingCardioMode = settings.lastCardioMode
             pendingCardioInterval = settings.cardioIntervalSelection
         }
         hrGateKind = kind
@@ -116,6 +117,7 @@ extension HomeView {
             launch(kind)
             return
         }
+        if case .timer = kind { settings.lastCardioMode = pendingCardioMode }
         if case .timer(let type) = kind, pendingCardioMode == .intervals {
             settings.lastIntervalProtocolID = pendingCardioInterval.protocolID
             let interval = IntervalLaunch(
@@ -322,6 +324,7 @@ extension HomeView {
         case .outdoorCardio(let type):
             startOutdoorWithGoal(type, recommendation: session) // → CardioGoalSheet → HR gate → recorder
         case .swim:
+            swimEntry = .coach
             swimPresented = true                   // SwimRecordView opens to its setup screen
         case .interval(let workoutType):
             intervalType = workoutType             // → IntervalSetupView (protocol picker)

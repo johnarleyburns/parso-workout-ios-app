@@ -243,7 +243,10 @@ capture_appearance() {
   xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
   xcrun simctl uninstall "$udid" "$bundle_id" >/dev/null 2>&1 || true
   xcrun simctl install "$udid" "$app"
-  capture_interface "$appearance"
+  # Every screen, for a design check. Nothing publishes these.
+  if [ "${CADENCE_SCREENSHOT_EVERY_SCREEN:-0}" = "1" ]; then
+    capture_interface "$appearance"
+  fi
 }
 
 # Reinstall once per appearance so launch-time seeding is deterministic.

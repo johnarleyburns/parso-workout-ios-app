@@ -10,14 +10,16 @@ struct WatchCardioSetupView: View {
     let unit: MeasurementUnitPreference
     var plannedDurationSeconds: Int? = nil
     var targetZone: Int? = nil
-    var initialStage: Stage = .chooser
-    var initialProtocolID: String = IntervalProtocolCatalog.fallbackID
+    /// nil opens with what was picked last.
+    var initialMode: CardioTrainingMode?
+    var initialStage: Stage = .setup
+    var initialProtocolID: String?
     let onStart: (WorkoutConfigurationSpec) -> Void
 
     @Environment(\.dismiss) var dismiss
     @Environment(AppSettings.self) var watchSettings
     @State var helpPresented = false
-    @State var stage: Stage = .chooser
+    @State var stage: Stage = .setup
     @State var mode: CardioTrainingMode = .steady
     @State private var selectedProtocolID = IntervalProtocolCatalog.fallbackID
     @State private var infoOption: IntervalProtocolOption?
@@ -27,7 +29,8 @@ struct WatchCardioSetupView: View {
     @State private var didLoadGoals = false
     @State private var didConfigureStage = false
 
-    enum Stage { case chooser, setup, protocols, intervalReview }
+    /// The one page before the workout, and the list its interval row opens.
+    enum Stage { case setup, protocols }
 
     var gpsOn: Bool {
         switch location {
@@ -42,17 +45,15 @@ struct WatchCardioSetupView: View {
         if kind == .cycle, !on { goalDistanceMeters = nil }
     }
 
-    private var selectedOption: IntervalProtocolOption {
+    var selectedOption: IntervalProtocolOption {
         IntervalProtocolCatalog.option(id: selectedProtocolID)
     }
 
     var body: some View {
         Group {
             switch stage {
-            case .chooser: chooserContent
-            case .setup: steadySetupContent
+            case .setup: setupContent
             case .protocols: protocolListContent
-            case .intervalReview: intervalReviewContent
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -62,11 +63,11 @@ struct WatchCardioSetupView: View {
             if !didConfigureStage {
                 didConfigureStage = true
                 stage = initialStage
-                selectedProtocolID = initialProtocolID
-                if initialStage == .setup { mode = .steady }
-                if initialStage == .intervalReview || initialStage == .protocols {
-                    mode = .intervals
-                }
+                selectedProtocolID = initialProtocolID ?? IntervalProtocolCatalog.option(
+                    id: watchSettings.lastIntervalProtocolID).id
+                // A planned time or zone is a steady workout.
+                let isPlanned = plannedDurationSeconds != nil || targetZone != nil
+                mode = initialMode ?? (kind == .hiit ? .intervals : isPlanned ? .steady : watchSettings.lastCardioMode)
             }
             if !didLoadGoals {
                 goalDurationSeconds = plannedDurationSeconds
@@ -90,39 +91,6 @@ struct WatchCardioSetupView: View {
         }
     }
 
-    private var chooserContent: some View {
-        ScrollView {
-            VStack(spacing: 8) {
-                WatchCardioModeChooser(
-                    onSteady: {
-                        mode = .steady
-                        stage = .setup
-                    },
-                    onIntervals: {
-                        mode = .intervals
-                        stage = .protocols
-                    })
-                if kind == .swim {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Pool length")
-                            .watchCaptionSemibold()
-                            .foregroundStyle(WatchTone.secondary)
-                        HStack(spacing: 4) {
-                            ForEach(WatchSwimSetup.poolLengths, id: \.self) { poolLengthButton($0) }
-                        }
-                    }
-                }
-                WatchBackButton { dismiss() }
-                    .accessibilityIdentifier("watch.cardio.dismiss")
-            }
-            .padding(.horizontal, 6)
-            .padding(.vertical, 6)
-            .frame(maxWidth: .infinity, alignment: .top)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-    }
-
     var usesGPSOption: Bool {
         switch kind {
         case .run, .walk, .cycle, .rowing: return true
@@ -130,7 +98,7 @@ struct WatchCardioSetupView: View {
         }
     }
 
-    // MARK: Interval protocol list + review
+    // MARK: Interval protocol list
 
     private var protocolListContent: some View {
         ScrollView {
@@ -150,8 +118,8 @@ struct WatchCardioSetupView: View {
                     .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watch.interval.preset.\(option.id)")
                 }
-                WatchBackButton { dismiss() }
-                    .accessibilityIdentifier("watch.cardio.dismiss")
+                WatchBackButton { stage = .setup }
+                    .accessibilityIdentifier("watch.cardio.interval.back")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 6)
@@ -162,36 +130,7 @@ struct WatchCardioSetupView: View {
         WatchHaptics.tap()
         selectedProtocolID = option.id
         watchSettings.lastIntervalProtocolID = option.id
-        stage = .intervalReview
-    }
-
-    private var intervalReviewContent: some View {
-        ScrollView {
-            VStack(spacing: 8) {
-                Button {
-                    WatchHaptics.tap()
-                    stage = .protocols
-                } label: {
-                    WatchTitleSubtitleCard(
-                        title: selectedOption.title,
-                        subtitle: "\(selectedOption.plan.workRounds) rounds",
-                        showsChevron: true)
-                }
-                .buttonStyle(.watchTap)
-                .accessibilityIdentifier("watch.cardio.interval.change")
-
-                startButton(title: "Start") { start(mode: .intervals) }
-                    .accessibilityIdentifier("watch.cardio.start")
-
-                WatchBackButton { dismiss() }
-                    .accessibilityIdentifier("watch.cardio.dismiss")
-            }
-            .padding(.horizontal, 6)
-            .padding(.vertical, 6)
-            .frame(maxWidth: .infinity, alignment: .top)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        stage = .setup
     }
 
     func startButton(title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
@@ -226,8 +165,8 @@ struct WatchCardioSetupView: View {
     func start(mode: CardioTrainingMode) {
         let spec = WorkoutConfigurationSpec(
             kind: kind, location: resolvedLocation,
-            plannedDurationSeconds: goalDurationSeconds,
-            targetZone: goalZone,
+            plannedDurationSeconds: mode == .steady ? goalDurationSeconds : nil,
+            targetZone: mode == .steady ? goalZone : nil,
             trainingMode: mode,
             intervalProtocolID: mode == .intervals ? selectedProtocolID : nil,
             plannedDistanceMeters: mode == .steady ? goalDistanceMeters : nil)
@@ -236,13 +175,6 @@ struct WatchCardioSetupView: View {
         }
         onStart(spec)
         dismiss()
-    }
-
-    func modeTitle(_ style: CardioTrainingMode) -> String {
-        switch style {
-        case .steady: return String(localized: "Steady state")
-        case .intervals: return String(localized: "Intervals")
-        }
     }
 
     var displayName: String {

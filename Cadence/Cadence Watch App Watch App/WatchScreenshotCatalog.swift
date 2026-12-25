@@ -111,6 +111,7 @@ enum WatchScreenshotScreen: String, CaseIterable, Hashable {
     case watchCardioStartingView = "WatchCardioStartingView"
     case watchCardioLiveOverviewView = "WatchCardioLiveOverviewView"
     case watchCardioLivePerformanceView = "WatchCardioLivePerformanceView"
+    case watchRoutePage = "WatchRoutePage"
     case watchCardioLiveTimeView = "WatchCardioLiveTimeView"
     case watchCardioLiveLapsView = "WatchCardioLiveLapsView"
     case watchCardioLiveHeartView = "WatchCardioLiveHeartView"

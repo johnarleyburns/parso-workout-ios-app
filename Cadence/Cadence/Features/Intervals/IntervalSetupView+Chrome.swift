@@ -126,7 +126,7 @@ extension IntervalSetupView {
 
             Image(systemName: "chevron.right")
                 .cadenceFont(.captionSemibold)
-                .foregroundStyle(selected ? CadenceTheme.cardio : CadenceTheme.textSecondary)
+                .foregroundStyle(selected ? CadenceTheme.accent : CadenceTheme.textSecondary)
                 .accessibilityHidden(true)
         }
         .padding(.horizontal, CadenceTheme.cardInset)

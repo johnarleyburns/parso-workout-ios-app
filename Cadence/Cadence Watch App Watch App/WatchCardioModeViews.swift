@@ -2,94 +2,46 @@ import SwiftUI
 import CadenceCore
 import CadenceWorkoutFeatures
 
-/// Cladiron Watch v4 screen 044 / 121–126 — full-height mode choice. Tap a
-/// card to configure that mode for the same activity.
-struct WatchCardioModeChooser: View {
-    let onSteady: () -> Void
-    let onIntervals: () -> Void
+/// Steady state or Intervals, side by side at the top of the start page. Where a
+/// language needs more room they stack.
+struct WatchCardioModePicker: View {
+    let mode: CardioTrainingMode
+    let onPick: (CardioTrainingMode) -> Void
 
     var body: some View {
-        VStack(spacing: 8) {
-            Button {
-                WatchHaptics.tap()
-                onSteady()
-            } label: {
-                WatchCardioModeCard(
-                    title: "Steady state",
-                    fill: WatchTone.accentSoft,
-                    titleColor: WatchTone.accent) {
-                        WatchSteadyStateGlyph()
-                    }
-            }
-            .buttonStyle(.watchTap)
-            .accessibilityIdentifier("watch.cardio.mode.steady")
-            .accessibilityAddTraits(.isSelected)
-
-            Button {
-                WatchHaptics.tap()
-                onIntervals()
-            } label: {
-                WatchCardioModeCard(
-                    title: "Intervals",
-                    fill: WatchTone.intervalsDeep,
-                    titleColor: WatchTone.intervals) {
-                        WatchIntervalsGlyph()
-                    }
-            }
-            .buttonStyle(.watchTap)
-            .accessibilityIdentifier("watch.cardio.mode.intervals")
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 4) { choices(wraps: false) }
+            VStack(spacing: 4) { choices(wraps: true) }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("Training mode"))
     }
-}
 
-private struct WatchCardioModeCard<Glyph: View>: View {
-    let title: LocalizedStringKey
-    let fill: Color
-    let titleColor: Color
-    @ViewBuilder let glyph: () -> Glyph
+    @ViewBuilder
+    private func choices(wraps: Bool) -> some View {
+        choice(.steady, title: "Steady state", identifier: "watch.cardio.mode.steady", wraps: wraps)
+        choice(.intervals, title: "Intervals", identifier: "watch.cardio.mode.intervals", wraps: wraps)
+    }
 
-    var body: some View {
-        VStack(spacing: 8) {
-            glyph()
-                .frame(height: 26)
+    private func choice(_ option: CardioTrainingMode, title: LocalizedStringKey,
+                        identifier: String, wraps: Bool) -> some View {
+        let selected = mode == option
+        return Button {
+            WatchHaptics.tap()
+            onPick(option)
+        } label: {
             Text(title)
-                .watchTitle()
-                .foregroundStyle(titleColor)
-                .multilineTextAlignment(.center)
+                .watchCaptionSemibold()
+                .fixedSize(horizontal: !wraps, vertical: true)
+                .foregroundStyle(selected ? WatchTone.accentInk : WatchTone.primary)
+                .padding(.horizontal, 4)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(Capsule().fill(selected ? WatchTone.accent : WatchTone.surface))
+                .contentShape(Capsule())
         }
-        .frame(maxWidth: .infinity, minHeight: 64)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 6)
-        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(fill))
-        .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-    }
-}
-
-struct WatchSteadyStateGlyph: View {
-    var body: some View {
-        HStack(spacing: 4) {
-            ForEach(0..<5, id: \.self) { _ in
-                Capsule()
-                    .fill(WatchTone.accent)
-                    .frame(width: 16, height: 7)
-            }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
-struct WatchIntervalsGlyph: View {
-    private let heights: [CGFloat] = [18, 7, 26, 12, 10]
-
-    var body: some View {
-        HStack(alignment: .center, spacing: 4) {
-            ForEach(Array(heights.enumerated()), id: \.offset) { _, height in
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(WatchTone.intervals)
-                    .frame(width: 10, height: height)
-            }
-        }
-        .accessibilityHidden(true)
+        .buttonStyle(.watchTap)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier(identifier)
     }
 }
 

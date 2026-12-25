@@ -46,6 +46,8 @@ struct IntervalView: View {
     @State var recorder: CardioRecorder?
     /// 3…1 pre-start countdown before the workout clock begins; nil once running.
     @State private var preStartSecond: Int? = 3
+    /// Get Ready runs first, like every other workout; nil until the page appears.
+    @State private var gettingReady: Bool?
     @State private var preStartTask: Task<Void, Never>?
     private let tick = Timer.publish(every: 0.5, on: .main, in: .common).autoconnect()
 
@@ -73,23 +75,40 @@ struct IntervalView: View {
                 dismiss()
             })
         } else {
-            runnerView
-                .keepAwake()
-                .overlay { IntervalCountdownOverlay(runner: runner, preStartSecond: preStartSecond) }
-                .onAppear { if !adoptParked() { beginPreStart() } }
-                .onDisappear { preStartTask?.cancel() }
+            ZStack {
+                CadenceTheme.background.ignoresSafeArea()
+                if gettingReady == true {
+                    PreWorkoutCountdownView(
+                        seconds: settings.preWorkoutCountdown,
+                        soundsEnabled: settings.workoutSounds,
+                        onStart: { gettingReady = false; beginPreStart(from: 0) },
+                        onCancel: { model.stopWatchWorkout(); dismiss() })
+                } else if gettingReady == false {
+                    runnerView
+                        .keepAwake()
+                        .overlay { IntervalCountdownOverlay(runner: runner, preStartSecond: preStartSecond) }
+                }
+            }
+            .onAppear {
+                guard gettingReady == nil else { return }
+                if adoptParked() { gettingReady = false; return }
+                gettingReady = settings.preWorkoutCountdown > 0
+                if gettingReady == false { beginPreStart(from: 3) }
+            }
+            .onDisappear { preStartTask?.cancel() }
         }
     }
 
-    /// Counts 3-2-1 (visually, with tick + optional spoken "Get ready") before the
-    /// workout clock starts, then starts the runner and cue scheduler.
-    private func beginPreStart() {
+    /// Starts the runner and cue scheduler. With Get Ready turned off, 3-2-1 still
+    /// counts in first (visually, with tick + optional spoken "Get ready").
+    private func beginPreStart(from first: Int) {
         guard preStartTask == nil else { return }
         cues.spokenEnabled = settings.spokenCues
         cues.isBoxing = saveType == .boxing
         cues.celebrationStyle = settings.celebrationStyle
+        if first == 0 { preStartSecond = nil }
         preStartTask = Task { @MainActor in
-            for second in stride(from: 3, through: 1, by: -1) {
+            for second in stride(from: first, through: 1, by: -1) {
                 preStartSecond = second
                 cues.getReady(second: second)
                 try? await Task.sleep(nanoseconds: 1_000_000_000)

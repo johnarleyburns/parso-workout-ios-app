@@ -132,6 +132,13 @@ enum WatchScreenshotData {
         return WatchMyWorkouts.rows(plan: nil, history: [], cardio: [input]).first
     }
 
+    /// A made-up lap for the map page.
+    static let route: [LocationFix] = (0..<120).map { step in
+        let angle = Double(step) / 150 * 2 * .pi
+        return LocationFix(t: Double(step) * 6, lat: 30.2672 + 0.0042 * sin(angle) + 0.0007 * sin(angle * 5),
+                           lon: -97.7431 + 0.0056 * cos(angle), elevation: 150, horizontalAccuracy: 5)
+    }
+
     static var cardioSpec: WorkoutConfigurationSpec {
         WorkoutConfigurationSpec(kind: .run, location: .outdoor, heartRateEnabled: true,
                                  plannedDurationSeconds: 1800, targetZone: 3)

@@ -91,7 +91,7 @@ extension RecordCardioView {
                         VStack(spacing: 8) {
                             Image(systemName: type.symbol)
                                 .cadenceFont(.title)
-                                .foregroundStyle(CadenceTheme.cardio)
+                                .foregroundStyle(CadenceTheme.accentText)
                                 .accessibilityHidden(true)
                             Text(type.displayName).cadenceFont(.bodySemibold)
                                 .foregroundStyle(CadenceTheme.textPrimary)

@@ -175,7 +175,7 @@ struct IntervalSetupView: View {
                     CadenceBottomBar {
                         CadencePrimaryButton(
                             title: "Start",
-                            tint: CadenceTheme.cardio) {
+                            tint: CadenceTheme.accent) {
                             saveAndStart()
                         }
                         .accessibilityIdentifier("interval.start")
@@ -255,7 +255,7 @@ struct IntervalSetupView: View {
 
     private func loadSettings() {
         let ws = settings.lastIntervalSettings
-        preWorkoutCountdown = ws.preWorkoutCountdown
+        preWorkoutCountdown = settings.preWorkoutCountdown
         intervalColorBlind = ws.intervalColorBlind
         spokenCues = ws.spokenCues
         useHR = ws.useHRMonitoring

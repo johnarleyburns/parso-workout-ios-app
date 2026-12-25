@@ -46,13 +46,13 @@ struct HomeCompactLayoutGuardTests {
     }
 
     /// The compact weekly card moved to Progress. Its ring is on the left and
-    /// the row values are tinted by their own ring, with one uppercase unit
+    /// the row names are tinted by their own ring, with one uppercase unit
     /// size for SETS, MIN and MUSCLES.
     @Test func thisWeekUsesRingTintedValuesAndTheSameUppercaseUnit() throws {
         let content = try source("Cadence/Cadence/Features/Progress/ProgressWeeklyIntentCard.swift")
         #expect(!content.contains("sectionCardPadding"))
         #expect(content.contains("frame(maxWidth: .infinity, alignment: .leading)"))
-        #expect(content.contains("CadenceTheme.weeklyTextTint"))
+        #expect(content.contains("WeeklyIntentRingsCard.ringColor("))
         #expect(content.contains("row.tintRole"))
         #expect(content.contains("row.amountText"))
         #expect(content.contains("row.unitText"))

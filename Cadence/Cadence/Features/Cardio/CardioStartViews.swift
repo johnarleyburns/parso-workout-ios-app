@@ -89,24 +89,20 @@ struct CardioGoalPickerView: View {
     @Binding var selectedGoalMeters: Double?
     let onClose: () -> Void
 
-    @State private var customKm = ""
-    @State private var showingCustom = false
+    @Environment(AppSettings.self) private var settings
+    @State private var customDistance = ""
+    @State private var showingCustom: Bool
 
-    private struct Preset: Identifiable {
-        let id: String
-        let title: String
-        let meters: Double
+    init(type: CardioType, selectedGoalMeters: Binding<Double?>, startsWithCustom: Bool = false,
+         onClose: @escaping () -> Void) {
+        self.type = type
+        _selectedGoalMeters = selectedGoalMeters
+        self.onClose = onClose
+        _showingCustom = State(initialValue: startsWithCustom)
     }
 
-    private var presets: [Preset] {
-        [
-            Preset(id: "1km", title: "1 km", meters: 1000),
-            Preset(id: "5km", title: "5 km", meters: 5000),
-            Preset(id: "10km", title: "10 km", meters: 10000),
-            Preset(id: "half", title: String(localized: "Half marathon"), meters: 21097),
-            Preset(id: "marathon", title: String(localized: "Marathon"), meters: 42195)
-        ]
-    }
+    private var unit: DistanceUnitPreference { settings.distanceUnit }
+    private var presets: [CardioGoalPreset] { CardioGoalPreset.all(for: type, unit: unit) }
 
     private var subtitle: LocalizedStringKey {
         switch type {
@@ -174,19 +170,19 @@ struct CardioGoalPickerView: View {
                 Divider().overlay(CadenceTheme.separator)
                 ForEach(Array(presets.enumerated()), id: \.element.id) { index, preset in
                     goalRow(title: LocalizedStringKey(preset.title),
-                            meters: preset.meters, id: preset.id)
+                            meters: preset.meters, id: "\(Int(preset.meters))")
                     Divider().overlay(CadenceTheme.separator)
                     if index == presets.count - 1 {
                         RedesignValueRow(title: "Custom distance",
                                          value: selectedGoalMeters.flatMap { meters in
                                              presets.contains { $0.meters == meters } ? nil
-                                             : Format.distance(meters)
+                                             : DistanceFormat.distance(meters, unit: unit)
                                          },
                                          identifier: "cardioGoal.custom") {
-                            customKm = selectedGoalMeters.flatMap { meters -> String? in
+                            customDistance = selectedGoalMeters.flatMap { meters -> String? in
                                 presets.contains { $0.meters == meters }
                                     ? nil
-                                    : String(format: "%.1f", meters / 1000)
+                                    : String(format: "%.1f", meters / DistanceFormat.unitMeters(unit))
                             } ?? ""
                             showingCustom = true
                         }
@@ -228,12 +224,12 @@ struct CardioGoalPickerView: View {
                 .accessibilityAddTraits(.isHeader)
             RedesignGroupedCard {
                 HStack(spacing: 8) {
-                    TextField("km", text: $customKm)
+                    TextField(unit.abbreviation, text: $customDistance)
                         .keyboardType(.decimalPad)
                         .cadenceFont(.body)
                         .foregroundStyle(CadenceTheme.textPrimary)
                         .accessibilityIdentifier("cardioGoal.customKm")
-                    Text("km")
+                    Text(verbatim: unit.abbreviation)
                         .cadenceFont(.body)
                         .foregroundStyle(CadenceTheme.textSecondary)
                 }
@@ -244,9 +240,9 @@ struct CardioGoalPickerView: View {
     }
 
     private func applyCustom() {
-        let normalized = customKm.replacingOccurrences(of: ",", with: ".")
-        if let km = Double(normalized), km > 0 {
-            selectedGoalMeters = km * 1000
+        let normalized = customDistance.replacingOccurrences(of: ",", with: ".")
+        if let distance = Double(normalized), distance > 0, distance.isFinite {
+            selectedGoalMeters = distance * DistanceFormat.unitMeters(unit)
         }
     }
 }

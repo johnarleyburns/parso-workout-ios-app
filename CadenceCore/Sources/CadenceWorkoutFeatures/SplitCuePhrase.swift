@@ -12,6 +12,15 @@ public enum SplitCuePhrase {
         }
     }
 
+    /// "Goal reached in 24 minutes, 10 seconds."
+    public static func spoken(_ cue: GoalCueTracker.Cue, movingSeconds: TimeInterval) -> String {
+        switch cue {
+        case .halfway: return String(localized: "Halfway to your goal.", bundle: FeatureLocalization.bundle)
+        case .reached:
+            return String(localized: "Goal reached in \(spokenTime(movingSeconds)).", bundle: FeatureLocalization.bundle)
+        }
+    }
+
     /// "Mile 2 · 8:32"
     public static func written(_ cue: SplitCue) -> String {
         let time = Format.duration(cue.seconds)

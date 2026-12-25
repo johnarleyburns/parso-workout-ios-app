@@ -38,7 +38,6 @@ struct CardioGoalSheet: View {
     @State private var estimatedIntensity: EstimatedCardioIntensity?
     @State private var hrConnected = false
     @State private var showingActivities = false
-    @State private var showingGoal = false
     @State private var showingHR = false
     @State private var showingOptions = false
     @State private var showingWarmup = false
@@ -107,7 +106,10 @@ struct CardioGoalSheet: View {
                         tint: CadenceTheme.cardio, showsAction: false, isPlain: true,
                         action: saveAndStart)
                     CardioModeSelectionView(mode: $mode, interval: $interval)
-                    if scheduleOnly { scheduleSection }
+                    if scheduleOnly { scheduleSection } else {
+                        CardioPlaceAndGoalView(type: selectedType, mode: mode, indoors: $indoors,
+                                               goalMeters: $selectedGoalMeters)
+                    }
                 }
                 .padding(.horizontal, CadenceTheme.pagePaddingCompact)
                 .padding(.top, CadenceTheme.pageTopInset)
@@ -179,14 +181,6 @@ struct CardioGoalSheet: View {
                 identifier: "cardioStart.heartRate") {
                     showingHR = true
                 }
-            Divider().overlay(CadenceTheme.separator)
-            RedesignValueRow(
-                title: "Goal",
-                value: RedesignCardioStartPresenter.goalValue(
-                    meters: indoors ? nil : selectedGoalMeters),
-                identifier: "cardioStart.goal") {
-                    showingGoal = true
-                }
         }
     }
     private var activityValue: String {
@@ -217,30 +211,6 @@ struct CardioGoalSheet: View {
                         .listRowBackground(Color.clear)
                 }
                 Section {
-                    if usesGPS {
-                        Menu {
-                            Button("Indoors") { indoors = true }
-                                .accessibilityIdentifier("goal.indoors")
-                            Button("Outdoors — use GPS") { indoors = false }
-                                .accessibilityIdentifier("goal.outdoors")
-                        } label: {
-                            HStack(spacing: CadenceTheme.rowTextGap) {
-                                Label("Indoors/Outdoors",
-                                      systemImage: indoors ? "house.fill" : "location.fill")
-                                Spacer(minLength: 8)
-                                Text(indoors ? "Indoors" : "Outdoors")
-                                    .foregroundStyle(CadenceTheme.textSecondary)
-                                Image(systemName: "chevron.up.chevron.down")
-                                    .foregroundStyle(CadenceTheme.textSecondary)
-                                    .accessibilityHidden(true)
-                            }
-                            .cadenceFont(.bodySemibold)
-                            .foregroundStyle(CadenceTheme.textPrimary)
-                        }
-                        .cadenceStableMenu()
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("goal.indoorsOutdoors")
-                    }
                     Stepper("Get-ready countdown: \(preWorkoutCountdown > 0 ? "\(preWorkoutCountdown)s" : "off")",
                             value: $preWorkoutCountdown, in: 0...60, step: 5)
                         .accessibilityIdentifier("goal.countdown")
@@ -278,7 +248,7 @@ struct CardioGoalSheet: View {
                         selectedType: selectedType,
                         onSelect: { type in
                             selectedType = type
-                            if !type.usesGPS { indoors = true }
+                            indoors = !type.usesGPS
                             showingActivities = false
                         },
                         onCustom: {
@@ -303,10 +273,6 @@ struct CardioGoalSheet: View {
                         showingCustomActivity = false
                     })
                 }
-            }
-            .sheet(isPresented: $showingGoal) {
-                CardioGoalPickerView(type: selectedType, selectedGoalMeters: $selectedGoalMeters,
-                                     onClose: { showingGoal = false })
             }
             .sheet(isPresented: $showingHR) {
                 HRConnectView(workoutType: selectedType,
@@ -386,7 +352,7 @@ struct CardioGoalSheet: View {
         settings.gpsHighAccuracy = gpsHighAccuracy
         settings.autoPause = autoPause
         settings.useHRMonitoring = useHR
-        let goal = (usesGPS && !indoors) ? selectedGoalMeters : nil
+        let goal = (usesGPS && !indoors && mode == .steady) ? selectedGoalMeters : nil
         let warmup = warmupEnabled ? warmupMinutes : 0
         let cooldown = cooldownEnabled ? cooldownMinutes : 0
         dismiss()

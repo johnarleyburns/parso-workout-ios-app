@@ -98,8 +98,7 @@ public enum CardioLiveMetricPresenter {
             return "\(Int(heartRateBPM.rounded())) bpm"
         case .speed:
             guard let speedMetersPerSecond, speedMetersPerSecond >= 0 else { return dash }
-            let kph = speedMetersPerSecond * 3.6
-            return String(format: "%.1f km/h", kph)
+            return DistanceFormat.speed(metersPerSecond: speedMetersPerSecond, unit: DistanceFormat.storedUnit())
         case .split:
             guard let splitSecPer500m, splitSecPer500m > 0, splitSecPer500m.isFinite else { return dash }
             let total = Int(splitSecPer500m.rounded())

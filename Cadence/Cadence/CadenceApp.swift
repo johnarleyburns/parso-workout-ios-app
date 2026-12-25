@@ -197,7 +197,8 @@ struct CadenceApp: App {
         guard !Task.isCancelled else { return false }
 
         // Restore the default BLE HRM for cold-launch auto-reconnect (FR-4.4).
-        if let defaultDeviceID {
+        // Unless the Watch was used last: then the strap waits to be asked.
+        if let defaultDeviceID, HeartRateAutoConnect.last() != .watch {
             model.hrm.restoreDefaultDevice(defaultDeviceID)
         }
         return true

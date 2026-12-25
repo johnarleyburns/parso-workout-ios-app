@@ -27,6 +27,7 @@ struct TimerCardioSetupView: View {
     @State private var preWorkoutCountdown: Int
     @State private var useHR: Bool
     @State private var indoors = true
+    @State private var goalMeters: Double?
     @State private var mode: CardioTrainingMode = .steady
     @State private var interval = CardioIntervalSelection(storedID: nil)
     @State private var intervalPlan: IntervalPlan?
@@ -77,6 +78,15 @@ struct TimerCardioSetupView: View {
                          onSaved: onSaved)
         } else if startedSwim {
             SwimRecordView(estimatedIntensity: estimatedIntensity, onSaved: onSaved)
+        } else if started, selectedType.usesGPS, !indoors {
+            OutdoorCardioView(type: selectedType,
+                              customTitle: customTitle,
+                              goalMeters: goalMeters,
+                              captureHR: settings.useHRMonitoring,
+                              estimatedIntensity: estimatedIntensity,
+                              warmupMinutes: warmupEnabled ? warmupMinutes : 0,
+                              cooldownMinutes: cooldownEnabled ? cooldownMinutes : 0,
+                              onSaved: onSaved)
         } else if started {
             RecordCardioView(initialType: selectedType,
                              tracksGPS: selectedType.usesGPS ? !indoors : nil,
@@ -126,8 +136,9 @@ struct TimerCardioSetupView: View {
                         isPlain: true,
                         action: saveAndStart)
                     CardioModeCompactPicker(mode: $mode, interval: $interval)
-                    if scheduleOnly {
-                        scheduleSection
+                    if scheduleOnly { scheduleSection } else {
+                        CardioPlaceAndGoalView(type: selectedType, mode: mode, indoors: $indoors,
+                                               goalMeters: $goalMeters)
                     }
                 }
                 .padding(.horizontal, CadenceTheme.pagePaddingCompact)
@@ -227,32 +238,6 @@ struct TimerCardioSetupView: View {
                     Toggle("Use HR monitoring", isOn: $useHR)
                         .accessibilityIdentifier("timerCardio.hrToggle")
                 }
-                if selectedType.usesGPS {
-                    Section {
-                        Menu {
-                            Button("Indoors") { indoors = true }
-                                .accessibilityIdentifier("timerCardio.indoors")
-                            Button("Outdoors — use GPS") { indoors = false }
-                                .accessibilityIdentifier("timerCardio.outdoors")
-                        } label: {
-                            HStack {
-                                Label("Indoors/Outdoors",
-                                      systemImage: indoors ? "house.fill" : "location.fill")
-                                Spacer(minLength: 8)
-                                Text(indoors ? "Indoors" : "Outdoors")
-                                    .foregroundStyle(CadenceTheme.textSecondary)
-                                Image(systemName: "chevron.up.chevron.down")
-                                    .foregroundStyle(CadenceTheme.textSecondary)
-                                    .accessibilityHidden(true)
-                            }
-                            .cadenceFont(.bodySemibold)
-                            .foregroundStyle(CadenceTheme.textPrimary)
-                        }
-                        .cadenceStableMenu()
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("timerCardio.indoorsOutdoors")
-                    }
-                }
                 Section {
                     scheduleSection
                 }
@@ -275,7 +260,7 @@ struct TimerCardioSetupView: View {
                         selectedType: selectedType,
                         onSelect: { type in
                             selectedType = type
-                            if !type.usesGPS { indoors = true }
+                            indoors = !type.usesGPS
                             showingActivities = false
                         },
                         onCustom: {

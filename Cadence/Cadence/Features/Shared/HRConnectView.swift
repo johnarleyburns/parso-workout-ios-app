@@ -79,7 +79,12 @@ struct HRConnectView: View {
         }
         .onAppear {
             hrm.startScanning()
-            if let id = defaultDevice?.id { hrm.connect(id) }
+            // The source used last time connects by itself; tapping another switches.
+            switch automaticSource {
+            case .watch: requestWatchHR()
+            case .bluetooth: if let id = defaultDevice?.id { hrm.connect(id) }
+            case nil: break
+            }
         }
         .onDisappear { hrm.stopScanning() }
         .accessibilityIdentifier("hrConnect.screen")
@@ -90,6 +95,7 @@ struct HRConnectView: View {
         return RedesignGroupedCard {
             VStack(spacing: 0) {
                 Button {
+                    HeartRateAutoConnect.remember(.watch)
                     requestWatchHR()
                 } label: {
                     HStack(spacing: 12) {
@@ -239,6 +245,7 @@ struct HRConnectView: View {
 
     private func requestWatchHR() {
         guard model.watchAvailable else { return }
+        if canStartWatch, hrm.source == .bluetooth { hrm.disconnect() }
         if let workoutType {
             model.startWatchWorkout(type: workoutType)
         } else if startsStrengthWatch {
@@ -246,8 +253,15 @@ struct HRConnectView: View {
         }
     }
 
+    private var canStartWatch: Bool { workoutType != nil || startsStrengthWatch }
+
+    private var automaticSource: HeartRateAutoConnect.Source? {
+        HeartRateSources.automatic(model: model, savedStrap: defaultDevice, canStartWatch: canStartWatch)
+    }
+
     private func connectDefaultStrap() {
         if let id = defaultDevice?.id {
+            HeartRateAutoConnect.remember(.bluetooth)
             hrm.connect(id)
         } else if let first = hrm.discovered.first {
             connect(first)
@@ -257,17 +271,8 @@ struct HRConnectView: View {
     }
 
     private func connect(_ device: DiscoveredHRM) {
-        hrm.connect(device.id)
-        hrm.rememberDevice(device.id)
-        for d in savedDevices { d.isDefault = false }
-        if let existing = savedDevices.first(where: { $0.id == device.id }) {
-            existing.isDefault = true
-            existing.lastConnectedAt = Date()
-        } else {
-            context.insert(HRMDevice(id: device.id, name: device.name,
-                                     isDefault: true, lastConnectedAt: Date()))
-        }
-        try? context.save()
+        HeartRateAutoConnect.remember(.bluetooth)
+        HeartRateSources.use(device, saved: savedDevices, model: model, context: context)
     }
 
     private func finish() {

@@ -4,8 +4,8 @@ import CadenceFeatures
 import CadencePhoneFeatures
 
 /// The single "This Week" summary on Progress: three goal rings with aligned
-/// value/goal and units. Incomplete totals stay neutral; a met goal gets a
-/// success check so status is never communicated by colour alone.
+/// value/goal and units. Each name wears its own ring's color; the numbers
+/// say how far along it is, so status is never communicated by colour alone.
 struct ProgressWeeklyIntentCard: View {
     let display: WeeklyIntentDisplay
     @Environment(\.rootTabSelection) private var rootTabSelection
@@ -27,30 +27,18 @@ struct ProgressWeeklyIntentCard: View {
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(ThisWeekCompactPresentation.rows(from: display)) { row in
                         let met = isMet(row.kind)
-                        let ringTint = CadenceTheme.weeklyTextTint(row.tintRole)
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Text(title(for: row.kind))
                                 .cadenceFont(.captionSemibold)
-                                .foregroundStyle(CadenceTheme.textPrimary)
+                                .foregroundStyle(WeeklyIntentRingsCard.ringColor(row.kind, row.tintRole))
                             HStack(alignment: .firstTextBaseline, spacing: 4) {
                                 Text(row.amountText)
                                     .cadenceFont(.bodyMonospaced)
-                                    .foregroundStyle(met ? CadenceTheme.success : CadenceTheme.textPrimary)
+                                    .foregroundStyle(CadenceTheme.textPrimary)
                                 Text(row.unitText)
                                     .cadenceFont(.captionSemibold)
                                     .textCase(.uppercase)
                                     .foregroundStyle(CadenceTheme.textSecondary)
-                            }
-                            if met {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .cadenceFont(.captionSemibold)
-                                    .foregroundStyle(CadenceTheme.success)
-                                    .accessibilityHidden(true)
-                            } else {
-                                Image(systemName: "circle")
-                                    .cadenceFont(.captionSemibold)
-                                    .foregroundStyle(ringTint)
-                                    .accessibilityHidden(true)
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)

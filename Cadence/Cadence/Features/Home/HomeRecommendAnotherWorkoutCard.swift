@@ -18,8 +18,9 @@ struct HomeRecommendAnotherWorkoutLoadingCard: View {
             ProgressView()
                 .controlSize(.regular)
         }
+        .homeSecondaryReservedHeight()
+        .padding(.vertical, CadenceTheme.rowVerticalPadding)
         .padding(.horizontal, CadenceTheme.cardInset)
-        .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text("Extra challenge"))
         .accessibilityValue(Text("Loading..."))
@@ -33,6 +34,7 @@ struct HomeRecommendAnotherWorkoutCard: View {
     let onShowAnother: () -> Void
 
     @Environment(AppSettings.self) private var settings
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showInfo = false
 
     var body: some View {
@@ -47,7 +49,7 @@ struct HomeRecommendAnotherWorkoutCard: View {
                     Text(recommendation.title)
                         .cadenceFont(.bodySemibold)
                         .foregroundStyle(CadenceTheme.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .homeTitleLines(1, dynamicTypeSize)
                         .accessibilityIdentifier("home.recommendAnotherWorkout.title")
                     Text(timeText)
                         .cadenceFont(.caption)
@@ -66,10 +68,10 @@ struct HomeRecommendAnotherWorkoutCard: View {
                     .foregroundStyle(CadenceTheme.textSecondary)
                     .accessibilityHidden(true)
             }
+            .homeSecondaryReservedHeight()
             .padding(.vertical, CadenceTheme.rowVerticalPadding)
             // Lines up with the text inside the card above.
             .padding(.horizontal, CadenceTheme.cardInset)
-            .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

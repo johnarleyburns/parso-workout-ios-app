@@ -7,7 +7,17 @@ import CadencePhoneFeatures
 struct AutoPausedBanner: View {
     let idPrefix: String
     var body: some View {
-        Text(verbatim: RedesignCardioLivePresenter.autoPausedMessage)
+        CardioLiveBanner(text: Text(verbatim: RedesignCardioLivePresenter.autoPausedMessage),
+                         identifier: "\(idPrefix).autoPaused")
+    }
+}
+
+/// Something about the live workout the person needs to know now.
+struct CardioLiveBanner: View {
+    let text: Text
+    let identifier: String
+    var body: some View {
+        text
             .cadenceFont(.bodySemibold)
             .foregroundStyle(CadenceTheme.warning)
             .multilineTextAlignment(.leading)
@@ -18,6 +28,6 @@ struct AutoPausedBanner: View {
             .background(CadenceTheme.warning.opacity(0.18),
                         in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("\(idPrefix).autoPaused")
+            .accessibilityIdentifier(identifier)
     }
 }

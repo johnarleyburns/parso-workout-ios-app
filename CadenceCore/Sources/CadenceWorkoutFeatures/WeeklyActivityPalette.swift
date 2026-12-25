@@ -8,6 +8,30 @@ public enum WeeklyActivityPalette {
         public let red: Double
         public let green: Double
         public let blue: Double
+
+        /// The same hue with at least 4.5:1 contrast on white.
+        public var legibleOnLight: RGB {
+            var rgb = self
+            while 1.05 / (rgb.luminance + 0.05) < 4.5 {
+                rgb = RGB(red: rgb.red * 0.97, green: rgb.green * 0.97, blue: rgb.blue * 0.97)
+            }
+            return rgb
+        }
+
+        /// The same hue with at least 4.5:1 contrast on the dark card.
+        public var legibleOnDark: RGB {
+            var rgb = self
+            while (rgb.luminance + 0.05) / (0.012 + 0.05) < 4.5 {
+                rgb = RGB(red: rgb.red + (1 - rgb.red) * 0.05, green: rgb.green + (1 - rgb.green) * 0.05,
+                          blue: rgb.blue + (1 - rgb.blue) * 0.05)
+            }
+            return rgb
+        }
+
+        public var luminance: Double {
+            func linear(_ c: Double) -> Double { c <= 0.03928 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
+            return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
+        }
     }
 
     public static func color(_ role: WeeklySetTintRole, cardio: Bool) -> RGB {

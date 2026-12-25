@@ -160,7 +160,6 @@ struct ProgressAnalyticsView: View {
                 VStack(alignment: .leading, spacing: CadenceTheme.sectionSpacing) {
                     progressWeeklyHeader
                     progressSectionRowsCard
-                    enduranceRow
                 }
                 .padding(.bottom, CadenceTabBarClearance.scrollContentBottom)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -202,46 +201,55 @@ struct ProgressAnalyticsView: View {
     private var progressSectionRowsCard: some View {
         VStack(spacing: 0) {
             let rows = progressRootRows
-            ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                Button {
-                    Haptics.selection()
-                    if let route = progressDetailRoute(for: row.section) {
-                        path.append(route)
-                    }
-                } label: {
-                    HStack(spacing: 8) {
-                        Text(verbatim: row.title)
-                            .cadenceFont(.bodyMedium)
-                            .foregroundStyle(CadenceTheme.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 8)
-                        if let value = row.value, !value.isEmpty {
-                            Text(verbatim: value)
-                                .cadenceFont(.body)
-                                .foregroundStyle(CadenceTheme.textSecondary)
-                                .multilineTextAlignment(.trailing)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        Image(systemName: "chevron.right")
-                            .cadenceFont(.captionSemibold)
-                            .foregroundStyle(CadenceTheme.textSecondary)
-                            .accessibilityHidden(true)
-                    }
-                    .padding(.horizontal, CadenceTheme.cardInset)
-                    .frame(minHeight: CadenceTheme.rowMinHeight)
-                    .contentShape(Rectangle())
+            ForEach(rows) { row in
+                progressRootRow(title: row.title, value: row.value,
+                                identifier: row.accessibilityIdentifier) {
+                    if let route = progressDetailRoute(for: row.section) { path.append(route) }
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier(row.accessibilityIdentifier)
-                if index < rows.count - 1 {
-                    Divider().padding(.leading, CadenceTheme.cardInset)
-                }
+                Divider().padding(.leading, CadenceTheme.cardInset)
+            }
+            // Runs, rides and swims have a page of their own.
+            progressRootRow(title: String(localized: "Distance and races"), value: nil,
+                            identifier: "progress.endurance") {
+                path.append(ProgressDetailRoute.endurance)
             }
         }
         .background(CadenceTheme.card,
                     in: RoundedRectangle(cornerRadius: CadenceTheme.groupedCardRadius,
                                          style: .continuous))
         .accessibilityIdentifier("progress.sections")
+    }
+
+    private func progressRootRow(title: String, value: String?, identifier: String,
+                                 open: @escaping () -> Void) -> some View {
+        Button {
+            Haptics.selection()
+            open()
+        } label: {
+            HStack(spacing: 8) {
+                Text(verbatim: title)
+                    .cadenceFont(.bodyMedium)
+                    .foregroundStyle(CadenceTheme.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                if let value, !value.isEmpty {
+                    Text(verbatim: value)
+                        .cadenceFont(.body)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .multilineTextAlignment(.trailing)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Image(systemName: "chevron.right")
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, CadenceTheme.cardInset)
+            .frame(minHeight: CadenceTheme.rowMinHeight)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(identifier)
     }
 
     private var progressRootRows: [RedesignProgressSectionRow] {

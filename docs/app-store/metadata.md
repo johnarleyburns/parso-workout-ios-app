@@ -166,6 +166,7 @@ The full tracker is free with no ads, no account, and no tracking:
 - Live coach insights: Cladiron continuously reads your logs and tells you what it notices about your training — free
 
 RUN, RIDE, SWIM
+- Pick a goal before you start (5K, 10K, half and more), then see your route, the distance left and about how long it takes. Halfway and the finish are spoken
 - GPS runs, rides and open-water swims from iPhone or Apple Watch: splits, laps, moving time, climb and pace charts
 - Triathlon mode on Apple Watch with timed transitions
 - Weekly distance goals, best 1K to half marathon, shoe and bike mileage

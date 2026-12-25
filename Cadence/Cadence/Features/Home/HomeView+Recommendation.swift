@@ -9,6 +9,7 @@ struct HomeRecommendationViewState: Equatable {
     var recommendation: HomeRecommendation?
     var weather: WorkoutWeatherSnapshot?
     var contextKey: String?
+    var scheduleLoaded = false
 
     init(recommendation: HomeRecommendation? = nil,
          weather: WorkoutWeatherSnapshot? = nil,
@@ -78,6 +79,9 @@ extension HomeView {
         let selection = todayHeroSelection(scheduled: scheduled)
         VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
             switch selection {
+            case _ where selection != .resume && awaitingTodaySchedule:
+                HomeRecommendedForYouLoadingCard(isSchedule: true)
+                HomeRecommendAnotherWorkoutLoadingCard()
             case .resume:
                 todayResumeHeroCard
             case .plan(let id):
@@ -88,9 +92,7 @@ extension HomeView {
                         onStart: { startTodayScheduledWorkout(item) },
                         onReschedule: { rescheduleTodayScheduledWorkout(item) },
                         onSkip: { skipTodayScheduledWorkout(item) })
-                    if recommendationState.recommendation != nil {
-                        homeRecommendAnotherWorkoutCard
-                    }
+                    homeRecommendAnotherWorkoutCard
                 }
             case .recommendation:
                 homeRecommendedForYouCard
@@ -139,7 +141,8 @@ extension HomeView {
     }
 
     var homeRestDayState: Bool {
-        guard recommendationState.recommendation == nil,
+        // Before a pick was looked for, the loading card stays.
+        guard recommendationState.recommendation == nil, recommendationState.contextKey != nil,
               coachSnapshotReady, dashboardActivityReady else { return false }
         let kind = coachDecision.primary.kind
         return kind == .rest || kind == .recovery

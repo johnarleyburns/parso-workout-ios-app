@@ -20,10 +20,10 @@ final class SplitAnnouncer: NSObject, AVSpeechSynthesizerDelegate {
         synthesizer.delegate = self
     }
 
-    func announce(_ cue: SplitCue) {
+    func announce(_ text: String) {
         Haptics.play(.setLogged)
         WorkoutAudioSession.beginSpeech()
-        synthesizer.speak(AVSpeechUtterance(string: SplitCuePhrase.spoken(cue)))
+        synthesizer.speak(AVSpeechUtterance(string: text))
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
@@ -36,14 +36,32 @@ final class SplitAnnouncer: NSObject, AVSpeechSynthesizerDelegate {
 }
 
 extension AppModel {
-    /// Called from ticks and location updates; each split is reported once.
+    /// Called from ticks and location updates; each split and each step toward
+    /// the goal is reported once, together when they fall at the same moment.
     func announceSplitIfDue() {
         guard let session = phoneCardio.session, let context = phoneCardioContexts[session.id],
-              let recorder = context.recorder, recorder.isRecording, !recorder.isPaused,
-              let cue = context.splitCues?.update(distanceMeters: recorder.distanceMeters,
-                                                  movingSeconds: recorder.movingSeconds()) else { return }
-        guard ActivityPreferences.shared.splitCues else { return }
-        SplitAnnouncer.shared.announce(cue)
+              let recorder = context.recorder, recorder.isRecording, !recorder.isPaused else { return }
+        let distance = recorder.distanceMeters, moving = recorder.movingSeconds()
+        var phrases: [String] = []
+        if let cue = context.splitCues?.update(distanceMeters: distance, movingSeconds: moving),
+           ActivityPreferences.shared.splitCues {
+            phrases.append(SplitCuePhrase.spoken(cue))
+        }
+        if let cue = context.goalCues?.update(distanceMeters: distance), phoneCardioSettings?.workoutSounds != false {
+            phrases.append(SplitCuePhrase.spoken(cue, movingSeconds: moving))
+        }
+        guard !phrases.isEmpty else { return }
+        SplitAnnouncer.shared.announce(phrases.joined(separator: " "))
+    }
+
+    /// Miles go missing when a paused workout is forgotten, so say so once.
+    func remindThatWorkoutIsPaused() {
+        guard phoneCardio.session != nil else { return }
+        if phoneCardioSettings?.workoutSounds == false {
+            Haptics.play(.setLogged)
+        } else {
+            SplitAnnouncer.shared.announce(String(localized: "You're moving, but your workout is paused."))
+        }
     }
 }
 

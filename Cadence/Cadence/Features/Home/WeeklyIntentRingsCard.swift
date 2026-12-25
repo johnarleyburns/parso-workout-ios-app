@@ -78,6 +78,20 @@ struct WeeklyIntentRingsCard: View {
         }
     }
 
+    /// The ring's own color for text. On a light background it is darkened,
+    /// same hue, just enough to read.
+    static func ringColor(_ kind: ThisWeekLegendKind, _ role: WeeklySetTintRole) -> Color {
+        let ring = switch kind {
+        case .strength: WeeklyActivityPalette.color(role, cardio: false)
+        case .cardio: WeeklyActivityPalette.color(role, cardio: true)
+        case .yoga: WeeklyActivityPalette.yoga(role)
+        }
+        return Color(uiColor: UIColor { traits in
+            let rgb = traits.userInterfaceStyle == .dark ? ring.legibleOnDark : ring.legibleOnLight
+            return UIColor(red: rgb.red, green: rgb.green, blue: rgb.blue, alpha: 1)
+        })
+    }
+
     @ViewBuilder
     private func legend(_ ring: WeeklyIntentRingDisplay, title: String, identifierPrefix: String,
                         style: RingStyle, onTap: (() -> Void)? = nil) -> some View {

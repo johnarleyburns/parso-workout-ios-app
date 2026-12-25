@@ -1,6 +1,5 @@
 import SwiftUI
 import Combine
-import MapKit
 import SwiftData
 import CadenceCore
 import CadenceFeatures
@@ -52,6 +51,7 @@ struct OutdoorCardioView: View {
                     onStart: { showCountdown = false; beginAfterCountdown() },
                     onCancel: {
                         cancelled = true
+                        model.location.stop()
                         model.stopWatchWorkout()
                         dismiss()
                     })
@@ -103,6 +103,7 @@ struct OutdoorCardioView: View {
                     guard !didConfigureStart else { return }
                     didConfigureStart = true
                     if adoptParked() { return }
+                    if countsDown, model.phoneCardio.session == nil { model.location.warmUp() }
                     if countsDown, settings.preWorkoutCountdown > 0 { showCountdown = true } else { beginAfterCountdown() }
                 }
                 .onDisappear {
@@ -140,6 +141,7 @@ private struct OutdoorCardioLiveScreen: View {
     @Environment(AppSettings.self) var settings
 
     @State private var showingRoute = false
+    @State private var locked = false
     @State private var showingHR = false
     @State private var showingSounds = false
     @State private var confirmingCancel = false
@@ -149,9 +151,11 @@ private struct OutdoorCardioLiveScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     CardioLiveTopBar(onDismiss: { if clock.isPaused { dismiss() } },
-                                     canDismiss: clock.isPaused) {
-                        Button("Route") { showingRoute = true }
-                            .accessibilityIdentifier("outdoor.menu.route")
+                                     canDismiss: clock.isPaused,
+                                     onLock: clock.isPaused ? nil : {
+                                         Haptics.selection()
+                                         locked = true
+                                     }) {
                         Button("Heart rate") { showingHR = true }
                             .accessibilityIdentifier("outdoor.menu.hr")
                         Button("Workout sounds") { showingSounds = true }
@@ -162,44 +166,61 @@ private struct OutdoorCardioLiveScreen: View {
                     if clock.isPaused && model.phoneCardioAutoPaused {
                         AutoPausedBanner(idPrefix: "outdoor")
                     }
+                    if clock.isPaused && model.location.movedWhilePaused {
+                        CardioLiveBanner(text: Text("You're moving, but this workout is paused. Tap Resume to keep recording."),
+                                         identifier: "outdoor.movingWhilePaused")
+                    }
                     OutdoorLiveMetricsSection(type: type, clock: clock, recorder: recorder)
+                    if let goalMeters {
+                        OutdoorGoalView(recorder: recorder, type: type, goalMeters: goalMeters)
+                    }
+                    Button { showingRoute = true } label: {
+                        OutdoorRouteMapView(location: model.location, recorder: recorder)
+                            .allowsHitTesting(false)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 260)
+                            .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Opens the large map")
+                    .accessibilityIdentifier("outdoor.map")
                     if let recorder, !recorder.laps.isEmpty {
                         OutdoorLapRow(recorder: recorder)
                     }
                     if let sensors = recorder?.latestSensors { OutdoorSensorRow(reading: sensors) }
-                    if let goalMeters {
-                        OutdoorGoalView(recorder: recorder, goalMeters: goalMeters)
-                    }
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, CadenceTheme.pagePaddingCompact)
                 .padding(.top, CadenceTheme.pageTopInset)
                 .padding(.bottom, CadenceTheme.pageBottomInset)
             }
+            .allowsHitTesting(!locked)
             .background(CadenceTheme.background.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 CadenceBottomBar {
-                    CardioLiveActionBar(
-                        isPaused: clock.isPaused,
-                        onPauseToggle: onPauseToggle,
-                        onEnd: onEnd,
-                        onMinimize: { dismiss() },
-                        onLap: {
-                            guard recorder?.markLap() != nil else { return }
-                            model.phoneCardioUserAction()
-                            Haptics.play(.setLogged)
-                        },
-                        idPrefix: "outdoor")
+                    if locked {
+                        OutdoorUnlockBar { Haptics.selection(); locked = false }
+                    } else {
+                        CardioLiveActionBar(
+                            isPaused: clock.isPaused,
+                            onPauseToggle: onPauseToggle,
+                            onEnd: onEnd,
+                            onMinimize: { dismiss() },
+                            onLap: {
+                                guard recorder?.markLap() != nil else { return }
+                                model.phoneCardioUserAction()
+                                Haptics.play(.setLogged)
+                            },
+                            onDiscard: clock.elapsed(now: Date()) < 60 ? onCancel : nil,
+                            idPrefix: "outdoor")
+                    }
                 }
             }
             .sheet(isPresented: $showingRoute) {
-                CardioInfoSheet(title: "Route") {
-                    OutdoorRouteMapView(location: model.location, recorder: recorder)
-                        .frame(minHeight: 300)
-                        .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius,
-                                                    style: .continuous))
-                        .accessibilityIdentifier("outdoor.map")
+                OutdoorRouteSheet {
+                    OutdoorRouteMapView(location: model.location, recorder: recorder, isInteractive: true)
                 }
             }
             .sheet(isPresented: $showingHR) {
@@ -219,7 +240,10 @@ private struct OutdoorCardioLiveScreen: View {
             }
         }
         .interactiveDismissDisabled(!CardioPresentation.live(isPaused: clock.isPaused).allowsInteractiveMinimize)
-        .onChange(of: clock.isPaused) { _, paused in announceCardioPaused(paused) }
+        .onChange(of: clock.isPaused) { _, paused in
+            if paused { locked = false }
+            announceCardioPaused(paused)
+        }
         .confirmationDialog("Discard this workout?", isPresented: $confirmingCancel,
                             titleVisibility: .visible) {
             Button("Discard Workout", role: .destructive) { onCancel() }
@@ -254,13 +278,13 @@ private struct OutdoorLiveMetricsSection: View {
                 type: type,
                 indoor: false,
                 elapsed: elapsed,
-                distanceMeters: distance > 0 ? distance : nil,
+                distanceMeters: distance,
                 paceSecPerKm: pace,
                 speedMetersPerSecond: pace.map { 1_000 / $0 },
                 heartRateBPM: recorder?.currentBPM,
                 splitSecPer500m: type == .rowing ? pace.map { $0 / 2 } : nil)
             let metrics = RedesignCardioLivePresenter.metrics(from: base)
-            CardioLiveMetricStack(metrics: metrics, idPrefix: "outdoor")
+            OutdoorMetricBoard(metrics: metrics, idPrefix: "outdoor")
         }
     }
 }
@@ -312,48 +336,5 @@ private struct OutdoorLapRow: View {
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("outdoor.laps")
         }
-    }
-}
-
-private struct OutdoorGoalView: View {
-    let recorder: CardioRecorder?
-    let goalMeters: Double
-
-    var body: some View {
-        if let p = CardioMath.goalProgress(distanceMeters: recorder?.distanceMeters ?? 0,
-                                           goalMeters: goalMeters) {
-            VStack(spacing: 4) {
-                HStack(spacing: 8) {
-                    Text("Goal \(Format.distance(goalMeters))").cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
-                    Spacer(minLength: 8)
-                    Text(p.fraction >= 1 ? "Goal met ✓" : "\(Format.distance(p.remainingMeters)) to go")
-                        .cadenceFont(.captionSemibold)
-                        .foregroundStyle(p.fraction >= 1 ? CadenceTheme.success : CadenceTheme.textSecondary)
-                }
-                ProgressView(value: p.fraction).tint(CadenceTheme.success)
-            }
-            .padding(.horizontal, 4)
-            .accessibilityIdentifier("outdoor.goal")
-        }
-    }
-}
-
-private struct OutdoorRouteMapView: View {
-    let location: LocationTracker
-    let recorder: CardioRecorder?
-
-    private var coordinates: [CLLocationCoordinate2D] {
-        location.fixes.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
-    }
-
-    var body: some View {
-        Map(position: .constant(.userLocation(fallback: .automatic))) {
-            UserAnnotation()
-            if coordinates.count > 1 {
-                MapPolyline(coordinates: coordinates).stroke(.blue, lineWidth: 5)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Route map, \(Format.distance(recorder?.distanceMeters ?? 0))")
     }
 }

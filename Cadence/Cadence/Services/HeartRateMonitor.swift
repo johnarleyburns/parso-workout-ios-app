@@ -47,6 +47,8 @@ final class HeartRateMonitor: NSObject, HeartRateMonitoring, @unchecked Sendable
     private var central: CBCentralManager?
     private var peripheral: CBPeripheral?
     private var rememberedID: UUID?
+    /// Asked to scan before Bluetooth was ready.
+    private var wantsScan = false
 
     // Reconnection backoff (FR-4.4).
     private var reconnectAttempts: Int = 0
@@ -79,17 +81,28 @@ final class HeartRateMonitor: NSObject, HeartRateMonitoring, @unchecked Sendable
     // MARK: Public control
 
     func startScanning() {
+        wantsScan = true
         guard let central, central.state == .poweredOn else { return }
-        state = .scanning
+        // Looking for other straps must not make a connected one look lost.
+        switch state {
+        case .connected, .connecting, .reconnecting: break
+        default: state = .scanning
+        }
         central.scanForPeripherals(withServices: [Self.heartRateService])
     }
 
     func stopScanning() {
+        wantsScan = false
         central?.stopScan()
         if case .scanning = state { state = .idle }
     }
 
     func connect(_ id: UUID) {
+        if source == .bluetooth, state == .connected(id) { return }
+        if let old = peripheral, old.identifier != id {
+            peripheral = nil
+            central?.cancelPeripheralConnection(old)
+        }
         cancelAllScheduledWork()
         reconnectAttempts = 0
         connectionError = nil
@@ -107,7 +120,10 @@ final class HeartRateMonitor: NSObject, HeartRateMonitoring, @unchecked Sendable
 
     func disconnect() {
         cancelAllScheduledWork()
-        if let peripheral { central?.cancelPeripheralConnection(peripheral) }
+        rememberedID = nil
+        let old = peripheral
+        peripheral = nil // on purpose, so nothing tries to reconnect it
+        if let old { central?.cancelPeripheralConnection(old) }
         currentBPM = nil; lastKnownBPM = nil; bufferExpiryTime = nil
         state = .idle
         source = .none
@@ -213,6 +229,7 @@ extension HeartRateMonitor: CBCentralManagerDelegate, CBPeripheralDelegate {
         case .unauthorized: state = .unauthorized
         case .poweredOn:
             if let id = rememberedID, state != .connected(id) { connect(id) }
+            if wantsScan { startScanning() }
         default: break
         }
     }
@@ -222,6 +239,8 @@ extension HeartRateMonitor: CBCentralManagerDelegate, CBPeripheralDelegate {
         let name = peripheral.name ?? advertisementData[CBAdvertisementDataLocalNameKey] as? String ?? String(localized: "Heart-Rate Monitor")
         let device = DiscoveredHRM(id: peripheral.identifier, name: name, rssi: RSSI.intValue)
         if !discovered.contains(where: { $0.id == device.id }) { discovered.append(device) }
+        // The strap being waited for has just been switched on.
+        if device.id == rememberedID, self.peripheral?.identifier != device.id { connect(device.id) }
     }
 
     func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
@@ -233,6 +252,8 @@ extension HeartRateMonitor: CBCentralManagerDelegate, CBPeripheralDelegate {
     }
 
     func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
+        // A strap that was swapped or let go on purpose stays disconnected.
+        guard peripheral.identifier == self.peripheral?.identifier else { return }
         // Buffer the last known BPM for a grace window (FR-2.3, UC-4 alt 3a).
         startBuffer()
         _bpm = nil

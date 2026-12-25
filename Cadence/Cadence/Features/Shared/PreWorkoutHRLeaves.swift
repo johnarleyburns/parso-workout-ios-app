@@ -24,6 +24,7 @@ private func preWorkoutHRState(model: AppModel,
 /// Bluetooth strap row. Owns the saved-device query and the scanner lifecycle
 /// so strap connection/BPM updates cannot invalidate the whole HR gate.
 struct PreWorkoutHRStrapRow: View {
+    @Environment(\.modelContext) private var context
     @Environment(AppModel.self) private var model
     @Query private var savedDevices: [HRMDevice]
 
@@ -59,16 +60,37 @@ struct PreWorkoutHRStrapRow: View {
         }
         .onAppear {
             hrm.startScanning()
-            if let id = defaultDevice?.id { hrm.connect(id) }
+            // The strap used last time connects by itself.
+            if HeartRateSources.automatic(model: model, savedStrap: defaultDevice) == .bluetooth,
+               let id = defaultDevice?.id { hrm.connect(id) }
         }
         .onDisappear { hrm.stopScanning() }
+        // Any other strap in range stays one tap away.
+        ForEach(otherStraps) { strap in
+            HRSourceCard(icon: "antenna.radiowaves.left.and.right", title: strap.name, tint: .pink) {
+                Button("Connect") {
+                    model.stopWatchWorkout()
+                    HeartRateAutoConnect.remember(.bluetooth)
+                    HeartRateSources.use(strap, saved: savedDevices, model: model, context: context)
+                }
+                .buttonStyle(.bordered)
+                .accessibilityIdentifier("prehr.connectStrap.other")
+            }
+        }
+    }
+
+    private var otherStraps: [DiscoveredHRM] {
+        guard let shown = defaultDevice?.id ?? hrm.discovered.first?.id else { return [] }
+        return hrm.discovered.filter { $0.id != shown }
     }
 
     private func connectStrap() {
+        HeartRateAutoConnect.remember(.bluetooth)
         hrm.startScanning()
-        if let first = hrm.discovered.first {
-            hrm.connect(first.id)
-            hrm.rememberDevice(first.id)
+        if let id = defaultDevice?.id {
+            hrm.connect(id)
+        } else if let first = hrm.discovered.first {
+            HeartRateSources.use(first, saved: savedDevices, model: model, context: context)
         }
     }
 }
@@ -94,8 +116,8 @@ struct PreWorkoutHRWatchCard: View {
                 HRSourceCard(icon: "applewatch", title: String(localized: "Apple Watch"), tint: CadenceTheme.accentText) {
                     // Connects, reconnects or restarts, whichever the link needs.
                     Button("Connect") {
-                        watchSelected = true
-                        if let workoutType { model.startWatchWorkout(type: workoutType) } else { model.startWatchStrength() }
+                        HeartRateAutoConnect.remember(.watch)
+                        connectWatch()
                     }
                     .buttonStyle(.bordered)
                     .disabled(!PreWorkoutHRPresenter.checkEnabled(hrState))
@@ -151,6 +173,8 @@ struct PreWorkoutHRWatchCard: View {
         .onAppear {
             // A connection already in progress (or live) shows its status here too.
             if model.watchHRRelay.isConnecting || model.watchHRRelay.freshBPM != nil { watchSelected = true }
+            // The Watch connects by itself when it was used last time.
+            if HeartRateSources.automatic(model: model, savedStrap: nil) == .watch { connectWatch() }
         }
         .task {
             while !Task.isCancelled {
@@ -158,6 +182,13 @@ struct PreWorkoutHRWatchCard: View {
                 freshnessTick = Date()
             }
         }
+    }
+
+    private func connectWatch() {
+        watchSelected = true
+        // The strap would otherwise keep writing over the Watch's readings.
+        if model.hrm.source == .bluetooth { model.hrm.disconnect() }
+        if let workoutType { model.startWatchWorkout(type: workoutType) } else { model.startWatchStrength() }
     }
 }
 

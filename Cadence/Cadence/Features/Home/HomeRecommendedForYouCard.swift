@@ -5,25 +5,73 @@ import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 /// Reserved loading card shown until Home's activity projection has settled
-/// and one stable recommendation is ready. Same minimum height as the ready
-/// card so the Home layout never jumps.
+/// and one stable recommendation is ready. Same height as the ready card, so
+/// nothing below it moves.
 struct HomeRecommendedForYouLoadingCard: View {
+    /// True while today's scheduled workout is what is loading.
+    var isSchedule = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
-            Text("Recommended for You")
+            title
                 .cadenceFont(.captionSemibold)
                 .foregroundStyle(CadenceTheme.accentText)
             ProgressView()
                 .controlSize(.regular)
                 .frame(maxWidth: .infinity, minHeight: CadenceTheme.hitTarget)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(minHeight: CGFloat(LayoutMetrics.recommendedRowHeight), alignment: .topLeading)
-        .cadenceCard()
+        .homeHeroReservedHeight()
+        .cadenceCard(.hero)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("Recommended for You"))
+        .accessibilityLabel(title)
         .accessibilityValue(Text("Loading..."))
         .accessibilityIdentifier("home.recommendedForYou.loading")
+    }
+
+    private var title: Text { isSchedule ? Text("Your Schedule Today") : Text("Recommended for You") }
+}
+
+extension View {
+    /// Room for a label, a two-line title and a time, at the reader's own text
+    /// size. Every card in Home's first slot uses it, loading or ready.
+    func homeHeroReservedHeight() -> some View {
+        ZStack(alignment: .topLeading) {
+            VStack(alignment: .leading, spacing: CadenceTheme.cardContentGap) {
+                Text(verbatim: " ").cadenceFont(.captionSemibold)
+                VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                    Text(verbatim: " \n ").cadenceFont(.title)
+                    Text(verbatim: " ").cadenceFont(.caption)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .hidden()
+            .accessibilityHidden(true)
+            self
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(minHeight: CGFloat(LayoutMetrics.recommendedRowHeight), alignment: .topLeading)
+    }
+
+    /// The same for the one-line Extra challenge row below it.
+    func homeSecondaryReservedHeight() -> some View {
+        ZStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: CadenceTheme.rowTextGap) {
+                Text(verbatim: " ").cadenceFont(.captionSemibold)
+                Text(verbatim: " ").cadenceFont(.bodySemibold)
+                Text(verbatim: " ").cadenceFont(.caption)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .hidden()
+            .accessibilityHidden(true)
+            self
+        }
+        .frame(maxWidth: .infinity, minHeight: CadenceTheme.rowMinHeight, alignment: .leading)
+    }
+
+    /// Titles keep to the reserved lines; the full title is one tap away. The
+    /// largest text sizes are never cut.
+    func homeTitleLines(_ lines: Int, _ size: DynamicTypeSize) -> some View {
+        lineLimit(size.isAccessibilitySize ? nil : lines)
     }
 }
 
@@ -36,6 +84,7 @@ struct HomeRecommendedForYouCard: View {
     let onShowAnother: () -> Void
 
     @Environment(AppSettings.self) private var settings
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showDetails = false
 
     var body: some View {
@@ -53,6 +102,7 @@ struct HomeRecommendedForYouCard: View {
                         Text(recommendation.title)
                             .cadenceFont(.title)
                             .foregroundStyle(CadenceTheme.textPrimary)
+                            .homeTitleLines(2, dynamicTypeSize)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("home.recommendedForYou.title")
                         if !time.isEmpty {
@@ -77,8 +127,7 @@ struct HomeRecommendedForYouCard: View {
                         .accessibilityHidden(true)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(minHeight: CGFloat(LayoutMetrics.recommendedRowHeight), alignment: .topLeading)
+            .homeHeroReservedHeight()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

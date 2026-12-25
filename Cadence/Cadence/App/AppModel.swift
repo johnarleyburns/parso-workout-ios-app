@@ -258,6 +258,9 @@ final class AppModel: NSObject, @unchecked Sendable {
                 self?.announceSplitIfDue()
             }
         }
+        location.onMovedWhilePaused = { [weak self] in
+            MainActor.assumeIsolated { self?.remindThatWorkoutIsPaused() }
+        }
         phoneWorkoutMirror.onData = { [weak self] chunks in self?.handleMirroredHeartRate(chunks) }
         (health as? HealthKitProvider)?.installWorkoutMirroringStartHandler { [weak self] session in
             Task { @MainActor [weak self] in self?.phoneWorkoutMirror.attach(session) }

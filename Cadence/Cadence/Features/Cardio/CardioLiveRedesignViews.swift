@@ -9,6 +9,8 @@ import CadencePhoneFeatures
 struct CardioLiveTopBar<MenuContent: View>: View {
     let onDismiss: () -> Void
     var canDismiss = true
+    /// Locks the screen against accidental taps; nil hides the button.
+    var onLock: (() -> Void)? = nil
     @ViewBuilder let menuContent: () -> MenuContent
 
     var body: some View {
@@ -19,6 +21,10 @@ struct CardioLiveTopBar<MenuContent: View>: View {
                 onDismiss()
             }
             Spacer(minLength: 0)
+            if let onLock {
+                CadenceCircleButton(systemImage: "lock.open", label: "Lock screen",
+                                    accessibilityIdentifier: "outdoor.lock", action: onLock)
+            }
             Menu {
                 menuContent()
             } label: {
@@ -49,14 +55,14 @@ struct CardioLiveMetricStack: View {
                     title: LocalizedStringKey(metric.title),
                     value: metric.value,
                     unit: metric.unit,
-                    tint: tint(for: metric.kind),
+                    tint: Self.tint(for: metric.kind),
                     identifier: "\(idPrefix).\(metric.kind.rawValue)")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func tint(for kind: CardioLiveMetricKind) -> Color {
+    static func tint(for kind: CardioLiveMetricKind) -> Color {
         switch kind {
         case .elapsed: return CadenceTheme.time
         case .distance: return CadenceTheme.distance
@@ -74,6 +80,8 @@ struct CardioLiveActionBar: View {
     let onEnd: () -> Void
     var onMinimize: (() -> Void)? = nil
     var onLap: (() -> Void)? = nil
+    /// Offered when ending a workout that only just began.
+    var onDiscard: (() -> Void)? = nil
     let idPrefix: String
     var pauseTint: Color = CadenceTheme.time
     @State private var confirmingEnd = false
@@ -89,21 +97,25 @@ struct CardioLiveActionBar: View {
                 }
                 .buttonStyle(CadenceSecondaryButtonStyle(tint: CadenceTheme.destructive))
                 .accessibilityIdentifier("\(idPrefix).end")
-            } else if let onLap {
-                Button(action: onLap) {
-                    Text("Lap").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(CadenceSecondaryButtonStyle(tint: CadenceTheme.distance))
-                .accessibilityIdentifier("\(idPrefix).lap")
-                .accessibilityHint("Finishes this lap and starts the next one")
             }
-            CadencePrimaryButton(
-                title: isPaused ? "Resume" : "Pause",
-                tint: isPaused ? CadenceTheme.cardio : pauseTint) {
-                    onPauseToggle()
+            // One row while moving: less to hit by accident, more room to read.
+            HStack(spacing: CadenceTheme.bottomBarGap) {
+                if !isPaused, let onLap {
+                    Button(action: onLap) {
+                        Text("Lap").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(CadenceSecondaryButtonStyle(tint: CadenceTheme.distance))
+                    .accessibilityIdentifier("\(idPrefix).lap")
+                    .accessibilityHint("Finishes this lap and starts the next one")
                 }
-                .accessibilityIdentifier("\(idPrefix).pause")
-                .accessibilityHint(isPaused ? "Resumes the workout" : "Pauses the workout")
+                CadencePrimaryButton(
+                    title: isPaused ? "Resume" : "Pause",
+                    tint: isPaused ? CadenceTheme.cardio : pauseTint) {
+                        onPauseToggle()
+                    }
+                    .accessibilityIdentifier("\(idPrefix).pause")
+                    .accessibilityHint(isPaused ? "Resumes the workout" : "Pauses the workout")
+            }
             if isPaused, let onMinimize {
                 ReturnToTodayButton(idPrefix: idPrefix, action: onMinimize)
             }
@@ -112,6 +124,10 @@ struct CardioLiveActionBar: View {
                             titleVisibility: .visible) {
             Button("End workout", role: .destructive) { onEnd() }
                 .accessibilityIdentifier("workout.endConfirm")
+            if let onDiscard {
+                Button("Discard Workout", role: .destructive) { onDiscard() }
+                    .accessibilityIdentifier("workout.discard")
+            }
             Button("Keep going", role: .cancel) {}
                 .accessibilityIdentifier("workout.endCancel")
         }

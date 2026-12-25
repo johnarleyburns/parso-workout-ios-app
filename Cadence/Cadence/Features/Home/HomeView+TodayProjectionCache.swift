@@ -142,6 +142,12 @@ extension HomeView {
         return HomeCoachTodayProjection(presentation: presentation, history: history)
     }
 
+    /// Home knew of a scheduled workout today when it was last open, so its
+    /// place is kept until the schedule has been read again.
+    var awaitingTodaySchedule: Bool {
+        !recommendationState.scheduleLoaded && HomeScheduleMarker.isScheduled(on: Date())
+    }
+
     func refreshTodayScheduleCache() async {
         await Task.yield()
         guard !Task.isCancelled else { return }
@@ -153,6 +159,8 @@ extension HomeView {
         if cachedTodaySkippedItems != projection.skipped {
             cachedTodaySkippedItems = projection.skipped
         }
+        HomeScheduleMarker.record(!projection.items.isEmpty, on: Date())
+        if !recommendationState.scheduleLoaded { recommendationState.scheduleLoaded = true }
     }
 
     func refreshTodayCoachProjectionCache() async {

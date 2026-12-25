@@ -6,7 +6,7 @@ import CadencePhoneFeatures
 
 /// Today's scheduled workout, shown instead of Recommended for You and built
 /// the same way: text on the left, the workout icon and a chevron on the right,
-/// only as tall as the text. The whole card opens the Your Schedule Today
+/// in the same reserved height. The whole card opens the Your Schedule Today
 /// screen, where Start, Reschedule and Skip live.
 struct HomeTodayScheduleCard: View {
     let item: HomeTodayScheduledItem
@@ -16,6 +16,7 @@ struct HomeTodayScheduleCard: View {
     let onReschedule: () -> Void
     let onSkip: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showDetails = false
     @State private var chosen: HomeTodayScheduleAction?
 
@@ -33,6 +34,7 @@ struct HomeTodayScheduleCard: View {
                     Text(item.title)
                         .cadenceFont(.title)
                         .foregroundStyle(CadenceTheme.textPrimary)
+                        .homeTitleLines(2, dynamicTypeSize)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("home.scheduleToday.title")
                     Text(verbatim: time)
@@ -49,6 +51,7 @@ struct HomeTodayScheduleCard: View {
                     .foregroundStyle(CadenceTheme.textSecondary)
                     .accessibilityHidden(true)
             }
+            .homeHeroReservedHeight()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

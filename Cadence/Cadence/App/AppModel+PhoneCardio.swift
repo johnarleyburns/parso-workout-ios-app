@@ -17,6 +17,8 @@ final class PhoneCardioContext {
     var targetLaps = 20
     /// Announces each finished mile or kilometer; nil for sports without one.
     var splitCues: SplitCueTracker?
+    /// Announces halfway to the goal and reaching it.
+    var goalCues: GoalCueTracker?
     init(recorder: CardioRecorder?, customTitle: String? = nil, goalMeters: Double? = nil) {
         self.recorder = recorder; self.customTitle = customTitle; self.goalMeters = goalMeters
     }
@@ -51,6 +53,7 @@ extension AppModel: PhoneCardioLifecycleActions {
         phoneCardioContexts = [session.id: context]
         if profile == .outdoor, type == .run || type == .walk || type == .cycle {
             context.splitCues = SplitCueTracker(unit: DistanceFormat.storedUnit())
+            context.goalCues = GoalCueTracker(goalMeters: context.goalMeters)
         }
         phoneCardioLastBPM = nil
         lastCardioJournalAt = .distantPast

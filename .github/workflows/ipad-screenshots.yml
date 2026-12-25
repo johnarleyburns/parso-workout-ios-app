@@ -9,10 +9,10 @@ on:
         options: [all, iphone, ipad, watch]
         default: all
       language:
-        description: App language for the captures
+        description: App language for the captures (all builds once and captures every language)
         type: choice
-        options: [en, en-GB, de, es, fr, nl, pt-BR, zh-Hans, zh-Hant]
-        default: en
+        options: [all, en, en-GB, de, es, fr, nl, pt-BR, zh-Hans, zh-Hant]
+        default: all
       appearance:
         description: Capture both themes or refresh only one
         type: choice
@@ -33,7 +33,7 @@ jobs:
   screenshots:
     name: Generate ${{ matrix.device }} (${{ inputs.language }}) screenshots
     runs-on: xcode-27
-    timeout-minutes: 90
+    timeout-minutes: 300
     strategy:
       fail-fast: false
       matrix:
@@ -52,16 +52,22 @@ jobs:
 
       - name: Generate ${{ matrix.device }} (${{ inputs.language }}) screenshots
         run: |
-          bash scripts/generate-ipad-screenshots.sh \
-            --device "${{ matrix.device }}" \
-            --language "${{ inputs.language }}" \
-            --appearance "${{ inputs.appearance }}" \
-            --output "$RUNNER_TEMP/screenshots-${{ matrix.device }}-${{ inputs.language }}"
+          languages="${{ inputs.language }}"
+          if [ "$languages" = all ]; then languages="$(jq -r '.languages[].app' languages.json)"; fi
+          failed=0
+          for language in $languages; do
+            bash scripts/generate-ipad-screenshots.sh \
+              --device "${{ matrix.device }}" \
+              --language "$language" \
+              --appearance "${{ inputs.appearance }}" \
+              --output "$RUNNER_TEMP/shots/cadence-${{ matrix.device }}-$language-screenshots" || failed=1
+          done
+          exit "$failed"
 
       - name: Capture simulator diagnostics
         if: failure()
         run: |
-          OUT="$RUNNER_TEMP/screenshots-${{ matrix.device }}-${{ inputs.language }}"
+          OUT="$RUNNER_TEMP/shots/diagnostics"
           mkdir -p "$OUT"
           xcrun simctl spawn booted log show --last 15m --style compact \
             --predicate 'process == "Cadence"' > "$OUT/cadence-simulator-log.txt" 2>&1 || true
@@ -78,14 +84,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: cadence-${{ matrix.device }}-${{ inputs.language }}-screenshots
-          path: ${{ runner.temp }}/screenshots-${{ matrix.device }}-${{ inputs.language }}
+          path: ${{ runner.temp }}/shots
           if-no-files-found: warn
 
   watch-screenshots:
     name: Generate Apple Watch (${{ inputs.language }}) screenshots
     if: github.event.inputs.target == 'all' || github.event.inputs.target == 'watch'
     runs-on: xcode-27
-    timeout-minutes: 90
+    timeout-minutes: 300
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -99,17 +105,22 @@ jobs:
           xcodebuild -version
 
       - name: Generate Apple Watch (${{ inputs.language }}) screenshots
-        timeout-minutes: 80
         run: |
-          bash scripts/generate-watch-screenshots.sh \
-            --language "${{ inputs.language }}" \
-            --appearance "${{ inputs.appearance }}" \
-            --output "$RUNNER_TEMP/screenshots-watch-${{ inputs.language }}"
+          languages="${{ inputs.language }}"
+          if [ "$languages" = all ]; then languages="$(jq -r '.languages[].app' languages.json)"; fi
+          failed=0
+          for language in $languages; do
+            bash scripts/generate-watch-screenshots.sh \
+              --language "$language" \
+              --appearance "${{ inputs.appearance }}" \
+              --output "$RUNNER_TEMP/shots/cadence-watch-$language-screenshots" || failed=1
+          done
+          exit "$failed"
 
       - name: Capture Watch simulator diagnostics
         if: always()
         run: |
-          OUT="$RUNNER_TEMP/screenshots-watch-${{ inputs.language }}"
+          OUT="$RUNNER_TEMP/shots/diagnostics"
           mkdir -p "$OUT"
           xcrun simctl spawn booted log show --last 20m --style compact \
             --predicate 'process == "Cadence"' > "$OUT/cadence-watch-simulator-log.txt" 2>&1 || true
@@ -124,5 +135,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: cadence-watch-${{ inputs.language }}-screenshots
-          path: ${{ runner.temp }}/screenshots-watch-${{ inputs.language }}
+          path: ${{ runner.temp }}/shots
           if-no-files-found: warn

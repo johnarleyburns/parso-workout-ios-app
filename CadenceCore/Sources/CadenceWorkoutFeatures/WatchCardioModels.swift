@@ -132,7 +132,7 @@ public enum WatchCardioLivePresenter {
         guard unit == .kilometers else {
             if meters == 0 { return "0 m" }
             let miles = meters / 1609.344
-            return miles >= 1 ? String(format: "%.0f mi", miles) : String(format: "%.2f mi", miles)
+            return String(format: "%.2f mi", miles)
         }
         return meters >= 1000 ? String(format: "%.2f km", meters / 1000) : String(format: "%.0f m", meters)
     }
@@ -153,6 +153,8 @@ public final class CardioMetricsModel {
     /// screenshot fixtures need no changes.
     public var lapStartElapsed: TimeInterval = 0
     public var previousLapSeconds: TimeInterval?
+    /// "Mile 2 · 8:32" for a few seconds after a split.
+    public var splitText: String?
     private var trackedLapCount: Int = 0
     public var splitPer500m: Double?
     public var isAutoPaused: Bool = false

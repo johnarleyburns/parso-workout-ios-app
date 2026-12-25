@@ -25,6 +25,10 @@ public final class CardioRecorder {
     public private(set) var elapsed: Int = 0
     public private(set) var startDate = Date()
     public private(set) var hrSamples: [HRSamplePoint] = []
+    public private(set) var laps: [CardioLap] = []
+    /// Pauses of a workout without GPS; the location service keeps its own.
+    private var indoorPauses: [CardioPause] = []
+    private var pausedAt: Date?
 
     public init(location: LocationTracking, hrm: HeartRateMonitoring, maxHR: Double = 190) {
         self.location = location
@@ -39,22 +43,81 @@ public final class CardioRecorder {
         self.usesGPS = usesGPS ?? type.usesGPS
         elapsed = 0
         hrSamples = []
+        laps = []
+        indoorPauses = []
+        pausedAt = nil
         startDate = Date()
         isRecording = true
         isPaused = false
-        if self.usesGPS { location.start() }
+        if self.usesGPS { location.start(type: type) }
     }
 
     public func tick() {
         guard isRecording, !isPaused else { return }
         elapsed += 1
         if let bpm = hrm.currentBPM, bpm > 0 {
-            hrSamples.append(HRSamplePoint(t: TimeInterval(elapsed), bpm: bpm))
+            // Ticks stop while the screen is locked, so a count of them falls behind.
+            let offset = max(TimeInterval(elapsed), Date().timeIntervalSince(startDate))
+            hrSamples.append(HRSamplePoint(t: offset, bpm: bpm))
         }
     }
 
-    public func pause() { isPaused = true }
-    public func resume() { isPaused = false }
+    /// `date` is when movement stopped, which for an automatic pause is earlier.
+    public func pause(at date: Date = Date()) {
+        guard !isPaused else { return }
+        isPaused = true
+        pausedAt = date
+        if usesGPS { location.pause(at: date) }
+    }
+
+    public func resume(at date: Date = Date()) {
+        guard isPaused else { return }
+        isPaused = false
+        if let pausedAt, date > pausedAt { indoorPauses.append(pause(from: pausedAt, to: date)) }
+        pausedAt = nil
+        if usesGPS { location.resume(at: date) }
+    }
+
+    private func pause(from: Date, to: Date) -> CardioPause {
+        CardioPause(start: max(0, from.timeIntervalSince(startDate)), end: to.timeIntervalSince(startDate))
+    }
+
+    /// Every pause so far; an open one ends at `date`.
+    public func pauses(at date: Date = Date()) -> [CardioPause] {
+        var all = indoorPauses
+        if let pausedAt, date > pausedAt { all.append(pause(from: pausedAt, to: date)) }
+        return CardioPauses.normalized(all, duration: max(0, date.timeIntervalSince(startDate)))
+    }
+
+    public func movingSeconds(at date: Date = Date()) -> TimeInterval {
+        let elapsed = max(0, date.timeIntervalSince(startDate))
+        return elapsed - CardioPauses.paused(pauses(at: date), before: elapsed)
+    }
+
+    /// Closes the current lap and starts the next one.
+    @discardableResult
+    public func markLap(at date: Date = Date()) -> CardioLap? {
+        guard isRecording, !isPaused else { return nil }
+        guard let lap = lap(endingAt: date) else { return nil }
+        laps.append(lap)
+        return lap
+    }
+
+    private func lap(endingAt date: Date) -> CardioLap? {
+        let end = date.timeIntervalSince(startDate), start = laps.last?.end ?? 0
+        guard end - start >= 1 else { return nil }
+        let active = movingSeconds(at: date) - laps.reduce(0) { $0 + $1.activeSeconds }
+        let meters = distanceMeters - laps.reduce(0) { $0 + $1.distanceMeters }
+        return CardioLap(start: start, end: end, activeSeconds: max(0, active), distanceMeters: max(0, meters))
+    }
+
+    /// What a crash would otherwise lose.
+    public func journalEntry(sessionID: UUID, customTitle: String?, goalMeters: Double?,
+                             at date: Date = Date()) -> CardioJournalEntry {
+        CardioJournalEntry(sessionID: sessionID, type: type, start: startDate, savedAt: date,
+                           track: usesGPS ? location.track : nil, hrSamples: hrSamples, laps: laps,
+                           customTitle: customTitle, goalMeters: goalMeters)
+    }
 
     public func connectStrap() {
         hrm.startScanning()
@@ -64,13 +127,17 @@ public final class CardioRecorder {
     /// Ends recording and returns a summary ready to persist (FR-2.5).
     public func end(at endedAt: Date = Date()) -> CardioWorkoutSummary {
         isRecording = false
+        var detail = CardioActivityDetail()
+        detail.pauses = pauses(at: endedAt)
+        // The stretch after the last lap is a lap too; without laps there is none.
+        detail.laps = laps + (laps.isEmpty ? [] : [lap(endingAt: endedAt)].compactMap { $0 })
         if usesGPS { location.stop() }
         let summary = CardioWorkoutSummary(
             id: UUID(), type: type, start: startDate, end: endedAt,
             distanceMeters: usesGPS ? location.distanceMeters : nil,
             activeEnergyKcal: calories,
             hrSamples: hrSamples,
-            route: usesGPS ? location.fixes : [])
+            route: usesGPS ? location.fixes : [], detail: detail)
         return summary
     }
 
@@ -78,7 +145,10 @@ public final class CardioRecorder {
 
     public var currentBPM: Double? { hrm.currentBPM }
     public var distanceMeters: Double { usesGPS ? location.distanceMeters : 0 }
-    public var pace: Double? { CardioMath.paceSecPerKm(distanceMeters: distanceMeters, seconds: TimeInterval(elapsed)) }
+    /// Average over the whole workout.
+    public var pace: Double? { CardioMath.paceSecPerKm(distanceMeters: distanceMeters, seconds: movingSeconds()) }
+    /// Seconds per kilometer over the last half minute.
+    public var currentPace: Double? { usesGPS && !isPaused ? location.currentPace : nil }
     public var avgHR: Double? {
         let v = hrSamples.map(\.bpm).filter { $0 > 0 }
         return v.isEmpty ? nil : v.reduce(0, +) / Double(v.count)

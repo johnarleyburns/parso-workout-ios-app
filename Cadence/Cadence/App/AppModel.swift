@@ -91,6 +91,9 @@ final class AppModel: NSObject, @unchecked Sendable {
     @ObservationIgnored var phoneCardioLastBPM: Double?
     /// Set when a workout was auto-ended while no view was showing it.
     var autoEndedCardio: AutoEndedCardio?
+    /// A phone workout the previous run of the app never finished.
+    var interruptedCardio: CardioJournalEntry?
+    @ObservationIgnored var lastCardioJournalAt = Date.distantPast
     /// True while a live cardio view is on screen to claim an auto-ended summary.
     @ObservationIgnored var phoneCardioHasLiveView = false
     var phoneCardioModelContainer: ModelContainer? { _modelContainer }
@@ -248,6 +251,13 @@ final class AppModel: NSObject, @unchecked Sendable {
 
         super.init()
         self.watchSessionDelegate.owner = self
+        location.onUpdate = { [weak self] in
+            // Core Location calls back on the main thread that made the manager.
+            MainActor.assumeIsolated {
+                self?.journalPhoneCardio()
+                self?.announceSplitIfDue()
+            }
+        }
         phoneWorkoutMirror.onData = { [weak self] chunks in self?.handleMirroredHeartRate(chunks) }
         (health as? HealthKitProvider)?.installWorkoutMirroringStartHandler { [weak self] session in
             Task { @MainActor [weak self] in self?.phoneWorkoutMirror.attach(session) }
@@ -1934,6 +1944,7 @@ extension AppModel {
         do {
             let profile = currentIntensityProfile()
             _ = try WorkoutRepository.ingest(completion, profile: profile, in: ctx)
+            attachPendingWatchRoutes()
             let linkedOccurrence = (try? WatchScheduledOccurrenceLinker.completeCardio(
                 completion, in: ctx)) ?? false
             let ack: [String: Any] = ["action": "cardio_completion_ack", "id": completion.id.uuidString]
@@ -2164,6 +2175,16 @@ private final class WatchSessionDelegateProxy: NSObject, WCSessionDelegate, @unc
         let payload = UncheckedWatchUserInfo(value: userInfo)
         Task { @MainActor [weak owner] in
             owner?.handleWatchUserInfo(payload.value)
+        }
+    }
+
+    func session(_ session: WCSession, didReceive file: WCSessionFile) {
+        guard let id = file.metadata?[WatchRouteFile.metadataKey] as? String else { return }
+        // The system deletes the file when this returns, so it is kept here.
+        guard AppModel.keepWatchRoute(at: file.fileURL) else { return }
+        Task { @MainActor [weak owner] in
+            owner?.attachPendingWatchRoutes()
+            owner?.acknowledgeWatchRoute(id)
         }
     }
 

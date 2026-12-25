@@ -430,7 +430,7 @@ public extension AppSettings {
             testRecommendationSnoozes: testRecommendationSnoozes.isEmpty ? nil : testRecommendationSnoozes,
             userAge: userAge, cardioMaximumHROverride: cardioMaximumHROverride,
             excludedEquipmentIDs: excludedEquipmentIDs.sorted(),
-            showSupporterBadge: showSupporterBadge)
+            showSupporterBadge: showSupporterBadge, activity: ActivityPreferences.load(defaults))
     }
 
     /// Restores preferences from an imported export. Only non-nil fields are applied
@@ -468,7 +468,7 @@ public extension AppSettings {
         if let v = p.testRecommendationSnoozes { testRecommendationSnoozes = v }
         if let v = p.userAge { userAge = v }
         if let v = p.cardioMaximumHROverride { cardioMaximumHROverride = v }
-        if let v = p.excludedEquipmentIDs { excludedEquipmentIDs = Set(v) }
-        if let v = p.showSupporterBadge { showSupporterBadge = v }
+        if let v = p.excludedEquipmentIDs { excludedEquipmentIDs = Set(v) }; if let v = p.showSupporterBadge { showSupporterBadge = v }
+        if let v = p.activity { ActivityPreferences(defaults: defaults).apply(v) }
     }
 }

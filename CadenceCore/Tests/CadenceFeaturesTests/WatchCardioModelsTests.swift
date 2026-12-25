@@ -400,7 +400,7 @@ struct WatchCardioModelsTests {
         let imperial = WatchCardioLivePresenter.present(elapsed: 0, bpm: nil, distanceMeters: 3218.688,
                                                           heartRateEnabled: false, gpsEnabled: true,
                                                           distanceUnit: .miles)
-        #expect(imperial.distanceText == "2 mi")
+        #expect(imperial.distanceText == "2.00 mi")
         let gated = WatchCardioLivePresenter.present(elapsed: 0, bpm: nil, distanceMeters: 3218.688,
                                                        heartRateEnabled: false, gpsEnabled: false,
                                                        distanceUnit: .miles)

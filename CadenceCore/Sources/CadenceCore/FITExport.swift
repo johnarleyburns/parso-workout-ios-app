@@ -65,15 +65,18 @@ public enum FITExport {
             let startTimestamp = try timestamp(start)
             let endTimestamp = try timestamp(endDate)
             let elapsed = max(0, endDate.timeIntervalSince(start))
-            let records = recordTimes(for: workout, duration: elapsed)
+            let detail = CardioActivityDetail.decode(workout.activityDetailData)
+            let samples = RecordSamples(workout: workout, detail: detail)
+            let records = recordTimes(for: workout, detail: detail, duration: elapsed)
+            let moving = detail.movingSeconds(elapsed: elapsed)
 
             emit(sessionMessage(for: workout, startTimestamp: startTimestamp,
-                                endTimestamp: endTimestamp, elapsed: elapsed), local: 1)
+                                endTimestamp: endTimestamp, elapsed: elapsed, moving: moving), local: 1)
             for time in records {
-                emit(recordMessage(for: workout, time: time, duration: elapsed,
+                emit(recordMessage(samples, time: time, duration: elapsed,
                                    startTimestamp: startTimestamp), local: 2)
             }
-            emit(lapMessage(for: workout, endTimestamp: endTimestamp, elapsed: elapsed), local: 3)
+            emit(lapMessage(for: workout, endTimestamp: endTimestamp, elapsed: elapsed, moving: moving), local: 3)
             emit(activityMessage(endTimestamp: endTimestamp, elapsed: elapsed), local: 4)
         }
 
@@ -115,11 +118,13 @@ public enum FITExport {
         var records: [RecordDraft] = []
         var cursor = bodyStart
         var lastTimestamp: UInt32?
+        var developerBytes: [Int: Int] = [:]
+        var laps: [LapDraft] = []
 
         while cursor < bodyEnd {
             let header = bytes[cursor]
             cursor += 1
-            if header & 0x40 != 0 {
+            if header & 0x80 == 0, header & 0x40 != 0 {
                 let local = Int(header & 0x0F)
                 guard cursor + 5 <= bodyEnd else { throw Error.truncated }
                 let architecture = bytes[cursor]
@@ -134,6 +139,22 @@ public enum FITExport {
                     fields.append(Field(number: bytes[cursor], size: Int(bytes[cursor + 1]),
                                         baseType: bytes[cursor + 2], architecture: architecture))
                     cursor += 3
+                }
+                // Developer fields (added by Garmin Connect IQ apps) are skipped, but
+                // their bytes are in every message and must be counted.
+                if header & 0x20 != 0 {
+                    guard cursor < bodyEnd else { throw Error.truncated }
+                    let developerCount = Int(bytes[cursor])
+                    cursor += 1
+                    guard cursor + developerCount * 3 <= bodyEnd else { throw Error.truncated }
+                    var size = 0
+                    for _ in 0..<developerCount {
+                        size += Int(bytes[cursor + 1])
+                        cursor += 3
+                    }
+                    developerBytes[local] = size
+                } else {
+                    developerBytes[local] = nil
                 }
                 definitions[local] = Definition(global: global, fields: fields)
                 continue
@@ -164,6 +185,8 @@ public enum FITExport {
                     values[field.number] = scalar
                 }
             }
+            cursor += developerBytes[local] ?? 0
+            guard cursor <= bodyEnd else { throw Error.truncated }
             if let compressedTimestamp {
                 values[253] = .unsigned(UInt64(compressedTimestamp))
             }
@@ -173,6 +196,8 @@ public enum FITExport {
             switch definition.global {
             case 18:
                 sessions.append(SessionDraft(values: values))
+            case 19:
+                laps.append(LapDraft(values: values))
             case 20:
                 records.append(RecordDraft(values: values))
             default:
@@ -216,12 +241,16 @@ public enum FITExport {
                                       sport: session.sport,
                                       distance: session.distanceMeters,
                                       calories: session.calories)
+            let elapsed = max(0, end.timeIntervalSince(start))
+            let detail = activityDetail(session: session, laps: laps, records: matchingRecords,
+                                        startTimestamp: startTimestamp, elapsed: elapsed)
             return ExportCardio(id: id, type: cardioType(for: session.sport), start: start,
                                 end: end, distanceMeters: session.distanceMeters,
                                 activeEnergyKcal: session.calories,
                                 avgHeartRate: averageHR, source: CardioSource.iphone.rawValue,
                                 maxHeartRate: maximumHR, isLogged: true,
                                 importedWorkoutKindRaw: importedKind(for: session.sport),
+                                activityDetailData: detail.isEmpty ? nil : detail.json,
                                 hrSamples: hrSamples.isEmpty ? nil : hrSamples,
                                 routeSamples: routeSamples.isEmpty ? nil : routeSamples)
         }
@@ -293,6 +322,8 @@ public enum FITExport {
                 Field(number: 1, size: 4, baseType: 0x85, architecture: 0),
                 Field(number: 2, size: 2, baseType: 0x84, architecture: 0),
                 Field(number: 3, size: 1, baseType: 0x02, architecture: 0),
+                Field(number: 4, size: 1, baseType: 0x02, architecture: 0),
+                Field(number: 7, size: 2, baseType: 0x84, architecture: 0),
                 Field(number: 5, size: 4, baseType: 0x86, architecture: 0),
                 Field(number: 6, size: 2, baseType: 0x84, architecture: 0)
             ]),
@@ -327,12 +358,13 @@ public enum FITExport {
     }
 
     private static func sessionMessage(for workout: ExportCardio, startTimestamp: UInt32,
-                                       endTimestamp: UInt32, elapsed: TimeInterval) -> Message {
+                                       endTimestamp: UInt32, elapsed: TimeInterval,
+                                       moving: TimeInterval) -> Message {
         let route = workout.routeSamples?.min { $0.t < $1.t }
         var values: [UInt8: [UInt8]] = [
             253: u32(endTimestamp), 0: [8], 1: [0], 2: u32(startTimestamp),
             5: [sport(for: workout.type)], 6: [0],
-            7: u32(milliseconds(elapsed)), 8: u32(milliseconds(elapsed)),
+            7: u32(milliseconds(elapsed)), 8: u32(milliseconds(moving)),
             9: u32(scaledUInt32(workout.distanceMeters, scale: 100)),
             11: u16(scaledUInt16(workout.activeEnergyKcal, scale: 1)),
             16: u8(workout.avgHeartRate), 17: u8(workout.maxHeartRate),
@@ -345,31 +377,75 @@ public enum FITExport {
         return Message(global: 18, values: values)
     }
 
-    private static func recordMessage(for workout: ExportCardio, time: TimeInterval,
+    /// Readings by time, so a four-hour ride does not search every list again for
+    /// each of its thousands of records.
+    private struct RecordSamples {
+        private var heartRate: [Int: Double] = [:]
+        private var cadence: [Int: Double] = [:]
+        private var power: [Int: Double] = [:]
+        private var route: [Int: (fix: ExportRouteSample, meters: Double)] = [:]
+        private let hasRoute: Bool
+        private let distance: Double?
+
+        init(workout: ExportCardio, detail: CardioActivityDetail) {
+            func key(_ t: TimeInterval) -> Int { Int((t * 100).rounded()) }
+            for sample in workout.hrSamples ?? [] { heartRate[key(sample.t)] = sample.bpm }
+            for sample in detail.cadence { cadence[key(sample.t)] = sample.value }
+            for sample in detail.power { power[key(sample.t)] = sample.value }
+            let fixes = (workout.routeSamples ?? []).sorted { $0.t < $1.t }
+            var meters: [Double] = [], total = 0.0
+            for i in fixes.indices {
+                if i > 0 {
+                    total += GeoMath.distance(lat1: fixes[i - 1].lat, lon1: fixes[i - 1].lon,
+                                              lat2: fixes[i].lat, lon2: fixes[i].lon)
+                }
+                meters.append(total)
+            }
+            let stated = workout.distanceMeters ?? total
+            let scale = total > 0 ? stated / total : 1
+            for i in fixes.indices { route[key(fixes[i].t)] = (fixes[i], meters[i] * scale) }
+            hasRoute = total > 0
+            distance = workout.distanceMeters
+        }
+
+        struct Record {
+            var bpm, cadence, power, meters: Double?
+            var fix: ExportRouteSample?
+        }
+
+        func record(at time: TimeInterval, duration: TimeInterval) -> Record {
+            let key = Int((time * 100).rounded())
+            let point = route[key]
+            var meters = point?.meters
+            // Indoors there is no route, so the distance is spread evenly.
+            if meters == nil, !hasRoute, let distance, duration > 0 {
+                meters = distance * min(1, max(0, time / duration))
+            }
+            return Record(bpm: heartRate[key], cadence: cadence[key], power: power[key], meters: meters, fix: point?.fix)
+        }
+    }
+
+    private static func recordMessage(_ samples: RecordSamples, time: TimeInterval,
                                       duration: TimeInterval, startTimestamp: UInt32) -> Message {
-        let hr = workout.hrSamples?.first { abs($0.t - time) < 0.01 }
-        let route = workout.routeSamples?.first { abs($0.t - time) < 0.01 }
+        let record = samples.record(at: time, duration: duration)
         var values: [UInt8: [UInt8]] = [253: u32(startTimestamp + UInt32(max(0, time.rounded())))]
-        if let route {
-            values[0] = sint32(semicircles(route.lat))
-            values[1] = sint32(semicircles(route.lon))
-            values[2] = u16(scaledUInt16(route.elevation + 500, scale: 5))
+        if let fix = record.fix {
+            values[0] = sint32(semicircles(fix.lat))
+            values[1] = sint32(semicircles(fix.lon))
+            values[2] = u16(scaledUInt16(fix.elevation + 500, scale: 5))
         }
-        if let hr { values[3] = u8(hr.bpm) }
-        if let distance = workout.distanceMeters, duration > 0 {
-            values[5] = u32(scaledUInt32(distance * min(1, max(0, time / duration)), scale: 100))
-        }
-        if let distance = workout.distanceMeters, duration > 0 {
-            values[6] = u16(scaledUInt16(distance / duration, scale: 1000))
-        }
+        if let bpm = record.bpm { values[3] = u8(bpm) }
+        if let cadence = record.cadence { values[4] = u8(cadence) }
+        if let power = record.power { values[7] = u16(scaledUInt16(power, scale: 1)) }
+        if let meters = record.meters { values[5] = u32(scaledUInt32(meters, scale: 100)) }
         return Message(global: 20, values: values)
     }
 
     private static func lapMessage(for workout: ExportCardio, endTimestamp: UInt32,
-                                   elapsed: TimeInterval) -> Message {
+                                   elapsed: TimeInterval, moving: TimeInterval) -> Message {
         Message(global: 19, values: [253: u32(endTimestamp), 0: [8], 1: [0],
                                       2: u32(endTimestamp - UInt32(max(0, elapsed.rounded()))),
-                                      7: u32(milliseconds(elapsed)), 8: u32(milliseconds(elapsed)),
+                                      7: u32(milliseconds(elapsed)), 8: u32(milliseconds(moving)),
                                       9: u32(scaledUInt32(workout.distanceMeters, scale: 100)),
                                       11: u16(scaledUInt16(workout.activeEnergyKcal, scale: 1)),
                                       15: u8(workout.avgHeartRate), 16: u8(workout.maxHeartRate)])
@@ -380,10 +456,12 @@ public enum FITExport {
                                       1: u16(1), 2: [0], 3: [26], 4: [0]])
     }
 
-    private static func recordTimes(for workout: ExportCardio, duration: TimeInterval) -> [TimeInterval] {
+    private static func recordTimes(for workout: ExportCardio, detail: CardioActivityDetail, duration: TimeInterval) -> [TimeInterval] {
         var times = Set<Double>()
         workout.hrSamples?.forEach { times.insert(max(0, min(duration, $0.t))) }
         workout.routeSamples?.forEach { times.insert(max(0, min(duration, $0.t))) }
+        detail.cadence.forEach { times.insert(max(0, min(duration, $0.t))) }
+        detail.power.forEach { times.insert(max(0, min(duration, $0.t))) }
         if times.isEmpty { times.insert(0) }
         return times.sorted()
     }
@@ -405,6 +483,11 @@ public enum FITExport {
         var averageHeartRate: Double? { values[16]?.doubleValue }
         var maximumHeartRate: Double? { values[17]?.doubleValue }
         var sport: UInt8? { values[5]?.unsignedValue.map(UInt8.init) }
+        var timerSeconds: TimeInterval? { values[8]?.doubleValue.map { $0 / 1000 } }
+        var averageCadence: Double? { values[18]?.doubleValue }
+        var averagePower: Double? { values[20]?.doubleValue }
+        var climbMeters: Double? { values[22]?.doubleValue }
+        var poolLengthMeters: Double? { values[44]?.doubleValue.map { $0 / 100 } }
     }
 
     private struct RecordDraft {
@@ -412,8 +495,49 @@ public enum FITExport {
         var timestamp: UInt32? { values[253]?.unsignedValue }
         var latitude: Double? { values[0]?.doubleValue.map { $0 * 180 / 2_147_483_648 } }
         var longitude: Double? { values[1]?.doubleValue.map { $0 * 180 / 2_147_483_648 } }
-        var elevation: Double? { values[2]?.doubleValue.map { $0 / 5 - 500 } }
+        /// Newer Garmin watches write only the finer "enhanced" altitude.
+        var elevation: Double? { (values[78] ?? values[2])?.doubleValue.map { $0 / 5 - 500 } }
         var heartRate: Double? { values[3]?.doubleValue }
+        var cadence: Double? { values[4]?.doubleValue }
+        var power: Double? { values[7]?.doubleValue }
+    }
+
+    private struct LapDraft {
+        let values: [UInt8: Scalar]
+        var startTimestamp: UInt32? { values[2]?.unsignedValue }
+        var elapsedSeconds: TimeInterval? { values[7]?.doubleValue.map { $0 / 1000 } }
+        var timerSeconds: TimeInterval? { values[8]?.doubleValue.map { $0 / 1000 } }
+        var distanceMeters: Double? { values[9]?.doubleValue.map { $0 / 100 } }
+    }
+
+    private static func activityDetail(session: SessionDraft, laps: [LapDraft], records: [RecordDraft],
+                                       startTimestamp: UInt32, elapsed: TimeInterval) -> CardioActivityDetail {
+        var detail = CardioActivityDetail()
+        if let timer = session.timerSeconds, timer > 0, elapsed - timer > 1 { detail.statedMovingSeconds = timer }
+        detail.averageCadence = session.averageCadence.flatMap { $0 > 0 ? $0 : nil }
+        detail.averagePower = session.averagePower.flatMap { $0 > 0 ? $0 : nil }
+        detail.elevationGainMeters = session.climbMeters.flatMap { $0 > 0 ? $0 : nil }
+        detail.poolLengthMeters = session.poolLengthMeters.flatMap { $0 > 0 ? $0 : nil }
+        func points(_ value: (RecordDraft) -> Double?) -> [CardioSensorPoint] {
+            records.compactMap { record in
+                guard let v = value(record), let t = record.timestamp, t >= startTimestamp else { return nil }
+                return CardioSensorPoint(t: Double(t - startTimestamp), value: v)
+            }
+        }
+        // Zeros while coasting are real; a sensor that never moved is absent.
+        let cadence = points(\.cadence), power = points(\.power)
+        if cadence.contains(where: { $0.value > 0 }) { detail.cadence = cadence }
+        if power.contains(where: { $0.value > 0 }) { detail.power = power }
+        let own = laps.compactMap { lap -> CardioLap? in
+            guard let start = lap.startTimestamp, start >= startTimestamp,
+                  Double(start - startTimestamp) < elapsed, let seconds = lap.elapsedSeconds, seconds > 0 else { return nil }
+            let from = Double(start - startTimestamp)
+            return CardioLap(start: from, end: from + seconds, activeSeconds: lap.timerSeconds ?? seconds,
+                             distanceMeters: lap.distanceMeters ?? 0)
+        }
+        // One lap is just the whole workout again.
+        if own.count > 1 { detail.laps = own }
+        return detail
     }
 
     private enum Scalar {

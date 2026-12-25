@@ -1,6 +1,65 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "NSLocationWhenInUseUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cladiron zeichnet Strecke und Distanz deiner Läufe, Fahrten, Spaziergänge und Freiwasserschwimmen auf, während du sie mit der Apple Watch aufzeichnest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cladiron maps and measures your outdoor runs, rides, walks and open-water swims while you record them on Apple Watch."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cladiron maps and measures your outdoor runs, rides, walks and open-water swims while you record them on Apple Watch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cladiron traza y mide tus carreras, paseos en bici, caminatas y natación en aguas abiertas mientras los registras en el Apple Watch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cladiron cartographie et mesure vos courses, sorties à vélo, marches et nages en eau libre pendant que vous les enregistrez sur l’Apple Watch."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cladiron brengt je hardloop-, fiets-, wandel- en openwatertrainingen in kaart en meet ze terwijl je ze op Apple Watch vastlegt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Cladiron mapeia e mede suas corridas, pedaladas, caminhadas e natação em águas abertas enquanto você grava no Apple Watch."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在你用 Apple Watch 记录户外跑步、骑行、步行和公开水域游泳时，Cladiron 会绘制路线并测量距离。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在你用 Apple Watch 記錄戶外跑步、騎行、步行和公開水域游泳時，Cladiron 會繪製路線並測量距離。"
+          }
+        }
+      }
+    },
     "CFBundleDisplayName" : {
       "comment" : "Info.plist CFBundleDisplayName — Apple Watch app permission prompt",
       "extractionState" : "manual",

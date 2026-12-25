@@ -171,6 +171,8 @@ struct RootTabView: View {
             // how stale. Manual minimization remains a deliberate path to Home.
             installStrengthFinalizer()
             recoverActiveSessionIfNeeded()
+            model.attachPendingWatchRoutes()
+            model.findInterruptedCardio()
             // End any Live Activity orphaned by a previous launch when no
             // workout is running (issue #74).
             if !PhoneCardioLiveActivityContent.isLive(model.phoneCardio.session) {
@@ -230,6 +232,7 @@ struct RootTabView: View {
         } message: {
             Text("Your cardio workout was paused for inactivity and not resumed, so it was saved at the automatic end time. Paused time is not counted. You can find it in History.")
         }
+        .modifier(InterruptedCardioAlert(model: model))
         .alert("Workout ended", isPresented: Binding(
             get: { active.inactivityNotice != nil },
             set: { if !$0 { active.inactivityNotice = nil } })) {

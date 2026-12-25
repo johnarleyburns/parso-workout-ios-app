@@ -73,6 +73,7 @@ struct CardioLiveActionBar: View {
     let onPauseToggle: () -> Void
     let onEnd: () -> Void
     var onMinimize: (() -> Void)? = nil
+    var onLap: (() -> Void)? = nil
     let idPrefix: String
     var pauseTint: Color = CadenceTheme.time
     @State private var confirmingEnd = false
@@ -88,6 +89,13 @@ struct CardioLiveActionBar: View {
                 }
                 .buttonStyle(CadenceSecondaryButtonStyle(tint: CadenceTheme.destructive))
                 .accessibilityIdentifier("\(idPrefix).end")
+            } else if let onLap {
+                Button(action: onLap) {
+                    Text("Lap").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(CadenceSecondaryButtonStyle(tint: CadenceTheme.distance))
+                .accessibilityIdentifier("\(idPrefix).lap")
+                .accessibilityHint("Finishes this lap and starts the next one")
             }
             CadencePrimaryButton(
                 title: isPaused ? "Resume" : "Pause",

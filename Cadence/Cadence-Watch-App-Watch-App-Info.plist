@@ -10,8 +10,11 @@
 	<string>Cladiron reads heart rate from your Apple Watch during workouts.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Cladiron saves your workout summary to Health.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Cladiron maps and measures your outdoor runs, rides, walks and open-water swims while you record them on Apple Watch.</string>
 	<key>UIBackgroundModes</key>
 	<array>
+		<string>location</string>
 		<string>audio</string>
 		<string>remote-notification</string>
 	</array>

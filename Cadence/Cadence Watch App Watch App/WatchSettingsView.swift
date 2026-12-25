@@ -35,6 +35,16 @@ struct WatchSettingsView: View {
                 .accessibilityIdentifier("watch.settings.spokenCues")
                 Button {
                     WatchHaptics.tap()
+                    ActivityPreferences.shared.splitCues.toggle()
+                } label: {
+                    WatchTitleSubtitleCard(
+                        title: watchAppSettings.distanceUnit == .miles ? "Mile alerts" : "Kilometer alerts",
+                        subtitle: ActivityPreferences.shared.splitCues ? String(localized: "On") : String(localized: "Off"))
+                }
+                .buttonStyle(.watchTap)
+                .accessibilityIdentifier("watch.settings.splitCues")
+                Button {
+                    WatchHaptics.tap()
                     watchAppSettings.showStrengthEffort.toggle()
                 } label: {
                     WatchTitleSubtitleCard(

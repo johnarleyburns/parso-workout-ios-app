@@ -37,6 +37,7 @@ extension WatchWorkoutManager {
         if cardioOwnsSession {
             stopWorkout(save: save)
         } else {
+            _ = route.stop()
             cardioSessionStart = nil
             cardioOwnsSession = false
         }

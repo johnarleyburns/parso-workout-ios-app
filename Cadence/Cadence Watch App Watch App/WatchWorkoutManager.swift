@@ -46,7 +46,8 @@ final class WatchWorkoutManager: NSObject {
     var gpsEnabled: Bool = false
     var savedSummary: SavedWorkoutSummary?
     var currentHRSamplesForSummary: [HRSamplePoint] {
-        hrRecorder.finalSamples(duration: cardioSessionStart != nil ? cardioElapsed : effectiveElapsed)
+        // Samples are stamped by wall clock, so a pause must not cut off the last ones.
+        hrRecorder.finalSamples(duration: cardioSessionStart.map { Date().timeIntervalSince($0) } ?? effectiveElapsed)
     }
     var finalizedStrengthCapture: FinalizedStrengthHRCapture?
     var phoneSyncState: WatchSync.Status = .idle; var lastPhoneSyncError: String?
@@ -66,10 +67,10 @@ final class WatchWorkoutManager: NSObject {
     var weekLocalOverlays: [WatchWeekLocalOverlay] = []; @ObservationIgnored let weekOverlayStore = WatchWeekLocalOverlayStore()
     struct SavedWorkoutSummary {
         let duration: TimeInterval, avgHR: Double?, maxHR: Double?, distanceMeters: Double
-        let hrSamples: [HRSamplePoint]
+        let hrSamples: [HRSamplePoint]; let endedAt: Date
         init(duration: TimeInterval, avgHR: Double?, maxHR: Double?, distanceMeters: Double,
-             hrSamples: [HRSamplePoint] = []) {
-            self.duration = duration; self.avgHR = avgHR; self.maxHR = maxHR
+             hrSamples: [HRSamplePoint] = [], endedAt: Date = Date()) {
+            self.duration = duration; self.avgHR = avgHR; self.maxHR = maxHR; self.endedAt = endedAt
             self.distanceMeters = distanceMeters; self.hrSamples = hrSamples
         }
     }
@@ -77,7 +78,7 @@ final class WatchWorkoutManager: NSObject {
         get { UserDefaults.standard.string(forKey: "watch.hrSource") ?? HRSource.appleWatch.rawValue }
         set { UserDefaults.standard.set(newValue, forKey: "watch.hrSource") }
     }
-    let store = HKHealthStore()
+    let store = HKHealthStore(); let route = WatchRouteRecorder()
     var session: HKWorkoutSession?
     var builder: HKLiveWorkoutBuilder?
     // Internal so the dedicated polling extension can own timer lifecycle.
@@ -234,7 +235,7 @@ final class WatchWorkoutManager: NSObject {
     func beginCardioSession(ownsSession: Bool) {
         cardioSessionStart = Date()
         cardioOwnsSession = ownsSession
-        accumulatedHR = 0; hrCount = 0; hrRecorder.reset(); maxHeartRate = nil
+        accumulatedHR = 0; hrCount = 0; hrRecorder.reset(); maxHeartRate = nil; startRoute()
     }
 
     func startMonitoringSession() {
@@ -284,8 +285,9 @@ final class WatchWorkoutManager: NSObject {
             elapsed = completedCardioDuration ?? effectiveElapsed
             let avg: Double? = hrCount > 0 ? (accumulatedHR / Double(hrCount)) : nil
             savedSummary = SavedWorkoutSummary(duration: elapsed, avgHR: avg, maxHR: maxHeartRate,
-                                               distanceMeters: distanceMeters,
-                                               hrSamples: hrRecorder.finalSamples(duration: elapsed))
+                                               distanceMeters: measuredDistanceMeters,
+                                               hrSamples: completedCardioDuration == nil ? hrRecorder.finalSamples(duration: elapsed) : currentHRSamplesForSummary,
+                                               endedAt: endDate)
         }
         let b = builder; let s = session
         hrPollTimer?.invalidate(); hrPollTimer = nil
@@ -306,9 +308,7 @@ final class WatchWorkoutManager: NSObject {
         elapsed = 0; avgHeartRate = nil; maxHeartRate = nil; distanceMeters = 0
         elapsedTracker.reset()
         strengthPause.clear()
-        if let b {
-            b.endCollection(withEnd: endDate) { _, _ in save ? b.finishWorkout(completion: {_,_ in}) : b.discardWorkout() }
-        }
+        if let b { finishHealthWorkout(b, save: save, endDate: endDate) } else { _ = route.stop() }
         // End the session even when its builder is gone, or it records indefinitely.
         s?.end()
     }
@@ -316,7 +316,7 @@ final class WatchWorkoutManager: NSObject {
     func liveSummary() -> (duration: TimeInterval, avgHR: Double?, maxHR: Double?, distanceMeters: Double) {
         elapsed = cardioSessionStart != nil ? cardioElapsed : effectiveElapsed
         let avg: Double? = hrCount > 0 ? (accumulatedHR / Double(hrCount)) : nil
-        return (elapsed, avg, maxHeartRate, distanceMeters)
+        return (elapsed, avg, maxHeartRate, measuredDistanceMeters)
     }
 
     func resetSavedSummary() { savedSummary = nil }
@@ -330,7 +330,7 @@ final class WatchWorkoutManager: NSObject {
     var swimWaterLockPending = false
     var isOutdoorSession: Bool = false
 
-    func incrementManualLap() { manualLapCount += 1 }
+    func incrementManualLap() { manualLapCount += 1; route.markLap(distanceMeters: measuredDistanceMeters) }
     func togglePause() {
         guard let s = session else { return }
         if toggleCardioPauseIfTracked(s) { return }
@@ -387,7 +387,7 @@ final class WatchWorkoutManager: NSObject {
             distanceMeters = isSwimSession ? swimProgress.distanceMeters : meters
             if !isSwimSession { recordCardioEvidence(.distance(totalMeters: meters)) }
         }
-        if let sessionStart { elapsed = Date().timeIntervalSince(sessionStart) }
+        if let sessionStart { elapsed = Date().timeIntervalSince(sessionStart) }; updateSplits()
     }
     /// The workout session failed; tear everything down (main actor).
     func handleSessionFailure() { stopWorkout(save: false) }

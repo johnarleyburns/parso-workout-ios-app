@@ -5,6 +5,11 @@ enum WatchHaptics {
         WKInterfaceDevice.current().play(.click)
     }
 
+    /// A mile or kilometer is done; distinct from a button press.
+    static func split() {
+        WKInterfaceDevice.current().play(.directionUp)
+    }
+
     static func success() {
         WKInterfaceDevice.current().play(.success)
     }

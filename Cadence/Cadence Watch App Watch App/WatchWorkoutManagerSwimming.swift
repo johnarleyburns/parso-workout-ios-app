@@ -57,6 +57,7 @@ extension WatchWorkoutManager {
         }
         reconcileWatchStrengthInactivity() // reconcile only; never counts as activity
         reconcileCardioInactivity()
+        if state == .paused { route.pause(at: date) } else if state == .running { route.resume(at: date) }
         if state == .running {
             startHeartRatePolling()
             sendHeartRateToPhoneSoon()

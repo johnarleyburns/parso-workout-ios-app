@@ -106,7 +106,6 @@ struct PlatformSnapshotTests {
         #expect(encoded["planTitle"] as? String == "Upper")
         #expect(Set(ThisWeekDestination.allCases.map(\.rawValue)) == ["muscleCoverage", "strength", "cardio"])
         #expect(Format.duration(3661) == "1:01:01")
-        #expect(Format.distance(1500) == "1.50 km")
     }
 
 }

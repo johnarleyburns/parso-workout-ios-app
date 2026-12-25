@@ -29,15 +29,15 @@ extension IntervalView {
                                            activeEnergyKcal: CardioMath.estimateCalories(
                                                type: saveType, seconds: end.timeIntervalSince(start), avgHR: avgHR),
                                            hrSamples: hr, route: recorded?.route ?? [],
-                                           intervalSummary: interval)
+                                           intervalSummary: interval, detail: recorded?.detail)
         summary.customTitle = customTitle
         summary.targetDistanceMeters = goalMeters
         let profile = await cardioIntensityProfile(model: model, settings: settings)
         summary.intensityProfile = profile
         summary.intensitySummary = CardioMinuteAccumulator.summarize(
-            duration: end.timeIntervalSince(start), samples: hr, profile: profile)
+            duration: summary.movingSeconds, samples: summary.movingHRSamples, profile: profile)
         summary.applyEstimatedIntensity(estimatedIntensity)
-        summary.metEstimate = METEstimator.cardio(type: saveType, duration: end.timeIntervalSince(start))
+        summary.metEstimate = METEstimator.cardio(type: saveType, duration: summary.movingSeconds)
         let saved = try? WorkoutRepository.saveRecordedCardio(summary, source: .iphone,
                                                               healthKitWorkoutUUID: nil, in: context)
         if let saved {

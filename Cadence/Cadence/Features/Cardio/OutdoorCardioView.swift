@@ -163,6 +163,9 @@ private struct OutdoorCardioLiveScreen: View {
                         AutoPausedBanner(idPrefix: "outdoor")
                     }
                     OutdoorLiveMetricsSection(type: type, clock: clock, recorder: recorder)
+                    if let recorder, !recorder.laps.isEmpty {
+                        OutdoorLapRow(recorder: recorder)
+                    }
                     if let goalMeters {
                         OutdoorGoalView(recorder: recorder, goalMeters: goalMeters)
                     }
@@ -181,6 +184,11 @@ private struct OutdoorCardioLiveScreen: View {
                         onPauseToggle: onPauseToggle,
                         onEnd: onEnd,
                         onMinimize: { dismiss() },
+                        onLap: {
+                            guard recorder?.markLap() != nil else { return }
+                            model.phoneCardioUserAction()
+                            Haptics.play(.setLogged)
+                        },
                         idPrefix: "outdoor")
                 }
             }
@@ -205,6 +213,7 @@ private struct OutdoorCardioLiveScreen: View {
                         get: { settings.workoutSounds },
                         set: { settings.workoutSounds = $0 }))
                         .frame(minHeight: CadenceTheme.rowMinHeight)
+                    SplitCueToggle()
                 }
             }
         }
@@ -237,14 +246,16 @@ private struct OutdoorLiveMetricsSection: View {
             let now = context.date
             let elapsed = clock.elapsed(now: now)
             let distance = recorder?.distanceMeters ?? 0
-            let pace = CardioMath.paceSecPerKm(distanceMeters: distance, seconds: elapsed)
+            // What the runner is doing now; the average once they have stopped.
+            let average = CardioMath.paceSecPerKm(distanceMeters: distance, seconds: elapsed)
+            let pace = recorder?.currentPace ?? average
             let base = CardioLiveMetricPresenter.metrics(
                 type: type,
                 indoor: false,
                 elapsed: elapsed,
                 distanceMeters: distance > 0 ? distance : nil,
                 paceSecPerKm: pace,
-                speedMetersPerSecond: distance > 0 && elapsed > 0 ? distance / elapsed : nil,
+                speedMetersPerSecond: pace.map { 1_000 / $0 },
                 heartRateBPM: recorder?.currentBPM,
                 splitSecPer500m: type == .rowing ? pace.map { $0 / 2 } : nil)
             let metrics = RedesignCardioLivePresenter.metrics(from: base)
@@ -261,6 +272,29 @@ private struct OutdoorLiveHRView: View {
         WatchAwareLiveHRBigView(bpm: recorder?.currentBPM, zone: recorder?.zone ?? 0,
                                 avgHR: recorder?.avgHR, idPrefix: "outdoor",
                                 intensityProfile: intensityProfile)
+    }
+}
+
+/// The lap being run now and the one before it.
+private struct OutdoorLapRow: View {
+    let recorder: CardioRecorder
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            let finished = recorder.laps.reduce(0) { $0 + $1.activeSeconds }
+            HStack(spacing: 8) {
+                Text("Lap \(recorder.laps.count + 1)").foregroundStyle(CadenceTheme.textSecondary)
+                Text(verbatim: Format.duration(max(0, recorder.movingSeconds(at: context.date) - finished)))
+                    .monospacedDigit()
+                Spacer(minLength: 8)
+                if let last = recorder.laps.last {
+                    Text("Last \(Format.duration(last.activeSeconds))").foregroundStyle(CadenceTheme.textSecondary)
+                }
+            }
+            .cadenceFont(.bodySemibold)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("outdoor.laps")
+        }
     }
 }
 

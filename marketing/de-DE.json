@@ -9,7 +9,9 @@
   "promotionalText": "Kein Abo, kein Konto, keine Werbung: Cladiron liest deine Sätze, baut belegte Pläne und zeigt, was auffällt — kostenlos. Entwicklung optional unterstützen.",
   "supportUrl": "https://github.com/johnarleyburns/parso-workout-ios-app/issues",
   "marketingUrl": "https://johnarleyburns.github.io/parso-workout-ios-app/de/",
-  "privacyPolicyUrl": "https://johnarleyburns.github.io/parso-workout-ios-app/privacy.html",
+  "privacyPolicyUrl": "https://johnarleyburns.github.io/parso-workout-ios-app/de/privacy.html",
+  "supporterName": "Entwicklung unterstützen",
+  "supporterDescription": "Freiwillig. Schaltet nichts frei.",
   "search": "Bankdrücken",
   "nowPlaying": "Oberkörper"
 }

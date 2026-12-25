@@ -64,6 +64,11 @@ SCREENSHOT_FILES = {
 
 LOCALIZED_SCREENSHOT_FILES = SCREENSHOT_FILES
 
+# App Store locale => its text. languages.json is the one list of languages.
+STORE_FILES = JSON.parse(File.read(File.join(__dir__, "..", "languages.json"))).fetch("languages").flat_map { |language|
+  language.fetch("store").map { |locale| [locale, "#{language.fetch('store').first}.json"] }
+}.to_h.freeze
+
 
 class Api
   def initialize
@@ -216,11 +221,7 @@ def included_index(body)
 end
 
 def audit_local_listing(findings, metadata_dir)
-  expected = {
-    "en-US" => "en-US.json",
-    "de-DE" => "de-DE.json",
-    "zh-Hans" => "zh-Hans.json"
-  }
+  expected = STORE_FILES
   metadata = {}
   expected.each do |locale, filename|
     path = File.join(metadata_dir, filename)
@@ -685,7 +686,7 @@ def ensure_app_info_localization(api, app, locale, metadata)
 
   attributes = {
     locale: locale,
-    name: metadata["name"] || "Voxglass"
+    name: metadata["name"] || "Cladiron"
   }
   attributes[:subtitle] = metadata["subtitle"] if metadata["subtitle"]
   attributes[:privacyPolicyUrl] = metadata["privacyPolicyUrl"] if metadata["privacyPolicyUrl"]
@@ -852,6 +853,57 @@ def apply_listing(
     end
     puts "App Store screenshots updated"
   end
+end
+
+# The optional contribution's name and description, where a language has none yet.
+def ensure_contribution_localization(api, app, locale, metadata)
+  return unless metadata["supporterName"] && metadata["supporterDescription"]
+  iap_id = contribution_product(api, app).fetch("id")
+  existing = api.get("/v2/inAppPurchases/#{iap_id}/inAppPurchaseLocalizations", { "limit" => 50 }).fetch("data", [])
+  return if existing.any? { |item| item.dig("attributes", "locale") == locale }
+  api.post("/inAppPurchaseLocalizations", {
+    data: {
+      type: "inAppPurchaseLocalizations",
+      attributes: { locale: locale, name: metadata["supporterName"], description: metadata["supporterDescription"] },
+      relationships: { inAppPurchaseV2: { data: { type: "inAppPurchases", id: iap_id } } }
+    }
+  })
+  puts "Added #{locale} contribution text"
+end
+
+def apply_all_languages(api, directory = "marketing")
+  app = app_record(api)
+  STORE_FILES.each do |locale, file|
+    metadata = JSON.parse(File.read(File.join(directory, file)))
+    apply_listing(api, nil, locale, nil, nil, metadata, true, true)
+    ensure_contribution_localization(api, app, locale, metadata)
+  end
+end
+
+# Compares the App Store with languages.json and the text in marketing/.
+def check_languages(api, directory = "marketing")
+  app = app_record(api)
+  missing = []
+  version = editable_version(api, app, nil) || versions(api, app).first
+  abort "No App Store version found for #{BUNDLE_ID}" unless version
+  live = api.get("/appStoreVersions/#{version.fetch('id')}/appStoreVersionLocalizations", { "limit" => 50 })
+            .fetch("data", []).to_h { |item| [item.dig("attributes", "locale"), item.fetch("attributes")] }
+  iap_id = contribution_product(api, app).fetch("id")
+  contribution = api.get("/v2/inAppPurchases/#{iap_id}/inAppPurchaseLocalizations", { "limit" => 50 })
+                    .fetch("data", []).map { |item| item.dig("attributes", "locale") }
+  STORE_FILES.each do |locale, file|
+    expected = JSON.parse(File.read(File.join(directory, file)))
+    if live[locale].nil?
+      missing << "#{locale}: not on the App Store"
+    elsif live[locale]["description"].to_s.strip != expected["description"].strip
+      missing << "#{locale}: App Store text differs from marketing/#{file}"
+    end
+    missing << "#{locale}: contribution has no text" unless contribution.include?(locale)
+  end
+  (live.keys - STORE_FILES.keys).each { |locale| missing << "#{locale}: on the App Store but not in languages.json" }
+  puts "App Store version #{version.dig('attributes', 'versionString')}: #{live.keys.sort.join(', ')}"
+  abort "Languages to fix:\n  #{missing.join("\n  ")}" unless missing.empty?
+  puts "Every language is on the App Store with current text"
 end
 
 def rename_version(api, from, to)
@@ -1210,6 +1262,10 @@ when "apply"
     options[:localized],
     options[:metadata_only]
   )
+when "apply-all-languages"
+  apply_all_languages(api)
+when "check-languages"
+  check_languages(api)
 when "rename-version"
   abort "--version and --to-version are required" unless options[:version] && options[:to_version]
   rename_version(api, options[:version], options[:to_version])

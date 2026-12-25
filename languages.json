@@ -1,0 +1,14 @@
+{
+  "about": "The one list of languages Cladiron ships in. The app, the App Store listing and the website must all cover every entry; scripts/check-language-coverage.py fails the build when one is missing. Add a language here first and follow the errors.",
+  "languages": [
+    { "app": "en", "name": "English", "site": "", "store": ["en-US"] },
+    { "app": "en-GB", "name": "English (UK)", "site": "en-gb", "store": ["en-GB"] },
+    { "app": "de", "name": "Deutsch", "site": "de", "store": ["de-DE"] },
+    { "app": "es", "name": "Español", "site": "es", "store": ["es-ES", "es-MX"] },
+    { "app": "fr", "name": "Français", "site": "fr", "store": ["fr-FR"] },
+    { "app": "nl", "name": "Nederlands", "site": "nl", "store": ["nl-NL"] },
+    { "app": "pt-BR", "name": "Português (Brasil)", "site": "pt-br", "store": ["pt-BR"] },
+    { "app": "zh-Hans", "name": "简体中文", "site": "zh-hans", "store": ["zh-Hans"] },
+    { "app": "zh-Hant", "name": "繁體中文", "site": "zh-hant", "store": ["zh-Hant"] }
+  ]
+}

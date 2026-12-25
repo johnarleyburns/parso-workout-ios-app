@@ -86,6 +86,15 @@ Current direction, so you don't design against the wrong target:
 
 When a phase ships, update the sections below — not the spec.
 
+## HARD RULE: Every language, everywhere
+`languages.json` is the one list of languages (nine today). The app, the App Store text
+(`marketing/*.json`), the website and the screenshot tools must all cover it.
+`scripts/check-language-coverage.py` and `check-localization-coverage.sh` fail CI when one
+is missing or out of date; never weaken them. Edit only the English website pages in
+`docs/`, translate new text in `marketing/site-i18n/`, then run `python3 scripts/build-site.py`.
+Publish store text with the App Store Listing workflow, action `apply-all-languages`;
+`check-languages` compares the live store and also runs every Monday.
+
 ## Monetization (as shipped)
 
 The complete app is **free forever** — logging, history, Progress, Tests, export,

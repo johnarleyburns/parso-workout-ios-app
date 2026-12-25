@@ -15,14 +15,16 @@ public struct CardioGoalPreset: Equatable, Sendable, Identifiable {
             CardioGoalPreset(title: "\(count) \(unit.abbreviation)", meters: Double(count) * unitMeters)
         }
         if type == .cycle {
-            return (unit == .miles ? [10, 25, 50, 100] : [10, 20, 40, 100]).map(whole)
+            return (unit == .miles ? [5, 10, 15, 20, 25, 50, 75, 100] : [10, 20, 30, 40, 60, 80, 100, 160]).map(whole)
         }
         let fiveAndTen = [CardioGoalPreset(title: String(localized: "5K", bundle: bundle), meters: 5_000),
                           CardioGoalPreset(title: String(localized: "10K", bundle: bundle), meters: 10_000)]
-        guard type == .run else { return [whole(1)] + fiveAndTen }
-        return [whole(1)] + fiveAndTen + [
-            CardioGoalPreset(title: String(localized: "Half marathon", bundle: bundle), meters: 21_097.5),
-            CardioGoalPreset(title: String(localized: "Marathon", bundle: bundle), meters: 42_195)]
+        let races = [CardioGoalPreset(title: String(localized: "Half marathon", bundle: bundle), meters: 21_097.5),
+                     CardioGoalPreset(title: String(localized: "Marathon", bundle: bundle), meters: 42_195)]
+        let others = type == .run
+            ? (unit == .miles ? [1, 2, 5, 10, 20] : [1, 3, 15, 30]).map(whole)
+            : (unit == .miles ? [1, 2, 3, 5] : [1, 2, 3, 8]).map(whole)
+        return (others + fiveAndTen + (type == .run ? races : [])).sorted { $0.meters < $1.meters }
     }
 
     /// The name of a goal, preset or custom.

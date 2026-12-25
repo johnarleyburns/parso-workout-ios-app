@@ -98,7 +98,7 @@
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Cladiron saves summaries of your workouts (strength, cardio, intervals, and swim) to Apple Health so they appear system-wide and close your Activity rings.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Cladiron connects to a Bluetooth chest strap to record accurate heart rate during workouts.</string>
+	<string>Cladiron connects to a Bluetooth chest strap or watch for heart rate, and to bike sensors for cadence and power, during workouts.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Cladiron uses your location to check local weather for workout suggestions and to map and measure outdoor runs and rides recorded on your iPhone.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>

@@ -80,6 +80,15 @@ extension WatchWorkoutManager: HKLiveWorkoutBuilderDelegate {
             }
         }
 
+        // Bike sensors paired in the Watch's Bluetooth settings.
+        func latest(_ id: HKQuantityTypeIdentifier, _ unit: HKUnit) -> Double? {
+            let type = HKQuantityType(id)
+            guard collectedTypes.contains(type) else { return nil }
+            return workoutBuilder.statistics(for: type)?.mostRecentQuantity()?.doubleValue(for: unit)
+        }
+        sample.cadence = latest(.cyclingCadence, HKUnit(from: "count/min"))
+        sample.power = latest(.cyclingPower, .watt())
+
         Task { @MainActor [weak self] in self?.apply(sample) }
     }
 

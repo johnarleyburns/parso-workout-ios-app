@@ -109,8 +109,7 @@ struct WatchCardioSetupView: View {
                             .watchCaptionSemibold()
                             .foregroundStyle(WatchTone.secondary)
                         HStack(spacing: 4) {
-                            poolLengthButton(25)
-                            poolLengthButton(50)
+                            ForEach(WatchSwimSetup.poolLengths, id: \.self) { poolLengthButton($0) }
                         }
                     }
                 }
@@ -383,7 +382,7 @@ struct WatchCardioSetupView: View {
             if case .pool = location { location = .outdoor }
             if case .openWater = location { location = .outdoor }
         case .swim:
-            lapLength = lapLength == 50 ? 50 : 25
+            lapLength = WatchSwimSetup.supported(lapLength)
             switch location {
             case .pool:
                 location = .pool(lapLength: lapLength)

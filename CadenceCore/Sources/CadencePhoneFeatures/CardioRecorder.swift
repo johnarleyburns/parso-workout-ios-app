@@ -29,6 +29,12 @@ public final class CardioRecorder {
     /// Pauses of a workout without GPS; the location service keeps its own.
     private var indoorPauses: [CardioPause] = []
     private var pausedAt: Date?
+    /// Asks the bike sensors for their latest reading each second.
+    @ObservationIgnored public var bikeSensors: (() -> BikeSensorDecoder.Reading?)?
+    @ObservationIgnored public var onEnd: (() -> Void)?
+    public private(set) var latestSensors: BikeSensorDecoder.Reading?
+    private var cadenceSeries = SensorSeries()
+    private var powerSeries = SensorSeries()
 
     public init(location: LocationTracking, hrm: HeartRateMonitoring, maxHR: Double = 190) {
         self.location = location
@@ -49,12 +55,20 @@ public final class CardioRecorder {
         startDate = Date()
         isRecording = true
         isPaused = false
+        (cadenceSeries, powerSeries, latestSensors) = (SensorSeries(), SensorSeries(), nil)
         if self.usesGPS { location.start(type: type) }
     }
 
     public func tick() {
         guard isRecording, !isPaused else { return }
         elapsed += 1
+        let sensors = bikeSensors?()
+        if latestSensors != sensors { latestSensors = sensors }
+        if let sensors {
+            let offset = Date().timeIntervalSince(startDate)
+            if let cadence = sensors.cadence { cadenceSeries.add(cadence, at: offset) }
+            if let power = sensors.power { powerSeries.add(power, at: offset) }
+        }
         if let bpm = hrm.currentBPM, bpm > 0 {
             // Ticks stop while the screen is locked, so a count of them falls behind.
             let offset = max(TimeInterval(elapsed), Date().timeIntervalSince(startDate))
@@ -127,10 +141,13 @@ public final class CardioRecorder {
     /// Ends recording and returns a summary ready to persist (FR-2.5).
     public func end(at endedAt: Date = Date()) -> CardioWorkoutSummary {
         isRecording = false
+        onEnd?()
         var detail = CardioActivityDetail()
         detail.pauses = pauses(at: endedAt)
         // The stretch after the last lap is a lap too; without laps there is none.
         detail.laps = laps + (laps.isEmpty ? [] : [lap(endingAt: endedAt)].compactMap { $0 })
+        (detail.cadence, detail.averageCadence) = (cadenceSeries.points, cadenceSeries.average)
+        (detail.power, detail.averagePower) = (powerSeries.points, powerSeries.average)
         if usesGPS { location.stop() }
         let summary = CardioWorkoutSummary(
             id: UUID(), type: type, start: startDate, end: endedAt,

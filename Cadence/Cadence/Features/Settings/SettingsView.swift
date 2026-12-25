@@ -133,6 +133,14 @@ struct SettingsView: View {
                 .accessibilityIdentifier("settings.heartRateSensors")
                 Divider().padding(.leading, CadenceTheme.cardInset)
                 NavigationLink {
+                    BikeSensorsView()
+                } label: {
+                    settingsRowLabel(title: "Bike sensors", value: nil)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("settings.bikeSensors")
+                Divider().padding(.leading, CadenceTheme.cardInset)
+                NavigationLink {
                     AppleWatchAndHealthSettingsView()
                 } label: {
                     settingsRowLabel(title: "Apple Watch and Health", value: nil)

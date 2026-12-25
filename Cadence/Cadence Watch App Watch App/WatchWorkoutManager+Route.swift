@@ -51,6 +51,7 @@ extension WatchWorkoutManager {
         var detail = route.detail(distanceMeters: summary.distanceMeters, movingSeconds: summary.duration,
                                   endedAt: endedAt)
         detail.poolLengthMeters = activeSwimSpec?.poolLengthMeters
+        detail.multisport = race?.legStart == nil ? nil : race?.reference
         return detail
     }
 

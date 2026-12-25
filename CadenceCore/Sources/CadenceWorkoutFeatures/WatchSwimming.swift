@@ -1,3 +1,4 @@
+import CadenceCore
 import CadenceFeatures
 import Foundation
 
@@ -9,7 +10,21 @@ public enum WatchSwimMode: String, CaseIterable, Identifiable, Sendable {
 public enum WatchSwimSetup {
     public static func configuration(mode: WatchSwimMode, poolLength: Double) -> WorkoutConfigurationSpec {
         WorkoutConfigurationSpec(kind: .swim, location: mode == .openWater
-            ? .openWater : .pool(lapLength: poolLength == 50 ? 50 : 25))
+            ? .openWater : .pool(lapLength: supported(poolLength)))
+    }
+
+    /// 25 yards.
+    public static let yardPool = 25 * DistanceFormat.metersPerYard
+    public static let poolLengths = [25, 50, yardPool]
+
+    /// The pool a stored length stands for; 25 m when it is none of them.
+    public static func supported(_ meters: Double) -> Double {
+        poolLengths.first { abs($0 - meters) < 0.1 } ?? 25
+    }
+
+    /// "25 m", "50 m" or "25 yd".
+    public static func poolName(_ meters: Double) -> String {
+        DistanceFormat.swimDistance(meters, yards: DistanceFormat.usesYards(poolLengthMeters: meters, unit: .kilometers))
     }
 
     public static func shouldWaterLock(pending: Bool, running: Bool,
@@ -25,7 +40,8 @@ public struct WatchSwimProgress: Equatable, Sendable {
     public private(set) var distanceMeters: Double = 0
     public var lapCount: Int? {
         guard let poolLengthMeters else { return nil }
-        return Int(floor(distanceMeters / poolLengthMeters))
+        // A hair of tolerance: 25 yards is not a round number of meters.
+        return Int(floor(distanceMeters / poolLengthMeters + 0.01))
     }
 
     public init(poolLengthMeters: Double?) {

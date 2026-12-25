@@ -6,6 +6,7 @@ import CadenceWorkoutFeatures
 struct WatchCardioSessionView: View {
     let kind: WorkoutConfigurationSpec.CardioKind
     let spec: WorkoutConfigurationSpec
+    var race: WatchRaceLegActions?
     let onDone: () -> Void
 
     @Environment(WatchWorkoutManager.self) private var watchManager
@@ -18,6 +19,7 @@ struct WatchCardioSessionView: View {
     @State private var isShowingConfirmEnd = false
     @State private var startFailure = false
     @State private var isPreparing = true
+    @State private var legSaved = false
     @State private var page: Page = .metrics
 
     enum Page: Hashable { case controls, metrics, heart }
@@ -56,10 +58,7 @@ struct WatchCardioSessionView: View {
         }
         .task {
             if metrics == nil {
-                metrics = CardioMetricsModel(kind: kind, unit: watchSettings.unit,
-                                             distanceUnit: watchSettings.distanceUnit,
-                                             heartRateEnabled: spec.heartRateEnabled,
-                                             gpsEnabled: spec.usesGPS)
+                metrics = makeMetrics()
             }
             try? await Task.sleep(for: .milliseconds(700))
             guard !Task.isCancelled else { return }
@@ -68,8 +67,7 @@ struct WatchCardioSessionView: View {
         .onAppear {
             watchManager.reconcileCardioInactivity()
             if metrics == nil {
-                metrics = CardioMetricsModel(kind: kind, unit: watchSettings.unit, distanceUnit: watchSettings.distanceUnit,
-                                             heartRateEnabled: spec.heartRateEnabled, gpsEnabled: spec.usesGPS)
+                metrics = makeMetrics()
                 WatchTripleCue.play(soundsEnabled: watchSettings.workoutSounds,
                                     spokenCuesEnabled: watchSettings.spokenCues)
                 WatchWorkoutVoiceCoach.shared.speak(
@@ -95,7 +93,7 @@ struct WatchCardioSessionView: View {
         } message: { Text(watchManager.workoutStartError ?? "Please try starting the swim again.") }
         .onDisappear {
             WatchWorkoutVoiceCoach.shared.stop()
-            if case nil = pendingSummary {
+            if case nil = pendingSummary, !legSaved {
                 watchManager.finishCardioSession(save: false)
             }
         }
@@ -130,6 +128,17 @@ struct WatchCardioSessionView: View {
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
         .safeAreaInset(edge: .bottom) {
+            if let race, !watchManager.cardioAutoPaused {
+                Button { saveLeg(race, ending: false) } label: {
+                    if let next = race.next {
+                        Label("Next: \(next.displayName)", systemImage: next.raceSymbol)
+                    } else {
+                        Label("Finish race", systemImage: "flag.checkered")
+                    }
+                }
+                .buttonStyle(WatchPillStyle(kind: .primary, small: true))
+                .accessibilityIdentifier("watch.race.next")
+            }
             if watchManager.cardioAutoPaused {
                 VStack(spacing: 4) {
                     Text("Paused automatically because no activity was detected. It will end and save if not resumed.")
@@ -148,7 +157,9 @@ struct WatchCardioSessionView: View {
         .watchPageIndex(current: pageIndex, count: 3)
         .environment(\.watchPagePosition, WatchPagePosition(current: pageIndex, count: 3))
         .alert("End Workout?", isPresented: $isShowingConfirmEnd) {
-            Button("End", role: .destructive) { prepareSummary() }
+            Button("End", role: .destructive) {
+                if let race { saveLeg(race, ending: true) } else { prepareSummary() }
+            }
             Button("Cancel", role: .cancel) {}
         }
         .onAppear { update(metrics) }
@@ -186,10 +197,34 @@ struct WatchCardioSessionView: View {
         metrics.updateDistance(live.distanceMeters)
         watchManager.updateSplits()
         metrics.splitText = watchManager.route.splitText()
+        metrics.sensorText = watchManager.route.sensorText
         metrics.lapCount = watchManager.autoLapCount
         metrics.manualLapCount = watchManager.manualLapCount
         metrics.trackLapCount(kind == .swim ? metrics.lapCount : metrics.manualLapCount)
         metrics.setAutoPaused(watchManager.isPaused)
+    }
+
+    private func makeMetrics() -> CardioMetricsModel {
+        CardioMetricsModel(kind: kind, unit: watchSettings.unit, distanceUnit: watchSettings.distanceUnit,
+                           heartRateEnabled: spec.heartRateEnabled, gpsEnabled: spec.usesGPS,
+                           poolLengthMeters: spec.poolLengthMeters)
+    }
+
+    /// A race goes straight on: the leg is saved without a summary to close.
+    private func saveLeg(_ race: WatchRaceLegActions, ending: Bool) {
+        guard !legSaved else { return }
+        legSaved = true
+        WatchHaptics.tap()
+        race.save(currentSummary())
+        if ending { race.end() }
+    }
+
+    private func currentSummary() -> WatchWorkoutManager.SavedWorkoutSummary {
+        if let metrics { update(metrics) }
+        let live = watchManager.liveSummary()
+        return WatchWorkoutManager.SavedWorkoutSummary(
+            duration: live.duration, avgHR: live.avgHR, maxHR: live.maxHR,
+            distanceMeters: live.distanceMeters, hrSamples: watchManager.currentHRSamplesForSummary)
     }
 
     private func prepareSummary() {
@@ -198,15 +233,7 @@ struct WatchCardioSessionView: View {
                             spokenCuesEnabled: watchSettings.spokenCues)
         WatchWorkoutVoiceCoach.shared.speak(
             .workoutComplete, enabled: watchSettings.spokenCues)
-        if let metrics { update(metrics) }
-        let live = watchManager.liveSummary()
-        pendingSummary = WatchWorkoutManager.SavedWorkoutSummary(
-            duration: live.duration,
-            avgHR: live.avgHR,
-            maxHR: live.maxHR,
-            distanceMeters: live.distanceMeters,
-            hrSamples: watchManager.currentHRSamplesForSummary
-        )
+        pendingSummary = currentSummary()
     }
 
     private func save() {

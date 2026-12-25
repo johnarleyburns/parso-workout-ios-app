@@ -332,9 +332,10 @@ public enum RacePlanProgress {
             let near = [0, -1, 1].flatMap { offset in
                 calendar.date(byAdding: .day, value: offset, to: day).flatMap { byDay[$0] } ?? []
             }
-            let done = near.contains { entry in
-                (entry.type == session.type || session.kind == .race) && entry.meters >= session.meters * 0.7
-            }
+            // A triathlon arrives as one workout per sport.
+            let done = session.type == .other
+                ? near.reduce(0) { $0 + $1.meters } >= session.meters * 0.7
+                : near.contains { $0.type == session.type && $0.meters >= session.meters * 0.7 }
             result[session.id] = done ? .done : day < today ? .missed : day == today ? .today : .upcoming
         }
         return result

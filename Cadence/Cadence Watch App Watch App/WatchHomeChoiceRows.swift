@@ -239,6 +239,14 @@ struct WatchAllCardioPicker: View {
     var body: some View {
         NavigationStack {
             List {
+                NavigationLink {
+                    WatchRaceSetupView { dismiss() }
+                } label: {
+                    Label("Triathlon", systemImage: "flag.checkered")
+                        .watchBody()
+                        .frame(minHeight: 44, alignment: .leading)
+                }
+                .accessibilityIdentifier("watch.allCardio.race")
                 ForEach(HomeStartList.moreChoices(), id: \.id) { option in
                     Button {
                         onStart(option)

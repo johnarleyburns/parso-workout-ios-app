@@ -50,8 +50,7 @@ struct WatchRootView: View {
         resumingSession = nil
         startingQuickLift = false
         plannedStrengthSession = nil
-        plannedSwimSpec = nil
-        plannedSwimOccurrence = nil
+        (plannedSwimSpec, plannedSwimOccurrence) = (nil, nil)
         launcherPage = 0
         homeSelection.dismissStart()
         homeResetToken += 1
@@ -71,6 +70,8 @@ struct WatchRootView: View {
                                   scheduledOccurrence: activeIntervalSession.scheduledOccurrence) {
                     returnToHome()
                 }
+            } else if watchManager.race != nil {
+                WatchRaceView { returnToHome() }
             } else if let activeCardioKind, let activeCardioSpec {
                 WatchCardioSessionView(kind: activeCardioKind, spec: activeCardioSpec) {
                     returnToHome()
@@ -109,7 +110,7 @@ struct WatchRootView: View {
             watchManager.applyCustomRoutinesInBackground(container: context.container)
         }
         .onChange(of: watchManager.activeSwimSpec, initial: true) { _, spec in
-            guard let spec, activeCardioKind == nil, watchManager.phoneRequestID == nil,
+            guard let spec, activeCardioKind == nil, watchManager.race == nil, watchManager.phoneRequestID == nil,
                   watchManager.phoneLaunchPendingSince == nil else { return }
             activeCardioKind = .swim
             activeCardioSpec = spec

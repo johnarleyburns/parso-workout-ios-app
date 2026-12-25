@@ -166,6 +166,7 @@ private struct OutdoorCardioLiveScreen: View {
                     if let recorder, !recorder.laps.isEmpty {
                         OutdoorLapRow(recorder: recorder)
                     }
+                    if let sensors = recorder?.latestSensors { OutdoorSensorRow(reading: sensors) }
                     if let goalMeters {
                         OutdoorGoalView(recorder: recorder, goalMeters: goalMeters)
                     }
@@ -272,6 +273,22 @@ private struct OutdoorLiveHRView: View {
         WatchAwareLiveHRBigView(bpm: recorder?.currentBPM, zone: recorder?.zone ?? 0,
                                 avgHR: recorder?.avgHR, idPrefix: "outdoor",
                                 intensityProfile: intensityProfile)
+    }
+}
+
+/// Live numbers from paired bike sensors.
+private struct OutdoorSensorRow: View {
+    let reading: BikeSensorDecoder.Reading
+
+    var body: some View {
+        HStack(spacing: 16) {
+            if let cadence = reading.cadence { Label("\(Int(cadence.rounded())) rpm", systemImage: "arrow.trianglehead.clockwise") }
+            if let power = reading.power { Label("\(Int(power.rounded())) W", systemImage: "bolt") }
+        }
+        .cadenceFont(.bodySemibold)
+        .monospacedDigit()
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("outdoor.sensors")
     }
 }
 

@@ -39,6 +39,7 @@ extension WatchWorkoutManager {
             HKObjectType.quantityType(forIdentifier: .distanceWalkingRunning)!,
             HKObjectType.quantityType(forIdentifier: .distanceCycling)!,
             HKObjectType.quantityType(forIdentifier: .distanceSwimming)!,
+            HKQuantityType(.cyclingCadence), HKQuantityType(.cyclingPower),
         ]
     }
 

@@ -68,6 +68,7 @@ struct CardioDetailView: View {
             .listRowInsets(EdgeInsets(top: 12, leading: 0, bottom: 12, trailing: 0))
 
             ActivityGearPicker(workout: workout)
+            RaceResultSection(workout: workout, unit: settings.distanceUnit)
 
             if analysis.route.count > 1 {
                 Section("Route") {

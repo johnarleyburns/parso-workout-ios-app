@@ -74,8 +74,9 @@ struct WatchCardioOverviewFace: View {
                 .accessibilityIdentifier("watch.cardio.distance")
             metricRow(Text("Lengths"), value: "\(metrics.lapCount)")
             if let pool = spec.poolLengthMeters {
-                metricRow(Text("Pool"), value: "\(Int(pool)) m")
+                metricRow(Text("Pool"), value: WatchSwimSetup.poolName(pool))
             }
+            if metrics.distanceMeters > 0 { metricRow(Text("Pace"), value: metrics.formatPace()) }
             if let timing {
                 WatchCardioTimingRow(elapsedText: timing.elapsed,
                                      remainingText: timing.remaining)
@@ -152,6 +153,10 @@ struct WatchCardioOverviewFace: View {
                 elapsedLabel
                     .watchBody()
                     .foregroundStyle(WatchTone.secondary)
+            }
+            if let sensors = metrics.sensorText {
+                Text(verbatim: sensors).watchBodySemibold().monospacedDigit().foregroundStyle(WatchTone.cardio)
+                    .accessibilityIdentifier("watch.cardio.sensors")
             }
             targetLine
         }

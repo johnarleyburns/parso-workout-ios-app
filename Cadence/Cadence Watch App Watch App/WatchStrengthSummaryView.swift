@@ -43,7 +43,7 @@ struct WatchStrengthSummaryView: View {
                     }
                     if let avg = presentation.averageBPM, avg > 0 {
                         metricRow(String(localized: "Avg HR"),
-                                  "\(Int(avg.rounded())) bpm")
+                                  String(localized: "\(Int(avg.rounded())) bpm"))
                     }
                     if let volume = presentation.volumeText {
                         metricRow(String(localized: "Volume"), volume)

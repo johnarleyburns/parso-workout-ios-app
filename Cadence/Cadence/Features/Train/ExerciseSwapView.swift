@@ -118,7 +118,7 @@ struct ExerciseSwapView: View {
                 NavigationStack {
                     ExerciseDetailView(
                         exercise: exercise,
-                        actionTitle: "Swap",
+                        actionTitle: String(localized: "Swap"),
                         actionSystemImage: "arrow.left.arrow.right",
                         onAddToWorkout: {
                             pendingPick = nil

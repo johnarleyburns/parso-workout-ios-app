@@ -27,7 +27,7 @@ struct WatchYogaPoseGuideView: View {
 
     var body: some View {
         guideContent
-            .watchScreenTitle(navigationTitleText, showsBack: false)
+            .watchScreenTitle(verbatim: navigationTitleText, showsBack: false)
         .navigationBarTitleDisplayMode(.inline)
         .fullScreenCover(isPresented: $showingPhoto) {
             enlargedPhoto
@@ -204,19 +204,19 @@ struct WatchYogaPoseTextSections: View {
     @ViewBuilder
     private var notes: some View {
         if !text.breathCue.isEmpty {
-            WatchTitleSubtitleCard(title: "Breath", subtitle: text.breathCue)
+            WatchTitleSubtitleCard(title: String(localized: "Breath"), subtitle: text.breathCue)
                 .accessibilityIdentifier("watch.yoga.guide.breath")
         }
         if !text.cues.isEmpty {
-            WatchTitleSubtitleCard(title: "Cues", subtitle: text.cues.joined(separator: " · "))
+            WatchTitleSubtitleCard(title: String(localized: "Cues"), subtitle: text.cues.joined(separator: " · "))
                 .accessibilityIdentifier("watch.yoga.guide.cues")
         }
         if !text.modifications.isEmpty {
-            WatchTitleSubtitleCard(title: "Modify", subtitle: text.modifications.joined(separator: " · "))
+            WatchTitleSubtitleCard(title: String(localized: "Modify"), subtitle: text.modifications.joined(separator: " · "))
                 .accessibilityIdentifier("watch.yoga.guide.modifications")
         }
         if !text.avoidIf.isEmpty {
-            WatchTitleSubtitleCard(title: "Avoid if",
+            WatchTitleSubtitleCard(title: String(localized: "Avoid if"),
                                    subtitle: text.avoidIf.joined(separator: " · "))
                 .accessibilityIdentifier("watch.yoga.guide.avoid")
         }

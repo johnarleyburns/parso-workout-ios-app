@@ -20,9 +20,9 @@ public enum ProgressPresenter {
     public static func trendLabel(_ t: TrendDirection, delta: Double,
                                   unit: MeasurementUnitPreference) -> String {
         switch t {
-        case .rising: return "up \(Format.weight(abs(delta), unit: unit, decimals: 0))"
-        case .declining: return "down \(Format.weight(abs(delta), unit: unit, decimals: 0))"
-        case .flat: return "no change"
+        case .rising: return featureText("up \(Format.weight(abs(delta), unit: unit, decimals: 0))")
+        case .declining: return featureText("down \(Format.weight(abs(delta), unit: unit, decimals: 0))")
+        case .flat: return featureText("no change")
         }
     }
 

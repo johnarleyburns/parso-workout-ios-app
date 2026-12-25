@@ -150,7 +150,7 @@ struct WatchStrengthHomeView: View {
             showingMuscles = true
         } label: {
             WatchTitleSubtitleCard(
-                title: "Muscles ›",
+                title: String(localized: "Muscles ›"),
                 subtitle: Self.muscleSummary(for: model),
                 fill: WatchTone.accentSoft,
                 titleColor: WatchTone.accent,
@@ -286,7 +286,7 @@ struct WatchStrengthHomeView: View {
             showingAddMenu = true
         } label: {
             WatchTitleSubtitleCard(
-                title: "Add exercise",
+                title: String(localized: "Add exercise"),
                 fill: WatchTone.surface,
                 showsChevron: true)
         }

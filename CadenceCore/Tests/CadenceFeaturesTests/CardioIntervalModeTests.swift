@@ -13,7 +13,7 @@ struct CardioIntervalModeTests {
     @Test func cardioOffersSteadyStateAndIntervalsWithSteadyAsTheDefault() {
         #expect(CardioTrainingMode.allCases == [.steady, .intervals])
         #expect(CardioTrainingMode.defaultMode == .steady)
-        #expect(CardioTrainingMode.steady.title == "Steady State")
+        #expect(CardioTrainingMode.steady.title == "Steady state")
         #expect(CardioTrainingMode.intervals.title == "Intervals")
         #expect(WorkoutConfigurationSpec(for: "run").trainingMode == .steady)
         #expect(WorkoutConfigurationSpec(for: "run").intervalProtocolID == nil)

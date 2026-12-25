@@ -241,7 +241,7 @@ struct StrengthHowToSheet: View {
                         ForEach(directMuscles, id: \.self) { muscle in
                             Text(verbatim: muscle.displayName)
                                 .cadenceFont(.captionSemibold)
-                                .foregroundStyle(CadenceTheme.onAccent)
+                                .foregroundStyle(CadenceTheme.onStrength)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 4)
                                 .background(CadenceTheme.strength, in: Capsule())

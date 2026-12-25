@@ -36,7 +36,7 @@ struct WatchSetOptionsView: View {
                         onEffort()
                     } label: {
                         WatchTitleSubtitleCard(
-                            title: "Effort",
+                            title: String(localized: "Effort"),
                             subtitle: effortText ?? String(localized: "RPE / RIR"))
                     }
                     .buttonStyle(.watchTap)
@@ -48,7 +48,7 @@ struct WatchSetOptionsView: View {
                     onSetType()
                 } label: {
                     WatchTitleSubtitleCard(
-                        title: "Set type",
+                        title: String(localized: "Set type"),
                         subtitle: setTypeTitle)
                 }
                 .buttonStyle(.watchTap)
@@ -58,7 +58,7 @@ struct WatchSetOptionsView: View {
                         WatchHaptics.tap()
                         onNextLifter()
                     } label: {
-                        WatchTitleSubtitleCard(title: "Switch lifter", subtitle: nextLifter)
+                        WatchTitleSubtitleCard(title: String(localized: "Switch lifter"), subtitle: nextLifter)
                     }
                     .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watchSet.options.nextLifter")

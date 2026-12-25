@@ -102,7 +102,7 @@ struct CadencePrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(labelFont)
-            .foregroundStyle(CadenceTheme.onAccent)
+            .foregroundStyle(tint == CadenceTheme.strength ? CadenceTheme.onStrength : CadenceTheme.onAccent)
             .padding(.horizontal, CadenceTheme.actionHorizontalPadding)
             .frame(maxWidth: .infinity, minHeight: CGFloat(minHeight))
             .background(tint ?? CadenceTheme.accent, in: Capsule())

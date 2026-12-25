@@ -16,7 +16,7 @@ struct WatchPhoneWorkoutView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                WatchTitleSubtitleCard(title: bpmTitle, subtitle: "Recording pulse")
+                WatchTitleSubtitleCard(title: bpmTitle, subtitle: String(localized: "Recording pulse"))
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(Text("Heart rate \(bpmTitle), recording pulse"))
                     .accessibilityIdentifier("watch.phoneWorkout.bpm")
@@ -26,7 +26,7 @@ struct WatchPhoneWorkoutView: View {
                         .accessibilityLabel(Text("Monitoring heart rate"))
                         .accessibilityIdentifier("watch.phoneWorkout.monitoring")
                 }
-                WatchTitleSubtitleCard(title: "Finish workout", subtitle: "on your iPhone")
+                WatchTitleSubtitleCard(title: String(localized: "Finish workout"), subtitle: String(localized: "on your iPhone"))
                 Button {
                     WatchHaptics.tap()
                     showStopConfirmation = true

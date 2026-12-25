@@ -168,7 +168,7 @@ struct QuickLiftRoutineView: View {
                 activeSheet = .repScheme(emptyPlan)
             } label: {
                 routineRow(title: "Empty Routine",
-                           subtitle: "Choose a rep scheme and start",
+                           subtitle: String(localized: "Choose a rep scheme and start"),
                            systemImage: "square.dashed",
                            identifier: "quickLift.emptyRoutine")
             }

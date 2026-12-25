@@ -97,7 +97,7 @@ struct CoachAlternativesView: View {
             }
             CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
                 let isPrimary = session.id == decision.primary.id
-                matchPill(isPrimary ? "coach's pick" : matchLabel(for: session), isFull: isPrimary)
+                matchPill(isPrimary ? String(localized: "coach's pick") : matchLabel(for: session), isFull: isPrimary)
                 if let mod = session.modality {
                     impactPill(for: mod)
                 }

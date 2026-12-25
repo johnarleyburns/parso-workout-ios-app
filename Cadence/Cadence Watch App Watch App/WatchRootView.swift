@@ -203,7 +203,7 @@ struct WatchRootView: View {
                 plannedStrengthDestination
             }
             .navigationDestination(item: $resumingSession) { session in WatchStrengthView(resuming: session) }
-            .navigationDestination(isPresented: $startingQuickLift) { WatchStrengthView(title: "Strength") }
+            .navigationDestination(isPresented: $startingQuickLift) { WatchStrengthView(title: String(localized: "Strength")) }
             .alert("Discard this workout?", isPresented: $confirmDiscardResume) {
                 Button("Discard", role: .destructive) {
                     if let resume = resumableStrengthSession { discardResumable(resume) }
@@ -384,7 +384,7 @@ struct WatchRootView: View {
     private var plannedStrengthDestination: some View {
         if let session = plannedStrengthSession {
             WatchStrengthView(
-                title: session.label.isEmpty ? "Strength" : session.label,
+                title: session.label.isEmpty ? String(localized: "Strength") : session.label,
                 plannedExerciseNames: session.exerciseNames,
                 repLadder: session.repLadder,
                 planPayload: session.planPayload,

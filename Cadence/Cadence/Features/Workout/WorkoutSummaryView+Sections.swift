@@ -40,7 +40,7 @@ extension WorkoutSummaryView {
             VStack(alignment: .leading, spacing: 6) {
                 intervalRow(String(localized: "Protocol"), s.protocolName, id: "summary.interval.protocol")
                 intervalRow(String(localized: "Rounds"),
-                            "completed \(s.completedRounds)/\(s.rounds)",
+                            String(localized: "completed \(s.completedRounds)/\(s.rounds)"),
                             id: "summary.interval.rounds")
                 intervalRow(String(localized: "Work / Rest"),
                             "\(Format.duration(s.workSeconds)) / \(Format.duration(s.restSeconds))",

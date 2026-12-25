@@ -33,8 +33,8 @@ struct WatchYogaSummaryView: View {
                     subtitle: timeText(practiceSeconds))
                     .accessibilityIdentifier("watchYoga.summary.routine")
                 WatchTitleSubtitleCard(
-                    title: "Poses",
-                    subtitle: "\(min(completedSteps, plan.steps.count)) of \(plan.steps.count)")
+                    title: String(localized: "Poses"),
+                    subtitle: String(localized: "\(min(completedSteps, plan.steps.count)) of \(plan.steps.count)"))
                     .accessibilityIdentifier("watchYoga.summary.poses")
                 Button("Done") { onDone() }
                     .buttonStyle(WatchPillStyle(kind: .primary))

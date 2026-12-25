@@ -189,8 +189,8 @@ struct WatchStoreRecoveryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                 WatchTitleSubtitleCard(
-                    title: "Check storage",
-                    subtitle: "Phone data is safe")
+                    title: String(localized: "Check storage"),
+                    subtitle: String(localized: "Phone data is safe"))
                     .accessibilityHint(Text("The Watch is using a temporary store until it can try again. Your iPhone data is unaffected."))
                 Button {
                     WatchHaptics.tap()
@@ -207,7 +207,7 @@ struct WatchStoreRecoveryView: View {
                     watchManager.requestSettingsSync()
                     bootstrap.retry()
                 } label: {
-                    WatchTitleSubtitleCard(title: "Sync from iPhone", showsChevron: true)
+                    WatchTitleSubtitleCard(title: String(localized: "Sync from iPhone"), showsChevron: true)
                 }
                 .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watch.storeRecovery.syncPhone")

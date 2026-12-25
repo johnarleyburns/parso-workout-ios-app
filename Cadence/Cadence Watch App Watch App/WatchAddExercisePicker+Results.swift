@@ -45,7 +45,7 @@ extension WatchAddExercisePicker {
             customName = queryTrimmed
             showingCustomExercise = true
         } label: {
-            WatchTitleSubtitleCard(title: "Create exercise", showsChevron: true)
+            WatchTitleSubtitleCard(title: String(localized: "Create exercise"), showsChevron: true)
         }
         .buttonStyle(.watchTap)
         .listRowBackground(Color.clear)
@@ -73,7 +73,7 @@ extension WatchAddExercisePicker {
                 filter = WatchExerciseFilter()
                 scheduleSearch(immediate: true)
             } label: {
-                WatchTitleSubtitleCard(title: "Clear filters", showsChevron: true)
+                WatchTitleSubtitleCard(title: String(localized: "Clear filters"), showsChevron: true)
             }
             .buttonStyle(.watchTap)
             .listRowBackground(Color.clear)
@@ -91,7 +91,7 @@ extension WatchAddExercisePicker {
                 WatchHaptics.tap()
                 showingBrowse = true
             } label: {
-                WatchTitleSubtitleCard(title: "Browse", subtitle: "Frequent · Favorites · Coach's Pick",
+                WatchTitleSubtitleCard(title: String(localized: "Browse"), subtitle: String(localized: "Frequent · Favorites · Coach's Pick"),
                                        showsChevron: true)
             }
             .buttonStyle(.watchTap)

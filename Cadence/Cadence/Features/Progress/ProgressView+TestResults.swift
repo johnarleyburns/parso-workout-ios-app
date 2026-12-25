@@ -59,11 +59,11 @@ extension ProgressAnalyticsView {
     @ViewBuilder func testTrendPill(_ t: AssessmentTrend) -> some View {
         switch t {
         case .improved:
-            pill("improved", .green, bg: .green.opacity(0.15))
+            pill(String(localized: "improved"), .green, bg: .green.opacity(0.15))
         case .declined:
-            pill("declined", .red, bg: .red.opacity(0.15))
+            pill(String(localized: "declined"), .red, bg: .red.opacity(0.15))
         case .unchanged:
-            pill("no change \u{00b7} within noise", .secondary, bg: .gray.opacity(0.15))
+            pill(String(localized: "no change \u{00b7} within noise"), .secondary, bg: .gray.opacity(0.15))
         case .single:
             Text("baseline").font(CadenceType.caption).foregroundStyle(.tertiary)
         }

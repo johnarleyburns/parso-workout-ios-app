@@ -102,7 +102,7 @@ extension WorkoutPlanEditor {
         NavigationStack {
             ExerciseDetailView(
                 exercise: exercise,
-                actionTitle: "Swap",
+                actionTitle: String(localized: "Swap"),
                 actionSystemImage: "arrow.left.arrow.right",
                 onAddToWorkout: {
                     detailExercise = nil

@@ -8,13 +8,13 @@ struct WatchSwimHelpView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 6) {
-                    WatchTitleSubtitleCard(title: "Water Lock", subtitle: "Starts with swim")
-                    WatchTitleSubtitleCard(title: "To unlock", subtitle: "Hold the Crown")
+                    WatchTitleSubtitleCard(title: String(localized: "Water Lock"), subtitle: String(localized: "Starts with swim"))
+                    WatchTitleSubtitleCard(title: String(localized: "To unlock"), subtitle: String(localized: "Hold the Crown"))
                     Button {
                         WatchHaptics.tap()
                         dismiss()
                     } label: {
-                        WatchTitleSubtitleCard(title: "Done", showsChevron: true)
+                        WatchTitleSubtitleCard(title: String(localized: "Done"), showsChevron: true)
                     }
                     .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watch.swimHelp.done")

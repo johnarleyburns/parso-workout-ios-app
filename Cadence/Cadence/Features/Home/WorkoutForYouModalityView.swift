@@ -108,7 +108,7 @@ struct SuggestedCardioPreviewView: View {
                             .accessibilityAddTraits(.isHeader)
                         HStack(alignment: .top, spacing: CadenceTheme.cardSpacing) {
                             metric(String(localized: "Intensity"), suggestion.intensity.displayName)
-                            metric(String(localized: "Duration"), "\(suggestion.durationMinutes) min")
+                            metric(String(localized: "Duration"), String(localized: "\(suggestion.durationMinutes) min"))
                         }
                         HStack(spacing: CadenceTheme.rowGap) {
                             Label(suggestion.indoor ? "Indoor by default" : "Outdoor by default",

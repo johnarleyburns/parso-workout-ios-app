@@ -23,12 +23,12 @@ public enum WatchLiftSources {
         public var accessibilityIdentifier: String { "watchStrength.\(rawValue)" }
         public var accessibilityLabel: String {
             switch self {
-            case .suggest: "Strength, the workout suggested from your training history"
+            case .suggest: featureText("Strength, the workout suggested from your training history")
             }
         }
         public var accessibilityHint: String {
             switch self {
-            case .suggest: "Opens a review. Nothing starts until you confirm."
+            case .suggest: featureText("Opens a review. Nothing starts until you confirm.")
             }
         }
     }
@@ -62,7 +62,7 @@ public struct WatchLiftLaunch: Equatable, Sendable {
 }
 
 public struct WatchPreviousWorkout: Equatable, Sendable, Identifiable {
-    public static let emptyMessage = "Completed strength workouts will appear here after they sync."
+    public static var emptyMessage: String { featureText("Completed strength workouts will appear here after they sync.") }
 
     public var id: UUID
     public var title: String

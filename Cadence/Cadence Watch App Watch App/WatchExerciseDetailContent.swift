@@ -68,7 +68,7 @@ struct WatchExerciseDetailContent: View {
                 WatchExerciseNoteView(exerciseName: exercise.name, suggestedCue: firstCue)
             } label: {
                 WatchTitleSubtitleCard(
-                    title: "Pinned note",
+                    title: String(localized: "Pinned note"),
                     subtitle: note.isEmpty ? String(localized: "Add setup note") : note,
                     showsChevron: true)
             }
@@ -83,7 +83,7 @@ struct WatchExerciseDetailContent: View {
                         showsSupportingNames: true)
                 } label: {
                     WatchTitleSubtitleCard(
-                        title: "Muscles",
+                        title: String(localized: "Muscles"),
                         subtitle: (primary + supporting).prefix(3).map(\.displayName).joined(separator: " · "),
                         showsChevron: true)
                 }
@@ -93,7 +93,7 @@ struct WatchExerciseDetailContent: View {
             NavigationLink {
                 WatchExerciseProgressView(exerciseName: exercise.name)
             } label: {
-                WatchTitleSubtitleCard(title: "Progress", subtitle: "Top weight", showsChevron: true)
+                WatchTitleSubtitleCard(title: String(localized: "Progress"), subtitle: String(localized: "Top weight"), showsChevron: true)
             }
             .buttonStyle(.watchTap)
             .accessibilityIdentifier("watchExercise.progressLink")

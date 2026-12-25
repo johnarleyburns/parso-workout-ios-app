@@ -146,7 +146,7 @@ struct StrengthAddExerciseSheet: View {
         NavigationStack {
             ExerciseDetailView(
                 exercise: target.exercise,
-                actionTitle: "Add Exercise",
+                actionTitle: String(localized: "Add Exercise"),
                 actionSystemImage: "plus",
                 onAddToWorkout: {
                     closePreview()

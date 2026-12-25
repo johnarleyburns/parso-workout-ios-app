@@ -34,9 +34,9 @@ public enum StepHealthStatus: String, Sendable, Equatable, CaseIterable {
 
     public var displayName: String {
         switch self {
-        case .low: return "Low"
-        case .building: return "Building"
-        case .onTrack: return "On track"
+        case .low: return coreText("Low")
+        case .building: return coreText("Building")
+        case .onTrack: return coreText("On track")
         }
     }
 }
@@ -377,7 +377,7 @@ public enum HRSource: String, CaseIterable, Codable, Sendable {
     public var displayName: String {
         switch self {
         case .appleWatch: return "Apple Watch"
-        case .bluetooth: return "Chest Strap"
+        case .bluetooth: return coreText("Chest Strap")
         }
     }
 

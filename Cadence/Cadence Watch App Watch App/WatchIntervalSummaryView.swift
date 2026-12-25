@@ -32,11 +32,11 @@ struct WatchIntervalSummaryView: View {
                     }
                     if let avg = summary.avgHR, avg > 0 {
                         resultRow(String(localized: "Avg HR"),
-                                  "\(Int(avg.rounded())) bpm")
+                                  String(localized: "\(Int(avg.rounded())) bpm"))
                     }
                     if let max = maximumHeartRate(summary), max > 0 {
                         resultRow(String(localized: "Max HR"),
-                                  "\(Int(max.rounded())) bpm")
+                                  String(localized: "\(Int(max.rounded())) bpm"))
                     }
                     if summary.distanceMeters > 0 {
                         resultRow(String(localized: "Distance"), distanceText(summary.distanceMeters))

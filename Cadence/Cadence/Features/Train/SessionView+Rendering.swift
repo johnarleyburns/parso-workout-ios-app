@@ -153,7 +153,7 @@ extension SessionView {
             NavigationStack {
                 ExerciseDetailView(
                     exercise: exercise,
-                    actionTitle: "Swap",
+                    actionTitle: String(localized: "Swap"),
                     actionSystemImage: "arrow.triangle.2.circlepath",
                     onAddToWorkout: {
                         restNextExerciseDetail = nil

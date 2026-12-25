@@ -37,7 +37,7 @@ struct WatchRestView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle(nextExerciseTitle, showsBack: false)
+        .watchScreenTitle(verbatim: nextExerciseTitle, showsBack: false)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             floatingAdvanceButton
         }

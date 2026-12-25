@@ -94,10 +94,10 @@ struct PlateMathSheet: View {
                                 .cadenceFont(.caption)
                                 .foregroundStyle(CadenceTheme.textSecondary)
                             if let lower {
-                                choiceButton(lower, label: "Use \(format(lower.effectiveTotal))")
+                                choiceButton(lower, label: String(localized: "Use \(format(lower.effectiveTotal))"))
                             }
                             if let upper {
-                                choiceButton(upper, label: "Use \(format(upper.effectiveTotal))")
+                                choiceButton(upper, label: String(localized: "Use \(format(upper.effectiveTotal))"))
                             }
                         }
                         .cadenceCard()

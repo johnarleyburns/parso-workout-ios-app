@@ -300,7 +300,7 @@ struct CardioSummaryRedesign: View {
                                     identifier: "summary.interval.protocol")
                     Divider().overlay(CadenceTheme.separator)
                     CardioMetricRow(title: "Rounds",
-                                    value: "completed \(interval.completedRounds)/\(interval.rounds)",
+                                    value: String(localized: "completed \(interval.completedRounds)/\(interval.rounds)"),
                                     identifier: "summary.interval.rounds")
                     Divider().overlay(CadenceTheme.separator)
                     CardioMetricRow(title: "Work / Rest",
@@ -333,19 +333,19 @@ struct CardioSummaryRedesign: View {
                 if let intensity = data.cardioIntensity {
                     VStack(spacing: 0) {
                         CardioMetricRow(title: "Actual exercise",
-                                        value: "\(wholeMinutes(intensity.actualDuration)) min")
+                                        value: String(localized: "\(wholeMinutes(intensity.actualDuration)) min"))
                         Divider().overlay(CadenceTheme.separator)
                         CardioMetricRow(title: "Below moderate",
-                                        value: "\(wholeMinutes(intensity.belowModerateDuration)) min · 0 credited")
+                                        value: String(localized: "\(wholeMinutes(intensity.belowModerateDuration)) min · 0 credited"))
                         Divider().overlay(CadenceTheme.separator)
                         CardioMetricRow(title: "Moderate",
-                                        value: "\(wholeMinutes(intensity.moderateDuration)) min · \(wholeMinutes(intensity.moderateDuration)) credited")
+                                        value: String(localized: "\(wholeMinutes(intensity.moderateDuration)) min · \(wholeMinutes(intensity.moderateDuration)) credited"))
                         Divider().overlay(CadenceTheme.separator)
                         CardioMetricRow(title: "Vigorous",
-                                        value: "\(wholeMinutes(intensity.vigorousDuration)) min · \(wholeMinutes(intensity.vigorousDuration * 2)) credited")
+                                        value: String(localized: "\(wholeMinutes(intensity.vigorousDuration)) min · \(wholeMinutes(intensity.vigorousDuration * 2)) credited"))
                         Divider().overlay(CadenceTheme.separator)
                         CardioMetricRow(title: "Guideline credit",
-                                        value: "\(wholeMinutes(intensity.moderateEquivalentMinutes * 60)) min")
+                                        value: String(localized: "\(wholeMinutes(intensity.moderateEquivalentMinutes * 60)) min"))
                     }
                     .padding(.horizontal, CadenceTheme.cardInset)
                     .background(CadenceTheme.card,

@@ -294,7 +294,7 @@ private struct RecordCardioHRView: View {
             RedesignLiveMetric(
                 title: "Heart rate",
                 value: bpm.map { String(Int($0.rounded())) } ?? "—",
-                unit: bpm == nil ? nil : "bpm",
+                unit: bpm == nil ? nil : String(localized: "bpm"),
                 tint: CadenceTheme.heartRate,
                 identifier: "record.hr")
                 .accessibilityLabel(Text("Heart Rate"))

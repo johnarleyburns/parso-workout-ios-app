@@ -1,3 +1,4 @@
+import CadenceFeatures
 import CadenceCore
 import Foundation
 
@@ -14,8 +15,8 @@ public enum CardioTrainingMode: String, CaseIterable, Codable, Hashable, Sendabl
 
     public var title: String {
         switch self {
-        case .steady: return "Steady State"
-        case .intervals: return "Intervals"
+        case .steady: return featureText("Steady state")
+        case .intervals: return featureText("Intervals")
         }
     }
 

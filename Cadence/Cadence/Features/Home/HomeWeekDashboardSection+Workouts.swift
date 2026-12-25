@@ -25,7 +25,7 @@ extension HomeWeekDashboardSection {
             }
             if let citation = CitationRegistry.citation(forId: "compendium2024AdultPhysicalActivities") {
                 CitationLink(citation: citation,
-                             context: "MET-minutes are a separate standardized activity-dose estimate; they are not a replacement for cardio guideline credit.",
+                             context: String(localized: "MET-minutes are a separate standardized activity-dose estimate; they are not a replacement for cardio guideline credit."),
                              compact: true)
             }
         }
@@ -56,7 +56,7 @@ extension HomeWeekDashboardSection {
             }
             ForEach(plannedItems) { item in
                 Button { Haptics.selection(); onOpenPlanned(item.id) } label: {
-                    myWorkoutRow(title: item.title, detail: item.detail, badge: "PLANNED", badgeTint: .teal)
+                    myWorkoutRow(title: item.title, detail: item.detail, badge: String(localized: "PLANNED"), badgeTint: .teal)
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint("Shows workout details")
@@ -66,7 +66,7 @@ extension HomeWeekDashboardSection {
                 Button { onResumeWorkout(session) } label: {
                     myWorkoutRow(title: session.title.isEmpty ? String(localized: "Strength session") : session.title,
                                  detail: String(localized: "\(session.setsCount) sets logged"),
-                                 badge: "IN PROGRESS", badgeTint: .orange)
+                                 badge: String(localized: "IN PROGRESS"), badgeTint: .orange)
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint("Resumes the workout")

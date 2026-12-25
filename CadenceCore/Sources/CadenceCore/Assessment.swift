@@ -416,7 +416,7 @@ public enum AssessmentCategory: String, CaseIterable, Sendable, Identifiable {
     public var id: String { rawValue }
     public var displayName: String {
         switch self {
-        case .strength: return "Strength"
+        case .strength: return coreText("Strength")
         case .strengthEndurance: return {
             #if os(Linux)
             "Strength-endurance"
@@ -424,7 +424,7 @@ public enum AssessmentCategory: String, CaseIterable, Sendable, Identifiable {
             String(localized: "Strength-endurance", bundle: .module)
             #endif
         }()
-        case .cardio: return "Cardio"
+        case .cardio: return coreText("Cardio")
         }
     }
 }

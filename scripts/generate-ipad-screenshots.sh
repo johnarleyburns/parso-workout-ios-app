@@ -13,8 +13,7 @@
 #   -CadenceScreenshotPrograms
 #   -CadenceScreenshotCoach
 #   -CadenceScreenshotWorkout
-#   -CadenceScreenshotSetEntry
-#   -CadenceScreenshotSuggestExercise
+#   -CadenceScreenshotCardio
 #   -CadenceScreenshotPurchaseAttempt
 #
 # Usage:
@@ -232,11 +231,11 @@ capture_appearance() {
   capture "$appearance" find 10 -CadenceScreenshotFind
   capture "$appearance" howto 12 -CadenceScreenshotExerciseHowTo
   capture "$appearance" muscles 12 -CadenceScreenshotExerciseMuscles
-  # The live-session captures start/persist an active workout; keep them last so
-  # later relaunches don't recover it over Progress/Coach/Settings.
-  capture "$appearance" workout 9 -CadenceScreenshotWorkout -CadenceScreenshotNoCoachMark
-  capture "$appearance" set-entry 12 -CadenceScreenshotSetEntry -CadenceScreenshotNoCoachMark
-  capture "$appearance" coach-exercise 12 -CadenceScreenshotSuggestExercise -CadenceScreenshotNoCoachMark
+  # Not published: for checking the cardio start page by eye.
+  capture "$appearance" cardio 12 -CadenceScreenshotCardio
+  # The live workout is saved, and a relaunch would bring it back paused; keep it
+  # last. The wait lets the exercise photos load.
+  capture "$appearance" workout 75 -CadenceScreenshotWorkout -CadenceScreenshotNoCoachMark
   # The marketing workout launch persisted an active session. Reinstall the
   # app before the catalogue so its walk starts from clean, deterministic seed
   # state rather than recovering the marketing session on launch.

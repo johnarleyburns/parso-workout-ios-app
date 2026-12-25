@@ -87,6 +87,8 @@ enum CadenceTheme {
         if traits.userInterfaceStyle == .dark { return .black }
         return traits.accessibilityContrast == .high ? .white : .black
     })
+    /// Ink on the strength fill, which is a dark green in light mode.
+    static let onStrength = adaptive(light: .white, dark: .black)
     static let attention = Color.orange
     static let positive = Color.green
     static let accentSoft = adaptive(

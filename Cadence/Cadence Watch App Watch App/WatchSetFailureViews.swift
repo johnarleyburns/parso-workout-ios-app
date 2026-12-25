@@ -44,7 +44,7 @@ struct WatchSetNotSavedView: View {
                     WatchHaptics.tap()
                     onBack()
                 } label: {
-                    WatchTitleSubtitleCard(title: "Back to draft", showsChevron: true)
+                    WatchTitleSubtitleCard(title: String(localized: "Back to draft"), showsChevron: true)
                 }
                 .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchSet.writeFailed.back")

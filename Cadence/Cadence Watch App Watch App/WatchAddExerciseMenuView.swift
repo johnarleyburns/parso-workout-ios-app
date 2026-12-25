@@ -28,7 +28,7 @@ struct WatchAddExerciseMenuView: View {
                     onFind()
                 } label: {
                     WatchTitleSubtitleCard(
-                        title: "Find Exercise",
+                        title: String(localized: "Find Exercise"),
                         icon: "magnifyingglass",
                         iconColor: WatchTone.accent,
                         fill: WatchTone.accentSoft,
@@ -42,7 +42,7 @@ struct WatchAddExerciseMenuView: View {
                     dismiss()
                     onCoach()
                 } label: {
-                    WatchTitleSubtitleCard(title: "Coach's Pick", showsChevron: true)
+                    WatchTitleSubtitleCard(title: String(localized: "Coach's Pick"), showsChevron: true)
                 }
                 .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchAddExercise.menu.coach")
@@ -54,7 +54,7 @@ struct WatchAddExerciseMenuView: View {
                     customAttribution = WatchCustomExerciseMuscleAttribution()
                     showingCustom = true
                 } label: {
-                    WatchTitleSubtitleCard(title: "Custom exercise", showsChevron: true)
+                    WatchTitleSubtitleCard(title: String(localized: "Custom exercise"), showsChevron: true)
                 }
                 .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watchAddExercise.menu.custom")

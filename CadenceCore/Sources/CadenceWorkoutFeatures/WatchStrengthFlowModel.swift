@@ -63,13 +63,13 @@ public enum WatchExerciseAddPresenter {
     public static func outcome(for result: WatchExerciseAddResult) -> Outcome {
         switch result {
         case .added(let name):
-            return Outcome(message: "Added \(name)", feedback: .success, returnsToPlan: true)
+            return Outcome(message: featureText("Added \(name)"), feedback: .success, returnsToPlan: true)
         case .alreadyPresent(let name):
-            return Outcome(message: "\(name) is already in this workout", feedback: .failure, returnsToPlan: false)
+            return Outcome(message: featureText("\(name) is already in this workout"), feedback: .failure, returnsToPlan: false)
         case .unavailable(let name):
-            return Outcome(message: "Couldn't add \(name). Try again or pick another.", feedback: .failure, returnsToPlan: false)
+            return Outcome(message: featureText("Couldn't add \(name). Try again or pick another."), feedback: .failure, returnsToPlan: false)
         case .saveFailed(let name):
-            return Outcome(message: "Couldn't save \(name). Try again.", feedback: .failure, returnsToPlan: false)
+            return Outcome(message: featureText("Couldn't save \(name). Try again."), feedback: .failure, returnsToPlan: false)
         }
     }
 

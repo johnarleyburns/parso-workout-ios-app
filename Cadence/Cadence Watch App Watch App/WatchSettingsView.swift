@@ -14,12 +14,12 @@ struct WatchSettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
                 NavigationLink { HRSettingsView() } label: {
-                    WatchTitleSubtitleCard(title: "Heart rate", showsChevron: true)
+                    WatchTitleSubtitleCard(title: String(localized: "Heart rate"), showsChevron: true)
                 }
                 .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watch.settings.heartRate")
                 NavigationLink { WatchUnitsView(appSettings: watchAppSettings) } label: {
-                    WatchTitleSubtitleCard(title: "Units", showsChevron: true)
+                    WatchTitleSubtitleCard(title: String(localized: "Units"), showsChevron: true)
                 }
                 .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watch.settings.units")
@@ -28,7 +28,7 @@ struct WatchSettingsView: View {
                     watchAppSettings.spokenCues.toggle()
                 } label: {
                     WatchTitleSubtitleCard(
-                        title: "Spoken cues",
+                        title: String(localized: "Spoken cues"),
                         subtitle: watchAppSettings.spokenCues ? String(localized: "On") : String(localized: "Off"))
                 }
                 .buttonStyle(.watchTap)
@@ -38,7 +38,7 @@ struct WatchSettingsView: View {
                     ActivityPreferences.shared.splitCues.toggle()
                 } label: {
                     WatchTitleSubtitleCard(
-                        title: watchAppSettings.distanceUnit == .miles ? "Mile alerts" : "Kilometer alerts",
+                        title: watchAppSettings.distanceUnit == .miles ? String(localized: "Mile alerts") : String(localized: "Kilometer alerts"),
                         subtitle: ActivityPreferences.shared.splitCues ? String(localized: "On") : String(localized: "Off"))
                 }
                 .buttonStyle(.watchTap)
@@ -48,7 +48,7 @@ struct WatchSettingsView: View {
                     watchAppSettings.showStrengthEffort.toggle()
                 } label: {
                     WatchTitleSubtitleCard(
-                        title: "Show RPE/RIR",
+                        title: String(localized: "Show RPE/RIR"),
                         subtitle: watchAppSettings.showStrengthEffort
                             ? String(localized: "On") : String(localized: "Off"))
                 }
@@ -60,10 +60,10 @@ struct WatchSettingsView: View {
                     .foregroundStyle(WatchTone.secondary)
                     .padding(.top, 2)
                 WatchTitleSubtitleCard(
-                    title: "Status",
+                    title: String(localized: "Status"),
                     subtitle: watchManager.phoneSyncState.settingsText(lastSyncAt: watchManager.lastPhoneSyncAt))
                 WatchTitleSubtitleCard(
-                    title: "Last sync",
+                    title: String(localized: "Last sync"),
                     subtitle: WatchSync.Status.lastSyncText(watchManager.lastPhoneSyncAt))
                 Button {
                     watchManager.requestSettingsSync()
@@ -78,7 +78,7 @@ struct WatchSettingsView: View {
                 .accessibilityIdentifier("watch.phoneSync.retry")
 
                 NavigationLink { WatchAboutView() } label: {
-                    WatchTitleSubtitleCard(title: "About", showsChevron: true)
+                    WatchTitleSubtitleCard(title: String(localized: "About"), showsChevron: true)
                 }
                 .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watch.about")

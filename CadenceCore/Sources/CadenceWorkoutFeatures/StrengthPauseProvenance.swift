@@ -79,9 +79,9 @@ public struct StrengthPauseProvenance: Equatable, Sendable {
     public var statusCopy: String? {
         switch origin {
         case nil: return nil
-        case .userControl: return "Paused by you. Tap Resume to continue."
-        case .healthKitExternal: return "Paused by watchOS, not by you. Tap Resume to continue."
-        case .recovery: return "Restored as paused after a restart. Tap Resume to continue."
+        case .userControl: return featureText("Paused by you. Tap Resume to continue.")
+        case .healthKitExternal: return featureText("Paused by watchOS, not by you. Tap Resume to continue.")
+        case .recovery: return featureText("Restored as paused after a restart. Tap Resume to continue.")
         }
     }
 }

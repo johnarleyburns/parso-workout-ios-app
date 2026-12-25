@@ -1,6 +1,1566 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ Strength" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Krafttraining: %@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ Strength"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fuerza: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Force : %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kracht: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Força: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@力量训练"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@力量訓練"
+          }
+        }
+      }
+    },
+    "Paused by you. Tap Resume to continue." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Von dir pausiert. Tippe auf „Fortsetzen“."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paused by you. Tap Resume to continue."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo pausaste tú. Toca Reanudar para seguir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mis en pause par vous. Touchez Reprendre pour continuer."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Door jou gepauzeerd. Tik op Hervat om door te gaan."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pausado por você. Toque em Retomar para continuar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "由你暂停。轻点“继续”以恢复。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "由你暫停。點一下「繼續」以恢復。"
+          }
+        }
+      }
+    },
+    "Paused by watchOS, not by you. Tap Resume to continue." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Von watchOS pausiert, nicht von dir. Tippe auf „Fortsetzen“."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paused by watchOS, not by you. Tap Resume to continue."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lo pausó watchOS, no tú. Toca Reanudar para seguir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mis en pause par watchOS, pas par vous. Touchez Reprendre pour continuer."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gepauzeerd door watchOS, niet door jou. Tik op Hervat om door te gaan."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pausado pelo watchOS, não por você. Toque em Retomar para continuar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "由 watchOS 暂停，不是你暂停的。轻点“继续”以恢复。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "由 watchOS 暫停，不是你暫停的。點一下「繼續」以恢復。"
+          }
+        }
+      }
+    },
+    "Restored as paused after a restart. Tap Resume to continue." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nach einem Neustart pausiert wiederhergestellt. Tippe auf „Fortsetzen“."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Restored as paused after a restart. Tap Resume to continue."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recuperado en pausa tras un reinicio. Toca Reanudar para seguir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Restauré en pause après un redémarrage. Touchez Reprendre pour continuer."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Na herstart hersteld als gepauzeerd. Tik op Hervat om door te gaan."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Restaurado em pausa após reiniciar. Toque em Retomar para continuar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "重新启动后以暂停状态恢复。轻点“继续”以恢复。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "重新啟動後以暫停狀態恢復。點一下「繼續」以恢復。"
+          }
+        }
+      }
+    },
+    "Already in this workout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Schon in diesem Training"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Already in this workout"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya está en este entrenamiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Déjà dans cette séance"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zit al in deze training"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Já está neste treino"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已在本次训练中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已在這次訓練中"
+          }
+        }
+      }
+    },
+    "%@ is no longer available. Refresh and try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ist nicht mehr verfügbar. Aktualisiere und versuche es erneut."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ is no longer available. Refresh and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ya no está disponible. Actualiza e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ n’est plus disponible. Actualisez et réessayez."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ is niet meer beschikbaar. Vernieuw en probeer het opnieuw."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ não está mais disponível. Atualize e tente de novo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 已不可用。请刷新后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 已無法使用。請重新整理後再試。"
+          }
+        }
+      }
+    },
+    "Couldn't save %@. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ konnte nicht gesichert werden. Versuche es erneut."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Couldn't save %@. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo guardar %@. Inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible d’enregistrer %@. Réessayez."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ kon niet worden bewaard. Probeer het opnieuw."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível salvar %@. Tente de novo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法保存 %@。请重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法儲存 %@。請再試一次。"
+          }
+        }
+      }
+    },
+    "Added %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ hinzugefügt"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Added %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ añadido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ajouté"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ toegevoegd"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ adicionado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已添加 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已加入 %@"
+          }
+        }
+      }
+    },
+    "%@ is already in this workout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ist schon in diesem Training"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ is already in this workout"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ya está en este entrenamiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ est déjà dans cette séance"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ zit al in deze training"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ já está neste treino"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 已在本次训练中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 已在這次訓練中"
+          }
+        }
+      }
+    },
+    "Couldn't add %@. Try again or pick another." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ konnte nicht hinzugefügt werden. Versuche es erneut oder wähle eine andere Übung."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Couldn't add %@. Try again or pick another."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo añadir %@. Inténtalo de nuevo o elige otro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible d’ajouter %@. Réessayez ou choisissez un autre exercice."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ kon niet worden toegevoegd. Probeer het opnieuw of kies een andere."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível adicionar %@. Tente de novo ou escolha outro."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法添加 %@。请重试或换一个。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法加入 %@。請再試一次或換一個。"
+          }
+        }
+      }
+    },
+    "No personalized cardio workout is on this Watch yet. A recent iPhone sync is needed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Auf dieser Watch ist noch kein persönliches Cardiotraining. Dafür muss sie mit dem iPhone synchronisiert werden."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No personalized cardio workout is on this Watch yet. A recent iPhone sync is needed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aún no hay un entrenamiento de cardio personalizado en este reloj. Hace falta sincronizar con el iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucune séance cardio personnalisée sur cette Watch pour l’instant. Une synchronisation avec l’iPhone est nécessaire."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Er staat nog geen persoonlijke cardiotraining op deze Watch. Synchroniseer eerst met de iPhone."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ainda não há um treino de cardio personalizado neste Watch. É preciso sincronizar com o iPhone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此手表上还没有个性化有氧训练，需要先与 iPhone 同步。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "這支手錶上還沒有個人化有氧訓練，需要先與 iPhone 同步。"
+          }
+        }
+      }
+    },
+    "Today's personalized cardio workout needs refresh." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Das persönliche Cardiotraining für heute muss aktualisiert werden."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Today's personalized cardio workout needs refresh."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El entrenamiento de cardio personalizado de hoy necesita actualizarse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La séance cardio personnalisée du jour doit être actualisée."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De persoonlijke cardiotraining van vandaag moet worden vernieuwd."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O treino de cardio personalizado de hoje precisa ser atualizado."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天的个性化有氧训练需要刷新。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天的個人化有氧訓練需要重新整理。"
+          }
+        }
+      }
+    },
+    "Strength, the workout suggested from your training history" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kraft, das aus deinem Trainingsverlauf vorgeschlagene Training"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Strength, the workout suggested from your training history"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fuerza, el entrenamiento sugerido según tu historial"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Force, la séance proposée d’après votre historique"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kracht, de training op basis van je trainingsgeschiedenis"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Força, o treino sugerido pelo seu histórico"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "力量，根据你的训练历史推荐的训练"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "力量，依你的訓練紀錄推薦的訓練"
+          }
+        }
+      }
+    },
+    "Opens a review. Nothing starts until you confirm." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Öffnet eine Übersicht. Nichts startet, bevor du bestätigst."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Opens a review. Nothing starts until you confirm."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre una vista previa. Nada empieza hasta que confirmes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvre un aperçu. Rien ne démarre sans votre confirmation."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Opent een overzicht. Er start niets totdat je bevestigt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre uma prévia. Nada começa até você confirmar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打开预览。确认前不会开始。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "開啟預覽。確認前不會開始。"
+          }
+        }
+      }
+    },
+    "Completed strength workouts will appear here after they sync." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abgeschlossene Krafttrainings erscheinen hier nach der Synchronisierung."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Completed strength workouts will appear here after they sync."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los entrenamientos de fuerza terminados aparecerán aquí al sincronizarse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les séances de force terminées apparaîtront ici après synchronisation."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Voltooide krachttrainingen verschijnen hier na synchronisatie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Os treinos de força concluídos aparecerão aqui após sincronizar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "完成的力量训练同步后会显示在这里。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "完成的力量訓練同步後會顯示在這裡。"
+          }
+        }
+      }
+    },
+    "Finding an exercise…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Übung wird gesucht …"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Finding an exercise…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Buscando un ejercicio…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recherche d’un exercice…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Oefening zoeken…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Procurando um exercício…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在查找动作…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在尋找動作…"
+          }
+        }
+      }
+    },
+    "Suggestions are updating—sync with iPhone and try again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vorschläge werden aktualisiert – synchronisiere mit dem iPhone und versuche es erneut"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Suggestions are updating—sync with iPhone and try again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las sugerencias se están actualizando: sincroniza con el iPhone e inténtalo de nuevo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Suggestions en cours de mise à jour : synchronisez avec l’iPhone et réessayez"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Suggesties worden bijgewerkt: synchroniseer met de iPhone en probeer het opnieuw"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "As sugestões estão sendo atualizadas: sincronize com o iPhone e tente de novo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "推荐正在更新，请与 iPhone 同步后重试"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "推薦正在更新，請與 iPhone 同步後再試"
+          }
+        }
+      }
+    },
+    "No suitable exercise found for this workout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keine passende Übung für dieses Training gefunden"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No suitable exercise found for this workout"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No hay un ejercicio adecuado para este entrenamiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucun exercice adapté à cette séance"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geen geschikte oefening voor deze training gevonden"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nenhum exercício adequado para este treino"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "没有找到适合本次训练的动作"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "找不到適合這次訓練的動作"
+          }
+        }
+      }
+    },
+    "This exercise is no longer available. Refresh and try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Übung ist nicht mehr verfügbar. Aktualisiere und versuche es erneut."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "This exercise is no longer available. Refresh and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este ejercicio ya no está disponible. Actualiza e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cet exercice n’est plus disponible. Actualisez et réessayez."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deze oefening is niet meer beschikbaar. Vernieuw en probeer het opnieuw."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este exercício não está mais disponível. Atualize e tente de novo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此动作已不可用。请刷新后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "這個動作已無法使用。請重新整理後再試。"
+          }
+        }
+      }
+    },
+    "Cool Down" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abkühlen"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cool Down"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enfriamiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Retour au calme"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Coolingdown"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desaquecimento"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "放松整理"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "緩和收操"
+          }
+        }
+      }
+    },
+    "Return to Today" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zurück zu Heute"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Return to Today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Volver a Hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Retour à Aujourd’hui"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terug naar Vandaag"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Voltar para Hoje"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "返回今天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "返回今天"
+          }
+        }
+      }
+    },
+    "Minimizes the paused workout. It stays paused and is not ended or discarded." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Minimiert das pausierte Training. Es bleibt pausiert und wird weder beendet noch verworfen."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Minimizes the paused workout. It stays paused and is not ended or discarded."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Minimiza el entrenamiento en pausa. Sigue en pausa y no se termina ni se descarta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Réduit la séance en pause. Elle reste en pause et n’est ni terminée ni supprimée."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Minimaliseert de gepauzeerde training. Die blijft gepauzeerd en wordt niet beëindigd of verwijderd."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Minimiza o treino pausado. Ele continua pausado e não é encerrado nem descartado."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "最小化已暂停的训练。训练保持暂停，不会结束或丢弃。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "最小化已暫停的訓練。訓練保持暫停，不會結束或捨棄。"
+          }
+        }
+      }
+    },
+    "Workout paused. Return to Today is available." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Training pausiert. Du kannst zu Heute zurückkehren."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Workout paused. Return to Today is available."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Entrenamiento en pausa. Puedes volver a Hoy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Séance en pause. Vous pouvez revenir à Aujourd’hui."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Training gepauzeerd. Je kunt terug naar Vandaag."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Treino pausado. Você pode voltar para Hoje."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "训练已暂停。可以返回今天。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "訓練已暫停。可以返回今天。"
+          }
+        }
+      }
+    },
+    "Selected" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ausgewählt"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Selected"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seleccionado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sélectionné"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geselecteerd"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Selecionado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已选择"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已選擇"
+          }
+        }
+      }
+    },
+    "Not selected" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nicht ausgewählt"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Not selected"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No seleccionado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Non sélectionné"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Niet geselecteerd"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não selecionado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未选择"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未選擇"
+          }
+        }
+      }
+    },
+    "Double-tap to remove %@ as a training partner" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Doppeltippen, um %@ als Trainingspartner zu entfernen"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Double-tap to remove %@ as a training partner"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Toca dos veces para quitar a %@ como compañero de entrenamiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Touchez deux fois pour retirer %@ des partenaires d’entraînement"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tik tweemaal om %@ als trainingspartner te verwijderen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Toque duas vezes para remover %@ como parceiro de treino"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "轻点两下以移除训练伙伴 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "點兩下以移除訓練夥伴 %@"
+          }
+        }
+      }
+    },
+    "Double-tap to add %@ as a training partner" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Doppeltippen, um %@ als Trainingspartner hinzuzufügen"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Double-tap to add %@ as a training partner"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Toca dos veces para añadir a %@ como compañero de entrenamiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Touchez deux fois pour ajouter %@ aux partenaires d’entraînement"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tik tweemaal om %@ als trainingspartner toe te voegen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Toque duas vezes para adicionar %@ como parceiro de treino"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "轻点两下以添加训练伙伴 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "點兩下以加入訓練夥伴 %@"
+          }
+        }
+      }
+    },
+    "up %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+ %@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "up %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "sube %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+ %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+ %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "subiu %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "增加 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "增加 %@"
+          }
+        }
+      }
+    },
+    "down %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "− %@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "down %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "baja %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "− %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "− %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "caiu %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "减少 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "減少 %@"
+          }
+        }
+      }
+    },
+    "no change" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "unverändert"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "no change"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "sin cambios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "stable"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "geen verandering"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "sem mudança"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无变化"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無變化"
+          }
+        }
+      }
+    },
     "Halfway to your goal." : {
       "localizations" : {
         "de" : {
@@ -354,13 +1914,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "5 公里"
+            "value" : "5 km"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "5 公里"
+            "value" : "5 km"
           }
         }
       }
@@ -406,13 +1966,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "10 公里"
+            "value" : "10 km"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "10 公里"
+            "value" : "10 km"
           }
         }
       }
@@ -2307,7 +3867,7 @@
       "de": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Current set"
+          "value": "Aktueller Satz"
         }
       },
       "en": {
@@ -2325,37 +3885,37 @@
       "es": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Current set"
+          "value": "Serie actual"
         }
       },
       "fr": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Current set"
+          "value": "Série en cours"
         }
       },
       "nl": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Current set"
+          "value": "Huidige set"
         }
       },
       "pt-BR": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Current set"
+          "value": "Série atual"
         }
       },
       "zh-Hans": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Current set"
+          "value": "当前组"
         }
       },
       "zh-Hant": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Current set"
+          "value": "目前這組"
         }
       }
     }
@@ -2365,7 +3925,7 @@
       "de": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Planned set"
+          "value": "Geplanter Satz"
         }
       },
       "en": {
@@ -2383,37 +3943,37 @@
       "es": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Planned set"
+          "value": "Serie prevista"
         }
       },
       "fr": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Planned set"
+          "value": "Série prévue"
         }
       },
       "nl": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Planned set"
+          "value": "Geplande set"
         }
       },
       "pt-BR": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Planned set"
+          "value": "Série planejada"
         }
       },
       "zh-Hans": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Planned set"
+          "value": "计划组"
         }
       },
       "zh-Hant": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Planned set"
+          "value": "計畫組"
         }
       }
     }
@@ -2423,7 +3983,7 @@
       "de": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Start set %lld"
+          "value": "Satz %lld starten"
         }
       },
       "en": {
@@ -2441,13 +4001,13 @@
       "es": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Start set %lld"
+          "value": "Empezar serie %lld"
         }
       },
       "fr": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Start set %lld"
+          "value": "Démarrer la série %lld"
         }
       },
       "nl": {
@@ -2459,19 +4019,19 @@
       "pt-BR": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Start set %lld"
+          "value": "Iniciar série %lld"
         }
       },
       "zh-Hans": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Start set %lld"
+          "value": "开始第 %lld 组"
         }
       },
       "zh-Hant": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Start set %lld"
+          "value": "開始第 %lld 組"
         }
       }
     }
@@ -2481,7 +4041,7 @@
       "de": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Plan, %lld of %lld exercises done"
+          "value": "Plan, %lld von %lld Übungen erledigt"
         }
       },
       "en": {
@@ -2499,37 +4059,37 @@
       "es": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Plan, %lld of %lld exercises done"
+          "value": "Plan, %lld de %lld ejercicios hechos"
         }
       },
       "fr": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Plan, %lld of %lld exercises done"
+          "value": "Programme, %lld exercices sur %lld faits"
         }
       },
       "nl": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Plan, %lld of %lld exercises done"
+          "value": "Schema, %lld van %lld oefeningen gedaan"
         }
       },
       "pt-BR": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Plan, %lld of %lld exercises done"
+          "value": "Plano, %lld de %lld exercícios feitos"
         }
       },
       "zh-Hans": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Plan, %lld of %lld exercises done"
+          "value": "计划，已完成 %lld/%lld 个动作"
         }
       },
       "zh-Hant": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Plan, %lld of %lld exercises done"
+          "value": "計畫，已完成 %lld/%lld 個動作"
         }
       }
     }
@@ -2539,7 +4099,7 @@
       "de": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ · Set %lld"
+          "value": "%@ · Satz %lld"
         }
       },
       "en": {
@@ -2557,13 +4117,13 @@
       "es": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ · Set %lld"
+          "value": "%@ · Serie %lld"
         }
       },
       "fr": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ · Set %lld"
+          "value": "%@ · Série %lld"
         }
       },
       "nl": {
@@ -2575,19 +4135,19 @@
       "pt-BR": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ · Set %lld"
+          "value": "%@ · Série %lld"
         }
       },
       "zh-Hans": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ · Set %lld"
+          "value": "%@ · 第 %lld 组"
         }
       },
       "zh-Hant": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ · Set %lld"
+          "value": "%@ · 第 %lld 組"
         }
       }
     }
@@ -2597,7 +4157,7 @@
       "de": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Use %@"
+          "value": "%@ verwenden"
         }
       },
       "en": {
@@ -2615,37 +4175,37 @@
       "es": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Use %@"
+          "value": "Usar %@"
         }
       },
       "fr": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Use %@"
+          "value": "Utiliser %@"
         }
       },
       "nl": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Use %@"
+          "value": "%@ gebruiken"
         }
       },
       "pt-BR": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Use %@"
+          "value": "Usar %@"
         }
       },
       "zh-Hans": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Use %@"
+          "value": "使用 %@"
         }
       },
       "zh-Hant": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Use %@"
+          "value": "使用 %@"
         }
       }
     }
@@ -2655,7 +4215,7 @@
       "de": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ bar"
+          "value": "%@ Stange"
         }
       },
       "en": {
@@ -2673,37 +4233,37 @@
       "es": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ bar"
+          "value": "Barra de %@"
         }
       },
       "fr": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ bar"
+          "value": "Barre de %@"
         }
       },
       "nl": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ bar"
+          "value": "Stang van %@"
         }
       },
       "pt-BR": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ bar"
+          "value": "Barra de %@"
         }
       },
       "zh-Hans": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ bar"
+          "value": "%@ 杠铃杆"
         }
       },
       "zh-Hant": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ bar"
+          "value": "%@ 槓鈴桿"
         }
       }
     }
@@ -2713,7 +4273,7 @@
       "de": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ bar + %@ per side"
+          "value": "%@ Stange + %@ je Seite"
         }
       },
       "en": {
@@ -2731,37 +4291,37 @@
       "es": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ bar + %@ per side"
+          "value": "Barra de %@ + %@ por lado"
         }
       },
       "fr": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ bar + %@ per side"
+          "value": "Barre de %@ + %@ par côté"
         }
       },
       "nl": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ bar + %@ per side"
+          "value": "Stang van %@ + %@ per kant"
         }
       },
       "pt-BR": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ bar + %@ per side"
+          "value": "Barra de %@ + %@ por lado"
         }
       },
       "zh-Hans": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ bar + %@ per side"
+          "value": "%@ 杠铃杆 + 每侧 %@"
         }
       },
       "zh-Hant": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ bar + %@ per side"
+          "value": "%@ 槓鈴桿 + 每側 %@"
         }
       }
     }
@@ -2771,7 +4331,7 @@
       "de": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Swap %@"
+          "value": "%@ austauschen"
         }
       },
       "en": {
@@ -2789,37 +4349,37 @@
       "es": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Swap %@"
+          "value": "Cambiar %@"
         }
       },
       "fr": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Swap %@"
+          "value": "Remplacer %@"
         }
       },
       "nl": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Swap %@"
+          "value": "%@ wisselen"
         }
       },
       "pt-BR": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Swap %@"
+          "value": "Trocar %@"
         }
       },
       "zh-Hans": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Swap %@"
+          "value": "替换%@"
         }
       },
       "zh-Hant": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Swap %@"
+          "value": "替換%@"
         }
       }
     }
@@ -2829,7 +4389,7 @@
       "de": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Trains %@"
+          "value": "Trainiert %@"
         }
       },
       "en": {
@@ -2847,37 +4407,37 @@
       "es": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Trains %@"
+          "value": "Trabaja %@"
         }
       },
       "fr": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Trains %@"
+          "value": "Travaille %@"
         }
       },
       "nl": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Trains %@"
+          "value": "Traint %@"
         }
       },
       "pt-BR": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Trains %@"
+          "value": "Treina %@"
         }
       },
       "zh-Hans": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Trains %@"
+          "value": "锻炼%@"
         }
       },
       "zh-Hant": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Trains %@"
+          "value": "鍛鍊%@"
         }
       }
     }
@@ -2887,7 +4447,7 @@
       "de": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Helps %@"
+          "value": "Unterstützt %@"
         }
       },
       "en": {
@@ -2905,37 +4465,37 @@
       "es": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Helps %@"
+          "value": "Ayuda a %@"
         }
       },
       "fr": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Helps %@"
+          "value": "Aide %@"
         }
       },
       "nl": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Helps %@"
+          "value": "Helpt %@"
         }
       },
       "pt-BR": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Helps %@"
+          "value": "Ajuda %@"
         }
       },
       "zh-Hans": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Helps %@"
+          "value": "辅助%@"
         }
       },
       "zh-Hant": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Helps %@"
+          "value": "輔助%@"
         }
       }
     }
@@ -2945,7 +4505,7 @@
       "de": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Change interval, currently %@, %@"
+          "value": "Intervall ändern, aktuell %@, %@"
         }
       },
       "en": {
@@ -2963,37 +4523,37 @@
       "es": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Change interval, currently %@, %@"
+          "value": "Cambiar intervalo, ahora %@, %@"
         }
       },
       "fr": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Change interval, currently %@, %@"
+          "value": "Changer l’intervalle, actuellement %@, %@"
         }
       },
       "nl": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Change interval, currently %@, %@"
+          "value": "Interval wijzigen, nu %@, %@"
         }
       },
       "pt-BR": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Change interval, currently %@, %@"
+          "value": "Mudar intervalo, atual %@, %@"
         }
       },
       "zh-Hans": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Change interval, currently %@, %@"
+          "value": "更改间歇，当前为 %@，%@"
         }
       },
       "zh-Hant": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Change interval, currently %@, %@"
+          "value": "更改間歇，目前為 %@，%@"
         }
       }
     }
@@ -3003,7 +4563,7 @@
       "de": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Loading exercise…"
+          "value": "Übung wird geladen …"
         }
       },
       "en": {
@@ -3021,37 +4581,37 @@
       "es": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Loading exercise…"
+          "value": "Cargando ejercicio…"
         }
       },
       "fr": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Loading exercise…"
+          "value": "Chargement de l’exercice…"
         }
       },
       "nl": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Loading exercise…"
+          "value": "Oefening laden…"
         }
       },
       "pt-BR": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Loading exercise…"
+          "value": "Carregando exercício…"
         }
       },
       "zh-Hans": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Loading exercise…"
+          "value": "正在加载动作…"
         }
       },
       "zh-Hant": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Loading exercise…"
+          "value": "正在載入動作…"
         }
       }
     }
@@ -3061,7 +4621,7 @@
       "de": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "TIME"
+          "value": "ZEIT"
         }
       },
       "en": {
@@ -3079,37 +4639,37 @@
       "es": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "TIME"
+          "value": "TIEMPO"
         }
       },
       "fr": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "TIME"
+          "value": "TEMPS"
         }
       },
       "nl": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "TIME"
+          "value": "TIJD"
         }
       },
       "pt-BR": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "TIME"
+          "value": "TEMPO"
         }
       },
       "zh-Hans": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "TIME"
+          "value": "时间"
         }
       },
       "zh-Hant": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "TIME"
+          "value": "時間"
         }
       }
     }
@@ -3119,7 +4679,7 @@
       "de": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "LAPS"
+          "value": "RUNDEN"
         }
       },
       "en": {
@@ -3137,37 +4697,37 @@
       "es": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "LAPS"
+          "value": "VUELTAS"
         }
       },
       "fr": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "LAPS"
+          "value": "TOURS"
         }
       },
       "nl": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "LAPS"
+          "value": "RONDEN"
         }
       },
       "pt-BR": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "LAPS"
+          "value": "VOLTAS"
         }
       },
       "zh-Hans": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "LAPS"
+          "value": "圈数"
         }
       },
       "zh-Hant": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "LAPS"
+          "value": "圈數"
         }
       }
     }
@@ -3177,7 +4737,7 @@
       "de": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "DISTANCE"
+          "value": "DISTANZ"
         }
       },
       "en": {
@@ -3195,7 +4755,7 @@
       "es": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "DISTANCE"
+          "value": "DISTANCIA"
         }
       },
       "fr": {
@@ -3207,25 +4767,25 @@
       "nl": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "DISTANCE"
+          "value": "AFSTAND"
         }
       },
       "pt-BR": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "DISTANCE"
+          "value": "DISTÂNCIA"
         }
       },
       "zh-Hans": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "DISTANCE"
+          "value": "距离"
         }
       },
       "zh-Hant": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "DISTANCE"
+          "value": "距離"
         }
       }
     }
@@ -3235,7 +4795,7 @@
       "de": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "POSES"
+          "value": "HALTUNGEN"
         }
       },
       "en": {
@@ -3253,37 +4813,37 @@
       "es": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "POSES"
+          "value": "POSTURAS"
         }
       },
       "fr": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "POSES"
+          "value": "POSTURES"
         }
       },
       "nl": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "POSES"
+          "value": "HOUDINGEN"
         }
       },
       "pt-BR": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "POSES"
+          "value": "POSTURAS"
         }
       },
       "zh-Hans": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "POSES"
+          "value": "体式"
         }
       },
       "zh-Hant": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "POSES"
+          "value": "體式"
         }
       }
     }
@@ -3293,7 +4853,7 @@
       "de": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "AVG PACE"
+          "value": "Ø TEMPO"
         }
       },
       "en": {
@@ -3311,37 +4871,37 @@
       "es": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "AVG PACE"
+          "value": "RITMO MEDIO"
         }
       },
       "fr": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "AVG PACE"
+          "value": "ALLURE MOY."
         }
       },
       "nl": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "AVG PACE"
+          "value": "GEM. TEMPO"
         }
       },
       "pt-BR": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "AVG PACE"
+          "value": "RITMO MÉDIO"
         }
       },
       "zh-Hans": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "AVG PACE"
+          "value": "平均配速"
         }
       },
       "zh-Hant": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "AVG PACE"
+          "value": "平均配速"
         }
       }
     }
@@ -3351,7 +4911,7 @@
       "de": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ %@ pair"
+          "value": "%@ %@ Paar"
         }
       },
       "en": {
@@ -3369,37 +4929,37 @@
       "es": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ %@ pair"
+          "value": "Par de %@ %@"
         }
       },
       "fr": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ %@ pair"
+          "value": "Paire de %@ %@"
         }
       },
       "nl": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ %@ pair"
+          "value": "Paar van %@ %@"
         }
       },
       "pt-BR": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ %@ pair"
+          "value": "Par de %@ %@"
         }
       },
       "zh-Hans": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ %@ pair"
+          "value": "一对 %@ %@"
         }
       },
       "zh-Hant": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ %@ pair"
+          "value": "一對 %@ %@"
         }
       }
     }
@@ -3409,7 +4969,7 @@
       "de": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Used for the plate-aware weight stepper and plate math."
+          "value": "Für die Gewichtsschritte und den Scheibenrechner."
         }
       },
       "en": {
@@ -3427,37 +4987,37 @@
       "es": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Used for the plate-aware weight stepper and plate math."
+          "value": "Se usa para los pasos de peso y el cálculo de discos."
         }
       },
       "fr": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Used for the plate-aware weight stepper and plate math."
+          "value": "Sert aux paliers de poids et au calcul des disques."
         }
       },
       "nl": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Used for the plate-aware weight stepper and plate math."
+          "value": "Voor de gewichtsstappen en de schijvenberekening."
         }
       },
       "pt-BR": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Used for the plate-aware weight stepper and plate math."
+          "value": "Usado nos passos de peso e no cálculo de anilhas."
         }
       },
       "zh-Hans": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Used for the plate-aware weight stepper and plate math."
+          "value": "用于重量步进和杠铃片计算。"
         }
       },
       "zh-Hant": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Used for the plate-aware weight stepper and plate math."
+          "value": "用於重量增減和槓片計算。"
         }
       }
     }
@@ -3467,7 +5027,7 @@
       "de": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Example plates are shown until you confirm your inventory."
+          "value": "Beispielscheiben, bis du deinen Bestand bestätigst."
         }
       },
       "en": {
@@ -3485,37 +5045,37 @@
       "es": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Example plates are shown until you confirm your inventory."
+          "value": "Se muestran discos de ejemplo hasta que confirmes los tuyos."
         }
       },
       "fr": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Example plates are shown until you confirm your inventory."
+          "value": "Des disques d’exemple s’affichent tant que vous n’avez pas confirmé les vôtres."
         }
       },
       "nl": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Example plates are shown until you confirm your inventory."
+          "value": "Voorbeeldschijven tot je je eigen schijven bevestigt."
         }
       },
       "pt-BR": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Example plates are shown until you confirm your inventory."
+          "value": "Anilhas de exemplo até você confirmar as suas."
         }
       },
       "zh-Hans": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Example plates are shown until you confirm your inventory."
+          "value": "确认你的杠铃片之前显示示例。"
         }
       },
       "zh-Hant": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Example plates are shown until you confirm your inventory."
+          "value": "確認你的槓片之前顯示範例。"
         }
       }
     }
@@ -3815,7 +5375,7 @@
       "de": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Max %lld"
+          "value": "Max. %lld"
         }
       },
       "en": {
@@ -3833,37 +5393,37 @@
       "es": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Max %lld"
+          "value": "Máx. %lld"
         }
       },
       "fr": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Max %lld"
+          "value": "Max. %lld"
         }
       },
       "nl": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Max %lld"
+          "value": "Max. %lld"
         }
       },
       "pt-BR": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Max %lld"
+          "value": "Máx. %lld"
         }
       },
       "zh-Hans": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Max %lld"
+          "value": "最大 %lld"
         }
       },
       "zh-Hant": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "Max %lld"
+          "value": "最大 %lld"
         }
       }
     }
@@ -3873,7 +5433,7 @@
       "de": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ side"
+          "value": "%@ Seite"
         }
       },
       "en": {
@@ -3891,37 +5451,37 @@
       "es": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ side"
+          "value": "Lado %@"
         }
       },
       "fr": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ side"
+          "value": "Côté %@"
         }
       },
       "nl": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ side"
+          "value": "Kant %@"
         }
       },
       "pt-BR": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ side"
+          "value": "Lado %@"
         }
       },
       "zh-Hans": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ side"
+          "value": "%@侧"
         }
       },
       "zh-Hant": {
         "stringUnit": {
           "state": "needs_review",
-          "value": "%@ side"
+          "value": "%@側"
         }
       }
     }
@@ -29934,7 +31494,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ADVANCED"
+            "value" : "ERWEITERT"
           }
         },
         "en-GB" : {
@@ -29946,37 +31506,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ADVANCED"
+            "value" : "AVANZADO"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ADVANCED"
+            "value" : "AVANCÉ"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ADVANCED"
+            "value" : "GEAVANCEERD"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ADVANCED"
+            "value" : "AVANÇADO"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ADVANCED"
+            "value" : "高级"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ADVANCED"
+            "value" : "進階"
           }
         }
       }
@@ -29986,7 +31546,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Advanced tests"
+            "value" : "Weitere Tests"
           }
         },
         "en-GB" : {
@@ -29998,37 +31558,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Advanced tests"
+            "value" : "Pruebas avanzadas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Advanced tests"
+            "value" : "Tests avancés"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Advanced tests"
+            "value" : "Geavanceerde tests"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Advanced tests"
+            "value" : "Testes avançados"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Advanced tests"
+            "value" : "高级测试"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Advanced tests"
+            "value" : "進階測驗"
           }
         }
       }
@@ -30038,7 +31598,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Apple Watch and Health"
+            "value" : "Apple Watch und Health"
           }
         },
         "en-GB" : {
@@ -30050,37 +31610,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Apple Watch and Health"
+            "value" : "Apple Watch y Salud"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Apple Watch and Health"
+            "value" : "Apple Watch et Santé"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Apple Watch and Health"
+            "value" : "Apple Watch en Gezondheid"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Apple Watch and Health"
+            "value" : "Apple Watch e Saúde"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Apple Watch and Health"
+            "value" : "Apple Watch 与健康"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Apple Watch and Health"
+            "value" : "Apple Watch 與健康"
           }
         }
       }
@@ -30090,7 +31650,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "BEHIND"
+            "value" : "IM RÜCKSTAND"
           }
         },
         "en-GB" : {
@@ -30102,37 +31662,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "BEHIND"
+            "value" : "POR DETRÁS"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "BEHIND"
+            "value" : "EN RETARD"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "BEHIND"
+            "value" : "ACHTER"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "BEHIND"
+            "value" : "ATRASADO"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "BEHIND"
+            "value" : "落后"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "BEHIND"
+            "value" : "落後"
           }
         }
       }
@@ -30142,7 +31702,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ESTIMATED 1RM"
+            "value" : "GESCHÄTZTES 1RM"
           }
         },
         "en-GB" : {
@@ -30154,37 +31714,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ESTIMATED 1RM"
+            "value" : "1RM ESTIMADA"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ESTIMATED 1RM"
+            "value" : "1RM ESTIMÉE"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ESTIMATED 1RM"
+            "value" : "GESCHATTE 1RM"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ESTIMATED 1RM"
+            "value" : "1RM ESTIMADA"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ESTIMATED 1RM"
+            "value" : "估算 1RM"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ESTIMATED 1RM"
+            "value" : "估算 1RM"
           }
         }
       }
@@ -30194,7 +31754,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Edit custom exercise"
+            "value" : "Eigene Übung bearbeiten"
           }
         },
         "en-GB" : {
@@ -30206,37 +31766,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Edit custom exercise"
+            "value" : "Editar ejercicio propio"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Edit custom exercise"
+            "value" : "Modifier l’exercice personnalisé"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Edit custom exercise"
+            "value" : "Eigen oefening bewerken"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Edit custom exercise"
+            "value" : "Editar exercício próprio"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Edit custom exercise"
+            "value" : "编辑自定义动作"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Edit custom exercise"
+            "value" : "編輯自訂動作"
           }
         }
       }
@@ -30246,7 +31806,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Edit plates"
+            "value" : "Scheiben bearbeiten"
           }
         },
         "en-GB" : {
@@ -30258,37 +31818,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Edit plates"
+            "value" : "Editar discos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Edit plates"
+            "value" : "Modifier les disques"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Edit plates"
+            "value" : "Schijven bewerken"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Edit plates"
+            "value" : "Editar anilhas"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Edit plates"
+            "value" : "编辑杠铃片"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Edit plates"
+            "value" : "編輯槓片"
           }
         }
       }
@@ -30298,7 +31858,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Effort display (RIR or RPE) is chosen during a strength workout from Options › Effort. Rest shows the same scale."
+            "value" : "Die Anzeige der Anstrengung (RIR oder RPE) wählst du im Krafttraining unter „Optionen“ › „Anstrengung“. Die Pause zeigt dieselbe Skala."
           }
         },
         "en-GB" : {
@@ -30310,37 +31870,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Effort display (RIR or RPE) is chosen during a strength workout from Options › Effort. Rest shows the same scale."
+            "value" : "La escala de esfuerzo (RIR o RPE) se elige durante un entrenamiento de fuerza en Opciones › Esfuerzo. El descanso muestra la misma escala."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Effort display (RIR or RPE) is chosen during a strength workout from Options › Effort. Rest shows the same scale."
+            "value" : "L’échelle d’effort (RIR ou RPE) se choisit pendant une séance de force dans Options › Effort. Le repos affiche la même échelle."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Effort display (RIR or RPE) is chosen during a strength workout from Options › Effort. Rest shows the same scale."
+            "value" : "De inspanningsschaal (RIR of RPE) kies je tijdens een krachttraining via Opties › Inspanning. De rust toont dezelfde schaal."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Effort display (RIR or RPE) is chosen during a strength workout from Options › Effort. Rest shows the same scale."
+            "value" : "A escala de esforço (RIR ou RPE) é escolhida durante um treino de força em Opções › Esforço. O descanso mostra a mesma escala."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Effort display (RIR or RPE) is chosen during a strength workout from Options › Effort. Rest shows the same scale."
+            "value" : "力量训练中可在“选项”›“用力程度”里选择显示 RIR 或 RPE，休息页使用同一标度。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Effort display (RIR or RPE) is chosen during a strength workout from Options › Effort. Rest shows the same scale."
+            "value" : "力量訓練中可在「選項」›「用力程度」選擇顯示 RIR 或 RPE，休息頁使用同一標度。"
           }
         }
       }
@@ -30350,7 +31910,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Log working sets and every time you beat an all-time best it lands here."
+            "value" : "Erfasse Arbeitssätze – jede neue Bestleistung landet hier."
           }
         },
         "en-GB" : {
@@ -30362,37 +31922,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Log working sets and every time you beat an all-time best it lands here."
+            "value" : "Registra series efectivas y cada nueva mejor marca aparecerá aquí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Log working sets and every time you beat an all-time best it lands here."
+            "value" : "Enregistrez vos séries de travail : chaque nouveau record apparaît ici."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Log working sets and every time you beat an all-time best it lands here."
+            "value" : "Log werksets en elk nieuw record komt hier te staan."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Log working sets and every time you beat an all-time best it lands here."
+            "value" : "Registre séries de trabalho e cada novo recorde aparece aqui."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Log working sets and every time you beat an all-time best it lands here."
+            "value" : "记录正式组，每次刷新个人最佳都会显示在这里。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Log working sets and every time you beat an all-time best it lands here."
+            "value" : "記錄正式組，每次刷新個人最佳都會顯示在這裡。"
           }
         }
       }
@@ -30402,7 +31962,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Log working sets to see weekly volume against your training ranges."
+            "value" : "Erfasse Arbeitssätze, um dein Wochenvolumen mit deinen Trainingsbereichen zu vergleichen."
           }
         },
         "en-GB" : {
@@ -30414,37 +31974,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Log working sets to see weekly volume against your training ranges."
+            "value" : "Registra series efectivas para ver el volumen semanal frente a tus rangos de entrenamiento."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Log working sets to see weekly volume against your training ranges."
+            "value" : "Enregistrez vos séries de travail pour comparer le volume de la semaine à vos plages d’entraînement."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Log working sets to see weekly volume against your training ranges."
+            "value" : "Log werksets om je weekvolume met je trainingsbereik te vergelijken."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Log working sets to see weekly volume against your training ranges."
+            "value" : "Registre séries de trabalho para ver o volume semanal em relação às suas faixas de treino."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Log working sets to see weekly volume against your training ranges."
+            "value" : "记录正式组，即可对照训练范围查看每周训练量。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Log working sets to see weekly volume against your training ranges."
+            "value" : "記錄正式組，即可對照訓練範圍查看每週訓練量。"
           }
         }
       }
@@ -30454,7 +32014,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Per exercise default"
+            "value" : "Standard je Übung"
           }
         },
         "en-GB" : {
@@ -30466,37 +32026,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Per exercise default"
+            "value" : "Valor por ejercicio"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Per exercise default"
+            "value" : "Valeur par exercice"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Per exercise default"
+            "value" : "Standaard per oefening"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Per exercise default"
+            "value" : "Padrão por exercício"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Per exercise default"
+            "value" : "按动作默认"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Per exercise default"
+            "value" : "依動作預設"
           }
         }
       }
@@ -30506,7 +32066,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Plates and bar"
+            "value" : "Scheiben und Stange"
           }
         },
         "en-GB" : {
@@ -30518,37 +32078,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Plates and bar"
+            "value" : "Discos y barra"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Plates and bar"
+            "value" : "Disques et barre"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Plates and bar"
+            "value" : "Schijven en stang"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Plates and bar"
+            "value" : "Anilhas e barra"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Plates and bar"
+            "value" : "杠铃片与杠铃杆"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Plates and bar"
+            "value" : "槓片與槓鈴桿"
           }
         }
       }
@@ -30558,7 +32118,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Steps"
+            "value" : "Schritte"
           }
         },
         "en-GB" : {
@@ -30570,37 +32130,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Steps"
+            "value" : "Pasos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Steps"
+            "value" : "Étapes"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Steps"
+            "value" : "Stappen"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Steps"
+            "value" : "Passos"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Steps"
+            "value" : "步骤"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Steps"
+            "value" : "步驟"
           }
         }
       }
@@ -30610,7 +32170,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Units and effort"
+            "value" : "Einheiten und Anstrengung"
           }
         },
         "en-GB" : {
@@ -30622,37 +32182,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Units and effort"
+            "value" : "Unidades y esfuerzo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Units and effort"
+            "value" : "Unités et effort"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Units and effort"
+            "value" : "Eenheden en inspanning"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Units and effort"
+            "value" : "Unidades e esforço"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Units and effort"
+            "value" : "单位与用力程度"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Units and effort"
+            "value" : "單位與用力程度"
           }
         }
       }
@@ -30662,7 +32222,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Your training days fill in here."
+            "value" : "Hier erscheinen deine Trainingstage."
           }
         },
         "en-GB" : {
@@ -30674,37 +32234,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Your training days fill in here."
+            "value" : "Aquí aparecerán tus días de entrenamiento."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Your training days fill in here."
+            "value" : "Vos jours d’entraînement s’affichent ici."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Your training days fill in here."
+            "value" : "Hier verschijnen je trainingsdagen."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Your training days fill in here."
+            "value" : "Seus dias de treino aparecem aqui."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Your training days fill in here."
+            "value" : "你的训练日会显示在这里。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Your training days fill in here."
+            "value" : "你的訓練日會顯示在這裡。"
           }
         }
       }
@@ -30714,7 +32274,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Records"
+            "value" : "Rekorde"
           }
         },
         "en-GB" : {
@@ -30726,7 +32286,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Records"
+            "value" : "Récords"
           }
         },
         "fr" : {
@@ -30744,19 +32304,19 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Records"
+            "value" : "Recordes"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Records"
+            "value" : "纪录"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Records"
+            "value" : "紀錄"
           }
         }
       }
@@ -30766,7 +32326,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Weekly volume"
+            "value" : "Wochenvolumen"
           }
         },
         "en-GB" : {
@@ -30778,37 +32338,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Weekly volume"
+            "value" : "Volumen semanal"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Weekly volume"
+            "value" : "Volume hebdomadaire"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Weekly volume"
+            "value" : "Weekvolume"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Weekly volume"
+            "value" : "Volume semanal"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Weekly volume"
+            "value" : "每周训练量"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Weekly volume"
+            "value" : "每週訓練量"
           }
         }
       }
@@ -30818,7 +32378,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Last 5 weeks"
+            "value" : "Letzte 5 Wochen"
           }
         },
         "en-GB" : {
@@ -30830,37 +32390,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Last 5 weeks"
+            "value" : "Últimas 5 semanas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Last 5 weeks"
+            "value" : "5 dernières semaines"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Last 5 weeks"
+            "value" : "Laatste 5 weken"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Last 5 weeks"
+            "value" : "Últimas 5 semanas"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Last 5 weeks"
+            "value" : "最近 5 周"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Last 5 weeks"
+            "value" : "最近 5 週"
           }
         }
       }
@@ -30870,7 +32430,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "New today"
+            "value" : "Heute neu"
           }
         },
         "en-GB" : {
@@ -30882,37 +32442,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "New today"
+            "value" : "Nuevo hoy"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "New today"
+            "value" : "Nouveau aujourd’hui"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "New today"
+            "value" : "Nieuw vandaag"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "New today"
+            "value" : "Novo hoje"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "New today"
+            "value" : "今日新增"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "New today"
+            "value" : "今日新增"
           }
         }
       }
@@ -30922,7 +32482,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Re-test due"
+            "value" : "Neuer Test fällig"
           }
         },
         "en-GB" : {
@@ -30934,37 +32494,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Re-test due"
+            "value" : "Toca repetir la prueba"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Re-test due"
+            "value" : "Test à refaire"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Re-test due"
+            "value" : "Hertest nodig"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Re-test due"
+            "value" : "Hora de refazer o teste"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Re-test due"
+            "value" : "该重新测试了"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Re-test due"
+            "value" : "該重新測驗了"
           }
         }
       }
@@ -30974,7 +32534,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No change in 3 months"
+            "value" : "Seit 3 Monaten unverändert"
           }
         },
         "en-GB" : {
@@ -30986,37 +32546,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No change in 3 months"
+            "value" : "Sin cambios en 3 meses"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No change in 3 months"
+            "value" : "Stable depuis 3 mois"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No change in 3 months"
+            "value" : "Geen verandering in 3 maanden"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No change in 3 months"
+            "value" : "Sem mudança em 3 meses"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No change in 3 months"
+            "value" : "3 个月无变化"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No change in 3 months"
+            "value" : "3 個月無變化"
           }
         }
       }
@@ -31026,7 +32586,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Find a back exercise"
+            "value" : "Rückenübung finden"
           }
         },
         "en-GB" : {
@@ -31038,37 +32598,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Find a back exercise"
+            "value" : "Buscar un ejercicio de espalda"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Find a back exercise"
+            "value" : "Trouver un exercice pour le dos"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Find a back exercise"
+            "value" : "Zoek een rugoefening"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Find a back exercise"
+            "value" : "Encontrar um exercício de costas"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Find a back exercise"
+            "value" : "查找背部动作"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Find a back exercise"
+            "value" : "尋找背部動作"
           }
         }
       }
@@ -31078,7 +32638,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "PR rule, 1RM, sounds"
+            "value" : "PR-Regel, 1RM, Töne"
           }
         },
         "en-GB" : {
@@ -31090,37 +32650,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "PR rule, 1RM, sounds"
+            "value" : "Regla de PR, 1RM, sonidos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "PR rule, 1RM, sounds"
+            "value" : "Règle de PR, 1RM, sons"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "PR rule, 1RM, sounds"
+            "value" : "PR-regel, 1RM, geluiden"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "PR rule, 1RM, sounds"
+            "value" : "Regra de PR, 1RM, sons"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "PR rule, 1RM, sounds"
+            "value" : "PR 规则、1RM、声音"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "PR rule, 1RM, sounds"
+            "value" : "PR 規則、1RM、聲音"
           }
         }
       }
@@ -31130,7 +32690,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "In range"
+            "value" : "Im Bereich"
           }
         },
         "en-GB" : {
@@ -31142,37 +32702,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "In range"
+            "value" : "En rango"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "In range"
+            "value" : "Dans la plage"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "In range"
+            "value" : "Binnen bereik"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "In range"
+            "value" : "Na faixa"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "In range"
+            "value" : "范围内"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "In range"
+            "value" : "範圍內"
           }
         }
       }
@@ -31182,7 +32742,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Below range"
+            "value" : "Unter dem Bereich"
           }
         },
         "en-GB" : {
@@ -31194,37 +32754,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Below range"
+            "value" : "Por debajo del rango"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Below range"
+            "value" : "Sous la plage"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Below range"
+            "value" : "Onder bereik"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Below range"
+            "value" : "Abaixo da faixa"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Below range"
+            "value" : "低于范围"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Below range"
+            "value" : "低於範圍"
           }
         }
       }
@@ -31234,7 +32794,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Above range"
+            "value" : "Über dem Bereich"
           }
         },
         "en-GB" : {
@@ -31246,37 +32806,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Above range"
+            "value" : "Por encima del rango"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Above range"
+            "value" : "Au-dessus de la plage"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Above range"
+            "value" : "Boven bereik"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Above range"
+            "value" : "Acima da faixa"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Above range"
+            "value" : "高于范围"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Above range"
+            "value" : "高於範圍"
           }
         }
       }
@@ -31286,7 +32846,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Heart rate sensors"
+            "value" : "Herzfrequenzsensoren"
           }
         },
         "en-GB" : {
@@ -31298,37 +32858,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Heart rate sensors"
+            "value" : "Sensores de frecuencia cardíaca"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Heart rate sensors"
+            "value" : "Capteurs de fréquence cardiaque"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Heart rate sensors"
+            "value" : "Hartslagsensoren"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Heart rate sensors"
+            "value" : "Sensores de frequência cardíaca"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Heart rate sensors"
+            "value" : "心率传感器"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Heart rate sensors"
+            "value" : "心率感測器"
           }
         }
       }
@@ -31338,7 +32898,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Backup and export"
+            "value" : "Sicherung und Export"
           }
         },
         "en-GB" : {
@@ -31350,37 +32910,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Backup and export"
+            "value" : "Copia de seguridad y exportación"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Backup and export"
+            "value" : "Sauvegarde et export"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Backup and export"
+            "value" : "Back-up en export"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Backup and export"
+            "value" : "Backup e exportação"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Backup and export"
+            "value" : "备份与导出"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Backup and export"
+            "value" : "備份與匯出"
           }
         }
       }
@@ -31402,13 +32962,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Details"
+            "value" : "Detalles"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Details"
+            "value" : "Détails"
           }
         },
         "nl" : {
@@ -31420,19 +32980,19 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Details"
+            "value" : "Detalhes"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Details"
+            "value" : "详情"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Details"
+            "value" : "詳細資料"
           }
         }
       }
@@ -31442,7 +33002,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Estimated from a set"
+            "value" : "Aus einem Satz geschätzt"
           }
         },
         "en-GB" : {
@@ -31454,37 +33014,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Estimated from a set"
+            "value" : "Estimada a partir de una serie"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Estimated from a set"
+            "value" : "Estimée à partir d’une série"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Estimated from a set"
+            "value" : "Geschat op basis van een set"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Estimated from a set"
+            "value" : "Estimada a partir de uma série"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Estimated from a set"
+            "value" : "由一组估算"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Estimated from a set"
+            "value" : "由一組估算"
           }
         }
       }
@@ -31494,7 +33054,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Most reps at a weight"
+            "value" : "Meiste Wdh. mit einem Gewicht"
           }
         },
         "en-GB" : {
@@ -31506,37 +33066,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Most reps at a weight"
+            "value" : "Más repeticiones con un peso"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Most reps at a weight"
+            "value" : "Plus de reps à un poids donné"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Most reps at a weight"
+            "value" : "Meeste reps met een gewicht"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Most reps at a weight"
+            "value" : "Mais repetições com um peso"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Most reps at a weight"
+            "value" : "某重量下的最多次数"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Most reps at a weight"
+            "value" : "某重量下的最多次數"
           }
         }
       }
@@ -31546,7 +33106,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Max reps"
+            "value" : "Max. Wdh."
           }
         },
         "en-GB" : {
@@ -31558,37 +33118,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Max reps"
+            "value" : "Reps máx."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Max reps"
+            "value" : "Reps max."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Max reps"
+            "value" : "Max. reps"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Max reps"
+            "value" : "Reps máx."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Max reps"
+            "value" : "最多次数"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Max reps"
+            "value" : "最多次數"
           }
         }
       }
@@ -31598,7 +33158,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bodyweight, max reps"
+            "value" : "Körpergewicht, max. Wdh."
           }
         },
         "en-GB" : {
@@ -31610,37 +33170,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bodyweight, max reps"
+            "value" : "Peso corporal, reps máx."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bodyweight, max reps"
+            "value" : "Poids du corps, reps max."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bodyweight, max reps"
+            "value" : "Lichaamsgewicht, max. reps"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bodyweight, max reps"
+            "value" : "Peso corporal, reps máx."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bodyweight, max reps"
+            "value" : "自重，最多次数"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bodyweight, max reps"
+            "value" : "徒手，最多次數"
           }
         }
       }
@@ -31650,7 +33210,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seconds"
+            "value" : "Sekunden"
           }
         },
         "en-GB" : {
@@ -31662,37 +33222,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seconds"
+            "value" : "Segundos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seconds"
+            "value" : "Secondes"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seconds"
+            "value" : "Seconden"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seconds"
+            "value" : "Segundos"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seconds"
+            "value" : "秒"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seconds"
+            "value" : "秒"
           }
         }
       }
@@ -31702,7 +33262,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Distance in 12 min"
+            "value" : "Distanz in 12 Min."
           }
         },
         "en-GB" : {
@@ -31714,37 +33274,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Distance in 12 min"
+            "value" : "Distancia en 12 min"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Distance in 12 min"
+            "value" : "Distance en 12 min"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Distance in 12 min"
+            "value" : "Afstand in 12 min"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Distance in 12 min"
+            "value" : "Distância em 12 min"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Distance in 12 min"
+            "value" : "12 分钟距离"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Distance in 12 min"
+            "value" : "12 分鐘距離"
           }
         }
       }
@@ -31754,7 +33314,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Time for 1.5 miles"
+            "value" : "Zeit für 1,5 Meilen"
           }
         },
         "en-GB" : {
@@ -31766,37 +33326,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Time for 1.5 miles"
+            "value" : "Tiempo en 1,5 millas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Time for 1.5 miles"
+            "value" : "Temps sur 1,5 mile"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Time for 1.5 miles"
+            "value" : "Tijd over 1,5 mijl"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Time for 1.5 miles"
+            "value" : "Tempo em 1,5 milha"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Time for 1.5 miles"
+            "value" : "1.5 英里用时"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Time for 1.5 miles"
+            "value" : "1.5 英里用時"
           }
         }
       }
@@ -31806,7 +33366,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "1 mile walk"
+            "value" : "1 Meile Gehen"
           }
         },
         "en-GB" : {
@@ -31818,37 +33378,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "1 mile walk"
+            "value" : "Caminata de 1 milla"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "1 mile walk"
+            "value" : "1 mile de marche"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "1 mile walk"
+            "value" : "1 mijl wandelen"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "1 mile walk"
+            "value" : "Caminhada de 1 milha"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "1 mile walk"
+            "value" : "步行 1 英里"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "1 mile walk"
+            "value" : "步行 1 英里"
           }
         }
       }
@@ -31858,7 +33418,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "3 minutes"
+            "value" : "3 Minuten"
           }
         },
         "en-GB" : {
@@ -31870,7 +33430,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "3 minutes"
+            "value" : "3 minutos"
           }
         },
         "fr" : {
@@ -31882,25 +33442,25 @@
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "3 minutes"
+            "value" : "3 minuten"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "3 minutes"
+            "value" : "3 minutos"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "3 minutes"
+            "value" : "3 分钟"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "3 minutes"
+            "value" : "3 分鐘"
           }
         }
       }
@@ -31910,7 +33470,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Estimate"
+            "value" : "Schätzung"
           }
         },
         "en-GB" : {
@@ -31922,37 +33482,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Estimate"
+            "value" : "Estimación"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Estimate"
+            "value" : "Estimation"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Estimate"
+            "value" : "Schatting"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Estimate"
+            "value" : "Estimativa"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Estimate"
+            "value" : "估算"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Estimate"
+            "value" : "估算"
           }
         }
       }
@@ -31962,7 +33522,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "30 s all-out"
+            "value" : "30 s Vollgas"
           }
         },
         "en-GB" : {
@@ -31974,37 +33534,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "30 s all-out"
+            "value" : "30 s al máximo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "30 s all-out"
+            "value" : "30 s à fond"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "30 s all-out"
+            "value" : "30 s voluit"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "30 s all-out"
+            "value" : "30 s no máximo"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "30 s all-out"
+            "value" : "30 秒全力"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "30 s all-out"
+            "value" : "30 秒全力"
           }
         }
       }
@@ -32014,7 +33574,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "One-rep max"
+            "value" : "Einer-Maximum"
           }
         },
         "en-GB" : {
@@ -32026,37 +33586,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "One-rep max"
+            "value" : "Una repetición máxima"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "One-rep max"
+            "value" : "Maximum sur une répétition"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "One-rep max"
+            "value" : "Maximaal voor één rep"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "One-rep max"
+            "value" : "Uma repetição máxima"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "One-rep max"
+            "value" : "单次最大重量"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "One-rep max"
+            "value" : "單次最大重量"
           }
         }
       }
@@ -32066,7 +33626,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rep max"
+            "value" : "Wdh.-Maximum"
           }
         },
         "en-GB" : {
@@ -32078,37 +33638,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rep max"
+            "value" : "Repetición máxima"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rep max"
+            "value" : "Maximum de répétitions"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rep max"
+            "value" : "Rep-max"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rep max"
+            "value" : "Repetição máxima"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rep max"
+            "value" : "次数最大值"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rep max"
+            "value" : "次數最大值"
           }
         }
       }
@@ -32118,7 +33678,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Push-ups"
+            "value" : "Liegestütze"
           }
         },
         "en-GB" : {
@@ -32130,37 +33690,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Push-ups"
+            "value" : "Flexiones"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Push-ups"
+            "value" : "Pompes"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Push-ups"
+            "value" : "Opdrukken"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Push-ups"
+            "value" : "Flexões"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Push-ups"
+            "value" : "俯卧撑"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Push-ups"
+            "value" : "伏地挺身"
           }
         }
       }
@@ -32170,7 +33730,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pull-ups"
+            "value" : "Klimmzüge"
           }
         },
         "en-GB" : {
@@ -32182,37 +33742,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pull-ups"
+            "value" : "Dominadas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pull-ups"
+            "value" : "Tractions"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pull-ups"
+            "value" : "Optrekken"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pull-ups"
+            "value" : "Barras fixas"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pull-ups"
+            "value" : "引体向上"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pull-ups"
+            "value" : "引體向上"
           }
         }
       }
@@ -32222,7 +33782,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Squats"
+            "value" : "Kniebeugen"
           }
         },
         "en-GB" : {
@@ -32234,7 +33794,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Squats"
+            "value" : "Sentadillas"
           }
         },
         "fr" : {
@@ -32252,19 +33812,19 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Squats"
+            "value" : "Agachamentos"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Squats"
+            "value" : "深蹲"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Squats"
+            "value" : "深蹲"
           }
         }
       }
@@ -32274,7 +33834,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Plank hold"
+            "value" : "Unterarmstütz"
           }
         },
         "en-GB" : {
@@ -32286,37 +33846,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Plank hold"
+            "value" : "Plancha"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Plank hold"
+            "value" : "Gainage"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Plank hold"
+            "value" : "Plank"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Plank hold"
+            "value" : "Prancha"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Plank hold"
+            "value" : "平板支撑"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Plank hold"
+            "value" : "棒式"
           }
         }
       }
@@ -32326,7 +33886,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hollow hold"
+            "value" : "Hollow Hold"
           }
         },
         "en-GB" : {
@@ -32362,13 +33922,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hollow hold"
+            "value" : "空心支撑"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hollow hold"
+            "value" : "空心撐"
           }
         }
       }
@@ -32378,7 +33938,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "VO2max field test"
+            "value" : "VO2max-Feldtest"
           }
         },
         "en-GB" : {
@@ -32390,37 +33950,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "VO2max field test"
+            "value" : "Prueba de campo de VO2máx"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "VO2max field test"
+            "value" : "Test de terrain VO2max"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "VO2max field test"
+            "value" : "VO2max-veldtest"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "VO2max field test"
+            "value" : "Teste de campo de VO2máx"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "VO2max field test"
+            "value" : "VO2max 场地测试"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "VO2max field test"
+            "value" : "VO2max 場地測驗"
           }
         }
       }
@@ -32430,7 +33990,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cooper 12 min"
+            "value" : "Cooper 12 Min."
           }
         },
         "en-GB" : {
@@ -32466,13 +34026,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cooper 12 min"
+            "value" : "库珀 12 分钟"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cooper 12 min"
+            "value" : "庫珀 12 分鐘"
           }
         }
       }
@@ -32482,7 +34042,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "1.5-mile run"
+            "value" : "1,5-Meilen-Lauf"
           }
         },
         "en-GB" : {
@@ -32494,37 +34054,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "1.5-mile run"
+            "value" : "Carrera de 1,5 millas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "1.5-mile run"
+            "value" : "Course de 1,5 mile"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "1.5-mile run"
+            "value" : "Loop van 1,5 mijl"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "1.5-mile run"
+            "value" : "Corrida de 1,5 milha"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "1.5-mile run"
+            "value" : "1.5 英里跑"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "1.5-mile run"
+            "value" : "1.5 英里跑"
           }
         }
       }
@@ -32534,7 +34094,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rockport walk"
+            "value" : "Rockport-Gehtest"
           }
         },
         "en-GB" : {
@@ -32546,37 +34106,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rockport walk"
+            "value" : "Caminata Rockport"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rockport walk"
+            "value" : "Marche de Rockport"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rockport walk"
+            "value" : "Rockport-wandeltest"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rockport walk"
+            "value" : "Caminhada de Rockport"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rockport walk"
+            "value" : "罗克波特步行"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rockport walk"
+            "value" : "羅克波特步行"
           }
         }
       }
@@ -32586,7 +34146,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Step test"
+            "value" : "Stufentest"
           }
         },
         "en-GB" : {
@@ -32598,37 +34158,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Step test"
+            "value" : "Prueba del escalón"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Step test"
+            "value" : "Test de la marche"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Step test"
+            "value" : "Step-test"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Step test"
+            "value" : "Teste do degrau"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Step test"
+            "value" : "台阶测试"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Step test"
+            "value" : "登階測驗"
           }
         }
       }
@@ -32638,7 +34198,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wingate test"
+            "value" : "Wingate-Test"
           }
         },
         "en-GB" : {
@@ -32650,37 +34210,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wingate test"
+            "value" : "Prueba de Wingate"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wingate test"
+            "value" : "Test de Wingate"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wingate test"
+            "value" : "Wingate-test"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wingate test"
+            "value" : "Teste de Wingate"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wingate test"
+            "value" : "温盖特测试"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wingate test"
+            "value" : "溫蓋特測驗"
           }
         }
       }
@@ -32690,7 +34250,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld poses"
+            "value" : "%lld Haltungen"
           }
         },
         "en-GB" : {
@@ -32702,37 +34262,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld poses"
+            "value" : "%lld posturas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld poses"
+            "value" : "%lld postures"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld poses"
+            "value" : "%lld houdingen"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld poses"
+            "value" : "%lld posturas"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld poses"
+            "value" : "%lld 个体式"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld poses"
+            "value" : "%lld 個體式"
           }
         }
       }
@@ -32742,7 +34302,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "+%@ in 3 months"
+            "value" : "+%@ in 3 Monaten"
           }
         },
         "en-GB" : {
@@ -32754,37 +34314,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "+%@ in 3 months"
+            "value" : "+%@ en 3 meses"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "+%@ in 3 months"
+            "value" : "+%@ en 3 mois"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "+%@ in 3 months"
+            "value" : "+%@ in 3 maanden"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "+%@ in 3 months"
+            "value" : "+%@ em 3 meses"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "+%@ in 3 months"
+            "value" : "3 个月 +%@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "+%@ in 3 months"
+            "value" : "3 個月 +%@"
           }
         }
       }
@@ -32794,7 +34354,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "−%@ in 3 months"
+            "value" : "−%@ in 3 Monaten"
           }
         },
         "en-GB" : {
@@ -32806,37 +34366,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "−%@ in 3 months"
+            "value" : "−%@ en 3 meses"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "−%@ in 3 months"
+            "value" : "−%@ en 3 mois"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "−%@ in 3 months"
+            "value" : "−%@ in 3 maanden"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "−%@ in 3 months"
+            "value" : "−%@ em 3 meses"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "−%@ in 3 months"
+            "value" : "3 个月 −%@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "−%@ in 3 months"
+            "value" : "3 個月 −%@"
           }
         }
       }
@@ -32898,7 +34458,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Add to calendar"
+            "value" : "Zum Kalender hinzufügen"
           }
         },
         "en-GB" : {
@@ -32910,37 +34470,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Add to calendar"
+            "value" : "Añadir al calendario"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Add to calendar"
+            "value" : "Ajouter au calendrier"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Add to calendar"
+            "value" : "Aan agenda toevoegen"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Add to calendar"
+            "value" : "Adicionar ao calendário"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Add to calendar"
+            "value" : "添加到日历"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Add to calendar"
+            "value" : "加入行事曆"
           }
         }
       }
@@ -32950,7 +34510,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Weekly goals"
+            "value" : "Wochenziele"
           }
         },
         "en-GB" : {
@@ -32962,37 +34522,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Weekly goals"
+            "value" : "Objetivos semanales"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Weekly goals"
+            "value" : "Objectifs de la semaine"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Weekly goals"
+            "value" : "Weekdoelen"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Weekly goals"
+            "value" : "Metas semanais"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Weekly goals"
+            "value" : "每周目标"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Weekly goals"
+            "value" : "每週目標"
           }
         }
       }
@@ -33002,7 +34562,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Restrict equipment"
+            "value" : "Ausrüstung einschränken"
           }
         },
         "en-GB" : {
@@ -33014,37 +34574,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Restrict equipment"
+            "value" : "Limitar equipamiento"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Restrict equipment"
+            "value" : "Limiter le matériel"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Restrict equipment"
+            "value" : "Materiaal beperken"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Restrict equipment"
+            "value" : "Limitar equipamentos"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Restrict equipment"
+            "value" : "限制器械"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Restrict equipment"
+            "value" : "限制器材"
           }
         }
       }
@@ -33054,7 +34614,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Training partners"
+            "value" : "Trainingspartner"
           }
         },
         "en-GB" : {
@@ -33066,37 +34626,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Training partners"
+            "value" : "Compañeros de entrenamiento"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Training partners"
+            "value" : "Partenaires d’entraînement"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Training partners"
+            "value" : "Trainingspartners"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Training partners"
+            "value" : "Parceiros de treino"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Training partners"
+            "value" : "训练伙伴"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Training partners"
+            "value" : "訓練夥伴"
           }
         }
       }
@@ -33106,7 +34666,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "More"
+            "value" : "Mehr"
           }
         },
         "en-GB" : {
@@ -33118,37 +34678,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "More"
+            "value" : "Más"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "More"
+            "value" : "Plus"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "More"
+            "value" : "Meer"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "More"
+            "value" : "Mais"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "More"
+            "value" : "更多"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "More"
+            "value" : "更多"
           }
         }
       }
@@ -33158,7 +34718,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Advanced"
+            "value" : "Erweitert"
           }
         },
         "en-GB" : {
@@ -33170,37 +34730,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Advanced"
+            "value" : "Avanzado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Advanced"
+            "value" : "Avancé"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Advanced"
+            "value" : "Geavanceerd"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Advanced"
+            "value" : "Avançado"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Advanced"
+            "value" : "高级"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Advanced"
+            "value" : "進階"
           }
         }
       }
@@ -33292,19 +34852,19 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Yoga"
+            "value" : "Ioga"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Yoga"
+            "value" : "瑜伽"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Yoga"
+            "value" : "瑜伽"
           }
         }
       }
@@ -33314,7 +34874,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Muscles"
+            "value" : "Muskeln"
           }
         },
         "en-GB" : {
@@ -33326,7 +34886,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Muscles"
+            "value" : "Músculos"
           }
         },
         "fr" : {
@@ -33338,25 +34898,25 @@
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Muscles"
+            "value" : "Spieren"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Muscles"
+            "value" : "Músculos"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Muscles"
+            "value" : "肌肉"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Muscles"
+            "value" : "肌肉"
           }
         }
       }
@@ -33366,7 +34926,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Exercises"
+            "value" : "Übungen"
           }
         },
         "en-GB" : {
@@ -33378,37 +34938,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Exercises"
+            "value" : "Ejercicios"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Exercises"
+            "value" : "Exercices"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Exercises"
+            "value" : "Oefeningen"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Exercises"
+            "value" : "Exercícios"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Exercises"
+            "value" : "动作"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Exercises"
+            "value" : "動作"
           }
         }
       }
@@ -33418,7 +34978,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Strength routines"
+            "value" : "Kraft-Routinen"
           }
         },
         "en-GB" : {
@@ -33430,37 +34990,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Strength routines"
+            "value" : "Rutinas de fuerza"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Strength routines"
+            "value" : "Routines de force"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Strength routines"
+            "value" : "Kracht-routines"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Strength routines"
+            "value" : "Rotinas de força"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Strength routines"
+            "value" : "力量训练计划"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Strength routines"
+            "value" : "力量訓練計畫"
           }
         }
       }
@@ -33470,7 +35030,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Yoga routines"
+            "value" : "Yoga-Routinen"
           }
         },
         "en-GB" : {
@@ -33482,37 +35042,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Yoga routines"
+            "value" : "Rutinas de yoga"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Yoga routines"
+            "value" : "Routines de yoga"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Yoga routines"
+            "value" : "Yoga-routines"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Yoga routines"
+            "value" : "Rotinas de yoga"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Yoga routines"
+            "value" : "瑜伽计划"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Yoga routines"
+            "value" : "瑜伽計畫"
           }
         }
       }
@@ -33522,7 +35082,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Never"
+            "value" : "Nie"
           }
         },
         "en-GB" : {
@@ -33534,37 +35094,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Never"
+            "value" : "Nunca"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Never"
+            "value" : "Jamais"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Never"
+            "value" : "Nooit"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Never"
+            "value" : "Nunca"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Never"
+            "value" : "从不"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Never"
+            "value" : "從不"
           }
         }
       }

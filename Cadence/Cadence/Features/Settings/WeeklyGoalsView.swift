@@ -25,7 +25,7 @@ struct WeeklyGoalsView: View {
             Section {
                 Stepper(value: setGoalBinding, in: 1...30) {
                     valueRow("Target sets per muscle group",
-                             value: "\(settingsObject.coachSchedulePreferences.weeklySetsPerMuscleGoal) sets")
+                             value: String(localized: "\(settingsObject.coachSchedulePreferences.weeklySetsPerMuscleGoal) sets"))
                 }
                 .accessibilityIdentifier("goals.setsPerMuscle")
                 .frame(minHeight: CadenceTheme.rowMinHeight)
@@ -87,14 +87,14 @@ struct WeeklyGoalsView: View {
             Section {
                 Stepper(value: moderateBinding, in: 30...900, step: 30) {
                     valueRow("Moderate minutes",
-                             value: "\(settingsObject.coachSchedulePreferences.weeklyModerateCardioGoalMinutes) min")
+                             value: String(localized: "\(settingsObject.coachSchedulePreferences.weeklyModerateCardioGoalMinutes) min"))
                 }
                 .accessibilityIdentifier("goals.cardioModerate")
                 .frame(minHeight: CadenceTheme.rowMinHeight)
 
                 Stepper(value: vigorousBinding, in: 15...450, step: 15) {
                     valueRow("Vigorous minutes",
-                             value: "\(settingsObject.coachSchedulePreferences.weeklyVigorousCardioGoalMinutes) min")
+                             value: String(localized: "\(settingsObject.coachSchedulePreferences.weeklyVigorousCardioGoalMinutes) min"))
                 }
                 .accessibilityIdentifier("goals.cardioVigorous")
                 .frame(minHeight: CadenceTheme.rowMinHeight)
@@ -107,7 +107,7 @@ struct WeeklyGoalsView: View {
             Section {
                 Stepper(value: yogaBinding, in: 30...600, step: 10) {
                     valueRow("Yoga minutes",
-                             value: "\(settingsObject.coachSchedulePreferences.weeklyYogaGoalMinutes) min")
+                             value: String(localized: "\(settingsObject.coachSchedulePreferences.weeklyYogaGoalMinutes) min"))
                 }
                 .accessibilityIdentifier("goals.yogaMinutes")
                 .frame(minHeight: CadenceTheme.rowMinHeight)

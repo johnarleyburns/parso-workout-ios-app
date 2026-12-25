@@ -138,13 +138,13 @@ struct InlineSetEditorView: View {
                 Button("Cancel", role: .cancel) { }
             } message: { Text("This set will be removed from the workout.") }
             .sheet(isPresented: $historyPresented) {
-                setEditorSheet(title: "History") { historySection }
+                setEditorSheet(title: String(localized: "History")) { historySection }
             }
             .sheet(isPresented: $partnersPresented) {
-                setEditorSheet(title: "Partner") { performerSection }
+                setEditorSheet(title: String(localized: "Partner")) { performerSection }
             }
             .sheet(isPresented: $effortPresented) {
-                setEditorSheet(title: "Effort") { effortSection }
+                setEditorSheet(title: String(localized: "Effort")) { effortSection }
             }
             .sheet(isPresented: $keypadPresented) { keypad }
             .sheet(isPresented: $repsKeypadPresented) { repsKeypad }

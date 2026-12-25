@@ -31,9 +31,9 @@ struct PhoneFollowUpFieldTest20261218Tests {
         #expect(!dayCell.contains("addTarget"))
 
         #expect(view.contains("Menu {"))
-        #expect(view.contains("scheduleMenuButton(\"Strength routine\", kind: .strength"))
-        #expect(view.contains("scheduleMenuButton(\"Yoga routine\", kind: .yoga"))
-        #expect(view.contains("scheduleMenuButton(\"Cardio workout\", kind: .cardio"))
+        #expect(view.contains("scheduleMenuButton(String(localized: \"Strength routine\"), kind: .strength"))
+        #expect(view.contains("scheduleMenuButton(String(localized: \"Yoga routine\"), kind: .yoga"))
+        #expect(view.contains("scheduleMenuButton(String(localized: \"Cardio workout\"), kind: .cardio"))
         #expect(view.contains("calendar.addWorkout"))
         #expect(view.contains("calendar.add.strength"))
         #expect(view.contains("calendar.add.yoga"))

@@ -80,8 +80,8 @@ public enum WatchHeartRateZoneText {
 }
 
 public enum WatchPhasePresentation {
-    public static let warmUpTitle = "Warm-up"
-    public static let coolDownTitle = "Cool Down"
+    public static var warmUpTitle: String { featureText("Warm-up") }
+    public static var coolDownTitle: String { featureText("Cool Down") }
     public static let endSystemImage = "stop.fill"
 }
 

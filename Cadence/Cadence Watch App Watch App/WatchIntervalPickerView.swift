@@ -76,17 +76,17 @@ struct WatchIntervalInfoView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
                 WatchTitleSubtitleCard(
-                    title: "\(rounds) rounds",
+                    title: String(localized: "\(rounds) rounds"),
                     showsChevron: true)
                     .accessibilityIdentifier("watch.interval.info.rounds")
                 WatchTitleSubtitleCard(
-                    title: "Work",
-                    subtitle: "\(workSeconds) seconds")
+                    title: String(localized: "Work"),
+                    subtitle: String(localized: "\(workSeconds) seconds"))
                     .accessibilityIdentifier("watch.interval.info.work")
                 if restSeconds > 0 {
                     WatchTitleSubtitleCard(
-                        title: "Rest",
-                        subtitle: "\(restSeconds) seconds")
+                        title: String(localized: "Rest"),
+                        subtitle: String(localized: "\(restSeconds) seconds"))
                         .accessibilityIdentifier("watch.interval.info.rest")
                 }
                 Text(option.detail)
@@ -124,7 +124,7 @@ struct WatchIntervalInfoView: View {
             .padding(.vertical, 6)
         }
         .background(WatchTone.canvas.ignoresSafeArea())
-        .watchScreenTitle(option.title, showsBack: false)
+        .watchScreenTitle(verbatim: option.title, showsBack: false)
         .accessibilityIdentifier("watch.interval.info")
     }
 }

@@ -54,7 +54,7 @@ struct WatchYogaHomeView: View {
                         NavigationLink {
                             WatchYogaPoseBrowserView(poses: allPoses)
                         } label: {
-                            WatchTitleSubtitleCard(title: "All poses", showsChevron: true)
+                            WatchTitleSubtitleCard(title: String(localized: "All poses"), showsChevron: true)
                         }
                         .buttonStyle(.watchTap)
                         .accessibilityIdentifier("watch.yoga.allPoses")
@@ -237,7 +237,7 @@ struct WatchYogaPoseBrowserView: View {
                         WatchHaptics.tap()
                         showAll = true
                     } label: {
-                        WatchTitleSubtitleCard(title: "All poses", showsChevron: true)
+                        WatchTitleSubtitleCard(title: String(localized: "All poses"), showsChevron: true)
                     }
                     .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watch.yoga.poseBrowser.all")

@@ -37,6 +37,10 @@ extension HomeView {
             path.append(HomeRoute.coach)
         } else if arguments.contains("-CadenceScreenshotFind") {
             rootTabSelection.wrappedValue = .search
+        } else if arguments.contains("-CadenceScreenshotPrograms") {
+            strengthRoutinesPresented = true
+        } else if arguments.contains("-CadenceScreenshotCardio") {
+            cardioGoalFor = .run
         } else if arguments.contains("-CadenceScreenshotProgress") {
             rootTabSelection.wrappedValue = .progress
         } else if arguments.contains("-CadenceScreenshotWorkout")

@@ -117,7 +117,7 @@ struct CoachMethodologyView: View {
     private var liftRecoveryGate: some View {
         principleRow(
             icon: "clock.arrow.2.circlepath",
-            title: "48-hour same-lift recovery window",
+            title: String(localized: "48-hour same-lift recovery window"),
             description: String(localized: "After a hard session of a specific lift, that exact exercise is deferred for 48 hours. The coach may still recommend a strength session — just with different movements. High-fatigue work (failure, RPE ≥ 9, or very high volume) extends the window to 72 hours."),
             citations: ["parejaBlancoRecovery2020"]
         )
@@ -164,7 +164,7 @@ struct CoachMethodologyView: View {
     private var harderOptions: some View {
         principleRow(
             icon: "flame",
-            title: "VO\u{2082} and anaerobic intervals surface after base is built",
+            title: String(localized: "VO\u{2082} and anaerobic intervals surface after base is built"),
             description: String(localized: "Once both the strength and aerobic floors are satisfied (strength \u{2265} 2 days, aerobic \u{2265} 75 min moderate-equivalent), the coach surfaces harder options: VO\u{2082}max intervals (4\u{00D7}4, etc.), threshold tempo work, and sprint intervals. These are never prescribed to someone still building their base."),
             citations: ["crowleyVO2Intensity2022", "poonHIIT2024", "hiitVo2max", "kaufmannThreshold2023", "slothSIT2013"]
         )

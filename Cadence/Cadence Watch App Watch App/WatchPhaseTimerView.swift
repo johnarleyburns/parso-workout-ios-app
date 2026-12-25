@@ -43,7 +43,7 @@ struct WatchPhaseTimerView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             floatingToolbar
         }
-        .watchScreenTitle(title, showsBack: false)
+        .watchScreenTitle(verbatim: title, showsBack: false)
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("\(identifierPrefix).phase")
     }

@@ -40,7 +40,7 @@ extension ExercisePickerView {
             switch browseMode {
             case .byMuscleGroup:
                 if !usesFindLayout {
-                    chip("All", active: selectedGroup == nil) { selectedGroup = nil }
+                    chip(String(localized: "All"), active: selectedGroup == nil) { selectedGroup = nil }
                         .accessibilityIdentifier("picker.filter.all")
                 }
                 ForEach(availableGroups) { group in
@@ -51,7 +51,7 @@ extension ExercisePickerView {
                 }
             case .byEquipment:
                 if !usesFindLayout {
-                    chip("All", active: selectedEquipment == nil) { selectedEquipment = nil }
+                    chip(String(localized: "All"), active: selectedEquipment == nil) { selectedEquipment = nil }
                         .accessibilityIdentifier("picker.equip.all")
                 }
                 ForEach(availableEquipment) { eq in

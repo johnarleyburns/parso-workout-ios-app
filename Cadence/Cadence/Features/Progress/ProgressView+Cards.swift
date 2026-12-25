@@ -39,7 +39,7 @@ extension ProgressAnalyticsView {
     }
 
     var readinessCard: some View {
-        card(title: "Readiness", subtitle: "Optional check-in for your coach", tint: .orange) {
+        card(title: String(localized: "Readiness"), subtitle: String(localized: "Optional check-in for your coach"), tint: .orange) {
             Button {
                 readinessPresented = true
             } label: {
@@ -144,7 +144,7 @@ extension ProgressAnalyticsView {
 
     @ViewBuilder var intensityCard: some View {
         card(title: String(localized: "Load intensity"),
-             subtitle: "vs. your goal \u{2014} \(settings.trainingGoal.displayName.lowercased())",
+             subtitle: String(localized: "vs. your goal \u{2014} \(settings.trainingGoal.displayName.lowercased())"),
              citation: CitationRegistry.schoenfeld2021, tint: .blue) {
             if let i = facts?.intensity, i.sampleCount > 0 {
                 GeometryReader { geo in

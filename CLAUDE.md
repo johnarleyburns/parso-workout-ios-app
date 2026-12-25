@@ -90,7 +90,8 @@ When a phase ships, update the sections below — not the spec.
 `languages.json` is the one list of languages (nine today). The app, the App Store text
 (`marketing/*.json`), the website and the screenshot tools must all cover it.
 `scripts/check-language-coverage.py` and `check-localization-coverage.sh` fail CI when one
-is missing or out of date; never weaken them. Edit only the English website pages in
+is missing, out of date, still English in a translated catalog, or written where it can never be
+translated (a literal passed to our own `String` parameter: use `String(localized:)`); never weaken them. Edit only the English website pages in
 `docs/`, translate new text in `marketing/site-i18n/`, then run `python3 scripts/build-site.py`.
 Publish store text with the App Store Listing workflow, action `apply-all-languages`;
 `check-languages` compares the live store and also runs every Monday.

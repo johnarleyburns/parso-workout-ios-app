@@ -40,7 +40,7 @@ struct WatchSetKeypadView: View {
             WatchPartnersView(model: model) { showingPartners = false }
         } else if let card = model.setCardState {
             page(card)
-            .watchScreenTitle(card.exerciseName.localizedExerciseName, showsBack: false)
+            .watchScreenTitle(verbatim: card.exerciseName.localizedExerciseName, showsBack: false)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             // The Crown target sits behind the page. A focusable page took the
             // first tap for itself, so buttons on it needed a second one.
@@ -371,7 +371,7 @@ struct WatchSetKeypadView: View {
             } else if let current = model.setCardState {
                 notSaved = WatchSetNotSavedDraft(
                     exerciseName: current.exerciseName,
-                    loadText: current.isNonWeighted ? "BW" : "\(current.weightText) \(current.unitText)",
+                    loadText: current.isNonWeighted ? String(localized: "BW") : "\(current.weightText) \(current.unitText)",
                     reps: current.reps)
                 WatchHaptics.failure()
             }

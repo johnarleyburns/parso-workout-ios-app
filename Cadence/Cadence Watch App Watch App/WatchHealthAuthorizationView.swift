@@ -14,7 +14,7 @@ struct WatchHealthAuthorizationView: View {
                 Text("Heart rate")
                     .watchBodySemibold()
                     .accessibilityAddTraits(.isHeader)
-                WatchTitleSubtitleCard(title: "Read your pulse", subtitle: "during workouts")
+                WatchTitleSubtitleCard(title: String(localized: "Read your pulse"), subtitle: String(localized: "during workouts"))
                 if authorizationReturned {
                     if authorized {
                         Text("Access is ready. Continue when you are ready to open Cladiron.")
@@ -82,7 +82,7 @@ struct WatchHealthAuthorizationView: View {
             WatchHaptics.tap()
             watchManager.continueWithoutHealthAuthorization()
         } label: {
-            WatchTitleSubtitleCard(title: "Continue without", showsChevron: true)
+            WatchTitleSubtitleCard(title: String(localized: "Continue without"), showsChevron: true)
         }
         .buttonStyle(.watchTap)
         .accessibilityIdentifier("watch.healthAuthorization.continue")
@@ -119,9 +119,9 @@ struct WatchHealthAccessView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
-                WatchTitleSubtitleCard(title: "Read your pulse", subtitle: "during workouts")
+                WatchTitleSubtitleCard(title: String(localized: "Read your pulse"), subtitle: String(localized: "during workouts"))
                 WatchTitleSubtitleCard(
-                    title: "Status",
+                    title: String(localized: "Status"),
                     subtitle: authorized ? String(localized: "Allowed") : String(localized: "Not allowed"))
                 Button {
                     requesting = true

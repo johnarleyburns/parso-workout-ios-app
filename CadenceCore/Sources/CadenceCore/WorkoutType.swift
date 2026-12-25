@@ -21,17 +21,17 @@ public enum WorkoutType: String, CaseIterable, Codable, Sendable, Identifiable {
 
     public var displayName: String {
         switch self {
-        case .weights: return "Strength"
-        case .run: return "Run"
-        case .walk: return "Walk"
-        case .cycle: return "Cycle"
-        case .rowing: return "Rowing"
-        case .swim: return "Swim"
-        case .elliptical: return "Elliptical"
-        case .stairClimber: return "Stairs"
+        case .weights: return coreText("Strength")
+        case .run: return coreText("Run")
+        case .walk: return coreText("Walk")
+        case .cycle: return coreText("Cycle")
+        case .rowing: return coreText("Rowing")
+        case .swim: return coreText("Swim")
+        case .elliptical: return coreText("Elliptical")
+        case .stairClimber: return coreText("Stairs")
         case .hiit: return "HIIT"
-        case .boxing: return "Boxing"
-        case .other: return "Custom"
+        case .boxing: return coreText("Boxing")
+        case .other: return coreText("Custom")
         }
     }
 

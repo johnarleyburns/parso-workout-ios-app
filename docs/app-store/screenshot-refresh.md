@@ -24,6 +24,9 @@ With `every_screen` on, a run also saves `{light,dark}/full/<SwiftUIViewName>.pn
 for every screen in the two screenshot catalogues. Those are for a design check
 only: they are never published, on the website or anywhere else.
 
+With `language` on `all`, one run builds once and captures all nine languages. The
+artifact then holds one folder per language, ready for the publish script.
+
 The workflow has a `target` input (`all`, `iphone`, `ipad`, `watch`) and an
 `appearance` input (`both`, `dark`, `light`) so one device and theme can be
 recaptured without touching the rest of the matrix. Watch `rest` starts a Quick

@@ -545,7 +545,7 @@ public enum HomeRecommendationEngine {
             let planID = "v3.strength.routine.\(gap.group.rawValue).\(offset)."
                 + items.map { slug($0.movement) }.joined(separator: ".")
             let plan = WorkoutPlan(id: planID,
-                                   name: "\(gap.group.displayName) Strength",
+                                   name: featureText("\(gap.group.displayName) Strength"),
                                    source: .coachSuggested,
                                    scheme: .strength,
                                    items: items)

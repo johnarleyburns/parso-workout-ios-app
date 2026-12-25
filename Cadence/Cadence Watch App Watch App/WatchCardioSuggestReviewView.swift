@@ -20,14 +20,14 @@ struct WatchCardioSuggestReviewView: View {
                     VStack(spacing: 6) {
                         WatchTitleSubtitleCard(
                             title: planTitle(suggestion),
-                            subtitle: "\(suggestion.durationMinutes) min · \(suggestion.intensity.displayName)")
+                            subtitle: String(localized: "\(suggestion.durationMinutes) min · \(suggestion.intensity.displayName)"))
                             .accessibilityElement(children: .combine)
                             .accessibilityIdentifier("watchCardio.suggest.ready")
                         Button {
                             WatchHaptics.tap()
                             showingWhy = true
                         } label: {
-                            WatchTitleSubtitleCard(title: "Why this plan", showsChevron: true)
+                            WatchTitleSubtitleCard(title: String(localized: "Why this plan"), showsChevron: true)
                         }
                         .buttonStyle(.watchTap)
                         .accessibilityIdentifier("watchCardio.suggest.why")
@@ -52,8 +52,8 @@ struct WatchCardioSuggestReviewView: View {
                 } else if finished && needsSync {
                     VStack(alignment: .leading, spacing: 6) {
                         WatchTitleSubtitleCard(
-                            title: "Sync with iPhone",
-                            subtitle: "Open Cladiron on your iPhone once to send your 12-week training history.")
+                            title: String(localized: "Sync with iPhone"),
+                            subtitle: String(localized: "Open Cladiron on your iPhone once to send your 12-week training history."))
                     }
                     .accessibilityIdentifier("watchCardio.suggest.needsSync")
                 } else if finished {
@@ -96,10 +96,10 @@ struct WatchCardioSuggestReviewView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 6) {
                     if let observation = suggestion.observation, !observation.isEmpty {
-                        WatchTitleSubtitleCard(title: "Weekly coverage", subtitle: observation)
+                        WatchTitleSubtitleCard(title: String(localized: "Weekly coverage"), subtitle: observation)
                     }
                     if !suggestion.rationale.isEmpty {
-                        WatchTitleSubtitleCard(title: "Why this plan", subtitle: suggestion.rationale)
+                        WatchTitleSubtitleCard(title: String(localized: "Why this plan"), subtitle: suggestion.rationale)
                     }
                     if !suggestion.citationIDs.isEmpty {
                         WatchCoachLineView(line: WatchCoachLine(

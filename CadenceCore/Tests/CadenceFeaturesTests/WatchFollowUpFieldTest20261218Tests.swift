@@ -68,7 +68,7 @@ struct WatchFollowUpFieldTest20261218Tests {
                                                   range: titleStart.upperBound..<keypad.endIndex))
         let titleRow = String(keypad[titleStart.lowerBound..<titleEnd.lowerBound])
         // The name moved to the ticker title; this row says which set it is.
-        #expect(keypad.contains(".watchScreenTitle(card.exerciseName.localizedExerciseName, showsBack: false)"))
+        #expect(keypad.contains(".watchScreenTitle(verbatim: card.exerciseName.localizedExerciseName, showsBack: false)"))
         #expect(titleRow.contains("WatchSetHeaderFormat.progressText(card)"))
         #expect(titleRow.contains(".fixedSize(horizontal: false, vertical: true)"))
     }

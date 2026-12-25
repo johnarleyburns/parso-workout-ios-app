@@ -68,7 +68,7 @@ struct CadenceTodayWidgetView: View {
                         HStack(spacing: 10) {
                             widgetRing(String(localized: "Sets"), value: snapshot.setsCompleted,
                                        target: snapshot.setsTarget, symbol: "circle")
-                            widgetRing("Cardio", value: snapshot.cardioMinutes,
+                            widgetRing(String(localized: "Cardio"), value: snapshot.cardioMinutes,
                                        target: snapshot.cardioTarget, symbol: "heart")
                         }
                     }

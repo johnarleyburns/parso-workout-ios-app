@@ -533,13 +533,13 @@ public enum ExerciseCategory: String, CaseIterable, Codable, Sendable, Identifia
     public var id: String { rawValue }
     public var displayName: String {
         switch self {
-        case .push: return "Push"
-        case .pull: return "Pull"
-        case .legs: return "Legs"
-        case .core: return "Core"
-        case .cardio: return "Cardio"
-        case .plyometrics: return "Plyometrics"
-        case .other: return "Other"
+        case .push: return coreText("Push")
+        case .pull: return coreText("Pull")
+        case .legs: return coreText("Legs")
+        case .core: return coreText("Core")
+        case .cardio: return coreText("Cardio")
+        case .plyometrics: return coreText("Plyometrics")
+        case .other: return coreText("Other")
         }
     }
 
@@ -1564,16 +1564,16 @@ public enum CardioType: String, CaseIterable, Codable, Sendable, Identifiable {
     public var id: String { rawValue }
     public var displayName: String {
         switch self {
-        case .run: return "Run"
-        case .cycle: return "Cycle"
-        case .swim: return "Swim"
-        case .boxing: return "Boxing"
+        case .run: return coreText("Run")
+        case .cycle: return coreText("Cycle")
+        case .swim: return coreText("Swim")
+        case .boxing: return coreText("Boxing")
         case .hiit: return "HIIT"
-        case .walk: return "Walk"
-        case .rowing: return "Rowing"
-        case .elliptical: return "Elliptical"
-        case .stairClimber: return "Stairs"
-        case .other: return "Custom"
+        case .walk: return coreText("Walk")
+        case .rowing: return coreText("Rowing")
+        case .elliptical: return coreText("Elliptical")
+        case .stairClimber: return coreText("Stairs")
+        case .other: return coreText("Custom")
         }
     }
     public var symbol: String {

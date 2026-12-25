@@ -201,7 +201,7 @@ struct PhoneFieldTest20261223Tests {
         let detailStart = try #require(sheet.range(of: "func planExerciseDetailSheet"))
         let detail = String(sheet[detailStart.lowerBound...])
         #expect(detail.contains("ExerciseDetailView("))
-        #expect(detail.contains("actionTitle: \"Swap\""))
+        #expect(detail.contains("actionTitle: String(localized: \"Swap\")"))
         #expect(detail.contains("onAddToWorkout:"))
         #expect(detail.contains("exercisePickerIntent = .swap(rowID)"))
         #expect(detail.components(separatedBy: "actionTitle:").count - 1 == 1)
@@ -213,7 +213,7 @@ struct PhoneFieldTest20261223Tests {
         #expect(swap.contains("@State private var pendingPick: Exercise?"))
         #expect(swap.contains("Button { preview(result) } label: { row(result) }"))
         #expect(swap.contains(".sheet(item: $pendingPick)"))
-        #expect(swap.contains("actionTitle: \"Swap\""))
+        #expect(swap.contains("actionTitle: String(localized: \"Swap\")"))
         #expect(swap.contains("onAddToWorkout:"))
         #expect(swap.contains("pendingPick = nil"))
         #expect(swap.contains("commit(exercise)"))
@@ -346,7 +346,7 @@ struct PhoneFieldTest20261223Tests {
         #expect(focus.contains("starRestNextExerciseDetail(next)"))
         let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
         #expect(rendering.contains(".sheet(item: $restNextExerciseDetail)"))
-        #expect(rendering.contains("actionTitle: \"Swap\""))
+        #expect(rendering.contains("actionTitle: String(localized: \"Swap\")"))
     }
 
     @Test func se7NoMoreExercisesPlannedOffersAddExercise() throws {
@@ -384,7 +384,7 @@ struct PhoneFieldTest20261223Tests {
         let sheet = try source("Cadence/Cadence/Features/Train/StrengthAddExerciseSheet.swift")
         #expect(sheet.contains("preview = .exercise(exercise)"))
         #expect(sheet.contains(".sheet(isPresented: Binding(get: { preview != nil }"))
-        #expect(sheet.contains("actionTitle: \"Add Exercise\""))
+        #expect(sheet.contains("actionTitle: String(localized: \"Add Exercise\")"))
         #expect(sheet.contains("case .exercise(let exercise): onAddExercise(exercise)"))
         #expect(sheet.contains("case .suggested(let suggestion, _): onAddSuggested(suggestion)"))
         #expect(sheet.contains("dismiss()"))
@@ -543,7 +543,7 @@ struct PhoneFieldTest20261223Tests {
         let home = try watch("WatchStrengthHomeView.swift")
         #expect(!home.contains("WatchExerciseThumbnail("))
         #expect(!home.contains("WatchExerciseImageLoader"))
-        let addStart = try #require(home.range(of: "title: \"Add exercise\""))
+        let addStart = try #require(home.range(of: "title: String(localized: \"Add exercise\")"))
         let addTail = String(home[addStart.lowerBound...].prefix(300))
         #expect(!addTail.contains("icon: \"plus\""))
         #expect(addTail.contains("showsChevron: true"))
@@ -598,7 +598,7 @@ struct PhoneFieldTest20261223Tests {
         #expect(home.contains("requestAddPicker(.find)"))
         #expect(home.contains("requestAddPicker(.coach)"))
         let menu = try watch("WatchAddExerciseMenuView.swift")
-        #expect(menu.contains("title: \"Find Exercise\""))
+        #expect(menu.contains("title: String(localized: \"Find Exercise\")"))
         #expect(menu.contains("watchAddExercise.menu.find"))
     }
 

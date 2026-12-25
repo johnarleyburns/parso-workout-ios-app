@@ -22,25 +22,25 @@ struct WatchAboutView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
-                WatchTitleSubtitleCard(title: "Cladiron", subtitle: "Watch app")
-                WatchTitleSubtitleCard(title: "Version", subtitle: WatchAppVersion.shortVersion)
+                WatchTitleSubtitleCard(title: "Cladiron", subtitle: String(localized: "Watch app"))
+                WatchTitleSubtitleCard(title: String(localized: "Version"), subtitle: WatchAppVersion.shortVersion)
                     .accessibilityIdentifier("watch.about.version")
-                WatchTitleSubtitleCard(title: "Build", subtitle: WatchAppVersion.build)
+                WatchTitleSubtitleCard(title: String(localized: "Build"), subtitle: WatchAppVersion.build)
                     .accessibilityIdentifier("watch.about.build")
-                WatchTitleSubtitleCard(title: "Bundle ID", subtitle: WatchAppVersion.bundleID)
+                WatchTitleSubtitleCard(title: String(localized: "Bundle ID"), subtitle: WatchAppVersion.bundleID)
 
                 Text("Phone connection")
                     .watchCaptionSemibold()
                     .foregroundStyle(WatchTone.secondary)
                     .padding(.top, 2)
                 WatchTitleSubtitleCard(title: "WatchConnectivity", subtitle: connectivityState)
-                WatchTitleSubtitleCard(title: "Phone reachability", subtitle: reachabilityState)
+                WatchTitleSubtitleCard(title: String(localized: "Phone reachability"), subtitle: reachabilityState)
                 WatchTitleSubtitleCard(
-                    title: "Sync status",
+                    title: String(localized: "Sync status"),
                     subtitle: watchManager.phoneSyncState.settingsText(lastSyncAt: watchManager.lastPhoneSyncAt))
-                WatchTitleSubtitleCard(title: "Last sync", subtitle: syncDateText)
+                WatchTitleSubtitleCard(title: String(localized: "Last sync"), subtitle: syncDateText)
                 if let error = watchManager.lastPhoneSyncError, !error.isEmpty {
-                    WatchTitleSubtitleCard(title: "Last sync error",
+                    WatchTitleSubtitleCard(title: String(localized: "Last sync error"),
                                            subtitle: error,
                                            titleColor: .red)
                 }

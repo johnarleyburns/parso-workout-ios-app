@@ -21,6 +21,19 @@ struct WorkoutTypeTests {
         #expect(CardioType(rawValue: "stairClimber") == .stairClimber)
     }
 
+    @Test func danceIsAnIndoorCardioTypeEverywhere() throws {
+        #expect(WorkoutType.selectableCardio.contains(.dance))
+        #expect(WorkoutType(cardioType: .dance) == .dance)
+        #expect(WorkoutType.dance.cardioType == .dance)
+        #expect(!CardioType.dance.usesGPS)
+        #expect(CardioType.dance.displayName == "Dance")
+        #expect(CompendiumMETCatalog.cardio(.dance) == 6)
+        let decoded = try JSONDecoder().decode([CardioType].self, from: Data("[\"dance\"]".utf8))
+        #expect(decoded == [.dance])
+        #expect(ActivityXMLReader.cardioType("Dance") == .dance)
+        #expect(ActivityXMLReader.cardioType("social dancing") == .dance)
+    }
+
     @Test func rowingUsesGPS() {
         // Decision D1 (Option A): Rowing is a GPS box like Cycle.
         #expect(WorkoutType.rowing.usesGPS)

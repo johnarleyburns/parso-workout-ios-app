@@ -51,6 +51,7 @@ public enum CompendiumMETCatalog {
         case .boxing: return 9.0
         case .elliptical: return 5.0
         case .stairClimber: return 8.8
+        case .dance: return 6.0  // code 03042, recreational dance
         case .other: return 6.0
         }
     }
@@ -175,7 +176,7 @@ public enum WeeklyActivityDoseAggregator {
         case .rowing: return .rowing
         case .hiit: return .hiit
         case .boxing: return .boxing
-        case .elliptical, .stairClimber: return .otherCardio
+        case .elliptical, .stairClimber, .dance: return .otherCardio
         case .other: return .otherCardio
         }
     }

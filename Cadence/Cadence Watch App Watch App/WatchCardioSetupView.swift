@@ -188,6 +188,7 @@ struct WatchCardioSetupView: View {
         case .hiit: return String(localized: "Intervals")
         case .elliptical: return String(localized: "Elliptical")
         case .stairClimber: return String(localized: "Stairs")
+        case .dance: return String(localized: "Dance")
         case .other: return String(localized: "Custom Cardio")
         default: return String(localized: "Setup")
         }

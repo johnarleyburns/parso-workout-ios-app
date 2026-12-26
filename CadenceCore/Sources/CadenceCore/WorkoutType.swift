@@ -13,6 +13,7 @@ public enum WorkoutType: String, CaseIterable, Codable, Sendable, Identifiable {
     case swim
     case elliptical
     case stairClimber
+    case dance
     case hiit
     case boxing
     case other
@@ -29,6 +30,7 @@ public enum WorkoutType: String, CaseIterable, Codable, Sendable, Identifiable {
         case .swim: return coreText("Swim")
         case .elliptical: return coreText("Elliptical")
         case .stairClimber: return coreText("Stairs")
+        case .dance: return coreText("Dance")
         case .hiit: return "HIIT"
         case .boxing: return coreText("Boxing")
         case .other: return coreText("Custom")
@@ -45,6 +47,7 @@ public enum WorkoutType: String, CaseIterable, Codable, Sendable, Identifiable {
         case .swim: return "figure.pool.swim"
         case .elliptical: return "figure.elliptical"
         case .stairClimber: return "figure.stairs"
+        case .dance: return "figure.dance"
         case .hiit: return "figure.highintensity.intervaltraining"
         case .boxing: return "figure.boxing"
         case .other: return "figure.mixed.cardio"
@@ -80,6 +83,7 @@ public enum WorkoutType: String, CaseIterable, Codable, Sendable, Identifiable {
         case .swim: self = .swim
         case .elliptical: self = .elliptical
         case .stairClimber: self = .stairClimber
+        case .dance: self = .dance
         case .hiit: self = .hiit
         case .boxing: self = .boxing
         case .other: self = .other
@@ -98,6 +102,7 @@ public enum WorkoutType: String, CaseIterable, Codable, Sendable, Identifiable {
         case .swim: return .swim
         case .elliptical: return .elliptical
         case .stairClimber: return .stairClimber
+        case .dance: return .dance
         case .hiit: return .hiit
         case .boxing: return .boxing
         case .other: return .other

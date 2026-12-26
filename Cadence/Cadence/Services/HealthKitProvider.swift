@@ -917,6 +917,7 @@ final class HealthKitProvider: HealthDataProviding {
         case .rowing: return .rowing
         case .elliptical: return .elliptical
         case .stairClimber: return .stairClimbing
+        case .dance: return .cardioDance
         case .other: return .mixedCardio
         }
     }
@@ -948,6 +949,8 @@ final class HealthKitProvider: HealthDataProviding {
         case .rowing: return .rowing
         case .elliptical: return .elliptical
         case .stairClimbing, .stairs, .stepTraining: return .stairClimber
+        case .cardioDance, .socialDance: return .dance
+        case _ where t.rawValue == 14: return .dance  // the older, deprecated dance type
         default: return .other
         }
     }

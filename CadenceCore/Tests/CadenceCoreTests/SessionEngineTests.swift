@@ -64,6 +64,6 @@ struct SessionEngineTests {
         #expect(WorkoutType.rowing.usesGPS)
         #expect(!WorkoutType.boxing.usesGPS)
         #expect(!WorkoutType.swim.usesGPS)
-        #expect(WorkoutType.allCases.count == 11)
+        #expect(WorkoutType.allCases.count == 12)
     }
 }

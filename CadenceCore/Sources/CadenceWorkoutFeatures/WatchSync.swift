@@ -425,6 +425,7 @@ public enum WatchSync {
             if lower.contains("walk") { return "walk" }
             if lower.contains("run") { return "run" }
             if session.kind == .vo2Intervals || lower.contains("interval") { return "hiit" }
+            if lower.hasPrefix("dance") { return "dance" }
             return "other"
         }
     }

@@ -31,6 +31,7 @@ enum WatchWorkoutLaunch {
         case "rowing": return .rowing
         case "elliptical": return .elliptical
         case "stairClimber", "stairclimber", "stair_climber", "stairs": return .stairClimbing
+        case "dance": return .cardioDance
         case "other": return .other
         default: return .functionalStrengthTraining
         }

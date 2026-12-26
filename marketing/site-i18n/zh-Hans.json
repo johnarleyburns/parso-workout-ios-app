@@ -213,7 +213,7 @@
  "The Watch app does not need the iPhone during a workout. It keeps its own SwiftData log, runs the interval engine locally, and syncs completed sessions back over WatchConnectivity when the phone is nearby. Leave the phone in the locker.": "训练时 Watch 应用不需要 iPhone。它保留自己的 SwiftData 日志，在本地运行间歇引擎，并在手机靠近时通过 WatchConnectivity 把完成的训练同步回去。把手机留在储物柜里。",
  "Phone-free strength with partners, warm-up, cool-down and per-set RPE.": "无需手机的力量训练，支持伙伴、热身、冷身和每组 RPE。",
  "Seven cited HIIT protocols plus configurable boxing rounds.": "七种有研究依据的 HIIT 协议，外加可配置拳击回合。",
- "Run, walk, cycle indoors or outdoors, swim with a lap counter, row, elliptical, stair climber or other cardio.": "室内外跑步、步行、骑行，带计圈的游泳、划船、椭圆机、爬楼机或其他有氧。",
+ "Run, walk, cycle indoors or outdoors, swim with a lap counter, row, elliptical, stair climber, dance or other cardio.": "室内外跑步、步行、骑行，带计圈的游泳、划船、椭圆机、爬楼机、舞蹈或其他有氧。",
  "Every completed workout saves to HealthKit and returns to the iPhone log.": "每次完成的训练都会保存到 HealthKit，并回到 iPhone 日志。",
  "Heart rate, your way.": "心率，随你选择。",
  "Pair a Bluetooth chest strap — tested with Garmin straps — or use the Apple Watch’s optical heart-rate sensor. Live BPM and zone sit beside the set card, the interval countdown and the cardio screen.": "连接蓝牙胸带——已用 Garmin 胸带测试——或使用 Apple Watch 的光学心率传感器。实时心率和区间会显示在组卡、间歇倒计时和有氧屏幕旁。",

@@ -13,6 +13,8 @@ struct WatchHomeChromeTests {
         #expect(WatchWorkoutManager.activityType(for: "elliptical") == .elliptical)
         #expect(WatchWorkoutManager.activityType(for: "stairClimber") == .stairClimbing)
         #expect(WatchWorkoutManager.rawType(for: .elliptical) == "elliptical")
+        #expect(WatchWorkoutManager.activityType(for: "dance") == .cardioDance)
+        #expect(WatchWorkoutManager.rawType(for: .cardioDance) == "dance")
         #expect(WatchWorkoutManager.rawType(for: .stairClimbing) == "stairClimber")
     }
 

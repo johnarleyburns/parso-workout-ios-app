@@ -22,8 +22,14 @@ struct HealthKitCardioEligibilityTests {
         }
     }
 
+    @Test func dancingFromAppleHealthIsDance() {
+        for raw: UInt in [14, 77, 78] {
+            #expect(HealthKitCardioEligibility.evaluate(rawActivityType: raw).eligibility?.cardioType == .dance)
+        }
+    }
+
     @Test func otherCardioIsImportedWithRawType() {
-        for raw: UInt in [11, 64, 73, 77] {
+        for raw: UInt in [11, 64, 73] {
             let e = HealthKitCardioEligibility.evaluate(rawActivityType: raw).eligibility
             #expect(e?.cardioType == .other)
             #expect(e?.importedKind == .other)

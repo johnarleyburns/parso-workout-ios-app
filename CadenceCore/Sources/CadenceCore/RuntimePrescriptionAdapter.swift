@@ -120,6 +120,7 @@ public struct PlanSessionSnapshot: Codable, Equatable, Sendable {
         case .swim: return "swim"
         case .elliptical: return "elliptical"
         case .stairs: return "stairs"
+        case .dance: return "dance"
         case let .other(value): return value
         }
     }

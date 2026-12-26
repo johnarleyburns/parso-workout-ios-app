@@ -53,7 +53,7 @@ public enum CardioLiveMetricPresenter {
                 : [.speed, .distance, .elapsed, .pulse]
         case .rowing:
             return [.split, .distance, .elapsed, .pulse]
-        case .boxing, .hiit, .elliptical, .stairClimber, .other:
+        case .boxing, .hiit, .elliptical, .stairClimber, .dance, .other:
             return [.elapsed, .pulse, .distance]
         }
     }

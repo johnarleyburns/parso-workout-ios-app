@@ -144,6 +144,14 @@ import Testing
         }
     }
 
+    /// The section scrolls behind a pinned Start, which needs a solid bar.
+    @Test func pinnedStartHidesWhatScrollsBehindIt() throws {
+        for path in ["Cardio/CardioGoalSheet", "Cardio/TimerCardioSetupView", "Cardio/RaceSetupView",
+                     "Intervals/IntervalSetupView", "Library/RoutineDetailView"] {
+            #expect(try phone(path).contains("CadenceBottomBar {"), "\(path)")
+        }
+    }
+
     @Test func theSectionHasNoContinueOrCancel() throws {
         let section = try phone("Shared/HeartRateStartSection")
         #expect(!section.contains("\"Continue"))
